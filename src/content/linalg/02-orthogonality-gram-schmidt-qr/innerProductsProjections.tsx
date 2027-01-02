@@ -86,12 +86,12 @@ function InnerProductGeometrySvg() {
       <text x="680" y="129" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         cos θ = (xᵀy) / (||x||₂ ||y||₂)
       </text>
-      <text x="680" y="145" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        |cos θ| ≤ 1 defines vector angle!
+      <text x="680" y="145" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        |cos θ| ≤ 1 defines angle!
       </text>
 
-      <text x="680" y="178" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
-        Powers Triangle Inequality &amp; attention scores
+      <text x="680" y="178" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+        Drives Triangle Ineq. &amp; attention
       </text>
     </svg>
   );
@@ -151,8 +151,8 @@ function OrthogonalComplementsSplitSvg() {
 
       {/* Arrow A */}
       <line x1="356" y1="108" x2="464" y2="108" stroke="var(--ok)" strokeWidth="2.5" markerEnd="url(#oc-arr-ok)" />
-      <rect x="364" y="76" width="92" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="410" y="91" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="358" y="76" width="104" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="410" y="91" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Ax = Ax_row
       </text>
       <text x="410" y="126" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
@@ -229,7 +229,7 @@ function ProjectionGeometrySvg() {
 
       {/* Subspace Plane C(A) */}
       <polygon points="54,186 350,186 418,128 122,128" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="364" y="152" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="356" y="152" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Subspace C(A)
       </text>
 
@@ -353,16 +353,40 @@ export const innerProductsProjectionsTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  padding: '0.55rem 0.85rem',
+                  fontSize: '0.8rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Worked Example (2D):</strong> Let{' '}
+                <MathFormula tex="x = [3, 4]^T" /> and <MathFormula tex="y = [4, -3]^T" />. Lengths:{' '}
+                <MathFormula tex="\|x\|_2 = \|y\|_2 = \sqrt{3^2+4^2} = 5" />. Dot product:{' '}
+                <MathFormula tex="x^T y = 12 - 12 = 0" /> (<MathFormula tex="\cos\theta = 0 \Rightarrow 90^\circ" />
+                , perpendicular). Pythagoras check:{' '}
+                <MathFormula tex="\|x+y\|_2^2 = \|[7,1]^T\|_2^2 = 50 = 25 + 25" />.
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Chapter 2 worked purely with <em>affine/linear</em> structure (span, pivots, rank) without measuring
-                angles or distances. Adding an <strong>inner product</strong> <MathFormula tex="\langle x, y\rangle = x^T y" />{' '}
-                unlocks geometry: lengths, closest points, and perpendicular decompositions.
+                Walk through the inner-product geometry diagram above with a quick hand-traceable{' '}
+                <MathFormula tex="2\text{D}" /> example: take <MathFormula tex="x = [3, 4]^T" /> and{' '}
+                <MathFormula tex="y = [4, -3]^T" />.
               </p>
               <ul>
+                <li>
+                  <strong>Lengths &amp; Dot Product:</strong>{' '}
+                  <MathFormula tex="\|x\|_2 = \sqrt{3^2 + 4^2} = 5" />,{' '}
+                  <MathFormula tex="\|y\|_2 = \sqrt{4^2 + (-3)^2} = 5" />, and{' '}
+                  <MathFormula tex="x^T y = 3(4) + 4(-3) = 12 - 12 = 0" />—so <MathFormula tex="\cos\theta = 0" />{' '}
+                  (<MathFormula tex="\theta = 90^\circ" />, perpendicular!). Check Pythagoras:{' '}
+                  <MathFormula tex="\|x+y\|_2^2 = \|[7, 1]^T\|_2^2 = 50 = 25 + 25 = \|x\|_2^2 + \|y\|_2^2" /> ✓.
+                </li>
                 <li>
                   <strong>Linear Independence Shortcut:</strong> Any set of nonzero pairwise orthogonal vectors (
                   <MathFormula tex="v_i^T v_j = 0" /> for <MathFormula tex="i \neq j" />) is automatically linearly
@@ -413,7 +437,7 @@ export const innerProductsProjectionsTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       1. Domain Split: C(Aᵀ) ⊥ N(A)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -426,7 +450,7 @@ export const innerProductsProjectionsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       2. Codomain Split: C(A) ⊥ N(Aᵀ)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -534,7 +558,7 @@ export const innerProductsProjectionsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       1. Tall Q (m &gt; n): QᵀQ = Iₙ vs. QQᵀ ≠ Iₘ
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
@@ -563,12 +587,21 @@ export const innerProductsProjectionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the slight terminology quirk in linear algebra: vectors <MathFormula tex="q_1, \dots, q_n" />{' '}
-                with unit length (<MathFormula tex="\|q_i\|_2 = 1" />) and <MathFormula tex="q_i^T q_j = 0" /> are called{' '}
-                <strong>orthonormal</strong>, while a <em>square</em> matrix <MathFormula tex="Q \in \mathbb{R}^{n\times n}" />{' '}
-                with orthonormal columns is called an <strong>orthogonal matrix</strong> (forming the Orthogonal Group{' '}
-                <MathFormula tex="O(n)" />, or <MathFormula tex="SO(n)" /> for pure rotations with{' '}
-                <MathFormula tex="\det Q = +1" />).
+                Walk through the derivation above slowly—it explains why orthonormal columns are the gold standard of
+                both geometry and numerical computing. First, notice the slight naming quirk: vectors{' '}
+                <MathFormula tex="q_1, \dots, q_n" /> with unit length (<MathFormula tex="\|q_i\|_2 = 1" />) and{' '}
+                <MathFormula tex="q_i^T q_j = 0" /> are called <strong>orthonormal</strong>, while a <em>square</em>{' '}
+                matrix <MathFormula tex="Q \in \mathbb{R}^{n\times n}" /> with orthonormal columns is called an{' '}
+                <strong>orthogonal matrix</strong> (forming the Orthogonal Group <MathFormula tex="O(n)" />, or{' '}
+                <MathFormula tex="SO(n)" /> for pure rotations with <MathFormula tex="\det Q = +1" />).
+              </p>
+              <p>
+                As a tiny check, take the <MathFormula tex="45^\circ" /> basis{' '}
+                <MathFormula tex="Q = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}" />:
+                the vector <MathFormula tex="x = [3, 1]^T" /> has coordinates{' '}
+                <MathFormula tex="c = Q^T x = \frac{1}{\sqrt{2}}[4, 2]^T" />, and squared length is preserved exactly:{' '}
+                <MathFormula tex="\|c\|_2^2 = \frac{16 + 4}{2} = 10 = 3^2 + 1^2 = \|x\|_2^2" />. No inverse, no
+                elimination, and zero rounding amplification!
               </p>
               <Callout kind="pitfall" title="Do Not Confuse Tall QᵀQ = Iₙ with Square QQᵀ = Iₘ">
                 Always check dimensions before simplifying <MathFormula tex="Q Q^T" /> to <MathFormula tex="I" />. Only
@@ -628,12 +661,27 @@ export const innerProductsProjectionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Pythagoras immediately proves uniqueness of the minimum-norm solution{' '}
-                <MathFormula tex="x_{\text{row}} \in \mathcal{C}(A^T)" />: any other solution{' '}
-                <MathFormula tex="x = x_{\text{row}} + x_{\text{null}}" /> satisfies{' '}
-                <MathFormula tex="\|x\|_2^2 = \|x_{\text{row}}\|_2^2 + \|x_{\text{null}}\|_2^2 &gt; \|x_{\text{row}}\|_2^2" />{' '}
-                whenever <MathFormula tex="x_{\text{null}} \neq 0" />.
+                Walk through the numbers in <strong>Option A</strong> to see why Pythagoras proves minimum-norm
+                uniqueness immediately:
               </p>
+              <ul>
+                <li>
+                  <strong>Dimensions:</strong> <MathFormula tex="\mathcal{C}(A^T)" /> has dimension 2 inside{' '}
+                  <MathFormula tex="\mathbb{R}^4" />, so <MathFormula tex="\dim \mathcal{N}(A) = 4 - 2 = 2" />{' '}
+                  (eliminating Option C).
+                </li>
+                <li>
+                  <strong>Check Orthogonality:</strong> Compute <MathFormula tex="q_1^T z = \frac{1}{2}(1 + 0 - 1 + 0) = 0" />{' '}
+                  and <MathFormula tex="q_2^T z = \frac{1}{2}(1 + 0 - 1 + 0) = 0" />! So{' '}
+                  <MathFormula tex="x_0 \perp 3z" />, meaning the cross-term vanishes and{' '}
+                  <MathFormula tex="\|x_0 + 3z\|_2^2 = \|x_0\|_2^2 + \|3z\|_2^2 = (4^2 + 2^2) + 9(1^2 + 1^2) = 20 + 18 = 38" />.
+                </li>
+                <li>
+                  <strong>Why B and D fail:</strong> Every nonzero nullspace shift <MathFormula tex="x_{\text{null}}" />{' '}
+                  <em>strictly increases</em> squared length—it can never leave it unchanged (B) or cancel part of{' '}
+                  <MathFormula tex="x_0" /> (D).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -711,13 +759,21 @@ export const innerProductsProjectionsTopic: Topic = {
           notes: (
             <>
               <p>
+                Picture the diagram above as dropping a straight-down shadow from <MathFormula tex="b" /> onto the green
+                plane <MathFormula tex="\mathcal{C}(A)" />. The shadow lands at <MathFormula tex="p = A\hat{x}" />, and
+                the vertical plumb-line connecting <MathFormula tex="p" /> back up to <MathFormula tex="b" /> is the
+                residual error <MathFormula tex="e = b - p = (I - P)b" />. Making that plumb-line meet the plane at{' '}
+                <MathFormula tex="90^\circ" /> (<MathFormula tex="A^T e = 0" />) guarantees <MathFormula tex="p" /> is
+                the <em>unique closest point</em> to <MathFormula tex="b" />!
+              </p>
+              <p>
                 Notice why <MathFormula tex="(A^T A)^{-1}" /> cannot be distributed as{' '}
-                <MathFormula tex="A^{-1} (A^T)^{-1}" />! When <MathFormula tex="A" /> is rectangular (
-                <MathFormula tex="m &gt; n" />), <MathFormula tex="A" /> and <MathFormula tex="A^T" /> are NOT square
-                and have NO two-sided inverses—only the square <MathFormula tex="n \times n" /> product{' '}
-                <MathFormula tex="A^T A" /> is invertible. (If <MathFormula tex="A" /> were square and invertible,{' '}
-                <MathFormula tex="P" /> would collapse to <MathFormula tex="A A^{-1} (A^T)^{-1} A^T = I" /> because{' '}
-                <MathFormula tex="\mathcal{C}(A) = \mathbb{R}^m" />!)
+                <MathFormula tex="A^{-1} (A^T)^{-1}" />: when <MathFormula tex="A" /> is rectangular (
+                <MathFormula tex="m &gt; n" />), neither <MathFormula tex="A" /> nor <MathFormula tex="A^T" /> is square,
+                so only the square <MathFormula tex="n \times n" /> Gram matrix <MathFormula tex="A^T A" /> has an
+                inverse. (Test the 1D case with <MathFormula tex="a = [1, 1]^T" /> and <MathFormula tex="b = [2, 0]^T" />:
+                <MathFormula tex="\hat{x} = \frac{2}{2} = 1" />, shadow <MathFormula tex="p = [1, 1]^T" />, error{' '}
+                <MathFormula tex="e = [1, -1]^T" />, and indeed <MathFormula tex="a^T e = 1 - 1 = 0" />!)
               </p>
               <Callout kind="invariant" title="Never Invert AᵀA Explicitly in Code">
                 The formula <MathFormula tex="P = A(A^T A)^{-1} A^T" /> is an algebraic blueprint, not an instruction
@@ -834,11 +890,16 @@ export const innerProductsProjectionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Two quick algebraic proofs worth keeping in long-term memory:
+                Step through all four rows of the table above and notice how each algebraic property has an immediate
+                geometric meaning. Try checking them on the tiny rank-1 projector onto the line{' '}
+                <MathFormula tex="a = [1, 1]^T" />:{' '}
+                <MathFormula tex="P = \frac{a a^T}{a^T a} = \frac{1}{2}\begin{bmatrix} 1 &amp; 1 \\ 1 &amp; 1 \end{bmatrix}" />.
+                Clearly <MathFormula tex="P^T = P" />, squaring gives <MathFormula tex="P^2 = P" /> (projecting a
+                shadow a second time moves nothing!), and <MathFormula tex="\operatorname{tr}(P) = \frac{1}{2} + \frac{1}{2} = 1 = \operatorname{rank}(P)" />.
               </p>
               <ul>
                 <li>
-                  <strong>Trace = Rank:</strong> By cyclic trace invariance,{' '}
+                  <strong>Trace = Rank (General Proof):</strong> By cyclic trace invariance,{' '}
                   <MathFormula tex="\operatorname{tr}(A(A^T A)^{-1} A^T) = \operatorname{tr}((A^T A)^{-1} A^T A) = \operatorname{tr}(I_n) = n" />.
                   This holds for ANY full-column-rank <MathFormula tex="A \in \mathbb{R}^{m\times n}" />!
                 </li>
@@ -846,7 +907,8 @@ export const innerProductsProjectionsTopic: Topic = {
                   <strong>Characterization Theorem:</strong> If <MathFormula tex="P^2 = P" /> and{' '}
                   <MathFormula tex="P^T = P" />, then for any <MathFormula tex="b" />,{' '}
                   <MathFormula tex="(Pb)^T (b - Pb) = b^T P^T (I - P) b = b^T (P - P^2) b = 0" />, proving{' '}
-                  <MathFormula tex="P b \perp (I - P) b" />.
+                  <MathFormula tex="P b \perp (I - P) b" />. Contrast that with Row 4 (oblique projectors): dropping
+                  symmetry lets a projector stretch norms by <MathFormula tex="1/\sin\theta \gg 1" />.
                 </li>
               </ul>
             </>
@@ -907,19 +969,25 @@ export const innerProductsProjectionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how tightly projections and reflections are linked:
+                Look at the two cards above side by side: the left card handles what happens when columns of{' '}
+                <MathFormula tex="A" /> repeat or depend on one another (drop redundant columns to form an orthonormal
+                basis <MathFormula tex="Q" />, then set <MathFormula tex="P = QQ^T" />), and the right card shows how
+                doubling the subtraction transforms a flat projector into a rigid mirror:
               </p>
               <ul>
                 <li>
                   <MathFormula tex="P = u u^T" /> crushes the <MathFormula tex="u" />-direction to zero (eigenvalue{' '}
-                  <MathFormula tex="0" /> along orthogonal subspace, <MathFormula tex="1" /> along <MathFormula tex="u" />
-                  —singular rank-1 matrix).
+                  <MathFormula tex="0" /> along the orthogonal subspace, <MathFormula tex="1" /> along <MathFormula tex="u" />
+                  —a singular rank-1 matrix).
                 </li>
                 <li>
                   <MathFormula tex="H = I - 2 u u^T" /> flips the <MathFormula tex="u" />-direction to{' '}
                   <MathFormula tex="-u" /> (eigenvalue <MathFormula tex="-1" /> along <MathFormula tex="u" />,{' '}
-                  <MathFormula tex="+1" /> on <MathFormula tex="u^\perp" />—full-rank orthogonal matrix with{' '}
-                  <MathFormula tex="\det H = -1" /> and <MathFormula tex="\kappa_2(H) = 1" />!).
+                  <MathFormula tex="+1" /> on <MathFormula tex="u^\perp" />—a full-rank orthogonal matrix with{' '}
+                  <MathFormula tex="\det H = -1" /> and <MathFormula tex="\kappa_2(H) = 1" />!). Quick 2D check: with{' '}
+                  <MathFormula tex="u = [1, 0]^T" />, <MathFormula tex="H = \operatorname{diag}(-1, 1)" /> mirrors
+                  every point <MathFormula tex="[x_1, x_2]^T \mapsto [-x_1, x_2]^T" /> across the vertical axis with
+                  identical length.
                 </li>
               </ul>
               <Callout kind="production" title="Why Topic 3.2 Uses Reflections Instead of Projections">
@@ -980,10 +1048,26 @@ export const innerProductsProjectionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice Option D describes a <em>Householder reflection</em> <MathFormula tex="I - 2 Q Q^T" /> (which
-                would have eigenvalues <MathFormula tex="\{-1, -1, +1, +1\}" /> and determinant <MathFormula tex="+1" />),
-                not the projector <MathFormula tex="Q Q^T" />!
+                Keep the exact matrix shapes straight—this single check eliminates almost every projection bug:
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A is false:</strong> <MathFormula tex="Q^T Q" /> is{' '}
+                  <MathFormula tex="(2\times 4)(4\times 2) = I_2" />, whereas <MathFormula tex="P = Q Q^T" /> is{' '}
+                  <MathFormula tex="4 \times 4" /> with rank at most 2—it can never equal <MathFormula tex="I_4" />!
+                </li>
+                <li>
+                  <strong>Why Option B is false:</strong> By cyclic trace,{' '}
+                  <MathFormula tex="\operatorname{tr}(QQ^T) = \operatorname{tr}(Q^T Q) = \operatorname{tr}(I_2) = 2" />,
+                  not 4!
+                </li>
+                <li>
+                  <strong>Why Option D is false:</strong> Option D describes a <em>Householder reflection</em>{' '}
+                  <MathFormula tex="I - 2QQ^T" /> (eigenvalues <MathFormula tex="\{-1, -1, +1, +1\}" />,{' '}
+                  <MathFormula tex="\det = +1" />), which bounces vectors across a plane instead of flattening them onto
+                  it like <MathFormula tex="P = QQ^T" /> (eigenvalues <MathFormula tex="\{1, 1, 0, 0\}" />).
+                </li>
+              </ul>
             </>
           ),
         },

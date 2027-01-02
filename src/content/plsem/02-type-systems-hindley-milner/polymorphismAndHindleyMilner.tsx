@@ -99,8 +99,8 @@ function HmStratificationSvg() {
       <text x="30" y="32" fontSize="11.6" fontWeight="700" fill="var(--accent)">
         A. Two-Level Type Grammar (Prenex Quantifiers Only)
       </text>
-      <text x="30" y="48" fontSize="9.5" fill="var(--text-muted)">
-        Full System F allows ∀ inside arrows (undecidable); HM restricts ∀ to outer schemes
+      <text x="30" y="48" fontSize="8.9" fill="var(--text-muted)">
+        System F allows ∀ inside arrows (undecidable); HM restricts ∀ to outer schemes
       </text>
 
       <rect x="28" y="62" width="358" height="58" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.3" />
@@ -115,8 +115,8 @@ function HmStratificationSvg() {
       <text x="40" y="151" fontSize="10.2" fontWeight="700" fill="var(--ok)">
         Polytypes / Type Schemes σ (∀ only at the root!)
       </text>
-      <text x="40" y="172" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        σ ::= τ | ∀α. σ    (e.g. ∀α β. (α → β) → List α → List β)
+      <text x="40" y="172" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        σ ::= τ | ∀α. σ   (e.g. ∀α β. (α→β) → List α → List β)
       </text>
 
       {/* Right: let vs lambda */}
@@ -175,7 +175,7 @@ function ValueRestrictionSvg() {
       </text>
 
       <rect x="28" y="146" width="358" height="38" rx="5" fill="var(--bg-subtle)" stroke="var(--danger)" strokeWidth="1" />
-      <text x="40" y="169" fontSize="9.6" fontWeight="700" fill="var(--danger)">
+      <text x="40" y="169" fontSize="8.9" fontWeight="700" fill="var(--danger)">
         Preservation FAILS! Same heap cell read as Int &amp; String → Segfault!
       </text>
 
@@ -854,18 +854,18 @@ export const polymorphismAndHindleyMilnerTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '`λx. x x` type-checks cleanly, while `let id = λx. x in (id 1, id true)` fails to unify',
+                  label: 'λx. x x type-checks cleanly, while let id = λx. x in (id 1, id true) fails to unify',
                   detail: 'Disabling the Value Restriction turns off the occurs check for self-application.',
                 },
                 {
                   id: 'b',
-                  label: '`(λf. (f 1, f true)) (λx. x)` passes as Rank-2, while `let r = ref []` fails to unify',
+                  label: '(λf. (f 1, f true)) (λx. x) passes as Rank-2, while let r = ref [] fails to unify',
                   detail: 'Generalizing let-bindings makes λ-bound parameters polymorphic.',
                 },
                 {
                   id: 'c',
-                  label: '`λx. x x` still fails the occurs check, while `let r = ref []` unsoundly generalizes',
-                  detail: 'Occurs check still forbids α ~ α → β, whereas generalizing non-value `ref []` lets `r := [1]; hd (!r) ^ "a"` crash at runtime.',
+                  label: 'λx. x x still fails the occurs check, while let r = ref [] unsoundly generalizes',
+                  detail: 'Occurs check still forbids α ~ α → β, whereas generalizing non-value ref [] lets r := [1]; hd (!r) ^ "a" crash at runtime.',
                 },
                 {
                   id: 'd',

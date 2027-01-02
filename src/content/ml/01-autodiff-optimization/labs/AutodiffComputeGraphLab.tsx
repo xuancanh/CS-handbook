@@ -593,7 +593,7 @@ export function AutodiffComputeGraphLab() {
         <div className="lab-grid-2">
           <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
             <div className="panel-box-title" style={{ marginBottom: '0.4rem' }}>
-              Edit Inputs &amp; Parameters (η = {lr})
+              Edit Inputs &amp; Parameters (<span style={{ textTransform: 'none' }}>η</span> = {lr})
             </div>
             <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
               <label className="slider-control">

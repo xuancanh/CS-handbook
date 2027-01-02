@@ -489,13 +489,13 @@ function GranularityTilingSvg() {
 function SteGradientSvg() {
   return (
     <svg
-      viewBox="0 0 820 198"
+      viewBox="0 0 820 212"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Straight-Through Estimator diagram comparing the discrete staircase rounding function with zero derivative almost everywhere in the forward pass against the smooth unit-slope gradient pass-through in the backward pass"
     >
       {/* Left: Forward Pass (Staircase round) */}
-      <rect x="14" y="8" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <rect x="14" y="8" width="386" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.5" />
       <text x="30" y="29" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         Forward Pass: q = clamp(round(x / s)) — Flat Staircase!
       </text>
@@ -526,7 +526,7 @@ function SteGradientSvg() {
       </text>
 
       {/* Right: Backward Pass (STE) */}
-      <rect x="420" y="8" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <rect x="420" y="8" width="386" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
       <text x="436" y="29" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         Backward Pass: Straight-Through Estimator (STE)
       </text>
@@ -555,8 +555,11 @@ function SteGradientSvg() {
       <text x="736" y="72" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         grad = 0
       </text>
-      <text x="617" y="182" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        FP32 master weights receive clean gradients while forward sees exact low-bit noise!
+      <text x="613" y="182" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        FP32 master weights receive clean gradients
+      </text>
+      <text x="613" y="194" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        while forward sees exact low-bit noise!
       </text>
     </svg>
   );
@@ -691,9 +694,9 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">2. Prefill &amp; Training Win: Quadratic Silicon Area</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Hardware multiplier die area scales as <MathFormula tex="O(m^2)" /> with mantissa width{' '}
-                      <code>m</code>. Halving bits from <code>BF16 → FP8 → FP4</code> packs <strong>2×–4×</strong>{' '}
-                      more multiply-accumulate units into the exact same power budget!
+                      Hardware multiplier die area scales as <MathFormula tex="O(m^2)" /> with <strong>mantissa</strong>{' '}
+                      (fractional precision bits) width <code>m</code>. Halving bits from <code>BF16 → FP8 → FP4</code> packs{' '}
+                      <strong>2×–4×</strong> more multiply-accumulate units into the exact same power budget!
                     </p>
                   </div>
                 </Fragment>
@@ -757,6 +760,32 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
               <FloatFormatsExplorer />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.52rem 0.8rem',
+                  background: 'var(--bg-elevated)',
+                  borderColor: 'var(--accent-border)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.45rem 0.9rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.4,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                  <strong style={{ color: 'var(--accent)' }}>Normal Float Decode:</strong>
+                  <MathFormula tex="(-1)^s \cdot \left(1 + \frac{m}{2^M}\right) \cdot 2^{\,e - \text{bias}}" />
+                </div>
+                <span>
+                  <code className="mono">s</code> = sign (<code className="mono">0</code> +, <code className="mono">1</code> −) ·{' '}
+                  <code className="mono">e</code> = exponent (dynamic range) ·{' '}
+                  <code className="mono">m</code> = mantissa (precision bits, count <code className="mono">M</code>)
+                </span>
+              </div>
               <div className="panel-box" style={{ padding: '0.52rem 0.8rem', background: 'var(--bg-subtle)', fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
                 <strong style={{ color: 'var(--purple)' }}>Worked FP8 E4M3 vs. NVFP4 Decode:</strong>{' '}
                 FP8 E4M3 (<span className="mono">0·1001·010</span>, bias 7):{' '}

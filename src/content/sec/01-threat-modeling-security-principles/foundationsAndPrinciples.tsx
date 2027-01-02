@@ -9,6 +9,138 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function EverydayReceiptAppSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 310"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Everyday Online Receipt App showing Alice's Browser crossing a Trust Boundary into the Receipt Server and Payments Database, with three attacker goals mapped to Confidentiality, Integrity, and Availability"
+    >
+      <defs>
+        <marker id="er-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="er-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="294" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+        Tiny Worked Example: Online Receipt App (Alice Requests GET /receipts/42)
+      </text>
+
+      {/* Main flow */}
+      <rect x="28" y="54" width="174" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="115" y="79" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        Alice&apos;s Browser
+      </text>
+      <text x="115" y="98" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        GET /receipts/42
+      </text>
+      <text x="115" y="116" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+        Untrusted caller device
+      </text>
+
+      {/* Trust Boundary 1 */}
+      <line x1="234" y1="44" x2="234" y2="146" stroke="var(--danger)" strokeWidth="2" strokeDasharray="5 4" />
+      <rect x="180" y="42" width="108" height="18" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="234" y="54" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        TRUST BOUNDARY
+      </text>
+
+      <line x1="202" y1="93" x2="274" y2="93" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#er-arr-acc)" />
+      <text x="238" y="84" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--accent)">
+        HTTPS
+      </text>
+
+      <rect x="278" y="54" width="212" height="78" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="384" y="79" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        Receipt Server (App)
+      </text>
+      <text x="384" y="98" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--accent)">
+        1. Who?  2. Allowed?  3. Log!
+      </text>
+      <text x="384" y="116" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+        Enforces AAA on every request
+      </text>
+
+      {/* Trust Boundary 2 */}
+      <line x1="528" y1="44" x2="528" y2="146" stroke="var(--danger)" strokeWidth="2" strokeDasharray="5 4" />
+      <rect x="474" y="42" width="108" height="18" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="528" y="54" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        TRUST BOUNDARY
+      </text>
+
+      <line x1="490" y1="93" x2="564" y2="93" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#er-arr-acc)" />
+      <text x="527" y="84" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Query
+      </text>
+
+      <rect x="568" y="54" width="244" height="78" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="690" y="79" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        Payments Database (Asset)
+      </text>
+      <text x="690" y="98" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">
+        #42 Alice: $50 | #43 Bob: $900
+      </text>
+      <text x="690" y="116" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+        Data worth protecting
+      </text>
+
+      {/* Three everyday attacker goals -> CIA */}
+      <rect x="28" y="162" width="248" height="84" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.3" />
+      <text x="42" y="183" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+        Goal 1: Snooping (Confidentiality)
+      </text>
+      <text x="42" y="201" fontSize="9.6" fill="var(--text)">
+        Adversary edits URL to /receipts/43
+      </text>
+      <text x="42" y="218" fontSize="9.6" fill="var(--text-secondary)">
+        and reads Bob&apos;s private $900 bill.
+      </text>
+      <text x="42" y="235" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Fix: Authz checks owner == Alice
+      </text>
+
+      <rect x="296" y="162" width="248" height="84" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.3" />
+      <text x="310" y="183" fontSize="10.8" fontWeight="700" fill="var(--warn)">
+        Goal 2: Cheating (Integrity)
+      </text>
+      <text x="310" y="201" fontSize="9.6" fill="var(--text)">
+        Adversary alters request amount from
+      </text>
+      <text x="310" y="218" fontSize="9.6" fill="var(--text-secondary)">
+        $50 to $5 before saving to database.
+      </text>
+      <text x="310" y="235" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Fix: Server recomputes price + logs
+      </text>
+
+      <rect x="564" y="162" width="248" height="84" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.3" />
+      <text x="578" y="183" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+        Goal 3: Outage (Availability)
+      </text>
+      <text x="578" y="201" fontSize="9.6" fill="var(--text)">
+        Adversary floods 100,000 fake calls/s
+      </text>
+      <text x="578" y="218" fontSize="9.6" fill="var(--text-secondary)">
+        so real shoppers time out at checkout.
+      </text>
+      <text x="578" y="235" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Fix: Rate limits + timeouts + queues
+      </text>
+
+      {/* Bottom takeaway */}
+      <rect x="28" y="258" width="784" height="30" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="420" y="277" textAnchor="middle" fontSize="10.1" fontWeight="650" fill="var(--ok)">
+        Core Habit: Every security design starts by drawing what you protect, who can touch it, and every dashed Trust Boundary.
+      </text>
+    </svg>
+  );
+}
+
 function TrustBoundaryStrideSvg() {
   return (
     <svg
@@ -166,6 +298,72 @@ export const foundationsAndPrinciplesTopic: Topic = {
       ],
       slides: [
         {
+          id: 'everyday-web-app-threat-intro',
+          title: 'Start Here: An Everyday Web App & Three Things Attackers Try',
+          subtitle: 'Before acronyms or formulas, trace what happens when Alice fetches receipt #42',
+          tag: 'Concept · Zero-Jargon On-Ramp',
+          fragments: 1,
+          takeaway:
+            'Security starts with a concrete data flow: name the asset worth protecting, draw dashed trust boundaries where control changes hands, and check what breaks Confidentiality, Integrity, or Availability.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <EverydayReceiptAppSvg />
+              <Fragment index={1} focusMode="highlight">
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Plain-English Vocabulary Primer
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                      <strong>Asset:</strong> Data or service worth protecting (here, receipts in the database).{' '}
+                      <strong>Adversary:</strong> Anyone trying to break your rules (a snooping customer, stolen laptop,
+                      or botnet). <strong>Trust Boundary:</strong> Any seam where control changes hands (browser to
+                      server, or server to database).
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      CIA Goals &amp; AAA Checks
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                      <strong>CIA Triad:</strong> Keep data secret (<em>Confidentiality</em>), unaltered (
+                      <em>Integrity</em>), and reachable (<em>Availability</em>). <strong>AAA:</strong> Prove who called
+                      (<em>Authentication</em>), check what they may do (<em>Authorization</em>), and record who did
+                      what (<em>Auditing</em>).
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                If you are starting Computer Security cold, read the diagram above from left to right. Imagine a tiny
+                online receipt app with just three boxes: <strong>Alice&apos;s Browser</strong>, a{' '}
+                <strong>Receipt Server</strong>, and a <strong>Payments Database</strong> storing two rows:{' '}
+                <code>#42 Alice: $50</code> and <code>#43 Bob: $900</code>.
+              </p>
+              <p>
+                Notice the two red dashed vertical lines labeled <strong>TRUST BOUNDARY</strong>. The server cannot
+                blindly trust bytes coming from Alice&apos;s browser because Alice controls that browser—she can edit
+                any URL, cookie, or request body. Likewise, the database sits behind a second trust boundary so random
+                internet traffic can never query tables directly.
+              </p>
+              <p>
+                Now look at the three colored cards across the bottom. Every everyday attack falls into one of three
+                goals known as the <strong>CIA Triad</strong>: (1) reading Bob&apos;s private receipt breaks{' '}
+                <strong>Confidentiality</strong>; (2) changing a $50 payment to $5 breaks <strong>Integrity</strong>;
+                (3) flooding the server so real customers cannot check out breaks <strong>Availability</strong>. The
+                Receipt Server prevents these using three concrete checks called <strong>AAA</strong>: verify who Alice
+                is (<strong>Authentication</strong>), check that Alice owns receipt <code>#42</code> and not{' '}
+                <code>#43</code> (<strong>Authorization</strong>), and write a tamper-evident log entry (
+                <strong>Auditing</strong>).
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'threat-model-cia-aaa',
           title: 'What Are We Protecting? Threat Models, CIA & AAA',
           subtitle: 'Security is meaningless without specifying an Asset, an Adversary, and a Trust Boundary',
@@ -228,27 +426,32 @@ export const foundationsAndPrinciplesTopic: Topic = {
           notes: (
             <>
               <p>
-                Asking "is this system secure?" without a threat model is ill-posed. Security is always relative to an{' '}
-                <strong>adversary model</strong>: an encrypted disk protects Confidentiality against a stolen laptop,
-                but offers zero protection against a compromised root shell while mounted!
+                Now that you have seen the receipt app diagram on Slide 1, this slide turns that intuition into a
+                repeatable formula. Read the three steps inside the derivation box from top to bottom.
               </p>
-              <ul>
-                <li>
-                  <strong>Non-Repudiation:</strong> Often paired with Auditing, non-repudiation ensures an actor cannot
-                  plausibly deny performing a recorded operation (typically via cryptographic signatures and append-only
-                  logs).
-                </li>
-                <li>
-                  <strong>Adversary Capability Tiers:</strong> Passive network observer (sniffs unencrypted traffic),
-                  active network attacker (drops, replays, or injects packets), unprivileged local user, or compromised
-                  internal microservice.
-                </li>
-              </ul>
+              <p>
+                <strong>Step 1</strong> lists the three guarantees you must state in plain sentences before picking any
+                defense: which data stays secret (<strong>Confidentiality</strong>), which records cannot be secretly
+                altered (<strong>Integrity</strong>), and what must keep responding (<strong>Availability</strong>).
+                <strong>Step 2</strong> asks you to combine Assets, Adversary Capabilities (e.g., an anonymous user on
+                the internet vs. a rogue insider with database access), and Trust Boundaries. Asking &ldquo;is this
+                encrypted disk secure?&rdquo; is meaningless until you name the adversary: encryption stops a thief who
+                steals a powered-off laptop, but does nothing if malware runs inside your unlocked root shell.
+              </p>
+              <p>
+                <strong>Step 3</strong> gives a small worked comparison for Risk. Suppose Bug A has a{' '}
+                <strong>1-in-10</strong> yearly chance (<code>0.1</code>) of exposing <strong>1 customer</strong>
+                &apos;s receipt (impact <code>$1,000</code>), so its expected risk is <code>0.1 × $1,000 = $100</code>.
+                Bug B has a <strong>1-in-100</strong> chance (<code>0.01</code>) of exposing{' '}
+                <strong>10,000 customers</strong> (impact <code>$10,000,000</code>), giving{' '}
+                <code>0.01 × $10,000,000 = $100,000</code>. Even though Bug B is 10× rarer, its massive{' '}
+                <strong>Blast Radius</strong> makes it 1,000× more urgent to fix.
+              </p>
               <Callout kind="invariant" title="Don't Confuse Authentication With Authorization">
-                A valid login or TLS client certificate proves <em>who</em> the caller is (<strong>Authentication</strong>
-                ), not <em>what</em> they may modify (<strong>Authorization</strong>). Broken object-level
-                authorization happens when a service checks "is the user logged in?" and skips "does this user own
-                record #42?".
+                A valid login or certificate proves <em>who</em> the caller is (<strong>Authentication</strong>), not{' '}
+                <em>what</em> they may modify (<strong>Authorization</strong>). In our receipt app, checking only
+                &ldquo;is Alice logged in?&rdquo; without checking &ldquo;does Alice own receipt #43?&rdquo; is how
+                real-world object-level data leaks happen.
               </Callout>
             </>
           ),
@@ -361,34 +564,34 @@ export const foundationsAndPrinciplesTopic: Topic = {
           notes: (
             <>
               <p>
-                Jerome Saltzer and Michael Schroeder published their eight protection principles in 1975 in{' '}
-                <em>The Protection of Information in Computer Systems</em>. Five decades later, nearly every critical
-                cloud or kernel vulnerability maps directly to violating one of them:
+                Jerome Saltzer and Michael Schroeder published their eight classic protection principles in 1975, and
+                almost every modern cloud or kernel breach still violates at least one of them. Walk down the five
+                steps in the state trace above to watch how each rule mutates a request lifecycle:
               </p>
-              <ul>
-                <li>
-                  <strong>Fail-Safe Defaults vs. Blocklists:</strong> A firewall or Cross-Origin Resource Sharing rule
-                  that permits everything except known bad patterns fails open whenever a new encoding or bypass
-                  appears. Default-deny fails closed.
-                </li>
-                <li>
-                  <strong>Complete Mediation in UNIX/POSIX:</strong> Notice that classical POSIX <code>open(2)</code>{' '}
-                  violates strict Complete Mediation for performance: permissions are checked at <code>open()</code>,
-                  and subsequent <code>read()</code>/<code>write()</code> calls on the open file descriptor succeed even
-                  after <code>chmod 000</code>! Modern cloud policies mitigate this with short-lived tokens and active
-                  revocation checks.
-                </li>
-                <li>
-                  <strong>Separation of Privilege:</strong> Require two or more independent conditions (e.g., two keys,
-                  Multi-Factor Authentication, or two-person code/deploy review) so no single failure or insider grants
-                  unilateral control.
-                </li>
-                <li>
-                  <strong>Least Common Mechanism:</strong> Shared CPU caches (Spectre/Meltdown side channels), shared
-                  multi-tenant databases without row isolation, and shared temporary directories (<code>/tmp</code>{' '}
-                  symlink races) all stem from sharing mechanisms across trust boundaries.
-                </li>
-              </ul>
+              <p>
+                Start at <strong>Fail-Safe Defaults</strong>: the policy engine begins at <code>DENY</code>, so any
+                unrecognized request or typo fails closed instead of accidentally letting everyone in. At{' '}
+                <strong>Complete Mediation</strong>, the system checks current permissions on <em>every</em> read and
+                write—not just once at login. (Notice a classic systems trade-off: standard UNIX/POSIX{' '}
+                <code>open()</code> checks permissions once when opening a file, so later <code>read()</code> calls on
+                that open file handle keep working even after permissions are revoked! Cloud APIs fix that with
+                short-lived tokens.)
+              </p>
+              <p>
+                At <strong>Least Privilege</strong>, the worker drops broad administrator rights immediately after
+                startup and keeps only <code>read(tenant_A)</code>. At <strong>Separation of Privilege</strong>, high-stakes
+                actions require two independent checks—such as Multi-Factor Authentication (MFA, e.g., password plus
+                hardware key) or two-person deploy approval. Finally, compare the red <strong>Broken Counterexample</strong>{' '}
+                row at the bottom: a blocklist default combined with stale login-time permissions and wildcard{' '}
+                <code>*:*</code> rights guarantees a single bug leaks revoked data.
+              </p>
+              <p>
+                The two bottom cards round out the remaining four principles: keep security code small enough to audit
+                (<strong>Economy of Mechanism</strong>), avoid sharing mutable state or CPU caches across tenants (
+                <strong>Least Common Mechanism</strong>), keep controls usable so engineers do not bypass them (
+                <strong>Psychological Acceptability</strong>), and assume attackers know your design so only keys stay
+                secret (<strong>Open Design</strong>).
+              </p>
             </>
           ),
           references: [
@@ -474,29 +677,31 @@ export const foundationsAndPrinciplesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the crucial distinction between three terms that engineers frequently conflate:
+                Look at the horizontal log-scale bar chart above. Every bar measures the <strong>Trusted Computing Base
+                (TCB)</strong> in Source Lines of Code (<code>SLOC</code>)—meaning all the code that <em>must</em> be
+                bug-free for your security boundary to hold. Because the chart defaults to a base-10 log scale, each
+                step right is a <strong>10× jump</strong> in code you have to trust!
               </p>
-              <ul>
-                <li>
-                  <strong>Trusted Computing Base (TCB):</strong> Everything you <em>depend on</em> not to fail. If your
-                  policy engine runs inside a 30-million-line monolithic OS kernel with third-party device drivers in the
-                  same address space, every driver is part of your TCB!
-                </li>
-                <li>
-                  <strong>Attack Surface:</strong> Every interface where an untrusted principal can supply input.
-                  Removing unused endpoints and parsing untrusted bytes inside sandboxed workers shrinks the attack
-                  surface touching the TCB.
-                </li>
-                <li>
-                  <strong>Blast Radius:</strong> The maximum damage when a component <em>is</em> compromised (number of
-                  tenants, keys, or hosts affected).
-                </li>
-              </ul>
+              <p>
+                At the top, the formally verified <code>seL4</code> microkernel needs only <code>~9,300 SLOC</code> in
+                its trusted core, small enough for mathematical proofs. A privilege-separated daemon like OpenSSH
+                (splitting complex packet parsing into an unprivileged child process) keeps its privileged monitor around{' '}
+                <code>10k–20k SLOC</code>. Rust&apos;s Firecracker microVM monitor sits around <code>~50,000 SLOC</code>.
+                By contrast, a monolithic OS kernel puts roughly <code>30 million SLOC</code>—every driver, filesystem,
+                and network parser—into the same privileged Ring 0 space, so a single driver bug can compromise the
+                entire machine.
+              </p>
+              <p>
+                Keep these three words distinct: the <strong>TCB</strong> is the core you depend on not to fail; the{' '}
+                <strong>Attack Surface</strong> is every door where untrusted input can enter (open ports, file parsers,
+                system calls); and the <strong>Blast Radius</strong> is how much gets damaged when one layer fails.
+                Moving risky parsers outside the TCB protects the core even when an outer parser is exploited.
+              </p>
               <Callout kind="production" title="OpenSSH Privilege Separation">
                 Provos, Friedl &amp; Honeyman (USENIX Security 2003) split OpenSSH <code>sshd</code> into an
-                unprivileged pre-authentication network child (exposed to complex packet parsing) and a tiny
-                privileged monitor over a narrow pipe. Remote memory bugs in the parser cannot directly steal host keys
-                or spawn root shells.
+                unprivileged pre-authentication network child (handling complex untrusted packet parsing) and a tiny
+                privileged monitor talking over a narrow pipe. Remote memory bugs in the parser cannot steal host keys
+                or spawn root shells directly.
               </Callout>
             </>
           ),
@@ -614,25 +819,29 @@ export const foundationsAndPrinciplesTopic: Topic = {
           notes: (
             <>
               <p>
-                Developed at Microsoft (Praerit Garg &amp; Loren Kohnfelder, 1999) and popularized in Adam Shostack's{' '}
-                <em>Threat Modeling</em>, <strong>STRIDE</strong> prevents teams from hyper-focusing on one threat
-                (e.g., SQL injection) while forgetting Repudiation or Denial of Service.
+                Read the <strong>Data Flow Diagram (DFD)</strong> across the middle row from left to right. It is the
+                same web-app shape from Slide 1, expanded by one hop: <strong>Browser Client</strong> →{' '}
+                <strong>API Gateway</strong> → <strong>Billing Worker</strong> → <strong>Ledger Database</strong>. Notice
+                the two red dashed vertical lines: <code>BOUNDARY 1</code> marks untrusted internet traffic entering
+                your system, and <code>BOUNDARY 2</code> marks compute processes accessing high-sensitivity financial
+                records.
               </p>
-              <ul>
-                <li>
-                  <strong>Processes</strong> face all 6 STRIDE threats.
-                </li>
-                <li>
-                  <strong>Data Flows</strong> face Tampering, Information Disclosure, and Denial of Service.
-                </li>
-                <li>
-                  <strong>Data Stores</strong> face Tampering, Information Disclosure, Denial of Service, and often
-                  Repudiation (if audit logs are stored unprotected).
-                </li>
-                <li>
-                  <strong>External Interactors</strong> (users, third-party webhooks) face Spoofing and Repudiation.
-                </li>
-              </ul>
+              <p>
+                Microsoft engineers Praerit Garg and Loren Kohnfelder created <strong>STRIDE</strong> in 1999 so teams
+                stop guessing threats from memory and instead inspect <em>every</em> boundary crossing using six
+                categories (shown in the top and bottom cards): <strong>S</strong>poofing (pretending to be another user),{' '}
+                <strong>T</strong>ampering (modifying bytes in transit or storage), <strong>R</strong>epudiation
+                (denying an action because logs are missing), <strong>I</strong>nformation Disclosure (leaking private
+                data), <strong>D</strong>enial of Service (overloading resources), and <strong>E</strong>levation of
+                Privilege (a worker gaining admin rights).
+              </p>
+              <p>
+                In practice, walk each element systematically: external callers raise <em>Spoofing</em> and{' '}
+                <em>Repudiation</em> concerns; network arrows crossing a boundary face <em>Tampering</em>,{' '}
+                <em>Information Disclosure</em>, and <em>DoS</em>; databases face <em>Tampering</em>,{' '}
+                <em>Disclosure</em>, <em>DoS</em>, and <em>Repudiation</em> if logs are editable; and processes like the
+                Billing Worker must be checked against all six letters.
+              </p>
             </>
           ),
           references: [
@@ -688,21 +897,26 @@ export const foundationsAndPrinciplesTopic: Topic = {
           notes: (
             <>
               <p>
-                Bruce Schneier introduced Attack Trees (1999) to make threat prioritization quantitative rather than
-                speculative:
+                Walk through the three-step <strong>Attack Tree</strong> derivation above to see why attackers think
+                like bargain hunters. The root goal is stealing the customer ledger. There are two ways to reach it:
+                <strong>Branch A</strong> (phishing an admin Virtual Private Network, or VPN, credential for{' '}
+                <code>$500</code>) <em>OR</em> <strong>Branch B</strong> (exploiting the public API for{' '}
+                <code>$8,000</code> <em>AND</em> pivoting laterally to the database for <code>$7,000</code>).
               </p>
-              <ul>
-                <li>
-                  <strong>Node Attributes:</strong> Leaves can carry estimated monetary cost, time required, skill
-                  level, detectability (noise), or success probability.
-                </li>
-                <li>
-                  <strong>Independent AND Probability:</strong> If an attacker needs two independent barriers to fail
-                  with probabilities <MathFormula tex="p_1" /> and <MathFormula tex="p_2" />, the AND node probability
-                  drops to <MathFormula tex="p_1 \cdot p_2" />. Watch out for <em>correlated</em> failures (shared
-                  credentials or shared single points of failure), where <MathFormula tex="P(A \land B) \approx P(A)" />!
-                </li>
-              </ul>
+              <p>
+                Step 2 evaluates the <strong>AND</strong> branch by <em>adding</em> costs because the attacker must
+                defeat both sequential locks: <code>$8,000 + $7,000 = $15,000</code>. If two barriers are truly
+                independent with failure probabilities <MathFormula tex="p_1" /> and <MathFormula tex="p_2" />, the
+                combined probability also drops sharply to <MathFormula tex="p_1 \cdot p_2" />. (Watch out for shared
+                passwords or single points of failure: correlated failures collapse back to{' '}
+                <MathFormula tex="P(A \land B) \approx P(A)" />!)
+              </p>
+              <p>
+                Step 3 reveals the punchline: an <strong>OR</strong> root takes the <em>minimum</em> cost across all
+                available paths, so <code>min($500, $15,000) = $500</code>. Even if your team spends a quarter raising
+                the API exploit cost to <code>$50,000</code>, real attackers still walk through the <code>$500</code>{' '}
+                phishing leaf. Always find and eliminate the cheapest OR branch first.
+              </p>
             </>
           ),
           references: [
@@ -791,14 +1005,24 @@ export const foundationsAndPrinciplesTopic: Topic = {
           notes: (
             <>
               <p>
-                Obscurity is acceptable <em>only</em> as minor noise-reduction telemetry (for example, moving SSH off port
-                22 to reduce automated scanner log spam) <strong>never</strong> as a replacement for authentication or
-                authorization.
+                Compare the four bars in the linear-scale chart above. Every bar assumes an attacker has already
+                landed <em>one</em> initial foothold—a stolen developer token, a buggy plugin, or a leaked URL—and asks
+                what percentage of your customer fleet is now exposed.
               </p>
               <p>
-                <strong>Cell-Based Architecture:</strong> Large cloud providers partition control and data planes into
-                bounded cells (e.g., 1,000 customers per cell with independent databases, compute pools, and key rings).
-                Blast radius is treated as a hard architectural invariant, just like latency SLOs.
+                The top two bars both reach <strong>100% fleet compromise</strong>. <em>Security by Obscurity</em>{' '}
+                (hiding an unauthenticated <code>/internal-admin-v2</code> URL) fails catastrophically the instant one
+                log file or browser history leaks that path, violating Auguste Kerckhoffs&apos;s 1883 principle that a
+                system must remain secure even when its design is public. A <em>Single Perimeter Gate</em> (hardened VPN
+                edge, flat internal network) looks strong from outside, but once inside, shared database keys expose
+                every tenant at once.
+              </p>
+              <p>
+                The third bar adds layered checks (<em>Defense-in-Depth</em>), cutting exposure to ~45%, but a single
+                shared database remains a single point of failure. The bottom bar shows <strong>Cell-Based
+                Compartmentalization</strong>: splitting customers into 10 independent cells—each with its own compute
+                pool, database, and encryption keys—caps even a total cell breach at <strong>10%</strong>. Treat
+                blast radius as a hard engineering budget just like latency Service Level Objectives (SLOs).
               </p>
             </>
           ),

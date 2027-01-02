@@ -377,8 +377,8 @@ export function SubstitutionAlphaHygieneLab() {
               )}
 
               {/* Root + */}
-              <rect x="234" y="34" width="56" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-              <text x="262" y="51" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              <rect x="226" y="34" width="72" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+              <text x="262" y="51" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 Add (+)
               </text>
 
@@ -791,14 +791,14 @@ export function SubstitutionAlphaHygieneLab() {
                 </g>
               ) : (
                 <g className="sub-lab-anim">
-                  <rect x="577" y="48" width="72" height="26" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
-                  <text x="613" y="65" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                  <rect x="568" y="48" width="90" height="26" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+                  <text x="613" y="65" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                     λ. (outer)
                   </text>
                   <line x1="613" y1="74" x2="613" y2="90" stroke="var(--border-strong)" strokeWidth="1.5" />
 
-                  <rect x="577" y="90" width="72" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-                  <text x="613" y="107" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                  <rect x="568" y="90" width="90" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+                  <text x="613" y="107" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                     λ. (inner)
                   </text>
                   <line x1="613" y1="116" x2="613" y2="132" stroke="var(--border-strong)" strokeWidth="1.5" />

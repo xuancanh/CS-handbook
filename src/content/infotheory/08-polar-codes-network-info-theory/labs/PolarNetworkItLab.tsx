@@ -43,7 +43,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'polar-4bit-tree',
     shortLabel: '1. 4-Bit Polarization Tree',
     title: 'Arıkan 4-Bit Channel Polarization Tree on BEC(ε)',
-    subtitle: 'Applying G₄ = B₄ F⊗² across 4 identical Binary Erasure Channels BEC(ε = 0.50)',
+    subtitle: 'Applying G₄ = B₄ F⊗² across 4 identical Binary Erasure Channels BEC(ε)',
     questionStem:
       'Four identical BEC(0.50) wires each carry 0.50 bit (total 2.00 bits). After 2 levels of Arıkan polarization (W⁻⁻, W⁻⁺, W⁺⁻, W⁺⁺), what are the polarized capacities I(W⁻⁻) and I(W⁺⁺) and total capacity?',
     options: [
@@ -422,37 +422,37 @@ export function PolarNetworkItLab() {
                 </text>
 
                 {[
-                  { name: 'u₁ (W⁻⁻)', cap: capMM, frozen: capMM < capPM && capMM <= capMP, y: 66 },
-                  { name: 'u₂ (W⁻⁺)', cap: capMP, frozen: capMP <= capPM, y: 110 },
-                  { name: 'u₃ (W⁺⁻)', cap: capPM, frozen: false, y: 154 },
-                  { name: 'u₄ (W⁺⁺)', cap: capPP, frozen: false, y: 198 },
+                  { name: 'u₁ (W⁻⁻)', cap: capMM, y: 66 },
+                  { name: 'u₂ (W⁻⁺)', cap: capMP, y: 110 },
+                  { name: 'u₃ (W⁺⁻)', cap: capPM, y: 154 },
+                  { name: 'u₄ (W⁺⁺)', cap: capPP, y: 198 },
                 ].map((ch, idx) => {
-                  const barW = Math.max(8, ch.cap * 320);
+                  const barW = Math.max(6, ch.cap * 270);
                   const tone = idx < 2 ? 'var(--danger)' : 'var(--ok)';
                   return (
                     <g key={ch.name}>
-                      <rect x="26" y={ch.y - 14} width="122" height="28" rx="6" fill="var(--bg-subtle)" stroke={tone} />
-                      <text x="87" y={ch.y + 4} textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill={tone}>
+                      <rect x="24" y={ch.y - 14} width="118" height="28" rx="6" fill="var(--bg-subtle)" stroke={tone} />
+                      <text x="83" y={ch.y + 4} textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill={tone}>
                         {ch.name}
                       </text>
 
                       {/* Stage 1 node */}
                       {showSetup && (
                         <>
-                          <line x1="148" y1={ch.y} x2="218" y2={ch.y} stroke="var(--border-strong)" strokeWidth="1.5" />
-                          <rect x="218" y={ch.y - 14} width="128" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--accent)" />
-                          <text x="282" y={ch.y + 4} textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--accent)">
+                          <line x1="142" y1={ch.y} x2="206" y2={ch.y} stroke="var(--border-strong)" strokeWidth="1.5" />
+                          <rect x="206" y={ch.y - 14} width="128" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--accent)" />
+                          <text x="270" y={ch.y + 4} textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--accent)">
                             {idx < 2 ? `W⁻: I=${(1 - epsMinus).toFixed(3)}` : `W⁺: I=${(1 - epsPlus).toFixed(3)}`}
                           </text>
                         </>
                       )}
 
                       {/* Capacity bar */}
-                      <rect x="372" y={ch.y - 10} width="320" height="20" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
+                      <rect x="358" y={ch.y - 10} width="270" height="20" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
                       {showRates && (
-                        <rect x="372" y={ch.y - 10} width={barW} height="20" rx="4" fill={tone} opacity="0.85" />
+                        <rect x="358" y={ch.y - 10} width={barW} height="20" rx="4" fill={tone} opacity="0.85" />
                       )}
-                      <text x="704" y={ch.y + 4} fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                      <text x="640" y={ch.y + 4} fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                         {showRates ? `I = ${ch.cap.toFixed(4)} (${idx < 2 ? 'Freeze=0' : 'Info Bit'})` : `Raw I = ${(1 - becEps).toFixed(2)}`}
                       </text>
                     </g>
@@ -467,7 +467,7 @@ export function PolarNetworkItLab() {
                   Short-Block Control Channel (N = 128, k = 64, R = 0.5) — Polar SC vs. CA-SCL vs. QC-LDPC
                 </text>
                 <text x="20" y="38" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                  Trade-off: Reliability (Block Error Rate at 3.0 dB) vs. Hardware Decoder Latency &amp; Throughput
+                  Relative BLER at 3.0 dB (shorter bar = fewer errors) vs. Hardware Decoder Latency &amp; Throughput
                 </text>
 
                 {[
@@ -475,7 +475,7 @@ export function PolarNetworkItLab() {
                     title: '1. Plain Polar SC (L = 1)',
                     bler: '~1.4 × 10⁻² (Weak at N=128)',
                     lat: 'Sequential O(N log N) · No list sort',
-                    w: 280,
+                    w: 168,
                     tone: 'var(--warn)',
                     y: 66,
                   },
@@ -483,32 +483,32 @@ export function PolarNetworkItLab() {
                     title: '2. 5G NR Polar CA-SCL (L = 8 + CRC-11)',
                     bler: '~9.0 × 10⁻⁴ (Zero error floor!)',
                     lat: 'L=8 path forks + CRC check (N ≤ 1024)',
-                    w: 110,
+                    w: 64,
                     tone: 'var(--ok)',
                     y: 122,
                   },
                   {
                     title: '3. Short QC-LDPC (Min-Sum, 20 iters)',
                     bler: '~2.5 × 10⁻³ (4-cycle trapping floor)',
-                    lat: 'Parallel barrel-shifter (Wins at N ≥ 4096)',
-                    w: 175,
+                    lat: 'Parallel barrel-shifter (Wins N ≥ 4096)',
+                    w: 108,
                     tone: 'var(--accent)',
                     y: 178,
                   },
                 ].map((row) => (
                   <g key={row.title}>
-                    <rect x="26" y={row.y - 12} width="768" height="44" rx="7" fill="var(--bg-subtle)" stroke={row.tone} />
-                    <text x="42" y={row.y + 6} fontSize="9" fontWeight="700" fill={row.tone}>
+                    <rect x="24" y={row.y - 12} width="772" height="44" rx="7" fill="var(--bg-subtle)" stroke={row.tone} />
+                    <text x="40" y={row.y + 6} fontSize="9" fontWeight="700" fill={row.tone}>
                       {row.title}
                     </text>
-                    <text x="42" y={row.y + 22} fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                    <text x="40" y={row.y + 22} fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                       {row.lat}
                     </text>
                     {showSetup && (
                       <>
-                        <rect x="408" y={row.y - 2} width="240" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-                        <rect x="408" y={row.y - 2} width={row.w * 0.78} height="18" rx="4" fill={row.tone} opacity="0.85" />
-                        <text x="658" y={row.y + 11} fontSize="8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                        <rect x="372" y={row.y - 1} width="184" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+                        <rect x="372" y={row.y - 1} width={row.w} height="18" rx="4" fill={row.tone} opacity="0.85" />
+                        <text x="568" y={row.y + 12} fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                           {showRates ? row.bler : 'Click Next'}
                         </text>
                       </>
@@ -527,39 +527,60 @@ export function PolarNetworkItLab() {
                   Zone A &amp; Zone B compress independently; joint collector recovers both losslessly!
                 </text>
 
-                {/* Left: Rate Region Graph */}
-                <rect x="24" y="52" width="380" height="180" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-                <line x1="66" y1="208" x2="366" y2="208" stroke="var(--text-muted)" strokeWidth="1.5" />
-                <line x1="66" y1="208" x2="66" y2="70" stroke="var(--text-muted)" strokeWidth="1.5" />
-                <text x="366" y="223" textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">R₁ (bits)</text>
-                <text x="58" y="76" textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">R₂</text>
+                {/* Left: Dynamic Rate Region Graph (origin 66,208; scale r in [0..1.55] -> x: +160px/bit, y: -96px/bit) */}
+                {(() => {
+                  const sx = (r: number) => 66 + r * 160;
+                  const sy = (r: number) => 208 - r * 96;
+                  const xCond = sx(hCond);
+                  const yCond = sy(hCond);
+                  const xOne = sx(1.0);
+                  const yOne = sy(1.0);
+                  return (
+                    <>
+                      <rect x="24" y="52" width="380" height="180" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+                      <line x1="66" y1="208" x2="366" y2="208" stroke="var(--text-muted)" strokeWidth="1.5" />
+                      <line x1="66" y1="208" x2="66" y2="66" stroke="var(--text-muted)" strokeWidth="1.5" />
+                      <text x="366" y="223" textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">R₁ (bits)</text>
+                      <text x="58" y="74" textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">R₂</text>
 
-                {/* Naive corner (1, 1) */}
-                <circle cx="266" cy="96" r="5" fill="var(--danger)" />
-                <text x="276" y="99" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-                  Naive (1.0, 1.0) = 2.00 b
-                </text>
+                      {showSetup && (
+                        <polygon
+                          points={`${xCond},70 356,70 356,${yCond} ${xOne},${yCond} ${xCond},${yOne}`}
+                          fill="var(--ok-soft)"
+                          stroke="var(--ok)"
+                          strokeWidth="2"
+                        />
+                      )}
 
-                {showSetup && (
-                  <polygon
-                    points={`166,70 366,70 366,152 266,152 166,96`}
-                    fill="var(--ok-soft)"
-                    stroke="var(--ok)"
-                    strokeWidth="2"
-                  />
-                )}
-                {showRates && (
-                  <>
-                    <circle cx="266" cy="152" r="5.5" fill="var(--ok)" />
-                    <text x="274" y="164" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                      (1.00, {hCond.toFixed(2)})
-                    </text>
-                    <circle cx="166" cy="96" r="5.5" fill="var(--ok)" />
-                    <text x="174" y="92" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                      ({hCond.toFixed(2)}, 1.00)
-                    </text>
-                  </>
-                )}
+                      {/* Naive corner (1, 1) */}
+                      <circle cx={xOne} cy={yOne} r="5" fill="var(--danger)" />
+                      <text x={xOne + 8} y={yOne - 4} fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                        Naive (1.0, 1.0) = 2.00 b
+                      </text>
+
+                      {showRates && (
+                        <>
+                          <circle cx={xOne} cy={yCond} r="5.5" fill="var(--ok)" />
+                          <text x={xOne + 8} y={Math.min(200, yCond + 12)} fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                            (1.00, {hCond.toFixed(2)})
+                          </text>
+                          <circle cx={xCond} cy={yOne} r="5.5" fill="var(--ok)" />
+                          <text
+                            x={hCond > 0.72 ? xCond - 8 : xCond + 8}
+                            y={hCond > 0.72 ? yOne + 14 : yOne - 8}
+                            textAnchor={hCond > 0.72 ? 'end' : 'start'}
+                            fontSize="7.5"
+                            fontWeight="700"
+                            fontFamily="var(--font-mono)"
+                            fill="var(--ok)"
+                          >
+                            ({hCond.toFixed(2)}, 1.00)
+                          </text>
+                        </>
+                      )}
+                    </>
+                  );
+                })()}
 
                 {/* Right summary */}
                 <rect x="424" y="52" width="372" height="180" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" />
@@ -595,13 +616,15 @@ export function PolarNetworkItLab() {
 
                 {/* Pentagon plot */}
                 <rect x="24" y="52" width="380" height="180" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-                <line x1="66" y1="206" x2="360" y2="206" stroke="var(--text-muted)" strokeWidth="1.5" />
-                <line x1="66" y1="206" x2="66" y2="70" stroke="var(--text-muted)" strokeWidth="1.5" />
+                <line x1="66" y1="206" x2="366" y2="206" stroke="var(--text-muted)" strokeWidth="1.5" />
+                <line x1="66" y1="206" x2="66" y2="66" stroke="var(--text-muted)" strokeWidth="1.5" />
+                <text x="366" y="221" textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">R₁ (bits/use)</text>
+                <text x="58" y="74" textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">R₂</text>
 
                 {/* TDMA line (0,1) to (1,0) */}
                 <line x1="66" y1="90" x2="296" y2="206" stroke="var(--warn)" strokeWidth="1.8" strokeDasharray="4 3" />
                 <circle cx="181" cy="148" r="5" fill="var(--warn)" />
-                <text x="190" y="156" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+                <text x="173" y="163" textAnchor="end" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
                   TDMA (0.50, 0.50)
                 </text>
 
@@ -616,12 +639,15 @@ export function PolarNetworkItLab() {
                 {showRates && (
                   <>
                     <circle cx="159" cy="90" r="5.5" fill="var(--ok)" />
-                    <text x="166" y="84" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                    <text x="166" y="84" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                       SIC Corner A (0.404, 1.000)
                     </text>
                     <circle cx="296" cy="159" r="5.5" fill="var(--ok)" />
-                    <text x="220" y="176" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                      SIC B (1.000, 0.404)
+                    <text x="304" y="155" fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                      SIC B
+                    </text>
+                    <text x="304" y="166" fontSize="7.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                      (1.000, 0.404)
                     </text>
                   </>
                 )}

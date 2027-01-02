@@ -625,8 +625,8 @@ function RingAttentionSvg() {
       <text x="524" y="27" fontSize="10.8" fontWeight="700" fill="var(--ok)">
         Zig-Zag Causal Load Balancing
       </text>
-      <text x="524" y="42" fontSize="8.8" fill="var(--text-muted)">
-        Naive split starves GPU 0 (mostly masked); Zig-Zag equalizes!
+      <text x="524" y="42" fontSize="8.1" fill="var(--text-muted)">
+        Naive split starves GPU 0 (masked); Zig-Zag equalizes!
       </text>
 
       {[
@@ -755,18 +755,18 @@ function FleetFailuresSvg() {
 
   return (
     <svg
-      viewBox="0 0 820 212"
+      viewBox="0 0 820 220"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Published Meta Llama 3 405B 54-day reliability breakdown showing 419 unexpected interruptions with 78 percent hardware faults and exponential synchronous cluster failure probability"
     >
       {/* Left: Exponential Survival Cliff */}
-      <rect x="8" y="6" width="380" height="200" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="8" y="6" width="380" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="24" y="27" fontSize="10.8" fontWeight="700" fill="var(--text)">
         Synchronous Failure Math: P(Fail/Day) = 1 − (1−p)ᴺ
       </text>
-      <text x="24" y="42" fontSize="8.9" fill="var(--text-muted)">
-        Even if 1 GPU is 99.98% reliable/day (p = 0.0002), 1 bad GPU stalls ALL N!
+      <text x="24" y="42" fontSize="8.6" fill="var(--text-muted)">
+        Illustrative p = 2×10⁻⁴/GPU/d (99.98% uptime): 1 bad GPU stalls ALL N!
       </text>
 
       {[
@@ -789,13 +789,16 @@ function FleetFailuresSvg() {
           </g>
         );
       })}
+      <text x="24" y="201" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Toy p=2×10⁻⁴ → MTBF ≈ 7.3h (Llama 3 actual: ~4.7×10⁻⁴ → 3.1h)
+      </text>
 
       {/* Right: Llama 3 405B 54-Day Real Telemetry */}
-      <rect x="402" y="6" width="410" height="200" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <rect x="402" y="6" width="410" height="208" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
       <text x="418" y="27" fontSize="10.8" fontWeight="700" fill="var(--danger)">
         Llama 3 405B Production Telemetry (Dubey et al., 2024)
       </text>
-      <text x="418" y="42" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="418" y="42" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
         419 unexpected interruptions in 54 days → ~1 every 3.1 hrs!
       </text>
 
@@ -818,8 +821,8 @@ function FleetFailuresSvg() {
         );
       })}
 
-      <text x="418" y="196" fontSize="9.2" fontWeight="700" fill="var(--ok)">
-        78% Hardware-Attributed · Yet Effective Training Time &gt; 90% via Auto-Recovery!
+      <text x="418" y="201" fontSize="8.5" fontWeight="700" fill="var(--ok)">
+        78% HW-attributed · &gt;90% effective train time via auto-recovery
       </text>
     </svg>
   );
@@ -1565,14 +1568,40 @@ export const tensorPipelineContextParallelismTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep this table open during architecture reviews. Every axis solves a distinct bottleneck:
+                Keep this table open during architecture reviews. <strong>Always order axes from fastest,
+                highest-frequency fabric outward:</strong>
               </p>
-              <ul>
-                <li><strong>Memory capacity bottleneck:</strong> ZeRO-1/2/3, HSDP, or PP.</li>
-                <li><strong>Per-layer GEMM &amp; activation explosion:</strong> TP + SP (inside NVLink).</li>
-                <li><strong>Long-context (128K–1M+) KV/attention explosion:</strong> CP (Ring, Ulysses, or AllGather-CP).</li>
-                <li><strong>Sparse MoE parameter scaling:</strong> EP (Chapter 9).</li>
-              </ul>
+              <ol>
+                <li>
+                  <strong>TP (+ SP) innermost inside 8-GPU NVLink first:</strong> Layer-level collectives fire{' '}
+                  <code>4×/layer</code> and stall every GEMM if they cross InfiniBand. Cap <code>TP ≤ n_kv_heads</code>{' '}
+                  (~8 max) so you avoid replicating KV projections.
+                </li>
+                <li>
+                  <strong>CP next (when context ≥ 128K):</strong> Place Ring, Ulysses, or AllGather-CP inside the
+                  fastest multi-node pod or NVL72 rack domain to shard attention and KV activations (cap Ulysses at{' '}
+                  <code>c ≤ n_kv_heads</code>).
+                </li>
+                <li>
+                  <strong>PP across pods / inter-node IB:</strong> Only when weights + optimizer states overflow one
+                  fast replica domain, shard depthwise so only tiny <code>[b, s, h]</code> activations cross IB.
+                  Keep <code>p</code> as small as memory permits to shrink the bubble <code>(p−1)/(v·m+p−1)</code>.
+                </li>
+                <li>
+                  <strong>DP / HSDP outermost across the Spine:</strong> Lowest-frequency <code>1×/step</code> gradient
+                  reduction tolerates spine latency. Prefer <strong>HSDP</strong> (FSDP within NVLink + DDP across IB)
+                  when a full replica fits inside 1–2 nodes.
+                </li>
+                <li>
+                  <strong>EP (MoE, Ch 9):</strong> Map sparse expert <code>All-to-All</code> dispatch inside the fast
+                  NVL72 / IB pod domain rather than across top-level spine switches.
+                </li>
+              </ol>
+              <Callout kind="production" title="Default Rule of Thumb">
+                Start simple: if your model fits with <strong>TP (inside NVLink) + FSDP2/HSDP</strong>, skip Pipeline
+                Parallelism to avoid bubble tuning and stage load-imbalance. Add CP only when long sequences blow up
+                KV activations, and add PP only at frontier weight scales.
+              </Callout>
             </>
           ),
           terms: ['4D/5D Parallelism Matrix', 'Expert Parallelism (EP)'],
@@ -1730,6 +1759,14 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                   <strong>466 total interruptions</strong>: 47 planned maintenance events and{' '}
                   <strong>419 unexpected interruptions</strong>—an average <strong>Mean Time Between Failures (MTBF)
                   of ~3.1 hours</strong>!
+                </li>
+                <li>
+                  <strong>Reconciling the two failure rates above:</strong> The left panel uses a conservative
+                  illustrative rate of <code>p = 0.0002/GPU/day</code> (<code>99.98%</code> daily uptime →{' '}
+                  <code>1 − 0.9998¹⁶³⁸⁴ = 96.2%/day</code>, <code>λ = 3.28/day</code>, <code>MTBF ≈ 7.3 hrs</code>).
+                  Llama 3 405B’s real empirical rate was <code>419 / 54 days = 7.76/day</code> (<code>MTBF ≈ 3.1 hrs</code>),
+                  corresponding to <code>p ≈ 4.7 × 10⁻⁴/GPU/day</code>—about <strong>2.4× worse</strong> than the
+                  illustrative baseline!
                 </li>
                 <li>
                   <strong>~78% of all unexpected interruptions were hardware-attributed</strong>, dominated by{' '}

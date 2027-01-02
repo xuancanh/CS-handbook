@@ -19,8 +19,8 @@ function SubspaceClosureSvg() {
     >
       {/* Left: Valid Subspace */}
       <rect x="14" y="10" width="386" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="30" y="33" fontSize="12" fontWeight="700" fill="var(--ok)">
-        A. Valid Subspace: Line Through Origin (Span &#123;u&#125;)
+      <text x="30" y="33" fontSize="11.6" fontWeight="700" fill="var(--ok)">
+        A. Valid Subspace: Line (Span &#123;u&#125;)
       </text>
       <text x="30" y="49" fontSize="10" fill="var(--text-muted)">
         Contains 0, closed under scaling c·u and addition u + v
@@ -311,17 +311,20 @@ export const vectorSpacesAndMatrixMapsTopic: Topic = {
                       1. The Two-Rule Subspace Test
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      A vector space <MathFormula tex="V" /> over <MathFormula tex="\mathbb{R}" /> satisfies 8
-                      addition/scaling axioms; any subset <MathFormula tex="S \subseteq V" /> inherits associativity
-                      and distributivity automatically, so checking closure under{' '}
-                      <MathFormula tex="u + v \in S" /> and <MathFormula tex="\alpha u \in S" /> (with{' '}
-                      <MathFormula tex="0 \in S" /> via <MathFormula tex="\alpha = 0" />) suffices.
+                      A <strong>vector space</strong> <MathFormula tex="V" /> over <MathFormula tex="\mathbb{R}" /> is a
+                      set of vectors obeying the 8 usual rules of addition and scaling. A <strong>subspace</strong>{' '}
+                      <MathFormula tex="S \subseteq V" /> is a flat slice that stays <em>closed</em> (never leaves{' '}
+                      <MathFormula tex="S" />) under <MathFormula tex="u + v \in S" /> and{' '}
+                      <MathFormula tex="\alpha u \in S" />—which also forces <MathFormula tex="0 \in S" /> (set{' '}
+                      <MathFormula tex="\alpha = 0" />).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">2. Beyond ℝⁿ: Functions &amp; Matrices</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      2. Beyond ℝⁿ: Functions &amp; Matrices
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Vectors need not be column arrays: degree-<MathFormula tex="\le d" /> polynomials{' '}
                       <MathFormula tex="\mathcal{P}_d" />, symmetric matrices{' '}
@@ -336,15 +339,23 @@ export const vectorSpacesAndMatrixMapsTopic: Topic = {
           notes: (
             <>
               <p>
-                In systems and Machine Learning (ML), we constantly encounter subsets of{' '}
-                <MathFormula tex="\mathbb{R}^n" />—feature embeddings, gradient vectors, valid portfolio weights, or
-                low-rank matrices. Checking whether a constraint defines a <strong>linear subspace</strong> versus an{' '}
+                Walk across the two panels above before memorizing the axioms: Panel A draws a single line through the
+                origin <MathFormula tex="(0,0)" />—pick <MathFormula tex="u = [2, 1]^T" /> and{' '}
+                <MathFormula tex="2u = [4, 2]^T" />; any sum or scaling (<MathFormula tex="3u - u = [4, 2]^T" />)
+                stays glued to that exact line. Panel B shows two sets that <em>fail</em>: the shifted line{' '}
+                <MathFormula tex="x_1 + x_2 = 1" /> misses the origin (<MathFormula tex="0 + 0 \neq 1" />), and the
+                union of axes contains <MathFormula tex="e_1 = [1, 0]^T" /> and <MathFormula tex="e_2 = [0, 1]^T" />{' '}
+                yet loses their sum <MathFormula tex="e_1 + e_2 = [1, 1]^T" />!
+              </p>
+              <p>
+                In systems and Machine Learning (ML), recognizing a <strong>linear subspace</strong> versus an{' '}
                 <strong>affine set</strong> immediately tells us which algebraic tools apply:
               </p>
               <ul>
                 <li>
                   <strong>Homogeneous constraints (<MathFormula tex="Ax = 0" />):</strong> Always define a subspace
-                  (the nullspace). If <MathFormula tex="Ax_1 = 0" /> and <MathFormula tex="Ax_2 = 0" />, then{' '}
+                  (the nullspace / kernel <MathFormula tex="\mathcal{N}(A) = \ker(A)" />). If{' '}
+                  <MathFormula tex="Ax_1 = 0" /> and <MathFormula tex="Ax_2 = 0" />, then{' '}
                   <MathFormula tex="A(\alpha x_1 + \beta x_2) = 0" />.
                 </li>
                 <li>
@@ -507,17 +518,39 @@ export const vectorSpacesAndMatrixMapsTopic: Topic = {
           notes: (
             <>
               <p>
-                This proof is equivalent to the classic <strong>Steinitz Exchange Lemma</strong>, written directly in
-                matrix form <MathFormula tex="W = U C" /> so you can see the algebraic engine: a wide matrix{' '}
-                <MathFormula tex="C \in \mathbb{R}^{m \times n}" /> with <MathFormula tex="n &gt; m" /> cannot have
-                independent columns!
+                Walk through the 4-step proof above—it is the classic <strong>Steinitz Exchange Lemma</strong> written
+                in matrix language so you can see the exact engine behind why “dimension” is well-defined:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (<MathFormula tex="W = U C" />):</strong> Because <MathFormula tex="U" /> spans{' '}
+                  <MathFormula tex="V" />, every vector <MathFormula tex="w_j" /> in the second basis can be written as
+                  a weighted sum of <MathFormula tex="u_1, \dots, u_m" />. Stacking those weight columns builds an{' '}
+                  <MathFormula tex="m \times n" /> matrix <MathFormula tex="C" />.
+                </li>
+                <li>
+                  <strong>Step 2 (Wide matrix trap):</strong> If <MathFormula tex="n &gt; m" />, then{' '}
+                  <MathFormula tex="C x = 0" /> has more unknowns (<MathFormula tex="n" />) than equations (
+                  <MathFormula tex="m" />). Gaussian elimination yields at most <MathFormula tex="m" /> pivots,
+                  guaranteeing at least <MathFormula tex="n - m \ge 1" /> free variables—and therefore a nonzero vector{' '}
+                  <MathFormula tex="x \neq 0" /> with <MathFormula tex="Cx = 0" />.
+                </li>
+                <li>
+                  <strong>Step 3 (Contradiction):</strong> Plugging that <MathFormula tex="x" /> back into{' '}
+                  <MathFormula tex="W" /> gives <MathFormula tex="Wx = (UC)x = U(Cx) = 0" />, a nontrivial combination
+                  of <MathFormula tex="w_1, \dots, w_n" /> summing to zero—impossible since <MathFormula tex="W" /> is a
+                  linearly independent basis! Hence <MathFormula tex="n \le m" />.
+                </li>
+                <li>
+                  <strong>Step 4 (Symmetry):</strong> Swapping the roles of <MathFormula tex="U" /> and{' '}
+                  <MathFormula tex="W" /> proves <MathFormula tex="m \le n" />, so <MathFormula tex="m = n" />.
+                </li>
+              </ol>
               <p>
-                Notice what Step 1 already hints at: writing <MathFormula tex="W = U C" /> means{' '}
-                <MathFormula tex="C" /> is the <strong>change-of-basis matrix</strong> translating coordinates in basis{' '}
-                <MathFormula tex="W" /> into coordinates in basis <MathFormula tex="U" />:{' '}
-                <MathFormula tex="[v]_U = C [v]_W" />. Because <MathFormula tex="m = n" /> and{' '}
-                <MathFormula tex="W" /> is independent, <MathFormula tex="C" /> is square and invertible!
+                Bonus insight: once we know <MathFormula tex="m = n" />, that square matrix <MathFormula tex="C" /> in{' '}
+                <MathFormula tex="W = UC" /> is actually the invertible <strong>change-of-basis matrix</strong> that
+                translates coordinates from basis <MathFormula tex="W" /> into basis <MathFormula tex="U" />:{' '}
+                <MathFormula tex="[v]_U = C [v]_W" />.
               </p>
             </>
           ),
@@ -578,10 +611,31 @@ export const vectorSpacesAndMatrixMapsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option C is a classic trap: the <em>intersection</em> of two subspaces is always a subspace,
-                but the <em>union</em> of two subspaces (<MathFormula tex="x_1 = 0 \text{ or } x_2 = 0" />) is almost
-                never a subspace unless one is contained inside the other!
+                Evaluate each of the four candidate sets systematically using the two-rule subspace test:
               </p>
+              <ul>
+                <li>
+                  <strong><MathFormula tex="S_1" /> (valid, dim 2):</strong> Homogeneous equation{' '}
+                  <MathFormula tex="[1, -2, 3]x = 0" /> passes through <MathFormula tex="(0,0,0)" /> and leaves 2 free
+                  variables (<MathFormula tex="x_2, x_3" />), so it is a 2D plane through the origin.
+                </li>
+                <li>
+                  <strong><MathFormula tex="S_2" /> (fails):</strong> Setting <MathFormula tex="x = 0" /> gives{' '}
+                  <MathFormula tex="0 = 1" />—a shifted affine plane, never a subspace.
+                </li>
+                <li>
+                  <strong><MathFormula tex="S_3" /> (fails):</strong> The <em>union</em> of two planes ({' '}
+                  <MathFormula tex="x_1 = 0 \text{ or } x_2 = 0" />) contains <MathFormula tex="[1,0,0]^T" /> and{' '}
+                  <MathFormula tex="[0,1,0]^T" />, yet their sum <MathFormula tex="[1,1,0]^T" /> has{' '}
+                  <MathFormula tex="x_1 x_2 = 1 \neq 0" />! (By contrast, the <em>intersection</em> of subspaces is
+                  always a subspace.)
+                </li>
+                <li>
+                  <strong><MathFormula tex="S_4" /> (valid, dim 2):</strong> Any <MathFormula tex="\operatorname{Span}" />{' '}
+                  is a subspace, and since the third vector equals the sum of the first two, only 2 are linearly
+                  independent.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -937,12 +991,27 @@ W_approx = U @ V   # U: (4096, 16), V: (16, 4096) -> 99.2% fewer params!`}
           notes: (
             <>
               <p>
-                Notice why Option B is backwards: <MathFormula tex="\mathcal{C}(AB) \subseteq \mathcal{C}(A)" /> (columns
-                come from the <em>left</em> factor), whereas <MathFormula tex="\mathcal{C}((AB)^T) \subseteq \mathcal{C}(B^T)" />{' '}
-                (rows come from the <em>right</em> factor). And notice why Option D confuses{' '}
-                <MathFormula tex="\operatorname{rank}(A + B) \le \operatorname{rank}(A) + \operatorname{rank}(B)" /> with{' '}
-                <MathFormula tex="\operatorname{rank}(AB) \le \min(\operatorname{rank}(A), \operatorname{rank}(B))" />.
+                Check the direction of subspace inclusion carefully with a tiny concrete test—let{' '}
+                <MathFormula tex="A \in \mathbb{R}^{2\times 1}" /> and <MathFormula tex="B \in \mathbb{R}^{1\times 2}" />:
+                every column of <MathFormula tex="AB" /> is just a scalar multiple of the single column of{' '}
+                <MathFormula tex="A" />, so columns come from the <em>left</em> factor!
               </p>
+              <ul>
+                <li>
+                  <strong>Option A (correct):</strong> <MathFormula tex="\mathcal{C}(AB) \subseteq \mathcal{C}(A)" />{' '}
+                  bounds <MathFormula tex="\operatorname{rank}(AB) \le \min(\operatorname{rank}(A), \operatorname{rank}(B)) = \min(6, 8) = 6" />.
+                </li>
+                <li>
+                  <strong>Option B (reversed):</strong> Rows (not columns!) come from the right factor:{' '}
+                  <MathFormula tex="\mathcal{C}((AB)^T) \subseteq \mathcal{C}(B^T)" />.
+                </li>
+                <li>
+                  <strong>Options C &amp; D (wrong):</strong> Multiplying through a rank-6 bottleneck cannot restore
+                  rank 512, and Option D confuses the <em>sum</em> bound{' '}
+                  <MathFormula tex="\operatorname{rank}(A + B) \le \operatorname{rank}(A) + \operatorname{rank}(B)" />{' '}
+                  with the <em>product</em> bound <MathFormula tex="\operatorname{rank}(AB) \le \min(\operatorname{rank}(A), \operatorname{rank}(B))" />.
+                </li>
+              </ul>
             </>
           ),
         },

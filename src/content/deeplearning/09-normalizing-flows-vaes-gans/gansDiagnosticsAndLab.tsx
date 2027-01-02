@@ -172,11 +172,11 @@ function PrecisionRecallQuadrantSvg() {
       <circle cx="505" cy="158" r="3" fill="var(--danger)" />
       <circle cx="505" cy="149" r="3" fill="var(--danger)" />
       <circle cx="536" cy="158" r="3" fill="var(--accent)" />
-      <text x="574" y="152" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="574" y="152" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--text)">
         Covers all real modes (no collapse), but spills
       </text>
-      <text x="574" y="168" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        blurry hybrids into empty valley between modes.
+      <text x="574" y="168" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        blurry hybrids in empty valley between modes.
       </text>
     </svg>
   );
@@ -218,6 +218,12 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                   tex="\min_G \max_D \; V(G, D) = \mathbb{E}_{\mathbf{x}\sim p_{\text{data}}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z}\sim p(\mathbf{z})}[\log(1 - D(G(\mathbf{z})))]"
                   display
                 />
+                <p style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', margin: '0.35rem 0 0', lineHeight: 1.48 }}>
+                  <strong>Minimax game:</strong> two-player zero-sum contest where the <strong>discriminator</strong>{' '}
+                  <MathFormula tex="D(\mathbf{x}) = \sigma(\ell) \in (0,1)" /> (from raw score / <strong>logit</strong>{' '}
+                  <MathFormula tex="\ell" />) maximizes real-vs-fake accuracy while the <strong>generator</strong>{' '}
+                  <MathFormula tex="G(\mathbf{z})" /> minimizes <MathFormula tex="D" />’s ability to catch fakes.
+                </p>
               </div>
 
               <div className="lab-grid-2">
@@ -242,7 +248,7 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                 </div>
 
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                     Early Training Gradient Trap (D(G(z)) ≈ 0.01)
                   </div>
                   <div className="kv-list mono" style={{ fontSize: '0.77rem' }}>
@@ -277,11 +283,22 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how crucial the sigmoid Jacobian <MathFormula tex="\sigma'(\ell) = D(1-D)" /> is in that
-                hand-trace! Students often forget to chain-rule through the sigmoid when differentiating{' '}
-                <MathFormula tex="\log(1-D)" />: multiplying <MathFormula tex="-1/(1-D)" /> by{' '}
-                <MathFormula tex="D(1-D)" /> cancels <MathFormula tex="(1-D)" /> and leaves <MathFormula tex="-D" />,
-                which goes straight to zero when fake images are easy to spot.
+                Start with the minimax value function at the top: think of a counterfeiter (<MathFormula tex="G" />) and
+                a detective (<MathFormula tex="D" />). The detective maximizes log-likelihood of labeling real images{' '}
+                <MathFormula tex="1" /> and fake images <MathFormula tex="0" />, while the counterfeiter minimizes that
+                exact score. Check the green box on the left: at <MathFormula tex="x = 1" />, real data appears{' '}
+                <MathFormula tex="4\times" /> as often as fake (<MathFormula tex="0.8" /> vs <MathFormula tex="0.2" />),
+                so the optimal detective outputs <MathFormula tex="D^*(1) = 0.80" />. When the generator finally matches
+                the real distribution, the detective can only flip a coin (<MathFormula tex="0.50" /> everywhere).
+              </p>
+              <p>
+                Now inspect the amber box on the right — this is a classic chain-rule surprise. Early in training, fake
+                samples look terrible, so <MathFormula tex="D(G(z)) = \sigma(\ell) \approx 0.01" />. Differentiating{' '}
+                <MathFormula tex="\log(1 - \sigma(\ell))" /> multiplies <MathFormula tex="-1/(1-D)" /> by the sigmoid
+                derivative <MathFormula tex="D(1-D)" />, leaving <MathFormula tex="-D \approx -0.01" />: practically
+                zero learning signal! Switching the generator to the <strong>non-saturating loss</strong>{' '}
+                <MathFormula tex="-\log \sigma(\ell)" /> gives gradient <MathFormula tex="-(1-D) \approx -0.99" />,
+                providing a strong push right when the generator needs it most.
               </p>
             </>
           ),
@@ -296,6 +313,20 @@ export const gansDiagnosticsAndLabTopic: Topic = {
             'For any fixed generator G, substituting the optimal Bayes discriminator D*(x) reduces the minimax GAN objective identically to 2·D_JS(p_data ‖ p_g) − log 4.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.75rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English terms:</strong>{' '}
+                <strong>Jensen–Shannon divergence <MathFormula tex="D_{\mathrm{JS}}(P\|Q)" /></strong> is a symmetric,
+                bounded (<MathFormula tex="[0, \log 2]" />) average of two KL divergences comparing{' '}
+                <MathFormula tex="P" /> and <MathFormula tex="Q" /> to their midpoint mixture{' '}
+                <MathFormula tex="m = \tfrac{1}{2}(P+Q)" />. <strong>Mode collapse</strong> occurs when{' '}
+                <MathFormula tex="G" /> concentrates all outputs on just a few convincing examples while ignoring the
+                rest of the dataset’s diversity; <strong>reverse KL</strong>{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(p_g \| p_{\text{data}})" /> rewards this by penalizing bad fakes
+                heavily while forgiving missed real modes.
+              </div>
               <Derivation
                 title="Proof: GAN Minimax Game Equals Jensen–Shannon Divergence"
                 revealAllByDefault={false}
@@ -336,11 +367,20 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the fundamental assumption required for the proof to translate into practice: it assumes we
-                update <MathFormula tex="G" /> in <strong>function space</strong> (over probability measures) and always
-                have the exact optimal <MathFormula tex="D_G^*" />. In deep networks, we run finite-step gradient
-                descent in <em>parameter space</em> with an imperfect <MathFormula tex="D_\psi" />, violating the
-                convergence theorem!
+                Follow the four steps of this proof carefully — it explains what a theoretically optimal GAN is actually
+                minimizing. In step 1, we pull the expectation inside an integral so we can optimize{' '}
+                <MathFormula tex="D(\mathbf{x})" /> pointwise for each data point <MathFormula tex="\mathbf{x}" />{' '}
+                independently. Step 2 takes the scalar derivative of{' '}
+                <MathFormula tex="a\log y + b\log(1-y)" /> and sets it to zero, recovering the exact Bayes optimal ratio{' '}
+                <MathFormula tex="D_G^* = p_{\text{data}} / (p_{\text{data}} + p_g)" />.
+              </p>
+              <p>
+                In step 3, substituting <MathFormula tex="D_G^*" /> back in and writing the midpoint mixture{' '}
+                <MathFormula tex="m = \frac{1}{2}(p_{\text{data}} + p_g)" /> splits out two factors of{' '}
+                <MathFormula tex="\log(1/2) = -\log 2" />, giving the famous global equilibrium value{' '}
+                <MathFormula tex="-\log 4 \approx -1.3863" /> plus <MathFormula tex="2D_{\mathrm{JS}}" /> in step 4.
+                Keep the red callout in mind: the practical non-saturating loss breaks this clean proof by introducing
+                reverse KL minus <MathFormula tex="2D_{\mathrm{JS}}" />, nudging the generator toward mode collapse.
               </p>
             </>
           ),
@@ -370,6 +410,17 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <DisjointManifoldSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.75rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English terms:</strong>{' '}
+                <strong>Disjoint manifold support</strong> means real and fake images live on separate thin surfaces
+                (manifolds) inside high-dimensional pixel space that never overlap (zero shared volume, or{' '}
+                <strong>measure zero</strong>). <strong>Wasserstein-1 (<MathFormula tex="W_1" />, Earth Mover’s
+                Distance)</strong> measures the minimum physical work (mass × distance) needed to slide one distribution
+                onto the other — giving a smooth slope even when they do not touch.
+              </div>
               <Fragment index={1}>
                 <div className="lab-grid-2">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
@@ -401,14 +452,23 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Check the classic parallel-lines proof with <MathFormula tex="z \sim U[0, 1]" />:{' '}
-                <MathFormula tex="P_0" /> places uniform mass on <MathFormula tex="(0, z)" /> and{' '}
-                <MathFormula tex="P_\theta" /> on <MathFormula tex="(\theta, z)" />. For any{' '}
-                <MathFormula tex="\theta \neq 0" />: <MathFormula tex="D_{\mathrm{KL}} = +\infty" />,{' '}
-                <MathFormula tex="\mathrm{TV}(P_0, P_\theta) = 1" />,{' '}
-                <MathFormula tex="D_{\mathrm{JS}}(P_0 \| P_\theta) = \log 2" /> — NOT even continuous at{' '}
-                <MathFormula tex="\theta = 0" />! Only <MathFormula tex="W_1(P_0, P_\theta) = |\theta|" /> converges
-                continuously to <MathFormula tex="0" />.
+                Look at the two SVG panels side by side — this parallel-lines counterexample from Arjovsky &amp; Bottou
+                (2017) is the cleanest geometric explanation of why vanilla GANs stall. In <strong>Panel A</strong>,
+                real data <MathFormula tex="P_0" /> sits strictly on the vertical line <MathFormula tex="x = 0" />,
+                while generated data <MathFormula tex="P_\theta" /> sits strictly on the parallel line{' '}
+                <MathFormula tex="x = \theta" />. No matter how close <MathFormula tex="\theta" /> gets to{' '}
+                <MathFormula tex="0" />, as long as <MathFormula tex="\theta \neq 0" /> the two lines share zero
+                points.
+              </p>
+              <p>
+                Now read <strong>Panel B</strong> right next to it: for every single{' '}
+                <MathFormula tex="\theta \neq 0" />, KL divergence explodes to <MathFormula tex="+\infty" />, Total
+                Variation sticks at <MathFormula tex="1" />, and Jensen–Shannon divergence sits completely flat at the
+                horizontal red line <MathFormula tex="\log 2 \approx 0.693" /> — giving zero gradient to tell{' '}
+                <MathFormula tex="G" /> which way to move! Only when <MathFormula tex="\theta = 0" /> does JS drop
+                abruptly to zero. By contrast, the green V-shaped curve{' '}
+                <MathFormula tex="W_1(P_0, P_\theta) = |\theta|" /> stays continuous everywhere with crisp unit slope{' '}
+                <MathFormula tex="\pm 1" />, guiding <MathFormula tex="P_\theta" /> smoothly home.
               </p>
             </>
           ),
@@ -425,7 +485,7 @@ export const gansDiagnosticsAndLabTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                     Toy Bilinear Zero-Sum Proof: min_x max_y (x · y)
                   </div>
                   <MathFormula
@@ -433,8 +493,9 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
-                    Eigenvalues are strictly imaginary (<MathFormula tex="\mathrm{Re}(\lambda) = 0" />): continuous
-                    dynamics orbit forever in circles, and discrete Euler steps{' '}
+                    Under simultaneous <strong>gradient descent–ascent (GDA)</strong>, eigenvalues are strictly
+                    imaginary (<MathFormula tex="\mathrm{Re}(\lambda) = 0" />): continuous dynamics orbit forever in
+                    circles, and discrete Euler steps{' '}
                     <MathFormula tex="|1 \pm i\eta| = \sqrt{1+\eta^2} > 1" /> <strong>spiral outward and diverge</strong>!
                   </p>
                 </div>
@@ -457,9 +518,10 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                   <strong>Two Time-Scale Update Rule (TTUR, Heusel et al. 2017)</strong> runs{' '}
                   <MathFormula tex="\eta_D > \eta_G" /> so <MathFormula tex="D" /> tracks fast enough for local Nash
                   convergence; <strong>Adam β₁ = 0.0 or 0.5</strong> cuts destabilizing momentum overshoot;{' '}
-                  <strong>EMA of generator weights</strong> damps oscillations; and{' '}
-                  <strong>R₁ / R₂ zero-centered gradient penalties</strong> push eigenvalues strictly into the left
-                  half-plane (<MathFormula tex="\mathrm{Re}(\lambda) < 0" />)!
+                  <strong>EMA (exponential moving average) of generator weights</strong> damps oscillations; and{' '}
+                  <strong>R₁ / R₂ zero-centered gradient penalties</strong> (penalizing squared slope{' '}
+                  <MathFormula tex="\|\nabla_x D(x)\|_2^2" /> on real/fake data) push eigenvalues strictly into the
+                  left half-plane (<MathFormula tex="\mathrm{Re}(\lambda) < 0" />)!
                 </Callout>
               </Fragment>
             </div>
@@ -467,10 +529,21 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                That 2×2 matrix <MathFormula tex="[[0,-1],[1,0]]" /> is the single clearest interview explanation for
-                why standard SGD/Adam fails on GANs even on a convex-concave problem! Adding a tiny negative real part
-                via <MathFormula tex="R_1" /> regularization turns orbits into inward spirals converging to the Nash
-                saddle point.
+                Read the left and right boxes as theory paired with intuition. In normal single-player minimization,
+                gradient descent follows a conservative potential straight downhill. In the two-player bilinear game{' '}
+                <MathFormula tex="\min_x \max_y (xy)" /> on the left, the Jacobian matrix{' '}
+                <MathFormula tex="[[0,-1],[1,0]]" /> is skew-symmetric with purely imaginary eigenvalues{' '}
+                <MathFormula tex="\pm i" /> — meaning the continuous vector field forms closed circular orbits around
+                the saddle point <MathFormula tex="(0,0)" /> instead of converging to it, and finite step sizes actually
+                spiral outward!
+              </p>
+              <p>
+                The right box shows what that exact orbital motion looks like on real image datasets like MNIST: the
+                generator finds one easy digit ("3"), dumps all probability mass there, gets caught by{' '}
+                <MathFormula tex="D" />, and then jumps wholesale to another digit ("7") in an endless game of
+                cat-and-mouse. The callout below lists the four standard engineering dampers — TTUR, lower Adam{' '}
+                <MathFormula tex="\beta_1" />, EMA weights, and <MathFormula tex="R_1/R_2" /> penalties — that bend
+                those circular orbits into stable inward spirals.
               </p>
             </>
           ),
@@ -516,9 +589,10 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Memorize those two constants cleanly: <strong>equilibrium = <MathFormula tex="-\log 4 \approx -1.386" /></strong>{' '}
-                (when <MathFormula tex="D^* = 0.5" />), <strong>disjoint saturation = <MathFormula tex="D_{\mathrm{JS}} = \log 2 \approx 0.693" /></strong>{' '}
-                (zero gradient!).
+                Keep the two key JS constants straight before picking: global equilibrium occurs at{' '}
+                <MathFormula tex="D^*(x)=0.5" /> with value <MathFormula tex="-\log 4 \approx -1.386" />, whereas
+                disjoint supports pin <MathFormula tex="D_{\mathrm{JS}}" /> flat at its maximum{' '}
+                <MathFormula tex="\log 2 \approx 0.693" />.
               </p>
             </>
           ),
@@ -545,6 +619,19 @@ export const gansDiagnosticsAndLabTopic: Topic = {
             'Kantorovich–Rubinstein duality turns Wasserstein-1 transport into maximizing E_real[f] − E_fake[f] over 1-Lipschitz critics f — removing the sigmoid and giving a meaningful loss curve.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.75rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English terms:</strong>{' '}
+                <strong>Kantorovich–Rubinstein duality</strong> is a theorem turning the impossible search over all
+                transport plans (<strong>couplings <MathFormula tex="\gamma" /></strong>) into maximizing{' '}
+                <MathFormula tex="\mathbb{E}_{\text{real}}[f] - \mathbb{E}_{\text{fake}}[f]" /> over a scalar{' '}
+                <strong>critic</strong> <MathFormula tex="f" /> (an unbounded score network replacing the sigmoid{' '}
+                <MathFormula tex="D" />). A function is <strong>1-Lipschitz</strong> if its slope between any two
+                inputs never exceeds <MathFormula tex="1" />:{' '}
+                <MathFormula tex="|f(\mathbf{x})-f(\mathbf{y})| \le \|\mathbf{x}-\mathbf{y}\|_2" />.
+              </div>
               <Derivation
                 title="WGAN Dual Formulation & Optimal Critic Gradient Property"
                 revealAllByDefault={false}
@@ -585,11 +672,21 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle point on step 4: the theorem proves <MathFormula tex="\|\nabla f^*\|_2 = 1" /> along{' '}
-                <em>optimal</em> transport pairs <MathFormula tex="(x, y) \sim \gamma^*" />, whereas WGAN-GP samples
-                independent pairs <MathFormula tex="(x_r, x_g) \sim \mathbb{P}_r \times \mathbb{P}_g" /> for speed! It
-                is a tight practical relaxation that works remarkably well, though note it does not guarantee exact
-                1-Lipschitzness everywhere off the interpolation lines.
+                Walk through the four derivation steps in order. Step 1 defines the primal{' '}
+                <strong>Wasserstein-1</strong> distance as the cheapest transport plan <MathFormula tex="\gamma" />{' '}
+                moving dirt pile <MathFormula tex="\mathbb{P}_g" /> into <MathFormula tex="\mathbb{P}_r" />. Because
+                searching over every possible joint distribution <MathFormula tex="\gamma" /> is intractable, step 2
+                invokes <strong>Kantorovich–Rubinstein duality</strong>: drop the final sigmoid so{' '}
+                <MathFormula tex="f_\psi" /> outputs an unbounded real score (called a <strong>critic</strong>, not a
+                probability classifier), cap its slope at <MathFormula tex="1" /> (1-Lipschitz), and simply push real
+                scores up while pushing fake scores down.
+              </p>
+              <p>
+                Steps 3 and 4 explain how we actually enforce that 1-Lipschitz slope constraint. Early WGAN clipped
+                weights to <MathFormula tex="[-c, c]" />, which bunched weights at the boundaries and caused gradients to
+                vanish or explode. <strong>WGAN-GP</strong> replaces clipping with a soft penalty forcing{' '}
+                <MathFormula tex="\|\nabla_{\hat{x}} f(\hat{x})\|_2 = 1" /> along straight lines between real and fake
+                samples — a fast practical relaxation of the optimal-coupling theorem.
               </p>
             </>
           ),
@@ -619,7 +716,7 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <CodeWalkthrough
-                title="Exact WGAN-GP Critic Update Step (PyTorch)"
+                title="Exact WGAN-GP (Wasserstein GAN with Gradient Penalty) Critic Step"
                 filename="wgan_gp.py"
                 language="python"
                 code={WGAN_GP_CODE}
@@ -660,7 +757,7 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                   on every other <MathFormula tex="\hat{x}_j" /> in the minibatch via batch mean/variance! Thus{' '}
                   <code>autograd.grad</code> penalizes the norm over the <em>entire batch mapping</em> rather than
                   independent samples — destroying WGAN-GP training! Always substitute <strong>LayerNorm</strong>,{' '}
-                  <strong>GroupNorm</strong>, or <strong>InstanceNorm</strong>.
+                  <strong>GroupNorm</strong>, or <strong>InstanceNorm</strong> (per-sample normalizers that never mix batch statistics).
                 </Callout>
               </Fragment>
             </div>
@@ -668,11 +765,22 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also the memory/compute cost of <code>create_graph=True</code>: computing a double backward pass
-                roughly <strong>doubles</strong> critic activation memory and FLOPs per step — and multiplied by{' '}
-                <MathFormula tex="n_{\text{critic}} = 5" />, critic updates dominate training time. That cost
-                motivated <strong>Spectral Normalization</strong> and lazy <MathFormula tex="R_1" /> regularization
-                (applied every 16 steps in StyleGAN2)!
+                Step carefully through all four highlighted blocks of <code>wgan_gp.py</code>. In lines 5–9, notice
+                that <code>eps</code> has shape <code>(B, 1, 1, 1)</code> — one uniform random scalar per image, NOT
+                per pixel — so every interpolated point <code>x_hat</code> sits strictly on the straight segment
+                connecting one real image to one fake image. In lines 12–17, <code>create_graph=True</code> is the line
+                engineers most often forget: because the loss itself contains the input gradient{' '}
+                <MathFormula tex="\nabla_{\hat{x}} f(\hat{x})" />, PyTorch must retain the backward graph so the
+                subsequent <code>loss_d.backward()</code> can take a <em>second derivative</em> with respect to the
+                critic weights <MathFormula tex="\psi" />.
+              </p>
+              <p>
+                Read the red callout right below the code twice — it is one of the most famous silent GAN bugs.{' '}
+                <code>nn.BatchNorm2d</code> couples every image in the batch via shared mean and variance, turning the
+                critic into a batch-to-batch map and invalidating the per-sample gradient penalty. Replace it with
+                LayerNorm, GroupNorm, or InstanceNorm. Also note that double backprop roughly doubles critic memory
+                and compute across <MathFormula tex="n_{\text{critic}} = 5" /> steps, motivating faster alternatives
+                next.
               </p>
             </>
           ),
@@ -711,7 +819,11 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                     </div>
                   </div>
                   <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', margin: '0.4rem 0 0', lineHeight: 1.5 }}>
-                    By submultiplicativity, <MathFormula tex="\|f\|_L \le \prod_\ell \sigma(W_\ell)\cdot\mathrm{Lip}(\phi_\ell) \le 1" />{' '}
+                    Here <MathFormula tex="\sigma(W)" /> is the <strong>largest singular value</strong> (max stretch
+                    factor on any unit vector), estimated cheaply by <strong>power iteration</strong> (repeated{' '}
+                    <MathFormula tex="W, W^\top" /> multiplies instead of slow SVD). By submultiplicativity, the whole
+                    network’s slope obeys{' '}
+                    <MathFormula tex="\|f\|_L \le \prod_\ell \sigma(W_\ell)\cdot\mathrm{Lip}(\phi_\ell) \le 1" />{' '}
                     (since <MathFormula tex="\mathrm{Lip}(\mathrm{ReLU}/\mathrm{LeakyReLU}) = 1" />)!
                   </p>
                 </div>
@@ -749,10 +861,22 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does <strong>one single power-iteration step</strong> per training iteration work? Because SGD only
-                perturbs <MathFormula tex="W" /> slightly each step, so the cached singular vectors{' '}
-                <MathFormula tex="(u, v)" /> from iteration <MathFormula tex="t-1" /> are already an almost-exact
-                warm start for iteration <MathFormula tex="t" />! Avoid SVD (<MathFormula tex="O(\min(m^2n, mn^2))" />).
+                Compare the two cards as two completely different ways to tame a discriminator’s slope. On the left,{' '}
+                <strong>Spectral Normalization</strong> modifies the <em>weights</em> directly: it divides each layer’s
+                weight matrix <MathFormula tex="W" /> by its largest singular value <MathFormula tex="\sigma(W)" /> —
+                the maximum amount that layer can amplify any unit vector. Computing exact SVD every step would be far
+                too slow, so we maintain cached vectors <MathFormula tex="(u, v)" /> and run just{' '}
+                <strong>one power-iteration step</strong> per batch! Because SGD changes <MathFormula tex="W" /> only
+                slightly each iteration, the previous <MathFormula tex="(u, v)" /> is already an accurate warm start,
+                keeping overhead at <MathFormula tex="O(mn)" />.
+              </p>
+              <p>
+                On the right, <strong>R₁ and R₂ penalties</strong> instead regularize the <em>input gradient</em> of{' '}
+                <MathFormula tex="D" /> directly toward zero on the real data manifold (<MathFormula tex="R_1" />) or
+                fake manifold (<MathFormula tex="R_2" />). Unlike WGAN-GP (which pushes slope to{' '}
+                <MathFormula tex="1" /> everywhere), zero-centered penalties let <MathFormula tex="D" /> flatten out
+                cleanly at the true Nash equilibrium, enabling provable local convergence without choking deep
+                residual network capacity.
               </p>
             </>
           ),
@@ -788,8 +912,9 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                   </div>
                   <p style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', margin: '0 0 0.45rem', lineHeight: 1.55 }}>
                     <em>“The GAN is dead; long live the GAN!”</em> (Huang et al.). Strips away decades of fragile
-                    StyleGAN2 heuristics (mixing reg, path-length reg, lazy GP, minibatch stddev) using two clean
-                    pillars:
+                    StyleGAN2 heuristics (mixing reg, path-length reg, lazy GP, minibatch stddev) using{' '}
+                    <strong>RpGAN (Relativistic pairing)</strong> — scoring real minus fake rather than each alone —
+                    plus joint <MathFormula tex="R_1 + R_2" />:
                   </p>
                   <MathFormula
                     tex="\mathcal{L}_{\text{RpGAN}} = -\log \sigma\!\left(D(\mathbf{x}_r) - D(\mathbf{x}_f)\right) + \frac{\gamma}{2}(R_1 + R_2)"
@@ -810,7 +935,7 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                     <strong>Latent ADD (LADD, arXiv:2403.12015)</strong> fuse:
                   </p>
                   <ul style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', margin: 0, paddingLeft: '1.1rem', lineHeight: 1.55 }}>
-                    <li><strong>Score distillation loss</strong> (mode coverage from teacher diffusion model!).</li>
+                    <li><strong>Score distillation loss</strong> (matching a frozen teacher diffusion model to preserve mode coverage).</li>
                     <li><strong>Adversarial feature discriminator</strong> (razor-sharp textures in <strong>1–4 steps</strong>!).</li>
                   </ul>
                   <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--purple)', marginTop: '0.35rem' }}>
@@ -833,10 +958,20 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                This is a huge Principal-level nuance for 2025–2026 interviews: adversarial discriminators didn’t die —
-                they became the <strong>sharpness engine</strong> inside modern generative pipelines! Almost every
-                production image/video autoencoder (LDM, FLUX, MAGVIT-v2) AND real-time 1–4 step diffusion distiller
-                (ADD/LADD) relies on a PatchGAN or feature-space adversarial discriminator.
+                It is a common myth that diffusion models completely replaced GANs — these two cards show where
+                adversarial training thrived in 2024–2025. On the left, <strong>R3GAN</strong> strips out StyleGAN2’s
+                fragile bag of heuristics and replaces them with just two clean mathematical pieces: relativistic
+                pairing (<MathFormula tex="D(\mathbf{x}_r) - D(\mathbf{x}_f)" />, forcing every judgment to compare
+                real directly against fake) plus symmetric <MathFormula tex="R_1 + R_2" /> penalties bounding gradients
+                on <em>both</em> manifolds. The result is a minimalist ResNet GAN with provable local convergence in a
+                single forward pass.
+              </p>
+              <p>
+                On the right, <strong>ADD (Adversarial Diffusion Distillation)</strong> and <strong>LADD (Latent
+                ADD)</strong> show how GAN discriminators became the secret weapon behind real-time 1–4 step image
+                generators like SDXL-Turbo and SD3-Turbo. Score distillation from the frozen teacher keeps broad mode
+                coverage, while the adversarial discriminator restores the razor-sharp high-frequency textures that
+                pure MSE distillation smears away.
               </p>
             </>
           ),
@@ -902,9 +1037,8 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly option (a), (c), and (d) test the other three invariants of WGAN-GP: (1) linear
-                critic output, (2) straight-line scalar <MathFormula tex="\epsilon" /> per sample, and (3) 1-Lipschitz
-                hidden activations (LeakyReLU/SiLU).
+                Check each legacy DCGAN layer against WGAN-GP’s per-sample 1-Lipschitz requirement: ask which layer
+                mixes statistics across different images inside the same minibatch.
               </p>
             </>
           ),
@@ -940,9 +1074,12 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                   display
                 />
                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0.35rem 0 0', lineHeight: 1.5 }}>
-                  Embeds <MathFormula tex="N" /> real and <MathFormula tex="N" /> fake images via ImageNet Inception-v3{' '}
-                  <code>pool3</code> (<MathFormula tex="\mathbb{R}^{2048}" />), fits Gaussian{' '}
-                  <MathFormula tex="(\mu, \Sigma)" />, and measures distance (0 = identical moments; lower is better).
+                  <strong>FID (Fréchet Inception Distance)</strong> embeds <MathFormula tex="N" /> real and{' '}
+                  <MathFormula tex="N" /> fake images through a pretrained ImageNet <strong>Inception-v3</strong>{' '}
+                  classifier’s penultimate <code>pool3</code> layer (<MathFormula tex="\mathbb{R}^{2048}" />), fits a
+                  multivariate Gaussian <MathFormula tex="(\mu, \Sigma)" /> to each cloud, and computes their squared{' '}
+                  <strong>Wasserstein-2 (<MathFormula tex="W_2" />)</strong> distance (0 = identical mean &amp;
+                  covariance; lower is better).
                 </p>
               </div>
 
@@ -961,7 +1098,7 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
                       PIL vs. TensorFlow bilinear vs. bicubic anti-aliasing shifts FID by <strong>2–5 points</strong>!
                       Use <code>clean-fid</code>. On medical/satellite/art domains, swap Inception-v3 for{' '}
-                      <strong>DINOv2 / CLIP FD</strong>.
+                      <strong>DINOv2 / CLIP FD</strong> (same Gaussian distance in modern vision-foundation features).
                     </p>
                   </div>
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
@@ -979,10 +1116,20 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly FID connects back to Section 9.2.2: FID literally reuses <strong>Wasserstein-2
-                optimal transport</strong> in feature space! Because a Gaussian only sees mean and covariance (first two
-                moments), two distributions with identical <MathFormula tex="(\mu, \Sigma)" /> but totally different
-                skewness or multimodal clusters score <MathFormula tex="\mathrm{FID} = 0" />.
+                Look at the formula inside the top box — <strong>FID (Fréchet Inception Distance)</strong> is not an
+                arbitrary heuristic; it is the exact closed-form squared <strong>Wasserstein-2</strong> optimal
+                transport distance between two multivariate Gaussians fit to 2048-D Inception-v3 features. The first
+                term checks whether the average image looks right (mean shift), while the trace term compares the shape
+                and spread of the two feature clouds (covariance mismatch).
+              </p>
+              <p>
+                Because Gaussians only capture mean and covariance, read the three warning cards below before trusting
+                any published leaderboard number. First, estimating a <MathFormula tex="2048 \times 2048" /> matrix from
+                too few samples (<MathFormula tex="N" />) creates upward finite-sample bias — always compare equal{' '}
+                <code>N</code> (such as FID-50k). Second, tiny image-resizing differences between PIL and TensorFlow
+                shift scores by 2–5 points, so standardize with <code>clean-fid</code> (and swap Inception for DINOv2
+                or CLIP on non-ImageNet domains). Third, FID blends quality and diversity into one number — and
+                literally memorizing training photos scores a perfect zero!
               </p>
             </>
           ),
@@ -1012,8 +1159,8 @@ export const gansDiagnosticsAndLabTopic: Topic = {
                   <MathFormula tex="k" />-th nearest real neighbor (typically <MathFormula tex="k=3" />).{' '}
                   <strong>Precision</strong> = fraction of generated samples falling inside at least one real sphere
                   (fidelity). <strong>Recall</strong> = fraction of real samples falling inside at least one generated
-                  sphere (diversity/mode coverage). Truncation trick (<MathFormula tex="\psi < 1" />) trades Recall ↓
-                  for Precision ↑!
+                  sphere (diversity/mode coverage). The <strong>truncation trick</strong> (<MathFormula tex="\psi < 1" />,
+                  shrinking sampled noise <MathFormula tex="z" /> toward the mean) trades Recall ↓ for Precision ↑!
                 </Callout>
               </Fragment>
             </div>
@@ -1021,12 +1168,20 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Classic interview trap: <em>"Model A (GAN) and Model B (VAE) both have FID = 18.0 — are they
-                equivalent?"</em> Definitely NOT! The GAN almost certainly exhibits <strong>high Precision, low
-                Recall</strong> (sharp but missing modes), while the VAE exhibits <strong>low Precision, high
-                Recall</strong> (covers all modes but leaks blurry hybrids into empty valleys). Always report (P, R)
-                alongside FID — and note <strong>Density &amp; Coverage</strong> (Naeem et al., 2020) make the estimator
-                robust to outliers.
+                Use the four-quadrant SVG diagram above like a visual diagnostic chart. Each dashed green circle
+                represents a real data mode, and each blue or red dot is a generated sample. In the{' '}
+                <strong>top-right (green)</strong>, a healthy model puts samples strictly inside real modes and covers
+                every mode evenly. In the <strong>top-left (amber)</strong>, a mode-collapsed GAN achieves high{' '}
+                <strong>Precision</strong> (every fake looks sharp and realistic) but terrible <strong>Recall</strong>{' '}
+                (the entire right circle is empty!).
+              </p>
+              <p>
+                Now look diagonally opposite at the <strong>bottom-right (blue)</strong>: a classic MSE-trained VAE
+                hits high <strong>Recall</strong> (covering both real modes) yet suffers low <strong>Precision</strong>{' '}
+                because red dots spill blurry hybrids into the empty valley between them. Finally, the{' '}
+                <strong>bottom-left (red)</strong> shows outright training divergence where outputs miss the real
+                manifold completely. Remember that two models can tie on FID while sitting in completely opposite
+                quadrants — always inspect Precision and Recall alongside FID!
               </p>
             </>
           ),
@@ -1119,9 +1274,20 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly a Staff engineer triages in under 60 seconds: never adjust random hyperparameters
-                blindly! Every single one of those four failure signatures maps 1-to-1 to a specific mathematical term
-                in its objective.
+                Click through all four incident tabs in the trace table — treat this slide as a production runbook when
+                a training job goes sideways. Never guess hyperparameters blindly; match the observed telemetry to its
+                exact mathematical cause. If a <strong>Flow</strong> jumps to NaN around step 2k, look immediately at
+                unclamped scale outputs causing <MathFormula tex="\exp(s)" /> overflow. If a <strong>VAE</strong>{' '}
+                plateaus cleanly yet outputs the blurry dataset average, check <MathFormula tex="D_{\mathrm{KL}}(q\|p)" />{' '}
+                and Active Units to catch posterior collapse, then apply cyclical KL annealing or free bits.
+              </p>
+              <p>
+                If a <strong>VQ-VAE</strong> shows posterized textures and active codes below 25%, sparse{' '}
+                <code>argmin</code> updates have stranded dead centroids — swapping to FSQ or LFQ/BSQ eliminates that
+                failure class completely. If a <strong>GAN</strong> stalls with <MathFormula tex="D" /> near 100%
+                accuracy or crashing Recall, add <MathFormula tex="R_1/R_2" /> regularization or switch to R3GAN /
+                WGAN-GP (without BatchNorm). Finally, watch the callout on adaptive augmentation so aggressive transforms
+                never leak into generated images.
               </p>
             </>
           ),
@@ -1176,10 +1342,21 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                In real production systems, generative families are almost always <strong>composed</strong> rather than
-                mutually exclusive! A single frontier image model frequently combines a <strong>VAE encoder</strong>{' '}
-                (Ch 9) trained with a <strong>GAN discriminator</strong> (Ch 9), a <strong>Flow Matching</strong>{' '}
-                backbone (Ch 10), and an <strong>adversarial distiller</strong> (LADD, Ch 9) for 1–4 step inference.
+                Read the chart as a systems-design trade-off matrix linking every model family from Chapter 9 straight
+                into Chapter 10 (Diffusion &amp; Flow Matching). Notice there is no single universal winner: baseline
+                diffusion gives top-tier diversity and sample quality but spends 25–50 sequential neural evaluations per
+                image. When your product demands strict single-step edge latency, <strong>R3GAN</strong> or an{' '}
+                <strong>LADD-distilled</strong> generator leads the top bar; when you need compact tokens feeding a
+                multimodal LLM, <strong>KL-VAEs and FSQ/LFQ/BSQ</strong> shine right below it; and when exact
+                log-likelihood in bits per dimension is mandatory, <strong>TarFlow/STARFlow</strong> and coupling flows
+                take over.
+              </p>
+              <p>
+                Pay special attention to the bottom-right box, <strong>Real-World Hybrid Stacks</strong>. Frontier
+                production models almost always <em>compose</em> these chapters together: for example, a modern latent
+                diffusion pipeline trains its image autoencoder with a KL-VAE objective <em>plus</em> a PatchGAN
+                adversarial loss, generates latents with Flow Matching (Chapter 10), and distills inference down to 1–4
+                steps using LADD!
               </p>
             </>
           ),
@@ -1262,10 +1439,9 @@ export const gansDiagnosticsAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 9! You now hold the complete mathematical and engineering toolkit
-                spanning exact-likelihood <strong>Normalizing Flows</strong>, variational <strong>VAEs &amp;
-                FSQ/LFQ/BSQ tokenizers</strong>, and adversarial <strong>GANs / WGAN-GP / R3GAN / LADD</strong> —
-                setting the exact stage for <strong>Chapter 10: Score-Based Diffusion &amp; Flow Matching</strong>.
+                Notice why Model X and Model Y can score nearly identical FID despite looking completely different —
+                match each checkpoint’s Precision and Recall pair directly to the four-quadrant manifold diagram from
+                two slides ago.
               </p>
             </>
           ),

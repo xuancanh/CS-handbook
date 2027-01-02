@@ -126,8 +126,8 @@ function OcamlFibersVsKokaEvidenceSvg() {
       <text x="28" y="32" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         A. OCaml 5: Segmented One-Shot Stack Fibers
       </text>
-      <text x="28" y="48" fontSize="9.2" fill="var(--text-muted)">
-        Direct C Application Binary Interface (ABI); zero Continuation-Passing Style (CPS) heap closures
+      <text x="28" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Direct C ABI; zero CPS heap closures on the normal path
       </text>
 
       <rect x="28" y="62" width="170" height="86" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
@@ -357,9 +357,26 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
           tag: 'Concept · Effect Polymorphism',
           fragments: 2,
           takeaway:
-            'Algebraic Effect Systems make side effects first-class row parameters in function signatures, letting a single higher-order function like `map` run cleanly over pure, throwing, stateful, or asynchronous callbacks.',
+            'Algebraic Effect Systems make side effects first-class row parameters in function signatures, letting a single higher-order function like map run cleanly over pure, throwing, stateful, or asynchronous callbacks.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Start Here · Vocabulary Primer (Effects, Handlers &amp; Gradual Typing)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  An <strong>effect</strong> is any side-interaction beyond returning a value—<strong>IO</strong>{' '}
+                  (disk/network), <strong>Async</strong> (pausing for work), <strong>Exn</strong> (exceptions), or{' '}
+                  <strong>State</strong>. An <strong>effect row</strong> (<code>ε</code>) lists which effects a function
+                  may perform (<code>A → ε B</code>). A <strong>handler</strong> intercepts an effect and receives a{' '}
+                  <strong>delimited continuation</strong> (<code>k</code>)—a frozen snapshot of the rest of the caller
+                  computation that can be <em>resumed</em>! Later, <strong>Gradual Typing</strong> lets typed and
+                  untyped (<code>any</code>) code coexist in one program.
+                </p>
+              </div>
               <ColoredVsEffectPolymorphicSvg />
 
               <Fragment index={1}>
@@ -564,6 +581,12 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
                 state updates survive an exception; if you put <code>handle_exn</code> <em>outside</em>{' '}
                 <code>handle_state</code>, an exception discards the local state handler and rolls back! Neither choice
                 requires touching the business logic function&apos;s body or signature.
+              </p>
+              <p>
+                Compare that to monad transformers: every time you reorder <code>StateT</code> and <code>ExceptT</code>,
+                you change the static return type and rewrite every <code>lift</code> call along the stack. Delimited
+                continuations let the caller pick the handler composition purely at the boundary, keeping inner code
+                direct-style and reusable.
               </p>
             </>
           ),
@@ -798,8 +821,15 @@ int koka_ask_tail_resumptive(evv_t* evv) {
             <>
               <p>
                 Notice how every modern language community is converging on the same insight from different angles:
-                hardware/VM support for delimited continuations (OCaml 5 fibers, <strong>WasmFX</strong>) plus
-                compile-time tracking of effect capabilities (Koka rows, Scala Caprese, OxCaml modes).
+                hardware/VM support for delimited continuations (OCaml 5 segmented fibers, <strong>WasmFX</strong>{' '}
+                <code>cont.new</code>/<code>suspend</code>/<code>resume</code>) plus compile-time tracking of effect
+                capabilities (Koka rows, Scala Caprese, OxCaml modes).
+              </p>
+              <p>
+                <strong>How to read the two hazards side-by-side:</strong> On the left, lexical capability passing
+                prevents a generic library helper from accidentally catching an outer effect with the same tag. On the
+                right, static mode/effect tracking ensures every performed effect is either handled in-scope or declared
+                in the function&apos;s signature—eliminating surprise runtime <code>Unhandled</code> crashes.
               </p>
             </>
           ),
@@ -839,13 +869,13 @@ int koka_ask_tail_resumptive(evv_t* evv) {
       slides: [
         {
           id: 'gradual-typing-consistency',
-          title: 'The `any` Boundary: Type Consistency (~) & Blame Casts',
+          title: 'The any Boundary: Type Consistency (~) & Blame Casts',
           subtitle:
             'Why Gradual Typing (GT) replaces transitive subtyping with non-transitive Consistency (~) and higher-order blame labels',
           tag: 'Theory · Siek–Taha Consistency',
           fragments: 1,
           takeaway:
-            'Type Consistency (~) allows `Dyn` (`any`) to bridge typed and untyped code without transitivity (`Int ~ Dyn` and `Dyn ~ Bool`, yet `Int ≁ Bool`), inserting runtime boundary casts with positive/negative blame labels.',
+            'Type Consistency (~) allows Dyn (any) to bridge typed and untyped code without transitivity (Int ~ Dyn and Dyn ~ Bool, yet Int ≁ Bool), inserting runtime boundary casts with positive/negative blame labels.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Derivation
@@ -1009,13 +1039,13 @@ int koka_ask_tail_resumptive(evv_t* evv) {
         },
         {
           id: 'industrial-gradual-typing-landscape',
-          title: 'Industrial Choices: TypeScript, Python `mypy`/`pyright`, Hack & Luau',
+          title: 'Industrial Choices: TypeScript, Python mypy/pyright, Hack & Luau',
           subtitle:
             'How production languages balance developer migration speed, runtime soundness, and JIT predictability',
           tag: 'Production · 2024–2026 Gradual Runtimes',
           fragments: 1,
           takeaway:
-            'TypeScript and Python `mypy`/`pyright` erase types completely for zero wrapper overhead (requiring explicit I/O validation), while Meta Hack (HHVM) and Roblox Luau pair static checking with VM-level runtime guards to stay sound without proxy cliffs.',
+            'TypeScript and Python mypy/pyright erase types completely for zero wrapper overhead (requiring explicit I/O validation), while Meta Hack (HHVM) and Roblox Luau pair static checking with VM-level runtime guards to stay sound without proxy cliffs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <GradualLandscapeSvg />

@@ -783,8 +783,8 @@ export function LinearStructuresLruLab() {
               <text x="24" y="157" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 HashMap&lt;Key, Node*&gt; — O(1) Direct Node Address Lookup
               </text>
-              <text x="814" y="157" textAnchor="end" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                {lruSnap.pointerOps}
+              <text x="814" y="157" textAnchor="end" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                Key -&gt; exact DLL node address
               </text>
 
               {lruSnap.hashEntries.map((entry, idx) => {
@@ -818,6 +818,20 @@ export function LinearStructuresLruLab() {
                 );
               })}
             </svg>
+            <div
+              className="mono"
+              style={{
+                marginTop: '0.35rem',
+                padding: '0.28rem 0.5rem',
+                borderRadius: 'var(--radius-sm)',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--border)',
+                fontSize: '0.73rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <strong>Pointer / Map Ops:</strong> {lruSnap.pointerOps}
+            </div>
           </div>
         ) : (
           <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>

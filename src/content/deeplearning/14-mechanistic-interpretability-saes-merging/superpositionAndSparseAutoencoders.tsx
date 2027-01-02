@@ -72,8 +72,8 @@ function PrivilegedBasisSvg() {
 
       <line x1="596" y1="68" x2="622" y2="68" stroke="var(--danger)" strokeWidth="1.6" />
       <rect x="622" y="46" width="168" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="631" y="64" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Rotate +45°: Qz = [1.41, 0]ᵀ
+      <text x="631" y="64" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        R(+45°)z = [√2, 0]ᵀ ≈ [1.41, 0]ᵀ
       </text>
       <text x="631" y="80" fontSize="7.0" fontFamily="var(--font-mono)" fill="var(--danger)">
         Qᵀ ReLU(Qz) = [1.0, −1.0]ᵀ ≠ [1,0]ᵀ
@@ -268,21 +268,21 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 def rect_kernel(u: torch.Tensor) -> torch.Tensor:
-    return ((u > -0.5) & (u < 0.5)).to(u.dtype)
+    return ((u > -0.5) & (u < 0.5)).to(u.dtype)  # width-1 boxcar kernel K(u)
 
 class StepSTE(torch.autograd.Function):
     @staticmethod
     def forward(ctx, z, theta, eps):
         ctx.save_for_backward(z, theta)
         ctx.eps = eps
-        return (z > theta).to(z.dtype)
+        return (z > theta).to(z.dtype)  # H(z - theta) for L0 count
     @staticmethod
     def backward(ctx, grad_out):
         z, theta = ctx.saved_tensors
         k = rect_kernel((z - theta) / ctx.eps)
-        dims = tuple(range(z.ndim - 1))
+        dims = tuple(range(z.ndim - 1))  # sum over batch (and seq) dims
         grad_theta = (-(1.0 / ctx.eps) * k * grad_out).sum(dim=dims)
-        return None, grad_theta, None  # ∂L0/∂z = 0 (no shrinkage)
+        return None, grad_theta, None  # ∂L0/∂z = 0 (no amplitude shrinkage)
 
 class JumpReLUSTE(torch.autograd.Function):
     @staticmethod
@@ -295,7 +295,7 @@ class JumpReLUSTE(torch.autograd.Function):
         z, theta = ctx.saved_tensors
         k = rect_kernel((z - theta) / ctx.eps)
         dims = tuple(range(z.ndim - 1))
-        grad_z = grad_out * (z > theta).to(z.dtype)
+        grad_z = grad_out * (z > theta).to(z.dtype)  # drops δ impulse in z
         grad_theta = (-(theta / ctx.eps) * k * grad_out).sum(dim=dims)
         return grad_z, grad_theta, None
 
@@ -305,23 +305,23 @@ class UnifiedSAE(nn.Module):
         super().__init__()
         self.mode, self.k = mode, k
         self.l1_coeff, self.l0_coeff, self.eps = l1_coeff, l0_coeff, eps
-        self.W_enc = nn.Parameter(torch.randn(n_latents, d_model) * 0.02)
-        self.b_enc = nn.Parameter(torch.zeros(n_latents))
-        self.W_dec = nn.Parameter(F.normalize(self.W_enc.data.t().clone(), dim=0))
-        self.b_dec = nn.Parameter(torch.zeros(d_model))
-        self.log_theta = nn.Parameter(torch.full((n_latents,), -1.0))
+        self.W_enc = nn.Parameter(torch.randn(n_latents, d_model) * 0.02)   # (M, d)
+        self.b_enc = nn.Parameter(torch.zeros(n_latents))                   # (M,)
+        self.W_dec = nn.Parameter(F.normalize(self.W_enc.data.t().clone(), dim=0))  # (d, M)
+        self.b_dec = nn.Parameter(torch.zeros(d_model))                     # (d,)
+        self.log_theta = nn.Parameter(torch.full((n_latents,), -1.0))       # θ = exp(log_θ)
 
-    def forward(self, x: torch.Tensor):
+    def forward(self, x: torch.Tensor):  # x: (B, d) or (B, S, d)
         W_dec = F.normalize(self.W_dec, dim=0)  # unit-norm cols ||d_j||_2 = 1
         x_cent = x - self.b_dec
-        pre = x_cent @ self.W_enc.t() + self.b_enc
+        pre = x_cent @ self.W_enc.t() + self.b_enc  # (..., M)
         if self.mode == "relu_l1":
             z = F.relu(pre)
             loss_sparse = self.l1_coeff * z.abs().sum(dim=-1).mean()
         elif self.mode == "topk":
             vals, idx = torch.topk(F.relu(pre), self.k, dim=-1)
             z = torch.zeros_like(pre).scatter(-1, idx, vals)
-            loss_sparse = pre.new_tensor(0.0)  # exact L0 = k, no shrinkage!
+            loss_sparse = pre.new_tensor(0.0)  # L0 <= k (exact k if >=k positive), no shrinkage!
         elif self.mode == "jumprelu":
             theta = torch.exp(self.log_theta)
             z = JumpReLUSTE.apply(pre, theta, self.eps)
@@ -369,6 +369,14 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <PrivilegedBasisSvg />
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                <strong>Key definitions:</strong> A <strong>privileged basis</strong> has preferred coordinate axes
+                created when an elementwise nonlinearity breaks orthogonal symmetry (<MathFormula tex="Q \in O(d)" />,{' '}
+                <MathFormula tex="Q^\top Q = I_d" />). A <strong>monosemantic</strong> neuron tracks one interpretable
+                concept, while a <strong>polysemantic</strong> neuron fires on multiple unrelated concepts—driven by{' '}
+                <strong>superposition</strong>, packing <MathFormula tex="M > d" /> (also written{' '}
+                <MathFormula tex="n > d" />) features into <MathFormula tex="\mathbb{R}^d" />.
+              </div>
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
@@ -392,18 +400,23 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                Early mechanistic interpretability looked for <strong>monosemantic neurons</strong> (one neuron = one
-                concept, like InceptionV1 curve detectors). In LLMs, individual residual dimensions{' '}
-                <MathFormula tex="x_i" /> are <em>non-privileged</em>: inserting any orthogonal matrix{' '}
-                <MathFormula tex="Q \in O(d)" /> between <MathFormula tex="W_{\text{up}}" /> and{' '}
-                <MathFormula tex="W_{\text{down}}" /> leaves the function identical, so nature has zero incentive to
-                align features with coordinate axes.
+                Walk left-to-right across the diagram. In <strong>Panel A</strong>, the Transformer residual stream{' '}
+                <MathFormula tex="x \in \mathbb{R}^d" /> is purely linear between blocks, so inserting any orthogonal
+                rotation <MathFormula tex="Q \in O(d)" /> cancels cleanly as{' '}
+                <MathFormula tex="(W_{\text{down}} Q^\top)(Q W_{\text{up}}) = W_{\text{down}} W_{\text{up}}" />.
+                Because no axis is special, reading a single coordinate <MathFormula tex="x_i" /> just mixes arbitrary
+                directions.
               </p>
               <p>
-                Even in the privileged MLP hidden layer where <MathFormula tex="\mathrm{ReLU}" /> or{' '}
-                <MathFormula tex="\mathrm{SwiGLU}" /> breaks rotational symmetry, a model with{' '}
-                <MathFormula tex="d_{\text{ff}} \approx 16{,}384" /> neurons must track millions of real-world concepts.
-                Whenever <MathFormula tex="M \gg d" />, neurons become polysemantic linear combinations of features.
+                In <strong>Panel B</strong>, an elementwise nonlinearity breaks that symmetry: start with{' '}
+                <MathFormula tex="z = [1, -1]^\top" />, where <MathFormula tex="\mathrm{ReLU}(z) = [1, 0]^\top" />.
+                Rotating <MathFormula tex="45^\circ" /> first gives{' '}
+                <MathFormula tex="Qz = [\sqrt{2}, 0]^\top \approx [1.41, 0]^\top" />, which has no negative entry, so{' '}
+                <MathFormula tex="\mathrm{ReLU}" /> does nothing and{' '}
+                <MathFormula tex="Q^\top \mathrm{ReLU}(Qz) = [1, -1]^\top \ne [1, 0]^\top" />! That creates a{' '}
+                <em>privileged neuron basis</em>—yet as the bottom card shows, whenever real-world concepts{' '}
+                <MathFormula tex="M" /> far exceed neuron count <MathFormula tex="m" />, superposition forces even
+                privileged MLP neurons to turn polysemantic.
               </p>
             </>
           ),
@@ -438,25 +451,25 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                   {
                     label: 'Relax to ε-almost-orthogonal unit vectors',
                     tex: String.raw`\|w_i\|_2 = 1,\quad |\langle w_i, w_j \rangle| \le \varepsilon \quad (\forall i \ne j)`,
-                    note: 'Allowing small bounded cross-talk ε ∈ (0, 1) unlocks exponential packing.',
+                    note: 'Interference (cross-talk leakage between overlapping feature vectors) is capped at ε ∈ (0, 1), unlocking exponential packing.',
                   },
                   {
-                    label: 'Johnson–Lindenstrauss / random projection concentration',
-                    tex: String.raw`w_i \sim \mathcal{N}\!\left(0, \tfrac{1}{d}I_d\right) \implies \mathbb{P}\!\left(|\langle w_i, w_j \rangle| > \varepsilon\right) \le 2\exp\!\left(-\frac{d\varepsilon^2}{4}\right)`,
-                    note: 'By sub-exponential tail bounds, inner products of random unit vectors concentrate within O(1/√d) of zero.',
+                    label: 'Johnson–Lindenstrauss (JL) / spherical concentration',
+                    tex: String.raw`w_i \sim \mathrm{Unif}(\mathbb{S}^{d-1}) \implies \mathbb{P}\!\left(|\langle w_i, w_j \rangle| > \varepsilon\right) \le 2\exp\!\left(-\frac{d\varepsilon^2}{2}\right)`,
+                    note: 'JL intuition: random projections preserve pairwise geometry up to ε distortion, so dot products concentrate within O(1/√d) of zero.',
                   },
                   {
                     label: 'Union bound over M(M − 1)/2 feature pairs',
-                    tex: String.raw`M^2 \exp\!\left(-\frac{d\varepsilon^2}{4}\right) < 1 \implies M = \exp\!\left(\Omega(\varepsilon^2 d)\right)`,
-                    note: 'At d = 4096 and ε = 0.1, exp(0.0025 · 4096) ≈ 28,000+ (and numerically millions!) of features fit with ≤ 0.1 cosine overlap.',
+                    tex: String.raw`M^2 \exp\!\left(-\frac{d\varepsilon^2}{2}\right) < 1 \implies M < \exp\!\left(\frac{d\varepsilon^2}{4}\right)`,
+                    note: 'At d = 4096 and ε = 0.1, exp(0.0025 · 4096) = exp(10.24) ≈ 28,000 unit vectors fit with pairwise cosine overlap ≤ 0.1!',
                   },
                 ]}
               />
               <Fragment index={1}>
                 <Callout kind="invariant" title="Welch Lower Bound on Minimum Interference">
-                  You cannot get <MathFormula tex="\varepsilon" /> arbitrarily small for free: for any{' '}
-                  <MathFormula tex="M > d" /> unit vectors in <MathFormula tex="\mathbb{R}^d" />, the Welch bound forces
-                  worst-case overlap{' '}
+                  The <strong>Welch bound</strong> sets the hard geometric floor on worst-case{' '}
+                  <strong>interference</strong>: for any <MathFormula tex="M > d" /> unit vectors in{' '}
+                  <MathFormula tex="\mathbb{R}^d" />,{' '}
                   <MathFormula tex="\max_{i \ne j} |\langle w_i, w_j \rangle| \ge \sqrt{\frac{M - d}{d(M - 1)}}" />. For
                   example, packing <MathFormula tex="M = 3" /> vectors in <MathFormula tex="d = 2" /> yields{' '}
                   <MathFormula tex="\sqrt{1/4} = 0.50" />, achieved uniquely by the equilateral triangle (<MathFormula tex="120^\circ" />)!
@@ -467,15 +480,21 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of superposition as <strong>lossy compressed sensing in reverse</strong>: instead of projecting a
-                sparse vector <MathFormula tex="x \in \mathbb{R}^M" /> down for storage only, neural networks pack{' '}
-                <MathFormula tex="M \gg d" /> sparse concepts into <MathFormula tex="h = W x \in \mathbb{R}^d" /> and
-                compute directly in the compressed space.
+                Step through the four derivation lines carefully. Line 1 states the strict orthogonality ceiling: only{' '}
+                <MathFormula tex="d" /> perpendicular axes fit in <MathFormula tex="\mathbb{R}^d" />. Line 2 relaxes
+                zero dot product to a tiny bounded <strong>interference</strong> tolerance{' '}
+                <MathFormula tex="\varepsilon" />.
               </p>
               <p>
-                Notice the <MathFormula tex="d" />-dependence in <MathFormula tex="\exp(\Omega(\varepsilon^2 d))" />:
-                doubling residual width <MathFormula tex="d" /> increases almost-orthogonal capacity <em>super-linearly</em>,
-                even though interference noise scales inversely with <MathFormula tex="\sqrt{d}" />.
+                Lines 3 and 4 show why high dimensions feel almost magical (the{' '}
+                <strong>Johnson–Lindenstrauss</strong> concentration effect): independent unit vectors on the sphere{' '}
+                <MathFormula tex="\mathbb{S}^{d-1}" /> have dot-product variance <MathFormula tex="1/d" />, so the
+                probability that any pair exceeds <MathFormula tex="\varepsilon" /> shrinks exponentially as{' '}
+                <MathFormula tex="2\exp(-d\varepsilon^2/2)" />. Taking a union bound over all{' '}
+                <MathFormula tex="M(M-1)/2" /> pairs yields <MathFormula tex="M < \exp(d\varepsilon^2/4)" />—at{' '}
+                <MathFormula tex="d = 4096" /> and <MathFormula tex="\varepsilon = 0.1" />, roughly 28,000 features fit!
+                Finally, the Welch bound callout reminds us there is no free lunch: pushing <MathFormula tex="M" /> past{' '}
+                <MathFormula tex="d" /> always incurs a strictly positive minimum cross-talk floor.
               </p>
             </>
           ),
@@ -509,12 +528,14 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                     display
                   />
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    When feature <MathFormula tex="j" /> is active (<MathFormula tex="x_j > 0" />) and{' '}
-                    <MathFormula tex="i" /> is inactive (<MathFormula tex="x_i = 0" />), cross-talk{' '}
-                    <MathFormula tex="\langle w_i, w_j \rangle x_j" /> leaks into channel <MathFormula tex="i" /> with
-                    co-occurrence weight <MathFormula tex="p^2" />. A negative bias <MathFormula tex="b_i < 0" /> acts as
-                    a dead-zone filter clipping small positive interference while <MathFormula tex="\|w_i\| > 1" />{' '}
-                    compensates the threshold!
+                    Here <MathFormula tex="I_i > 0" /> is feature <MathFormula tex="i" />’s importance weight,{' '}
+                    <MathFormula tex="p" /> is its active probability, and <MathFormula tex="S = 1 - p" /> is its{' '}
+                    <strong>sparsity</strong>. When feature <MathFormula tex="j" /> is active (
+                    <MathFormula tex="x_j > 0" />) and <MathFormula tex="i" /> is inactive (<MathFormula tex="x_i = 0" />
+                    ), cross-talk <strong>interference</strong> <MathFormula tex="\langle w_i, w_j \rangle x_j" /> leaks
+                    into channel <MathFormula tex="i" /> with co-occurrence rate <MathFormula tex="p^2" />. A negative
+                    bias <MathFormula tex="b_i < 0" /> acts as a dead-zone filter clipping small positive interference
+                    while <MathFormula tex="\|w_i\| > 1" /> compensates the threshold!
                   </p>
                 </div>
               </Fragment>
@@ -523,16 +544,18 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                In Elhage et al. (2022), a linear bottleneck <MathFormula tex="\hat{x} = W^\top W x + b" /> (without
-                ReLU) <strong>never exhibits superposition</strong>: it strictly learns PCA over the top{' '}
-                <MathFormula tex="d" /> highest-importance features (<MathFormula tex="I_i" />). Adding the single
-                nonlinearity <MathFormula tex="\mathrm{ReLU}" /> at the output lets the model discard negative and
-                sub-threshold interference, unlocking superposition!
+                Read the three panels of the SVG from left to right as sparsity <MathFormula tex="S = 1 - p" /> rises.
+                At <MathFormula tex="S = 0.2" /> (dense), two features co-activate constantly, so the network keeps
+                only <MathFormula tex="d = 2" /> perpendicular axes and drops the rest to zero—no superposition.
               </p>
               <p>
-                Notice the phase diagram in <MathFormula tex="(S, I_i)" />: as sparsity{' '}
-                <MathFormula tex="S = 1 - p" /> crosses critical thresholds, features snap abruptly into uniform
-                polytopes (digons, triangles, tetrahedra, pentagons) rather than drifting smoothly.
+                At <MathFormula tex="S = 0.8" />, a third feature snaps cleanly into a <MathFormula tex="120^\circ" />{' '}
+                triangle: pairwise dot products are <MathFormula tex="-0.5" />, which <MathFormula tex="\mathrm{ReLU}" />{' '}
+                clips to zero for free! At <MathFormula tex="S = 0.9" />, five features form a regular pentagon where
+                adjacent vectors overlap by <MathFormula tex="\cos 72^\circ = +0.31" />. The equation below explains
+                how the model survives that positive leakage: a negative bias <MathFormula tex="b_i < 0" /> sets a
+                dead-zone threshold that kills small cross-talk while keeping true active signals intact. Without{' '}
+                <MathFormula tex="\mathrm{ReLU}" />, this bottleneck simply learns rank-2 PCA and never superposes.
               </p>
             </>
           ),
@@ -606,11 +629,19 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                A key insight from Elhage et al. (2022) is that <strong>correlated vs. anti-correlated</strong> features
-                behave completely differently in superposition: mutually exclusive features (like days of the week) have
-                zero co-occurrence <MathFormula tex="p_{ij} = 0" />, so they pack into negative-dot-product simplices with
-                zero interference, whereas positively correlated features bundle into shared subspaces (a precursor to
-                the hierarchical <em>feature splitting</em> seen in SAEs).
+                Walk down the four rows of the regime matrix to see where superposition helps and where it hits a wall.
+                In row 1 (dense features, <MathFormula tex="p \to 1" />), co-occurrence <MathFormula tex="p^2" />{' '}
+                approaches 1, so sharing a dimension destroys the signal—the model spends a full dedicated axis per
+                dense feature. In row 2 (rare concepts, <MathFormula tex="p \ll 1" />), collisions are rare enough that
+                each concept occupies only a tiny fraction of a dimension, bounded by the{' '}
+                <MathFormula tex="\sqrt{k_{\text{active}}/d}" /> interference floor noted in the callout.
+              </p>
+              <p>
+                Row 3 highlights a neat geometric bonus: mutually exclusive features (<MathFormula tex="p_{ij} = 0" />,
+                such as competing language IDs) never fire together, so they pack into a <MathFormula tex="K" />-simplex
+                with zero cross-talk. Row 4 shows the real payoff: MLPs do not just <em>store</em> superposed features—by
+                setting a negative neuron bias like <MathFormula tex="b = -1" />, they evaluate nonlinear AND gates
+                directly on compressed directions while thresholding distractor leakage away.
               </p>
             </>
           ),
@@ -641,7 +672,7 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                 {
                   id: 'c',
                   label: 'Enforcing strict column orthogonality WᵀW = I₅ across all 5 features inside ℝ²',
-                  detail: 'You cannot place 5 mutually orthogonal unit vectors in ℝ²; the Welch bound forces max|cos θ| ≥ √((5−2)/(2·4)) ≈ 0.612 for equal-angle frames, or 0.309 adjacent in a pentagon.',
+                  detail: 'You cannot place 5 mutually orthogonal unit vectors in ℝ²; the Welch bound forces max|cos θ| ≥ √((5−2)/(2·4)) ≈ 0.612 (in a pentagon, adjacent cos 72° = +0.309 while non-adjacent |cos 144°| = 0.809 ≥ 0.612, clipped by ReLU).',
                 },
                 {
                   id: 'd',
@@ -656,8 +687,9 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep this mental model handy: <strong>superposition = sparse features + almost-orthogonal geometry +
-                thresholding nonlinearity</strong>. Next, we invert this encoding using Sparse Autoencoders.
+                Before choosing an option, ask yourself two questions: how does the model prevent two rarely
+                co-occurring vectors from corrupting each other when <MathFormula tex="\cos 72^\circ > 0" />, and what
+                happens to a rank-2 matrix if you remove every nonlinearity?
               </p>
             </>
           ),
@@ -699,6 +731,16 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <SaeVsTranscoderSvg />
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                <strong>Definitions &amp; shapes:</strong> A <strong>Sparse Autoencoder (SAE)</strong> maps activation{' '}
+                <MathFormula tex="x \in \mathbb{R}^d" /> via <MathFormula tex="W_{\text{enc}} \in \mathbb{R}^{M \times d}" />{' '}
+                into sparse latents <MathFormula tex="z \in \mathbb{R}^M" /> (<strong>expansion factor</strong>{' '}
+                <MathFormula tex="M/d \in [8, 256]" />) and reconstructs via{' '}
+                <MathFormula tex="W_{\text{dec}} \in \mathbb{R}^{d \times M}" />. <strong>L₀ sparsity</strong>{' '}
+                <MathFormula tex="\|z\|_0 = \#\{j : z_j \ne 0\}" /> counts active latents (discrete);{' '}
+                <strong>L₁ sparsity</strong> <MathFormula tex="\|z\|_1 = \sum_j |z_j|" /> sums magnitudes as a
+                differentiable surrogate.
+              </div>
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
@@ -715,7 +757,8 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                     <MathFormula tex="W_{\text{enc}} = W_{\text{dec}}^\top" />, and bias{' '}
                     <MathFormula tex="b_{\text{enc}} = -0.2" /> computes pre-activations{' '}
                     <MathFormula tex="[-1.2, +1.8, -1.2]^\top \xrightarrow{\mathrm{ReLU}} [0, 1.8, 0]^\top" />, isolating
-                    exclusively latent <MathFormula tex="z_2" />!
+                    exclusively latent <MathFormula tex="z_2" /> (notice how negative bias already shrank{' '}
+                    <MathFormula tex="2.0 \to 1.8" />!).
                   </p>
                 </div>
               </Fragment>
@@ -724,11 +767,22 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why standard PCA or ICA fails on superposed LLM activations: PCA produces orthogonal bases of size{' '}
-                <MathFormula tex="\le d" />, whereas superposition embeds <MathFormula tex="M \gg d" /> non-orthogonal
-                directions. Overcomplete sparse dictionary learning (<MathFormula tex="M / d \in [8, 256]" />) is the
-                minimal architecture capable of assigning a dedicated unit-norm decoder atom{' '}
-                <MathFormula tex="d_i \in \mathbb{R}^d" /> to each superposed concept.
+                Compare Panels A and B of the diagram carefully. In <strong>Panel A</strong>, a{' '}
+                <strong>Sparse Autoencoder (SAE)</strong> takes a single layer’s activation{' '}
+                <MathFormula tex="x \in \mathbb{R}^d" /> and tries to reconstruct that exact same vector through an
+                overcomplete bottleneck <MathFormula tex="z \in \mathbb{R}^M" /> with expansion factor{' '}
+                <MathFormula tex="M/d \gg 1" />. Why doesn’t PCA work? Because PCA is limited to at most{' '}
+                <MathFormula tex="d" /> orthogonal axes, whereas superposition packs far more than <MathFormula tex="d" />{' '}
+                non-orthogonal directions.
+              </p>
+              <p>
+                Trace the hand-worked example below: when concept 2 fires with strength <MathFormula tex="2.0" />,
+                multiplying by <MathFormula tex="W_{\text{dec}}^\top" /> produces <MathFormula tex="[-1, +2, -1]" />,
+                and adding <MathFormula tex="b_{\text{enc}} = -0.2" /> followed by <MathFormula tex="\mathrm{ReLU}" />{' '}
+                silences both distractor latents while shrinking <MathFormula tex="2.0" /> to <MathFormula tex="1.8" />.
+                <strong>Panel B</strong> previews why <strong>Transcoders</strong> go a step further: by mapping{' '}
+                <MathFormula tex="x_{\text{pre}} \mapsto \widehat{\mathrm{MLP}}(x)" />, they replace a dense nonlinear
+                MLP with input-invariant feature-to-feature weights.
               </p>
             </>
           ),
@@ -764,28 +818,34 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                 code={SAE_VARIANTS_CODE}
                 steps={[
                   {
-                    title: 'Centered residual input & unit-norm decoder',
-                    lines: [50, 51, 52, 64],
+                    title: 'Centered residual input, shapes & unit-norm decoder',
+                    lines: [43, 45, 50, 51, 52, 64, 65],
                     explanation:
-                      'Subtracting b_dec centers activations before W_enc; decoder columns W_dec[:, j] are normalized via F.normalize(..., dim=0) to ||d_j||₂ = 1 so the encoder cannot cheat L₁ by shrinking z and blowing up W_dec.',
+                      'W_enc has shape (M, d) and W_dec has shape (d, M). Subtracting b_dec centers x; normalizing W_dec columns via F.normalize(..., dim=0) locks ||d_j||₂ = 1 so the encoder cannot cheat L₁ by shrinking z and inflating W_dec. (Note: F.mse_loss averages over d_model; production code often sums over d_model per token.)',
                   },
                   {
                     title: 'Classic ReLU + L₁ (Shrinkage Bias)',
                     lines: [53, 54, 55],
                     explanation:
-                      'Penalty l1_coeff·‖z‖₁ encourages sparsity L₀, but also shrinks active amplitudes z_i downward by ≈ λ/2, forcing the decoder to under-reconstruct true norms.',
+                      'Penalty l1_coeff·‖z‖₁ encourages sparsity L₀, but causes shrinkage—systematically underestimating active feature amplitudes z_i downward by ≈ λ/2, forcing under-reconstructed norms.',
                   },
                   {
                     title: 'TopK SAE (Gao et al., 2024)',
                     lines: [56, 57, 58, 59],
                     explanation:
-                      'Keeps exactly the top k positive pre-activations with zero L₁ penalty on survivors—eliminating shrinkage bias and letting engineers fix compute/sparsity L₀ = k directly.',
+                      'Keeps only the top k positive pre-activations with zero L₁ penalty on survivors—eliminating shrinkage bias and capping sparsity at L₀ ≤ k (exact k whenever ≥ k pre-activations are positive).',
                   },
                   {
-                    title: 'JumpReLU + STE (Rajamanoharan et al., 2024b)',
-                    lines: [8, 19, 20, 22, 34, 60, 61, 62, 63],
+                    title: 'Straight-Through Estimator (STE) Autograd Kernels',
+                    lines: [5, 6, 8, 13, 17, 19, 20, 22, 27, 31, 33, 34],
                     explanation:
-                      'Applies discontinuous step gate z · 1(z > θ) with learnable per-latent thresholds θ = exp(log_θ). Rectangle-kernel StepSTE and JumpReLUSTE backpropagate ∂L₀/∂θ and ∂MSE/∂θ to log_theta without shrinking z > θ.',
+                      'A Straight-Through Estimator (STE) replaces a zero/undefined discrete derivative during backprop with a smooth surrogate. Here rect_kernel (bandwidth ε) lets StepSTE and JumpReLUSTE send non-zero gradients to threshold θ while leaving active z > θ free of shrinkage.',
+                  },
+                  {
+                    title: 'JumpReLU Forward Pass (Rajamanoharan et al., 2024b)',
+                    lines: [47, 60, 61, 62, 63],
+                    explanation:
+                      'Learnable per-latent thresholds θ = exp(log_θ) ∈ ℝ^M gate features via z · H(z − θ) while StepSTE directly penalizes expected L₀ count with l0_coeff.',
                   },
                 ]}
               />
@@ -797,12 +857,12 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                     {
                       label: 'Gated SAE: separate gate vs. magnitude (Rajamanoharan et al., 2024a)',
                       tex: String.raw`f_{\text{gate}}(x) = \mathbf{1}\!\left(\pi_{\text{gate}}(x) > 0\right) \odot \mathrm{ReLU}\!\left(W_{\text{mag}}(x - b_{\text{dec}}) + b_{\text{mag}}\right)`,
-                      note: 'L₁ penalty is applied only to an auxiliary ReLU reconstruction from π_gate, leaving W_mag free of shrinkage bias.',
+                      note: 'Where π_gate(x) = W_gate(x − b_dec) + b_gate decides which latents fire; L₁ is applied only to π_gate, leaving W_mag free of shrinkage.',
                     },
                     {
                       label: 'JumpReLU discontinuous activation',
                       tex: String.raw`\mathrm{JumpReLU}_\theta(z) = z \cdot H(z - \theta), \quad H(u) = \mathbf{1}_{u > 0}`,
-                      note: 'True magnitudes z > θ pass unmodified; sub-threshold interference noise z ≤ θ is snapped cleanly to 0.',
+                      note: 'H(u) is the Heaviside step function: true magnitudes z > θ pass unmodified; sub-threshold interference noise z ≤ θ snaps cleanly to 0.',
                     },
                     {
                       label: 'Smoothed Straight-Through Estimator (STE) for θ',
@@ -817,11 +877,22 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                In <strong>TopK SAEs</strong> (Gao et al., 2024), enforcing fixed <MathFormula tex="L_0 = k" /> on every
-                token removes both the <MathFormula tex="\lambda" /> hyperparameter search and shrinkage bias. However,
-                some tokens (e.g., boilerplate whitespace) genuinely have fewer active concepts than dense technical
-                tokens; <strong>BatchTopK</strong> (Bussmann et al., 2024) and <strong>JumpReLU</strong> (Gemma Scope,
-                2024) restore dynamic per-token <MathFormula tex="L_0" />.
+                Step through the five highlighted regions of <code>sae_variants.py</code> to see how modern SAEs defeat{' '}
+                <MathFormula tex="L_1" /> shrinkage. First, line 50 normalizes every column of{' '}
+                <MathFormula tex="W_{\text{dec}}" /> to unit norm—without that constraint, a ReLU+<MathFormula tex="L_1" />{' '}
+                SAE trivially cheats by shrinking <MathFormula tex="z" /> toward zero and scaling{' '}
+                <MathFormula tex="W_{\text{dec}}" /> up! Second, compare the three branches inside{' '}
+                <code>forward()</code>: <code>relu_l1</code> applies one penalty to both turning latents off and
+                shrinking active ones, whereas <code>topk</code> drops the <MathFormula tex="L_1" /> term entirely and
+                simply keeps the top <MathFormula tex="k" /> survivors.
+              </p>
+              <p>
+                Next, inspect <code>StepSTE</code> and <code>JumpReLUSTE</code>: because a hard threshold{' '}
+                <MathFormula tex="H(z - \theta)" /> has zero derivative almost everywhere, we substitute a thin
+                boxcar kernel of width <MathFormula tex="\varepsilon" /> strictly during the backward pass to teach{' '}
+                <MathFormula tex="\theta = \exp(\log \theta)" /> where to sit. The derivation below confirms why{' '}
+                <strong>Gated SAEs</strong> achieve the same decoupling using two encoder branches, while{' '}
+                <strong>JumpReLU</strong> does it with just one threshold vector per latent.
               </p>
             </>
           ),
@@ -890,7 +961,7 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                     tone: 'ok',
                   },
                 ]}
-                footnote="CE recovered = 1 − (CE_patched − CE_clean) / (CE_zero − CE_clean) when substituting SAE reconstruction into the model."
+                footnote="CE (cross-entropy loss) recovered = 1 − (CE_patched − CE_clean) / (CE_zero − CE_clean) when substituting SAE reconstruction into the model. Dead latents never fire across batches."
               />
               <Fragment index={1}>
                 <StateTrace
@@ -900,11 +971,11 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                     {
                       label: 'Dead Latents',
                       status: 'fault',
-                      summary: 'If b_enc,i drifts negative so pre_i ≤ 0 for all batches, ∂L/∂W_enc,i = 0 permanently.',
+                      summary: 'Latents whose pre-activation stays ≤ 0 (or ≤ θ) on all batches receive ∂L/∂W_enc,i = 0 permanently.',
                       state: {
                         'Symptom': 'Up to 50–90% of 16M latents never fire in ReLU/TopK',
                         'Root Cause': 'Zero ReLU/TopK gradient outside active set',
-                        'Fix': 'AuxK loss (reconstruct residual e = x − x̂ using top-k_aux dead latents)',
+                        'Fix': 'AuxK loss (auxiliary loss reconstructing residual e = x − x̂ using top-k_aux dead latents)',
                       },
                     },
                     {
@@ -920,7 +991,7 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                     {
                       label: 'Feature Splitting',
                       status: 'normal',
-                      summary: 'Doubling dictionary width M splits one "mathematics" latent into "calculus", "algebra", "proofs".',
+                      summary: 'Feature splitting breaks one broad latent ("math") into finer ones ("calculus", "algebra", "proofs") as M grows.',
                       state: {
                         'Symptom': 'Latents become hyper-specific as M grows 8× → 128×',
                         'Root Cause': 'Finer polytope tiling reduces average reconstruction error',
@@ -945,12 +1016,21 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice <strong>Feature Absorption</strong> (Chanin et al., 2024): if <em>"starts with S"</em> fires
-                whenever <em>"Short"</em> appears, firing both latents costs <MathFormula tex="L_0 = 2" />, whereas
-                baking the <em>"starts with S"</em> direction into the <em>"Short"</em> decoder vector costs{' '}
-                <MathFormula tex="L_0 = 1" />. <strong>Matryoshka SAEs</strong> (Bussmann et al., 2025) penalize
-                reconstruction error across nested prefixes <MathFormula tex="z_{1:m_1}, z_{1:m_2}, \dots" />, forcing
-                coarse parent features to stay active even when fine child features exist.
+                Look at the four bars of the chart at a matched average budget of{' '}
+                <MathFormula tex="L_0 \approx 32" /> active latents per token. Rather than trusting raw MSE alone,
+                engineers splice the SAE’s output <MathFormula tex="\hat{x}" /> back into the Transformer and measure{' '}
+                <strong>cross-entropy (CE) recovered</strong>: moving from ReLU+<MathFormula tex="L_1" /> (79%) to
+                TopK+<MathFormula tex="\text{AuxK}" /> (92%) or JumpReLU (93%) cuts the reconstruction damage roughly in
+                half while pushing dead latents below 3%.
+              </p>
+              <p>
+                Step through the four rows of the table below to connect each metric to its root cause.{' '}
+                <strong>Dead latents</strong> happen when a neuron stops firing and loses all gradient;{' '}
+                <MathFormula tex="\text{AuxK}" /> rescues them by forcing the top-<MathFormula tex="k_{\text{aux}}" />{' '}
+                inactive latents to predict the leftover residual error <MathFormula tex="e = x - \hat{x}" />.{' '}
+                <strong>Feature splitting</strong> is normal hierarchy as <MathFormula tex="M" /> widens, whereas{' '}
+                <strong>feature absorption</strong> is a real blind spot—sparsity rewards folding a parent property into
+                a narrow child atom so only 1 latent fires instead of 2.
               </p>
             </>
           ),
@@ -1021,7 +1101,8 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                   Reconstruction MSE drops smoothly as a power law in dictionary size <MathFormula tex="M" /> and training
                   compute when dead latents are controlled via <MathFormula tex="\text{AuxK}" />, yet even at{' '}
                   <MathFormula tex="16\text{M}" /> latents a non-trivial residual error (<MathFormula tex="\approx 5\text{–}10\%" />{' '}
-                  of CE variance, often called <em>dark matter</em>) remains uncaptured by sparse features.
+                  of CE variance, called <em>dark matter</em>—unexplained activation variance outside the sparse dictionary)
+                  remains uncaptured.
                 </Callout>
               </Fragment>
             </div>
@@ -1029,10 +1110,21 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did Anthropic switch from single-layer SAEs to <strong>Cross-Layer Transcoders (CLTs)</strong> for
-                circuit tracing in 2025? Because in a deep Transformer, an MLP computation spread across layers 12–16
-                forces per-layer SAEs to duplicate the same intermediate state 5 times; a CLT lets one feature encode at
-                layer 12 and write linearly into layers 12–16, yielding much cleaner attribution DAGs.
+                The two side-by-side panels contrast the two major scaling breakthroughs from 2024–2025. On the left,
+                Anthropic, OpenAI, and DeepMind pushed single-layer SAEs up to <MathFormula tex="16\text{M}–34\text{M}" />{' '}
+                latents, proving that feature quality scales smoothly when dead latents are kept alive. Yet as the
+                callout warns, a 5–10% slice of unexplained residual error—nicknamed <em>dark matter</em>—persists even
+                at frontier scale.
+              </p>
+              <p>
+                On the right, notice why circuit discovery pivoted to <strong>Transcoders</strong> and{' '}
+                <strong>Cross-Layer Transcoders (CLTs)</strong>. Because a single-layer SAE sits at one point in the
+                residual stream, the dense SwiGLU MLP between two layers breaks direct feature-to-feature math. A
+                Transcoder replaces the MLP itself with <MathFormula tex="x_{\ell}^{\text{pre}} \mapsto \widehat{\mathrm{MLP}}_\ell" />,
+                making the edge weight <MathFormula tex="W_{\text{enc}}[v]^\top W_{\text{dec}}[u]" /> constant for a
+                fixed attention pattern. CLTs go one step further: one feature encoded at layer{' '}
+                <MathFormula tex="\ell" /> can write to all later layers <MathFormula tex="\ell' \ge \ell" />, avoiding
+                redundant duplicate nodes across depth.
               </p>
             </>
           ),
@@ -1075,12 +1167,20 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all 4 presets in order: (1) sweep <MathFormula tex="p" /> from{' '}
-                <MathFormula tex="0.70" /> down to <MathFormula tex="0.10" /> for <MathFormula tex="M = 5" /> to watch
-                the 2D pentagon emerge; (2) compare <MathFormula tex="\text{ReLU}+L_1" /> shrinkage against{' '}
-                <MathFormula tex="\text{TopK}" /> and <MathFormula tex="\text{JumpReLU}" />; (3) inspect IOI causal
-                patching and CAA norm inflation; and (4) compare <MathFormula tex="\text{TIES}" /> vs.{' '}
-                <MathFormula tex="\text{DARE}" /> under sign conflicts.
+                Use this interactive lab to test every core mechanism in Chapter 14 hands-on—make your prediction first
+                before clicking <em>Next</em> through the four steps of each preset. In{' '}
+                <strong>Preset 1 (Superposition Packing)</strong>, keep <MathFormula tex="M = 5" /> and drag density{' '}
+                <MathFormula tex="p" /> slowly from <MathFormula tex="0.70" /> down to <MathFormula tex="0.10" />:
+                watch the learned vectors snap abruptly from 2 orthogonal axes into a 5-way pentagon as average bias{' '}
+                <MathFormula tex="b" /> turns negative.
+              </p>
+              <p>
+                In <strong>Preset 2 (SAE Pareto)</strong>, switch between ReLU+<MathFormula tex="L_1" />, TopK, and
+                JumpReLU at matched <MathFormula tex="L_0 \approx 3" /> and watch the magnitude-retention readout show
+                shrinkage directly. Then explore <strong>Preset 3 (Patching &amp; CAA)</strong> to see how{' '}
+                <MathFormula tex="\alpha > 1.8" /> inflates the residual norm ratio and spikes KL divergence, and{' '}
+                <strong>Preset 4 (Model Merging)</strong> to compare naive averaging against TIES and DARE under sign
+                conflicts.
               </p>
             </>
           ),
@@ -1126,10 +1226,9 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
           notes: (
             <>
               <p>
-                With a clean dictionary of sparse features and transcoders in hand, Topic 14.2 turns from{' '}
-                <em>what features exist</em> to <em>how features wire into causal circuits</em>, how we{' '}
-                <em>steer</em> them at inference time, and how multiple task checkpoints combine via{' '}
-                <em>model merging</em>.
+                Read the two symptoms together—degraded cross-entropy despite tuned decoder norms, plus 45% inactive
+                latents—and ask which single change decouples sparsity gating from amplitude shrinkage while reviving
+                zero-gradient neurons.
               </p>
             </>
           ),

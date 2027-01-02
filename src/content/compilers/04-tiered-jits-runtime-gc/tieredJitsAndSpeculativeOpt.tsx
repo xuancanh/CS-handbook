@@ -8,6 +8,159 @@ import {
   StateTrace,
 } from '@/primitives';
 
+export function PropertyLookupPipelineSvg() {
+  const stages = [
+    {
+      step: '1. Source Code',
+      title: 'obj.x + obj.y',
+      sub: 'Dynamic keys; no static layout',
+      cost: '~100+ ns (if hashed)',
+      x: 22,
+      fill: 'var(--bg-subtle)',
+      stroke: 'var(--border-strong)',
+    },
+    {
+      step: '2. Hidden Class (Map)',
+      title: 'Map#1 @ [obj + 0]',
+      sub: 'Assigns x -> +8B, y -> +16B',
+      cost: '1 shared Map pointer',
+      x: 224,
+      fill: 'var(--accent-soft)',
+      stroke: 'var(--accent)',
+    },
+    {
+      step: '3. Monomorphic IC',
+      title: 'cmp [rdi], Map#1',
+      sub: 'Caches (Map#1 -> +8B, +16B)',
+      cost: '1 pointer compare',
+      x: 426,
+      fill: 'var(--purple-soft)',
+      stroke: 'var(--purple)',
+    },
+    {
+      step: '4. Native Fast Path',
+      title: 'mov eax, [rdi+8]',
+      sub: 'add eax, [rdi+16]',
+      cost: '~1–2 cycles!',
+      x: 628,
+      fill: 'var(--ok-soft)',
+      stroke: 'var(--ok)',
+    },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 164"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Worked transformation of obj.x + obj.y from dynamic hash-table lookup to Hidden Class Map assignment, Monomorphic Inline Cache guard, and direct native x86-64 offset loads"
+    >
+      <defs>
+        <marker
+          id="comp-prop-arr"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+        </marker>
+      </defs>
+
+      <rect
+        x="8"
+        y="8"
+        width="824"
+        height="148"
+        rx="12"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="22" y="29" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        Worked Example: Turning Dynamic obj.x + obj.y Into Direct Offset Loads (rdi = obj)
+      </text>
+
+      {stages.map((s, idx) => (
+        <g key={s.step}>
+          <rect
+            x={s.x}
+            y={42}
+            width="186"
+            height="98"
+            rx="8"
+            fill={s.fill}
+            stroke={s.stroke}
+            strokeWidth="1.5"
+          />
+          <text
+            x={s.x + 93}
+            y={60}
+            textAnchor="middle"
+            fontSize="9.4"
+            fontWeight="700"
+            fill={s.stroke}
+          >
+            {s.step}
+          </text>
+          <text
+            x={s.x + 93}
+            y={82}
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="700"
+            fontFamily="var(--font-mono)"
+            fill="var(--text)"
+          >
+            {s.title}
+          </text>
+          <text
+            x={s.x + 93}
+            y={100}
+            textAnchor="middle"
+            fontSize="8.8"
+            fill="var(--text-secondary)"
+          >
+            {s.sub}
+          </text>
+          <rect
+            x={s.x + 12}
+            y={111}
+            width="162"
+            height="20"
+            rx="5"
+            fill="var(--bg-elevated)"
+            stroke="var(--border)"
+          />
+          <text
+            x={s.x + 93}
+            y={124.5}
+            textAnchor="middle"
+            fontSize="8.8"
+            fontFamily="var(--font-mono)"
+            fill="var(--text-muted)"
+          >
+            {s.cost}
+          </text>
+          {idx < stages.length - 1 && (
+            <line
+              x1={s.x + 186}
+              y1={91}
+              x2={stages[idx + 1].x - 3}
+              y2={91}
+              stroke="var(--text-muted)"
+              strokeWidth="1.7"
+              markerEnd="url(#comp-prop-arr)"
+            />
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function TieredJitOsrDeoptSvg() {
   const tiers = [
     {
@@ -262,9 +415,12 @@ export const tieredJitsAndSpeculativeOptTopic: Topic = {
       title: 'Bytecode Dispatch, Hidden Classes & Inline Caches',
       depth: 'concept',
       summary:
-        'Eliminate hardware branch-predictor thrashing in bytecode interpreters via computed-goto direct threading, and turn dynamic hash-table property accesses into 1-cycle offset loads via Hidden Classes and Inline Caches.',
-      prerequisites: ['Basic CPU pipelines (Branch Target Buffer)', 'Hash tables and stack frames'],
+        'Start from zero with managed-runtime intuition, eliminate branch-predictor thrashing in bytecode interpreters via computed-goto direct threading, and turn dynamic property lookups into 1-cycle offset loads via Hidden Classes and Inline Caches.',
+      prerequisites: [
+        'Basic programming, hash tables, and stack frames (BTB, safepoints, CAS, fences, and TLB aliasing are defined inline).',
+      ],
       terms: [
+        'Interpreter & Bytecode',
         'Computed-goto Direct Threading',
         'Branch Target Buffer (BTB)',
         'Hidden Class (Map / Shape)',
@@ -272,6 +428,255 @@ export const tieredJitsAndSpeculativeOptTopic: Topic = {
         'Monomorphic / Polymorphic / Megamorphic',
       ],
       slides: [
+        {
+          id: 'jit-opening-onramp',
+          title: 'Why Interpreters, JITs & Managed Runtimes Exist',
+          subtitle:
+            'Trading instant startup against C-like peak speed — plus every hardware and concurrency primitive this chapter uses, defined inline',
+          tag: 'On-Ramp · Starting From Zero',
+          fragments: 2,
+          takeaway:
+            'Managed runtimes combine instant bytecode startup, runtime profiling, speculative native compilation, and automatic memory management — relying on five small hardware/OS primitives defined right here.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Fragment index={1} focusMode="highlight">
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: '0.7rem',
+                  }}
+                >
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Ahead-Of-Time (AOT)</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Compiles source to native machine code <em>before</em> running (C, Rust, C++).
+                      Fastest execution, but needs static types and compile time up front.
+                    </p>
+                  </div>
+                  <div
+                    className="panel-box"
+                    style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}
+                  >
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Interpreter (Start Fast)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Translates source into compact <strong>bytecode</strong> and runs it in a
+                      loop. Starts in milliseconds and handles dynamic types, but runs 10–50x slower
+                      than native code.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Tiered JIT (Best of Both)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Starts in an interpreter, <em>watches</em> which functions run often and what
+                      types they see, then compiles just those hot functions into fast native code.
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box-title">
+                    Five Hardware &amp; Concurrency Primitives Used in Chapter 10 (Self-Contained)
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.5rem 0.9rem',
+                      fontSize: '0.79rem',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Branch Target Buffer (BTB):</strong> Small CPU cache remembering where
+                      an indirect jump went last time, so the CPU can fetch the next instruction
+                      early without stalling ~15–20 cycles.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Atomic CAS (Compare-And-Swap):</strong> A single indivisible CPU
+                      instruction: &ldquo;if memory still holds <em>expected</em>, replace it with{' '}
+                      <em>new</em>; else fail.&rdquo; Prevents race conditions without locks.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Memory Barrier / Fence:</strong> CPU/compiler ordering rule ensuring
+                      reads and writes before the fence become visible to other CPU cores before
+                      memory accesses after it.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>TLB / Virtual Page Aliasing:</strong> The CPU&apos;s Translation
+                      Lookaside Buffer (TLB) caches virtual-to-physical page mappings. An OS can map
+                      two different virtual addresses to the <em>same</em> physical RAM page
+                      (aliasing).
+                    </div>
+                    <div style={{ minWidth: 0, gridColumn: '1 / -1' }}>
+                      <strong>Safepoint:</strong> A known spot in generated code (e.g., loop
+                      back-edge or function return) where a thread checks a flag and pauses cleanly
+                      with a fully described stack layout — used by JIT deoptimization/OSR and GC
+                      root scanning.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Chapter 10 answers a classic mystery: how can dynamic languages like JavaScript
+                (V8 in Chrome and Node.js) or managed languages like Java (OpenJDK HotSpot) start
+                almost instantly, accept flexible objects at runtime, automatically free unused
+                memory, and <em>still</em> run hot numerical loops close to C speed?
+              </p>
+              <p>
+                <strong>Top row (Step 1):</strong> Think of the three execution models as a tradeoff
+                between <em>startup latency</em> and <em>steady-state speed</em>. Ahead-Of-Time
+                compilers (like GCC or <code>rustc</code>) spend seconds up front producing optimal
+                machine code. Pure interpreters skip compilation entirely and start executing compact
+                bytecode immediately, but pay a decoding cost on every operation. A{' '}
+                <strong>Tiered JIT</strong> combines both: cold code stays in the cheap interpreter,
+                while hot code gets promoted to native machine code using real runtime observations.
+              </p>
+              <p>
+                <strong>Bottom box (Step 2):</strong> You do <em>not</em> need to open a separate
+                Computer Architecture or Concurrency book for this chapter. These five primitives
+                are all the hardware vocabulary we need: the <strong>BTB</strong> explains why
+                interpreter loops stall on indirect jumps (Slide 3); <strong>Safepoints</strong>{' '}
+                mark clean handoff points for OSR, Deoptimization, and GC root scanning;{' '}
+                <strong>atomic CAS</strong> and <strong>memory fences</strong> let multiple
+                threads safely heal GC pointers and coordinate write barriers in Topic 10.2; and{' '}
+                <strong>TLB / virtual page aliasing</strong> powers ZGC&apos;s classic colored
+                pointers in Section 10.2.2.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'dispatch-ic-vocab-primer',
+          title: 'Vocabulary Primer & Worked Example: obj.x + obj.y',
+          subtitle:
+            'Every Topic 10.1 term in plain English, plus a concrete trace shrinking dynamic property access down to two x86-64 instructions',
+          tag: 'Primer · Vocabulary & Example',
+          fragments: 0,
+          takeaway:
+            'Hidden Classes turn unpredictable dynamic objects into fixed-offset layouts, Inline Caches memorize those offsets per call site, and Tiered JITs turn hot bytecode into guarded native code.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.45rem 0.75rem',
+                  fontSize: '0.77rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                  <strong>Interpreter:</strong> Program that reads and executes instructions one by
+                  one directly at runtime without emitting native CPU machine code first.
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                  <strong>Bytecode:</strong> Compact, portable intermediate instructions (like{' '}
+                  <code>LOAD_LOCAL</code>, <code>ADD_INT</code>) designed for a virtual machine.
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                  <strong>Dispatch Loop:</strong> The interpreter&apos;s fetch-decode-execute loop
+                  that reads the next bytecode opcode and jumps to its handler code.
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                  <strong>Switch vs. Computed-Goto Direct Threading:</strong> One shared jump in a{' '}
+                  <code>switch</code> (poor BTB prediction) vs. each handler ending in its own{' '}
+                  <code>goto *table[*pc++]</code> jump (accurate BTB prediction).
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                  <strong>Hidden Class (Map / Shape):</strong> Shared runtime layout descriptor
+                  stored in an object&apos;s header recording which byte offset holds each named
+                  field (called a <em>Map</em> in V8, <em>Shape</em> in SpiderMonkey/JSC).
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                  <strong>Inline Cache (IC: Mono / Poly / Mega):</strong> Per-call-site cache of
+                  seen Hidden Classes &rarr; field offsets: <strong>Mono</strong> (1 shape),{' '}
+                  <strong>Poly</strong> (2–4 shapes), <strong>Mega</strong> (&gt;4, hash fallback).
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                  <strong>Tiered JIT:</strong> Multi-stage compiler pipeline that promotes hot
+                  functions from cheap interpreter &rarr; fast baseline JIT &rarr; aggressive peak
+                  optimizing JIT.
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                  <strong>OSR (On-Stack Replacement):</strong> Swapping a live interpreter stack
+                  frame directly into optimized native code mid-loop without waiting for the
+                  function to return.
+                </div>
+                <div
+                  className="panel-box"
+                  style={{ minWidth: 0, padding: '0.55rem 0.75rem', gridColumn: '1 / -1' }}
+                >
+                  <strong>Speculative Deoptimization (Deopt / Bailout):</strong> Safety escape
+                  hatch: if a compiled assumption (like &ldquo;this field is always an int&rdquo;)
+                  fails at runtime, the VM pauses that frame, rebuilds the exact matching
+                  interpreter frame from saved metadata, and continues cleanly with zero lost work.
+                </div>
+              </div>
+
+              <PropertyLookupPipelineSvg />
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Keep this slide handy as your quick map for Topic 10.1. Read the definitions from
+                top-left to bottom-right — they form a single causal chain: first the VM needs to
+                run <strong>bytecode</strong> quickly (<strong>interpreter</strong> +{' '}
+                <strong>dispatch loop</strong> + <strong>computed-goto</strong>), then it needs to
+                stop hashing property names (<strong>Hidden Class</strong> +{' '}
+                <strong>Inline Cache</strong>), and finally it compiles hot loops aggressively (
+                <strong>Tiered JIT</strong> + <strong>OSR</strong>) while staying 100% safe if a
+                guess turns out wrong (<strong>Deoptimization</strong>).
+              </p>
+              <p>
+                Now trace the diagram at the bottom left-to-right for the concrete function{' '}
+                <code>function add(obj) &#123; return obj.x + obj.y; &#125;</code>:
+              </p>
+              <p>
+                <strong>1. Source Code:</strong> In JavaScript, <code>obj</code> might have{' '}
+                <code>x</code> and <code>y</code> anywhere — or even lack them. A naive VM looks up
+                the string <code>&quot;x&quot;</code> and <code>&quot;y&quot;</code> in a hash table
+                every call (~100+ ns).
+              </p>
+              <p>
+                <strong>2. Hidden Class (Map):</strong> When your code creates{' '}
+                <code>&#123; x: 1, y: 2 &#125;</code>, V8 assigns a hidden descriptor{' '}
+                <code>Map#1</code> saying &ldquo;<code>x</code> lives at byte offset <code>+8</code>
+                , <code>y</code> lives at byte offset <code>+16</code>,&rdquo; and stores a pointer
+                to <code>Map#1</code> at offset <code>+0</code> of the object. Every other object
+                created in the exact same order shares <code>Map#1</code>.
+              </p>
+              <p>
+                <strong>3. Monomorphic IC:</strong> The call site memorizes the pair{' '}
+                <code>(Map#1 &rarr; x @ +8B, y @ +16B)</code>. Checking{' '}
+                <code>cmp [rdi], Map#1</code> (where CPU register <code>rdi</code> holds{' '}
+                <code>obj</code>) is just one pointer comparison!
+              </p>
+              <p>
+                <strong>4. Native Fast Path:</strong> Once TurboFan sees that the site is stably
+                Monomorphic and holds 32-bit integers, the entire dynamic property addition collapses
+                to <code>mov eax, [rdi+8]</code> followed by <code>add eax, [rdi+16]</code> — roughly
+                1–2 CPU cycles, matching compiled C!
+              </p>
+            </>
+          ),
+          terms: [
+            'Interpreter & Bytecode',
+            'Hidden Class (Map / Shape)',
+            'Inline Cache (IC)',
+          ],
+        },
         {
           id: 'bytecode-dispatch-threading',
           title: 'Bytecode Dispatch: Switch Loops vs. Computed-goto Direct Threading',
@@ -331,15 +736,42 @@ L_HALT: return pop();`}
           notes: (
             <>
               <p>
-                Bytecode interpreters spend far more cycles <strong>dispatching</strong> the next
-                instruction than executing arithmetic. On modern out-of-order CPUs, a mispredicted
-                indirect branch flushes the entire instruction window (~15–20 cycles per dispatch).
+                Walk through the code panel from top to bottom. Here <code>pc</code> is the
+                interpreter&apos;s <em>program counter</em> (a pointer to the next 1-byte bytecode
+                opcode), and <code>fp</code> is the current stack frame pointer holding local
+                variables.
+              </p>
+              <p>
+                <strong>Lines 2–8 (Classic switch):</strong> Every opcode finishes with{' '}
+                <code>break</code>, looping right back to the single <code>switch (*pc++)</code>.
+                Under the hood, the C compiler turns that <code>switch</code> into{' '}
+                <em>one</em> indirect jump instruction (<code>jmp *table[opcode]</code>) in memory.
+                Because the CPU&apos;s <strong>Branch Target Buffer (BTB)</strong> indexes its
+                prediction by the <em>address of that jump instruction</em>, that one BTB slot sees
+                100+ completely unrelated next opcodes (load, add, branch, return, call...) and
+                guesses wrong roughly 60% of the time. Every wrong guess throws away ~15–20 cycles of
+                speculatively fetched CPU work — far more expensive than the actual{' '}
+                <code>a + b</code> addition!
+              </p>
+              <p>
+                <strong>Lines 11–12 (Dispatch table):</strong> GCC and Clang support a C extension
+                called <em>labels-as-values</em> (<code>&amp;&amp;L_LOAD</code>). We store each
+                handler&apos;s machine-code address in a read-only jump table and define{' '}
+                <code>DISPATCH()</code> to read the next opcode byte and jump straight to its
+                handler.
+              </p>
+              <p>
+                <strong>Lines 14–17 (Direct threading):</strong> Because <code>DISPATCH()</code> is
+                copied into the end of <em>every</em> handler, <code>L_LOAD</code> and{' '}
+                <code>L_ADD</code> now have completely separate indirect jump instructions at
+                different machine-code addresses — so each gets its own BTB history!
               </p>
               <Callout kind="invariant" title="Hardware Branch Predictor Correlation">
-                Bytecode streams exhibit strong local pairs (e.g., <code>LOAD_FAST</code> followed
-                by <code>BINARY_OP</code>). Splitting one shared <code>switch</code> branch into
-                per-handler <code>DISPATCH()</code> sites exposes that Markov transition directly to
-                the CPU Branch Target Buffer (BTB) and indirect branch predictor.
+                Bytecode streams exhibit strong local pairs (for example, <code>LOAD_LOCAL</code> is
+                very often followed by <code>ADD_INT</code>). Splitting one shared{' '}
+                <code>switch</code> branch into per-handler <code>DISPATCH()</code> sites exposes
+                that opcode-to-next-opcode pattern directly to the CPU&apos;s BTB and indirect
+                branch predictor.
               </Callout>
             </>
           ),
@@ -425,19 +857,46 @@ L_HALT: return pop();`}
           notes: (
             <>
               <p>
-                Dynamic languages (JavaScript, Python, Ruby) lack static C-style struct layouts.
-                Instead of storing a hash table inside every heap object, V8 attaches a shared{' '}
-                <strong>Hidden Class</strong> (called a <strong>Map</strong> in V8 or{' '}
-                <strong>Shape</strong> in SpiderMonkey/JavaScriptCore) in the object&apos;s first
-                word. Objects that add properties in the exact same order share a Map transition path
-                and place every field at identical byte offsets.
+                Step through all four states above and watch what changes in the{' '}
+                <strong>Feedback Vector</strong> (a small per-function array where Ignition stores
+                what shapes and types each expression has actually seen so far):
+              </p>
+              <p>
+                <strong>Step 0 — Uninitialized:</strong> Before <code>getX(obj)</code> runs the
+                first time, slot <code>0</code> is empty. On the very first object{' '}
+                <code>&#123; x: 10, y: 20 &#125;</code>, the runtime builds <code>Map#1</code>{' '}
+                (saying <code>x</code> is at offset <code>+8B</code>, <code>y</code> is at{' '}
+                <code>+16B</code>; offset <code>+0</code> holds the Map pointer itself).
+              </p>
+              <p>
+                <strong>Step 1 — Monomorphic (1 Map):</strong> For the next 500 calls, every object
+                arrives with the same <code>Map#1</code>. Now the lookup is just two instructions:{' '}
+                <code>cmp [obj], Map#1</code> (is it the expected shape?) and{' '}
+                <code>mov rax, [obj+8]</code> (read <code>x</code> directly!). This is the golden
+                case that TurboFan loves to inline.
+              </p>
+              <p>
+                <strong>Step 2 — Polymorphic (2..4 Maps):</strong> Suddenly a caller passes{' '}
+                <code>&#123; y: 20, x: 10 &#125;</code>. Same property names,{' '}
+                <em>different insertion order</em>! Because Hidden Class transition trees follow
+                property creation order, V8 creates <code>Map#2</code> with swapped offsets (
+                <code>y</code> at <code>+8B</code>, <code>x</code> at <code>+16B</code>). The IC
+                widens to check <code>Map#1</code>, else check <code>Map#2</code> — still fast for
+                2 to 4 shapes, though it emits extra branches.
+              </p>
+              <p>
+                <strong>Step 3 — Megamorphic (&gt;4 Maps):</strong> Once a 5th distinct shape
+                arrives, linear checking stops paying off. V8 flips the slot to{' '}
+                <strong>Megamorphic</strong> and routes lookups through a shared global hash table
+                keyed by <code>(Map, &quot;x&quot;)</code>. It still works correctly, but loses
+                direct-offset inlining in the optimizing JIT.
               </p>
               <Callout kind="pitfall" title="Silent Performance Cliff: Field Order & delete">
-                Initializing fields in different orders (<code>&#123;x, y&#125;</code> vs.{' '}
-                <code>&#123;y, x&#125;</code>) forks the Hidden Class tree and pushes call sites from
-                Monomorphic to Polymorphic or Megamorphic. Worse, running <code>delete obj.x</code>{' '}
-                often forces V8 to drop the fast Map altogether and convert the object into slow
-                dictionary mode (assign <code>obj.x = undefined</code> instead).
+                Always initialize object fields in a consistent order (ideally via a class or
+                factory function) so instances share one Hidden Class. And avoid{' '}
+                <code>delete obj.x</code> on hot objects: deleting an interior field often forces V8
+                to abandon fast Maps and convert the object into slow hash-dictionary mode. Assign{' '}
+                <code>obj.x = undefined</code> instead when you need to clear a field.
               </Callout>
             </>
           ),
@@ -502,11 +961,36 @@ L_HALT: return pop();`}
             />
           ),
           notes: (
-            <p>
-              Keep both invariants together: interpreter speed depends on predictable hardware
-              indirect-branch targets, while JIT specialization depends on predictable Hidden Class
-              transitions feeding Monomorphic Inline Caches.
-            </p>
+            <>
+              <p>
+                Break down every option carefully to confirm both halves of your mental model:
+              </p>
+              <p>
+                <strong>Why (a) is wrong:</strong> It gets both facts backwards. One shared{' '}
+                <code>switch</code> indirect jump <em>increases</em> BTB conflicts (every opcode
+                overwrites the same history slot), and V8 Maps depend strictly on key insertion
+                order, so <code>&#123;x, y&#125;</code> and <code>&#123;y, x&#125;</code> cannot
+                share one Map.
+              </p>
+              <p>
+                <strong>Why (b) is wrong:</strong> Computed-goto actually <em>increases</em> code
+                size slightly (because the dispatch jump sequence is duplicated at the end of every
+                handler), and Inline Caches switch from Polymorphic to Megamorphic once more than 4
+                Maps are seen.
+              </p>
+              <p>
+                <strong>Why (c) is correct:</strong> Each opcode handler ends in its own indirect
+                jump instruction, giving the BTB a dedicated entry per opcode to predict common
+                pairs like <code>LOAD &rarr; ADD</code>. And reversed key order assigns two
+                different Hidden Classes with swapped byte offsets, turning the IC from Monomorphic
+                into a 2-entry Polymorphic stub.
+              </p>
+              <p>
+                <strong>Why (d) is wrong:</strong> The CPU still cannot execute VM bytecode directly
+                — software handlers still decode <code>*pc++</code> — and <code>delete</code> breaks
+                fast Map transitions rather than leaving offsets intact.
+              </p>
+            </>
           ),
         },
       ],
@@ -518,7 +1002,9 @@ L_HALT: return pop();`}
       depth: 'mechanism',
       summary:
         'Scale from instant startup to C-like peak speed with multi-tier JIT pipelines (Ignition -> Sparkplug -> Maglev -> TurboFan; HotSpot C1/C2), On-Stack Replacement (OSR) for hot loops, and exact Deoptimization frame reconstruction.',
-      prerequisites: ['Section 10.1.1 (Inline Caches)', 'Ch 4 SSA IR & Ch 7 Register Allocation'],
+      prerequisites: [
+        'Section 10.1.1 (Inline Caches), Chapter 4 (SSA IR), and Chapter 7 (Register Allocation).',
+      ],
       terms: [
         'Tiered Compilation',
         'On-Stack Replacement (OSR)',
@@ -526,6 +1012,153 @@ L_HALT: return pop();`}
         'BailoutMetadata / FrameState',
       ],
       slides: [
+        {
+          id: 'v8-hotspot-tiers-plain-english',
+          title: 'Inside V8 & HotSpot: Plain-English Guide to Every JIT Tier',
+          subtitle:
+            'Understanding what Ignition, Sparkplug, Maglev, TurboFan, C1, and C2 actually do before comparing their compile budgets',
+          tag: 'On-Ramp · Production Pipelines',
+          fragments: 2,
+          takeaway:
+            'Both V8 and HotSpot graduate code across tiers from cheap interpreter to aggressive speculative optimizer, spending heavy CPU only on functions that stay hot.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Fragment index={1} focusMode="highlight">
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      V8 (Chrome &amp; Node.js): 4 Tiers
+                    </div>
+                    <ul
+                      style={{
+                        margin: 0,
+                        paddingLeft: '1.1rem',
+                        fontSize: '0.8rem',
+                        lineHeight: 1.55,
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      <li>
+                        <strong>Tier 0 — Ignition:</strong> Bytecode interpreter. Instant startup;
+                        records seen object Maps and types into the <em>Feedback Vector</em>.
+                      </li>
+                      <li>
+                        <strong>Tier 1 — Sparkplug:</strong> Non-optimizing baseline JIT. Walks
+                        bytecode once and emits machine-code templates — zero intermediate
+                        representation (IR), zero graph analysis.
+                      </li>
+                      <li>
+                        <strong>Tier 2 — Maglev:</strong> Mid-tier optimizing JIT. Builds a fast
+                        Control-Flow Graph in SSA form and uses linear-scan register allocation.
+                      </li>
+                      <li>
+                        <strong>Tier 3 — TurboFan:</strong> Top-tier peak optimizer. Runs heavy
+                        speculative optimizations (Sea-of-Nodes IR, inlining, escape analysis,
+                        unboxed math) using Ignition&apos;s feedback.
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      OpenJDK HotSpot (Java): Interpreter + C1 / C2
+                    </div>
+                    <ul
+                      style={{
+                        margin: 0,
+                        paddingLeft: '1.1rem',
+                        fontSize: '0.8rem',
+                        lineHeight: 1.55,
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      <li>
+                        <strong>Interpreter (Level 0):</strong> Executes JVM bytecode immediately
+                        while counting method calls and loop back-edges.
+                      </li>
+                      <li>
+                        <strong>C1 — Client Compiler (Levels 1–3):</strong> Fast baseline/mid-tier
+                        JIT. Compiles quickly with light optimizations and inserts profiling
+                        counters (branch ratios, observed receiver classes).
+                      </li>
+                      <li>
+                        <strong>C2 — Server Compiler (Level 4):</strong> Aggressive peak JIT
+                        analogous to TurboFan. Consumes C1&apos;s profile to inline virtual calls,
+                        unroll loops, and eliminate temporary heap allocations — guarding guesses
+                        with <em>uncommon traps</em> (deoptimization).
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box-title">
+                    Mini-Glossary: Terms You Will See on the Next Three Slides
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Smi (Small Integer):</strong> V8 tags small integers directly inside a
+                      pointer slot (lowest bit <code>0</code>) so they need zero heap allocation.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>HeapNumber:</strong> A floating-point or oversized number stored as a
+                      heap object (lowest pointer tag bit <code>1</code>), not an inline Smi.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Feedback Vector:</strong> Per-function array where Ignition saves
+                      observed types and Hidden Classes for every IC and operator.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Sea-of-Nodes IR:</strong> Graph IR used by TurboFan and HotSpot C2
+                      that combines data-flow and control-flow edges for global optimization.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before looking at pipeline diagrams and compile-latency charts, meet the actual
+                compilers inside the two most widely deployed managed runtimes on Earth:
+              </p>
+              <p>
+                <strong>V8 (left card):</strong> Notice why V8 evolved from 2 tiers to 4.
+                Jumping straight from Ignition (~1x speed) to TurboFan (~35x speed) left a huge
+                &ldquo;warmup gap&rdquo;: functions that ran 500 times were too cold to justify
+                TurboFan&apos;s milliseconds of compile CPU, yet slow enough to hurt web responsiveness.
+                Adding <strong>Sparkplug</strong> (microseconds to compile, ~4x faster) and{' '}
+                <strong>Maglev</strong> (fast SSA mid-tier, ~12x faster) smoothly bridges startup to
+                peak speed.
+              </p>
+              <p>
+                <strong>OpenJDK HotSpot (right card):</strong> Java solves the same problem with
+                fewer layers because JVM bytecode is statically typed and already carries class
+                metadata. <strong>C1</strong> starts fast and collects rich runtime branch and
+                type-profile data; once a method crosses the hotness threshold, <strong>C2</strong>{' '}
+                compiles it in the background on a dedicated compiler thread.
+              </p>
+              <p>
+                <strong>Mini-glossary (bottom box):</strong> Pay special attention to{' '}
+                <strong>Smi vs. HeapNumber</strong>! Because x86-64/ARM64 heap addresses are aligned,
+                V8 reserves the lowest bit as a tag: <code>0</code> means &ldquo;this word is an
+                inline integer (Smi),&rdquo; while <code>1</code> means &ldquo;this is a heap
+                pointer.&rdquo; That lets a JIT guard <code>CheckSmi(x)</code> test a single bit!
+              </p>
+            </>
+          ),
+        },
         {
           id: 'tiered-jit-osr-deopt-architecture',
           title: 'Tiered Compilation: Ignition → Sparkplug → Maglev → TurboFan',
@@ -540,7 +1173,7 @@ L_HALT: return pop();`}
               <TieredJitOsrDeoptSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why Four Tiers Beat One?</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       Most functions execute only a handful of times. Running full Sea-of-Nodes SSA
@@ -552,14 +1185,14 @@ L_HALT: return pop();`}
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. OSR &amp; Speculative Deoptimization
                     </div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-                      Long-running loops cannot wait for the function to return before optimizing:
+                      Long-running loops cannot wait for the function to return before optimizing:{' '}
                       <strong>On-Stack Replacement (OSR)</strong> swaps an active interpreter frame
-                      into native code at a loop back-edge. When a speculative guard (e.g.,{' '}
+                      into native code at a loop back-edge safepoint. When a speculative guard (e.g.,{' '}
                       <code>CheckSmi</code> for Small Integers (Smi) or <code>CheckMap</code>)
                       fails, <strong>Deoptimization</strong> uses <code>BailoutMetadata</code> to
                       rebuild the exact bytecode stack frame and resume in Ignition.
@@ -572,15 +1205,39 @@ L_HALT: return pop();`}
           notes: (
             <>
               <p>
-                Every tier trades <strong>compile-time CPU budget</strong> for{' '}
-                <strong>runtime throughput</strong>:
+                Read the architecture diagram along its three horizontal lanes:
+              </p>
+              <p>
+                <strong>Top lane (Tier promotion, left to right):</strong> A freshly loaded function
+                begins in <strong>Tier 0 (Ignition)</strong> with zero compile delay and ~1x speed.
+                As its invocation counter crosses thresholds, background or fast-path compilers
+                promote it through <strong>Sparkplug (~4x)</strong>,{' '}
+                <strong>Maglev / C1 (~12x)</strong>, and finally{' '}
+                <strong>TurboFan / C2 (~35x)</strong>. Notice every promotion trades more compile
+                CPU up front for faster per-iteration execution later.
+              </p>
+              <p>
+                <strong>Middle green arrow (On-Stack Replacement / OSR):</strong> What if a function
+                is only called <em>once</em> (like <code>main()</code>), yet runs a 100-million
+                iteration loop? Waiting for the next function call would leave it stuck in Ignition
+                forever! At a loop back-edge safepoint, <strong>OSR</strong> reads the live loop
+                variables from the Ignition stack frame, builds a matching native frame, and jumps
+                straight into the middle of TurboFan&apos;s compiled loop.
+              </p>
+              <p>
+                <strong>Bottom dashed red arrow (Deoptimization Bailout):</strong> Speculative JITs
+                only stay sound if every shortcut is guarded. If TurboFan assumed{' '}
+                <code>x</code> is always a Smi and suddenly encounters a string or floating-point{' '}
+                <code>HeapNumber</code>, the <code>CheckSmi</code> guard fails. The runtime jumps
+                to a small stub that reads <code>BailoutMetadata</code> (a table mapping CPU
+                registers and spill slots back to bytecode local variables and program counter),
+                rebuilds the exact Ignition frame, updates the Feedback Vector with the new type,
+                and resumes seamlessly in Ignition.
               </p>
               <Callout kind="production" title="V8 (Chrome/Node) vs. OpenJDK HotSpot Tiers">
-                V8 uses 4 tiers: <code>Ignition</code> (register bytecode interpreter gathering IC
-                feedback) → <code>Sparkplug</code> (non-optimizing template JIT) →{' '}
-                <code>Maglev</code> (fast CFG-SSA mid-tier JIT) → <code>TurboFan</code> (top-tier
-                speculative Sea-of-Nodes JIT). OpenJDK HotSpot pairs an interpreter with{' '}
-                <code>C1</code> (client/tiered compiler collecting profiling counters) and{' '}
+                V8 uses 4 tiers: <code>Ignition</code> → <code>Sparkplug</code> →{' '}
+                <code>Maglev</code> → <code>TurboFan</code>. OpenJDK HotSpot pairs its interpreter
+                with <code>C1</code> (client/tiered compiler collecting profiling counters) and{' '}
                 <code>C2</code> (aggressive escape-analysis &amp; loop-optimizing server compiler).
               </Callout>
             </>
@@ -666,15 +1323,40 @@ L_HALT: return pop();`}
           notes: (
             <>
               <p>
-                Notice why <code>BailoutMetadata</code> (also called <code>FrameState</code> /
-                uncommon-trap descriptors) must record the virtual bytecode PC, inlined call stack,
-                and register/spill-slot mapping at every guard site. Even when TurboFan or C2
-                inlines five nested functions and scalar-replaces an allocated object (SROA from Ch
-                2), a guard failure reconstructs all five interpreter frames and materializes the
-                eliminated heap object on the fly! Inspect Ignition bytecode, Inline Cache shifts,
-                tier-ups, and bailouts in Node.js/V8 using{' '}
-                <code>node --trace-opt --trace-deopt --trace-ic app.js</code> and{' '}
-                <code>node --print-bytecode app.js</code>.
+                Notice the chart uses a <strong>logarithmic scale</strong> — each equal step to the
+                right is roughly <strong>10x more compile CPU</strong>. Reading the four bars top to
+                bottom shows the exact engineering tradeoff:
+              </p>
+              <p>
+                <strong>Bar 1 (Ignition, ~1 µs decode):</strong> Zero upfront compile pause, ~1x
+                runtime speed. Ideal for startup and code that only runs once.
+              </p>
+              <p>
+                <strong>Bar 2 (Sparkplug, ~15 µs / KB):</strong> About 15x more upfront work than
+                decoding one pass, yet still tiny (microseconds!) while jumping to ~4x execution
+                speed because interpreter dispatch overhead vanishes.
+              </p>
+              <p>
+                <strong>Bar 3 (Maglev / HotSpot C1, ~180 µs / KB):</strong> Pays ~12x more compile
+                time than Sparkplug to construct fast SSA form and allocate registers linearly,
+                reaching ~12x speed.
+              </p>
+              <p>
+                <strong>Bar 4 (TurboFan / HotSpot C2, ~2.2 ms / KB):</strong> More than{' '}
+                <strong>140x</strong> Sparkplug&apos;s compile budget! It earns that cost only when
+                a function runs millions of iterations, unlocking Global Value Numbering (GVN),
+                inlining, and escape analysis.
+              </p>
+              <p>
+                Finally, appreciate how remarkable <code>BailoutMetadata</code> (also called{' '}
+                <code>FrameState</code> or uncommon-trap descriptors) really is: even if TurboFan
+                or C2 inlines five nested helper functions and eliminates a temporary object via{' '}
+                <strong>SROA</strong> (Scalar Replacement of Aggregates — covered in Chapter
+                4&apos;s SSA IR optimizations), a guard failure reconstructs all five interpreter
+                frames and re-allocates the eliminated heap object on the fly! You can watch all of
+                this live in Node.js with{' '}
+                <code>node --trace-opt --trace-deopt --trace-ic app.js</code> and inspect the
+                bytecode with <code>node --print-bytecode app.js</code>.
               </p>
             </>
           ),
@@ -719,11 +1401,40 @@ L_HALT: return pop();`}
             />
           ),
           notes: (
-            <p>
-              With dynamic dispatch, tiered JIT compilation, OSR, and speculative deoptimization
-              under our belt, we now turn to the runtime&apos;s other critical half: reclaiming heap
-              memory concurrently without freezing mutator threads.
-            </p>
+            <>
+              <p>
+                Walk through every option to lock in the mechanics of entering and leaving
+                speculative native code:
+              </p>
+              <p>
+                <strong>Why (a) is correct:</strong> OSR transfers the live loop frame from Ignition
+                into TurboFan at a loop back-edge safepoint, and when iteration 8,000,000 trips{' '}
+                <code>CheckSmi</code> (<em>before</em> mutating the accumulator!),{' '}
+                <code>BailoutMetadata</code> reconstructs the Ignition frame right at iteration
+                8,000,000 with exact register values mapped back to bytecode slots.
+              </p>
+              <p>
+                <strong>Why (b) is wrong:</strong> Waiting for function return defeats the entire
+                purpose of OSR, and restarting a loop from iteration 0 would repeat side effects
+                (like logging or network writes) that already happened — violating program
+                semantics!
+              </p>
+              <p>
+                <strong>Why (c) is wrong:</strong> OSR specifically promotes hot loops to optimizing
+                tiers (Maglev / TurboFan), and guard failures do not rewrite x86 instructions in
+                place to handle arbitrary types — they bail out to Ignition.
+              </p>
+              <p>
+                <strong>Why (d) is wrong:</strong> OSR runs on the single active frame without
+                stopping unrelated worker threads, and re-parsing source AST is never needed because
+                the bytecode already exists.
+              </p>
+              <p>
+                With dynamic dispatch, tiered JIT compilation, OSR, and speculative deoptimization
+                under our belt, we now turn to the runtime&apos;s other critical half: reclaiming
+                heap memory concurrently without freezing application threads.
+              </p>
+            </>
           ),
         },
       ],

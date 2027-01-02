@@ -39,9 +39,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'tropical-min-plus',
     shortLabel: '1. Tropical (min, +)',
     title: 'Tropical Semiring (ℝ ∪ {∞}, min, +) Shortest-Path Matrix Step',
-    problemSpec: 'Compute entry (W ⊗ W)[0, 2] over Tropical (min, +) for 3-node edge matrix W',
+    problemSpec: 'Compute entry (W ⊗ W)[0, 2] over Tropical (min, +) for 3-node edge-weight matrix W',
     questionStem:
-      'What is the 2-hop shortest-path weight (W ⊗ W)[0, 2] = min_k (W[0, k] + W[k, 2])?',
+      'Here W[i, j] is the direct edge weight from node i to node j (∞ = no edge). What is (W ⊗ W)[0, 2] = min_k (W[0, k] + W[k, 2])?',
     options: [
       { id: 'trop_9', label: '9  (direct edge 0 → 2)' },
       { id: 'trop_5', label: '5  (min(0+9, 2+3, 9+0) = 5)' },
@@ -61,9 +61,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'lagrange-primitive',
     shortLabel: '2. Lagrange & Primitive Root',
     title: 'Cyclic Group (ℤ/7ℤ)×: Subgroups, Cosets & Primitive Roots',
-    problemSpec: 'Compare cyclic orbits ⟨2⟩ and ⟨3⟩ inside the 6-element unit group (ℤ/7ℤ)×',
+    problemSpec: 'Compare power orbits ⟨2⟩ and ⟨3⟩ inside the 6-element invertible group (ℤ/7ℤ)× = {1,2,3,4,5,6}',
     questionStem:
-      'What is the order |⟨2⟩| of element 2 mod 7, and is 2 or 3 a primitive root generating all 6 units?',
+      'Here ⟨g⟩ means all powers of g mod 7, and |H| is subgroup size. What is |⟨2⟩|, and is 2 or 3 a primitive root (hits all 6 units)?',
     options: [
       { id: 'lag_2_prim', label: '|⟨2⟩| = 6 (2 is primitive); |⟨3⟩| = 3' },
       { id: 'lag_4_fail', label: '|⟨2⟩| = 4 (violates Lagrange since 4 ∤ 6)' },
@@ -83,9 +83,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'gf2k-aes-mul',
     shortLabel: '3. GF(2⁸) AES Mul',
     title: 'Galois Field GF(2⁸) Carryless Multiplication mod 0x11b',
-    problemSpec: 'Compute 0x57 ⊗ 0x83 in GF(2⁸) = 𝔽₂[x] / (x⁸ + x⁴ + x³ + x + 1)',
+    problemSpec: 'Compute 0x57 ⊗ 0x83 in GF(2⁸) = 𝔽₂[x] / (x⁸ + x⁴ + x³ + x + 1) (bytes as bit-polynomials)',
     questionStem:
-      'Using xtime shifts (XOR 0x1b on carry-out) and carryless XOR sums, what is 0x57 ⊗ 0x83 in GF(2⁸)?',
+      'Using xtime (shift left 1 bit, XOR 0x1b if bit 7 overflows) and carryless XOR (⊕), what is 0x57 ⊗ 0x83?',
     options: [
       { id: 'gf_c1', label: '0xc1  (x⁷ + x⁶ + 1)' },
       { id: 'gf_d4', label: '0xd4  (standard integer low byte)' },
@@ -105,9 +105,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'ntt-butterfly',
     shortLabel: '4. 4-Point NTT (𝔽₁₇)',
     title: 'Number Theoretic Transform (NTT) over 𝔽₁₇ with ω = 4',
-    problemSpec: 'Transform a = [1, 2, 3, 4] mod p = 17 using primitive 4th root ω = 4 (4⁴ ≡ 1 mod 17)',
+    problemSpec: 'Transform a(x) = 1 + 2x + 3x² + 4x³ mod prime p = 17 using primitive 4th root ω = 4 (4⁴ ≡ 1 mod 17)',
     questionStem:
-      'What is the exact 4-point NTT output vector A = [A(1), A(4), A(16), A(13)] mod 17?',
+      'Here ω ("omega") spins around 4 values {1, 4, 16, 13} mod 17. What is the exact NTT output A = [a(1), a(4), a(16), a(13)] mod 17?',
     options: [
       { id: 'ntt_10_7_15_6', label: '[10, 7, 15, 6] mod 17' },
       { id: 'ntt_10_13_2_11', label: '[10, 13, 2, 11] mod 17' },
@@ -117,8 +117,8 @@ const PRESETS: Record<PresetId, LabPreset> = {
     correctOptionId: 'ntt_10_7_15_6',
     stepSummaries: [
       'Check the NTT divisibility invariant first: |𝔽₁₇×| = p − 1 = 16, and n = 4 divides 16, so ω = 4 is a valid primitive 4th root of unity. Predict A.',
-      'Bit-reverse input [1, 2, 3, 4] to [1, 3, 2, 4] and run Stage 1 (length-2 butterflies): (1+3, 1−3) = (4, 15) and (2+4, 2−4) = (6, 15) mod 17.',
-      'Run Stage 2 (length-4 butterflies with twiddles ω⁰=1, ω¹=4): A₀ = 4+6 = 10, A₂ = 4−6 ≡ 15; A₁ = 15+4·15 = 75 ≡ 7, A₃ = 15−4·15 = −45 ≡ 6.',
+      'Bit-reverse [1, 2, 3, 4] into even/odd terms [a₀, a₂, a₁, a₃] = [1, 3, 2, 4] and run Stage 1 (length-2 butterflies): (1+3, 1−3) = (4, 15) and (2+4, 2−4) = (6, 15) mod 17.',
+      'Run Stage 2 (length-4 butterflies with twiddles ω⁰=1 on pairs (0,2) and ω¹=4 on pairs (1,3)): A₀ = 4+6 = 10, A₂ = 4−6 ≡ 15; A₁ = 15+4·15 = 75 ≡ 7, A₃ = 15−4·15 = −45 ≡ 6.',
       'Exact NTT output = [10, 7, 15, 6] mod 17! Zero floating-point rounding error—multiplying pointwise in O(n) and running INTT computes exact polynomial convolution.',
     ],
     verdictDetail: 'NTT(1 + 2x + 3x² + 4x³) over 𝔽₁₇ (ω = 4) = [10, 7, 15, 6].',
@@ -148,7 +148,7 @@ function TropicalMatrixSvg({ step }: { step: number }) {
       {/* Left: Graph + Matrix W */}
       <rect x="12" y="10" width="330" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="26" y="32" fontSize="11" fontWeight="700" fill="var(--accent)">
-        Tropical Matrix W  (⊗ = min, +)
+        Tropical Matrix W  (⊕ = min,  ⊗ = +)
       </text>
 
       {wRows.map((row, rIdx) =>
@@ -186,8 +186,8 @@ function TropicalMatrixSvg({ step }: { step: number }) {
         })
       )}
 
-      <text x="26" y="172" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Row 0 = outgoing from v₀ · Col 2 = incoming to v₂
+      <text x="26" y="172" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Row 0 = out of v₀ · Col 2 = into v₂ · ∞ = no edge
       </text>
       <text x="26" y="191" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--teal)">
         Id(⊕ = min) = ∞   |   Id(⊗ = +) = 0
@@ -320,8 +320,8 @@ function LagrangePrimitiveSvg({ step }: { step: number }) {
         {showH ? 'H ⊔ 3H = {1,2,4} ⊔ {3,6,5} = (ℤ/7ℤ)×  (3 | 6)' : 'Lagrange: |H| divides |G| = 6'}
       </text>
 
-      <text x="26" y="186" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        {showDone ? 'Index [G : H] = 6 / 3 = 2 equal-size cosets ✓' : 'Cosets partition G into equal blocks of size |H|.'}
+      <text x="26" y="186" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        {showDone ? 'Index [G:H] = 6/3 = 2 equal cosets ✓' : 'Cosets split G into equal blocks of size |H|.'}
       </text>
 
       {/* Right: Primitive Root <3> */}
@@ -451,7 +451,7 @@ function Gf2kAesMulSvg({ step }: { step: number }) {
         Carryless XOR Accumulator
       </text>
       <text x="514" y="88" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
-        {showXor ? '  0x38  (0011 1000)' : '  Select bits {7, 1, 0} of 0x83'}
+        {showXor ? '  0x38  (0011 1000)' : '  0x83 = 1000 0011 → bits {7,1,0}'}
       </text>
       <text x="514" y="106" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
         {showXor ? '⊕ 0xae  (1010 1110) = 0x96' : '  Wait for xtime shifts...'}
@@ -511,14 +511,14 @@ function NttButterflySvg({ step }: { step: number }) {
       </text>
 
       {/* Column Headers */}
-      <text x="95" y="52" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text-muted)">
-        Bit-Reversed Input
+      <text x="95" y="52" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--text-muted)">
+        Even/Odd Order
       </text>
-      <text x="345" y="52" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--teal)">
+      <text x="345" y="52" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--teal)">
         Stage 1 (ω⁰ = 1)
       </text>
-      <text x="645" y="52" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--ok)">
-        Stage 2 (ω⁰=1, ω¹=4)
+      <text x="645" y="52" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--ok)">
+        Stage 2 (0↔2: ω⁰=1 · 1↔3: ω¹=4)
       </text>
 
       {[0, 1, 2, 3].map((i) => {

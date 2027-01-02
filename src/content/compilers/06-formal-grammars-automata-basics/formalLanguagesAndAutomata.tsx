@@ -8,6 +8,310 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function CompilerPipelineTourSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 256"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Compiler pipeline turning a 3-line source program into Tokens, an Abstract Syntax Tree, Intermediate Representation, and x86-64 Machine Code"
+    >
+      <defs>
+        <marker id="pipe-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="pipe-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <text x="12" y="18" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        How a 3-Line Program Flows Through a Compiler (Frontend → IR → Backend)
+      </text>
+
+      {/* Stage 1: Source Code */}
+      <rect x="12" y="28" width="196" height="100" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="47" fontSize="10.2" fontWeight="700" fill="var(--text)">
+        1. Source Text (Σ*)
+      </text>
+      <text x="26" y="67" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        let a = 2;
+      </text>
+      <text x="26" y="84" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        let b = 3;
+      </text>
+      <text x="26" y="101" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+        return a + b * 4;
+      </text>
+      <text x="26" y="119" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Raw chars over alphabet Σ
+      </text>
+
+      {/* Arrow 1 -> 2 */}
+      <line x1="208" y1="78" x2="230" y2="78" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#pipe-arr)" />
+      <text x="219" y="69" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--accent)">
+        Lexer
+      </text>
+
+      {/* Stage 2: Tokens */}
+      <rect x="232" y="28" width="320" height="100" rx="9" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="246" y="47" fontSize="10.2" fontWeight="700" fill="var(--accent)">
+        2. Token Stream (Flat Words)
+      </text>
+      <text x="246" y="67" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        LET IDENT(&quot;a&quot;) EQ INT(2) SEMI
+      </text>
+      <text x="246" y="84" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        LET IDENT(&quot;b&quot;) EQ INT(3) SEMI
+      </text>
+      <text x="246" y="101" fontSize="9" fontFamily="var(--font-mono)" fill="var(--accent)">
+        RET IDENT(&quot;a&quot;) PLUS IDENT(&quot;b&quot;) STAR INT(4)
+      </text>
+      <text x="246" y="119" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Type 3 Regular patterns (Finite Automaton)
+      </text>
+
+      {/* Arrow 2 -> 3 */}
+      <line x1="552" y1="78" x2="574" y2="78" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#pipe-arr)" />
+      <text x="563" y="69" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--accent)">
+        Parser
+      </text>
+
+      {/* Stage 3: AST */}
+      <rect x="576" y="28" width="232" height="100" rx="9" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="590" y="47" fontSize="10.2" fontWeight="700" fill="var(--purple)">
+        3. AST (Nested Tree)
+      </text>
+      <text x="590" y="67" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Return(
+      </text>
+      <text x="590" y="84" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--purple)">
+        {'  '}Add(Ident(&quot;a&quot;),
+      </text>
+      <text x="590" y="101" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--purple)">
+        {'      '}Mul(Ident(&quot;b&quot;), Int(4))))
+      </text>
+      <text x="590" y="119" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Type 2 CFG (* nested inside +)
+      </text>
+
+      {/* Elbow connector Stage 3 -> Stage 4 */}
+      <path
+        d="M 692 128 L 692 141 L 204 141 L 204 152"
+        fill="none"
+        stroke="var(--ok)"
+        strokeWidth="1.6"
+        markerEnd="url(#pipe-arr-ok)"
+      />
+      <rect x="380" y="133" width="136" height="15" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="448" y="143.5" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--ok)">
+        Lower AST → IR
+      </text>
+
+      {/* Stage 4: IR */}
+      <rect x="12" y="154" width="384" height="92" rx="9" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="26" y="173" fontSize="10.2" fontWeight="700" fill="var(--teal)">
+        4. IR (Intermediate Representation)
+      </text>
+      <text x="26" y="193" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        %t0 = mul i32 %b, 4      ; multiply b * 4 first
+      </text>
+      <text x="26" y="210" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--teal)">
+        %t1 = add i32 %a, %t0    ; add a + (b * 4)
+      </text>
+      <text x="26" y="227" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        ret i32 %t1              ; evaluates to 14
+      </text>
+
+      {/* Arrow 4 -> 5 */}
+      <line x1="396" y1="200" x2="422" y2="200" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#pipe-arr-ok)" />
+      <text x="409" y="189" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--ok)">
+        Codegen
+      </text>
+
+      {/* Stage 5: Machine Code */}
+      <rect x="424" y="154" width="384" height="92" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="438" y="173" fontSize="10.2" fontWeight="700" fill="var(--ok)">
+        5. Machine Code (x86-64 Assembly / Bytes)
+      </text>
+      <text x="438" y="193" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        imul eax, edi, 4         ; edi holds b → eax = b * 4
+      </text>
+      <text x="438" y="210" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        add  eax, esi            ; esi holds a → eax = a + b * 4
+      </text>
+      <text x="438" y="227" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        ret                      ; return 14 in eax
+      </text>
+    </svg>
+  );
+}
+
+function TinyDfaAndCfgSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 246"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Two hand-traceable worked examples: a 3-state Deterministic Finite Automaton tracing x1 and a 3-rule Context-Free Grammar building a parse tree for a + b * 4"
+    >
+      <defs>
+        <marker id="tiny-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="tiny-err" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+        </marker>
+      </defs>
+
+      {/* Panel A: Tiny 3-state DFA */}
+      <rect x="12" y="10" width="388" height="226" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="26" y="31" fontSize="11" fontWeight="700" fill="var(--accent)">
+        A. Tiny 3-State DFA: [a-z][a-z0-9]*
+      </text>
+      <text x="26" y="47" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Flat token scan · Trace input &quot;x1&quot; left-to-right
+      </text>
+
+      {/* Start arrow into q0 */}
+      <line x1="28" y1="100" x2="64" y2="100" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#tiny-arr)" />
+
+      {/* q0 -> q1 on a-z */}
+      <line x1="106" y1="100" x2="218" y2="100" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#tiny-arr)" />
+      <rect x="134" y="83" width="54" height="15" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="161" y="93.5" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        a–z (&apos;x&apos;)
+      </text>
+
+      {/* q1 self-loop on a-z, 0-9 */}
+      <path d="M 232 82 C 216 48, 268 48, 252 82" fill="none" stroke="var(--ok)" strokeWidth="1.6" markerEnd="url(#tiny-arr)" />
+      <rect x="205" y="48" width="76" height="15" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="243" y="58.5" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        a–z,0–9 (&apos;1&apos;)
+      </text>
+
+      {/* q0 -> q_err and q1 -> q_err */}
+      <line x1="99" y1="114" x2="148" y2="152" stroke="var(--danger)" strokeWidth="1.4" markerEnd="url(#tiny-err)" />
+      <text x="108" y="143" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+        0–9
+      </text>
+      <line x1="227" y1="114" x2="180" y2="152" stroke="var(--danger)" strokeWidth="1.4" markerEnd="url(#tiny-err)" />
+      <text x="218" y="143" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+        other
+      </text>
+
+      {/* State q0 */}
+      <circle cx="86" cy="100" r="19" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.7" />
+      <text x="86" y="104" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        q0
+      </text>
+
+      {/* State q1 (accepting) */}
+      <circle cx="242" cy="100" r="19" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
+      <circle cx="242" cy="100" r="14.5" fill="none" stroke="var(--ok)" strokeWidth="1.3" />
+      <text x="242" y="104" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        q1
+      </text>
+
+      {/* State q_err */}
+      <circle cx="164" cy="164" r="18" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="164" y="168" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        q_err
+      </text>
+
+      {/* Trace label */}
+      <rect x="26" y="194" width="360" height="30" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="206" y="213" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Trace &quot;x1&quot;: q0 --(&apos;x&apos;)--&gt; q1 --(&apos;1&apos;)--&gt; q1 (ACCEPT)
+      </text>
+
+      {/* Panel B: Tiny 3-rule CFG */}
+      <rect x="420" y="10" width="388" height="226" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="434" y="31" fontSize="11" fontWeight="700" fill="var(--purple)">
+        B. Tiny 3-Rule CFG: Parse Tree for a + b * 4
+      </text>
+      <text x="434" y="47" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        E → E + T | T,  T → T * F | F,  F → int | ident
+      </text>
+
+      {/* Parse Tree Edges */}
+      <line x1="614" y1="78" x2="516" y2="96" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="614" y1="78" x2="614" y2="96" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="614" y1="78" x2="706" y2="96" stroke="var(--border-strong)" strokeWidth="1.5" />
+
+      <line x1="516" y1="114" x2="516" y2="130" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="516" y1="148" x2="516" y2="164" stroke="var(--border-strong)" strokeWidth="1.5" />
+
+      <line x1="706" y1="114" x2="652" y2="130" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="706" y1="114" x2="706" y2="130" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="706" y1="114" x2="760" y2="130" stroke="var(--border-strong)" strokeWidth="1.5" />
+
+      <line x1="652" y1="148" x2="652" y2="164" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="760" y1="148" x2="760" y2="164" stroke="var(--border-strong)" strokeWidth="1.5" />
+
+      {/* Tree Nodes */}
+      {[
+        { lbl: 'E', x: 614, y: 69, tone: 'purple' },
+        { lbl: 'E', x: 516, y: 105, tone: 'accent' },
+        { lbl: '+', x: 614, y: 105, tone: 'plain' },
+        { lbl: 'T', x: 706, y: 105, tone: 'purple' },
+        { lbl: 'T→F', x: 516, y: 139, tone: 'plain' },
+        { lbl: 'T→F', x: 652, y: 139, tone: 'plain' },
+        { lbl: '*', x: 706, y: 139, tone: 'purple' },
+        { lbl: 'F', x: 760, y: 139, tone: 'plain' },
+        { lbl: 'a', x: 516, y: 173, tone: 'ok' },
+        { lbl: 'b', x: 652, y: 173, tone: 'ok' },
+        { lbl: '4', x: 760, y: 173, tone: 'ok' },
+      ].map((n, i) => (
+        <g key={`${n.lbl}-${i}`}>
+          <rect
+            x={n.x - 19}
+            y={n.y - 9.5}
+            width="38"
+            height="19"
+            rx="5"
+            fill={
+              n.tone === 'purple'
+                ? 'var(--purple-soft)'
+                : n.tone === 'accent'
+                ? 'var(--accent-soft)'
+                : n.tone === 'ok'
+                ? 'var(--ok-soft)'
+                : 'var(--bg-subtle)'
+            }
+            stroke={
+              n.tone === 'purple'
+                ? 'var(--purple)'
+                : n.tone === 'accent'
+                ? 'var(--accent)'
+                : n.tone === 'ok'
+                ? 'var(--ok)'
+                : 'var(--border-strong)'
+            }
+            strokeWidth="1.4"
+          />
+          <text
+            x={n.x}
+            y={n.y + 3.5}
+            textAnchor="middle"
+            fontSize="9.4"
+            fontWeight="700"
+            fontFamily="var(--font-mono)"
+            fill="var(--text)"
+          >
+            {n.lbl}
+          </text>
+        </g>
+      ))}
+
+      <rect x="434" y="194" width="360" height="30" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="614" y="213" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Tree nests a + (b * 4) so * binds deeper than +
+      </text>
+    </svg>
+  );
+}
+
 function ChomskyHierarchySvg() {
   const tiers = [
     {
@@ -148,7 +452,7 @@ function DfaVsNfaSvg() {
 
       {/* NFA self loop on q0 */}
       <path d="M 58 98 C 40 58, 88 58, 70 98" fill="none" stroke="var(--purple)" strokeWidth="1.6" markerEnd="url(#nfa-arr)" />
-      <rect x="46" y="54" width="36" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="44" y="54" width="40" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="64" y="65" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">a, b</text>
 
       <line x1="22" y1="118" x2="40" y2="118" stroke="var(--purple)" strokeWidth="1.8" markerEnd="url(#nfa-arr)" />
@@ -317,24 +621,195 @@ export const formalLanguagesAndAutomataTopic: Topic = {
   number: '1.1',
   title: 'Formal Languages, Regular Expressions & Finite Automata',
   summary:
-    'Start from alphabets, strings, and the Chomsky Hierarchy, prove why pure regular expressions cannot count nested delimiters via the Pumping Lemma, then build Deterministic and Nondeterministic Finite Automata (DFA/NFA) with Thompson construction, Rabin–Scott subset construction, and Hopcroft minimization.',
+    'Start from a concrete 3-line compiler tour and hand-traceable DFA/CFG examples, formalize alphabets, strings, and the Chomsky Hierarchy, prove why pure regular expressions cannot count nested delimiters via the Pumping Lemma, then build Deterministic and Nondeterministic Finite Automata (DFA/NFA) with Thompson construction, Rabin–Scott subset construction, and Hopcroft minimization.',
   status: 'ready',
   sections: [
     {
       id: 'alphabets-chomsky-and-regular-limits',
       number: '1.1.1',
-      title: 'Alphabets, Chomsky Hierarchy & Regular Limits',
+      title: 'Compiler Pipeline On-Ramp, Alphabets, Chomsky Hierarchy & Regular Limits',
       depth: 'concept',
       summary:
-        'Define alphabets, strings, and formal languages; classify languages across the four Chomsky Hierarchy tiers; and prove via the Pumping Lemma why finite automata cannot verify arbitrarily nested parentheses or HyperText Markup Language (HTML) tags.',
+        'See a concrete 3-line program turn into tokens, an Abstract Syntax Tree (AST), Intermediate Representation (IR), and machine code; trace a tiny 3-state DFA and 3-rule grammar by hand; classify languages across the Chomsky Hierarchy; and prove via the Pumping Lemma why finite automata cannot verify arbitrarily nested delimiters.',
       prerequisites: [],
       terms: [
-        'Alphabet (Σ) & Kleene Star (Σ*)',
+        'Compiler, Lexer & Parser',
+        'Token, AST, IR & Codegen',
+        'Alphabet (Σ) & Formal Language (L ⊆ Σ*)',
         'Chomsky Hierarchy',
         'Regular Language',
         'Pumping Lemma',
       ],
       slides: [
+        {
+          id: 'compiler-3line-pipeline-tour',
+          title: 'Zero-Assumption On-Ramp: How 3 Lines of Code Become Machine Code',
+          subtitle:
+            'Tracing let a = 2; let b = 3; return a + b * 4; step-by-step from raw characters to Tokens, AST, Intermediate Representation (IR), and x86-64 instructions',
+          tag: 'On-Ramp · Big Picture',
+          fragments: 2,
+          takeaway:
+            'A compiler splits syntax translation into two formal layers: a Lexer groups flat characters into Tokens (Regular languages), and a Parser nests Tokens into an AST tree (Context-Free Grammars) before IR lowering and Codegen emit machine instructions.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <CompilerPipelineTourSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Frontend Vocabulary (Source → Tree)</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                      <strong>Compiler:</strong> translates source text into executable machine code.{' '}
+                      <strong>Alphabet (Σ):</strong> finite character set (e.g. ASCII bytes).{' '}
+                      <strong>Formal Language (L ⊆ Σ*):</strong> the set of all valid character
+                      strings. <strong>Token:</strong> a labeled word like <code>IDENT(&quot;a&quot;)</code>{' '}
+                      or <code>INT(2)</code>. <strong>Lexer:</strong> scans raw characters into
+                      Tokens. <strong>Parser:</strong> checks grammar structure and builds an{' '}
+                      <strong>AST (Abstract Syntax Tree)</strong> such as{' '}
+                      <code>Add(a, Mul(b, 4))</code>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Middle &amp; Backend Vocabulary (Tree → CPU)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                      <strong>IR (Intermediate Representation):</strong> a target-independent,
+                      linear sequence of simple instructions (such as{' '}
+                      <code>%t0 = mul i32 %b, 4; %t1 = add i32 %a, %t0</code>) used for
+                      optimization. <strong>Codegen:</strong> lowers IR into CPU-specific{' '}
+                      <strong>Machine Code</strong> (e.g. <code>imul eax, edi, 4; add eax, esi</code>
+                      ). Chapter 1 focuses on the formal math behind the <strong>Lexer</strong> and{' '}
+                      <strong>Parser</strong>!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Welcome to Compilers with zero prior assumptions. Imagine handing a CPU the raw
+                three-line text <code>let a = 2; let b = 3; return a + b * 4;</code>. The processor
+                cannot execute English keywords or operator precedence directly—it only executes
+                binary instructions sitting in registers. A <strong>compiler</strong> bridges that
+                gap in clean, modular stages.
+              </p>
+              <p>
+                First, the source file is just a string of characters drawn from a finite{' '}
+                <strong>alphabet Σ</strong> (such as ASCII bytes), and the programming language
+                itself is a <strong>formal language L ⊆ Σ*</strong> (the subset of valid programs).
+                The <strong>Lexer</strong> (scanner) reads characters left-to-right, strips
+                whitespace, and emits flat <strong>Tokens</strong>: <code>LET</code>,{' '}
+                <code>IDENT(&quot;a&quot;)</code>, <code>EQ</code>, <code>INT(2)</code>,{' '}
+                <code>SEMI</code>, and so on. Second, the <strong>Parser</strong> consumes those
+                Tokens and builds a hierarchical <strong>AST (Abstract Syntax Tree)</strong>:{' '}
+                <code>Return(Add(Ident(&quot;a&quot;), Mul(Ident(&quot;b&quot;), Int(4))))</code>
+                —making sure multiplication binds tighter than addition. Third, the compiler lowers
+                the AST into target-independent <strong>IR (Intermediate Representation)</strong>{' '}
+                operations (<code>%t0 = mul i32 %b, 4</code> followed by{' '}
+                <code>%t1 = add i32 %a, %t0</code>). Finally, <strong>Codegen</strong> picks
+                concrete CPU registers and emits <strong>Machine Code</strong> (
+                <code>imul eax, edi, 4; add eax, esi; ret</code>).
+              </p>
+            </>
+          ),
+          references: [
+            {
+              label: 'Crafting Interpreters',
+              authors: 'Nystrom, R.',
+              venue: 'Genever Benning',
+              year: 2021,
+              note: 'Chapters 1–6 provide an intuitive walkthrough from source characters to tokens and ASTs.',
+            },
+          ],
+          terms: [
+            'Compiler, Lexer & Parser',
+            'Token, AST, IR & Codegen',
+            'Alphabet (Σ) & Formal Language (L ⊆ Σ*)',
+          ],
+        },
+        {
+          id: 'tiny-dfa-and-cfg-examples',
+          title: 'Two Tiny Worked Examples: Finite Automaton vs. Context-Free Grammar',
+          subtitle:
+            'Hand-tracing a 3-state Deterministic Finite Automaton on "x1" alongside a 3-rule Context-Free Grammar deriving a + b * 4 before formal theory',
+          tag: 'On-Ramp · Worked Traces',
+          fragments: 2,
+          takeaway:
+            'Flat token shapes like identifiers use tiny finite-state machines with no stack, whereas nested expressions like a + b * 4 require recursive grammar rules that build tree depth.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <TinyDfaAndCfgSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Why Flat Tokens Need Finite Automata</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      An identifier matching <code>[a-z][a-z0-9]*</code> has no nesting: you only
+                      need to remember &ldquo;have I seen a valid leading letter yet?&rdquo; Three
+                      fixed states (<code>q0</code>, accepting <code>q1</code>, trap{' '}
+                      <code>q_err</code>) suffice for identifiers of <em>any</em> length—1 byte or
+                      10,000 bytes!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border, var(--purple))' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      2. Why Nested Expressions Need Grammars
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Expressions like <code>a + b * 4</code> or <code>((a + b) * 4)</code> can nest
+                      arbitrarily deep, and <code>*</code> must group tighter than <code>+</code>.
+                      Recursive grammar rules (<code>E → E + T | T</code>,{' '}
+                      <code>T → T * F | F</code>) naturally encode tree depth and operator grouping.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before seeing formal tuple notation, trace both halves of the diagram by hand. In{' '}
+                <strong>Panel A</strong>, we want to recognize valid variable names matching{' '}
+                <code>[a-z][a-z0-9]*</code> (a lowercase letter followed by zero or more letters or
+                digits). Start at <code>q0</code> and feed <code>&quot;x1&quot;</code> one character
+                at a time: reading <code>&apos;x&apos;</code> moves from <code>q0</code> to{' '}
+                <code>q1</code>; reading <code>&apos;1&apos;</code> follows the self-loop from{' '}
+                <code>q1</code> back to <code>q1</code>. Because the input ends in double-circled{' '}
+                <code>q1</code>, the DFA accepts <code>&quot;x1&quot;</code>! By contrast, feeding{' '}
+                <code>&quot;1x&quot;</code> sends <code>q0</code> immediately into trap state{' '}
+                <code>q_err</code> on the leading digit <code>&apos;1&apos;</code>, rejecting it.
+              </p>
+              <p>
+                Now trace <strong>Panel B</strong> on <code>a + b * 4</code> using the 3-rule grammar{' '}
+                <code>E → E + T | T</code>, <code>T → T * F | F</code>,{' '}
+                <code>F → int | ident</code>. Starting at <code>E</code>, expand{' '}
+                <code>E ⇒ E + T</code>. The left <code>E</code> becomes{' '}
+                <code>T ⇒ F ⇒ a</code>, while the right <code>T</code> expands to{' '}
+                <code>T * F ⇒ F * 4 ⇒ b * 4</code>. Notice how the resulting parse tree nests{' '}
+                <code>b * 4</code> inside the right subtree of <code>+</code>—explaining why{' '}
+                <strong>flat tokens use finite automata</strong> while{' '}
+                <strong>nested trees require grammars</strong>.
+              </p>
+            </>
+          ),
+          references: [
+            {
+              label: 'Engineering a Compiler (3rd Edition)',
+              authors: 'Cooper, K. D. & Torczon, L.',
+              venue: 'Morgan Kaufmann',
+              year: 2022,
+              note: 'Chapters 2–3 introduce scanner automata and grammar parse trees from concrete examples.',
+            },
+          ],
+          terms: ['Regular Language', 'Compiler, Lexer & Parser'],
+        },
         {
           id: 'alphabets-strings-chomsky-hierarchy',
           title: 'Alphabets, Formal Languages & the Chomsky Hierarchy',
@@ -347,11 +822,41 @@ export const formalLanguagesAndAutomataTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <ChomskyHierarchySvg />
-              <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
+              <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
                 <MathFormula
-                  tex="\Sigma = \text{finite alphabet},\quad \Sigma^* = \bigcup_{k \ge 0} \Sigma^k \text{ (includes empty string } \varepsilon\text{)},\quad L \subseteq \Sigma^*"
+                  tex="\Sigma = \text{finite alphabet},\quad \Sigma^* = \bigcup_{k \ge 0} \Sigma^k,\quad L \subseteq \Sigma^*"
                   display
                 />
+                <div
+                  className="mono"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.25rem 0.9rem',
+                    marginTop: '0.45rem',
+                    fontSize: '0.74rem',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Σ</strong>: finite set of indivisible characters (e.g. <code>&#123;a, b&#125;</code> or ASCII)
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Σ^k</strong>: all strings of exact length <code>k</code> over <code>Σ</code>
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>ε</strong>: empty string of length 0 (<code>Σ^0 = &#123;ε&#125;</code>)
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Σ*</strong>: Kleene star — all finite strings of any length <code>k ≥ 0</code>
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>L</strong>: a formal language (set of valid strings)
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>⊆</strong>: subset relation — every string in <code>L</code> comes from <code>Σ*</code>
+                  </div>
+                </div>
               </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -385,16 +890,40 @@ export const formalLanguagesAndAutomataTopic: Topic = {
           notes: (
             <>
               <p>
-                Every compiler frontend begins with strings over a finite alphabet{' '}
-                <code>Σ</code> (such as ASCII bytes or valid UTF-8 code points). A{' '}
-                <strong>formal language</strong> is simply a set of valid strings{' '}
-                <code>L ⊆ Σ*</code>—for example, the set of all syntactically valid Rust programs.
+                Walk through the four nested rings of <code>ChomskyHierarchySvg</code> from the
+                innermost, most restricted ring outward. Every outer tier strictly contains all
+                languages of the inner tiers, because each step grants the recognizer a richer
+                memory model:
               </p>
+              <ol>
+                <li>
+                  <strong>Type 3 · Regular (Green innermost box):</strong> Recognized by a Finite
+                  Automaton (DFA or NFA) with <strong>O(1) memory</strong>—just one fixed state
+                  number. This handles flat lexical tokens like identifiers{' '}
+                  <code>[a-z_][a-z0-9_]*</code>, integer literals, and <code>(a|b)*abb</code>.
+                </li>
+                <li>
+                  <strong>Type 2 · Context-Free (Blue box):</strong> Adds a LIFO stack (Pushdown
+                  Automaton, PDA), unlocking unbounded paired nesting like balanced{' '}
+                  <code>(( ))</code>, nested <code>&lt;div&gt;...&lt;/div&gt;</code> tags, and
+                  arithmetic parse trees.
+                </li>
+                <li>
+                  <strong>Type 1 · Context-Sensitive (Amber box):</strong> Recognized by a
+                  Linear-Bounded Automaton (LBA) whose tape grows linearly with input length{' '}
+                  <code>n</code>, capturing cross-checking constraints such as{' '}
+                  <code>a^n b^n c^n</code> or &ldquo;a variable must be declared before use.&rdquo;
+                </li>
+                <li>
+                  <strong>Type 0 · Recursively Enumerable (Purple outermost box):</strong> Full
+                  Turing Machine with an unbounded read/write tape—capable of arbitrary type-level
+                  computation, but risking non-termination (halting checks).
+                </li>
+              </ol>
               <Callout kind="invariant" title="Memory Defines the Grammar Tier">
-                Type 3 (Regular) machines store only a bounded state ID <code>q ∈ Q</code>. Type 2
-                (Context-Free) machines add a LIFO stack, enabling arbitrary nesting like expressions
-                and HTML tags. Type 1 (Context-Sensitive) bounds tape to input length, capturing
-                cross-statement constraints like &ldquo;variable declared before use.&rdquo;
+                Compilers deliberately keep the lexer in Type 3 for speed and the parser in Type 2
+                for nesting, pushing Type 1 checks (&ldquo;is variable x declared?&rdquo;) into a
+                later semantic-analysis pass using symbol tables!
               </Callout>
             </>
           ),
@@ -414,7 +943,7 @@ export const formalLanguagesAndAutomataTopic: Topic = {
               note: 'Chapters 1–2 cover formal definitions of regular and context-free languages.',
             },
           ],
-          terms: ['Alphabet (Σ) & Kleene Star (Σ*)', 'Chomsky Hierarchy', 'Regular Language'],
+          terms: ['Alphabet (Σ) & Formal Language (L ⊆ Σ*)', 'Chomsky Hierarchy', 'Regular Language'],
         },
         {
           id: 'pumping-lemma-delimiter-proof',
@@ -461,10 +990,22 @@ export const formalLanguagesAndAutomataTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what this proof actually says for real-world engineering: a regex can match
-                nesting up to a <em>fixed</em> depth (e.g., 3 levels of parentheses) by duplicating
-                states, but it can <strong>never</strong> validate arbitrary nesting depth or
-                arbitrary matching <code>&lt;tag&gt;...&lt;/tag&gt;</code> pairs.
+                To make the proof concrete, plug in small numbers: suppose someone claims a tiny{' '}
+                <strong>p = 3-state DFA</strong> can validate balanced parentheses. Pick the
+                adversarial string <code>w = &quot;((()))&quot;</code> (3 opens, 3 closes). As the
+                machine reads just the first 3 opening parens <code>&quot;(((&quot;</code>, it
+                passes through <strong>4</strong> state visits (<code>q₀</code> before input, plus
+                one after each <code>&apos;(&apos;</code>). With only 3 distinct states available,
+                the Pigeonhole Principle forces a repeat—say state 1 equals state 3! That gives{' '}
+                <code>x = &quot;(&quot;</code>, loop <code>y = &quot;((&quot;</code> (length{' '}
+                <code>k = 2</code>), and <code>z = &quot;)))&quot;</code>. Repeating the loop
+                twice yields <code>xy²z = &quot;((((()))&quot;</code> (5 opens vs. 3 closes). The
+                DFA ends in the exact same accepting state as <code>w</code>, accepting an
+                unbalanced string—contradiction!
+              </p>
+              <p>
+                In engineering practice, a DFA can match nesting up to a <em>fixed</em> depth
+                (such as 3 levels) by duplicating states, but never <em>arbitrary</em> nesting.
               </p>
               <Callout kind="pitfall" title="PCRE Backreferences Break Regularity">
                 Perl Compatible Regular Expressions (PCRE), Python <code>re</code>, and JavaScript
@@ -603,15 +1144,33 @@ export const formalLanguagesAndAutomataTopic: Topic = {
           notes: (
             <>
               <p>
-                Nondeterminism in an NFA does not mean &ldquo;randomness&rdquo;—it means{' '}
-                <strong>existential acceptance</strong>: an input string <code>w</code> is accepted
-                iff <em>at least one</em> valid path from <code>q₀</code> labeled <code>w</code>{' '}
-                ends in <code>F</code>.
+                Walk the concrete string <code>&quot;abb&quot;</code> through both sides of{' '}
+                <code>DfaVsNfaSvg</code> to feel the difference immediately:
               </p>
+              <ul>
+                <li>
+                  <strong>On the NFA (Panel A):</strong> Start with active set{' '}
+                  <code>&#123;q0&#125;</code>. On <code>&apos;a&apos;</code>, <code>q0</code> both
+                  loops to <code>q0</code> AND guesses advancing to <code>q1</code>, giving active
+                  set <code>&#123;q0, q1&#125;</code>. On the first <code>&apos;b&apos;</code>,{' '}
+                  <code>q0</code> stays at <code>q0</code> and <code>q1</code> advances to{' '}
+                  <code>q2</code>, giving <code>&#123;q0, q2&#125;</code>. On the second{' '}
+                  <code>&apos;b&apos;</code>, <code>q0</code> loops to <code>q0</code> and{' '}
+                  <code>q2</code> reaches accepting <code>q3</code>, yielding{' '}
+                  <code>&#123;q0, q3&#125;*</code>—accepted because <code>q3 ∈ F</code>!
+                </li>
+                <li>
+                  <strong>On the DFA (Panel B):</strong> Start in single state <code>A</code>. On{' '}
+                  <code>&apos;a&apos;</code>, jump deterministically <code>A → B</code>; on the
+                  first <code>&apos;b&apos;</code>, <code>B → C</code>; on the second{' '}
+                  <code>&apos;b&apos;</code>, <code>C → D*</code> (double-circled accept state). One
+                  integer index per byte!
+                </li>
+              </ul>
               <Callout kind="invariant" title="Equivalence Theorem (Rabin & Scott, 1959)">
                 NFAs with <code>ε</code>-transitions recognize the exact same class of Regular
-                languages as DFAs. You never gain expressive power from nondeterminism in finite
-                automata—only exponential conciseness for certain patterns!
+                languages as DFAs. Nondeterminism in finite automata never increases expressive
+                power—only conciseness!
               </Callout>
             </>
           ),
@@ -680,16 +1239,39 @@ export const formalLanguagesAndAutomataTopic: Topic = {
           notes: (
             <>
               <p>
-                Ken Thompson&apos;s 1968 CACM paper didn&apos;t just convert regexes to NFAs—it
-                simultaneously compiled the NFA directly into IBM 7094 machine instructions that
-                maintained two state lists (current and next) per input character, executing{' '}
-                <strong>in O(|R| · |T|) worst-case time</strong> decades before ReDoS became a
-                household security vulnerability.
+                Walk through every single panel of <code>ThompsonTemplatesSvg</code> from left to
+                right:
               </p>
+              <ol>
+                <li>
+                  <strong>Template 1 (Base: <code>a</code> or <code>ε</code>):</strong> Allocate a
+                  fresh start state <code>i</code> and accept state <code>f</code> connected by one
+                  labeled edge (<code>+2</code> states, <code>1</code> edge).
+                </li>
+                <li>
+                  <strong>Template 2 (Concat: <code>R₁ R₂</code>):</strong> Wire the accept state{' '}
+                  <code>f₁</code> of <code>N(R₁)</code> directly into the start state{' '}
+                  <code>i₂</code> of <code>N(R₂)</code> (via <code>ε</code> or state merging, adding{' '}
+                  <code>0</code> new states).
+                </li>
+                <li>
+                  <strong>Template 3 (Union: <code>R₁ | R₂</code>):</strong> Wrap both fragments
+                  with a new start <code>i</code> (splitting via two <code>ε</code>-edges into{' '}
+                  <code>N(R₁)</code> and <code>N(R₂)</code>) and a new accept <code>f</code>{' '}
+                  collecting both exits (<code>+2</code> states, <code>4</code> <code>ε</code>-edges).
+                </li>
+                <li>
+                  <strong>Template 4 (Kleene Star: <code>R*</code>):</strong> Add a new{' '}
+                  <code>i</code> and <code>f</code> around <code>N(R)</code>, plus two special{' '}
+                  <code>ε</code>-wires: an upper back-edge repeating <code>N(R)</code> one or more
+                  times, and a lower bypass edge <code>i → f</code> allowing zero repetitions (
+                  <code>+2</code> states, <code>4</code> <code>ε</code>-edges).
+                </li>
+              </ol>
               <Callout kind="production" title="From AST to NFA in One Pass">
-                Parse the regex into an Abstract Syntax Tree (AST) first (handling precedence:{' '}
+                Parse the regex into an Abstract Syntax Tree (AST) first (precedence:{' '}
                 <code>*</code> &gt; concatenation &gt; <code>|</code>), then recursively assemble
-                the 4 Thompson templates bottom-up.
+                these 4 templates bottom-up in <code>O(|R|)</code> time.
               </Callout>
             </>
           ),
@@ -775,7 +1357,7 @@ export const formalLanguagesAndAutomataTopic: Topic = {
           notes: (
             <>
               <p>
-                Two core operations drive subset construction:
+                Two primitive operations drive every step of the trace above:
               </p>
               <ul>
                 <li>
@@ -787,12 +1369,25 @@ export const formalLanguagesAndAutomataTopic: Topic = {
                   <code>σ ∈ Σ</code> from any state in <code>S</code>.
                 </li>
               </ul>
+              <p>
+                Walk through the 4 steps of the trace on <code>(a|b)*abb</code>: (1) We initialize the
+                worklist with start state <code>A = ε-closure(&#123;q0&#125;) = &#123;q0&#125;</code>.
+                (2) Popping <code>A</code>, <code>move(A, a) = &#123;q0, q1&#125;</code> discovers
+                new DFA state <code>B</code>, while <code>move(A, b) = &#123;q0&#125;</code> reuses{' '}
+                <code>A</code>. (3) Popping <code>B</code> yields <code>B</code> on{' '}
+                <code>a</code> and new state <code>C = &#123;q0, q2&#125;</code> on <code>b</code>;
+                popping <code>C</code> yields <code>B</code> on <code>a</code> and accepting{' '}
+                <code>D = &#123;q0, q3&#125;*</code> on <code>b</code>. (4) Finally, popping{' '}
+                <code>D</code> returns <code>B</code> on <code>a</code> and <code>A</code> on{' '}
+                <code>b</code>—emptying the worklist with just <strong>4 reachable DFA states</strong>{' '}
+                out of <code>2⁴ = 16</code> subsets!
+              </p>
               <Callout kind="pitfall" title="The 2^n State-Explosion Hazard in Production">
                 A 25-byte pattern like <code>.*a.&#123;20&#125;</code> compiles to ~22 NFA states,
-                but its minimal DFA requires <strong>2²¹ = 2,097,152 states</strong>—over 2 GiB if
-                stored as an uncompressed 256-column <code>u32</code> table! This is why production
-                engines like Google RE2 and Rust <code>regex</code> never materialize the full DFA
-                upfront.
+                but its minimal DFA must remember a 21-bit sliding window of recent <code>a</code>s—requiring{' '}
+                <strong>2²¹ = 2,097,152 states</strong> (over 2 GiB as an uncompressed 256-column{' '}
+                <code>u32</code> table!). That is why Google RE2 and Rust <code>regex</code> never
+                materialize the full DFA upfront.
               </Callout>
             </>
           ),
@@ -859,16 +1454,44 @@ export const formalLanguagesAndAutomataTopic: Topic = {
           notes: (
             <>
               <p>
-                By the <strong>Myhill–Nerode Theorem</strong>, two strings <code>x</code> and{' '}
-                <code>y</code> are indistinguishable iff no suffix <code>z ∈ Σ*</code> makes one
-                accept and the other reject. Each equivalence class becomes exactly one state of the
-                unique minimal DFA—making DFA equivalence decidable (minimize both DFAs and check
-                graph isomorphism!).
+                Walk through the partition splits step-by-step on the redundant 5-state DFA:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (<code>Π₀</code>):</strong> Separate accepting states{' '}
+                  <code>&#123;q3&#125;</code> from non-accepting states{' '}
+                  <code>&#123;q0, q1, q2, q4&#125;</code> (the empty string <code>ε</code> already
+                  distinguishes them).
+                </li>
+                <li>
+                  <strong>Step 2 (<code>Π₁</code>):</strong> Use splitter <code>&#123;q3&#125;</code>{' '}
+                  on symbol <code>b</code>. Since <code>δ(q2, b) = q3</code> while{' '}
+                  <code>q0, q1, q4</code> stay non-accepting, <code>q2</code> splits out into{' '}
+                  <code>&#123;q2&#125;</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (<code>Π₂</code>):</strong> Use the newly separated{' '}
+                  <code>&#123;q2&#125;</code> as a splitter on <code>b</code>. Only{' '}
+                  <code>q1</code> transitions into <code>q2</code> on <code>b</code>, splitting{' '}
+                  <code>q1</code> away from <code>&#123;q0, q4&#125;</code>.
+                </li>
+                <li>
+                  <strong>Step 4 (Fixed point):</strong> On both <code>a</code> and <code>b</code>,{' '}
+                  <code>q0</code> and <code>q4</code> jump to identical blocks—so no suffix can ever
+                  tell them apart, collapsing them into one state.
+                </li>
+                <li>
+                  <strong>Step 5 (Why <code>O(|Σ| n log n)</code>):</strong> Whenever a block{' '}
+                  <code>B</code> splits into <code>B₁, B₂</code>, Hopcroft enqueues only the
+                  smaller piece onto the splitter worklist; each state&apos;s block halves each time
+                  it is enqueued, capping splitter appearances at <code>log₂ n</code>!
+                </li>
+              </ol>
               <Callout kind="production" title="DFA Equivalence in Network & Policy Verification">
-                Because minimal DFAs are canonical, network verifiers and cloud IAM analyzers can
-                check whether two firewall regex policies accept the exact same set of URLs or paths
-                in polynomial time via Hopcroft minimization!
+                Because the <strong>Myhill–Nerode Theorem</strong> makes minimal DFAs canonical up
+                to state renaming, cloud IAM and firewall verifiers can test whether two regex
+                policies accept the exact same strings by minimizing both DFAs and checking graph
+                isomorphism!
               </Callout>
             </>
           ),

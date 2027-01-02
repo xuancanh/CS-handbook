@@ -161,10 +161,19 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why OHTTP fits production mobile telemetry, Safe Browsing lookups, DoH (Oblivious DoH), and
-                private AI inference (such as Apple&apos;s Private Cloud Compute): clients fetch the Gateway&apos;s
-                static HPKE public key configuration out-of-band (or via Privacy Pass / CDN consensus) and immediately
-                send single-flight requests with only 1 proxy hop latency.
+                <strong>Walk through the OHTTP diagram left to right:</strong> First, the Client wraps a standard HTTP
+                request in <strong>BHTTP</strong> (<em>Binary HTTP, RFC 9292</em>), seals it using HPKE to the
+                Gateway&apos;s public key <code>pk_GW</code>, and sends it to the <strong>Oblivious Relay</strong>.
+                Notice the green checkmarks and red X&apos;s inside the two server boxes: the Relay sees the Client IP
+                (<code>198.51.100.9</code>) yet cannot read the request body; it strips the IP and forwards the capsule
+                over pooled TLS to the <strong>Oblivious Gateway</strong>, which decrypts the request body yet sees
+                only the Relay&apos;s IP!
+              </p>
+              <p>
+                This non-colluding two-party split fits production telemetry, Safe Browsing lookups,{' '}
+                <strong>DoH</strong> (<em>DNS over HTTPS</em>), and private AI inference (such as Apple&apos;s Private
+                Cloud Compute): clients fetch the Gateway&apos;s static HPKE key config out-of-band and get single-flight
+                privacy with just 1 proxy hop latency.
               </p>
             </>
           ),
@@ -225,8 +234,8 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Client builds a telescoping 3-hop circuit (<code>Guard → Middle → Exit</code>) using 512-byte
                       fixed cells and nested Curve25519 keys (<code>ntor</code>). Because packets forward immediately
-                      (FIFO), interactive web browsing works—but any adversary watching Guard ingress and Exit egress
-                      correlates TCP burst rhythms with high precision.
+                      (<strong>FIFO</strong>, <em>First-In First-Out</em>), interactive web browsing works—but any
+                      adversary watching Guard ingress and Exit egress correlates TCP burst rhythms with high precision.
                     </div>
                   </div>
                   <div className="panel-box" style={{ borderLeft: '3px solid var(--ok)', minWidth: 0 }}>
@@ -247,11 +256,16 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the fundamental systems impossibility (Trilemma of Anonymity): you cannot simultaneously achieve{' '}
-                <strong>low latency</strong>, <strong>low bandwidth overhead</strong>, and{' '}
-                <strong>strong GPA anonymity</strong>. OHTTP optimizes latency/bandwidth for the 2-party trust split;
-                Tor optimizes interactive multi-hop browsing without cover traffic; Sphinx mixnets (used in Nym and
-                message-delivery research) pay delay + cover traffic to defeat GPA!
+                <strong>Walk through the log-scale latency chart top to bottom:</strong> Each bar trades latency and
+                bandwidth for stronger resistance against traffic analysis. <strong>OHTTP</strong> adds only ~5–20 ms
+                but assumes Relay and Gateway do not collude; <strong>Tor</strong> bounces across 3 relays (~150–400 ms)
+                yet forwards FIFO without dummy traffic; <strong>Sphinx Mixnets</strong> hold packets for random
+                Poisson delays and inject constant cover traffic (+0.8–5 s) to defeat a <strong>GPA</strong> (an
+                ISP/autonomous-system-level observer watching every link).
+              </p>
+              <p>
+                This illustrates the classic <em>Anonymity Trilemma</em>: no network protocol can simultaneously give
+                low latency, low bandwidth overhead, and strong resistance against a Global Passive Adversary.
               </p>
             </>
           ),
@@ -311,9 +325,17 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Tamarin discovered real bugs during TLS 1.3 draft reviews (e.g., subtle 0-RTT / PSK
-                authentication ambiguities before RFC 8446 froze the transcript hash) and exposed privacy linkability in
-                the 3GPP 5G-AKA mobile authentication standard before deployment!
+                <strong>Compare the two symbolic provers side-by-side:</strong> Both <code>ProVerif</code> (left,
+                blue) and <code>Tamarin</code> (right, purple) operate in the Dolev–Yao symbolic model—perfect crypto
+                algebra—to catch subtle protocol logic bugs automatically. <code>ProVerif</code> compiles protocols into
+                monotonic Horn clauses, making it ultra-fast for stateless handshakes and correspondence checks (
+                <code>inj-event</code>), yet mutable counters or key-deletion ratchets can cause false positives.
+              </p>
+              <p>
+                <code>Tamarin</code> models exact mutable state via multiset rewriting, letting researchers prove
+                ratchets and epochs—famously uncovering subtle 0-RTT/PSK flaws in TLS 1.3 drafts before RFC 8446 froze
+                the transcript hash and exposing subscriber linkability bugs in the 3GPP 5G-AKA mobile standard prior
+                to deployment!
               </p>
             </>
           ),
@@ -359,8 +381,12 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep straight: both <code>ProVerif</code> and <code>Tamarin</code> are <em>symbolic</em> (Dolev–Yao)
-                provers; computational bitstring reduction provers are <code>CryptoVerif</code> and <code>EasyCrypt</code>.
+                <strong>How to read this retrieval check:</strong> Walk through each option against its real guarantee:
+                OHTTP splits IP from body in ~1 hop (it does <em>not</em> add 64 KB padding or Poisson delays, ruling
+                out a). Tor forwards FIFO for interactive speed (no Poisson mixing, ruling out d). And both{' '}
+                <code>ProVerif</code> and <code>Tamarin</code> are <em>symbolic</em> (Dolev–Yao) provers—not
+                computational bit-bound provers (<code>CryptoVerif</code> / <code>EasyCrypt</code>) or memory-safety
+                checkers (ruling out c). That leaves (b) cleanly describing all four tools!
               </p>
             </>
           ),
@@ -390,7 +416,7 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
           tag: 'Stage 5 · 2024–2026 SOTA',
           fragments: 2,
           takeaway:
-            'MLS (RFC 9420) relies on HPKE EncryptWithLabel to update its O(log N) TreeKEM ratchet tree; swapping DHKEM for hybrid post-quantum KEMs (e.g., X-Wing / ML-KEM-768 + X25519) upgrades entire E2EE group messaging stacks to quantum-resilient PCS.',
+            'MLS (Messaging Layer Security, RFC 9420) relies on HPKE EncryptWithLabel to update its O(log N) TreeKEM ratchet tree; swapping DHKEM for hybrid post-quantum KEMs (e.g., X-Wing / ML-KEM-768 + X25519) upgrades E2EE group trees to quantum-resilient PCS (Post-Compromise Security) against HNDL (Harvest Now, Decrypt Later).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
@@ -436,10 +462,18 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly MLS&apos;s modular HPKE abstraction pays off for post-quantum agility (Ch 8 &amp; Ch
-                12): updating the MLS <code>CipherSuite</code> from X25519 HPKE to hybrid PQ-HPKE changes only the KEM
-                ciphertext size along the <MathFormula tex="\log_2 N" /> copath (from ~32 B to ~1,120 B per node),
-                preserving the entire TreeKEM state machine—which is actively verified in Tamarin/ProVerif!
+                <strong>Walk through the two panels above:</strong> Left explains how <strong>MLS</strong> (<em>Messaging
+                Layer Security</em>, RFC 9420) scales end-to-end encrypted groups to 50,000 members: every{' '}
+                <code>Commit</code> updates a binary tree (<code>TreeKEM</code>) by encrypting path secrets to sibling
+                subtrees with <code>HPKE Base</code>, binding the entire <code>GroupContext</code> inside{' '}
+                <code>info</code> so old ciphertexts cannot replay across epochs.
+              </p>
+              <p>
+                Right shows why modular HPKE pays off in 2024–2026: switching the ciphersuite to hybrid{' '}
+                <strong>PQ-HPKE</strong> (<code>X-Wing = X25519 + ML-KEM-768</code>) changes only the KEM ciphertext
+                size along the <MathFormula tex="\log_2 N" /> copath (from ~32 B to ~1,120 B per node) while preserving
+                TreeKEM&apos;s verified state machine! Because lattice KEMs lack static-static DH, sender identity moves
+                to explicit signatures (<code>Ed25519</code> / <code>ML-DSA</code>).
               </p>
             </>
           ),
@@ -527,10 +561,17 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
           notes: (
             <>
               <p>
-                Highlight the hidden scaling win of <strong>OPAQUE</strong>: in classic HTTPS + Argon2id, running 64 MiB
-                Argon2id at 10,000 logins/sec burns huge server RAM/CPU or creates DoS amplification. In OPAQUE, the{' '}
-                <em>client</em> executes Argon2id locally on its unblinded OPRF output, while the server only performs a
-                single ~30 µs Ristretto255 scalar multiply + 3DH!
+                <strong>Walk through the three verification commands and two Staff checklists above:</strong> Command 1
+                runs <code>proverif</code> to check unbounded-session secrecy and injective agreement (
+                <code>inj-event</code>, catching replay and UKS). Command 2 runs <code>tamarin-prover</code> to verify
+                mutable-state epoch lemmas like Post-Compromise Security. Command 3 inspects the exact RFC 9458 binary
+                OHTTP header on the wire (<code>key_id || kem_id || kdf_id || aead_id || enc || ct</code>).
+              </p>
+              <p>
+                Also highlight the hidden scaling win in the bottom-right sizing box: in classic HTTPS + Argon2id,
+                running 64 MiB Argon2id at 10,000 logins/sec burns huge server RAM/CPU or creates DoS amplification. In{' '}
+                <strong>OPAQUE</strong>, the <em>client</em> executes Argon2id locally on its unblinded OPRF output,
+                while the server only performs a single ~30 µs Ristretto255 scalar multiply + 3DH!
               </p>
             </>
           ),
@@ -586,7 +627,16 @@ export const metadataHidingAndFormalVerifyTopic: Topic = {
           notes: (
             <>
               <p>
-                Next in Chapter 8, we examine Post-Quantum Cryptography (FIPS 203/204/205) in full lattice and
+                <strong>How to read this retrieval check:</strong> Trace the exact mathematical difference between
+                Diffie–Hellman and lattice KEMs. Classical <code>DHKEM</code> supports HPKE Mode <code>Auth</code>{' '}
+                because two parties can combine static keys non-interactively via{' '}
+                <MathFormula tex="\text{DH}(sk_S, pk_R)" />. Lattice KEMs like <code>ML-KEM-768</code> and hybrid{' '}
+                <code>X-Wing</code> have no static-static DH operation, so PQ-HPKE runs in <code>Base</code> (or{' '}
+                <code>PSK</code>) mode and relies on MLS&apos;s explicit signature layer for sender auth—while keeping{' '}
+                <code>GroupContext</code> inside HPKE <code>info</code> to block cross-epoch or cross-group replay.
+              </p>
+              <p>
+                Next in Chapter 8, we unpack Post-Quantum Cryptography (FIPS 203/204/205) in full lattice and
                 hybrid-handshake detail—now grounded in both TLS 1.3 (Ch 6) and PQ-HPKE/MLS (Ch 7)!
               </p>
             </>

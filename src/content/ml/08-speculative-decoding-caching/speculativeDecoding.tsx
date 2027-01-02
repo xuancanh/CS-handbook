@@ -588,14 +588,20 @@ function MedusaVsEagleSvg() {
       </text>
 
       {/* EAGLE-2 & EAGLE-3 enhancements */}
-      <rect x="436" y="138" width="358" height="68" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.3" />
-      <text x="446" y="154" fontSize="8.1" fontWeight="750" fill="var(--ok)">
-        • EAGLE-2 (EMNLP 2024): Dynamic confidence-aware draft trees (expand high-prob paths, prune low-prob branches).
+      <rect x="436" y="134" width="358" height="74" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.3" />
+      <text x="448" y="148" fontSize="7.9" fontWeight="750" fill="var(--ok)">
+        • EAGLE-2 (EMNLP 2024): Dynamic confidence-aware draft trees
       </text>
-      <text x="446" y="170" fontSize="8.1" fontWeight="750" fill="var(--purple)">
-        • EAGLE-3 (2025): Fuses low/mid/high Target layer features directly into token prediction.
+      <text x="456" y="159" fontSize="7.6" fontWeight="600" fill="var(--text-secondary)">
+        (expand high-prob paths, prune low-prob branches).
       </text>
-      <text x="446" y="187" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--text)">
+      <text x="448" y="173" fontSize="7.9" fontWeight="750" fill="var(--purple)">
+        • EAGLE-3 (2025): Fuses low/mid/high Target layer features
+      </text>
+      <text x="456" y="184" fontSize="7.6" fontWeight="600" fill="var(--text-secondary)">
+        directly into token prediction.
+      </text>
+      <text x="448" y="199" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--text)">
         Result: 3.0×–5.0× 100% lossless speedup · &lt;5% VRAM overhead!
       </text>
     </svg>
@@ -672,7 +678,7 @@ export const speculativeDecodingTopic: Topic = {
                 Recall the Roofline law from Chapter 4: an NVIDIA H100 SXM5 delivers <strong>989 TFLOPS</strong> of dense BF16 peak compute and <strong>3.35 TB/s</strong> of HBM3 memory bandwidth, giving a theoretical ridge point of <strong>~295 FLOPs/Byte</strong>. In real LLM serving, sustained Tensor Core GEMM utilization sits at <strong>~420–500 TFLOPS</strong> (~42–50% of peak, alongside KV-cache HBM reads), which pulls the empirical BF16 compute knee down to <strong>~150–160 active tokens</strong>. Streaming a 70B-parameter BF16 model (<code>140 GB</code> of weights) from HBM takes a hard physical floor of <code>140 GB / 3.35 TB/s = 41.8 ms</code> per forward pass (or ~21 ms split across 2× H100s via Tensor Parallelism).
               </p>
               <p>
-                Crucially, computing the matrix multiplies for <strong>1 token</strong> requires only <code>140 GFLOPs</code> (~0.14–0.33 ms on H100 Tensor Cores), while computing <strong>8 tokens simultaneously</strong> requires <code>1.12 TFLOPs</code> (~1.1–2.6 ms). Both are completely hidden inside the 41.8 ms HBM transfer!
+                Crucially, computing the matrix multiplies for <strong>1 token</strong> requires only <code>140 GFLOPs</code> (~0.14–0.33 ms on H100 Tensor Cores), while computing <strong>8 tokens simultaneously</strong> requires <code>1.12 TFLOPs</code> (~1.1–2.6 ms). Both are completely hidden inside the 41.8 ms HBM transfer! Compare the top and bottom bars in the diagram above: across both left (<code>K=1</code>) and right (<code>K=8</code>) panels, the <strong>top row</strong> (HBM weight streaming) holds flat at <strong>41.8 ms</strong> for one 140 GB read, while the <strong>bottom row</strong> (Tensor Core compute) grows only from <strong>0.3 ms</strong> to <strong>2.6 ms</strong>. That lets parallel verification replace eight sequential 42 ms reads (<strong>336 ms</strong>, 1.12 TB read) with one single <strong>41.8 ms</strong> pass whenever cheap candidate tokens are available.
               </p>
               <Callout kind="invariant" title="Hardware Invariant: Verification Is Free Below the Ridge Point">
                 Whenever total active tokens <code>B · (γ + 1)</code> stays well below the GPU&apos;s Roofline ridge point, evaluating <code>γ + 1</code> tokens in parallel costs virtually the same wall-clock latency as evaluating 1 token.
@@ -995,9 +1001,14 @@ d₁="if" is accepted. At position 2 (d₂=" x"): Target p(" x") = 0.30, Draft q
             />
           ),
           notes: (
-            <p>
-              Remember the double-counting trap in Option A: because <code>&quot; x&quot;</code> was already accepted with probability <code>q(&quot; x&quot;) · (p/q) = 0.30</code> (its entire Target probability!), if you resampled from full <code>p(x)</code> on rejection, <code>&quot; x&quot;</code> would get an <em>extra</em> <code>β · 0.30</code> probability mass! Subtracting <code>q</code> inside <code>max(0, p − q)</code> eliminates double-counting completely.
-            </p>
+            <>
+              <p>
+                Walk the concrete numbers at position 2: the acceptance threshold is <code>min(1, p/q) = min(1, 0.30/0.60) = 0.50</code>, so drawing <code>u = 0.75 &gt; 0.50</code> rejects <code>d₂ = &quot; x&quot;</code>. Because draft tokens <code>d₃</code> and <code>d₄</code> were computed causally conditioned on <code>d₂</code>, their KV entries are invalid and must be rolled back rather than salvaged (ruling out Option B).
+              </p>
+              <p>
+                Remember the double-counting trap in Option A: because <code>&quot; x&quot;</code> was already accepted directly with probability <code>q(&quot; x&quot;) · (p/q) = 0.60 · 0.50 = 0.30</code> (its entire Target probability!), resampling from full <code>p(x)</code> on rejection would grant <code>&quot; x&quot;</code> an illegal <em>extra</em> <code>β · 0.30</code> probability mass. Subtracting <code>q</code> inside <code>max(0, p − q)</code> zeroes out <code>&quot; x&quot;</code> (<code>max(0, 0.30 − 0.60) = 0</code>) and restores exact equivalence to Target <code>p(x)</code>.
+              </p>
+            </>
           ),
         },
       ],
@@ -1110,7 +1121,7 @@ d₁="if" is accepted. At position 2 (d₂=" x"): Target p(" x") = 0.30, Draft q
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.9rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Adaptive Production Rule: Throttle γ(B)
+                      Adaptive Production Rule: Throttle <span style={{ textTransform: 'none' }}>γ(B)</span>
                     </div>
                     <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Modern engines (vLLM, SGLang, TensorRT-LLM) treat speculation as an <strong>elastic latency accelerator</strong>: run <span className="mono">γ=5..8</span> during low-concurrency or strict-SLO traffic (<span className="mono">B ≤ 16</span>), shrink <span className="mono">γ</span> as queue depth climbs, and bypass drafting entirely once <span className="mono">B</span> saturates compute.
@@ -1261,9 +1272,14 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
             />
           ),
           notes: (
-            <p>
-              In vLLM and SGLang production deployments, engineers configure a batch-size cutoff (e.g., <code>disable_by_batch_size</code> inside <code>--speculative-config</code>) profiled directly on the target GPU SKU and quantization format (FP8 vs. BF16), seamlessly disabling drafting whenever active batch exceeds the empirical crossover point.
-            </p>
+            <>
+              <p>
+                Plug the production numbers into the Roofline knee: at <code>B = 96</code> and <code>γ = 6</code>, Target must verify <code>96 × 7 = 672</code> tokens per forward pass—over <strong>4× past</strong> the H100&apos;s empirical BF16 compute knee (~150–160 active tokens). Tensor Cores pin at 98% utilization, and because Chat accepts only ~3.2 of 7 candidate slots, more than half of those expensive compute FLOPs are thrown away on rejected drafts (plus 6 sequential 1B draft steps at <code>B = 96</code>). Increasing <code>γ</code> to 12 (Option B) doubles wasted verification work to 1,248 tokens/step and worsens TPOT further.
+              </p>
+              <p>
+                In vLLM and SGLang deployments, engineers configure an empirical batch-size cutoff (e.g., <code>disable_by_batch_size</code> inside <code>--speculative-config</code>) profiled per GPU SKU and quantization format (FP8 vs. BF16), throttling <code>γ → 0</code> automatically whenever active batch exceeds the crossover point.
+              </p>
+            </>
           ),
         },
       ],
@@ -1597,9 +1613,14 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
             </div>
           ),
           notes: (
-            <p>
-              Use this matrix as your Principal Architecture decision checklist: never attach a separate 1B draft model to a fine-tuned model without measuring post-SFT acceptance drift; watch out for Sparse MoE verification penalties on DeepSeek-V3 when raising <code>γ</code>; and pair EAGLE-3 with Prompt-Lookup whenever workloads mix open-ended reasoning and verbatim file editing.
-            </p>
+            <>
+              <p>
+                Use this matrix from the constraints columns inward: start with <strong>Extra VRAM</strong> and <strong>Training / Ops Cost</strong>. If spare HBM is near zero, choose <strong>Prompt-Lookup</strong> (0 MB CPU lookup); if your checkpoint ships native pre-trained heads (DeepSeek-V3/R1), turn on <strong>MTP</strong> first before training anything extra; and for general low-latency chat or code on dense 70B models, invest ~1 day on 8 GPUs for <strong>EAGLE-2/3</strong> (&lt;5% VRAM, 3.5–5.0× lossless speedup).
+              </p>
+              <p>
+                Three production caveats to remember: never deploy a separate 1B draft model onto a fine-tuned Target without re-measuring post-SFT/RLHF acceptance drift; watch out for Sparse MoE verification penalties on DeepSeek-V3 when raising <code>γ</code> (more tokens activate more routed experts); and hybridize EAGLE-3 with Prompt-Lookup whenever traffic mixes open-ended reasoning with verbatim file edits.
+              </p>
+            </>
           ),
           terms: ['Speculative Decision Matrix', 'disable_by_batch_size'],
         },
@@ -1640,9 +1661,14 @@ Constraint: GPUs are packed at 96% HBM utilization (zero spare VRAM for a draft 
             />
           ),
           notes: (
-            <p>
-              Even better: modern serving stacks can <em>hybridize</em> strategies—trying zero-cost Prompt-Lookup first (instant win on verbatim edits and RAG quotes) and falling back to an EAGLE-2/3 head when no n-gram match exists in the prompt!
-            </p>
+            <>
+              <p>
+                The hard <strong>96% HBM utilization (zero spare VRAM)</strong> constraint immediately eliminates both a separate 7B draft model (Option A—which also suffers severe token-by-token PCIe streaming latency from CPU RAM) and Medusa with 8 extra MLP heads plus a 128-node verification tree buffer (Option C). Prompt-Lookup / N-gram speculation thrives precisely here: a lightweight CPU hash/suffix lookup scans the 4,000-token TypeScript file in <code>&lt;50 µs</code> with <strong>0 MB</strong> extra GPU VRAM, proposing 8–16 verbatim tokens that Target verifies losslessly in a single pass.
+              </p>
+              <p>
+                When spare VRAM <em>is</em> available on later hardware, modern serving stacks can <em>hybridize</em> both approaches—checking zero-cost Prompt-Lookup first (instant win on edits and RAG quotes) and falling back to an EAGLE-2/3 head whenever no n-gram match exists in the prompt!
+              </p>
+            </>
           ),
         },
       ],

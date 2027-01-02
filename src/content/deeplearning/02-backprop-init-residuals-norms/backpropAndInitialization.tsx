@@ -192,13 +192,13 @@ function JacobianEllipsoidSvg() {
     >
       <rect x="12" y="10" width="252" height="186" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.4" />
       <text x="26" y="32" fontSize="10" fontWeight="700" fill="var(--danger)">
-        A. Vanishing (σ_max(J_ℓ) &lt; 1)
+        A. Vanishing (σ<tspan baselineShift="sub" fontSize="7.2">max</tspan>(J<tspan baselineShift="sub" fontSize="7.2">ℓ</tspan>) &lt; 1)
       </text>
       <text x="26" y="48" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         e.g. Sigmoid σ′ ≤ 0.25 or σ=0.7
       </text>
       <circle cx="72" cy="112" r="34" fill="none" stroke="var(--text-muted)" strokeWidth="1.3" strokeDasharray="3 3" />
-      <text x="72" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">g_L (||g||=1)</text>
+      <text x="72" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">g<tspan baselineShift="sub" fontSize="5.8">L</tspan> (||g||=1)</text>
       <ellipse cx="194" cy="112" rx="10" ry="6" fill="var(--danger)" fillOpacity="0.4" stroke="var(--danger)" strokeWidth="1.8" />
       <text x="194" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--danger)">g₁ ~ 0.7²⁰ ≈ 8e-4</text>
       <text x="138" y="182" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--danger)">
@@ -207,13 +207,13 @@ function JacobianEllipsoidSvg() {
 
       <rect x="284" y="10" width="252" height="186" rx="10" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.4" />
       <text x="298" y="32" fontSize="10" fontWeight="700" fill="var(--warn)">
-        B. Exploding (σ_max(J_ℓ) &gt; 1)
+        B. Exploding (σ<tspan baselineShift="sub" fontSize="7.2">max</tspan>(J<tspan baselineShift="sub" fontSize="7.2">ℓ</tspan>) &gt; 1)
       </text>
       <text x="298" y="48" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         e.g. Over-scaled W, σ=1.35
       </text>
       <circle cx="338" cy="112" r="14" fill="none" stroke="var(--text-muted)" strokeWidth="1.3" strokeDasharray="3 3" />
-      <text x="338" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">g_L</text>
+      <text x="338" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">g<tspan baselineShift="sub" fontSize="5.8">L</tspan></text>
       <ellipse cx="458" cy="112" rx="54" ry="18" transform="rotate(-24 458 112)" fill="var(--warn)" fillOpacity="0.28" stroke="var(--warn)" strokeWidth="1.8" />
       <text x="458" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--warn)">g₁ ~ 1.35²⁰ ≈ 404</text>
       <text x="410" y="182" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--warn)">
@@ -225,12 +225,12 @@ function JacobianEllipsoidSvg() {
         C. Dynamical Isometry (σᵢ ≈ 1)
       </text>
       <text x="570" y="48" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        All Jacobian σᵢ(∏ J_ℓ) ≈ 1
+        All Jacobian σᵢ(∏ J<tspan baselineShift="sub" fontSize="6.0">ℓ</tspan>) ≈ 1
       </text>
       <circle cx="622" cy="112" r="32" fill="none" stroke="var(--text-muted)" strokeWidth="1.3" strokeDasharray="3 3" />
-      <text x="622" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">g_L</text>
+      <text x="622" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">g<tspan baselineShift="sub" fontSize="5.8">L</tspan></text>
       <circle cx="744" cy="112" r="32" fill="var(--ok)" fillOpacity="0.2" stroke="var(--ok)" strokeWidth="2" />
-      <text x="744" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">||g₁|| ≈ ||g_L||</text>
+      <text x="744" y="160" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">||g₁|| ≈ ||g<tspan baselineShift="sub" fontSize="5.8">L</tspan>||</text>
       <text x="682" y="182" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">
         Norm &amp; direction spectrum preserved ✓
       </text>
@@ -251,23 +251,23 @@ function InitSchemesGainSvg() {
         Xavier / Glorot (2010)
       </text>
       <text x="28" y="52" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Var(W) = 2 / (n_in + n_out)
+        Var(W) = 2 / (n<tspan baselineShift="sub" fontSize="6.0">in</tspan> + n<tspan baselineShift="sub" fontSize="6.0">out</tspan>)
       </text>
       <text x="28" y="70" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Target: Linear / Tanh (φ′(0)=1)
       </text>
       <rect x="28" y="88" width="224" height="84" rx="6" fill="var(--accent-soft)" />
       <text x="40" y="108" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
-        • Fwd match: Var(W) = 1 / n_in
+        • Fwd match: Var(W) = 1 / n<tspan baselineShift="sub" fontSize="5.8">in</tspan>
       </text>
       <text x="40" y="126" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
-        • Bwd match: Var(W) = 1 / n_out
+        • Bwd match: Var(W) = 1 / n<tspan baselineShift="sub" fontSize="5.8">out</tspan>
       </text>
       <text x="40" y="144" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
         • Harmonic avg balances both
       </text>
       <text x="40" y="162" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Fails ReLU (-50% var/layer)
+        Fails ReLU (−50% var/layer)
       </text>
 
       <rect x="284" y="10" width="252" height="178" rx="9" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
@@ -275,7 +275,7 @@ function InitSchemesGainSvg() {
         Kaiming / He (2015)
       </text>
       <text x="298" y="52" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Var(W) = 2 / n_in  (fan_in)
+        Var(W) = 2 / n<tspan baselineShift="sub" fontSize="6.0">in</tspan>  (fan<tspan baselineShift="sub" fontSize="5.8">in</tspan> = inputs)
       </text>
       <text x="298" y="70" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Target: ReLU / LeakyReLU / SiLU
@@ -291,7 +291,7 @@ function InitSchemesGainSvg() {
         • Leaky(α): g = √(2/(1+α²))
       </text>
       <text x="310" y="162" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Preserves Var(h_ℓ) = 1.0 ✓
+        Preserves Var(h<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>) = 1.0 ✓
       </text>
 
       <rect x="554" y="10" width="252" height="178" rx="9" fill="var(--bg-elevated)" stroke="var(--purple-border)" strokeWidth="1.5" />
@@ -299,7 +299,7 @@ function InitSchemesGainSvg() {
         Residual &amp; μP Scaling
       </text>
       <text x="568" y="52" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        W_out std = σ_base / √(2N)
+        W<tspan baselineShift="sub" fontSize="6.0">out</tspan> std = σ<tspan baselineShift="sub" fontSize="6.0">base</tspan> / √(2N)
       </text>
       <text x="568" y="70" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Target: N-block Transformers
@@ -309,10 +309,10 @@ function InitSchemesGainSvg() {
         • 2N residual adds (Attn+FFN)
       </text>
       <text x="580" y="126" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
-        • Keeps Var(x_N) = O(1) vs depth
+        • Keeps Var(x<tspan baselineShift="sub" fontSize="5.8">N</tspan>) = O(1) vs depth
       </text>
       <text x="580" y="144" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
-        • μP: LR ~ 1/d_model transfers
+        • μP: LR ~ 1/d<tspan baselineShift="sub" fontSize="5.8">model</tspan> transfers
       </text>
       <text x="580" y="162" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--purple)">
         Zero-shot width HP transfer ✓
@@ -356,6 +356,13 @@ export const backpropAndInitializationTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <ComputationalDagSvg />
+              <div className="panel-box" style={{ fontSize: '0.78rem', padding: '0.5rem 0.8rem', background: 'var(--bg-subtle)' }}>
+                <strong>Key Terms:</strong> A <strong>DAG</strong> (Directed Acyclic Graph) connects operations in
+                dependency order with no cycles so values flow strictly forward. A <strong>primal</strong> is the
+                concrete forward-pass number stored at a node. Its <strong>adjoint</strong>{' '}
+                <MathFormula tex="\bar{v} = \partial L / \partial v" /> measures how much the final scalar loss{' '}
+                <MathFormula tex="L" /> changes when node <MathFormula tex="v" /> nudges slightly.
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
@@ -372,7 +379,7 @@ export const backpropAndInitializationTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       2. Reverse Pass (Adjoint v̄ = ∂L/∂v Accumulation)
                     </div>
                     <div className="kv-list mono" style={{ fontSize: '0.79rem' }}>
@@ -389,19 +396,25 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                Before thinking in high-dimensional tensors, verify backpropagation on four scalar operations:{' '}
-                <MathFormula tex="L = \frac{1}{2}(w_2 \cdot \mathrm{ReLU}(w_1 x) - y)^2" />. Notice why the forward
-                pass must save <MathFormula tex="u_1 = 3.0" /> and <MathFormula tex="a_1 = 3.0" />: computing{' '}
-                <MathFormula tex="\bar{w}_2 = a_1 \bar{u}_2" /> needs the input <MathFormula tex="a_1" />, and computing{' '}
-                <MathFormula tex="\bar{u}_1 = \mathbb{1}[u_1 > 0]\bar{a}_1" /> needs the sign of{' '}
-                <MathFormula tex="u_1" />.
+                Before jumping into matrices and GPUs, let us trace backpropagation by hand on four tiny scalar steps:{' '}
+                <MathFormula tex="L = \frac{1}{2}(w_2 \cdot \mathrm{ReLU}(w_1 x) - y)^2" />. Look at the teal forward
+                arrows moving left to right in the diagram above. Every box computes one elementary operation and saves
+                its <strong>primal</strong> result—notice <MathFormula tex="u_1 = 3.0" /> and{' '}
+                <MathFormula tex="a_1 = 3.0" />. We cache those numbers because the reverse sweep needs them: multiplying
+                through <MathFormula tex="w_2" /> uses <MathFormula tex="a_1" /> to compute{' '}
+                <MathFormula tex="\bar{w}_2 = a_1 \bar{u}_2 = -12" />, and the ReLU node checks whether{' '}
+                <MathFormula tex="u_1 > 0" /> to decide if the gradient gate stays open.
               </p>
               <p>
-                Check the numerical answer directly by finite differences: increasing <MathFormula tex="w_1" /> by{' '}
-                <MathFormula tex="\epsilon = 0.001" /> shifts <MathFormula tex="u_2" /> by{' '}
-                <MathFormula tex="w_2 x \epsilon = -0.002" />, changing <MathFormula tex="L" /> from{' '}
-                <MathFormula tex="8.0" /> to <MathFormula tex="\frac{1}{2}(-4.002)^2 \approx 8.008002" />, giving slope{' '}
-                <MathFormula tex="\approx +8.0" />—matching <MathFormula tex="\bar{w}_1 = +8.0" />!
+                Now follow the dashed purple arrows moving right to left. Start at the loss with seed adjoint{' '}
+                <MathFormula tex="\bar{L} = 1.0" />, step back to <MathFormula tex="\bar{u}_2 = u_2 - y = -4.0" />,
+                pass through <MathFormula tex="w_2 = -1.0" /> to get <MathFormula tex="\bar{a}_1 = +4.0" />, pass the
+                open ReLU gate to <MathFormula tex="\bar{u}_1 = +4.0" />, and multiply by{' '}
+                <MathFormula tex="x = 2.0" /> to land at <MathFormula tex="\bar{w}_1 = +8.0" />. You can verify that
+                number in your head: nudging <MathFormula tex="w_1" /> up by <MathFormula tex="0.001" /> shifts{' '}
+                <MathFormula tex="u_2" /> by <MathFormula tex="-0.002" />, pushing <MathFormula tex="L" /> from{' '}
+                <MathFormula tex="8.0" /> to <MathFormula tex="\frac{1}{2}(-4.002)^2 \approx 8.008" />, a slope of{' '}
+                <MathFormula tex="+8.0" />.
               </p>
             </>
           ),
@@ -416,41 +429,57 @@ export const backpropAndInitializationTopic: Topic = {
           takeaway:
             'For f: ℝᴾ → ℝᴹ, forward-mode JVP costs O(P) passes while reverse-mode VJP costs O(M) passes; scalar training loss (M = 1) makes reverse-mode autodiff optimal at ~2–3× forward FLOPs.',
           visual: (
-            <Derivation
-              title="Multivariable Chain Rule & Reverse-Mode Adjoint Accumulation"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Topological Ordering of Computational DAG',
-                  tex: String.raw`v_k = \phi_k\!\left(\{v_i : i \in \mathrm{Pa}(k)\}\right), \quad k = 1, \dots, K, \quad v_K = L \in \mathbb{R}`,
-                  note: 'Inputs/parameters sit at indices 1..P; each intermediate node depends only on earlier parents Pa(k) in topological order.',
-                },
-                {
-                  label: 'Forward-Mode Jacobian-Vector Product (JVP)',
-                  tex: String.raw`\dot{v}_k := \frac{\partial v_k}{\partial \theta_p} = \sum_{i \in \mathrm{Pa}(k)} \frac{\partial v_k}{\partial v_i}\,\dot{v}_i`,
-                  note: 'Seeding a single parameter tangent vector e_p computes ∂L/∂θ_p for ALL outputs simultaneously—but requires P separate passes for P parameters (10⁹–10¹² in LLMs!).',
-                },
-                {
-                  label: 'Reverse-Mode Vector-Jacobian Product (VJP)',
-                  tex: String.raw`\bar{v}_i := \left(\frac{\partial L}{\partial v_i}\right)^T = \sum_{j \in \mathrm{Ch}(i)} \left(\frac{\partial v_j}{\partial v_i}\right)^T \bar{v}_j, \qquad \bar{v}_K = 1`,
-                  note: 'Fan-out rule: when node v_i feeds multiple downstream children Ch(i) (e.g. residual skips or tied weights), adjoints SUM linearly across all outgoing edges.',
-                },
-                {
-                  label: 'Asymptotic Compute vs. Activation Memory Trade-off',
-                  tex: String.raw`\mathrm{FLOPs}(\mathrm{VJP}) \le 3 \cdot \mathrm{FLOPs}(\mathrm{Fwd}), \qquad \mathrm{Mem}(\mathrm{VJP}) = \Theta(\text{non-linear primals})`,
-                  note: 'Baur–Strassen theorem guarantees reverse mode computes all P gradients in O(1) passes, trading activation storage along the DAG for P× speedup.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ fontSize: '0.78rem', padding: '0.5rem 0.8rem', background: 'var(--bg-subtle)' }}>
+                <strong>Intuition:</strong> A <strong>JVP</strong> (Jacobian-Vector Product) pushes one input nudge{' '}
+                <em>forward</em> to see how every output responds. A <strong>VJP</strong> (Vector-Jacobian Product) pulls
+                one loss gradient <em>backward</em> to see how every parameter affects that loss.
+              </div>
+              <Derivation
+                title="Multivariable Chain Rule & Reverse-Mode Adjoint Accumulation"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Topological Ordering of Computational DAG',
+                    tex: String.raw`v_k = \phi_k\!\left(\{v_i : i \in \mathrm{Pa}(k)\}\right), \quad k = 1, \dots, K, \quad v_K = L \in \mathbb{R}`,
+                    note: 'Inputs/parameters sit at indices 1..P; each intermediate node depends only on earlier parents Pa(k) in topological order.',
+                  },
+                  {
+                    label: 'Forward-Mode Jacobian-Vector Product (JVP)',
+                    tex: String.raw`\dot{v}_k := \frac{\partial v_k}{\partial \theta_p} = \sum_{i \in \mathrm{Pa}(k)} \frac{\partial v_k}{\partial v_i}\,\dot{v}_i`,
+                    note: 'Seeding a single parameter tangent vector e_p computes ∂L/∂θ_p for ALL outputs simultaneously—but requires P separate passes for P parameters (10⁹–10¹² in LLMs!).',
+                  },
+                  {
+                    label: 'Reverse-Mode Vector-Jacobian Product (VJP)',
+                    tex: String.raw`\bar{v}_i := \left(\frac{\partial L}{\partial v_i}\right)^T = \sum_{j \in \mathrm{Ch}(i)} \left(\frac{\partial v_j}{\partial v_i}\right)^T \bar{v}_j, \qquad \bar{v}_K = 1`,
+                    note: 'Fan-out rule: when node v_i feeds multiple downstream children Ch(i) (e.g. residual skips or tied weights), adjoints SUM linearly across all outgoing edges.',
+                  },
+                  {
+                    label: 'Asymptotic Compute vs. Activation Memory Trade-off',
+                    tex: String.raw`\mathrm{FLOPs}(\mathrm{VJP}) \le 3 \cdot \mathrm{FLOPs}(\mathrm{Fwd}), \qquad \mathrm{Mem}(\mathrm{VJP}) = \Theta(\text{non-linear primals})`,
+                    note: 'Baur–Strassen theorem guarantees reverse mode computes all P gradients in O(1) passes, trading activation storage along the DAG for P× speedup.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice the transpose <MathFormula tex="(\partial v_j / \partial v_i)^T \bar{v}_j" />: we never
-                materialize the full Jacobian matrix <MathFormula tex="\partial v_j / \partial v_i" /> (which for a{' '}
-                <MathFormula tex="4096 \times 4096" /> layer would be <MathFormula tex="16\text{M} \times 16\text{M}" />
-                ). Instead, each operator defines a <strong>VJP closure</strong> that directly multiplies the incoming
-                upstream vector <MathFormula tex="\bar{v}_j" /> by the local Jacobian transpose.
+                Walk through the four derivation steps in order. Step 1 simply numbers every node in our DAG so parents
+                always appear before children. Step 2 shows forward-mode differentiation (<strong>JVP</strong>): if you
+                wiggle one parameter <MathFormula tex="\theta_p" />, you get its effect on every output in one pass—great
+                when a function has 3 inputs and a million outputs, terrible when an LLM has billions of parameters and a
+                single scalar loss!
+              </p>
+              <p>
+                Step 3 flips the direction to reverse-mode differentiation (<strong>VJP</strong>). Because the loss{' '}
+                <MathFormula tex="L" /> is just one number (<MathFormula tex="M = 1" />), seeding{' '}
+                <MathFormula tex="\bar{v}_K = 1" /> and sweeping backward recovers every parameter&apos;s gradient in
+                a single pass. Notice the transpose <MathFormula tex="(\partial v_j / \partial v_i)^T \bar{v}_j" />:
+                autodiff engines never build that giant Jacobian matrix in memory; instead, each operator runs a compact
+                VJP rule that multiplies the incoming vector directly. Finally, Step 4 highlights the classic systems
+                trade-off: reverse mode buys a billion-fold compute speedup by paying memory to cache forward primals.
               </p>
             </>
           ),
@@ -513,12 +542,22 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                A fast sanity-check trick every deep learning researcher uses: <strong>dimensional matching</strong>.
-                If <MathFormula tex="Z = X W" /> with <MathFormula tex="X \in \mathbb{R}^{B \times d_{\text{in}}}" />,{' '}
-                <MathFormula tex="W \in \mathbb{R}^{d_{\text{in}} \times d_{\text{h}}}" />, and{' '}
-                <MathFormula tex="dZ \in \mathbb{R}^{B \times d_{\text{h}}}" />, the only contraction producing shape{' '}
-                <MathFormula tex="(d_{\text{in}}, d_{\text{h}})" /> is <MathFormula tex="X^T dZ" />, and the only
-                contraction producing <MathFormula tex="(B, d_{\text{in}})" /> is <MathFormula tex="dZ\, W^T" />.
+                Step through this Python implementation line by line to see how PyTorch and JAX turn the scalar DAG rule
+                into batched linear algebra. Here <MathFormula tex="B" /> is the mini-batch size,{' '}
+                <MathFormula tex="d_{\text{in}}" /> is input width, and <MathFormula tex="d_{\text{h}}" /> is hidden
+                width. In the forward block, keep your eye on <code className="mono">Z1</code> and{' '}
+                <code className="mono">H1</code>: both must stay alive in memory until the backward pass finishes.
+              </p>
+              <p>
+                When reading the backward block, lean on the single most useful sanity check in deep learning:{' '}
+                <strong>shape matching</strong>. Because <code className="mono">d_yhat</code> has shape{' '}
+                <MathFormula tex="(B, 1)" /> and <code className="mono">H1</code> has shape{' '}
+                <MathFormula tex="(B, d_{\text{h}})" />, the only matrix product that gives{' '}
+                <code className="mono">dW2</code> its parameter shape <MathFormula tex="(d_{\text{h}}, 1)" /> is{' '}
+                <code className="mono">H1.T @ d_yhat</code>, contracting away the batch axis <MathFormula tex="B" />.
+                Likewise, summing over <code className="mono">axis=0</code> produces <code className="mono">db2</code>,
+                and <code className="mono">d_yhat @ W2.T</code> restores shape <MathFormula tex="(B, d_{\text{h}})" />{' '}
+                to keep flowing backward through the ReLU mask <code className="mono">(Z1 &gt; 0.0)</code> into layer 1.
               </p>
             </>
           ),
@@ -586,10 +625,23 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                Mathematically, ReLU is Lipschitz continuous and piecewise smooth, so its{' '}
-                <strong>Clarke subdifferential</strong> at <MathFormula tex="z = 0" /> is the interval{' '}
-                <MathFormula tex="[0, 1]" />. Frameworks pick <MathFormula tex="0" /> (or <MathFormula tex="1" />)
-                deterministically because <MathFormula tex="z = 0" /> is measure-zero in continuous FP32 inputs.
+                Click through the four trace states above to watch a single ReLU neuron die in slow motion. In Step 1,
+                both mini-batch inputs (<MathFormula tex="x = 0.5" /> and <MathFormula tex="x = 1.0" />) produce
+                positive pre-activations (<MathFormula tex="+0.70" /> and <MathFormula tex="+1.30" />), so the ReLU
+                derivative gate equals <MathFormula tex="1" /> for every sample and healthy gradients flow into both{' '}
+                <MathFormula tex="w" /> and <MathFormula tex="b" />. In Step 2, one sample lands right on the sharp corner{' '}
+                <MathFormula tex="z = 0" />. Technically, ReLU has no unique slope at that kink—its{' '}
+                <strong>Clarke subdifferential</strong> is the whole interval <MathFormula tex="[0, 1]" />—so frameworks
+                deterministically pick <MathFormula tex="0" /> because exact floating-point zeros almost never happen by
+                accident.
+              </p>
+              <p>
+                In Step 3, one oversized gradient step shoves the bias down to <MathFormula tex="b = -1.50" />. Now{' '}
+                <em>every</em> sample has <MathFormula tex="z < 0" />, locking the gate at <MathFormula tex="0.0" /> and
+                freezing both gradients permanently. Step 4 shows why smooth activations like <strong>SiLU</strong>{' '}
+                (<MathFormula tex="z \cdot \sigma(z)" />) or <strong>GELU</strong> solve this: even at{' '}
+                <MathFormula tex="z = -1.40" />, the slope is non-zero (<MathFormula tex="-0.08" />), letting the neuron
+                climb back toward active territory.
               </p>
               <Callout kind="pitfall" title="High Learning Rates + ReLU = Permanent Capacity Loss">
                 With large initial learning rates or unclipped gradient spikes, up to 30–50% of ReLU units can die in
@@ -678,11 +730,19 @@ export const backpropAndInitializationTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <JacobianEllipsoidSvg />
+              <div className="panel-box" style={{ fontSize: '0.78rem', padding: '0.5rem 0.8rem', background: 'var(--bg-subtle)' }}>
+                <strong>Key Terms:</strong> A layer&apos;s <strong>Jacobian</strong>{' '}
+                <MathFormula tex="J_\ell = \partial h_\ell / \partial h_{\ell-1}" /> is the matrix of local slopes
+                showing how tiny input perturbations stretch or rotate. Its <strong>singular values</strong>{' '}
+                <MathFormula tex="\sigma_i" /> are the stretch factors along orthogonal axes (turning a circle into an
+                ellipse), and the <strong>spectral norm</strong> <MathFormula tex="\sigma_{\max}(J_\ell)" /> is the
+                largest stretch factor.
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Exponential Collapse (σ_max = 0.5, L = 30)
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
+                      Exponential Collapse (σ<sub>max</sub> = 0.5, L = 30)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       If each layer attenuates gradient norm by <MathFormula tex="0.5\times" />, then across{' '}
@@ -693,8 +753,8 @@ export const backpropAndInitializationTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Exponential Explosion &amp; Rank-1 Alignment (σ_max = 1.5, L = 30)
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                      Exponential Explosion &amp; Rank-1 Alignment (σ<sub>max</sub> = 1.5, L = 30)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Conversely, <MathFormula tex="1.5^{30} \approx 1.9 \times 10^{5}" />. Worse, repeated matrix
@@ -709,10 +769,21 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of deep backpropagation like a game of telephone across <MathFormula tex="L" /> linear maps: even
-                a tiny systematic gain mismatch (<MathFormula tex="0.9\times" /> or <MathFormula tex="1.1\times" /> per
-                layer) turns into <MathFormula tex="0.9^{50} \approx 0.005" /> or{' '}
-                <MathFormula tex="1.1^{50} \approx 117" /> at depth 50.
+                Read the three panels from left to right as a picture of what happens when a unit-length gradient sphere{' '}
+                <MathFormula tex="g_L" /> travels backward through <MathFormula tex="L" /> layers. Each layer multiplies
+                that vector by a <strong>Jacobian</strong> matrix, stretching some directions and shrinking others. In
+                Panel A, every stretch factor is below <MathFormula tex="1" /> (here <MathFormula tex="0.7" />): one
+                step shrinks the circle slightly, yet twenty layers compound it to{' '}
+                <MathFormula tex="0.7^{20} \approx 8 \times 10^{-4}" />, starving early layers of signal.
+              </p>
+              <p>
+                Panel B flips the sign of the error: when the largest singular value (the <strong>spectral norm</strong>)
+                sits above <MathFormula tex="1" /> (here <MathFormula tex="1.35" />), the circle explodes into a razor-thin
+                tilted ellipse (<MathFormula tex="1.35^{20} \approx 404" />). Notice the geometry—it does not just grow
+                bigger; every input collapses onto one dominant direction, causing numerical overflow and rank collapse.
+                Panel C shows the ideal target called <strong>dynamical isometry</strong>: every singular value stays
+                near <MathFormula tex="1" />, so the sphere arrives at layer 1 with its exact size and all orthogonal
+                directions intact.
               </p>
             </>
           ),
@@ -757,11 +828,20 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the distinction between <strong>norm preservation</strong> (expected squared norm{' '}
-                <MathFormula tex="\mathbb{E}[\|\mathcal{J} v\|^2] = \|v\|^2" />) and{' '}
-                <strong>dynamical isometry</strong> (all singular values <MathFormula tex="\sigma_i(\mathcal{J}) \approx 1" />
-                ). A matrix can preserve expected norm on average while having one singular value at{' '}
-                <MathFormula tex="100" /> and ninety-nine near <MathFormula tex="0" />—causing extreme ill-conditioning!
+                This derivation turns the ellipsoid picture into exact inequalities. In Step 1, pause on the factorization{' '}
+                <MathFormula tex="J_\ell = D_\ell W_\ell" />: the weight matrix <MathFormula tex="W_\ell" /> mixes
+                coordinates, while the diagonal matrix <MathFormula tex="D_\ell" /> simply scales each coordinate by its
+                activation derivative <MathFormula tex="\phi'(z_{\ell,i})" />. In Step 2, backpropagation chains all{' '}
+                <MathFormula tex="L" /> layers together in reverse order with transposes.
+              </p>
+              <p>
+                Step 3 applies the sub-multiplicative norm ceiling <MathFormula tex="\|AB\|_2 \le \|A\|_2 \|B\|_2" />:
+                the product of spectral norms bounds how large the early-layer gradient can possibly be. If every layer
+                keeps <MathFormula tex="\max |\phi'| \cdot \sigma_{\max}(W_\ell) < 1" />, vanishing is a mathematical
+                certainty—not bad luck! Step 4 distinguishes mere <strong>norm preservation</strong> (one random vector
+                keeping average length <MathFormula tex="1" />) from <strong>dynamical isometry</strong> (condition
+                number <MathFormula tex="\kappa = \sigma_{\max}/\sigma_{\min} \approx 1" />), which guarantees that every
+                gradient direction learns at comparable speed across depth.
               </p>
             </>
           ),
@@ -838,10 +918,21 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                Observe the stark jump from Sigmoid (<MathFormula tex="10^{-12}" />) to Tanh (<MathFormula tex="0.42" />)
-                and He-ReLU (<MathFormula tex="1.00" />). Note also why Xavier-Tanh drops slightly below{' '}
-                <MathFormula tex="1.0" /> (<MathFormula tex="0.42" />): Tanh is sub-linear away from the origin, so{' '}
-                <MathFormula tex="\mathbb{E}[\tanh'(z)^2] < 1" /> when <MathFormula tex="\mathrm{Var}(z) \approx 1" />.
+                Read this chart from top to bottom on the logarithmic horizontal axis—every tick jump represents a
+                massive order-of-magnitude swing in how much gradient survives 20 layers. Start at the red bar: Sigmoid
+                peaks at slope <MathFormula tex="\sigma'(0) = 0.25" />, so multiplying 20 layers collapses gradients to{' '}
+                <MathFormula tex="\sim 10^{-12}" />, far below FP32 machine epsilon (<MathFormula tex="1.2 \times 10^{-7}" />
+                ). Next, notice the amber bar for ReLU with Xavier weights: because ReLU zeros half its inputs, each
+                layer loses a factor of <MathFormula tex="\sqrt{2}" /> in gradient norm, dropping to{' '}
+                <MathFormula tex="9.8 \times 10^{-4}" /> by layer 1.
+              </p>
+              <p>
+                Moving to Tanh with Xavier recovers <MathFormula tex="0.42" /> because Tanh has slope{' '}
+                <MathFormula tex="1.0" /> right at the origin, dipping slightly below <MathFormula tex="1.0" /> only in
+                its curved tails. Finally, the bottom two bars hit exact <MathFormula tex="1.00" />: Kaiming He scales
+                ReLU weights by <MathFormula tex="\sqrt{2}" /> to cancel the 50% masking, while an{' '}
+                <strong>orthogonal matrix</strong> (<MathFormula tex="W^T W = I" />) keeps every singular value pinned at{' '}
+                <MathFormula tex="1" /> exactly.
               </p>
             </>
           ),
@@ -858,13 +949,14 @@ export const backpropAndInitializationTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                     1. Random Gaussian W ~ N(0, 1/d): Marchenko–Pastur Spread
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                     <li>
-                      A square <MathFormula tex="d \times d" /> Gaussian matrix with variance <MathFormula tex="1/d" />{' '}
-                      does <em>not</em> have all singular values equal to <MathFormula tex="1" />—they spread across{' '}
+                      The <strong>Marchenko–Pastur law</strong> governs random-matrix spectra: a square{' '}
+                      <MathFormula tex="d \times d" /> Gaussian matrix with variance <MathFormula tex="1/d" />{' '}
+                      does <em>not</em> cluster singular values at <MathFormula tex="1" />—they spread across{' '}
                       <MathFormula tex="[0, 2]" /> (quarter-circle law)!
                     </li>
                     <li>
@@ -878,13 +970,14 @@ export const backpropAndInitializationTopic: Topic = {
                 </div>
 
                 <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
                     2. Orthogonal Init (WᵀW = I) &amp; Mean-Field Edge of Chaos
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                     <li>
-                      Drawing <MathFormula tex="W_\ell" /> from Haar-orthogonal matrices (QR decomposition of Gaussian)
-                      pins every singular value to <MathFormula tex="\sigma_i(W_\ell) = 1" />.
+                      An <strong>orthogonal matrix</strong> satisfies <MathFormula tex="W^T W = I" /> (preserving all
+                      lengths and angles). Drawing <MathFormula tex="W_\ell" /> from Haar-orthogonal matrices (QR
+                      decomposition of Gaussian) pins every singular value to <MathFormula tex="\sigma_i(W_\ell) = 1" />.
                     </li>
                     <li>
                       In deep linear nets, orthogonal init achieves <strong>exact dynamical isometry</strong> at any
@@ -909,10 +1002,19 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why modern LLMs almost always have <MathFormula tex="d_{\text{model}} \gg L" /> (for example,
-                Llama-3-70B has <MathFormula tex="L = 80" /> layers and <MathFormula tex="d_{\text{model}} = 8192" />,
-                so <MathFormula tex="L / d \approx 0.01" />). Beyond hardware utilization, small <MathFormula tex="L/d" />{' '}
-                keeps random-matrix singular value fluctuations tightly concentrated!
+                Here is a surprising fact that trips up many practitioners: even when you initialize every matrix with
+                the exact textbook variance <MathFormula tex="1/d" />, random Gaussian matrices do <em>not</em> have
+                all singular values equal to <MathFormula tex="1" />. By the <strong>Marchenko–Pastur</strong> random-matrix
+                law (its square-matrix special case is the quarter-circle law), singular values spread all the way from{' '}
+                <MathFormula tex="0" /> to <MathFormula tex="2" />. Multiplying <MathFormula tex="L" /> such matrices
+                makes the variance of your gradient grow exponentially in the aspect ratio <MathFormula tex="L/d" />.
+              </p>
+              <p>
+                Compare the two cards directly. An <strong>orthogonal matrix</strong> (<MathFormula tex="W^T W = I" />)
+                completely eliminates that random spread by pinning every singular value to <MathFormula tex="1" /> via
+                QR decomposition. And in production LLMs, architecture shapes help too: Llama-3-70B uses depth{' '}
+                <MathFormula tex="L = 80" /> and width <MathFormula tex="d_{\text{model}} = 8192" />, keeping{' '}
+                <MathFormula tex="L / d \approx 0.01 \ll 1" /> so gradients stay tightly concentrated across seeds.
               </p>
             </>
           ),
@@ -997,40 +1099,60 @@ export const backpropAndInitializationTopic: Topic = {
           takeaway:
             'Preserving forward variance requires Var(W) = 1/n_in while preserving backward gradient variance requires Var(W) = 1/n_out; Xavier compromises with the harmonic mean Var(W) = 2/(n_in + n_out).',
           visual: (
-            <Derivation
-              title="Xavier / Glorot Variance-Preservation Derivation (Linear Regime φ′(0)=1)"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Independent Zero-Mean Forward Sum',
-                  tex: String.raw`z_j = \sum_{i=1}^{n_{\text{in}}} W_{ji} x_i, \qquad \mathbb{E}[W_{ji}] = \mathbb{E}[x_i] = 0`,
-                  note: 'Assume W_{ji} and x_i are independent across i and across weights/inputs at initialization.',
-                },
-                {
-                  label: 'Forward Activation Variance Preservation',
-                  tex: String.raw`\mathrm{Var}(z_j) = \sum_{i=1}^{n_{\text{in}}} \mathrm{Var}(W_{ji})\mathrm{Var}(x_i) = n_{\text{in}}\mathrm{Var}(W)\mathrm{Var}(x) \implies \mathrm{Var}(W) = \frac{1}{n_{\text{in}}}`,
-                  note: 'Setting Var(W) = 1 / n_in keeps Var(z_j) = Var(x) across layers in the linear regime.',
-                },
-                {
-                  label: 'Backward Gradient Variance Preservation',
-                  tex: String.raw`\frac{\partial L}{\partial x_i} = \sum_{j=1}^{n_{\text{out}}} W_{ji} \frac{\partial L}{\partial z_j} \implies \mathrm{Var}\!\left(\frac{\partial L}{\partial x_i}\right) = n_{\text{out}}\mathrm{Var}(W)\mathrm{Var}\!\left(\frac{\partial L}{\partial z}\right) \implies \mathrm{Var}(W) = \frac{1}{n_{\text{out}}}`,
-                  note: 'Transpose Wᵀ sums over n_out downstream neurons, imposing the dual constraint Var(W) = 1 / n_out.',
-                },
-                {
-                  label: 'Harmonic Compromise (Glorot & Bengio 2010)',
-                  tex: String.raw`\mathrm{Var}_{\text{Xavier}}(W) = \frac{2}{n_{\text{in}} + n_{\text{out}}}, \qquad W_{ji} \sim \mathcal{U}\!\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}},\, +\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]`,
-                  note: 'Since Var(U[-a, a]) = a²/3, setting a²/3 = 2/(n_in + n_out) gives exact Uniform boundary √(6/(n_in + n_out)).',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ fontSize: '0.78rem', padding: '0.5rem 0.8rem', background: 'var(--bg-subtle)' }}>
+                <strong>Key Terms:</strong> <code className="mono">fan_in</code> (<MathFormula tex="n_{\text{in}}" />) is
+                the number of incoming features summed to produce one neuron; <code className="mono">fan_out</code> (
+                <MathFormula tex="n_{\text{out}}" />) is the number of outgoing neurons feeding gradients back to it.
+              </div>
+              <Derivation
+                title="Xavier / Glorot Variance-Preservation Derivation (Linear Regime φ′(0)=1)"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Independent Zero-Mean Forward Sum',
+                    tex: String.raw`z_j = \sum_{i=1}^{n_{\text{in}}} W_{ji} x_i, \qquad \mathbb{E}[W_{ji}] = \mathbb{E}[x_i] = 0`,
+                    note: 'Assume W_{ji} and x_i are independent across i and across weights/inputs at initialization.',
+                  },
+                  {
+                    label: 'Forward Activation Variance Preservation',
+                    tex: String.raw`\mathrm{Var}(z_j) = \sum_{i=1}^{n_{\text{in}}} \mathrm{Var}(W_{ji})\mathrm{Var}(x_i) = n_{\text{in}}\mathrm{Var}(W)\mathrm{Var}(x) \implies \mathrm{Var}(W) = \frac{1}{n_{\text{in}}}`,
+                    note: 'Setting Var(W) = 1 / n_in keeps Var(z_j) = Var(x) across layers in the linear regime.',
+                  },
+                  {
+                    label: 'Backward Gradient Variance Preservation',
+                    tex: String.raw`\frac{\partial L}{\partial x_i} = \sum_{j=1}^{n_{\text{out}}} W_{ji} \frac{\partial L}{\partial z_j} \implies \mathrm{Var}\!\left(\frac{\partial L}{\partial x_i}\right) = n_{\text{out}}\mathrm{Var}(W)\mathrm{Var}\!\left(\frac{\partial L}{\partial z}\right) \implies \mathrm{Var}(W) = \frac{1}{n_{\text{out}}}`,
+                    note: 'Transpose Wᵀ sums over n_out downstream neurons, imposing the dual constraint Var(W) = 1 / n_out.',
+                  },
+                  {
+                    label: 'Harmonic Compromise (Glorot & Bengio 2010)',
+                    tex: String.raw`\mathrm{Var}_{\text{Xavier}}(W) = \frac{2}{n_{\text{in}} + n_{\text{out}}}, \qquad W_{ji} \sim \mathcal{U}\!\left[-\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}},\, +\sqrt{\frac{6}{n_{\text{in}} + n_{\text{out}}}}\right]`,
+                    note: 'Since Var(U[-a, a]) = a²/3, setting a²/3 = 2/(n_in + n_out) gives exact Uniform boundary √(6/(n_in + n_out)).',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Observe why Xavier fails if <MathFormula tex="n_{\text{in}} \neq n_{\text{out}}" /> severely (e.g., an
-                embedding projection <MathFormula tex="100{,}000 \to 512" />): the harmonic mean satisfies neither
-                forward nor backward variance exactly, which is why modern embedding tables or asymmetric heads pick{' '}
-                <code className="mono">fan_in</code> or explicit stds rather than blind Xavier.
+                Walk through the four steps carefully—this is one of the cleanest derivations in deep learning. Step 1
+                writes one neuron&apos;s pre-activation as a sum of <MathFormula tex="n_{\text{in}}" /> independent
+                products. Because variances of independent zero-mean variables add, Step 2 shows the output variance
+                multiplies by <MathFormula tex="n_{\text{in}} \mathrm{Var}(W)" />; setting that multiplier to{' '}
+                <MathFormula tex="1" /> gives the forward rule <MathFormula tex="\mathrm{Var}(W) = 1/n_{\text{in}}" />.
+              </p>
+              <p>
+                Step 3 runs the exact same math in reverse! Pulling gradients through <MathFormula tex="W^T" /> sums{' '}
+                <MathFormula tex="n_{\text{out}}" /> downstream terms, demanding{' '}
+                <MathFormula tex="\mathrm{Var}(W) = 1/n_{\text{out}}" />. When a layer is rectangular (
+                <MathFormula tex="n_{\text{in}} \neq n_{\text{out}}" />), you cannot satisfy both equations at once, so
+                Step 4 takes their harmonic average <MathFormula tex="2/(n_{\text{in}} + n_{\text{out}})" />—and note
+                where the famous <MathFormula tex="\sqrt{6}" /> comes from in PyTorch&apos;s{' '}
+                <code className="mono">xavier_uniform_</code>: a uniform distribution on{' '}
+                <MathFormula tex="[-a, a]" /> has variance <MathFormula tex="a^2/3" />. For hugely rectangular layers
+                like a vocabulary head (<MathFormula tex="512 \to 100{,}000" />), that compromise pleases neither
+                direction, so teams set explicit stds instead.
               </p>
             </>
           ),
@@ -1092,11 +1214,22 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                A subtle detail from He et al. (2015): you only need <em>either</em> forward{' '}
-                <code className="mono">fan_in</code> OR backward <code className="mono">fan_out</code> to match{' '}
-                <MathFormula tex="1.0" />! Why? In a stack of layers <MathFormula tex="n_0 \to n_1 \to \dots \to n_L" />,
-                the product of <code className="mono">fan_out</code> ratios telescopes to{' '}
-                <MathFormula tex="n_L / n_0" />, which is a constant independent of depth <MathFormula tex="L" />.
+                Follow the three derivation steps to see why ReLU breaks Xavier&apos;s linear assumption. Because zero-mean
+                weights produce a symmetric pre-activation distribution <MathFormula tex="z_{\ell-1}" />, ReLU leaves
+                positive values untouched and flattens all negative values to zero—literally throwing away half of the
+                second-moment energy (<MathFormula tex="\mathbb{E}[x_\ell^2] = \frac{1}{2}\mathrm{Var}(z_{\ell-1})" />).
+                Notice we track <MathFormula tex="\mathbb{E}[x_\ell^2]" /> rather than variance alone because ReLU
+                shifts the mean above zero.
+              </p>
+              <p>
+                Step 3 plugs that factor of <MathFormula tex="\frac{1}{2}" /> straight back into the forward variance
+                sum, giving the famous Kaiming He condition <MathFormula tex="\mathrm{Var}(W_\ell) = 2/n_{\text{in}}" />
+                —a gain factor of <MathFormula tex="g = \sqrt{2}" /> in the middle green card of the summary figure. A
+                subtle bonus from He et al. (2015): you do not have to compromise between{' '}
+                <code className="mono">fan_in</code> and <code className="mono">fan_out</code> like Xavier did. Along
+                a chain <MathFormula tex="n_0 \to n_1 \to \dots \to n_L" />, the ratios{' '}
+                <MathFormula tex="n_\ell / n_{\ell-1}" /> telescope to the constant <MathFormula tex="n_L / n_0" />,
+                independent of depth <MathFormula tex="L" />.
               </p>
             </>
           ),
@@ -1141,7 +1274,7 @@ export const backpropAndInitializationTopic: Topic = {
                 </div>
 
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                     2. Maximal Update Parametrization (μP, Yang et al. 2022)
                   </div>
                   <p style={{ margin: '0 0 0.45rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -1172,12 +1305,23 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does AdamW need <MathFormula tex="\eta_{\text{hidden}} \propto 1/d" /> in μP whereas SGD needs{' '}
-                <MathFormula tex="\eta \propto 1" />? Because Adam normalizes every entry of <MathFormula tex="\Delta W" />{' '}
-                to magnitude <MathFormula tex="\approx \pm \eta" />; multiplying an input vector of norm{' '}
-                <MathFormula tex="\sqrt{d}" /> by a <MathFormula tex="d \times d" /> matrix whose entries all align with
-                the input shifts each output coordinate by <MathFormula tex="\Theta(d \cdot \eta)" />—which blows up as{' '}
-                <MathFormula tex="d \to \infty" /> unless <MathFormula tex="\eta = \Theta(1/d)" />!
+                Compare the two panels side by side: the left panel solves <strong>depth</strong> scaling, while the
+                right panel solves <strong>width</strong> scaling. On the left, every Transformer block adds two
+                branches (Attention and FFN) onto the residual stream, giving <MathFormula tex="2N" /> additions. If
+                every branch starts with variance <MathFormula tex="\sigma_0^2" />, the total variance grows linearly as{' '}
+                <MathFormula tex="(1 + 2N)\sigma_0^2" />. Multiplying each branch&apos;s output projection by{' '}
+                <MathFormula tex="1/\sqrt{2N}" /> cuts its variance by <MathFormula tex="1/(2N)" />, pinning total
+                variance at <MathFormula tex="2\sigma_0^2" /> whether you train 12 layers or 120!
+              </p>
+              <p>
+                On the right, <strong>μP</strong> (Maximal Update Parametrization) answers a crucial question for AdamW:
+                when you widen a model from <MathFormula tex="d = 256" /> to <MathFormula tex="d = 4096" />, why does
+                the best learning rate shrink? Because Adam normalizes every entry of <MathFormula tex="\Delta W" /> to
+                roughly <MathFormula tex="\pm \eta" />. Multiplying a width-<MathFormula tex="d" /> input vector by a{' '}
+                <MathFormula tex="d \times d" /> matrix whose entries all align with it shifts every output coordinate by{' '}
+                <MathFormula tex="\Theta(d \cdot \eta)" />! Setting hidden-layer LR to{' '}
+                <MathFormula tex="\Theta(1/d)" /> keeps feature updates <MathFormula tex="\Theta(1)" /> at every width,
+                letting you tune on a tiny proxy model and transfer hyperparameters directly to a 70B run.
               </p>
             </>
           ),
@@ -1233,10 +1377,20 @@ export const backpropAndInitializationTopic: Topic = {
           notes: (
             <>
               <p>
-                Staff/Principal ML engineers make unit tests like <code className="mono">audit_mlp_variance</code> part
-                of model CI: whenever someone swaps an activation (say ReLU → squared ReLU or SwiGLU) or alters a
-                residual scale, running a 1-second unit check verifies that initial activations and gradients sit within{' '}
-                <MathFormula tex="[0.3, 3.0]" /> across every block.
+                Think of this 25-line script as a smoke test you should run before spending a single dollar on a
+                multi-day training cluster. First, the loop builds 24 bias-free ReLU layers and lets you toggle among
+                three init modes: <code className="mono">xavier</code>, <code className="mono">kaiming</code>, and{' '}
+                <code className="mono">residual_scaled</code>. Second, notice the crucial PyTorch call{' '}
+                <code className="mono">h.retain_grad()</code> inside the forward loop: by default, PyTorch frees
+                gradients of intermediate (non-leaf) activations to save memory, so retaining them lets us measure exact
+                backward gradient standard deviations at the start, middle, and end of the stack.
+              </p>
+              <p>
+                Finally, look at the printed triplets <code className="mono">(acts[0], acts[11], acts[-1])</code>.
+                Under healthy Kaiming He init, forward stds stay roughly flat near <MathFormula tex="1.0" /> across all
+                24 layers. Under Xavier, you will immediately spot activations collapsing from <MathFormula tex="0.71" />{' '}
+                down to roughly <MathFormula tex="0.0002" />—catching a silent bug in one second of CPU time instead of
+                discovering flat loss curves hours into GPU pre-training.
               </p>
             </>
           ),

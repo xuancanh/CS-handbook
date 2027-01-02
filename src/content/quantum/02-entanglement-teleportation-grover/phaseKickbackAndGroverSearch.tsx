@@ -595,11 +595,23 @@ export const phaseKickbackAndGroverSearchTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              When <MathFormula tex="M" /> is unknown ahead of time, engineers use Boyer–Brassard–Høyer–Tapp (1998)
-              exponentially increasing random iteration schedules to preserve <MathFormula tex="O(\sqrt{N/M})" /> expected
-              queries without hitting the overshoot blind spot.
-            </p>
+            <>
+              <p>
+                Think of Grover’s operator <MathFormula tex="G" /> geometrically as a steady clock hand advancing by{' '}
+                <MathFormula tex="+2\theta_0" /> radians per step inside the 2D plane spanned by unmarked superposition{' '}
+                <MathFormula tex="|s_\perp\rangle" /> and marked target <MathFormula tex="|w\rangle" />. At{' '}
+                <MathFormula tex="k = 25" />, the hand points straight up near <MathFormula tex="90^\circ" /> (
+                <MathFormula tex="\sin^2(\pi/2) \approx 100\%" />). Continuing to <MathFormula tex="k = 50" /> keeps
+                rotating past the peak toward <MathFormula tex="180^\circ" />, pushing target probability right back
+                down to <MathFormula tex="0\%" />!
+              </p>
+              <p>
+                When the number of marked targets <MathFormula tex="M" /> is unknown ahead of time, engineers avoid this
+                overshoot trap using the Boyer–Brassard–Høyer–Tapp (1998) algorithm, which draws iteration counts{' '}
+                <MathFormula tex="k" /> uniformly at random from an exponentially growing window to preserve{' '}
+                <MathFormula tex="O(\sqrt{N/M})" /> expected queries.
+              </p>
+            </>
           ),
         },
       ],

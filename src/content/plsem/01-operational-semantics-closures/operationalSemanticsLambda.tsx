@@ -133,8 +133,8 @@ function SmallVsBigStepSvg() {
       <text x="207" y="182" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--text)">
         Observable intermediate states ⟨eᵢ, σᵢ⟩!
       </text>
-      <text x="207" y="198" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
-        Models non-termination (infinite trace), exceptions &amp; thread interleaving
+      <text x="207" y="198" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        Models non-termination, exceptions &amp; thread interleaving
       </text>
 
       {/* Right: Big-Step Natural Semantics */}
@@ -171,8 +171,8 @@ function SmallVsBigStepSvg() {
       <text x="613" y="182" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--text)">
         Compact recursive interpreter specification
       </text>
-      <text x="613" y="198" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
-        Cannot distinguish stuck error vs. infinite loop (no finite tree for either!)
+      <text x="613" y="198" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        Cannot distinguish stuck error vs. infinite loop
       </text>
     </svg>
   );
@@ -328,7 +328,26 @@ export const operationalSemanticsLambdaTopic: Topic = {
           takeaway:
             'Operational semantics defines a language by specifying legal transitions of an abstract machine over syntax and memory stores—bridging math and real runtimes.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                className="panel-box"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Start Here · Vocabulary Primer (Reading Execution Rules)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  Chapter 1 gave us syntax trees (ASTs) and single-step β-reduction (<code>a → b</code>). Now we track
+                  memory too: a <strong>machine configuration</strong>{' '}
+                  <MathFormula tex="\langle e, \sigma \rangle" /> pairs the current expression <code>e</code> with a{' '}
+                  <strong>store</strong> <MathFormula tex="\sigma" /> mapping variables/addresses to values (e.g.,{' '}
+                  <code>{'{ x ↦ 3 }'}</code>). Three semantic styles answer <em>&ldquo;what does this program mean?&rdquo;</em>:{' '}
+                  <strong>Operational</strong> (step-by-step machine rules), <strong>Denotational</strong> (math
+                  functions, Ch 3), and <strong>Axiomatic</strong> (pre/post-condition logic).{' '}
+                  <strong>Undefined Behavior (UB)</strong> means the spec imposes <em>zero</em> constraints, letting
+                  optimizers assume the state is unreachable!
+                </p>
+              </div>
               <SemanticStylesSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -359,15 +378,28 @@ export const operationalSemanticsLambdaTopic: Topic = {
           notes: (
             <>
               <p>
-                Programming language specifications historically suffered from prose ambiguity (for instance, early C
-                manuals left expression evaluation order and signed overflow underspecified, leading to decades of
-                divergent compiler behavior).
+                Walk left-to-right across the three panels in the diagram above to see how the same program{' '}
+                <code>x = x + 1</code> gets specified under each semantic lens:
               </p>
+              <ol>
+                <li>
+                  <strong>Operational Semantics (How It Steps):</strong> Tracks explicit transitions of a machine
+                  configuration <MathFormula tex="\langle e, \sigma \rangle" />—ideal for compilers, interpreters,
+                  concurrency interleavings, and type soundness proofs.
+                </li>
+                <li>
+                  <strong>Denotational Semantics (What Function It Denotes):</strong> Maps syntax compositionally into
+                  mathematical objects like partial functions or domain-theoretic orders (covered in full in Chapter 3).
+                </li>
+                <li>
+                  <strong>Axiomatic Semantics (What Contracts Hold):</strong> Describes behavior with Hoare triples{' '}
+                  <code>&#123;P&#125; c &#123;Q&#125;</code> for program verification.
+                </li>
+              </ol>
               <p>
-                Gordon Plotkin introduced <strong>Structural Operational Semantics (SOS)</strong> in his 1981 Aarhus
-                lecture notes: instead of translating syntax into esoteric topological domains (Scott–Strachey
-                denotational semantics), we specify an explicit relation on program configurations{' '}
-                <MathFormula tex="\langle e, \sigma \rangle" /> built structurally by induction on the AST.
+                Historically, prose specs left evaluation order and signed overflow underspecified, causing divergent
+                compiler behavior. Gordon Plotkin introduced <strong>Structural Operational Semantics (SOS)</strong>{' '}
+                in 1981 so every rule is defined cleanly by induction on the AST.
               </p>
               <Callout kind="production" title="Executable Specs in the Real World">
                 The WebAssembly core specification, Rust’s Miri interpreter (Stacked/Tree Borrows, Ch 7), and formal

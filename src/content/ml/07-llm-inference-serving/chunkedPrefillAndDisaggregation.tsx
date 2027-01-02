@@ -877,9 +877,14 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how this diagnostic cleanly motivates Section 10.2.2: Chunked Prefill is an excellent single-node improvement over naive colocation, but at frontier scale (long contexts + strict p99 ITL + heterogeneous P/D parallelism), <strong>physical disaggregation</strong> eliminates both generation stalls and the KV re-read tax!
-            </p>
+            <>
+              <p>
+                Trace the budget math first: with <code>max_num_batched_tokens = 512</code> and 128 active Decode users each consuming 1 token slot per step, the incoming 64K RAG prompt only receives <code>512 − 128 = 384</code> prefill tokens per step — slicing it into <code>⌈65,536 / 384⌉ = 171</code> sequential chunks! Because QKV and MLP projections are strictly token-wise, they are still computed only once per token (ruling out Option B), CoW remains orthogonal (Option C), and 512 tokens already clears H100&apos;s BF16 ridge point (Option D).
+              </p>
+              <p>
+                The real 2.8× TTFT penalty comes from <strong>repeated state reads</strong>: every single chunk must re-stream all model weights from HBM (~10.4 ms/step at TP=4) <em>and</em> re-read the growing prefix KV-cache across <code>O(C · S)</code> total HBM traffic, while executing smaller-M GEMMs with lower MFU than one monolithic 64K pass. That cleanly motivates Section 10.2.2: <strong>physical Prefill/Decode disaggregation</strong> eliminates both decode budget contention and the chunked KV re-read tax!
+              </p>
+            </>
           ),
         },
       ],
@@ -1282,9 +1287,14 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Do not over-engineer: if your workload fits on 1–8 GPUs inside a single node without 64K+ prompts or strict heterogeneous P/D SLOs, <strong>vLLM V1</strong> or <strong>SGLang</strong> with Chunked Prefill + Piecewise CUDA Graphs + APC gives 90%+ of optimal Goodput with zero RDMA orchestration complexity. Graduate to <strong>Disaggregated P/D</strong> (Dynamo / Mooncake / SGLang-P/D) when long RAG prompts collide with strict 20–30 ms p99 TPOT SLOs or MoE models demand asymmetric DP+EP Decode clusters.
-            </p>
+            <>
+              <p>
+                Read the top table from top to bottom as the exact five-step evolution of Chapter 10: <strong>Static Batching</strong> suffers Head-of-Line stalls, bubble jitter, and 60–80% KV waste; <strong>Orca Continuous</strong> removes HoL stalls but keeps the KV waste and Prefill-induced Decode stalls; <strong>vLLM Paged (v0)</strong> crushes KV waste below 4% without solving Prefill stalls; <strong>Sarathi Chunked (V1)</strong> bounds TPOT jitter inside a single coupled TP pool; and <strong>Disaggregated P/D + Mooncake</strong> decouples TTFT, TPOT, and parallelism independently across 400G+ RDMA.
+              </p>
+              <p>
+                Do not over-engineer: if your workload fits on 1–8 GPUs inside one node without 64K+ prompts or strict heterogeneous P/D SLOs, <strong>vLLM V1</strong> (broadest model coverage + async <code>EngineCore</code> + Piecewise CUDA Graphs + APC) or <strong>SGLang</strong> (RadixAttention prefix reuse + minimal CPU overhead + strong MoE DP+EP) captures 90%+ of optimal Goodput with zero RDMA orchestration. Choose <strong>TRT-LLM</strong> for maximum single-GPU fused FP8/FP4 kernel efficiency, and graduate to <strong>NVIDIA Dynamo</strong> (or Mooncake / SGLang-P/D) when long RAG prompts collide with strict 20–30 ms p99 TPOT SLOs at cluster scale.
+              </p>
+            </>
           ),
         },
         {
@@ -1376,9 +1386,17 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how the four Prometheus metrics map directly to every mechanism in this chapter: <code>gpu_cache_usage_perc</code> + <code>num_preemptions_total</code> track PagedAttention HBM pool pressure (Sec 9.1.2), <code>num_requests_waiting</code> tracks Little&apos;s Law / M/G/1 queue buildup (Sec 9.1.1), and <code>time_per_output_token_seconds</code> tracks Prefill–Decode interference and chunk budget tuning (Sec 9.2.1).
-            </p>
+            <>
+              <p>
+                <strong>Walk the Capacity Worksheet step-by-step (4× H100 80 GiB, Llama-3.3 70B FP8):</strong> Multiply per-GPU HBM by <code>--gpu-memory-utilization 0.90</code> to reserve <code>72 GiB/GPU</code> for vLLM (keeping 8 GiB headroom). Subtract one TP=4 weight shard (<code>~70 GB ÷ 4 = 17.5 GiB/GPU</code>) and peak prefill activations plus CUDA Graph buffers (<code>~6 GiB/GPU</code>). That leaves <code>48.5 GiB/GPU</code> — or <code>194 GiB</code> across the 4-GPU node — for PagedAttention blocks. Dividing by Llama-3 70B&apos;s FP8 KV footprint (<code>160 KiB/tok</code>) yields <strong>~1.27M concurrent KV tokens</strong>, roughly 310 concurrent 4K-token requests before hitting preemption.
+              </p>
+              <p>
+                <strong>Walk the 3 classic K8s/OOM outages:</strong> (1) Setting <code>--gpu-memory-utilization 0.96</code> locks almost every free byte into the KV pool at boot, leaving &lt;3 GiB for peak prefill activations and CUDA Graph capture so traffic bursts trigger instant CUDA OOMs — always hold <code>0.88–0.92</code>. (2) Kubernetes defaults <code>/dev/shm</code> to 64 MiB, which crashes NCCL Tensor Parallel and ZMQ/SHM IPC with <code>Bus error</code>; mount a <code>16Gi</code> memory-backed <code>emptyDir</code>. (3) Downloading 70 GB of weights plus capturing CUDA Graphs takes 2–5 minutes, so wrap <code>/health</code> in a generous <code>startupProbe</code> before <code>readinessProbe</code> kicks in or kubelet will kill-loop every pod at boot.
+              </p>
+              <p>
+                Finally, notice how the four Prometheus metrics map directly to every mechanism in this chapter: <code>gpu_cache_usage_perc</code> + <code>num_preemptions_total</code> track PagedAttention HBM pool pressure (Sec 10.1.2), <code>num_requests_waiting</code> tracks Little&apos;s Law / M/G/1 queue buildup (Sec 10.1.1), and <code>time_per_output_token_seconds</code> tracks Prefill–Decode interference and chunk budget tuning (Sec 10.2.1).
+              </p>
+            </>
           ),
         },
         {
@@ -1391,9 +1409,14 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
             'Observe directly how Chunked Prefill bounds p99 TPOT inside a single pool while Disaggregated P/D over RDMA holds a completely flat 18 ms Decode trace with 99% SLO Goodput.',
           visual: <PagedAttentionSchedulerLab allowedTabs={['scheduler']} defaultTab="scheduler" />,
           notes: (
-            <p>
-              <strong>Guided Experiment:</strong> Toggle between <em>Naive Colocated</em>, <em>Chunked Prefill (512 tok)</em>, and <em>Disaggregated (P→RDMA→D)</em> across prompt lengths of 2,048 / 4,096 / 8,192 tokens. Watch how Naive Colocated freezes active decode users for up to 800 ms, Chunked Prefill slices the 8,192-token prompt into 16 stall-free chunks (~32 ms TPOT), and Disaggregation isolates Prefill onto dedicated GPUs while streaming KV blocks over 400 Gbps RDMA in ~1.3–5.2 ms!
-            </p>
+            <>
+              <p>
+                <strong>Guided Experiment (3 checkpoints):</strong> First, keep <em>Naive Colocated</em> selected and test prompt lengths of <code>2,048</code>, <code>4,096</code>, and <code>8,192</code> tokens — watch active Decode users freeze completely for hundreds of milliseconds (up to ~800 ms at 8K), spiking p99 TPOT and tanking SLO Goodput even while average throughput looks healthy. Second, switch to <em>Chunked Prefill (512 tok)</em> to see that same 8,192-token prompt sliced into 16 stall-free iterations interleaved with active decodes, capping TPOT around ~32 ms inside one pool.
+              </p>
+              <p>
+                Third, switch to <em>Disaggregated (P→RDMA→D)</em> and compare the Decode timeline: isolating Prefill onto dedicated GPUs while shipping the KV blocks one-way over 400 Gbps RDMA (~1.3–5.2 ms) keeps the Decode trace completely flat (~18 ms TPOT) and pushes SLO-compliant Goodput toward ~99%. Watch both TTFT and TPOT side-by-side so you see the exact latency trade-off each scheduler buys.
+              </p>
+            </>
           ),
         },
         {
@@ -1434,9 +1457,14 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Continuous Batching, PagedAttention, Chunked Prefill, and Disaggregated P/D Serving mastered, one giant question remains for <strong>Chapter 11</strong>: even on a dedicated Decode GPU pool, autoregressive decoding still reads all model weights from HBM just to generate <em>1 token per request</em>. How do we break the 1-token-per-weight-load barrier mathematically without losing a single bit of output quality? Answer: <strong>Speculative Decoding</strong> + <strong>Radix Prefix Caching</strong>!
-            </p>
+            <>
+              <p>
+                Compute the traffic-shape flip directly: moving from <code>8K in / 150 out</code> (RAG) to <code>1K in / 6K out</code> (Reasoning) cuts per-request Prefill compute <strong>8×</strong> while inflating Decode steps and active KV-cache residency <strong>40×</strong>! That immediately rules out Option B (shifting to <code>7P:1D</code> starves the wrong pool). Option A fails because KV transfer is strictly one-way (Prefill → Decode once at handoff; newly decoded KV stays in Decode HBM), and for a 1K FP8 prompt (~160 MB) rail-aligned 400 Gbps NICs move it in &lt;0.5 ms. Option D crashes with OOM: 70 GB of FP8 weights at <code>TP = 1</code> leaves almost zero KV room on an 80 GB H100.
+              </p>
+              <p>
+                Draining surplus Prefill nodes into Decode nodes (<code>3P:1D → 1P:3D/1P:4D</code>) matches the fleet to the new bottleneck in seconds. With Continuous Batching, PagedAttention, Chunked Prefill, and Disaggregated P/D Serving mastered, one giant question remains for <strong>Chapter 11</strong>: how do we break the 1-token-per-weight-load barrier mathematically without losing quality? Answer: <strong>Speculative Decoding</strong> + <strong>Radix Prefix Caching</strong>!
+              </p>
+            </>
           ),
         },
       ],

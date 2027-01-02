@@ -350,9 +350,10 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
                 <Fragment index={2}>
                   <Callout kind="production" title="Automated Circuit Verification (Picus & Ecne)">
                     Because manual review misses subtle solver freedom, production teams run formal constraint-determinism
-                    checkers like <strong>Picus</strong> (Veridise, SMT/symbolic solver proving witness uniqueness) and{' '}
-                    <strong>Ecne</strong> across Circom/Halo2/Noir circuits in CI, alongside negative mutation tests that
-                    bypass witness generation and test forged witnesses directly against the R1CS/Plonkish verifier.
+                    checkers like <strong>Picus</strong> (Veridise, <strong>SMT</strong> = <em>Satisfiability Modulo
+                    Theories</em> solver proving witness uniqueness) and <strong>Ecne</strong> across Circom/Halo2/Noir
+                    circuits in CI, alongside negative mutation tests that bypass witness generation and test forged
+                    witnesses directly against the R1CS/Plonkish verifier.
                   </Callout>
                 </Fragment>
               </div>
@@ -409,10 +410,16 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always remember: <strong>Completeness tests do not test Soundness.</strong> You must constrain every non-deterministic
-              witness input (<code>sel*(sel-1)===0</code>) and run negative witness-forging tests or formal solvers like Picus.
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Trace what a cheating prover can actually submit!
+                Because the SNARK prover accepts <em>any</em> witness vector satisfying the algebraic equations—ignoring
+                the Circom JS witness calculator—writing <code>out === sel * a + (1 - sel) * b</code> without{' '}
+                <code>sel * (sel - 1) === 0</code> lets the prover set{' '}
+                <MathFormula tex="\text{sel} = (\text{target} - b)(a - b)^{-1} \bmod p" /> to output any forged value!
+                Always remember: <strong>Completeness tests do not test Soundness.</strong>
+              </p>
+            </>
           ),
         },
       ],
@@ -491,11 +498,19 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>How does &ldquo;Offline Memory Checking&rdquo; prove RAM without committing to all 4 GB at every cycle?</strong>{' '}
-                Each memory read/write emits a tuple <code>(addr, timestamp, value)</code>. Using a multiset hash / LogUp
-                permutation check (Blum–Evans–Gemmell–Kannan–Naor 1994), sorting accesses by <code>(addr, timestamp)</code>{' '}
-                proves every read returns the exact value written at the previous timestamp—reducing RAM verification to{' '}
-                <MathFormula tex="O(T)" /> work proportional only to accessed steps, not total RAM size!
+                <strong>Walk through the 4-stage zkVM pipeline diagram left to right:</strong> Stage 1 compiles plain
+                Rust/C++ straight into an <code>RV32IM ELF</code> binary—no hand-written Circom circuits! Stage 2
+                executes that binary into fixed-size cycle shards, recording RAM ops as{' '}
+                <code>(addr, ts, val)</code> tuples (<strong>Offline Memory Checking</strong>) and offloading heavy
+                hashes/curves to precompile tables. Stage 3 proves every shard in parallel on GPUs over small 31-bit
+                fields (like <code>BabyBear</code>), keeping VRAM bounded. Stage 4 wraps the final recursion root in{' '}
+                <code>Groth16 / PLONK-KZG</code> (~200–300 B, ~220k EVM gas) for L1 settlement!
+              </p>
+              <p>
+                <strong>Offline Memory Checking intuition:</strong> Sorting all <code>(addr, timestamp, value)</code>{' '}
+                accesses by <code>(addr, timestamp)</code> via a LogUp permutation check proves every read returns the
+                exact previous write—costing <MathFormula tex="O(T)" /> work per accessed step rather than committing to
+                all 4 GB of RAM on every cycle!
               </p>
             </>
           ),
@@ -558,11 +573,13 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
               </div>
 
               <Fragment index={2}>
-                <Callout kind="invariant" title="Key Trust Assumption Difference">
-                  <strong>zkEmail</strong> requires zero online helper (asymmetric DKIM signature already exists), whereas{' '}
-                  <strong>zkTLS</strong> relies on either a non-colluding MPC Notary (<code>TLSNotary</code> /{' '}
-                  <code>DECO</code>) or a TEE proxy attestation because symmetric TLS AEAD keys have no non-repudiation.
-                </Callout>
+                  <Callout kind="invariant" title="Key Trust Assumption Difference">
+                    <strong>zkEmail</strong> requires zero online helper (asymmetric <strong>DKIM</strong>,{' '}
+                    <em>DomainKeys Identified Mail</em>, RSA signature already exists), whereas <strong>zkTLS</strong>{' '}
+                    relies on either a non-colluding MPC Notary (<code>TLSNotary</code> / <code>DECO</code>) or a{' '}
+                    <strong>TEE</strong> (<em>Trusted Execution Environment</em>) proxy attestation because symmetric TLS
+                    AEAD keys have no non-repudiation.
+                  </Callout>
               </Fragment>
             </div>
           ),
@@ -691,10 +708,18 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              That asymmetry explains why <strong>zkEmail</strong> works serverless (emails carry asymmetric DKIM RSA
-              signatures), whereas <strong>zkTLS</strong> requires MPC key-splitting or a trusted proxy/TEE witness!
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Check the trust threshold of each primitive separately.
+                In a sequential KZG Powers-of-Tau ceremony, every contributor multiplies in a fresh secret factor{' '}
+                <MathFormula tex="\tau_i" />, so the combined trapdoor <MathFormula tex="\tau = \prod \tau_i" /> stays
+                unrecoverable even if 499 of 500 participants collude—as long as <em>1</em> honest contributor deletes
+                their <MathFormula tex="\tau_i" /> (1-of-N security). Conversely, TLS 1.3 authenticates HTTP responses
+                with symmetric AEAD keys shared with the client, so proving a server really sent a response requires
+                splitting keys with an MPC Notary (<code>TLSNotary</code> / <code>DECO</code>) or a TEE witness—unlike{' '}
+                <strong>zkEmail</strong>, which already carries asymmetric DKIM RSA signatures!
+              </p>
+            </>
           ),
         },
       ],

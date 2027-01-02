@@ -9,6 +9,182 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function VectorDotTransposeSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 202"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Concrete 2D vector addition, dot product arithmetic, and 2x3 matrix transpose A to A transpose"
+    >
+      <defs>
+        <marker id="vdt-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="vdt-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)" />
+        </marker>
+        <marker id="vdt-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Panel 1: Vector addition & scaling */}
+      <rect x="14" y="10" width="256" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="142" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        1. Vectors as Arrows &amp; Lists
+      </text>
+      <line x1="44" y1="142" x2="236" y2="142" stroke="var(--border-strong)" strokeWidth="1.1" />
+      <line x1="78" y1="50" x2="78" y2="162" stroke="var(--border-strong)" strokeWidth="1.1" />
+      {/* u = [2, 1] scale 30 -> (138, 112), v = [1, 2] -> (108, 82), u+v = [3, 3] -> (168, 52) */}
+      <line x1="138" y1="112" x2="168" y2="52" stroke="var(--teal)" strokeWidth="1.2" strokeDasharray="3 3" />
+      <line x1="108" y1="82" x2="168" y2="52" stroke="var(--accent)" strokeWidth="1.2" strokeDasharray="3 3" />
+      <line x1="78" y1="142" x2="138" y2="112" stroke="var(--accent)" strokeWidth="2.4" markerEnd="url(#vdt-arr-acc)" />
+      <text x="144" y="122" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">u=[2,1]</text>
+      <line x1="78" y1="142" x2="108" y2="82" stroke="var(--teal)" strokeWidth="2.4" markerEnd="url(#vdt-arr-teal)" />
+      <text x="72" y="79" textAnchor="end" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">v=[1,2]</text>
+      <line x1="78" y1="142" x2="168" y2="52" stroke="var(--ok)" strokeWidth="2.6" markerEnd="url(#vdt-arr-ok)" />
+      <text x="174" y="59" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">u+v=[3,3]</text>
+      <rect x="28" y="164" width="228" height="20" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="142" y="177" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        2·u = [4, 2] · scale each entry
+      </text>
+
+      {/* Panel 2: Dot Product */}
+      <rect x="282" y="10" width="256" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="410" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--teal)">
+        2. Dot Product: One Number
+      </text>
+      <text x="410" y="52" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
+        Multiply matching slots, then sum
+      </text>
+      <rect x="298" y="64" width="224" height="58" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="410" y="83" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        u · v = uᵀv = (2)(1) + (1)(2)
+      </text>
+      <text x="410" y="101" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        = 2 + 2 = 4
+      </text>
+      <text x="410" y="116" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
+        Measures alignment (0 ⇒ right angle ⊥)
+      </text>
+      <rect x="298" y="132" width="224" height="48" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="410" y="151" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Length: ‖u‖₂ = √(2² + 1²) = √5
+      </text>
+      <text x="410" y="169" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        e.g. [2,1] · [−1,2] = −2 + 2 = 0 (⊥)
+      </text>
+
+      {/* Panel 3: Transpose */}
+      <rect x="550" y="10" width="256" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="678" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        3. Transpose Aᵀ: Flip Rows/Cols
+      </text>
+      <text x="678" y="52" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
+        Row i of A becomes column i of Aᵀ
+      </text>
+      <rect x="566" y="68" width="96" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="614" y="83" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--accent)">A (2×3)</text>
+      <text x="614" y="101" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 1  2  3 ]</text>
+      <text x="614" y="119" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 4  5  6 ]</text>
+
+      <text x="678" y="104" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--ok)">→</text>
+
+      <rect x="694" y="64" width="96" height="78" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="742" y="79" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">Aᵀ (3×2)</text>
+      <text x="742" y="96" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 1  4 ]</text>
+      <text x="742" y="113" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 2  5 ]</text>
+      <text x="742" y="130" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 3  6 ]</text>
+
+      <rect x="566" y="152" width="224" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="678" y="170" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        (Aᵀ)ᵢⱼ = Aⱼᵢ · column uᵀ = row
+      </text>
+    </svg>
+  );
+}
+
+function MatrixMultiplyAnd2x2ElimSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 206"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Worked 2x2 times 2x3 matrix multiplication and hand-solved 2x2 Gaussian elimination"
+    >
+      {/* Left: 2x2 * 2x3 matrix multiplication */}
+      <rect x="14" y="10" width="398" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="213" y="31" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--accent)">
+        A. Matrix Multiplication AB (2×2) × (2×3) = (2×3)
+      </text>
+      <text x="213" y="47" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+        Inner dims match (2 = 2); entry (i, j) = (row i of A) · (col j of B)
+      </text>
+
+      <rect x="28" y="62" width="84" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="70" y="77" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)">A (2×2)</text>
+      <text x="70" y="95" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 2  −1 ]</text>
+      <text x="70" y="112" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 1   3 ]</text>
+
+      <text x="122" y="95" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text-muted)">×</text>
+
+      <rect x="132" y="62" width="112" height="58" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="188" y="77" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--teal)">B (2×3)</text>
+      <text x="188" y="95" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 1   0   2 ]</text>
+      <text x="188" y="112" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 4   1  −1 ]</text>
+
+      <text x="255" y="95" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text-muted)">=</text>
+
+      <rect x="266" y="62" width="132" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="332" y="77" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">AB (2×3)</text>
+      <text x="332" y="95" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ −2  −1   5 ]</text>
+      <text x="332" y="112" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">[ 13   3  −1 ]</text>
+
+      <rect x="28" y="132" width="370" height="52" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="42" y="150" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        (AB)₁₁ = 2(1) + (−1)(4) = −2   ·   (AB)₁₃ = 2(2) + (−1)(−1) = 5
+      </text>
+      <text x="42" y="169" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        (AB)₂₁ = 1(1) + 3(4) = 13      ·   Shape rule: (m×k)(k×n) → (m×n)
+      </text>
+
+      {/* Right: 2x2 Elimination by hand */}
+      <rect x="426" y="10" width="380" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="616" y="31" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--ok)">
+        B. Hand-Solved 2×2 Elimination
+      </text>
+      <text x="616" y="47" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+        Kill x₁ in Row 2 by adding ½ × Row 1
+      </text>
+
+      <rect x="442" y="60" width="348" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="616" y="76" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Start:  2x₁ − x₂ = 0   |   −x₁ + 2x₂ = 3
+      </text>
+      <text x="616" y="89" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        R₂ ← R₂ + (1/2) R₁   (eliminates −x₁ because −1 + ½·2 = 0)
+      </text>
+
+      <rect x="442" y="102" width="348" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="616" y="118" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Triangular:  2x₁ − x₂ = 0   |   (3/2)x₂ = 3
+      </text>
+      <text x="616" y="131" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Solve bottom-up: x₂ = 3 ÷ (3/2) = 2
+      </text>
+
+      <rect x="442" y="144" width="348" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="616" y="162" textAnchor="middle" fontSize="10.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Back-substitute: 2x₁ − 2 = 0 ⇒ x₁ = 1, x₂ = 2 ✓
+      </text>
+      <text x="616" y="177" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
+        Check: 2(1) − 2 = 0 ✓ and −1 + 2(2) = 3 ✓
+      </text>
+    </svg>
+  );
+}
+
 function RowVsColumnPictureSvg() {
   // System: 2*x1 - x2 = 0, -x1 + 2*x2 = 3 -> solution x = [1, 2]^T
   // Left origin (145, 158), scale 22 px/unit
@@ -281,13 +457,184 @@ export const systemsAndGaussianEliminationTopic: Topic = {
         'Contrast the Row Picture (intersecting hyperplanes) with the Column Picture (Ax = b as a linear combination of columns), establishing existence and uniqueness through Column Span and Nullspace.',
       prerequisites: [],
       terms: [
+        'Vector & ℝⁿ',
+        'Dot Product & Transpose Aᵀ',
+        'Matrix Multiplication',
         'Row Picture',
         'Column Picture',
         'Linear Combination',
         'Column Space C(A)',
-        'Nullspace N(A)',
+        'Nullspace N(A) / ker(A)',
       ],
       slides: [
+        {
+          id: 'vectors-dot-transpose-primer',
+          title: 'Zero-Jargon On-Ramp: Vectors, Dot Products & Matrix Transpose (Aᵀ)',
+          subtitle:
+            'Every concrete building block defined on-canvas with small 2D/2×3 arithmetic—zero assumed prior linear algebra',
+          tag: 'Basics · First Principles',
+          fragments: 2,
+          takeaway:
+            'A vector in ℝⁿ is an ordered list of n numbers; the dot product u·v = uᵀv multiplies matching entries and sums them to one scalar, and transpose Aᵀ flips rows into columns.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <VectorDotTransposeSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Plain-English Notation Primer
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <MathFormula tex="\mathbb{R}^n" /> means the set of all lists of <MathFormula tex="n" /> real
+                      numbers (e.g., <MathFormula tex="u = [2, 1]^T \in \mathbb{R}^2" />). Writing{' '}
+                      <MathFormula tex="u^T" /> (<strong>transpose</strong>) turns a tall column into a flat row so we
+                      can save space on the page—and for a matrix <MathFormula tex="A" />,{' '}
+                      <MathFormula tex="A^T" /> swaps row <MathFormula tex="i" /> with column <MathFormula tex="i" />.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
+                      2. Dot Product, Length &amp; Perpendicularity
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      The <strong>dot product</strong> <MathFormula tex="u \cdot v = u^T v = \sum_i u_i v_i" /> yields
+                      one number: zero means perpendicular (<MathFormula tex="u \perp v" />), positive means roughly
+                      same direction. The Euclidean length is{' '}
+                      <MathFormula tex="\|u\|_2 = \sqrt{u^T u}" />—just the Pythagorean theorem!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Welcome to <strong>Linear Algebra</strong>! If you are studying cold with no other tabs open, pause on
+                the three panels above—every single symbol in the rest of this 8-chapter handbook builds directly from
+                them:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Vectors as Arrows &amp; Lists):</strong> Picture <MathFormula tex="u = [2, 1]^T" />{' '}
+                  as walking 2 steps right and 1 step up. Adding <MathFormula tex="u + v" /> simply adds matching
+                  coordinates (<MathFormula tex="[2+1, 1+2] = [3, 3]" />), which places the arrows tip-to-tail along a
+                  parallelogram. Scaling by 2 (<MathFormula tex="2u = [4, 2]" />) doubles the arrow’s length.
+                </li>
+                <li>
+                  <strong>Panel 2 (Dot Product):</strong> Multiply matching positions and sum them up:{' '}
+                  <MathFormula tex="u \cdot v = (2)(1) + (1)(2) = 4" />. Try testing{' '}
+                  <MathFormula tex="[2, 1] \cdot [-1, 2] = -2 + 2 = 0" />—those two arrows meet at an exact 90° right
+                  angle! That single test (<MathFormula tex="u^T v = 0" />) powers orthogonality in Chapter 3,
+                  Fourier transforms, and Transformer query-key attention scores.
+                </li>
+                <li>
+                  <strong>Panel 3 (Transpose <MathFormula tex="A^T" />):</strong> A <MathFormula tex="2 \times 3" />{' '}
+                  matrix has 2 rows and 3 columns. Transposing flips its shape to <MathFormula tex="3 \times 2" /> so
+                  row 1 (<MathFormula tex="[1, 2, 3]" />) becomes column 1. Memorize the shape flip:{' '}
+                  <MathFormula tex="(m \times n)^T = (n \times m)" />.
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Vocabulary Preview: What We Solve Next">
+                Two shorthand sets appear constantly across this book: the <strong>Column Space</strong>{' '}
+                <MathFormula tex="\mathcal{C}(A)" /> (all vectors reachable by mixing the columns of{' '}
+                <MathFormula tex="A" />) and the <strong>Nullspace / Kernel</strong>{' '}
+                <MathFormula tex="\mathcal{N}(A) = \ker(A)" /> (all inputs <MathFormula tex="x" /> that{' '}
+                <MathFormula tex="A" /> crushes to <MathFormula tex="0" />: <MathFormula tex="Ax = 0" />). Both are
+                just plain English names for solution sets!
+              </Callout>
+            </>
+          ),
+          terms: ['Vector & ℝⁿ', 'Dot Product & Transpose Aᵀ'],
+          references: [
+            {
+              label: 'Introduction to Linear Algebra (6th ed., Chapter 1: Vectors and Dot Products)',
+              authors: 'Strang, G.',
+              venue: 'Wellesley-Cambridge Press',
+              year: 2023,
+            },
+          ],
+        },
+        {
+          id: 'matrix-multiply-and-2x2-elim-primer',
+          title: 'Worked Arithmetic: Matrix Multiplication (AB) & 2×2 Elimination by Hand',
+          subtitle:
+            'Tracing a (2×2)×(2×3) matrix product entry-by-entry and solving our first linear system 2x₁ − x₂ = 0, −x₁ + 2x₂ = 3 before generalizing',
+          tag: 'Basics · Worked Arithmetic',
+          fragments: 2,
+          takeaway:
+            'Matrix multiplication computes (AB)ᵢⱼ as the dot product of row i of A with column j of B, and 2×2 elimination adds a multiple of Row 1 to Row 2 to create a zero and solve bottom-up.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <MatrixMultiplyAnd2x2ElimSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Shape Rule for Matrix Multiplication
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      You can multiply <MathFormula tex="A_{m \times k} B_{k \times n}" /> only when the{' '}
+                      <strong>inner dimensions match</strong> (<MathFormula tex="k = k" />). Each output entry is one
+                      dot product of length <MathFormula tex="k" />, producing an <MathFormula tex="m \times n" />{' '}
+                      matrix. Order matters: in general <MathFormula tex="AB \neq BA" />!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Writing Equations as Ax = b
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      The system <MathFormula tex="2x_1 - x_2 = 0,\; -x_1 + 2x_2 = 3" /> packs coefficients into{' '}
+                      <MathFormula tex="A = [[2, -1], [-1, 2]]" />, unknowns into <MathFormula tex="x = [x_1, x_2]^T" />,
+                      and targets into <MathFormula tex="b = [0, 3]^T" />—a single compact product{' '}
+                      <MathFormula tex="Ax = b" />.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through both panels of the diagram above with pencil and paper once—doing a single{' '}
+                <MathFormula tex="2 \times 3" /> multiply and a single <MathFormula tex="2 \times 2" /> elimination by
+                hand locks in the mechanics for the entire course:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Verify Every Remaining Entry of <MathFormula tex="AB" />):</strong> We already showed{' '}
+                  <MathFormula tex="(AB)_{11} = -2" />, <MathFormula tex="(AB)_{13} = 5" />, and{' '}
+                  <MathFormula tex="(AB)_{21} = 13" />. Check the other three:{' '}
+                  <MathFormula tex="(AB)_{12} = 2(0) + (-1)(1) = -1" />,{' '}
+                  <MathFormula tex="(AB)_{22} = 1(0) + 3(1) = 3" />, and{' '}
+                  <MathFormula tex="(AB)_{23} = 1(2) + 3(-1) = -1" />. Notice also that <MathFormula tex="BA" /> is
+                  <em>undefined</em> here because <MathFormula tex="(2\times 3)(2\times 2)" /> has mismatched inner
+                  dimensions (<MathFormula tex="3 \neq 2" />)!
+                </li>
+                <li>
+                  <strong>Panel B (Why Elimination Doesn’t Change the Answer):</strong> Adding{' '}
+                  <MathFormula tex="\frac{1}{2}" /> of a true equation (<MathFormula tex="2x_1 - x_2 = 0" />) to
+                  another true equation (<MathFormula tex="-x_1 + 2x_2 = 3" />) produces a third true equation:{' '}
+                  <MathFormula tex="(-1 + 1)x_1 + (2 - \frac{1}{2})x_2 = 3 + 0 \implies \frac{3}{2}x_2 = 3" />.
+                  Dividing by <MathFormula tex="\frac{3}{2}" /> gives <MathFormula tex="x_2 = 2" />, and plugging back
+                  into Row 1 gives <MathFormula tex="2x_1 - 2 = 0 \implies x_1 = 1" />.
+                </li>
+              </ul>
+              <p>
+                Next slide, we look at this <em>exact same</em> system <MathFormula tex="Ax = b" /> through two
+                geometric lenses—intersecting lines (Row Picture) versus adding arrows (Column Picture).
+              </p>
+            </>
+          ),
+          terms: ['Matrix Multiplication', 'Gaussian Elimination'],
+        },
         {
           id: 'row-vs-column-geometry',
           title: 'Row Picture vs. Column Picture: Why Linear Algebra Lives in Columns',
@@ -332,19 +679,35 @@ export const systemsAndGaussianEliminationTopic: Topic = {
           notes: (
             <>
               <p>
-                Consider the <MathFormula tex="2 \times 2" /> system <MathFormula tex="2x_1 - x_2 = 0" />,{' '}
-                <MathFormula tex="-x_1 + 2x_2 = 3" />:
+                Look side-by-side at Panels A and B in the diagram above—both draw the <em>exact same</em>{' '}
+                <MathFormula tex="2 \times 2" /> system we just solved by hand (<MathFormula tex="2x_1 - x_2 = 0" />,{' '}
+                <MathFormula tex="-x_1 + 2x_2 = 3" />):
               </p>
               <MathFormula
                 tex="\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = x_1 \begin{bmatrix} 2 \\ -1 \end{bmatrix} + x_2 \begin{bmatrix} -1 \\ 2 \end{bmatrix} = \begin{bmatrix} 0 \\ 3 \end{bmatrix}."
                 display
               />
+              <ul>
+                <li>
+                  <strong>Reading Panel A (Row Picture):</strong> The blue line draws all points{' '}
+                  <MathFormula tex="(x_1, x_2)" /> where <MathFormula tex="2x_1 - x_2 = 0" />; the teal line draws
+                  where <MathFormula tex="-x_1 + 2x_2 = 3" />. They cross at the single green dot{' '}
+                  <MathFormula tex="x = (1, 2)" />. That works great in 2D, gets messy with planes in 3D, and becomes
+                  impossible to draw for 1,000 equations.
+                </li>
+                <li>
+                  <strong>Reading Panel B (Column Picture):</strong> Instead of slicing the matrix horizontally, grab
+                  its two vertical columns: <MathFormula tex="\mathbf{a}_1 = [2, -1]^T" /> (blue arrow) and{' '}
+                  <MathFormula tex="\mathbf{a}_2 = [-1, 2]^T" /> (teal arrow, doubled). Taking{' '}
+                  <MathFormula tex="x_1 = 1" /> copy of <MathFormula tex="\mathbf{a}_1" /> plus{' '}
+                  <MathFormula tex="x_2 = 2" /> copies of <MathFormula tex="\mathbf{a}_2" /> lands right on the green
+                  target arrow <MathFormula tex="\mathbf{b} = [2-2, -1+4]^T = [0, 3]^T" />!
+                </li>
+              </ul>
               <p>
-                Substituting <MathFormula tex="x = [1, 2]^T" /> gives{' '}
-                <MathFormula tex="1[2, -1]^T + 2[-1, 2]^T = [2-2, -1+4]^T = [0, 3]^T" />. Shifting to the{' '}
-                <strong>Column Picture</strong> turns solving linear equations into a single question about{' '}
-                <strong>span</strong>: can we reach <MathFormula tex="\mathbf{b}" /> using linear combinations of{' '}
-                <MathFormula tex="A" />’s columns?
+                Shifting to the <strong>Column Picture</strong> turns solving any size linear system into one clean
+                geometric question: can we reach target <MathFormula tex="\mathbf{b}" /> by scaling and adding the
+                columns of <MathFormula tex="A" />?
               </p>
             </>
           ),
@@ -372,11 +735,11 @@ export const systemsAndGaussianEliminationTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       1. Existence: b ∈ C(A)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <MathFormula tex="Ax = b" /> has at least one solution iff{' '}
+                      <MathFormula tex="Ax = b" /> has at least one solution iff (if and only if){' '}
                       <MathFormula tex="b" /> is a linear combination of the columns of <MathFormula tex="A" />. If
                       dependent columns span only a line/plane and <MathFormula tex="b" /> sits off it, zero solutions
                       exist!
@@ -385,8 +748,8 @@ export const systemsAndGaussianEliminationTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      2. Uniqueness: N(A) = &#123;0&#125;
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                      2. Uniqueness: N(A) = ker(A) = &#123;0&#125;
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       If <MathFormula tex="x_p" /> solves <MathFormula tex="Ax_p = b" /> and any nonzero{' '}
@@ -414,17 +777,39 @@ export const systemsAndGaussianEliminationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the clean separation between <strong>existence</strong> and <strong>uniqueness</strong> for any{' '}
-                <MathFormula tex="m \times n" /> system <MathFormula tex="Ax = b" />:
+                Walk across the three panels in the SVG above from left to right—these are the <strong>only three
+                possible outcomes</strong> for any linear system <MathFormula tex="Ax = b" /> (you can never have
+                exactly 2 or 17 solutions!):
               </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Unique = 1 solution):</strong> Columns <MathFormula tex="a_1, a_2" /> point in
+                  different directions, so their combinations cover the whole plane <MathFormula tex="\mathbb{R}^2" />.
+                  Every target <MathFormula tex="b" /> has one unique recipe <MathFormula tex="x" />, and the only way
+                  to get <MathFormula tex="0" /> is <MathFormula tex="x = 0" /> (<MathFormula tex="\mathcal{N}(A) = \ker(A) = \{0\}" />).
+                </li>
+                <li>
+                  <strong>Panel 2 (Infinitely many = ∞ solutions):</strong> Here <MathFormula tex="a_2" /> lies on the
+                  same dashed line as <MathFormula tex="a_1" /> (redundant!). Luckily <MathFormula tex="b" /> also sits
+                  on that line, so you can reach <MathFormula tex="b" /> in infinitely many ways by trading copies of{' '}
+                  <MathFormula tex="a_1" /> for copies of <MathFormula tex="a_2" />.
+                </li>
+                <li>
+                  <strong>Panel 3 (Zero solutions):</strong> Columns still collapse onto one dashed line, but target{' '}
+                  <MathFormula tex="b" /> sits off the line—no scaling and adding can ever leave that line!
+                </li>
+              </ul>
               <MathFormula
                 tex="x_{\text{complete}} = x_p + x_n, \quad \text{where } A x_p = b \text{ and } A x_n = 0."
                 display
               />
               <Callout kind="invariant" title="Square Invertible Trichotomy">
-                When <MathFormula tex="A" /> is square (<MathFormula tex="n \times n" />) with linearly independent
-                columns, <MathFormula tex="\mathcal{C}(A) = \mathbb{R}^n" /> AND <MathFormula tex="\mathcal{N}(A) = \{0\}" />,
-                so <MathFormula tex="Ax = b" /> has a <strong>unique</strong> solution for <em>every</em>{' '}
+                Note that mathematicians write <strong>kernel</strong> <MathFormula tex="\ker(A)" /> and engineers
+                often write <strong>nullspace</strong> <MathFormula tex="\mathcal{N}(A)" />—they mean the exact same
+                set <MathFormula tex="\{x : Ax = 0\}" />. When <MathFormula tex="A" /> is square (
+                <MathFormula tex="n \times n" />) with linearly independent columns,{' '}
+                <MathFormula tex="\mathcal{C}(A) = \mathbb{R}^n" /> AND <MathFormula tex="\ker(A) = \{0\}" />, so{' '}
+                <MathFormula tex="Ax = b" /> has a <strong>unique</strong> solution for <em>every</em>{' '}
                 <MathFormula tex="b \in \mathbb{R}^n" />.
               </Callout>
             </>
@@ -480,11 +865,28 @@ export const systemsAndGaussianEliminationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option A is a common misconception: singular matrices (<MathFormula tex="\det A = 0" />) fail
-                to have a <em>unique</em> solution, which splits into <strong>0 solutions</strong> (if{' '}
-                <MathFormula tex="b \notin \mathcal{C}(A)" />) or <strong>infinitely many solutions</strong> (if{' '}
-                <MathFormula tex="b \in \mathcal{C}(A)" />)!
+                Let’s check why <strong>Option B</strong> wins and why each distractor reflects a classic misconception:
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A is wrong:</strong> A singular matrix (<MathFormula tex="\det A = 0" />) fails to
+                  have a <em>unique</em> solution—that splits into 0 solutions (if <MathFormula tex="b \notin \mathcal{C}(A)" />)
+                  OR infinitely many solutions (if <MathFormula tex="b \in \mathcal{C}(A)" />). Here{' '}
+                  <MathFormula tex="b = 3a_1 + a_2" /> is explicitly built from the columns!
+                </li>
+                <li>
+                  <strong>Why Option C is wrong:</strong> <MathFormula tex="[3, 1, 0]^T" /> is a valid{' '}
+                  <em>particular</em> solution <MathFormula tex="x_p" />, not the only one, because{' '}
+                  <MathFormula tex="a_3 = 2a_1 - a_2" /> rearranges to <MathFormula tex="-2a_1 + a_2 + a_3 = 0" />.
+                  Adding any multiple <MathFormula tex="c \cdot [-2, 1, 1]^T" /> leaves <MathFormula tex="Ax" />{' '}
+                  unchanged.
+                </li>
+                <li>
+                  <strong>Why Option D is wrong:</strong> Linear combinations allow <em>any</em> real scalar{' '}
+                  <MathFormula tex="c \in \mathbb{R}" />, not just 0 or 1—so you get an entire continuous line of
+                  solutions, never just two discrete points.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -571,10 +973,26 @@ export const systemsAndGaussianEliminationTopic: Topic = {
           notes: (
             <>
               <p>
-                Every forward elimination step preserves the exact solution set because subtracting a multiple of row{' '}
-                <MathFormula tex="j" /> from row <MathFormula tex="i" /> is an invertible linear operation (its inverse
-                simply adds <MathFormula tex="\ell_{ij} R_j" /> back).
+                Look at the multiplier formula <MathFormula tex="\ell_{ij} = A_{ij} / \text{pivot}_j" /> in Step 1 of
+                the state trace above. That ratio is chosen specifically so that{' '}
+                <MathFormula tex="A_{ij} - \ell_{ij} \cdot \text{pivot}_j = 0" />. Walk through the trace line by line:
               </p>
+              <ul>
+                <li>
+                  <strong>Column 1:</strong> Pivot is <MathFormula tex="d_1 = 1" />. Row 2 has entry{' '}
+                  <MathFormula tex="2" />, so <MathFormula tex="\ell_{21} = 2/1 = 2" />; subtracting{' '}
+                  <MathFormula tex="2R_1" /> updates the whole row, including RHS <MathFormula tex="11 - 2(4) = 3" />.
+                  Row 3 has <MathFormula tex="-1" />, so <MathFormula tex="\ell_{31} = -1" /> and subtracting{' '}
+                  <MathFormula tex="-R_1" /> means <em>adding</em> <MathFormula tex="R_1" />, giving RHS{' '}
+                  <MathFormula tex="4 + 4 = 8" />.
+                </li>
+                <li>
+                  <strong>Column 2 &amp; Back-Substitution:</strong> Subtracting <MathFormula tex="2R_2" /> from Row 3
+                  leaves a single equation in one unknown (<MathFormula tex="2x_3 = 2" />). Solving bottom-up gives{' '}
+                  <MathFormula tex="x = [1, 1, 1]^T" />—verify against Row 2 of the original matrix:{' '}
+                  <MathFormula tex="2(1) + 5(1) + 4(1) = 11" /> ✓.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Zero Pivots Trigger Row Exchanges (or Singularity)">
                 If the current diagonal entry <MathFormula tex="A_{jj} = 0" />, you <strong>cannot divide by zero</strong>{' '}
                 to form <MathFormula tex="\ell_{ij}" />. Look down column <MathFormula tex="j" /> for a nonzero entry in
@@ -646,7 +1064,7 @@ export const systemsAndGaussianEliminationTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       2. Rank–Nullity Partition: r + (n − r) = n
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -728,10 +1146,25 @@ export const systemsAndGaussianEliminationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the sign trap in Option C: moving <MathFormula tex="-3x_2 + 2x_4" /> to the other side of{' '}
-                <MathFormula tex="x_1 - 3x_2 + 2x_4 = 0" /> flips the signs to <MathFormula tex="x_1 = +3x_2 - 2x_4" />!
-                Always verify <MathFormula tex="R s_j = 0" /> by dot product.
+                The sign flip in Step 1 of reading off <MathFormula tex="\mathcal{N}(A)" /> trips up almost everyone
+                once, so trace it carefully:
               </p>
+              <ul>
+                <li>
+                  <strong>Option A (correct):</strong> Pivot columns (leading 1s) are 1 and 3, so{' '}
+                  <MathFormula tex="\operatorname{rank}(A) = 2" /> and free columns are 2 and 4 (<MathFormula tex="x_2, x_4" />).
+                  Row 1 reads <MathFormula tex="x_1 - 3x_2 + 2x_4 = 0 \implies x_1 = +3x_2 - 2x_4" />. Row 2 reads{' '}
+                  <MathFormula tex="x_3 - x_4 = 0 \implies x_3 = +x_4" />. Setting <MathFormula tex="(x_2, x_4) = (1, 0)" />{' '}
+                  yields <MathFormula tex="[3, 1, 0, 0]^T" />; setting <MathFormula tex="(0, 1)" /> yields{' '}
+                  <MathFormula tex="[-2, 0, 1, 1]^T" />.
+                </li>
+                <li>
+                  <strong>Why Options B, C, D fail:</strong> Option B swaps pivot and free variables; Option C forgets
+                  to negate entries when moving them to the right-hand side (check: <MathFormula tex="1(-3) - 3(1) = -6 \neq 0" />!);
+                  Option D confuses the number of rows (3) with the number of <em>nonzero</em> pivot rows (2). Always
+                  confirm <MathFormula tex="R s_j = 0" /> with a quick dot product!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -769,7 +1202,7 @@ export const systemsAndGaussianEliminationTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       1. Factor Once: ≈ (2/3)n³ FLOPs
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -782,7 +1215,7 @@ export const systemsAndGaussianEliminationTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Solve Many Times: 2n² FLOPs per RHS b
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -799,19 +1232,40 @@ export const systemsAndGaussianEliminationTopic: Topic = {
           notes: (
             <>
               <p>
-                Why do the multipliers <MathFormula tex="\ell_{ij}" /> drop cleanly into <MathFormula tex="L" /> without
-                getting scrambled by earlier multipliers? Look at the order of matrix inversion:
+                Walk across the three boxes of the diagram above from left to right. In the middle box{' '}
+                <MathFormula tex="L" /> (<strong>unit lower-triangular</strong>: 1s on the main diagonal, 0s above it),
+                we simply parked the three row-elimination multipliers from Section 1.1.2:{' '}
+                <MathFormula tex="\ell_{21} = 2" /> (we subtracted <MathFormula tex="2 R_1" /> from <MathFormula tex="R_2" />),{' '}
+                <MathFormula tex="\ell_{31} = -1" /> (we subtracted <MathFormula tex="-1 R_1" /> from{' '}
+                <MathFormula tex="R_3" />), and <MathFormula tex="\ell_{32} = 2" /> (we subtracted{' '}
+                <MathFormula tex="2 R_2" /> from <MathFormula tex="R_3" />). The right box <MathFormula tex="U" /> holds
+                the finished upper-triangular echelon matrix with pivots <MathFormula tex="d_1 = 1, d_2 = 1, d_3 = 2" />.
+              </p>
+              <p>
+                Why do those multipliers slot straight into <MathFormula tex="L" /> without scrambling one another?
+                Look at the order of matrix inversion written in the subtitle of the diagram:
               </p>
               <MathFormula
-                tex="E_{32} E_{31} E_{21} A = U \implies A = E_{21}^{-1} E_{31}^{-1} E_{32}^{-1} U."
+                tex="E_{32} E_{31} E_{21} A = U \implies A = E_{21}^{-1} E_{31}^{-1} E_{32}^{-1} U = L U."
                 display
               />
               <p>
-                Because each <MathFormula tex="E_{ij}^{-1}" /> adds <MathFormula tex="+\ell_{ij}" /> strictly{' '}
-                <strong>below</strong> the diagonal in column <MathFormula tex="j" />, multiplying left-to-right from
-                column <MathFormula tex="1" /> to column <MathFormula tex="n-1" /> writes each multiplier into a zero slot
-                with zero cross-terms! (Reverse order <MathFormula tex="E_{32}E_{31}E_{21}" /> DOES mix terms;{' '}
-                <MathFormula tex="L" /> is the inverse product in forward order.)
+                Each inverse <MathFormula tex="E_{ij}^{-1}" /> adds <MathFormula tex="+\ell_{ij}" /> strictly{' '}
+                <strong>below</strong> the diagonal in column <MathFormula tex="j" />. Multiplying them left-to-right
+                from column 1 to column <MathFormula tex="n-1" /> writes each multiplier into a fresh zero slot with
+                zero cross-term interference! (By contrast, the forward elimination product{' '}
+                <MathFormula tex="E_{32}E_{31}E_{21}" /> <em>does</em> mix earlier multipliers into later entries.)
+                Verify row 3 of <MathFormula tex="LU = A" /> by hand: row 3 of <MathFormula tex="L" /> is{' '}
+                <MathFormula tex="[-1, 2, 1]" />, and multiplying by <MathFormula tex="U" /> gives{' '}
+                <MathFormula tex="[-1(1)+0+0,\; -1(2)+2(1)+0,\; -1(1)+2(2)+1(2)] = [-1, 0, 5]" />—exact match!
+              </p>
+              <p>
+                Finally, Panels 1 and 2 below the diagram explain why <MathFormula tex="A = LU" /> dominates real
+                solvers: factoring costs <MathFormula tex="\approx \frac{2}{3}n^3" /> FLOPs once, and both triangular
+                factors pack into <MathFormula tex="A" />’s original array (since <MathFormula tex="L" />’s diagonal is
+                implicitly all 1s). Whenever a new target vector <MathFormula tex="b" /> arrives, you skip elimination
+                completely and run two tiny triangular sweeps—top-down <MathFormula tex="Ly = b" /> then bottom-up{' '}
+                <MathFormula tex="Ux = y" />—for only <MathFormula tex="2n^2" /> FLOPs total.
               </p>
             </>
           ),
@@ -876,7 +1330,7 @@ export const systemsAndGaussianEliminationTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Backward Stability &amp; Growth Factor ρ
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -893,11 +1347,18 @@ export const systemsAndGaussianEliminationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Partial Pivoting searches only <strong>column <MathFormula tex="j" /></strong> (rows{' '}
+                Walk through the IEEE 754 failure in Steps 1–4 above: computer double-precision floats (FP64) keep only
+                about <strong>15–17 decimal digits</strong> (53 binary bits of significand). When you add{' '}
+                <MathFormula tex="1" /> to <MathFormula tex="-10^{16}" />, the smaller <MathFormula tex="1" /> falls off
+                the right end of the 53-bit significand and vanishes completely—called <strong>swamping</strong>!
+              </p>
+              <p>
+                Partial Pivoting fixes this by searching only <strong>column <MathFormula tex="j" /></strong> (rows{' '}
                 <MathFormula tex="i \ge j" />, <MathFormula tex="O(n^2)" /> comparisons total) rather than Complete
                 Pivoting (searching the whole <MathFormula tex="(n-j)\times(n-j)" /> submatrix, <MathFormula tex="O(n^3)" />{' '}
-                comparisons): Partial Pivoting preserves <MathFormula tex="O(n^2)" /> metadata overhead and keeps memory
-                access column/panel-local, making it the universal default in Linear Algebra Package (LAPACK) `dgetrf`.
+                comparisons). That guarantees every multiplier satisfies <MathFormula tex="|\ell_{ij}| \le 1" /> while
+                keeping memory access column-local—making it the universal default in Linear Algebra Package (LAPACK){' '}
+                <code>dgetrf</code>.
               </p>
             </>
           ),
@@ -1059,11 +1520,24 @@ X_batch = torch.linalg.lu_solve(LU_batch, pivots, B_batch)`}
           notes: (
             <>
               <p>
-                Notice the subtle contrast between Options C and D: both take <MathFormula tex="2n^2" /> FLOPs per right-hand
-                side once precomputed, yet forming <MathFormula tex="A^{-1}" /> costs <MathFormula tex="2n^3" /> upfront
-                (3× slower than <MathFormula tex="PA = LU" />!) and suffers worse numerical stability—which Topic 2
-                proves rigorously!
+                Compare all four options quantitatively for <MathFormula tex="n = 4000, k = 500" />:
               </p>
+              <ul>
+                <li>
+                  <strong>Option C (correct):</strong> Factor <MathFormula tex="PA = LU" /> once (
+                  <MathFormula tex="\frac{2}{3}(4000)^3 \approx 4.3 \times 10^{10}" /> FLOPs) with Partial Pivoting so{' '}
+                  <MathFormula tex="|\ell_{ij}| \le 1" />, then run 500 triangular solves (
+                  <MathFormula tex="500 \times 2(4000)^2 \approx 1.6 \times 10^{10}" /> FLOPs). Total:{' '}
+                  <MathFormula tex="\approx 5.9 \times 10^{10}" /> FLOPs, full stability!
+                </li>
+                <li>
+                  <strong>Why A, B, D lose:</strong> Option A repeats the factorization 500 times (
+                  <MathFormula tex="\approx 2.1 \times 10^{13}" /> FLOPs—~360× slower!). Option B skips pivoting, so a{' '}
+                  <MathFormula tex="10^{-15}" /> pivot produces a <MathFormula tex="10^{15}" /> multiplier that wipes
+                  out nearly all 16 digits of FP64 precision. Option D pays <MathFormula tex="2n^3" /> upfront to form{' '}
+                  <MathFormula tex="A^{-1}" /> (3× slower factorization AND weaker residual accuracy, proven in Topic 1.2!).
+                </li>
+              </ul>
             </>
           ),
         },

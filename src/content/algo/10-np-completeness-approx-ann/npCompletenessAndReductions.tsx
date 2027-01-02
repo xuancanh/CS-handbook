@@ -7,6 +7,84 @@ import {
   MathFormula,
 } from '@/primitives';
 
+function CheckingVsFindingSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 192"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Everyday contrast between finding a Sudoku or 3-SAT solution by searching many guesses versus quickly checking one proposed solution"
+    >
+      <defs>
+        <marker
+          id="algo10-check-arr"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="176"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        The Core Mystery of Chapter 12: Is Finding a Solution as Easy as Checking One?
+      </text>
+
+      {/* Left: Finding */}
+      <rect x="24" y="46" width="356" height="122" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <text x="202" y="68" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+        Finding a Solution from Scratch (Slow?)
+      </text>
+      <rect x="42" y="80" width="320" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="202" y="102" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Sudoku / 3-SAT: φ = (x₁ ∨ ¬x₂) ∧ (¬x₁ ∨ x₂ ∨ x₃)
+      </text>
+      <text x="202" y="136" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--danger)">
+        n = 100 variables ⇒ 2¹⁰⁰ ≈ 10³⁰ guesses!
+      </text>
+      <text x="202" y="154" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        No known fast (polynomial-time) solver in general
+      </text>
+
+      {/* Middle arrow */}
+      <line x1="382" y1="107" x2="452" y2="107" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#algo10-check-arr)" />
+      <rect x="386" y="72" width="62" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="417" y="88" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Hint y
+      </text>
+
+      {/* Right: Checking */}
+      <rect x="460" y="46" width="356" height="122" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="638" y="68" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        Checking a Proposed Hint (Super Fast!)
+      </text>
+      <rect x="478" y="80" width="320" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="638" y="102" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Plug in y = (x₁=T, x₂=T, x₃=F) → Both True!
+      </text>
+      <text x="638" y="136" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Verify rows/cols or clauses in one quick pass
+      </text>
+      <text x="638" y="154" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Fast to verify (NP) — even if hard to discover!
+      </text>
+    </svg>
+  );
+}
+
 function ComplexityLandscapeSvg() {
   return (
     <svg
@@ -54,9 +132,12 @@ function ComplexityLandscapeSvg() {
         NP (Yes-Certificates)
       </text>
 
-      <rect x="148" y="106" width="160" height="86" rx="14" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
-      <text x="266" y="124" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--warn)">
-        co-NP (No-Proofs)
+      <rect x="148" y="106" width="170" height="86" rx="14" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="268" y="124" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--warn)">
+        co-NP
+      </text>
+      <text x="268" y="137" textAnchor="middle" fontSize="8.6" fontWeight="600" fill="var(--warn)">
+        (No-Proofs)
       </text>
 
       <rect x="158" y="142" width="60" height="40" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
@@ -69,17 +150,17 @@ function ComplexityLandscapeSvg() {
         NP-Complete
       </text>
 
-      <rect x="322" y="84" width="108" height="98" rx="8" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.4" />
-      <text x="376" y="108" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
+      <rect x="328" y="84" width="104" height="98" rx="8" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.4" />
+      <text x="380" y="108" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
         NP-Hard
       </text>
-      <text x="376" y="128" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="380" y="128" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         All NP reduce
       </text>
-      <text x="376" y="144" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="380" y="144" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         here (need not
       </text>
-      <text x="376" y="160" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="380" y="160" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         be inside NP!)
       </text>
 
@@ -280,7 +361,7 @@ function KarpReductionDirectionSvg() {
       {/* Mapping f */}
       <line x1="242" y1="106" x2="366" y2="106" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo10-karp-arr)" />
       <line x1="242" y1="146" x2="366" y2="146" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo10-karp-arr)" />
-      <rect x="258" y="64" width="96" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <rect x="250" y="64" width="112" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent-border)" />
       <text x="306" y="82" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         f(x) in O(n^c)
       </text>
@@ -559,6 +640,89 @@ export const npCompletenessAndReductionsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'p-np-zero-jargon-primer',
+          title: 'Checking vs. Finding: Sudoku, 3-SAT & Complexity Vocabulary',
+          subtitle:
+            'A plain-English on-ramp separating fast solution checking from slow search before formal definitions',
+          tag: 'Primer · Zero-Jargon On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Complexity theory asks one deceptively simple question: whenever a proposed solution can be checked quickly, can we always find it quickly too?',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <CheckingVsFindingSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      1. Everyday Classes: Decision, P, NP &amp; co-NP
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>Decision Problem:</strong> A pure Yes/No question (e.g., &ldquo;Does this formula have a working assignment?&rdquo;).
+                      </li>
+                      <li>
+                        <strong>P (Fast to Solve):</strong> Solvable from scratch in polynomial time, like <MathFormula tex="O(n)" /> or <MathFormula tex="O(n^3)" /> (sorting, shortest path).
+                      </li>
+                      <li>
+                        <strong>NP (Fast to Check &ldquo;YES&rdquo;):</strong> Given a proposed answer (a <em>certificate</em>), you can verify it is right in polynomial time.
+                      </li>
+                      <li>
+                        <strong>co-NP (Fast to Check &ldquo;NO&rdquo;):</strong> Given a proof that <em>no</em> answer exists, you can verify it in polynomial time.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      2. Hardness Terms: Reduction, NP-Hard &amp; NP-Complete
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>Polynomial Reduction (<MathFormula tex="A \le_p B" />):</strong> A fast translator turning any question of problem <MathFormula tex="A" /> into a question of problem <MathFormula tex="B" /> with the exact same Yes/No answer.
+                      </li>
+                      <li>
+                        <strong>NP-Hard:</strong> At least as hard as <em>every</em> problem in NP—even if the problem itself has no fast verifier (like optimization TSP).
+                      </li>
+                      <li>
+                        <strong>NP-Complete:</strong> The sweet spot of hardness—both <strong>NP-Hard</strong> <em>and</em> inside <strong>NP</strong>. Solving just one fast solves all of NP fast!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose a friend hands you a completed Sudoku grid or a truth assignment for a messy Boolean formula.
+                Checking whether every row has 1–9—or checking our tiny formula{' '}
+                <MathFormula tex="(x_1 \lor \neg x_2) \land (\neg x_1 \lor x_2 \lor x_3)" /> with{' '}
+                <MathFormula tex="x_1 = T, x_2 = T, x_3 = F" />—takes seconds because you only scan the clues once.
+                Finding that answer from a blank sheet of paper is a completely different story: with{' '}
+                <MathFormula tex="n = 100" /> Boolean variables, blind guessing faces{' '}
+                <MathFormula tex="2^{100} \approx 10^{30}" /> combinations.
+              </p>
+              <p>
+                That everyday gap between <em>checking</em> and <em>finding</em> motivates every term on this slide.
+                Read the two cards as a glossary before moving on: <strong>P</strong> collects problems we can solve
+                fast from scratch; <strong>NP</strong> collects Yes/No problems where a helpful hint (a{' '}
+                <em>certificate</em>) lets us check a YES answer fast; and <strong>co-NP</strong> flips the coin to
+                check NO proofs fast.
+              </p>
+              <p>
+                Finally, <strong>reductions</strong> (<MathFormula tex="A \le_p B" />) let us compare hardness without
+                knowing whether <MathFormula tex="\mathrm{P} = \mathrm{NP}" />. Problems that every NP problem can
+                translate into are <strong>NP-Hard</strong>; the ones still simple enough to verify inside NP are{' '}
+                <strong>NP-Complete</strong>. Next, we turn these plain-English labels into a precise diagram and a
+                formal verifier machine.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'p-vs-np-decision-verifiers',
           title: 'Polynomial Time (P) vs. Nondeterministic Polynomial Time (NP)',
           subtitle:
@@ -603,10 +767,29 @@ export const npCompletenessAndReductionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every <MathFormula tex="L \in \mathrm{P}" /> lies in <MathFormula tex="\mathrm{NP} \cap \mathrm{co\text{-}NP}" />:
-                ignore the certificate <MathFormula tex="y" /> and run the polynomial decider directly. Integer
-                factoring lies in <MathFormula tex="\mathrm{NP} \cap \mathrm{co\text{-}NP}" /> (via primality certificates)
-                yet has no known classical polynomial algorithm.
+                Look first at Panel A on the left, which maps how our vocabulary fits together assuming{' '}
+                <MathFormula tex="\mathrm{P} \neq \mathrm{NP}" />. Notice where <strong>P</strong> sits: squarely
+                inside the overlap of <strong>NP</strong> and <strong>co-NP</strong>. Why? Because if you can already
+                solve a question quickly from scratch, you can ignore any hint <MathFormula tex="y" /> and just run
+                your fast solver—verifying both YES answers and NO answers effortlessly. Interestingly, a few famous
+                problems such as integer factoring also sit in <MathFormula tex="\mathrm{NP} \cap \mathrm{co\text{-}NP}" />{' '}
+                even though no classical polynomial-time solver is known for them.
+              </p>
+              <p>
+                Panel B translates the informal phrase &ldquo;fast to check&rdquo; into the textbook verifier machine{' '}
+                <MathFormula tex="V(x, y)" />. The machine takes two inputs: the problem instance{' '}
+                <MathFormula tex="x" /> (like a 3-SAT formula) and a polynomial-sized certificate{' '}
+                <MathFormula tex="y" /> (like a candidate assignment). Crucially, <MathFormula tex="V" /> must run in
+                time <MathFormula tex="O(|x|^c)" /> and obey two rules: for every YES instance, <em>some</em> valid
+                hint <MathFormula tex="y" /> makes <MathFormula tex="V" /> accept; for every NO instance, <em>no</em>{' '}
+                cleverly forged hint can fool <MathFormula tex="V" /> into accepting.
+              </p>
+              <p>
+                At the far right sits <strong>NP-Hard</strong>, which intentionally juts outside <strong>NP</strong>{' '}
+                to remind you that optimization tasks (&ldquo;find the <em>shortest</em> tour&rdquo;) and even
+                undecidable problems can be NP-Hard without being decision problems inside NP. Next, we ask the
+                historic 1971 question: how do you prove the <em>very first</em> problem is NP-Complete before you have
+                any reduction starting point?
               </p>
               <Callout kind="pitfall" title="NP Does Not Mean Non-Polynomial">
                 <strong>NP</strong> stands for <em>Nondeterministic Polynomial Time</em>, never &ldquo;Not
@@ -698,11 +881,31 @@ export const npCompletenessAndReductionsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Modern Conflict-Driven Clause Learning (CDCL) SAT solvers routinely solve industrial{' '}
-              <code>3-SAT</code> instances with millions of variables because real hardware/verification instances have
-              structured modular subgraphs rather than worst-case cryptographic hardness.
-            </p>
+            <>
+              <p>
+                Before 1971, theorists faced a chicken-and-egg dilemma: to prove a problem is NP-Complete via a
+                reduction, you need an <em>existing</em> NP-Complete problem to reduce from. Stephen Cook and Leonid
+                Levin broke that deadlock by proving that Boolean Satisfiability (<strong>SAT</strong>) can directly
+                simulate <em>any</em> polynomial-time nondeterministic Turing machine (NTM). Instead of translating
+                one puzzle into another, they compiled computation itself into Boolean logic.
+              </p>
+              <p>
+                Walk through the <MathFormula tex="T(n) \times T(n)" /> tableau in Panel A from top to bottom. Row{' '}
+                <MathFormula tex="t = 0" /> records the starting tape, and each later row records the machine one step
+                later. Because a Turing machine head moves at most one square left or right per tick, whether row{' '}
+                <MathFormula tex="i+1" /> is legal around column <MathFormula tex="j" /> depends only on the six cells
+                inside that highlighted <MathFormula tex="2 \times 3" /> green window! That locality keeps the formula
+                compact—just four clean families of Conjunctive Normal Form (CNF) clauses and{' '}
+                <MathFormula tex="O(T(n)^2)" /> total size.
+              </p>
+              <p>
+                Step through the derivation below to see how long clauses are then chopped into 3-literal clauses
+                (<strong>3-SAT</strong>). That jump from 2 to 3 literals is a famous complexity cliff: 2-SAT reduces to
+                linear-time graph reachability, while 3-SAT stays NP-Complete. Even so, modern Conflict-Driven Clause
+                Learning (CDCL) SAT solvers routinely crack huge real-world 3-SAT instances by exploiting modular
+                structure. Next, let us check your intuition with a quick diagnostic.
+              </p>
+            </>
           ),
           references: [
             {
@@ -759,8 +962,10 @@ export const npCompletenessAndReductionsTopic: Topic = {
           ),
           notes: (
             <p>
-              Keep the quantifier flip crystal clear: <code>NP</code> is existential (<MathFormula tex="\exists y" />), while{' '}
-              <code>co-NP</code> is universal (<MathFormula tex="\forall y" />).
+              Focus on the quantifier flip before choosing an option: <code>NP</code> asks whether there{' '}
+              <em>exists</em> (<MathFormula tex="\exists y" />) a single valid witness, whereas the complement{' '}
+              <code>UNSAT</code> asks whether <em>every</em> (<MathFormula tex="\forall y" />) assignment fails. Does
+              negating one verifier run rule out all other assignments?
             </p>
           ),
         },
@@ -794,6 +999,23 @@ export const npCompletenessAndReductionsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <KarpReductionDirectionSvg />
+              <div
+                style={{
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: 8,
+                  background: 'var(--accent-soft)',
+                  border: '1px solid var(--accent-border)',
+                  fontSize: '0.79rem',
+                  color: 'var(--text)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Plain-English Rule:</strong> Read{' '}
+                <MathFormula tex="3\text{-SAT} \le_p B" /> as &ldquo;<code>3-SAT</code> is <em>no harder than</em>{' '}
+                <MathFormula tex="B" />.&rdquo; Example: feed any tiny 2-clause formula{' '}
+                <MathFormula tex="\phi = (x_1 \lor \neg x_2 \lor x_3) \land (\neg x_1 \lor x_2 \lor x_4)" /> into{' '}
+                <MathFormula tex="f" /> to produce an instance <MathFormula tex="f(\phi)" /> of target problem{' '}
+                <MathFormula tex="B" /> that says YES iff <MathFormula tex="\phi" /> is satisfiable.
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
@@ -825,11 +1047,31 @@ export const npCompletenessAndReductionsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Think of <MathFormula tex="A \le_p B" /> as &ldquo;assuming an oracle for <MathFormula tex="B" />, I can
-              solve <MathFormula tex="A" /> in polynomial time.&rdquo; Thus <MathFormula tex="B" /> must be at least as
-              hard as <MathFormula tex="A" />.
-            </p>
+            <>
+              <p>
+                The single most common mistake in NP-completeness proofs is writing the reduction arrow backwards. Read{' '}
+                <MathFormula tex="A \le_p B" /> as an inequality about difficulty: &ldquo;<MathFormula tex="A" /> is no
+                harder than <MathFormula tex="B" />.&rdquo; Because we want to prove our new candidate problem{' '}
+                <MathFormula tex="B" /> is <em>hard</em>, the known NP-Complete problem <MathFormula tex="A" /> (such
+                as <code>3-SAT</code>) must sit on the <strong>left</strong>, and our target <MathFormula tex="B" />{' '}
+                must sit on the <strong>right</strong>.
+              </p>
+              <p>
+                Trace both horizontal lanes in the diagram above. Our polynomial-time translator{' '}
+                <MathFormula tex="f(x)" /> does <em>not</em> solve <MathFormula tex="A" />—it merely disguises any
+                instance of <MathFormula tex="A" /> as an instance of <MathFormula tex="B" />. Every YES instance must
+                land in the YES region of <MathFormula tex="B" />, and every NO instance must land in the NO region of{' '}
+                <MathFormula tex="B" />. If someone later invented a fast solver for <MathFormula tex="B" />, chaining{' '}
+                <MathFormula tex="f" /> in front of it would instantly solve <MathFormula tex="A" /> in polynomial
+                time, collapsing <MathFormula tex="\mathrm{P} = \mathrm{NP}" />.
+              </p>
+              <p>
+                Why does the reverse direction <MathFormula tex="B \le_p A" /> fail? Because even trivial problems like
+                sorting can be encoded inside 3-SAT—that only shows <MathFormula tex="B" /> is no harder than{' '}
+                <code>3-SAT</code>, never that it is hard. Next, we put this exact rule to work by translating the
+                2-clause formula <MathFormula tex="\phi" /> into Independent Set and Vertex Cover gadgets.
+              </p>
+            </>
           ),
           references: [
             {
@@ -852,6 +1094,27 @@ export const npCompletenessAndReductionsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <ThreeSatToIsVcSvg />
+              <div
+                style={{
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: 8,
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Tiny 2-Clause Numeric Trace:</strong>{' '}
+                <MathFormula tex="m = 2" /> clauses give <MathFormula tex="3m = 6" /> vertices. Assignment{' '}
+                <MathFormula tex="x_1 = T,\ x_2 = T,\ x_3 = F,\ x_4 = F" /> satisfies both clauses, selects{' '}
+                <MathFormula tex="S = \{x_1, x_2\}" /> (<strong>Independent Set</strong>, size{' '}
+                <MathFormula tex="|S| = m = 2" />, zero edges between <MathFormula tex="x_1" /> and{' '}
+                <MathFormula tex="x_2" />), and its complement{' '}
+                <MathFormula tex="V \setminus S = \{x_3, \neg x_2, \neg x_1, x_4\}" /> is a{' '}
+                <strong>Vertex Cover</strong> of size <MathFormula tex="6 - 2 = 4 = 2m" /> touching every triangle and
+                conflict edge!
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
@@ -884,12 +1147,38 @@ export const npCompletenessAndReductionsTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="pitfall" title="Exact Reductions Do Not Preserve Approximation Ratios">
-              Although <MathFormula tex="S" /> is an optimal Independent Set iff <MathFormula tex="V \setminus S" /> is an
-              optimal Vertex Cover, a <strong>2-approximation for Vertex Cover</strong> does NOT yield a constant-factor
-              approximation for Independent Set (when <MathFormula tex="|VC| \approx n/2" />,{' '}
-              <MathFormula tex="2|VC| = n" /> leaves <MathFormula tex="|IS| = 0" />!).
-            </Callout>
+            <>
+              <p>
+                Here we build a real gadget reduction from left to right: starting from a known hard problem (
+                <code>3-SAT</code>), we construct a graph so that solving Independent Set (<strong>IS</strong>) solves
+                the formula. Each 3-literal clause becomes one triangle of three vertices. Because every pair inside a
+                triangle is connected, an Independent Set can pick <em>at most one</em> vertex per clause. Dashed red
+                edges then link every literal to its negation—here <MathFormula tex="x_1" /> to{' '}
+                <MathFormula tex="\neg x_1" /> and <MathFormula tex="\neg x_2" /> to <MathFormula tex="x_2" />—making
+                contradictions illegal.
+              </p>
+              <p>
+                Now check the 2-clause trace directly under the diagram in <em>both</em> directions. Forward: if{' '}
+                <MathFormula tex="x_1 = T, x_2 = T" /> satisfies both clauses, pick one true literal per triangle to
+                get <MathFormula tex="S = \{x_1, x_2\}" /> of size <MathFormula tex="m = 2" /> with no touching edges.
+                Backward: if <em>any</em> Independent Set has size <MathFormula tex="m = 2" />, it must grab one
+                vertex from each triangle (making both clauses true) without ever grabbing both a variable and its
+                negation (guaranteeing a consistent assignment).
+              </p>
+              <p>
+                The right panel extends the chain one step further to <strong>Vertex Cover (VC)</strong> with zero new
+                edges: <MathFormula tex="S" /> avoids every edge iff its complement <MathFormula tex="V \setminus S" />{' '}
+                touches every edge. Yet beware the subtle pitfall below—exact optimality transfers cleanly across
+                complements, while approximate quality does not. Next, we use gap weights to connect Hamiltonian Cycle
+                to TSP.
+              </p>
+              <Callout kind="pitfall" title="Exact Reductions Do Not Preserve Approximation Ratios">
+                Although <MathFormula tex="S" /> is an optimal Independent Set iff <MathFormula tex="V \setminus S" /> is an
+                optimal Vertex Cover, a <strong>2-approximation for Vertex Cover</strong> does NOT yield a constant-factor
+                approximation for Independent Set (when <MathFormula tex="|VC| \approx n/2" />,{' '}
+                <MathFormula tex="2|VC| = n" /> leaves <MathFormula tex="|IS| = 0" />!).
+              </Callout>
+            </>
           ),
           references: [
             {
@@ -912,6 +1201,21 @@ export const npCompletenessAndReductionsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <HamCycleToTspSvg />
+              <div
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  borderRadius: 8,
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Concrete Gap Check (n = 4, ρ = 2):</strong> Real edges get
+                weight <MathFormula tex="1" />; missing diagonals get weight <MathFormula tex="2 \cdot 4 + 1 = 9" />.
+                If <MathFormula tex="G" /> has a Hamiltonian cycle, the best tour costs <MathFormula tex="4" />. If not,
+                any tour must use a missing diagonal and costs at least <MathFormula tex="3 + 9 = 12 > 8 = \rho n" />!
+              </div>
               <Derivation
                 title="Gap Amplification: Non-Metric TSP Cannot Be ρ-Approximated Unless P = NP"
                 revealAllByDefault={false}
@@ -962,10 +1266,29 @@ export const npCompletenessAndReductionsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Even Euclidean TSP remains NP-Hard (Papadimitriou 1977), yet admits a Polynomial-Time Approximation Scheme
-              (PTAS) by Arora (1998) and Mitchell (1999)—a dramatic contrast with general non-metric TSP!
-            </p>
+            <>
+              <p>
+                So far, reductions showed that finding <em>exact</em> optimal answers is NP-Hard. This slide goes a
+                dramatic step further: by choosing a huge penalty weight for missing edges, we prove that for general
+                (non-metric) graphs, even getting within <em>any</em> factor <MathFormula tex="\rho" /> of the best
+                Traveling Salesperson tour is NP-Hard!
+              </p>
+              <p>
+                Plug in the tiny <MathFormula tex="n = 4, \rho = 2" /> numbers from the strip above to watch the gap
+                open. Every original edge in <MathFormula tex="G" /> costs <MathFormula tex="1" />, while every absent
+                edge becomes a massive detour costing <MathFormula tex="\rho n + 1 = 9" />. If a Hamiltonian cycle
+                exists, the optimal tour costs just <MathFormula tex="4" />, so a 2-approximation algorithm must
+                return a tour of length at most <MathFormula tex="8" />. If no cycle exists, <em>every</em> tour pays
+                at least one missing-edge penalty and costs at least <MathFormula tex="12" />. Checking whether the
+                returned tour is <MathFormula tex="\le 8" /> would therefore solve Hamiltonian Cycle!
+              </p>
+              <p>
+                What saved us in real-world mapping and logistics? Notice that setting a diagonal to cost 9 while going
+                around the square costs 2 breaks the <strong>triangle inequality</strong>. When edge costs represent
+                genuine distances (<strong>Metric TSP</strong>), shortcuts never hurt—unlocking the 1.5-approximation
+                we derive in Section 12.2. Even Euclidean TSP stays NP-Hard, yet admits a PTAS when geometry holds.
+              </p>
+            </>
           ),
           references: [
             {
@@ -1016,8 +1339,10 @@ export const npCompletenessAndReductionsTopic: Topic = {
           ),
           notes: (
             <p>
-              Always test boundary values like <MathFormula tex="\mathrm{OPT}_{\mathrm{VC}} = n/2" /> to catch bogus
-              approximation-transfer arguments immediately.
+              Double-check both claims carefully: first, which direction does the oracle reduction arrow need to point
+              to prove <code>SCHED</code> is <em>hard</em>? Second, plug in a concrete value like{' '}
+              <MathFormula tex="\mathrm{OPT}_{\mathrm{VC}} = n/2" /> and see what happens when a 2-approximation
+              doubles the cover size.
             </p>
           ),
         },

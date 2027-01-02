@@ -9,6 +9,130 @@ import {
   MetricChart,
 } from '@/primitives';
 
+function CountingSymbolPrimerSvg() {
+  const symbols = [
+    { sym: 'n!', desc: 'Factorial — product n·(n−1)·…·1 (0! = 1 empty product)', color: 'var(--accent)' },
+    { sym: 'P(n, k)', desc: 'Permutation — ordered k-picks, no repeats: n!/(n−k)!', color: 'var(--purple)' },
+    { sym: 'C(n, k)', desc: 'Combination — unordered k-subset: P(n,k)/k! ("n choose k")', color: 'var(--ok)' },
+    { sym: '|A|', desc: 'Cardinality — exact number of elements inside set A', color: 'var(--text)' },
+    { sym: 'A ⊔ B', desc: 'Disjoint union — A and B share no items (add counts)', color: 'var(--teal)' },
+    { sym: 'A × B', desc: 'Cartesian pairs — pick one from A, then B (multiply)', color: 'var(--teal)' },
+    { sym: 'A ↔ B', desc: 'Bijection — 1-to-1, onto pairing proves |A| = |B|', color: 'var(--warn)' },
+    { sym: '⌈x⌉', desc: 'Ceiling — round x UP to the next whole integer', color: 'var(--accent)' },
+  ];
+
+  const miniExamples = [
+    { label: '0! (empty)', val: '1', note: '1 way to order 0 items', tone: 'teal' as const },
+    { label: '3-char PIN', val: '27 vs 6', note: '{A,B,C}: 3³ repeat | 3! unique', tone: 'accent' as const },
+    { label: 'C(4, 2) teams', val: '6', note: 'AB AC AD BC BD CD (AB = BA)', tone: 'ok' as const },
+    { label: '5! / 10!', val: '120 / 3.6M', note: 'Factorials explode fast!', tone: 'purple' as const },
+    { label: '21! (64-bit)', val: 'OVERFLOW', note: '> 1.84 × 10¹⁹ uint64 max', tone: 'danger' as const },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 278"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English primer of core combinatorics symbols including factorial, permutations, combinations, bijection, and ceiling alongside tiny concrete counting examples"
+    >
+      {/* Left: Symbol Primer */}
+      <rect x="12" y="10" width="468" height="258" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="28" y="34" fontSize="11.8" fontWeight="700" fill="var(--text)">
+        Plain-English Counting Symbol Primer
+      </text>
+      <text x="28" y="51" fontSize="9.6" fill="var(--text-muted)">
+        Read every shorthand aloud before using formulas or proofs
+      </text>
+
+      {symbols.map((item, idx) => {
+        const y = 62 + idx * 25;
+        return (
+          <g key={item.sym}>
+            <rect x="24" y={y} width="72" height="21" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+            <text
+              x="60"
+              y={y + 14.5}
+              textAnchor="middle"
+              fontSize="10"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={item.color}
+            >
+              {item.sym}
+            </text>
+            <text x="108" y={y + 14.5} fontSize="9.9" fill="var(--text-secondary)">
+              {item.desc}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Right: Concrete Tiny Numbers & Growth */}
+      <rect x="494" y="10" width="314" height="258" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="651" y="34" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--accent)">
+        Tiny Numbers First (Check by Hand)
+      </text>
+      <text x="651" y="51" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
+        Test every formula on n = 2..4 before trusting big n
+      </text>
+
+      {miniExamples.map((ex, idx) => {
+        const y = 62 + idx * 34;
+        const fill =
+          ex.tone === 'danger'
+            ? 'var(--danger-soft)'
+            : ex.tone === 'ok'
+            ? 'var(--ok-soft)'
+            : ex.tone === 'purple'
+            ? 'var(--purple-soft)'
+            : ex.tone === 'teal'
+            ? 'var(--teal-soft)'
+            : 'var(--accent-soft)';
+        const stroke =
+          ex.tone === 'danger'
+            ? 'var(--danger-border)'
+            : ex.tone === 'ok'
+            ? 'var(--ok-border)'
+            : ex.tone === 'purple'
+            ? 'var(--purple-border)'
+            : ex.tone === 'teal'
+            ? 'var(--teal-border)'
+            : 'var(--accent-border)';
+        const color =
+          ex.tone === 'danger'
+            ? 'var(--danger)'
+            : ex.tone === 'ok'
+            ? 'var(--ok)'
+            : ex.tone === 'purple'
+            ? 'var(--purple)'
+            : ex.tone === 'teal'
+            ? 'var(--teal)'
+            : 'var(--accent)';
+        return (
+          <g key={ex.label}>
+            <rect x="508" y={y} width="286" height="30" rx="6" fill={fill} stroke={stroke} />
+            <text x="520" y={y + 12.5} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {ex.label}
+            </text>
+            <text x="782" y={y + 12.5} textAnchor="end" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill={color}>
+              {ex.val}
+            </text>
+            <text x="520" y={y + 24.5} fontSize="8.8" fill="var(--text-secondary)">
+              {ex.note}
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="508" y="236" width="286" height="22" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="651" y="250.5" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text-secondary)">
+        Σ means "add up" · Binomial coef: C(n,k) = (n over k)
+      </text>
+    </svg>
+  );
+}
+
 function SumProductTreeSvg() {
   return (
     <svg
@@ -250,15 +374,15 @@ function StarsBarsBijectionSvg() {
         );
       })}
 
-      <rect x="528" y="50" width="260" height="78" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="658" y="72" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="514" y="50" width="276" height="78" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="652" y="72" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Tuple: (x₁, x₂, x₃, x₄) = (2, 1, 0, 2)
       </text>
-      <text x="658" y="92" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="652" y="92" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Total slots = k + n − 1 = 8
       </text>
-      <text x="658" y="112" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Ways = C(5 + 4 − 1, 4 − 1) = C(8, 3) = 56
+      <text x="652" y="112" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Ways = C(5+4−1, 4−1) = C(8,3) = 56
       </text>
 
       <text x="34" y="158" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
@@ -328,9 +452,9 @@ function ErdosSzekeresGridSvg() {
         </g>
       ))}
 
-      <rect x="460" y="150" width="326" height="34" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
-      <text x="623" y="171" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Element 1 gets (1, 3) → LDS = 3 = n + 1! (4 &gt; 2 &gt; 1)
+      <rect x="448" y="150" width="346" height="34" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
+      <text x="621" y="171" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Element 1 gets (1, 3) ⇒ LDS = 3 = n+1! (4 &gt; 2 &gt; 1)
       </text>
     </svg>
   );
@@ -414,6 +538,7 @@ export const enumerativeCountingAndPigeonholeTopic: Topic = {
         'Decompose counting problems into disjoint unions (Sum Rule) and Cartesian stages (Product Rule), separate ordered arrangements from subsets, and prove Pascal’s identity bijectively.',
       prerequisites: ['Chapter 3 (Sets, Cartesian Products & Bijections)'],
       terms: [
+        'Factorial & 0! = 1',
         'Sum Rule & Product Rule',
         'Permutation P(n, k)',
         'Binomial Coefficient C(n, k)',
@@ -421,6 +546,90 @@ export const enumerativeCountingAndPigeonholeTopic: Topic = {
         'Bijective Proof',
       ],
       slides: [
+        {
+          id: 'counting-motivating-problem-and-primer',
+          title: 'Why Count Without Listing? A Plain-English Counting Primer',
+          subtitle: 'From password spaces and reviewer pairs to factorial growth, P(n, k), C(n, k), and bijections',
+          tag: 'Foundations · Zero-Jargon Start',
+          fragments: 2,
+          takeaway:
+            'Counting formulas replace impossible brute-force enumeration: n! counts full orderings (with 0! = 1), P(n, k) counts ordered k-picks, C(n, k) divides out k! internal orderings for teams/subsets, and a bijection proves two sets share the same size without counting either one directly.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <CountingSymbolPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Everyday CS Motivation: Why Brute Force Dies</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Want to check how many 3-character PINs come from <code>{'{A,B,C}'}</code>? Easy to list all{' '}
+                      <code>3³ = 27</code> (or <code>3! = 6</code> with distinct letters). Want to list all orderings of{' '}
+                      <code>20</code> microservices on one server? There are <code>20! ≈ 2.43 × 10¹⁸</code>—even at a
+                      billion per second, listing them takes <strong>77 years</strong>. Combinatorics computes exact
+                      counts in microseconds!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      2. Why 0! = 1 (Not 0!)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Think of <MathFormula tex="n!" /> as ways to line up <MathFormula tex="n" /> distinct items. How
+                      many ways can you line up <em>zero</em> items? Exactly <strong>1</strong> way—the empty line!
+                      That matches the empty-product identity and keeps{' '}
+                      <MathFormula tex="C(n, n) = \frac{n!}{n!\,0!} = 1" /> and <MathFormula tex="C(n, 0) = 1" />{' '}
+                      (choosing nobody gives one empty team <MathFormula tex="\emptyset" />) completely consistent.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Welcome to Combinatorics—the art of counting exact sizes without tediously listing every single item.
+                Before touching a single proof or theorem, read the left card of the diagram above from top to bottom.
+                Every symbol is just compact shorthand for a simple everyday question:
+              </p>
+              <ul>
+                <li>
+                  <strong><MathFormula tex="n!" /> (factorial):</strong> Multiply down from <MathFormula tex="n" /> to{' '}
+                  <code>1</code>—for example, <MathFormula tex="4! = 4 \times 3 \times 2 \times 1 = 24" /> ways to order
+                  4 distinct jobs in a queue.
+                </li>
+                <li>
+                  <strong><MathFormula tex="P(n, k)" /> (permutation):</strong> Fill <MathFormula tex="k" /> ordered
+                  slots from <MathFormula tex="n" /> items with no repeats. Picking a 1st-place and 2nd-place winner from
+                  4 people gives <MathFormula tex="P(4, 2) = 4 \times 3 = 12" /> outcomes.
+                </li>
+                <li>
+                  <strong><MathFormula tex="C(n, k)" /> or <MathFormula tex="\binom{n}{k}" /> (combination / binomial coefficient):</strong>{' '}
+                  Read this aloud as <em>&quot;n choose k.&quot;</em> Order no longer matters! Choosing 2 code reviewers
+                  out of 4 engineers <code>{'{A, B, C, D}'}</code> merges <code>(A, B)</code> and <code>(B, A)</code>{' '}
+                  into one team, so <MathFormula tex="C(4, 2) = 12 / 2! = 6" /> teams:{' '}
+                  <code>AB, AC, AD, BC, BD, CD</code>.
+                </li>
+                <li>
+                  <strong>Bijection (<MathFormula tex="A \leftrightarrow B" />):</strong> If you can pair every element
+                  of set <MathFormula tex="A" /> with exactly one unique partner in set <MathFormula tex="B" /> (and
+                  none are left over), both sets must have the same size <MathFormula tex="|A| = |B|" />. Think of
+                  matching theater seats with seated guests—you do not have to count the guests separately once every
+                  seat holds one person!
+                </li>
+              </ul>
+              <p>
+                Now glance at the right card: always sanity-check every new formula on tiny numbers like{' '}
+                <MathFormula tex="n = 2, 3, 4" /> where you can still list every answer by hand. And notice how fast
+                factorials explode: by <code>21!</code>, the value already exceeds the largest unsigned 64-bit integer
+                in hardware!
+              </p>
+            </>
+          ),
+          terms: ['Factorial & 0! = 1', 'Permutation P(n, k)', 'Binomial Coefficient C(n, k)', 'Bijective Proof'],
+        },
         {
           id: 'sum-product-subtraction-rules',
           title: 'The Fundamental Counting Axioms: Sum, Product, Division & Complement',
@@ -475,14 +684,36 @@ export const enumerativeCountingAndPigeonholeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the <strong>Bijection Rule</strong> unifies counting: whenever two finite sets{' '}
-                <MathFormula tex="A" /> and <MathFormula tex="B" /> admit a one-to-one, onto correspondence{' '}
-                <MathFormula tex="f : A \to B" />, they have identical cardinality <MathFormula tex="|A| = |B|" />.
+                Nearly every counting formula in computer science is built from four small moves—Sum, Product, Division,
+                and Complement—plus the <strong>Bijection Rule</strong> (two finite sets with a perfect one-to-one, onto
+                pairing have identical size <MathFormula tex="|A| = |B|" />).
+              </p>
+              <p>
+                Trace the diagram above left to right to keep the first two moves impossible to confuse. In{' '}
+                <strong>Panel A (Sum Rule)</strong>, you pick <em>either</em> one element from set{' '}
+                <code>A = {'{a₁, a₂, a₃}'}</code> <em>or</em> one from set <code>B = {'{b₁, b₂, b₃, b₄}'}</code>.
+                Because the sets share zero elements (<MathFormula tex="A \cap B = \emptyset" />), the word <em>OR</em>{' '}
+                translates to addition: <MathFormula tex="3 + 4 = 7" /> choices. In{' '}
+                <strong>Panel B (Product Rule)</strong>, you make a choice in Stage 1 (3 branches) <em>and then</em> a
+                choice in Stage 2 (4 options inside every branch). Count the leaves of the branching tree: every one of
+                the 3 rows multiplies by 4, giving <MathFormula tex="3 \times 4 = 12" /> ordered pairs.
+              </p>
+              <p>
+                Now read the second and third cards below the diagram for the two cleanup moves. Use the{' '}
+                <strong>Division Rule</strong> when an easy Product Rule counts every true object exactly{' '}
+                <MathFormula tex="d" /> times: for a circular table of 3 people, the <code>3! = 6</code> linear orders
+                collapse in groups of 3 rotations (<code>ABC</code>, <code>BCA</code>, <code>CAB</code> are identical
+                around a circle!), leaving <MathFormula tex="3! / 3 = (3 - 1)! = 2" /> circular seatings. Use the{' '}
+                <strong>Complement Rule</strong> whenever a question asks for <em>&quot;at least one&quot;</em>: counting
+                8-bit bytes with at least one <code>1</code> directly would juggle 8 cases, whereas subtracting the single
+                all-zero byte <code>00000000</code> from all <MathFormula tex="2^8 = 256" /> bytes gives{' '}
+                <MathFormula tex="256 - 1 = 255" /> instantly.
               </p>
               <Callout kind="pitfall" title="Silent Double-Counting Trap">
-                The Product Rule requires the <em>number</em> of choices at Stage 2 to be constant across every choice
-                in Stage 1 (even if the specific options depend on Stage 1). If Stage 1 branches lead to different Stage 2
-                branch counts (for instance, choosing a variable-length UTF-8 prefix byte), split by Sum Rule first!
+                The Product Rule requires the <em>number</em> of choices at Stage 2 to be constant across every branch
+                of Stage 1 (even if the specific options depend on Stage 1). If one Stage 1 branch leads to 2 choices
+                and another leads to 4 choices—for example, picking a variable-length UTF-8 prefix byte—split into
+                disjoint cases with the Sum Rule first!
               </Callout>
             </>
           ),
@@ -575,16 +806,42 @@ export const enumerativeCountingAndPigeonholeTopic: Topic = {
           notes: (
             <>
               <p>
-                In systems and algorithms, <MathFormula tex="\binom{n}{k}" /> immediately bounds search spaces: a{' '}
-                <MathFormula tex="(n, k)" /> threshold signature scheme or Reed–Solomon erasure code tolerating{' '}
-                <MathFormula tex="n - k" /> failed shards succeeds for every subset of size <MathFormula tex="k" />,
-                of which there are <MathFormula tex="\binom{n}{k}" /> combinations.
+                Look at the left half of the diagram above—<strong>Pascal&apos;s Triangle</strong> turns binomial
+                coefficients into a visual addition grid. Each box holds <MathFormula tex="C(n, k)" /> (written in
+                typeset math as <MathFormula tex="\binom{n}{k}" />, read <em>&quot;n choose k&quot;</em>). Follow the
+                highlighted cells: the two purple parent boxes in row <code>n = 3</code> (<code>3</code> and{' '}
+                <code>3</code>) add directly down into the green child box in row <code>n = 4</code> (<code>6</code>).
+                Look also down the right margin: every row sums to a power of two (<code>1, 2, 4, 8, 16</code>) because
+                summing subsets of size <code>0, 1, …, n</code> counts <em>every</em> subset of an{' '}
+                <MathFormula tex="n" />-element set—and each element is independently either in (<code>1</code>) or out
+                (<code>0</code>), giving <MathFormula tex="2^n" /> bit strings.
+              </p>
+              <p>
+                Step through the <strong>Derivation</strong> card on the bottom-left to see how all four formulas chain
+                together: Product Rule gives <MathFormula tex="P(n, k)" />, Division Rule divides out the{' '}
+                <MathFormula tex="k!" /> internal re-orderings to give <MathFormula tex="\binom{n}{k}" />, and the
+                Binomial Theorem explains why multiplying <MathFormula tex="(x + y)^n" /> collects{' '}
+                <MathFormula tex="\binom{n}{k}" /> copies of <MathFormula tex="x^k y^{n-k}" />. Then look at the right
+                card&apos;s <strong>bijective proof</strong> (often called <em>double counting</em>): instead of
+                expanding ugly factorials, count the 2-element subsets of <code>{'{1, 2, 3, 4}'}</code> in two ways—all
+                at once (<MathFormula tex="C(4,2) = 6" />), or split on whether element <code>4</code> is inside the
+                subset (<code>{'{1,4},{2,4},{3,4}'}</code> = 3) or outside (<code>{'{1,2},{1,3},{2,3}'}</code> = 3).
+              </p>
+              <p>
+                In systems engineering, <MathFormula tex="\binom{n}{k}" /> sizes fault-tolerance combinations directly:
+                a Reed–Solomon erasure code or threshold signature scheme storing <code>n</code> shards that needs any{' '}
+                <code>k</code> to reconstruct works on all <MathFormula tex="\binom{n}{k}" /> subsets. And{' '}
+                <strong>Vandermonde&apos;s identity</strong> applies the exact same splitting trick to two pools—picking{' '}
+                <code>k</code> reviewers from <code>m</code> engineers plus <code>n</code> researchers means picking{' '}
+                <code>j</code> engineers and <code>k − j</code> researchers for each valid <code>j</code>.
               </p>
               <Callout kind="invariant" title="Symmetry & Alternating Binomial Sums">
                 Because choosing <MathFormula tex="k" /> items to keep equals choosing <MathFormula tex="n - k" /> items
-                to discard, <MathFormula tex="\binom{n}{k} = \binom{n}{n-k}" />. Setting <MathFormula tex="x = -1, y = 1" />{' '}
-                in the Binomial Theorem gives <MathFormula tex="\sum_{k=0}^n (-1)^k \binom{n}{k} = 0" /> for{' '}
-                <MathFormula tex="n \ge 1" />—exact even/odd subset parity, and the engine behind Inclusion–Exclusion!
+                to discard, <MathFormula tex="\binom{n}{k} = \binom{n}{n-k}" />. Setting{' '}
+                <MathFormula tex="x = -1, y = 1" /> in the Binomial Theorem gives{' '}
+                <MathFormula tex="\sum_{k=0}^n (-1)^k \binom{n}{k} = 0" /> for <MathFormula tex="n \ge 1" />—exact
+                even/odd subset parity, and the exact cancellation engine behind Inclusion–Exclusion later in this
+                chapter!
               </Callout>
             </>
           ),
@@ -597,6 +854,53 @@ export const enumerativeCountingAndPigeonholeTopic: Topic = {
               year: 2011,
             },
           ],
+        },
+        {
+          id: 'check-sum-product-comb',
+          title: 'Diagnostic Check: Ordered vs. Unordered Counting & Symmetry',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 4.1.1',
+          takeaway:
+            'Ask whether swapping two selected items creates a new outcome: if yes, multiply with P(n, k); if no, divide out k! duplicates to get C(n, k).',
+          visual: (
+            <CheckQuestion
+              scenario="A release pipeline has 6 independent engineers. You need to pick (1) a 2-person code-review committee where both members have equal roles, AND (2) separately assign a primary on-call and a backup on-call (distinct roles)."
+              prompt="Which pair of counts matches (committee size, on-call assignment)?"
+              options={[
+                {
+                  id: 'a',
+                  label: '(C(6, 2) = 15, P(6, 2) = 30)',
+                  detail: 'Committee is unordered (divide by 2!), while primary vs. backup on-call is ordered (2! roles per pair).',
+                },
+                {
+                  id: 'b',
+                  label: '(P(6, 2) = 30, C(6, 2) = 15)',
+                  detail: 'Swaps ordered and unordered counting.',
+                },
+                {
+                  id: 'c',
+                  label: '(C(6, 2) = 15, 6² = 36)',
+                  detail: 'Allows the same engineer to be both primary and backup.',
+                },
+                {
+                  id: 'd',
+                  label: '(6 + 2 = 8, 6 × 2 = 12)',
+                  detail: 'Applies Sum/Product rules to the wrong counts.',
+                },
+              ]}
+              correctId="a"
+              explanation="For the equal-role committee, choosing Alice & Bob equals choosing Bob & Alice, so there are C(6, 2) = (6 × 5) / 2! = 15 teams. For distinct primary/backup roles, (Alice, Bob) differs from (Bob, Alice), so the Product Rule gives P(6, 2) = 6 × 5 = 30 ordered assignments—exactly 2! times larger by the Division Rule."
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Whenever you hesitate between <MathFormula tex="P(n, k)" /> and <MathFormula tex="C(n, k)" />, run the{' '}
+                <strong>swap test</strong> on one tiny example: pick Alice and Bob, swap them to Bob and Alice, and ask
+                whether anything in the real problem changed. If nothing changed, divide by <MathFormula tex="k!" />.
+              </p>
+            </>
+          ),
         },
       ],
     },
@@ -678,10 +982,32 @@ export const enumerativeCountingAndPigeonholeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the critical modeling question: <strong>are the items distinguishable?</strong> Distributing 10
-                identical Central Processing Unit (CPU) cores across 4 containers is Stars-and-Bars{' '}
-                <MathFormula tex="\binom{10+4-1}{3} = 286" />. Distributing 10 distinct microservice tasks across 4
-                containers is <MathFormula tex="4^{10} = 1{,}048{,}576" />!
+                Read the 8 slots in the diagram above like a fence diagram! We want to split <code>k = 5</code>{' '}
+                <strong>identical</strong> stars (<code>★</code>) into <code>n = 4</code> labeled bins (
+                <MathFormula tex="x_1, x_2, x_3, x_4" />). Notice the clever trick: splitting a row into 4 bins only
+                takes <code>4 − 1 = 3</code> vertical divider bars (<code>|</code>)—just like 3 fences cut a field into
+                4 yards. Reading the counts of stars left-to-right around the bars translates <code>★★|★||★★</code>{' '}
+                straight into <code>(2, 1, 0, 2)</code>, with the empty gap between the two middle bars standing for{' '}
+                <code>x₃ = 0</code>.
+              </p>
+              <p>
+                Now glance at the row of bits underneath each box: write <code>0</code> for every star and{' '}
+                <code>1</code> for every bar. That turns every valid integer tuple into a unique 8-bit string containing
+                exactly three <code>1</code>s (<code>00101100</code>)! Because that mapping is a perfect{' '}
+                <strong>bijection</strong>, counting solutions reduces to picking which 3 of the{' '}
+                <code>5 + 4 − 1 = 8</code> slots hold bars: <MathFormula tex="\binom{8}{3} = 56" />.
+              </p>
+              <p>
+                Use the two panels underneath to handle variations cleanly. If every bin needs a minimum quota{' '}
+                <MathFormula tex="x_i \ge c_i" />, simply drop <MathFormula tex="c_i" /> stars into bin{' '}
+                <MathFormula tex="i" /> upfront and run Stars-and-Bars on the leftover slack{' '}
+                <MathFormula tex="k' = k - \sum c_i" />. And always check the single biggest modeling question:{' '}
+                <strong>are the items distinguishable?</strong> Assigning 10 <em>identical</em> Central Processing Unit
+                (CPU) cores to 4 containers is Stars-and-Bars (<MathFormula tex="\binom{10+4-1}{3} = 286" />), whereas
+                assigning 10 <em>distinct</em> named tasks to 4 containers lets each task pick independently (
+                <MathFormula tex="4^{10} = 1{,}048{,}576" />). When you instead rearrange a word with repeated letters
+                like <code>MISSISSIPPI</code> (11 letters: 1 M, 4 I, 4 S, 2 P), the multinomial formula divides{' '}
+                <code>11!</code> by the duplicate letter swaps <code>1!·4!·4!·2!</code> to get <code>34,650</code>.
               </p>
               <Callout kind="production" title="Loop-Iteration Count & Constant-Size Polynomials">
                 How many times does the inner loop body execute in{' '}
@@ -745,7 +1071,7 @@ class ModComb:
                     lines: [4, 5, 6, 7],
                     tag: 'Exact Integer',
                     explanation:
-                      'Using k = min(k, n - k) cuts work in half. Multiplying by (n - k + i) before integer-dividing by i is always exact because the product of any i consecutive integers is divisible by i!.',
+                      'Using k = min(k, n - k) cuts work in half. Multiplying by (n - k + i) before integer-dividing by i is always exact because the product of any i consecutive integers is divisible by i.',
                   },
                   {
                     title: '2. Precompute Factorials mod Prime p',
@@ -781,15 +1107,35 @@ class ModComb:
           notes: (
             <>
               <p>
-                Note the subtlety in <code>comb_exact</code>: you MUST write <code>(res * (n - k + i)) // i</code>, NOT{' '}
-                <code>res * ((n - k + i) // i)</code>—division only guarantees an integer quotient after multiplying
-                by the numerator factor!
+                On paper, <MathFormula tex="\frac{n!}{k!(n - k)!}" /> looks harmless—in real code, computing{' '}
+                <code>n!</code> directly blows up immediately. Even though <MathFormula tex="\binom{50}{6} = 15{,}890{,}700" />{' '}
+                fits easily in a 32-bit integer, <code>50!</code> has 65 digits! Walk through <code>comb_exact(5, 2)</code>{' '}
+                line by line to see how the top function avoids big factorials altogether: first symmetry checks{' '}
+                <code>k = min(2, 3) = 2</code>; at <code>i = 1</code>, <code>res = (1 * (5 - 2 + 1)) // 1 = 4</code>;
+                at <code>i = 2</code>, <code>res = (4 * (5 - 2 + 2)) // 2 = 20 // 2 = 10</code>. Notice the order of
+                operations matters: always write <code>(res * (n - k + i)) // i</code>, <em>never</em>{' '}
+                <code>res * ((n - k + i) // i)</code>, because divisibility by <code>i</code> only holds across the
+                entire running product (for example, <code>5 // 2</code> alone truncates to <code>2</code> instead of{' '}
+                <code>2.5</code>!).
+              </p>
+              <p>
+                Now walk through the <code>ModComb</code> class when you need thousands of fast{' '}
+                <MathFormula tex="\binom{n}{k} \bmod p" /> queries (for a prime modulus like{' '}
+                <MathFormula tex="p = 10^9 + 7" />). You cannot divide normally under a remainder operation{' '}
+                <code>% p</code>, so instead you multiply by a <strong>modular inverse</strong>: a number{' '}
+                <MathFormula tex="a^{-1}" /> satisfying <MathFormula tex="a \cdot a^{-1} \equiv 1 \pmod p" />. By{' '}
+                <strong>Fermat&apos;s Little Theorem</strong>, for any prime <MathFormula tex="p" /> and nonzero{' '}
+                <MathFormula tex="a \bmod p" />, raising <code>a</code> to the power <code>p - 2</code> gives that
+                exact inverse in <MathFormula tex="O(\log p)" /> time. The clever speedup in lines 16–18 computes{' '}
+                <code>pow(...)</code> <em>only once</em> at <code>max_n</code>, then sweeps backward using{' '}
+                <code>(i!)⁻¹ = ((i+1)!)⁻¹ × (i+1)</code>—filling the entire table in linear time so every later query
+                runs in <MathFormula tex="O(1)" />!
               </p>
               <Callout kind="production" title="Pascal DP Table vs. Modular Inverses">
-                When <MathFormula tex="m" /> is <em>composite</em> (not prime, so Fermat’s Little Theorem does not give
-                every factorial an inverse) and <MathFormula tex="n \le 5000" />, compute{' '}
-                <MathFormula tex="\binom{n}{k} \bmod m" /> directly via Pascal’s recurrence{' '}
-                <code>C[i][j] = (C[i-1][j-1] + C[i-1][j]) % m</code> using only addition!
+                When the modulus <MathFormula tex="m" /> is <em>composite</em> (not prime, so Fermat&apos;s Little
+                Theorem does not guarantee an inverse for every factorial) and <MathFormula tex="n \le 5000" />, build
+                Pascal&apos;s Triangle directly via <code>C[i][j] = (C[i-1][j-1] + C[i-1][j]) % m</code> using only
+                integer addition!
               </Callout>
             </>
           ),
@@ -835,10 +1181,12 @@ class ModComb:
           notes: (
             <>
               <p>
-                What if there were ALSO an upper bound, such as <MathFormula tex="x_1 \le 5" />? Stars-and-Bars alone
-                handles lower bounds; upper bounds require subtracting the violating cases via the{' '}
-                <strong>Inclusion–Exclusion Principle (IEP)</strong> or extracting a polynomial coefficient via{' '}
-                <strong>Ordinary Generating Functions (OGFs)</strong>—covered in Topic 4.2!
+                Notice how cleanly the quota shift works: once you satisfy every minimum upfront, you never have to
+                worry about invalid negative counts again. What if a router <em>also</em> enforced an upper cap, like{' '}
+                <MathFormula tex="x_1 \le 5" />? Stars-and-Bars alone only handles lower bounds—to enforce upper caps
+                you subtract violating cases (<MathFormula tex="x_1 \ge 6" />) using the{' '}
+                <strong>Inclusion–Exclusion Principle</strong> or encode each server&apos;s allowed counts in an{' '}
+                <strong>Ordinary Generating Function</strong>, both introduced next in this chapter.
               </p>
             </>
           ),
@@ -904,13 +1252,52 @@ class ModComb:
           notes: (
             <>
               <p>
-                Notice that the <strong>Pigeonhole Principle (PHP)</strong> is inherently <em>non-constructive</em>: it
-                proves a crowded bucket or collision exists without telling you which bucket it is.
+                The <strong>Pigeonhole Principle (PHP)</strong> sounds almost laughably obvious—if you stuff 5 pigeons
+                into 4 holes, at least one hole holds <MathFormula tex="\lceil 5/4 \rceil = 2" /> pigeons (here{' '}
+                <MathFormula tex="\lceil x \rceil" /> means <em>ceiling</em>, rounding <code>x</code> up to the next
+                whole integer). Its superpower is proving something <em>must</em> exist even when the system looks huge
+                and messy—and notice it is <strong>non-constructive</strong>: it guarantees a crowded bucket exists
+                without telling you which bucket holds the collision.
+              </p>
+              <p>
+                Trace the <strong>Erdős–Szekeres</strong> diagram above element by element to see how clever labeling
+                unlocks PHP. Our sequence <code>[4, 2, 5, 1, 3]</code> has <code>mn + 1 = 2·2 + 1 = 5</code> distinct
+                numbers. Tag each element with a pair <MathFormula tex="(a_i, b_i)" />: the length of the{' '}
+                <strong>Longest Increasing Subsequence (LIS)</strong> ending at that element, and the length of the{' '}
+                <strong>Longest Decreasing Subsequence (LDS)</strong> ending there. Let&apos;s trace all five:
+              </p>
+              <ul>
+                <li>
+                  <strong>4:</strong> nothing before it, so <code>(1, 1)</code>.
+                </li>
+                <li>
+                  <strong>2:</strong> smaller than 4 (<code>4 &gt; 2</code> extends decreasing), so <code>(1, 2)</code>.
+                </li>
+                <li>
+                  <strong>5:</strong> larger than 4 and 2 (extends increasing), so <code>(2, 1)</code>.
+                </li>
+                <li>
+                  <strong>1:</strong> smaller than 4, 2, and 5—extending <code>4 &gt; 2 &gt; 1</code> gives{' '}
+                  <code>(1, 3)</code>! That already beats the 2×2 grid!
+                </li>
+                <li>
+                  <strong>3:</strong> larger than 2 (<code>2 &lt; 3</code> ⇒ LIS = 2) and smaller than 4 or 5 (⇒ LDS = 2),
+                  giving <code>(2, 2)</code>.
+                </li>
+              </ul>
+              <p>
+                Why can two positions <MathFormula tex="i &lt; j" /> <em>never</em> share the same pair? Since all
+                numbers are distinct, either <MathFormula tex="x_i &lt; x_j" /> (so you can tack <MathFormula tex="x_j" />{' '}
+                onto the LIS ending at <MathFormula tex="i" />, forcing <MathFormula tex="a_j \ge a_i + 1" />) or{' '}
+                <MathFormula tex="x_i &gt; x_j" /> (forcing <MathFormula tex="b_j \ge b_i + 1" />). Thus 5 distinct
+                labels cannot squeeze into the <code>2 × 2 = 4</code> holes of <code>{'{1,2} × {1,2}'}</code>—at least
+                one coordinate must hit <code>3</code>!
               </p>
               <Callout kind="invariant" title="Hash Table Bucket Lower Bound">
                 Even with an ideal uniform hash function, storing <MathFormula tex="N" /> keys in an array of{' '}
-                <MathFormula tex="k" /> buckets guarantees maximum chain length <MathFormula tex="\ge \lceil N / k \rceil" />.
-                When <MathFormula tex="N = k + 1" /> (load factor just above 1), a collision is 100% deterministic.
+                <MathFormula tex="k" /> buckets guarantees maximum chain length{' '}
+                <MathFormula tex="\ge \lceil N / k \rceil" />. When <MathFormula tex="N = k + 1" /> (load factor just
+                above 1), a collision is 100% deterministic.
               </Callout>
             </>
           ),
@@ -1008,26 +1395,37 @@ class ModComb:
           notes: (
             <>
               <p>
-                Two of the sharpest computer science reality checks come straight from counting slots:
+                This slide turns Pigeonhole counting into two of the most practical engineering sanity checks in all of
+                computer science.
               </p>
-              <ul>
-                <li>
-                  <strong>Why 64-bit hashes are unsafe for content-addressed deduplication at scale:</strong> By the{' '}
-                  <strong>Birthday Paradox</strong>, a system storing only <MathFormula tex="5 \times 10^9" /> blocks
-                  under a 64-bit hash already crosses 50% collision probability—silently corrupting deduplicated data!
-                  Production stores (Git, ZFS, CAS) use 128-bit to 256-bit cryptographic digests (such as Secure Hash
-                  Algorithm 256-bit, SHA-256) so <MathFormula tex="\sqrt{N} \ge 2^{128}" />.
-                </li>
-                <li>
-                  <strong>Why "universal lossless compression" scams are mathematically impossible:</strong> Any lossless
-                  compressor <MathFormula tex="C" /> must be an injection (otherwise two files map to the same compressed
-                  output and decompression is ambiguous). Since there are <MathFormula tex="2^L" /> binary files of
-                  length <MathFormula tex="L" /> but only <MathFormula tex="\sum_{j=0}^{L-1} 2^j = 2^L - 1" /> binary
-                  strings of length <MathFormula tex="&lt; L" />, PHP guarantees at least one <MathFormula tex="L" />-bit
-                  file cannot shrink! Worse, if even one file shrinks, <em>some</em> file must strictly grow by at least
-                  1 bit (real formats like gzip/Zstandard add a small header to incompressible random blocks).
-                </li>
-              </ul>
+              <p>
+                First, trace the red diagram on top for <strong>lossless compression impossibility</strong> using tiny{' '}
+                <MathFormula tex="L = 3" />-bit files. The left box holds all <MathFormula tex="2^3 = 8" /> three-bit
+                inputs (<code>000</code> through <code>111</code>). Because decompression must recover the exact
+                original file, a lossless compressor must be <strong>injective</strong> (never send two different inputs
+                to the same output). Now count the right box—every strictly shorter binary string of length 0, 1, or 2:
+                the empty string <code>ε</code> (1), length-1 strings <code>0, 1</code> (2), and length-2 strings{' '}
+                <code>00, 01, 10, 11</code> (4). Total = <MathFormula tex="1 + 2 + 4 = 7 = 2^3 - 1" /> slots! Eight
+                pigeons cannot squeeze into seven holes without colliding. Even across variable-length files{' '}
+                <MathFormula tex="\{0,1\}^{\le L}" />, shrinking even <em>one</em> file below length{' '}
+                <MathFormula tex="L" /> steals one shorter slot, leaving too few shorter slots for the{' '}
+                <MathFormula tex="2^L - 1" /> files that already had length <MathFormula tex="&lt; L" />—so some other
+                file <em>must</em> expand (which is why real tools like gzip/Zstandard add a tiny framing header to
+                random incompressible blocks).
+              </p>
+              <p>
+                Second, look at the bar chart and derivation below for the <strong>Birthday Paradox</strong>. While
+                deterministic PHP waits until <MathFormula tex="N + 1" /> items to guarantee a collision, random inputs
+                collide much sooner because <em>every pair</em> of items gets a chance to match: <MathFormula tex="k" />{' '}
+                items create <MathFormula tex="\binom{k}{2} = \frac{k(k-1)}{2}" /> pairs! For{' '}
+                <MathFormula tex="N = 365" /> birthdays, just <code>k = 23</code> people produce <code>253</code>{' '}
+                pairs—already enough to cross a 50% collision chance. Using the clean inequality{' '}
+                <MathFormula tex="1 - x \le e^{-x}" /> in the Derivation yields the universal rule of thumb{' '}
+                <MathFormula tex="k \approx 1.177\sqrt{N}" />: for a 64-bit hash, only{' '}
+                <MathFormula tex="5.1 \times 10^9" /> blocks cross 50% collision risk—dangerously unsafe for global
+                content-addressed storage! Production systems (Git, ZFS, deduplication stores) step up to 128-bit or
+                256-bit cryptographic digests (such as SHA-256) so <MathFormula tex="\sqrt{N} \ge 2^{128}" />.
+              </p>
             </>
           ),
           terms: ['Birthday Paradox Bound', 'Lossless Compression Impossibility'],

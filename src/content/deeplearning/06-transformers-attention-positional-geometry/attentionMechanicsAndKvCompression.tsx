@@ -22,7 +22,7 @@ const MHA_FORWARD_CODE = `def causal_mha_forward(X, W_q, W_k, W_v, W_o, n_heads)
 
     # 2. Scaled dot-product logits: (B, H, T, T)
     scores = (Q @ K.transpose(-2, -1)) / math.sqrt(d_h)
-    causal_mask = torch.triu(torch.ones(T, T, dtype=torch.bool), diagonal=1)
+    causal_mask = torch.triu(torch.ones(T, T, dtype=torch.bool, device=X.device), diagonal=1)
     scores = scores.masked_fill(causal_mask, float('-inf'))
 
     # 3. Row-wise softmax weights & value aggregation
@@ -287,6 +287,14 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
                     tex="\mathrm{Attn}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M_{\text{causal}}\right) V, \qquad (M_{\text{causal}})_{i,j} = \begin{cases} 0 & j \le i \\ -\infty & j > i \end{cases}"
                     display
                   />
+                  <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', marginTop: '0.35rem', lineHeight: 1.45 }}>
+                    <strong>Key symbols:</strong> <strong>Q</strong> (<em>Queries</em>, what token <MathFormula tex="i" /> seeks),{' '}
+                    <strong>K</strong> (<em>Keys</em>, what token <MathFormula tex="j" /> advertises),{' '}
+                    <strong>V</strong> (<em>Values</em>, payload blended into the output),{' '}
+                    <MathFormula tex="d_k" /> (key/query vector width),{' '}
+                    <strong>softmax</strong> (<MathFormula tex="\mathrm{softmax}(z)_j = e^{z_j}/\sum_m e^{z_m}" />, normalizing each row to probabilities summing to 1), and{' '}
+                    <strong>causal mask</strong> <MathFormula tex="M_{\text{causal}}" /> (fills future slots <MathFormula tex="j > i" /> with <MathFormula tex="-\infty" /> so <MathFormula tex="e^{-\infty}=0" />).
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -294,18 +302,22 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Recurrent networks compress an unbounded prefix <MathFormula tex="(x_1, \dots, x_t)" /> through a
-                fixed-width vector <MathFormula tex="\mathbf{h}_t \in \mathbb{R}^d" />, creating a{' '}
-                <MathFormula tex="O(T)" /> sequential bottleneck and exponential memory decay. Self-attention instead
-                projects each token into a <strong>Query</strong> (<MathFormula tex="q_i" /> = what am I looking for?),{' '}
-                <strong>Key</strong> (<MathFormula tex="k_j" /> = what do I advertise?), and <strong>Value</strong> (
-                <MathFormula tex="v_j" /> = what payload do I transfer?).
+                Think of attention as a differentiable dictionary lookup that replaces the sequential bottleneck of
+                earlier recurrent networks (Chapter 5). Instead of squeezing an entire prefix{' '}
+                <MathFormula tex="(x_1,\dots,x_t)" /> through one fixed hidden state, every token simultaneously emits a{' '}
+                <strong>Query</strong> (<MathFormula tex="q_i" />), <strong>Key</strong> (<MathFormula tex="k_j" />),
+                and <strong>Value</strong> (<MathFormula tex="v_j" />), letting any two tokens communicate in a single{' '}
+                <MathFormula tex="O(1)" /> hop.
               </p>
               <p>
-                In the worked 3-token trace above (<MathFormula tex="d_k = 2" />), token 3 aligns twice as strongly
-                with <MathFormula tex="k_3 = [1, 1]^\top" /> (<MathFormula tex="q_3^\top k_3 / \sqrt{2} = 1.414" />) as
-                with <MathFormula tex="k_1, k_2" /> (<MathFormula tex="0.707" />), assigning{' '}
-                <MathFormula tex="a_3 = 0.504" /> regardless of token distance.
+                Trace <strong>Panel A</strong> from top to bottom with <MathFormula tex="d_k = 2" /> (so{' '}
+                <MathFormula tex="1/\sqrt{2} \approx 0.707" />): query <MathFormula tex="q_3 = [1, 1]^\top" /> scores{' '}
+                <MathFormula tex="0.71" /> against <MathFormula tex="k_1, k_2" /> and <MathFormula tex="1.41" /> against{' '}
+                <MathFormula tex="k_3" />. Applying row-wise softmax turns those logits into weights{' '}
+                <MathFormula tex="[0.248, 0.248, 0.504]" />, which blend <MathFormula tex="v_1, v_2, v_3" /> into{' '}
+                <MathFormula tex="y_3 = [1.504, 2.000]^\top" />. Now look at <strong>Panel B</strong>: the{' '}
+                <MathFormula tex="3 \times 3" /> lower-triangular causal mask sets future entries (<MathFormula tex="j > i" />)
+                to <MathFormula tex="-\infty" /> before softmax so token <MathFormula tex="t" /> can never peek ahead.
               </p>
             </>
           ),
@@ -359,7 +371,7 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
                   Softmax satisfies <MathFormula tex="\mathrm{softmax}(\mathbf{z} + c\mathbf{1}) = \mathrm{softmax}(\mathbf{z})" />,
                   so uniform bias offsets cancel—but multiplying logits by <MathFormula tex="\sqrt{d_k}" /> acts as inverse
                   temperature <MathFormula tex="\beta = \sqrt{d_k}" />, driving Shannon entropy{' '}
-                  <MathFormula tex="H(\mathbf{a}) \to 0" />.
+                  <MathFormula tex="H(\mathbf{a}) = -\sum_j a_j \log a_j \to 0" />.
                 </Callout>
               </Fragment>
             </div>
@@ -367,12 +379,20 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what happens in <MathFormula tex="\mu\text{P}" /> (Chapter 3): when scaling model width{' '}
-                <MathFormula tex="d_{\text{model}}" /> while holding head dimension <MathFormula tex="d_h" /> fixed,
-                maximal-update parameterization actually recommends <MathFormula tex="1/d_h" /> attention scaling
-                instead of <MathFormula tex="1/\sqrt{d_h}" /> if <MathFormula tex="W_Q, W_K" /> are trained in the
-                feature-learning regime where query-key inner products correlate <MathFormula tex="\Theta(d_h)" /> rather
-                than staying i.i.d. <MathFormula tex="\Theta(\sqrt{d_h})" />.
+                Walk through the four derivation steps in order. Step 1 starts from unit-variance coordinates after
+                normalization and standard initialization, so each product <MathFormula tex="q_i k_i" /> has mean 0.
+                Step 2 uses independence to show each product has variance 1. In Step 3, adding{' '}
+                <MathFormula tex="d_k" /> uncorrelated terms multiplies variance linearly to <MathFormula tex="d_k" />—so
+                at <MathFormula tex="d_k = 128" />, the standard deviation of raw dot products already hits{' '}
+                <MathFormula tex="\sqrt{128} \approx 11.31" />.
+              </p>
+              <p>
+                Step 4 restores unit variance by dividing by <MathFormula tex="\sqrt{d_k}" />. Without that factor,
+                one logit easily towers over its neighbors, pushing <MathFormula tex="\mathbf{a}" /> toward a one-hot
+                vector where the Jacobian <MathFormula tex="\mathrm{diag}(\mathbf{a}) - \mathbf{a}\mathbf{a}^\top" />{' '}
+                vanishes and blocks learning. In the <MathFormula tex="\mu\text{P}" /> feature-learning regime
+                (Chapter 3), where queries and keys correlate <MathFormula tex="\Theta(d_h)" /> instead of staying
+                independent, scaling by <MathFormula tex="1/d_h" /> tightens this bound even further.
               </p>
             </>
           ),
@@ -395,34 +415,42 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
                 steps={[
                   {
                     title: 'Split d_model into H Independent Subspaces',
-                    lines: [6, 7, 8],
+                    lines: [7, 8, 9],
                     tag: 'Reshape',
                     explanation:
                       'Reshapes (B, T, d_model) into (B, H, T, d_h) so each head attends over a d_h-dimensional subspace independently in parallel.',
                   },
                   {
                     title: 'Scaled Logits & Lower-Triangular Causal Mask',
-                    lines: [11, 12, 13],
+                    lines: [12, 13, 14],
                     tag: 'Masking',
                     explanation:
-                      'Computes QK^T / √d_h of shape (B, H, T, T) and fills future positions j > i with -∞ before softmax so token i cannot peek at future tokens.',
+                      'Computes QK^T / √d_h of shape (B, H, T, T) and fills future positions j > i with -∞ (matching X.device) before softmax so token i cannot peek ahead.',
                   },
                   {
                     title: 'Softmax Weights & Value Aggregation',
-                    lines: [16, 17],
+                    lines: [17, 18],
                     tag: 'Routing',
                     explanation:
                       'Row-wise softmax produces convex combination weights (sum=1 per query), then multiplies by V to blend d_h-dimensional value vectors.',
                   },
                   {
                     title: 'Head Concatenation & Output Projection W_o',
-                    lines: [20],
+                    lines: [21],
                     tag: 'Mix',
                     explanation:
                       'Concatenates all H heads back to (B, T, H·d_h) and mixes across head subspaces via W_o ∈ ℝ^{d_model × d_model}.',
                   },
                 ]}
               />
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', padding: '0.45rem 0.7rem', background: 'var(--bg-subtle)', borderRadius: 8, border: '1px solid var(--border)', lineHeight: 1.45 }}>
+                <strong>Tensor shape legend:</strong> <code className="mono">B</code> = batch size ·{' '}
+                <code className="mono">T</code> = sequence length (tokens) ·{' '}
+                <code className="mono">H</code> = <code className="mono">n_heads</code> (parallel attention heads) ·{' '}
+                <code className="mono">d_model</code> = residual stream width ·{' '}
+                <code className="mono">d_h = d_model / H</code> = per-head key/query/value dimension ·{' '}
+                <code className="mono">W_q, W_k, W_v, W_o</code> ∈ <MathFormula tex="\mathbb{R}^{d_{\text{model}} \times d_{\text{model}}}" />.
+              </div>
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
@@ -432,6 +460,10 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
                     tex="\mathbf{h}'_l = \mathbf{h}_l + \mathrm{MHA}\!\left(\mathrm{RMSNorm}(\mathbf{h}_l)\right), \qquad \mathbf{h}_{l+1} = \mathbf{h}'_l + \mathrm{SwiGLU}\!\left(\mathrm{RMSNorm}(\mathbf{h}'_l)\right)"
                     display
                   />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.3rem', lineHeight: 1.4 }}>
+                    <strong>Pre-LN</strong> (<em>Pre-Layer Normalization</em>) normalizes inputs <em>before</em> each sublayer while keeping the residual path unnormalized.{' '}
+                    <strong>RMSNorm</strong> = Root Mean Square Normalization; <strong>MHA</strong> = Multi-Head Attention; <strong>SwiGLU</strong> = Swish-Gated Linear Unit feed-forward network.
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -439,11 +471,19 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Xiong et al. (ICML 2020) proved why <strong>Post-LN</strong> (<MathFormula tex="\mathrm{LN}(x + f(x))" />)
-                requires learning-rate warmup: at initialization, Post-LN gradients near the output layer scale as{' '}
-                <MathFormula tex="O(1)" /> while earlier layers shrink, creating severe instability without careful warmup.{' '}
-                <strong>Pre-LN</strong> keeps a clean additive identity path from input embeddings to the final unembedding
-                head, enabling stable training at 100+ layers.
+                Step through <code>causal_mha_forward</code> line by line and watch the tensor shapes transform. Lines
+                7–9 project the input <MathFormula tex="X" /> of shape <code>(B, T, d_model)</code> and transpose the
+                head dimension forward to <code>(B, H, T, d_h)</code> so batched matrix multiplication runs all{' '}
+                <MathFormula tex="H" /> heads in parallel. Lines 12–14 form the <code>(B, H, T, T)</code> attention logit
+                matrix and allocate <code>causal_mask</code> on <code>device=X.device</code> so GPU runs never trigger a
+                device mismatch. Lines 17–18 normalize rows and blend <code>V</code>, and line 21 stitches the heads
+                back together through <MathFormula tex="W_o" />.
+              </p>
+              <p>
+                Below the code, notice the Pre-LN equations: Xiong et al. (ICML 2020) showed that older{' '}
+                <strong>Post-LN</strong> (<MathFormula tex="\mathrm{LN}(x + f(x))" />) creates large output-layer
+                gradients that require delicate warmup, whereas Pre-LN preserves a direct additive identity highway from
+                embeddings to the final logit head.
               </p>
             </>
           ),
@@ -503,10 +543,11 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
                     display
                   />
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
-                    <strong>QK-Norm</strong> (used in Gemma 2/3, OLMo 2, Qwen3) bounds{' '}
+                    <strong>QK-Norm</strong> (<em>Query–Key Normalization</em>; used in Gemma 2/3, OLMo 2, Qwen3) bounds{' '}
                     <MathFormula tex="\|\tilde{q}_i\|_2, \|\tilde{k}_j\|_2" /> independently of parameter scale, decoupling
                     attention sharpness from weight-norm drift; <strong>Softmax-1</strong> (<MathFormula tex="+1" /> in
-                    the denominator) offers an explicit zero-dump slot to reduce attention sinks.
+                    the denominator) offers an explicit zero-dump slot to reduce attention sinks. Here{' '}
+                    <MathFormula tex="H(\mathbf{a}) = -\sum_j a_j \log a_j" /> is Shannon entropy.
                   </div>
                 </div>
               </Fragment>
@@ -515,10 +556,19 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                In production frontier runs (&gt;10B–100B+ parameters), <strong>QK-Norm</strong> is one of the highest-ROI
-                stability interventions: without it, training at aggressive learning rates or BF16 precision often shows
-                attention logit norms climbing past 50–100 before a loss spike. Applying per-head RMSNorm to{' '}
-                <MathFormula tex="Q" /> and <MathFormula tex="K" /> right before RoPE bounds cosine-like alignment cleanly.
+                Even when you scale dot products by <MathFormula tex="1/\sqrt{d_h}" /> at step 0, long training runs can
+                still fail in the two ways shown above. In the <strong>left panel</strong>, AdamW pushes weight norms{' '}
+                <MathFormula tex="\|W_Q\|_2, \|W_K\|_2" /> upward over tens of thousands of steps, inflating logits far
+                past 10 until Shannon entropy <MathFormula tex="H(\mathbf{a})" /> collapses and loss spikes. In the{' '}
+                <strong>right panel</strong>, softmax forces weights to sum to 1, so idle heads dump leftover mass onto
+                the <em>Beginning-of-Sequence</em> token (<code className="mono">&lt;BOS&gt;</code>) as a safe “no-op”
+                parking slot (a behavior we also inspect mechanistically in Chapter 14).
+              </p>
+              <p>
+                The bottom panel shows the standard frontier remedy: <strong>QK-Norm</strong> normalizes each head’s{' '}
+                <MathFormula tex="Q" /> and <MathFormula tex="K" /> vectors with RMSNorm right before rotary encoding and
+                dot-product scoring, capping logit growth regardless of weight scale. Soft-capping via{' '}
+                <MathFormula tex="c\tanh(\cdot/c)" /> enforces a smooth hard ceiling directly on the logits.
               </p>
             </>
           ),
@@ -623,6 +673,12 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
                     tex="\text{MHA: } 2 H_q d_h \quad \longrightarrow \quad \text{GQA: } 2 H_{kv} d_h \;\; (H_{kv} = H_q / G) \quad \longrightarrow \quad \text{MQA: } 2 d_h \quad \longrightarrow \quad \text{MLA: } d_c + d_h^R"
                     display
                   />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.3rem', lineHeight: 1.45 }}>
+                    <strong>Acronyms:</strong> <strong>KV cache</strong> = saved Key/Value tensors from past tokens so decoding avoids recomputation ·{' '}
+                    <strong>HBM</strong> = High-Bandwidth Memory · <strong>MHA</strong> = Multi-Head Attention ·{' '}
+                    <strong>GQA</strong> = Grouped-Query Attention (<MathFormula tex="G" /> query heads share 1 KV head) ·{' '}
+                    <strong>MQA</strong> = Multi-Query Attention · <strong>MLA</strong> = Multi-Head Latent Attention (latent dim <MathFormula tex="d_c" /> + decoupled rotary dim <MathFormula tex="d_h^R" />).
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -630,13 +686,20 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                During autoregressive decoding of token <MathFormula tex="T+1" />, each attention layer computes a single
-                query vector per head and must load every cached key and value vector from steps{' '}
-                <MathFormula tex="1 \dots T" />. At <MathFormula tex="L = 64, H_q = 64, d_h = 128" />, standard MHA
-                stores <MathFormula tex="2 \times 64 \times 128 = 16{,}384" /> scalars per token per layer — over{' '}
-                <MathFormula tex="2.09\text{ MB}" /> per token in BF16 across the model, meaning a single{' '}
-                <MathFormula tex="128\text{K}" /> context sequence consumes <MathFormula tex="268\text{ GB}" /> of KV
-                state alone!
+                Read the four architecture cards in the diagram from left to right. During autoregressive decoding,
+                generating token <MathFormula tex="T+1" /> requires reading every cached Key and Value vector from
+                steps <MathFormula tex="1 \dots T" /> across all <MathFormula tex="L" /> layers—making inference
+                severely HBM-bandwidth bound rather than compute bound.
+              </p>
+              <p>
+                Plug in realistic frontier dimensions (<MathFormula tex="L = 64, H_q = 64, d_h = 128" /> in 2-byte
+                BF16): <strong>MHA</strong> keeps a separate KV pair per query head, totaling{' '}
+                <MathFormula tex="2 \times 64 \times 128 = 16{,}384" /> scalars per token per layer (
+                <MathFormula tex="2.10\text{ MB}" /> per token across all 64 layers, or{' '}
+                <MathFormula tex="268\text{ GB}" /> for one 128K prompt!). <strong>GQA</strong> merges groups of{' '}
+                <MathFormula tex="G" /> queries onto one KV pair, <strong>MQA</strong> collapses all queries onto a
+                single KV pair, and <strong>MLA</strong> compresses K and V jointly into a tiny 576-element latent
+                record while keeping every query head expressive.
               </p>
             </>
           ),
@@ -704,8 +767,8 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
                 <Callout kind="production" title="Mean-Pooling Uptraining & Tensor-Parallel Constraint">
                   Ainslie et al. (2023) showed an existing MHA checkpoint can be uptrained into GQA by mean-pooling the{' '}
                   <MathFormula tex="G" /> key/value heads inside each group for ~5% of pre-training tokens. Note that in
-                  distributed serving, setting <MathFormula tex="H_{kv} \ge \text{TP}" /> avoids replicating KV heads across
-                  tensor-parallel ranks.
+                  distributed serving, setting <MathFormula tex="H_{kv} \ge \text{TP}" /> (where{' '}
+                  <strong>TP</strong> = Tensor-Parallelism degree) avoids replicating KV heads across GPUs.
                 </Callout>
               </Fragment>
             </div>
@@ -713,11 +776,17 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the capacity limitation of MQA and GQA: every query head inside a group must read the{' '}
-                <em>identical</em> <MathFormula tex="d_h" />-dimensional key and value vector. Even with GQA-8, total KV
-                rank per token is capped at <MathFormula tex="8 d_h" /> for keys and <MathFormula tex="8 d_h" /> for
-                values, limiting head diversity compared to full MHA unless we instead compress via a shared{' '}
-                <em>joint</em> low-rank subspace.
+                Compare the four bars on the logarithmic chart from top to bottom. Moving from <strong>MHA</strong>{' '}
+                (16,384 scalars/token/layer) to <strong>GQA-8</strong> (2,048 scalars) slashes KV memory and HBM read
+                bandwidth by <MathFormula tex="8\times" />—which is why Llama-3, Gemma-2, and Qwen2 adopted GQA-8 as
+                their dense default. <strong>MQA</strong> shrinks further to just 256 scalars (<MathFormula tex="64\times" />{' '}
+                smaller), but forcing all 64 query heads to share one Key and Value often degrades retrieval quality.
+              </p>
+              <p>
+                Look at the green <strong>DeepSeek MLA</strong> bar at 576 scalars: it beats GQA-8 by another{' '}
+                <MathFormula tex="3.56\times" /> without imposing head-sharing rank collapse. Why? In GQA, every head
+                inside a group sees the <em>exact same</em> <MathFormula tex="d_h" />-dimensional vector, whereas MLA
+                learns a joint compressed latent that each head expands into its own distinct subspace.
               </p>
             </>
           ),
@@ -760,10 +829,7 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
               />
               <Fragment index={1}>
                 <Callout kind="research" title="Why MLA Beats GQA on Both Perplexity & Cache Size">
-                  Unlike GQA—which forces <MathFormula tex="G" /> heads to share identical key/value vectors—MLA lets
-                  every head <MathFormula tex="h \in \{1,\dots,H_q\}" /> project a distinct subspace via{' '}
-                  <MathFormula tex="W_h^{UK}, W_h^{UV}" /> from the shared <MathFormula tex="512" />-D latent, achieving
-                  stronger validation loss than full MHA while storing 96.5% fewer cache elements (DeepSeek-AI, 2024).
+                  <strong>Matrix absorption</strong> means folding the static up-projection matrices (<MathFormula tex="W_h^{UK}, W_h^{UV}" />) into adjacent layers (<MathFormula tex="W_h^{UQ}, W_h^O" />) at inference so full K and V are never materialized in cache. Unlike GQA—which forces <MathFormula tex="G" /> heads to share identical key/value vectors—MLA lets every head <MathFormula tex="h \in \{1,\dots,H_q\}" /> project a distinct subspace from the shared <MathFormula tex="512" />-D latent <MathFormula tex="\mathbf{c}_t^{KV}" /> (projected down by <MathFormula tex="W^{DKV}" />), achieving stronger validation loss than full MHA with 96.5% fewer cache elements (DeepSeek-AI, 2024).
                 </Callout>
               </Fragment>
             </div>
@@ -771,10 +837,22 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle algebraic requirement for step 3: <MathFormula tex="W_h^{UQ}" /> and{' '}
-                <MathFormula tex="W_h^{UK}" /> can only be fused across <MathFormula tex="(\mathbf{q}_{t,h}^C)^\top \mathbf{k}_{j,h}^C" />{' '}
-                when no position-dependent matrix sits between them! That exact observation leads directly to{' '}
-                <strong>Decoupled RoPE</strong> on the next slide.
+                Follow the four algebraic steps carefully—this is one of the cleverest inference tricks in modern LLM
+                engineering. In <strong>Step 1</strong>, each token’s hidden state <MathFormula tex="\mathbf{h}_t" /> is
+                compressed down to a single shared low-rank latent <MathFormula tex="\mathbf{c}_t^{KV} \in \mathbb{R}^{512}" />{' '}
+                (and optionally a query latent <MathFormula tex="\mathbf{c}_t^Q" /> to save activation memory during
+                training). During prefill (<strong>Step 2</strong>), head-specific matrices{' '}
+                <MathFormula tex="W_h^{UK}, W_h^{UV}" /> expand that latent into full per-head keys and values.
+              </p>
+              <p>
+                At decode time, materializing full K and V for every cached token would erase the memory savings.{' '}
+                <strong>Step 3</strong> avoids that via matrix associativity: we move{' '}
+                <MathFormula tex="(W_h^{UK})^\top" /> onto the query side once per token, producing{' '}
+                <MathFormula tex="\tilde{\mathbf{q}}_{t,h}^C" /> that dots directly against the cached{' '}
+                <MathFormula tex="\mathbf{c}_j^{KV}" />. <strong>Step 4</strong> plays the mirror trick on values,
+                summing <MathFormula tex="\mathbf{c}_j^{KV}" /> first and folding <MathFormula tex="W_h^{UV}" /> into{' '}
+                <MathFormula tex="W_h^O" />. Notice the hidden assumption: nothing position-dependent may sit between{' '}
+                <MathFormula tex="W_h^{UQ}" /> and <MathFormula tex="W_h^{UK}" />!
               </p>
             </>
           ),
@@ -803,13 +881,20 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
             'Putting RoPE inside W^{UK} c_j^{KV} places a position-dependent rotation R_{j−t} between W^{UQ} and W^{UK}, blocking static absorption; splitting off a 64D decoupled rotary key k_t^R restores exact absorption.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <Callout kind="invariant" title="Forward Definition: What Is R_m? (Derived in Section 6.2.1)">
-                Rotary Position Embeddings (RoPE) multiply 2D query/key sub-vectors at position <MathFormula tex="m" />{' '}
-                by an orthogonal <MathFormula tex="2\times 2" /> block-diagonal rotation matrix{' '}
-                <MathFormula tex="R_m" /> satisfying <MathFormula tex="R_t^\top R_j = R_{j-t}" />. Because{' '}
-                <MathFormula tex="R_{j-t}" /> varies with relative offset <MathFormula tex="j - t" /> and does not
-                commute with dense matrices <MathFormula tex="W_h^{UK}" />, it blocks static absorption into{' '}
-                <MathFormula tex="W_h^{UQ}" />.
+              <Callout kind="invariant" title="Forward Definition: RoPE 2×2 Rotation Matrix R_m (Full Derivation in 6.2.1)">
+                <strong>RoPE</strong> (<em>Rotary Position Embeddings</em>) pairs adjacent query/key coordinates at
+                position <MathFormula tex="m" /> and rotates each 2D pair by angle <MathFormula tex="m\theta_i" /> using
+                the orthogonal <MathFormula tex="2\times 2" /> block-diagonal matrix:
+                <MathFormula
+                  tex="R_{m}^{(i)} = \begin{bmatrix} \cos(m\theta_i) & -\sin(m\theta_i) \\ \sin(m\theta_i) & \cos(m\theta_i) \end{bmatrix}, \qquad R_t^\top R_j = R_{j - t}"
+                  display
+                />
+                Applying RoPE directly after up-projection gives{' '}
+                <MathFormula tex="(R_t W_h^{UQ}\mathbf{c}_t^Q)^\top (R_j W_h^{UK}\mathbf{c}_j^{KV}) = (\mathbf{c}_t^Q)^\top (W_h^{UQ})^\top R_{j-t} W_h^{UK}\mathbf{c}_j^{KV}" />.
+                Because dense learned <MathFormula tex="W_h^{UK}" /> does <strong>not</strong> commute with{' '}
+                <MathFormula tex="R_{j-t}" /> (<MathFormula tex="R_{j-t} W_h^{UK} \neq W_h^{UK} R_{j-t}" />) and{' '}
+                <MathFormula tex="R_{j-t}" /> changes for every cached key <MathFormula tex="j" />, static absorption
+                into <MathFormula tex="W_h^{UQ}" /> fails!
               </Callout>
               <StateTrace
                 title="KV Mechanism State Trace (H_q = 64, d_h = 128, per-token per-layer)"
@@ -877,11 +962,21 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the arithmetic of <MathFormula tex="\text{MLA}" /> cache size: <MathFormula tex="\mathbf{c}_t^{KV}" />{' '}
-                has dimension <MathFormula tex="d_c = 512" /> and is shared across all <MathFormula tex="H_q" /> heads;{' '}
-                <MathFormula tex="\mathbf{k}_t^R = \mathrm{RoPE}(W^{KR}\mathbf{h}_t)" /> has dimension{' '}
-                <MathFormula tex="d_h^R = 64" /> and is also shared across all heads (one rotary key vector per token per
-                layer, like MQA). Total cached scalars per token per layer = <MathFormula tex="512 + 64 = 576" />!
+                Before reading Section 6.2.1’s full complex-plane derivation of RoPE, pause on the callout above: the
+                only property you need here is that <MathFormula tex="R_m" /> is a <MathFormula tex="2\times 2" />{' '}
+                rotation matrix whose transpose cancels positions into a relative shift{' '}
+                <MathFormula tex="R_t^\top R_j = R_{j-t}" />. Because a dense learned matrix{' '}
+                <MathFormula tex="W_h^{UK}" /> mixes coordinates across different rotation planes, it cannot swap places
+                with <MathFormula tex="R_{j-t}" />, so matrix absorption breaks if RoPE touches{' '}
+                <MathFormula tex="\mathbf{c}_j^{KV}" />.
+              </p>
+              <p>
+                Walk through the four rows of the <code>StateTrace</code>: MHA keeps 16,384 scalars, GQA-8 cuts to 2,048,
+                and naive MLA with RoPE (red fault row) snaps right back to 16,384 because it must materialize keys!
+                DeepSeek’s green solution splits each head into a position-free content channel (absorbed against{' '}
+                <MathFormula tex="\mathbf{c}_j^{KV}" />, 512 scalars) plus a single shared 64-D rotary key{' '}
+                <MathFormula tex="\mathbf{k}_j^R" /> (like MQA), yielding exactly{' '}
+                <MathFormula tex="512 + 64 = 576" /> cached scalars per token per layer.
               </p>
             </>
           ),

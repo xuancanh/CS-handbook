@@ -309,8 +309,8 @@ function AttentionKvVsSsmStateSvg() {
         y_t = C·h_t
       </text>
 
-      <text x="612" y="102" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--teal)">
-        Memory footprint at S = 1,000,000 tokens == Memory footprint at S = 10 tokens!
+      <text x="612" y="102" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--teal)">
+        State size at S = 1,000,000 tokens == State size at S = 10 tokens!
       </text>
 
       <rect x="432" y="114" width="360" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
@@ -779,13 +779,37 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through those exact byte counts once to lock in why MLA dominates long-context serving
-                economics: at 128K tokens across 61 layers, a single MHA request would burn{' '}
-                <strong>488 GiB</strong> of HBM just for KV cache (requiring six 80 GB GPUs for 1 user!).
-                GQA-8 cuts that to <strong>30.5 GiB</strong>, and MLA slashes it to{' '}
-                <strong>8.58 GiB</strong> in BF16 (or ~4.3 GiB in FP8 KV cache)—with full 128-head
-                representational rank!
+                Walk the three derivation steps in order—then compare the two panel cards below to see why
+                MLA switches execution paths between prefill and decode:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1 — Per-token cache write (one layer, BF16):</strong> Saving only{' '}
+                  <MathFormula tex="c_t^{KV} \in \mathbb{R}^{512}" /> and{' '}
+                  <MathFormula tex="k_t^R \in \mathbb{R}^{64}" /> writes{' '}
+                  <code className="mono">(512 + 64) × 2 B = 1,152 B/tok/layer</code>. By contrast, full
+                  128-head MHA writes <code className="mono">65,536 B</code> (56.9× larger) and GQA-8 writes{' '}
+                  <code className="mono">4,096 B</code> (3.56× larger).
+                </li>
+                <li>
+                  <strong>Step 2 — 128K-context HBM footprint (61 layers):</strong> Multiplying by{' '}
+                  <code className="mono">61 × 131,072</code> blows up MHA to <strong>488 GiB</strong> for a
+                  single user (six 80 GB GPUs!) and GQA-8 to <strong>30.5 GiB</strong>. MLA drops it to{' '}
+                  <strong>8.58 GiB</strong> in BF16 (or ~4.3 GiB in FP8 KV cache) with full 128-head
+                  representational rank.
+                </li>
+                <li>
+                  <strong>Step 3 — Dual-mode panel contrast (Prefill vs. Decode):</strong> The{' '}
+                  <em>left panel (Absorbed Decode)</em> explains why decode folds{' '}
+                  <MathFormula tex="(W^{UK})^T" /> into <MathFormula tex="q" /> even though inner dim{' '}
+                  <code className="mono">512</code> is 4× wider than <code className="mono">128</code>:
+                  memory-bound decode saves 56.9× HBM reads vs. MHA and never materializes{' '}
+                  <MathFormula tex="128 \times 128" /> K/V tensors. The <em>right panel (Unabsorbed Prefill)</em>{' '}
+                  explains why compute-bound long prefill switches <em>back</em>—up-projecting{' '}
+                  <MathFormula tex="c_j^{KV} \to (K, V)" /> inside SRAM-tiled FlashAttention to eliminate
+                  those 4× extra MACs and cut prefill attention FLOPs by ~3×!
+                </li>
+              </ul>
             </>
           ),
           terms: ['Multi-Head Latent Attention (MLA)', 'Weight Absorption'],
@@ -918,6 +942,21 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
                 you understand <em>why</em> MLA has two separate cached tensors (<code className="mono">512 + 64</code>)
                 rather than just memorizing &quot;MLA compresses KV cache.&quot;
               </p>
+              <ul>
+                <li>
+                  <strong>Why (b) is right:</strong> Applying RoPE to <MathFormula tex="k_j = c_j^{KV} W^{UK}" />{' '}
+                  wedges the position-dependent rotation <MathFormula tex="R_{t-j}" /> between{' '}
+                  <MathFormula tex="W^Q" /> and <MathFormula tex="(W^{UK})^T" />, breaking algebraic merge
+                  and forcing full 128-head key decompression at every decode step.
+                </li>
+                <li>
+                  <strong>Why distractors fail:</strong> <strong>(a)</strong> confuses orthogonality with
+                  commutativity—<MathFormula tex="R_{t-j}" /> does <em>not</em> commute with{' '}
+                  <MathFormula tex="(W^{UK})^T" />. <strong>(c)</strong> is unrelated to causal masking.{' '}
+                  <strong>(d)</strong> misreads the bug: the 512-dim latent is still stored; it just cannot
+                  be queried in absorbed mode.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Summary of MLA's 3-Part Architecture">
                 (1) <strong>Low-rank joint KV projection</strong> cuts VRAM capacity &gt;93%; (2){' '}
                 <strong>Weight Absorption</strong> converts that capacity saving into a real decode HBM
@@ -962,8 +1001,75 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           takeaway:
             'Even MLA still grows O(S) linearly with context length—State Space Models break that scaling completely by folding all history into a constant O(1) recurrent state h_t.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <AttentionKvVsSsmStateSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.5rem 0.72rem',
+                  borderColor: 'var(--teal-border)',
+                  background: 'var(--teal-soft)',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--teal)', marginBottom: '0.3rem' }}>
+                  Worked 3-Token Scalar SSM Trace — Fixed 1-Slot State vs. Growing KV Cache
+                </div>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: '0.73rem',
+                    color: 'var(--text-secondary)',
+                    marginBottom: '0.35rem',
+                  }}
+                >
+                  Setup: h₀ = 0, Ā = 0.5, B̄ = 1.0, C = 1.0, input x = [2, 0, 4] · Rule: h_t = 0.5·h_(t−1) + 1.0·x_t, y_t = h_t
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: '0.45rem',
+                    fontSize: '0.73rem',
+                  }}
+                >
+                  {[
+                    {
+                      step: 't = 1 (x₁ = 2)',
+                      calc: 'h₁ = 0.5(0) + 1.0(2) = 2',
+                      mem: 'SSM: 1 scalar (2) · Attn: 1 KV pair',
+                    },
+                    {
+                      step: 't = 2 (x₂ = 0)',
+                      calc: 'h₂ = 0.5(2) + 1.0(0) = 1',
+                      mem: 'SSM: 1 scalar (1) · Attn: 2 KV pairs',
+                    },
+                    {
+                      step: 't = 3 (x₃ = 4)',
+                      calc: 'h₃ = 0.5(1) + 1.0(4) = 4.5',
+                      mem: 'SSM: 1 scalar (4.5) · Attn: 3 KV pairs',
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.step}
+                      style={{
+                        background: 'var(--bg-elevated)',
+                        border: '1px solid var(--border)',
+                        borderRadius: '6px',
+                        padding: '0.32rem 0.48rem',
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, color: 'var(--teal)' }}>{item.step}</div>
+                      <div className="mono" style={{ color: 'var(--text)', fontWeight: 600 }}>
+                        {item.calc}
+                      </div>
+                      <div className="mono" style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>
+                        {item.mem}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1}>
                   <div className="panel-box">
@@ -997,7 +1103,53 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the progression across Chapters 4–8:
+                <strong>Walk the comparison diagram (top):</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Left (amber) — Transformer Attention:</strong> Appends a new{' '}
+                  <code className="mono">k_t v_t</code> block onto an ever-growing tape{' '}
+                  <code className="mono">k₁v₁ … k_S v_S</code>. Every new query{' '}
+                  <MathFormula tex="q_t" /> scans the entire KV cache (<MathFormula tex="O(S^2)" /> prefill,{' '}
+                  <MathFormula tex="O(S)" /> decode reads), buying <strong>PERFECT</strong> verbatim recall.
+                </li>
+                <li>
+                  <strong>Right (teal) — State Space Model:</strong> Feeds token <MathFormula tex="x_t" />{' '}
+                  into a single fixed-size state box <MathFormula tex="h_t = \bar{A} h_{t-1} + \bar{B} x_t" />{' '}
+                  and reads out <MathFormula tex="y_t = C h_t" />. State footprint at{' '}
+                  <code className="mono">S = 1,000,000</code> equals state footprint at{' '}
+                  <code className="mono">S = 10</code> (<MathFormula tex="O(S)" /> prefill via parallel
+                  scan / chunked SSD, <MathFormula tex="O(1)" /> decode)—at the cost of{' '}
+                  <strong>LOSSY</strong> history compression.
+                </li>
+              </ul>
+              <p>
+                <strong>Walk the 3-token scalar trace step-by-step:</strong> Setting{' '}
+                <MathFormula tex="h_0 = 0,\; \bar{A} = 0.5,\; \bar{B} = 1.0,\; C = 1.0" /> and input{' '}
+                <code className="mono">x = [2, 0, 4]</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>t = 1 (x₁ = 2):</strong>{' '}
+                  <MathFormula tex="h_1 = 0.5(0) + 1.0(2) = 2" />, <MathFormula tex="y_1 = 2" />. Memory:
+                  1 scalar (SSM) vs. 1 KV pair (Attention).
+                </li>
+                <li>
+                  <strong>t = 2 (x₂ = 0):</strong>{' '}
+                  <MathFormula tex="h_2 = 0.5(2) + 1.0(0) = 1" />, <MathFormula tex="y_2 = 1" />. The old
+                  token <code className="mono">x₁ = 2</code> is already decayed by half and blended into the
+                  same single slot—while Attention now holds 2 verbatim pairs.
+                </li>
+                <li>
+                  <strong>t = 3 (x₃ = 4):</strong>{' '}
+                  <MathFormula tex="h_3 = 0.5(1) + 1.0(4) = 4.5" />, <MathFormula tex="y_3 = 4.5" />. Check
+                  the unrolled sum: <MathFormula tex="0.5^2(2) + 0.5(0) + 1.0(4) = 0.5 + 0 + 4 = 4.5" />.
+                  Notice how the SSM overwrote that <strong>1 scalar slot</strong> in place, whereas
+                  Attention grew to 3 pairs (and keeps growing linearly to <MathFormula tex="S" />)!
+                </li>
+              </ul>
+              <p>
+                Notice the progression across Chapters 4–9:
               </p>
               <ul>
                 <li>
@@ -1005,7 +1157,7 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
                   <MathFormula tex="O(S)" /> KV cache (huge constant factor).
                 </li>
                 <li>
-                  <strong>GQA (Ch 4) &amp; DeepSeek MLA (8.2.1):</strong> Shrink the KV-cache constant factor
+                  <strong>GQA (Ch 4) &amp; DeepSeek MLA (9.2.1):</strong> Shrink the KV-cache constant factor
                   by 8×–57×, <em>but memory still grows linearly <MathFormula tex="O(S)" /> forever</em>!
                 </li>
                 <li>
@@ -1326,25 +1478,35 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Use this decision matrix when selecting or sizing a frontier model stack:
+                Read the matrix left-to-right when sizing a frontier model stack—every row trades{' '}
+                <strong>active compute</strong>, <strong>KV/state bytes</strong>, and{' '}
+                <strong>interconnect topology</strong> against concurrency and context length:
               </p>
               <ul>
                 <li>
                   <strong>Low concurrency / single-node latency:</strong> Dense or moderate Coarse MoE wins
                   because Fine-Grained MoE (<MathFormula tex="E=256" />) stays HBM-bandwidth-bound until
-                  batch size reaches thousands of tokens.
+                  batch size reaches thousands of tokens (note the Decode Roofline column: ~4× larger{' '}
+                  <code className="mono">B</code> for Coarse MoE, <code className="mono">B &gt; 4.7K</code>{' '}
+                  for DeepSeek-V3!).
                 </li>
                 <li>
                   <strong>High-concurrency cloud APIs:</strong> Fine-Grained MoE + MLA with DP-Attention and
                   Wide-EP (<code className="mono">EP=32..320</code>) + EPLB maximizes tokens/dollar while
-                  preserving full lossless attention fidelity.
+                  preserving full lossless attention fidelity at just <code className="mono">1.15 KiB/lay</code>.
                 </li>
                 <li>
                   <strong>Ultra-long-context coding &amp; agentic workloads (128K–1M):</strong> Hybrid
                   Mamba-2 / Gated DeltaNet + periodic full Attention + MoE stacks shrink KV-cache pressure
-                  4×–8× while retaining exact needle/code recall.
+                  4×–8× while retaining exact needle/code recall via periodic Attention layers.
                 </li>
               </ul>
+              <Callout kind="pitfall" title="Precision & Post-Training Trap">
+                Even when expert FFNs are quantized to FP8 or NVFP4, keep router matrix{' '}
+                <MathFormula tex="W_g" /> in FP32/BF16—tiny logit rounding shifts can flip discrete Top-k
+                selections, causing train/inference mismatch and RL (GRPO/PPO) instability unless stabilized
+                with routing replay or frozen routers.
+              </Callout>
             </>
           ),
           terms: ['Hybrid Transformer–SSM', 'Multi-Head Latent Attention (MLA)'],
@@ -1386,6 +1548,14 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Why distractors fail:</strong> <strong>(a)</strong> ignores the pigeonhole limit—a
+                fixed-size SSM state cannot guarantee collision-free storage of arbitrary 100K-token SHA
+                hashes; <strong>(b)</strong> keeps verbatim recall but fails requirement (2) because MHA
+                KV cache explodes to hundreds of GiB per user; <strong>(d)</strong> confuses FFN sparsity
+                with attention memory—Sparse MoE only skips inactive FFN experts, leaving the full MHA KV
+                cache untouched!
+              </p>
               <p>
                 <strong>Chapter 9 Synthesis — How the Pieces Fit Together for Chapter 10:</strong>
               </p>

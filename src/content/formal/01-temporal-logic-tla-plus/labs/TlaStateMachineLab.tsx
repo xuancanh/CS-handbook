@@ -213,7 +213,7 @@ const PRESETS: Record<PresetId, TlaPreset> = {
       {
         id: 's0',
         label: 's0: (try, idle)',
-        sublabel: 'lock=free · P0_En: TRUE',
+        sublabel: 'lock=free · En=T',
         cx: 138,
         cy: 146,
         isInit: true,
@@ -223,7 +223,7 @@ const PRESETS: Record<PresetId, TlaPreset> = {
       {
         id: 's1',
         label: 's1: (try, cs)',
-        sublabel: 'lock=P1 · P0_En: FALSE',
+        sublabel: 'lock=P1 · En=F',
         cx: 416,
         cy: 102,
         inLasso: true,
@@ -231,7 +231,7 @@ const PRESETS: Record<PresetId, TlaPreset> = {
       {
         id: 's2',
         label: 's2: (cs, idle)',
-        sublabel: 'lock=P0 · Goal Reached',
+        sublabel: 'lock=P0 · Goal ✓',
         cx: 688,
         cy: 168,
         isGoal: true,
@@ -242,8 +242,8 @@ const PRESETS: Record<PresetId, TlaPreset> = {
         from: 's0',
         to: 's1',
         label: 'P1_Enter (disables P0!)',
-        labelX: 262,
-        labelY: 84,
+        labelX: 252,
+        labelY: 74,
         path: 'M 208 130 Q 275 100 344 102',
         inLasso: true,
       },
@@ -387,7 +387,7 @@ export function TlaStateMachineLab() {
   return (
     <CustomLab
       title="TLA+ State Machine, Fairness & Counterexample Lab"
-      badge="Model Checker · POE"
+      badge="Model Checker · Predict → Observe → Explain"
       actions={
         <>
           <button
@@ -617,9 +617,9 @@ export function TlaStateMachineLab() {
                       opacity={sfEliminatesLasso ? 0.35 : 1}
                     />
                     <rect
-                      x={edge.labelX - Math.max(40, edge.label.length * 3.1 + 8)}
+                      x={edge.labelX - Math.max(44, edge.label.length * 3.1 + 12)}
                       y={edge.labelY - 11}
-                      width={Math.max(80, edge.label.length * 6.2 + 16)}
+                      width={Math.max(88, edge.label.length * 6.2 + 24)}
                       height="16"
                       rx="4"
                       fill="var(--bg-elevated)"

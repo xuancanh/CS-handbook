@@ -411,14 +411,14 @@ const PRESETS: Record<PresetId, LabPreset> = {
         metricLeft: 'Online query: S -> T',
         metricRight: 'Rule: climb rank only',
         nodes: [
-          { id: 'S', x: 96, y: 154, subtitle: 'rank=2 (src)', state: 'frontier' },
-          { id: 'V', x: 275, y: 154, subtitle: 'rank=1 (valley)', state: 'bypassed' },
-          { id: 'M', x: 450, y: 92, subtitle: 'rank=4 (apex)', state: 'unvisited' },
-          { id: 'W', x: 450, y: 218, subtitle: 'rank=3', state: 'unvisited' },
-          { id: 'T', x: 740, y: 154, subtitle: 'rank=2 (dst)', state: 'frontier' },
+          { id: 'S', x: 96, y: 154, subtitle: 'r=2 (src)', state: 'frontier' },
+          { id: 'V', x: 275, y: 154, subtitle: 'r=1 (valley)', state: 'bypassed' },
+          { id: 'M', x: 450, y: 92, subtitle: 'r=4 (apex)', state: 'unvisited' },
+          { id: 'W', x: 450, y: 218, subtitle: 'r=3', state: 'unvisited' },
+          { id: 'T', x: 740, y: 154, subtitle: 'r=2 (dst)', state: 'frontier' },
         ],
         edges: [
-          { from: 'S', to: 'V', label: 'w = 2 (down)', pillX: 185, pillY: 134, tone: 'normal', dashed: true },
+          { from: 'S', to: 'V', label: 'w=2 (down)', pillX: 185, pillY: 120, tone: 'normal', dashed: true },
           { from: 'V', to: 'M', label: 'w = 3', pillX: 362, pillY: 142, tone: 'normal', dashed: true },
           {
             from: 'S',
@@ -449,14 +449,14 @@ const PRESETS: Record<PresetId, LabPreset> = {
         metricLeft: 'd_fwd[M]=5, d_fwd[W]=6',
         metricRight: 'V skipped (downward edge)',
         nodes: [
-          { id: 'S', x: 96, y: 154, subtitle: 'rank=2 d=0', state: 'settled' },
-          { id: 'V', x: 275, y: 154, subtitle: 'rank=1 (skipped)', state: 'bypassed' },
-          { id: 'M', x: 450, y: 92, subtitle: 'r=4 d_fwd=5', state: 'frontier' },
-          { id: 'W', x: 450, y: 218, subtitle: 'r=3 d_fwd=6', state: 'frontier' },
-          { id: 'T', x: 740, y: 154, subtitle: 'rank=2 d_bwd=0', state: 'frontier' },
+          { id: 'S', x: 96, y: 154, subtitle: 'r=2 d=0', state: 'settled' },
+          { id: 'V', x: 275, y: 154, subtitle: 'r=1 (skip)', state: 'bypassed' },
+          { id: 'M', x: 450, y: 92, subtitle: 'r=4 fwd=5', state: 'frontier' },
+          { id: 'W', x: 450, y: 218, subtitle: 'r=3 fwd=6', state: 'frontier' },
+          { id: 'T', x: 740, y: 154, subtitle: 'r=2 bwd=0', state: 'frontier' },
         ],
         edges: [
-          { from: 'S', to: 'V', label: 'ignored', pillX: 185, pillY: 134, tone: 'normal', dashed: true },
+          { from: 'S', to: 'V', label: 'ignored', pillX: 185, pillY: 120, tone: 'normal', dashed: true },
           { from: 'V', to: 'M', label: 'w = 3', pillX: 362, pillY: 142, tone: 'normal', dashed: true },
           {
             from: 'S',
@@ -486,14 +486,14 @@ const PRESETS: Record<PresetId, LabPreset> = {
         metricLeft: 'd_bwd[M]=4, d_bwd[W]=5',
         metricRight: 'Both passes meet at M & W',
         nodes: [
-          { id: 'S', x: 96, y: 154, subtitle: 'rank=2 d=0', state: 'settled' },
-          { id: 'V', x: 275, y: 154, subtitle: 'rank=1 (skipped)', state: 'bypassed' },
+          { id: 'S', x: 96, y: 154, subtitle: 'r=2 d=0', state: 'settled' },
+          { id: 'V', x: 275, y: 154, subtitle: 'r=1 (skip)', state: 'bypassed' },
           { id: 'M', x: 450, y: 92, subtitle: 'fwd=5 bwd=4', state: 'apex' },
           { id: 'W', x: 450, y: 218, subtitle: 'fwd=6 bwd=5', state: 'settled' },
-          { id: 'T', x: 740, y: 154, subtitle: 'rank=2 d_bwd=0', state: 'settled' },
+          { id: 'T', x: 740, y: 154, subtitle: 'r=2 bwd=0', state: 'settled' },
         ],
         edges: [
-          { from: 'S', to: 'V', label: 'ignored', pillX: 185, pillY: 134, tone: 'normal', dashed: true },
+          { from: 'S', to: 'V', label: 'ignored', pillX: 185, pillY: 120, tone: 'normal', dashed: true },
           { from: 'V', to: 'M', label: 'w = 3', pillX: 362, pillY: 142, tone: 'normal', dashed: true },
           {
             from: 'S',
@@ -523,14 +523,14 @@ const PRESETS: Record<PresetId, LabPreset> = {
         metricLeft: 'Best: 5 + 4 = 9 (W = 11)',
         metricRight: 'V untouched during search!',
         nodes: [
-          { id: 'S', x: 96, y: 154, subtitle: 'rank=2', state: 'settled' },
-          { id: 'V', x: 275, y: 154, subtitle: 'unpacked at end', state: 'bypassed' },
-          { id: 'M', x: 450, y: 92, subtitle: 'apex sum = 9', state: 'apex' },
-          { id: 'W', x: 450, y: 218, subtitle: 'sum = 11 (pruned)', state: 'settled' },
-          { id: 'T', x: 740, y: 154, subtitle: 'rank=2', state: 'settled' },
+          { id: 'S', x: 96, y: 154, subtitle: 'r=2', state: 'settled' },
+          { id: 'V', x: 275, y: 154, subtitle: 'unpack later', state: 'bypassed' },
+          { id: 'M', x: 450, y: 92, subtitle: 'apex sum=9', state: 'apex' },
+          { id: 'W', x: 450, y: 218, subtitle: 'sum=11 (drop)', state: 'settled' },
+          { id: 'T', x: 740, y: 154, subtitle: 'r=2', state: 'settled' },
         ],
         edges: [
-          { from: 'S', to: 'V', label: 'unpack (2)', pillX: 185, pillY: 134, tone: 'optimal', dashed: true },
+          { from: 'S', to: 'V', label: 'unpack (2)', pillX: 185, pillY: 120, tone: 'optimal', dashed: true },
           { from: 'V', to: 'M', label: 'unpack (3)', pillX: 362, pillY: 142, tone: 'optimal', dashed: true },
           {
             from: 'S',
@@ -827,9 +827,9 @@ export function ShortestPathAstarLab() {
               const dx = dst.x - src.x;
               const dy = dst.y - src.y;
               const dist = Math.hypot(dx, dy) || 1;
-              const sx = src.x + (dx / dist) * 46;
+              const sx = src.x + (dx / dist) * 52;
               const sy = src.y + (dy / dist) * 24;
-              const ex = dst.x - (dx / dist) * 48;
+              const ex = dst.x - (dx / dist) * 54;
               const ey = dst.y - (dy / dist) * 26;
 
               const pathD = edge.curveCtrl
@@ -879,9 +879,9 @@ export function ShortestPathAstarLab() {
               return (
                 <g key={node.id} className="algo05-lab-anim">
                   <rect
-                    x={node.x - 46}
+                    x={node.x - 52}
                     y={node.y - 24}
-                    width="92"
+                    width="104"
                     height="48"
                     rx="8"
                     fill={ns.fill}

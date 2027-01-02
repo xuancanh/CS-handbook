@@ -63,13 +63,13 @@ function FreeVsBoundAstSvg() {
         binds x
       </text>
 
-      <rect x="120" y="194" width="50" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="145" y="211" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="113" y="194" width="64" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="145" y="211" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         x (BV)
       </text>
 
-      <rect x="260" y="194" width="50" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="285" y="211" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="253" y="194" width="64" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="285" y="211" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         y (FV)
       </text>
 
@@ -92,13 +92,13 @@ function FreeVsBoundAstSvg() {
         binds y
       </text>
 
-      <rect x="510" y="194" width="50" height="26" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="535" y="211" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="503" y="194" width="64" height="26" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="535" y="211" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         y (BV)
       </text>
 
-      <rect x="650" y="194" width="50" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="675" y="211" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="643" y="194" width="64" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="675" y="211" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         x (FV)
       </text>
     </svg>
@@ -224,16 +224,16 @@ function DeBruijnTreeSvg() {
       <text x="42" y="70" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         λx. λy. (x + y)
       </text>
-      <text x="42" y="92" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x crosses 1 inner λ (dist=1), y crosses 0 (dist=0)
+      <text x="42" y="92" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        x skips 1 inner λ (1), y is nearest (0)
       </text>
 
       <rect x="28" y="124" width="288" height="62" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" />
       <text x="42" y="146" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         λa. λb. (a + b)
       </text>
-      <text x="42" y="168" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        a crosses 1 inner λ (dist=1), b crosses 0 (dist=0)
+      <text x="42" y="168" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        a skips 1 inner λ (1), b is nearest (0)
       </text>
 
       <text x="172" y="205" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
@@ -253,11 +253,11 @@ function DeBruijnTreeSvg() {
       <text x="491" y="74" textAnchor="middle" fontSize="12.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         λ.  λ.  ( 1 + 0 )
       </text>
-      <rect x="420" y="90" width="142" height="42" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
-      <text x="491" y="108" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="410" y="90" width="162" height="42" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="491" y="108" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         1 → outer λ (1 hop past)
       </text>
-      <text x="491" y="123" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="491" y="123" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         0 → inner λ (nearest)
       </text>
       <text x="491" y="160" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
@@ -377,15 +377,31 @@ export const variablesScopeAlphaAndSubstitutionTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through the AST in the diagram above from root to leaves:
+              </p>
+              <ol>
+                <li>
+                  <strong>Root <code>Add (+)</code>:</strong> Combines two independent subtrees, left and right.
+                </li>
+                <li>
+                  <strong>Left subtree <code>λx. (x + y)</code>:</strong> The green <code>λx.</code> binder captures
+                  the left leaf <code>x (BV)</code> (dashed green arrow), so <code>x</code> is <em>bound</em> inside this
+                  subtree. The orange leaf <code>y (FV)</code> has no enclosing <code>λy</code> above it, so it escapes as
+                  a <em>free variable</em>.
+                </li>
+                <li>
+                  <strong>Right subtree <code>λy. (y + x)</code>:</strong> Symmetrically, the teal <code>λy.</code>{' '}
+                  binder captures <code>y (BV)</code>, while <code>x (FV)</code> escapes upward! Notice that{' '}
+                  <code>x</code> is bound on the left and free on the right—binding is always relative to AST ancestry,
+                  never global string names.
+                </li>
+              </ol>
+              <p>
                 Every binder in real languages—<code>fn(x)</code>, <code>let x = ...</code>, <code>for x in ...</code>,{' '}
                 <code>match v &#123; Some(x) =&gt; ... &#125;</code>, and quantified logic{' '}
                 <MathFormula tex="\forall x.\, P(x)" />—behaves identically to <MathFormula tex="\lambda x." />: it
-                carves out a lexical subtree where <code>x</code> is bound.
-              </p>
-              <p>
-                Notice why <code>FV(e)</code> matters immediately to compilers: to compile a function or closure, the
-                compiler walks the AST bottom-up to compute <MathFormula tex="FV(\text{fn})" />. Every free variable in
-                that set must either exist in the global module table or be captured inside a runtime closure frame!
+                carves out a lexical subtree where <code>x</code> is bound, telling compilers exactly which variables must
+                be captured inside a runtime closure frame.
               </p>
             </>
           ),
@@ -519,8 +535,8 @@ export const variablesScopeAlphaAndSubstitutionTopic: Topic = {
               <AlphaEquivalenceWiringSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">1. Safe α-Conversion Condition</div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>1. Safe α-Conversion Condition</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <MathFormula tex="\lambda x.\, e \equiv_\alpha \lambda y.\, e[x := y]" /> holds ONLY when{' '}
                       <MathFormula tex="y \notin FV(e)" /> and replacing <MathFormula tex="x" /> with{' '}
@@ -530,8 +546,8 @@ export const variablesScopeAlphaAndSubstitutionTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Why PL Theory Works Modulo ≡_α
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -547,16 +563,28 @@ export const variablesScopeAlphaAndSubstitutionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>free variable names CANNOT be α-renamed</strong>! In <MathFormula tex="x + 1" />,{' '}
-                <MathFormula tex="x" /> is free—its name is an external interface contract (like a global symbol or
-                struct field). Renaming it to <MathFormula tex="y + 1" /> changes which variable it looks up! Only{' '}
-                <strong>bound</strong> names are private internal wiring that can be renamed consistently.
+                Compare Panel A and Panel B in the wiring diagram above:
               </p>
+              <ol>
+                <li>
+                  <strong>Panel A (<code>λx. (x + 1) ≡_α λy. (y + 1)</code>):</strong> Follow the green curved wire from
+                  the binder parameter to its usage site. Both terms wire &ldquo;argument 0 → left addend of{' '}
+                  <code>+ 1</code>,&rdquo; and because <code>y</code> does not already occur in <code>x + 1</code>,
+                  renaming <code>x → y</code> preserves identical wiring.
+                </li>
+                <li>
+                  <strong>Panel B (<code>λx. (x + y) ≢_α λy. (y + y)</code>):</strong> In the left box, <code>y</code> is
+                  free (orange) and un-wired to <code>λx</code>. If you naively rename <code>λx → λy</code>, the
+                  right-hand red arcs show <code>λy</code> capturing <em>both</em> occurrences of <code>y</code>—turning
+                  &ldquo;add external <code>y</code>&rdquo; into &ldquo;double my input&rdquo;!
+                </li>
+              </ol>
               <p>
-                This motivates <strong>Barendregt’s Variable Convention</strong> (1984): in human proofs, we silently
-                assume all bound variable names are chosen distinct from all free variable names—and whenever we
-                implement a real compiler, we must enforce that convention explicitly via capture-avoiding substitution
-                or nameless indices!
+                Notice why <strong>free variable names CANNOT be α-renamed</strong>: in <MathFormula tex="x + 1" />,{' '}
+                <MathFormula tex="x" /> is an external interface contract. Only <strong>bound</strong> names are private
+                internal wiring. This motivates <strong>Barendregt’s Variable Convention</strong> (1984): proofs assume
+                bound names are distinct from free names, and real compilers enforce it via capture-avoiding substitution
+                or nameless indices.
               </p>
             </>
           ),
@@ -651,7 +679,7 @@ export const variablesScopeAlphaAndSubstitutionTopic: Topic = {
                 {
                   label: 'Target Substitution & Free Payload',
                   tex: '(\\lambda y.\\, x + y)[x := y_{\\text{free}}] \\qquad FV(y_{\\text{free}}) = \\{y\\}',
-                  note: 'Intuitively, λy. x + y is "add external x to my parameter y". Substituting x := y_free MUST yield "add external y_free to my parameter".',
+                  note: 'Intuitively, λy. x + y is "add external x to my parameter y". Substituting x := y_free (also written [x → y_free]e in many textbooks) MUST yield "add external y_free to my parameter".',
                 },
                 {
                   label: 'BUG — Naive Text Substitution Captures Free y!',
@@ -675,8 +703,11 @@ export const variablesScopeAlphaAndSubstitutionTopic: Topic = {
             <>
               <p>
                 Historically, even early logicians (including Alonzo Church and Haskell Curry in the 1930s–1950s) had to
-                handle substitution side-conditions with extreme care! Let’s check the base cases of{' '}
-                <MathFormula tex="e[x := s]" /> too:
+                handle substitution side-conditions with extreme care! Different PL textbooks write capture-avoiding
+                substitution of <MathFormula tex="s" /> for free <MathFormula tex="x" /> in <MathFormula tex="e" /> as
+                either <MathFormula tex="e[x := s]" /> (Pierce’s TAPL), <MathFormula tex="[x \to s]e" /> (Harper’s
+                PFPL), or <MathFormula tex="e[s/x]" />—all three denote the exact same operation! Let’s check the base
+                cases of <MathFormula tex="e[x := s]" /> too:
               </p>
               <ul>
                 <li>
@@ -714,6 +745,84 @@ export const variablesScopeAlphaAndSubstitutionTopic: Topic = {
           ],
         },
         {
+          id: 'beta-reduction-and-step-derivation-trees',
+          title: 'Tiny Step-by-Step β-Reduction & Reduction Derivation Trees (a → b)',
+          subtitle:
+            'Putting inference rules and capture-avoiding substitution together to step ((λx. x + 1) (2 + 3)) → 6 before Chapter 2',
+          tag: 'Mechanism · β-Reduction Preview',
+          fragments: 0,
+          takeaway:
+            'Function application (β-reduction) fires via the horizontal-bar rule ((λx. e) v) → e[x := v] after congruence rules reduce subexpressions to values—yielding concrete derivation trees for every single step a → b.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Derivation
+                title="Horizontal-Bar Reduction Rules (a → b) & Step-by-Step Derivation Tree"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Rule 1 [E-Add] — Evaluate Concrete Addition (Axiom When Both Sides Are Numbers)',
+                    tex: '\\frac{}{n_1 + n_2 \\;\\longrightarrow\\; n_3} \\quad (n_3 = n_1 +_{\\mathbb{Z}} n_2) \\qquad\\text{Example: } \\frac{}{2 + 3 \\to 5}',
+                    note: 'The judgment a → b reads "expression a takes ONE atomic computation step to expression b." When both operands are numbers, addition reduces immediately.',
+                  },
+                  {
+                    label: 'Rule 2 [E-App2] — Congruence Rule (Reduce Argument Inside a Call First)',
+                    tex: '\\frac{e_2 \\;\\longrightarrow\\; e_2\'}{(\\lambda x.\\, e_1)\\, e_2 \\;\\longrightarrow\\; (\\lambda x.\\, e_1)\\, e_2\'} \\qquad\\text{Stacking: } \\frac{\\frac{}{2 + 3 \\to 5}\\,[\\text{E-Add}]}{(\\lambda x.\\, x + 1)\\,(2 + 3) \\to (\\lambda x.\\, x + 1)\\,5}\\,[\\text{E-App2}]',
+                    note: 'To step the outer call, [E-App2] requires stepping the argument (2 + 3) above the bar first! Once the argument becomes value 5, [E-Beta] can fire.',
+                  },
+                  {
+                    label: 'Rule 3 [E-Beta] — Function Call via Capture-Avoiding Substitution',
+                    tex: '\\frac{}{(\\lambda x.\\, e_1)\\, v_2 \\;\\longrightarrow_\\beta\\; e_1[x := v_2]} \\qquad\\text{Step 2: } (\\lambda x.\\, x + 1)\\, 5 \\to (x + 1)[x := 5] = 5 + 1',
+                    note: 'β-reduction (beta-reduction) plugs argument value v₂ into body e₁ using capture-avoiding substitution—here replacing x with 5.',
+                  },
+                  {
+                    label: 'Step 3 [E-Add] & Capture-Safe Example: (λx. λy. x + y) y_free',
+                    tex: '5 + 1 \\to 6 \\quad\\text{(final value!)}\\qquad\\text{And: } (\\lambda x.\\, \\lambda y.\\, x + y)\\, y_{\\text{free}} \\to_\\beta (\\lambda y.\\, x + y)[x := y_{\\text{free}}] = \\lambda z.\\, y_{\\text{free}} + z',
+                    note: 'Every step a → b is justified by its own finite derivation tree. In Chapter 2, we generalize this into full Small-Step vs. Big-Step Operational Semantics!',
+                  },
+                ]}
+              />
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice how everything in Chapter 1 snaps together right here:
+              </p>
+              <ol>
+                <li>
+                  <strong>AST structure</strong> tells us <code>(λx. x + 1) (2 + 3)</code> is a function-application node
+                  whose left child is <code>λx. x + 1</code> and right child is <code>2 + 3</code>.
+                </li>
+                <li>
+                  <strong>Horizontal-bar inference rules</strong> define the single-step relation <MathFormula tex="a \to b" />:
+                  first <code>[E-App2]</code> builds a 2-level derivation tree using <code>[E-Add]</code> above the bar
+                  to step <code>2 + 3</code> to <code>5</code>.
+                </li>
+                <li>
+                  <strong>Capture-avoiding substitution</strong> then powers <code>[E-Beta]</code>: substituting{' '}
+                  <code>[x := 5]</code> turns <code>(λx. x + 1) 5</code> into <code>5 + 1</code>, and one final{' '}
+                  <code>[E-Add]</code> axiom yields <code>6</code>.
+                </li>
+              </ol>
+              <p>
+                Even better, when the argument contains a free variable that matches an inner binder—like{' '}
+                <code>(λx. λy. x + y) y_free</code>—<code>[E-Beta]</code> automatically triggers α-renaming (
+                <code>λy → λz</code>) so the result <code>λz. y_free + z</code> never captures <code>y_free</code>. You
+                are now 100% ready for Chapter 2!
+              </p>
+            </>
+          ),
+          terms: ['Beta-Reduction (β-Reduction)', 'Capture-Avoiding Substitution', 'Derivation Tree'],
+          references: [
+            {
+              label: 'Types and Programming Languages (TAPL), Ch. 5',
+              authors: 'Pierce, B. C.',
+              venue: 'MIT Press',
+              year: 2002,
+            },
+          ],
+        },
+        {
           id: 'debruijn-indices-compiler-internals',
           title: 'De Bruijn Indices & Locally Nameless IRs in Real Compilers',
           subtitle:
@@ -727,8 +836,8 @@ export const variablesScopeAlphaAndSubstitutionTopic: Topic = {
               <DeBruijnTreeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">1. O(n) Structural α-Equality</div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>1. O(n) Structural α-Equality</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Under De Bruijn’s nameless syntax, <code>λx. λy. (x + y)</code> and <code>λa. λb. (a + b)</code>{' '}
                       compile to the identical tree <code>λ. λ. (1 + 0)</code>. Checking type or term equivalence

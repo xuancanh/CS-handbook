@@ -11,6 +11,155 @@ import {
 } from '@/primitives';
 import { ProbMethodExpandersLab } from './labs/ProbMethodExpandersLab';
 
+function RandomAndSpectralPrimerSvg() {
+  const leftTerms = [
+    {
+      sym: 'G(n, p)',
+      desc: 'Start with n vertices; flip a biased coin (Heads w.p. p)',
+      desc2: 'for each of the C(n, 2) pairs to decide if an edge exists.',
+      tone: 'accent',
+    },
+    {
+      sym: 'p*(n)',
+      desc: 'Threshold function — the sharp coin-bias cliff where a',
+      desc2: 'property flips from almost never (o(1)) to almost always.',
+      tone: 'warn',
+    },
+    {
+      sym: 'M-T LLL',
+      desc: 'Moser–Tardos resampling — pick any broken rule and',
+      desc2: 're-flip ONLY its own random variables until zero break.',
+      tone: 'ok',
+    },
+    {
+      sym: 'h(G)',
+      desc: 'Edge expansion — fewest edges leaving any subset S',
+      desc2: '(size ≤ n/2) divided by |S|; large h(G) means no bottlenecks.',
+      tone: 'teal',
+    },
+  ];
+
+  const rightTerms = [
+    {
+      sym: 'λ₁ ≥ … ≥ λₙ',
+      desc: 'Eigenvalues of d-regular adjacency matrix A (Av = λv):',
+      desc2: 'a non-zero pattern v scaled by λ when summing neighbors.',
+      tone: 'accent',
+    },
+    {
+      sym: 'd − λ',
+      desc: 'Spectral gap separating trivial λ₁ = d from the rest',
+      desc2: '(λ = max(|λ₂|, |λₙ|)); bigger gap ⇒ faster mixing.',
+      tone: 'ok',
+    },
+    {
+      sym: 'τ_mix',
+      desc: 'Mixing time — random-walk steps needed until the',
+      desc2: 'walker’s location is nearly uniform regardless of start.',
+      tone: 'teal',
+    },
+    {
+      sym: 'Ramanujan',
+      desc: 'Optimal d-regular expander hitting the Alon–Boppana',
+      desc2: 'spectral wall: every nontrivial |λᵢ| ≤ 2√(d − 1).',
+      tone: 'warn',
+    },
+    {
+      sym: 'HDX',
+      desc: 'High-Dimensional Expander — expands not just along',
+      desc2: 'edges, but also across triangles & higher simplices.',
+      tone: 'purple',
+    },
+    {
+      sym: 'qLDPC',
+      desc: 'Quantum Low-Density Parity-Check code — sparse',
+      desc2: 'expander checks protecting qubits with low overhead.',
+      tone: 'ok',
+    },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 278"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English vocabulary primer defining Erdos-Renyi G(n,p), threshold function, Moser-Tardos resampling, edge expansion h(G), d-regular adjacency eigenvalues, spectral gap, mixing time, Ramanujan graphs, HDX, and qLDPC codes"
+    >
+      {/* Left panel: Random Graphs, Resampling & Cut Expansion */}
+      <rect x="12" y="10" width="390" height="258" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="26" y="32" fontSize="11" fontWeight="700" fill="var(--accent)">
+        Random Graphs, Resampling &amp; Expansion
+      </text>
+      <text x="26" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Plain-English definitions before Section 8.2.1 proofs
+      </text>
+
+      {leftTerms.map((item, idx) => {
+        const y = 60 + idx * 49;
+        return (
+          <g key={item.sym}>
+            <rect x="24" y={y} width="366" height="42" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <rect x="30" y={y + 10} width="72" height="22" rx="4" fill={`var(--${item.tone}-soft)`} stroke={`var(--${item.tone})`} />
+            <text
+              x="66"
+              y={y + 24.5}
+              textAnchor="middle"
+              fontSize="8.8"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={`var(--${item.tone})`}
+            >
+              {item.sym}
+            </text>
+            <text x="112" y={y + 17} fontSize="8.9" fill="var(--text)">
+              {item.desc}
+            </text>
+            <text x="112" y={y + 31} fontSize="8.7" fill="var(--text-secondary)">
+              {item.desc2}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Right panel: Spectral Expanders, Mixing & Modern Codes */}
+      <rect x="416" y="10" width="392" height="258" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="430" y="32" fontSize="11" fontWeight="700" fill="var(--teal)">
+        Eigenvalues, Expanders &amp; 2024–2026 Codes
+      </text>
+      <text x="430" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Self-contained definitions before Sections 8.2.2 &amp; 8.2.3
+      </text>
+
+      {rightTerms.map((item, idx) => {
+        const y = 58 + idx * 33.5;
+        return (
+          <g key={item.sym}>
+            <rect x="428" y={y} width="368" height="29.5" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <rect x="433" y={y + 5} width="82" height="19.5" rx="4" fill={`var(--${item.tone}-soft)`} stroke={`var(--${item.tone})`} />
+            <text
+              x="474"
+              y={y + 18}
+              textAnchor="middle"
+              fontSize="8.0"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={`var(--${item.tone})`}
+            >
+              {item.sym}
+            </text>
+            <text x="523" y={y + 13} fontSize="8.3" fill="var(--text)">
+              {item.desc}
+            </text>
+            <text x="523" y={y + 24.5} fontSize="8.1" fill="var(--text-secondary)">
+              {item.desc2}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function ErdosRenyiPhaseSvg() {
   return (
     <svg
@@ -90,7 +239,7 @@ function ErdosRenyiPhaseSvg() {
         </g>
       ))}
       <text x="632" y="198" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        p = (ln n + c)/n ⇒ E[isolated] → e^(−c) ⇒ Connected!
+        p = (ln n + c)/n ⇒ 𝔼[isolated] → e^(−c) ⇒ Connected!
       </text>
     </svg>
   );
@@ -198,7 +347,7 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
       title: 'Erdős–Rényi G(n, p) Phase Transitions & Moser–Tardos Constructive LLL',
       depth: 'mechanism',
       summary:
-        'Derive the G(n, p) giant component threshold at p = 1/n and connectivity threshold at p = ln(n)/n, and trace Moser–Tardos constructive LLL resampling with its entropy-compression termination proof.',
+        'Start from a self-contained vocabulary primer, derive the G(n, p) giant component threshold at p = 1/n and connectivity threshold at p = ln(n)/n, and trace Moser–Tardos constructive LLL resampling with its entropy-compression termination proof.',
       prerequisites: [
         'Section 8.1.2 (First & Second Moment Inequalities)',
         'Section 8.1.3 (Lovász Local Lemma & Dependency Graphs)',
@@ -211,6 +360,92 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
         'Entropy Compression',
       ],
       slides: [
+        {
+          id: 'random-graphs-spectral-primer',
+          title: 'Topic 2 On-Ramp: Random Graphs, Eigenvalues & Expanders in Plain English',
+          subtitle: 'Every symbol used in Sections 8.2.1 through 8.2.3 defined cleanly right here with zero external lookups',
+          tag: 'Foundations · Self-Contained Primer',
+          fragments: 2,
+          takeaway:
+            'G(n,p) snaps through sharp coin-bias cliffs, Moser–Tardos repairs broken constraints locally, and spectral expanders use a large gap d − λ between adjacency eigenvalues to guarantee fast mixing, strong cuts, and low-overhead error-correcting codes.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <RandomAndSpectralPrimerSvg />
+              <Fragment index={1}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title">Quick Eigenvalue Reminder (No Prerequisite Needed)</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Store a graph&apos;s connections in an <MathFormula tex="n \times n" /> table{' '}
+                      <MathFormula tex="A" /> (1 if linked, 0 if not). Assign a number to every vertex as a list{' '}
+                      <MathFormula tex="v" />. Multiplying <MathFormula tex="Av" /> replaces each vertex&apos;s number
+                      with the <em>sum of its neighbors&apos; numbers</em>. If every vertex ends up scaled by the same
+                      factor <MathFormula tex="\lambda" /> (<MathFormula tex="Av = \lambda v" />), then{' '}
+                      <MathFormula tex="v" /> is an <strong>eigenvector</strong> and <MathFormula tex="\lambda" /> is its{' '}
+                      <strong>eigenvalue</strong>!
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title">Why Every d-Regular Graph Has λ₁ = d</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Give every vertex the constant number <code>1</code>. In a <MathFormula tex="d" />-regular graph
+                      (every vertex has exactly <MathFormula tex="d" /> neighbors), summing your neighbors gives{' '}
+                      <MathFormula tex="d" /> everywhere—so <MathFormula tex="A\mathbf{1} = d\mathbf{1}" />! That
+                      &quot;flat&quot; pattern always owns <MathFormula tex="\lambda_1 = d" />; all other eigenvalues
+                      measure how slowly non-flat lumps smooth out!
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <Callout kind="invariant" title="One Picture Unifying All of Topic 8.2">
+                  Random <MathFormula tex="G(n,p)" /> graphs show how sparse links suddenly become connected; Moser–Tardos
+                  makes local-lemma existence constructive; and spectral expanders give <em>deterministic</em> sparse
+                  graphs that mimic random graphs so faithfully that they power gossip protocols, fast random walks, HDX
+                  samplers, and modern quantum LDPC codes!
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                In Topic 8.1 you learned how to prove <em>existence</em> using probability. Topic 8.2 turns that
+                toolbox toward three questions engineers actually face: (1) how do large random networks connect as you
+                add links, (2) how do you <em>construct</em> an LLL solution in code instead of just knowing it exists,
+                and (3) how do you measure and build sparse networks with zero bottlenecks? This single on-ramp slide
+                defines every piece of vocabulary you need before we touch any proof.
+              </p>
+              <p>
+                Scan the left card first. In the <strong>Erdős–Rényi model</strong> <MathFormula tex="G(n, p)" />, you
+                start with <MathFormula tex="n" /> dots and flip one biased coin (probability <MathFormula tex="p" /> of
+                Heads) for every possible pair of dots to decide whether to draw an edge. As you slowly dial{' '}
+                <MathFormula tex="p" /> upward, properties don&apos;t arrive smoothly—they snap on across a sharp{' '}
+                <strong>threshold function</strong> <MathFormula tex="p^*(n)" />. <strong>Moser–Tardos resampling</strong>{' '}
+                is the shockingly simple fix for LLL: guess randomly, find any broken constraint, and re-flip{' '}
+                <em>only</em> that constraint&apos;s own variables. Finally, <strong>edge expansion</strong>{' '}
+                <MathFormula tex="h(G)" /> measures cut quality: pick any subset of at most half the vertices and count
+                how many edges escape per vertex inside—high <MathFormula tex="h(G)" /> means no narrow bridge can split
+                your network!
+              </p>
+              <p>
+                Now read the right card, pausing on <strong>eigenvalues</strong> so you don&apos;t need any separate
+                linear algebra textbook. Think of <MathFormula tex="Av" /> as one round of &quot;every node adds up its
+                neighbors&apos; values.&quot; If a non-zero pattern of values <MathFormula tex="v" /> keeps the exact
+                same shape and just stretches by <MathFormula tex="\lambda" />, that stretch factor is an eigenvalue.
+                For a <MathFormula tex="d" />-regular graph, the flat all-ones vector always stretches by{' '}
+                <MathFormula tex="\lambda_1 = d" />. The <strong>spectral gap</strong> <MathFormula tex="d - \lambda" />{' '}
+                measures how far the remaining eigenvalues sit below <MathFormula tex="d" />: bigger gap means shorter{' '}
+                <strong>mixing time</strong> <MathFormula tex="\tau_{\text{mix}}" /> (a random walker forgets where it
+                started quickly). <strong>Ramanujan graphs</strong> hit the mathematically best possible gap{' '}
+                <MathFormula tex="|\lambda_i| \le 2\sqrt{d-1}" />, while <strong>HDX</strong> lifts expansion from edges
+                to triangles and higher shapes, and <strong>qLDPC</strong> uses sparse expander checks to protect quantum
+                information with dramatically fewer physical qubits.
+              </p>
+            </>
+          ),
+          terms: ['Erdős–Rényi G(n, p)', 'Moser–Tardos Constructive LLL', 'Spectral Expander'],
+        },
         {
           id: 'erdos-renyi-phase-transitions',
           title: 'Erdős–Rényi G(n, p): Giant Component (p = 1/n) & Connectivity (ln n / n)',
@@ -267,7 +502,7 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
                       state: {
                         'Edge prob p': '(ln n + c) / n',
                         'E[Isolated vertices]': 'n · e^(−(ln n + c)) = e^(−c)',
-                        'Connected prob': 'P(connected) → e^(−e^(−c))  (Gumbel limit!)',
+                        'Connected prob': 'Pr[connected] → e^(−e^(−c))  (Gumbel limit!)',
                         'Bonus threshold': 'Hamiltonicity ALSO appears at (ln n + ln ln n)/n!',
                       },
                     },
@@ -281,17 +516,43 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
                   <MathFormula tex="k \ge 2" /> at <MathFormula tex="p = \frac{\ln n}{n}" /> is{' '}
                   <MathFormula tex="o(1)" />! Thus the <em>last</em> obstacle to connectivity is always single isolated
                   vertices (degree 0), whose Poisson limit <MathFormula tex="\text{Pois}(e^{-c})" /> yields{' '}
-                  <MathFormula tex="\mathbb{P}(I_0 = 0) = e^{-e^{-c}}" />!
+                  <MathFormula tex="\Pr[I_0 = 0] = e^{-e^{-c}}" />!
                 </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Erdős and Rényi (1959/1960) proved that random graphs don’t grow smoothly—they snap through sharp phase
-              transitions at <MathFormula tex="1/n" /> (giant component) and <MathFormula tex="\ln n / n" />{' '}
-              (connectivity).
-            </p>
+            <>
+              <p>
+                Imagine dropping <MathFormula tex="n" /> people into a room and gradually increasing the average number of
+                friends per person, <MathFormula tex="c = np" />. You might guess the largest friend group grows
+                smoothly—maybe doubling every time <MathFormula tex="c" /> doubles. Erdős and Rényi (1959/1960) proved
+                something far more dramatic, captured by the blue curve on the left of the diagram.
+              </p>
+              <p>
+                Think of exploring a vertex&apos;s component with breadth-first search (BFS), just like a spreading
+                infection where each person infects <MathFormula tex="c" /> neighbors on average. While{' '}
+                <MathFormula tex="c < 1" /> (<strong>Step 1: Subcritical</strong>), each wave shrinks, so the outbreak
+                dies fast and every cluster stays tiny at <MathFormula tex="O(\log n)" /> nodes. At exactly{' '}
+                <MathFormula tex="c = 1" /> (<MathFormula tex="p = 1/n" />, <strong>Step 2: Critical</strong>), the
+                curve hits a vertical cliff called the <em>double jump</em>: the largest cluster leaps from{' '}
+                <MathFormula tex="O(\log n)" /> to <MathFormula tex="\Theta(n^{2/3})" /> (around 100 nodes in a
+                1,000-node graph)!
+              </p>
+              <p>
+                Push just past <MathFormula tex="c = 1" /> into <strong>Step 3 (Supercritical)</strong> and a single{' '}
+                <strong>giant component</strong> swallows a constant fraction <MathFormula tex="\theta" /> of the entire
+                graph! Why does <MathFormula tex="1 - \theta = e^{-c\theta}" /> hold? A random vertex misses the giant
+                component (<MathFormula tex="1 - \theta" />) only if none of its expected <MathFormula tex="c" />{' '}
+                neighbors hit it; the chance each neighbor misses is <MathFormula tex="1 - \theta" />, giving{' '}
+                <MathFormula tex="(1 - p\theta)^{n-1} \approx e^{-c\theta}" />. Notice, though, that even when{' '}
+                <MathFormula tex="c = 2.5" /> puts 89% of vertices inside the giant component, roughly{' '}
+                <MathFormula tex="n e^{-2.5} \approx 8\%" /> are still completely lonely isolated vertices! You don&apos;t
+                eliminate the last isolated straggler until <strong>Step 4</strong> at{' '}
+                <MathFormula tex="p = (\ln n + c)/n" />, where <MathFormula tex="\mathbb{E}[\text{isolated}] = e^{-c}" />{' '}
+                and full connectivity snaps in with probability <MathFormula tex="e^{-e^{-c}}" />.
+              </p>
+            </>
           ),
           terms: ['Erdős–Rényi G(n, p)', 'Giant Component (p = 1/n)', 'Connectivity Threshold (ln n / n)'],
         },
@@ -377,10 +638,37 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Robin Moser’s 2009 entropy-compression proof for <MathFormula tex="k" />-SAT (generalized with Gábor Tardos in
-              2010) is celebrated as one of the cleanest algorithmic proofs in modern theoretical computer science.
-            </p>
+            <>
+              <p>
+                Back in Section 8.1.3, the Lovász Local Lemma left us with a frustrating cliffhanger: it proved a valid
+                solution exists, yet the probability of stumbling onto it by uniform guessing is roughly{' '}
+                <MathFormula tex="e^{-m/(d+1)}" />—essentially zero! For 35 years people assumed fixing one broken
+                constraint might domino-break its neighbors forever. Then in 2009–2010, Robin Moser and Gábor Tardos
+                shocked everyone by proving the <em>dumbest imaginable algorithm</em> halts almost instantly!
+              </p>
+              <p>
+                Walk through the 9 lines of Python code above. Line 2 samples every independent variable once. Inside
+                the loop, lines 4–6 scan for any violated bad event; if none remain, we win and return immediately. If
+                some events are broken, line 7 picks <em>any</em> violated event—even literally the first one in list
+                order, with zero fancy heuristics!—and lines 8–9 re-flip <strong>only</strong> the variables touching
+                that single event. Under the LLL condition <MathFormula tex="e \cdot p \cdot (d + 1) \le 1" />, the
+                expected total number of loop iterations is at most <MathFormula tex="m / d" /> (linear in{' '}
+                <MathFormula tex="m" />!).
+              </p>
+              <p>
+                How on earth can you prove it doesn&apos;t loop forever? Read the left card:{' '}
+                <strong>entropy compression</strong> is one of the coolest ideas in computer science. Pure random coin
+                flips are incompressible on average (by Pigeonhole, you cannot pack <MathFormula tex="B" /> bits into
+                fewer than <MathFormula tex="B" /> bits losslessly). Suppose our <MathFormula tex="k" />-SAT solver ran
+                for <MathFormula tex="T" /> resamplings, burning <MathFormula tex="n + kT" /> truly random bits. Because
+                a clause is only resampled when all <MathFormula tex="k" /> of its literals are forced False, logging the
+                sequence of resampled clause IDs plus the final <MathFormula tex="n" />-bit state lets you replay history
+                backwards and recover <em>every single random bit ever flipped</em>! Whenever{' '}
+                <MathFormula tex="e p (d + 1) \le 1" />, each step costs fewer than <MathFormula tex="k" /> bits to log
+                while burning <MathFormula tex="k" /> fresh random bits—so running forever is as impossible as
+                compressing random noise!
+              </p>
+            </>
           ),
           terms: ['Moser–Tardos Constructive LLL', 'Entropy Compression'],
           references: [
@@ -418,7 +706,7 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
                 {
                   id: 'c',
                   label: 'Every node has degree exactly 4, making it a 4-regular expander',
-                  detail: 'G(n, p) degrees follow Binomial(n−1, p) ≈ Poisson(4), so P(deg=0) ≈ e⁻⁴ ≈ 1.83% gives ~183 isolated nodes!',
+                  detail: 'G(n, p) degrees follow Binomial(n−1, p) ≈ Poisson(4), so Pr[deg=0] ≈ e⁻⁴ ≈ 1.83% gives ~183 isolated nodes!',
                 },
                 {
                   id: 'd',
@@ -433,8 +721,9 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
           notes: (
             <p>
               This exact gap between <MathFormula tex="1/n" /> (giant component) and <MathFormula tex="\ln n / n" />{' '}
-              (connectivity) explains why unstructured P2P overlays either increase degree above <MathFormula tex="\ln n" />{' '}
-              or enforce minimum per-node peer degree (<MathFormula tex="d" />-regular) to eliminate isolated stragglers!
+              (full connectivity) shows up directly in real P2P systems: random peering with constant degree leaves
+              lonely stragglers behind, which is why protocols either raise target degree above{' '}
+              <MathFormula tex="\ln n" /> or enforce a minimum per-node degree (<MathFormula tex="d" />-regular overlays).
             </p>
           ),
         },
@@ -477,8 +766,10 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
                       Rayleigh Quotient Characterization of λ₂
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Since adjacency matrix <MathFormula tex="A" /> is real symmetric, it has orthonormal eigenvectors{' '}
-                      <MathFormula tex="v_1 = \frac{1}{\sqrt{n}}\mathbf{1}, v_2, \dots, v_n" /> with real eigenvalues{' '}
+                      Adjacency matrix <MathFormula tex="A" /> (1 if linked, 0 else) is real symmetric, so it has
+                      perpendicular unit-length eigenvectors{' '}
+                      <MathFormula tex="v_1 = \frac{1}{\sqrt{n}}\mathbf{1}, v_2, \dots, v_n" /> (where{' '}
+                      <MathFormula tex="Av_i = \lambda_i v_i" />) with real eigenvalues{' '}
                       <MathFormula tex="d = \lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_n \ge -d" />. By Courant–Fischer:
                       <MathFormula tex="\lambda_2 = \max_{x \perp \mathbf{1},\, x \neq 0} \frac{x^T A x}{x^T x}" />,
                       while <MathFormula tex="\lambda(G) = \max(|\lambda_2|, |\lambda_n|) = \max_{x \perp \mathbf{1}} \frac{|x^T A x|}{x^T x}" />!
@@ -510,12 +801,39 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Keep the distinction crisp: <strong>one-sided expanders</strong> bound <MathFormula tex="\lambda_2" />{' '}
-              (enough for Cheeger cuts and bipartite Tanner codes), while <strong>two-sided expanders</strong> bound{' '}
-              <MathFormula tex="\lambda(G) = \max(|\lambda_2|, |\lambda_n|)" /> (needed for non-lazy walks and the
-              Expander Mixing Lemma).
-            </p>
+            <>
+              <p>
+                Put every eigenvalue of a <MathFormula tex="d" />-regular graph on a number line from{' '}
+                <MathFormula tex="-d" /> to <MathFormula tex="+d" />—that&apos;s what the two panels of the diagram show.
+                Recall that an eigenvector <MathFormula tex="v" /> is a pattern of vertex numbers satisfying{' '}
+                <MathFormula tex="Av = \lambda v" /> (summing each node&apos;s neighbors scales the pattern by{' '}
+                <MathFormula tex="\lambda" />). The flat constant vector <MathFormula tex="v_1 = \frac{1}{\sqrt{n}}\mathbf{1}" />{' '}
+                always owns <MathFormula tex="\lambda_1 = d" />, because every vertex simply sums{' '}
+                <MathFormula tex="d" /> copies of itself. Think of the remaining eigenvectors{' '}
+                <MathFormula tex="v_2, \dots, v_n" /> (all perpendicular to <MathFormula tex="\mathbf{1}" />, meaning
+                their entries sum to 0) as high- and low-frequency ripples across the graph: if the graph had a narrow
+                bottleneck separating two halves, putting <code>+1</code> on one half and <code>−1</code> on the other
+                barely changes when neighbors average, producing an eigenvalue <MathFormula tex="\lambda_2" /> dangerously
+                close to <MathFormula tex="d" />!
+              </p>
+              <p>
+                Now compare <strong>Panel A (non-bipartite)</strong> with <strong>Panel B (bipartite)</strong>. In a
+                non-bipartite expander, <em>every</em> nontrivial eigenvalue sits comfortably inside the green dashed box{' '}
+                <MathFormula tex="[-\lambda, +\lambda]" /> with <MathFormula tex="\lambda < d" />. That gives a{' '}
+                <strong>two-sided spectral gap</strong> <MathFormula tex="\gamma = 1 - \lambda/d > 0" />: every ripple
+                shrinks rapidly toward flat equilibrium on every single random-walk step.
+              </p>
+              <p>
+                In a bipartite graph <MathFormula tex="L \sqcup R" /> (Panel B), the bottom eigenvalue is forced to hit
+                the hard red wall <MathFormula tex="\lambda_n = -d" />! Why? Assign <code>+1</code> to every node in{' '}
+                <code>L</code> and <code>−1</code> to every node in <code>R</code>; since every edge crosses sides, every
+                neighbor sum flips sign to <MathFormula tex="-d" /> times the vertex&apos;s own value. A naive random
+                walker bounces endlessly between <code>L</code> and <code>R</code> like a ping-pong ball—never settling!
+                The fix is effortless: add a 50% chance to stay put (a <strong>lazy walk</strong>{' '}
+                <MathFormula tex="\frac{1}{2}(I + A/d)" />), which maps <MathFormula tex="-d \mapsto 0" /> and leaves a
+                healthy gap <MathFormula tex="\frac{1}{2}(1 - \lambda_2/d)" />!
+              </p>
+            </>
           ),
           terms: ['Spectral Expander'],
         },
@@ -596,11 +914,41 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              The Expander Mixing Lemma is one of the highest-ROI derivations in theoretical CS: in 4 lines it immediately
-              bounds independent sets (<MathFormula tex="\alpha(G) \le \frac{\lambda}{d} n" />), chromatic number, and
-              pseudorandom sampling accuracy!
-            </p>
+            <>
+              <p>
+                Eigenvalues sound abstract until two landmark theorems translate them straight into concrete edges and
+                cuts: <strong>Cheeger&apos;s Inequality</strong> and the <strong>Expander Mixing Lemma</strong>. Walk
+                through the 4-step proof of the Expander Mixing Lemma above—it is one of the highest-payoff derivations in
+                all of computer science! Given any two vertex subsets <MathFormula tex="S" /> and <MathFormula tex="T" />,
+                we want to compare the actual number of ordered edges from <MathFormula tex="S" /> to{' '}
+                <MathFormula tex="T" /> against what a completely random graph of edge density{' '}
+                <MathFormula tex="d/n" /> would expect: <MathFormula tex="\frac{d}{n}|S||T|" />.
+              </p>
+              <p>
+                In <strong>Step 1</strong>, write the 0/1 indicator vectors <MathFormula tex="\mathbf{1}_S" /> and{' '}
+                <MathFormula tex="\mathbf{1}_T" /> as blends of our perpendicular unit eigenvectors{' '}
+                <MathFormula tex="v_1, \dots, v_n" />. Because <MathFormula tex="v_1" /> is the flat vector{' '}
+                <MathFormula tex="\frac{1}{\sqrt{n}}\mathbf{1}" />, its coefficients are simply{' '}
+                <MathFormula tex="\alpha_1 = |S|/\sqrt{n}" /> and <MathFormula tex="\beta_1 = |T|/\sqrt{n}" />. In{' '}
+                <strong>Step 2</strong>, <MathFormula tex="\mathbf{1}_S^T A \mathbf{1}_T" /> counts edges between{' '}
+                <MathFormula tex="S" /> and <MathFormula tex="T" />; because <MathFormula tex="Av_i = \lambda_i v_i" />{' '}
+                and distinct eigenvectors are perpendicular, all cross terms vanish! The{' '}
+                <MathFormula tex="i = 1" /> term pops right out as the random-graph expectation{' '}
+                <MathFormula tex="\frac{d}{n}|S||T|" />.
+              </p>
+              <p>
+                In <strong>Step 3</strong>, pull out the largest nontrivial magnitude <MathFormula tex="\lambda" /> and
+                apply Cauchy–Schwarz to bound the sum of products by the square roots of sums of squares. In{' '}
+                <strong>Step 4</strong>, Parseval&apos;s identity simply says the sum of squared coordinates cannot exceed
+                the vector&apos;s squared length (<MathFormula tex="|S|" /> and <MathFormula tex="|T|" />)—done! One
+                instant payoff: plug in <MathFormula tex="S = T" /> for an independent set (so{' '}
+                <MathFormula tex="|E(S,S)| = 0" />) and you immediately get{' '}
+                <MathFormula tex="\alpha(G) \le \frac{\lambda}{d}n" />! Below the proof, Cheeger&apos;s inequality pins
+                edge expansion <MathFormula tex="h(G)" /> between <MathFormula tex="(d-\lambda_2)/2" /> and{' '}
+                <MathFormula tex="\sqrt{2d(d-\lambda_2)}" />: computing exact <MathFormula tex="h(G)" /> is NP-hard,
+                yet checking <MathFormula tex="\lambda_2" /> runs fast and sandwiches it cleanly!
+              </p>
+            </>
           ),
           terms: ['Cheeger Inequality', 'Expander Mixing Lemma'],
         },
@@ -671,10 +1019,42 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Think of a Ramanujan graph as a <MathFormula tex="d" />-regular graph whose non-trivial spectrum matches
-              the universal covering <MathFormula tex="d" />-regular tree as closely as mathematics allows!
-            </p>
+            <>
+              <p>
+                How small can we push <MathFormula tex="\lambda_2" /> in a huge <MathFormula tex="d" />-regular graph?
+                The <strong>Alon–Boppana bound</strong> sets a universal speed limit:{' '}
+                <MathFormula tex="\lambda_2 \ge 2\sqrt{d - 1} - o(1)" />. To picture why{' '}
+                <MathFormula tex="2\sqrt{d - 1}" /> appears, unroll any <MathFormula tex="d" />-regular graph from a
+                starting node like an infinite family tree where each node splits into <MathFormula tex="d - 1" /> fresh
+                branches (no short cycles allowed). The number of closed walks returning home after{' '}
+                <MathFormula tex="2k" /> steps grows roughly like <MathFormula tex="(2\sqrt{d - 1})^{2k}" /> (think of
+                Catalan numbers <MathFormula tex="\binom{2k}{k} \approx 4^k" /> times <MathFormula tex="(d-1)^k" />!).
+                Any real finite graph has <em>at least</em> as many closed walks as that infinite tree, pinning{' '}
+                <MathFormula tex="\lambda_2" /> above <MathFormula tex="2\sqrt{d - 1}" />. Graphs meeting that limit are
+                called <strong>Ramanujan</strong>—literally as spectral-optimal as mathematics allows!
+              </p>
+              <p>
+                A random <MathFormula tex="d" />-regular graph gets arbitrarily close to Ramanujan (Friedman 2008), yet
+                engineers often want <em>explicit</em> rules that compute any node&apos;s neighbors on the fly without
+                storing a giant table. Scan the three classic blueprints left to right. <strong>1. Margulis–Gabber–Galil</strong>{' '}
+                lays nodes on an <MathFormula tex="m \times m" /> wrap-around grid and uses four lines of mod-
+                <MathFormula tex="m" /> arithmetic to jump far away in <MathFormula tex="O(1)" /> time—no randomness and
+                no lookup table!
+              </p>
+              <p>
+                <strong>2. LPS Ramanujan graphs</strong> build a <em>Cayley graph</em> (vertices are group elements, and
+                edges multiply by a small fixed set of generators) using <MathFormula tex="2 \times 2" /> matrices over
+                a finite field <MathFormula tex="\mathbb{F}_q" /> (clockwork arithmetic mod prime{' '}
+                <MathFormula tex="q" />). It hits the exact Ramanujan wall for degrees <MathFormula tex="d = p + 1" />.{' '}
+                <strong>3. The Zig-Zag product</strong> is purely combinatorial and amazingly intuitive: inflate every
+                vertex of a big high-degree graph <MathFormula tex="G" /> into a tiny cluster{' '}
+                <MathFormula tex="H" /> (a small expander). Each move takes one short step inside <MathFormula tex="H" />,
+                hops across <MathFormula tex="G" />, and takes one short step inside the destination{' '}
+                <MathFormula tex="H" />—shrinking degree down to <MathFormula tex="d^2" /> while keeping strong
+                expansion, which enabled Reingold&apos;s breakthrough proof that undirected reachability uses only{' '}
+                <MathFormula tex="O(\log n)" /> memory (<code>SL = L</code>)!
+              </p>
+            </>
           ),
           terms: ['Alon–Boppana & Ramanujan Bound', 'Margulis / Zig-Zag Construction'],
           references: [
@@ -732,9 +1112,11 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how <MathFormula tex="S = T" /> in the Expander Mixing Lemma instantly upper-bounds{' '}
-              <MathFormula tex="\alpha(G)" />—and because <MathFormula tex="\chi(G) \ge n / \alpha(G)" />, a small{' '}
-              <MathFormula tex="\lambda/d" /> forces high chromatic number <MathFormula tex="\chi(G) \ge d/\lambda" />!
+              Keep that <MathFormula tex="S = T" /> trick in your pocket: because the Expander Mixing Lemma does{' '}
+              <em>not</em> require <MathFormula tex="S" /> and <MathFormula tex="T" /> to be disjoint, plugging any
+              independent set into both slots instantly gives <MathFormula tex="\alpha(G) \le (\lambda/d)n" />—and
+              since every color class of a valid coloring is an independent set,{' '}
+              <MathFormula tex="\chi(G) \ge n/\alpha(G) \ge d/\lambda" /> falls out for free!
             </p>
           ),
         },
@@ -821,11 +1203,36 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the full arc: Marcus–Spielman–Srivastava combined the Probabilistic Method with real-stable
-              polynomials, HDX generalized Cheeger expansion to 2D complexes, and 2024–2026 qLDPC hardware architectures
-              now deploy finite-group Cayley expanders directly on superconducting and neutral-atom QPU topologies!
-            </p>
+            <>
+              <p>
+                Everything you built in this module—the Probabilistic Method from Topic 8.1 and spectral expanders from
+                Section 8.2.2—now collides at the frontier of modern theoretical computer science and quantum hardware!
+                Walk through the three cards left to right. <strong>1. MSS Bipartite Ramanujan (2015)</strong> filled a
+                27-year gap left by LPS graphs (which only existed when <MathFormula tex="d - 1" /> was a prime power).
+                Marcus, Spielman, and Srivastava invented <em>interlacing families</em>: just like averaging guarantees
+                some coin flip beats the mean, averaging characteristic polynomials guarantees at least one graph sign
+                choice keeps <em>every</em> nontrivial root inside <MathFormula tex="[-2\sqrt{d-1}, +2\sqrt{d-1}]" />—for{' '}
+                <strong>every</strong> degree <MathFormula tex="d \ge 3" />!
+              </p>
+              <p>
+                <strong>2. High-Dimensional Expanders (HDX)</strong> generalize graphs from dots-and-edges to{' '}
+                <em>simplicial complexes</em>—collections of vertices, edges, filled-in triangles, and tetrahedra. The
+                &quot;link&quot; of a vertex is simply the smaller neighborhood graph formed by all triangles touching
+                that vertex. Oppenheim&apos;s trickle-down miracle says if every tiny local link expands well, the whole
+                global complex expands automatically! That local-to-global property solved decades-old sampling problems
+                (proving fast MCMC mixing for matroids and Ising/hardcore physics models).
+              </p>
+              <p>
+                <strong>3. Classical &amp; Quantum LDPC Codes</strong> turn bipartite expanders into real error
+                correction: place data bits/qubits on the left, sparse parity-check equations on the right, and high
+                expansion prevents small errors from hiding undetected. After 2D Cayley HDX complexes delivered the first
+                &quot;good&quot; quantum LDPC codes in 2022, IBM&apos;s 2024 <em>Nature</em> paper deployed{' '}
+                <strong>Bivariate Bicycle qLDPC codes</strong>—using a simple abelian Cayley expander over{' '}
+                <MathFormula tex="\mathbb{Z}_\ell \times \mathbb{Z}_m" />—to pack 12 protected logical qubits into just
+                288 physical qubits (<code>144</code> data + <code>144</code> check ancillas), slashing hardware overhead
+                by roughly <strong>10×</strong> compared to classic 2D surface codes!
+              </p>
+            </>
           ),
           terms: ['Marcus–Spielman–Srivastava (MSS)', 'High-Dimensional Expanders (HDX)', 'Expander LDPC / qLDPC Codes'],
           references: [
@@ -945,11 +1352,38 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Look at that <MathFormula tex="\log_{10}" /> chart gap: going from a ring (<MathFormula tex="C_{1024}" />)
-              to a constant-degree <MathFormula tex="6" />-regular expander cuts mixing time by{' '}
-              <strong>4 orders of magnitude</strong> using only 3× the edges!
-            </p>
+            <>
+              <p>
+                Stare at the logarithmic bar chart at the top—it makes the engineering value of a spectral gap
+                impossible to forget! Every topology has the exact same <MathFormula tex="n = 1{,}024" /> servers, and
+                we ask: how many lazy random-walk steps until a token&apos;s location is within{' '}
+                <MathFormula tex="\varepsilon = 0.01" /> in <em>total-variation distance</em> of completely uniform
+                (meaning the worst-case probability error on any subset of servers is at most 1%)? On a ring{' '}
+                <MathFormula tex="C_{1024}" />, the token drifts aimlessly back and forth for roughly{' '}
+                <strong>600,000 steps</strong> (<MathFormula tex="\Theta(n^2)" />)! On a 2D torus grid it still takes
+                ~600 steps (<MathFormula tex="\Theta(n)" />). Yet a sparse <strong>6-regular Ramanujan expander</strong>—only
+                3× as many links as the ring!—forgets where it started in just <strong>~46 steps</strong>: a speedup of{' '}
+                <strong>4 orders of magnitude</strong>!
+              </p>
+              <p>
+                The three cards below map directly to production systems you encounter every day. First, in{' '}
+                <strong>P2P gossip overlays</strong> (Ethereum&apos;s <code>GossipSub</code>, Consul&apos;s{' '}
+                <code>Serf</code>), keeping 6–12 random neighbors gives an expander mesh: broadcasts reach every node in{' '}
+                <MathFormula tex="O(\log n)" /> hops, and Cheeger&apos;s bound prevents a tiny set of dropped links from
+                splitting the cluster in half. Second, <strong>Power of Two Choices</strong> asks a randomized load
+                balancer to inspect just 2 random shards instead of 1 and pick the lighter one—an exponential drop in
+                maximum tail load from <MathFormula tex="\ln n / \ln \ln n" /> down to{' '}
+                <MathFormula tex="\ln \ln n / \ln 2" />! Third, <strong>RaptorQ forward error correction</strong> uses
+                sparse bipartite expander graphs so video streams and object stores reconstruct lost packets using fast
+                linear-time XOR operations instead of expensive cubic matrix inversion.
+              </p>
+              <p>
+                Finally, bookmark the bottom production tip: real clusters drift toward skinny bottlenecks when engineers
+                turn on zone-affinity routing. Periodically computing the normalized spectral gap{' '}
+                <MathFormula tex="1 - \lambda_2/d" /> via <code>eigsh</code> catches silent split-brain risk long before
+                your pager fires!
+              </p>
+            </>
           ),
           terms: ['Markov Mixing Time τ_mix', 'Gossip Overlay & RaptorQ FEC'],
         },
@@ -965,27 +1399,36 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
           notes: (
             <>
               <p>
-                Explore all four presets using Predict → Observe → Explain:
+                Before clicking Next in each preset, pause on <strong>Step 0 (Predict)</strong> and commit to one answer
+                button—forcing a prediction first makes the surprise at Step 3 stick far longer! All four presets tie
+                the two topics of Module 8 together with concrete numbers you can verify by hand:
               </p>
               <ol>
                 <li>
-                  <strong>Max-Cut &amp; Derandomize:</strong> Watch coin-flip expectation <MathFormula tex="m/2 = 2.5" />{' '}
-                  convert into a 4-edge deterministic cut via Conditional Expectations.
+                  <strong>Max-Cut &amp; Derandomize:</strong> Start from the coin-flip average{' '}
+                  <MathFormula tex="m/2 = 2.5" /> on a 5-edge graph, then watch the greedy conditional-expectation sweep
+                  place <MathFormula tex="v_0, v_1, v_2, v_3" /> one by one without ever dropping below 2.5—even landing
+                  on a clean 4-edge deterministic cut! Notice the tie-break on <MathFormula tex="v_2" /> where both
+                  branches hold <MathFormula tex="\mathbb{E}[\text{Cut}] = 3.0" />.
                 </li>
                 <li>
-                  <strong>LLL vs. Union Bound:</strong> See <MathFormula tex="m \cdot p = 1.25 > 1" /> fail while{' '}
-                  <MathFormula tex="e \cdot p \cdot (d + 1) \approx 0.680 \le 1" /> holds for arbitrarily large{' '}
-                  <MathFormula tex="m" />.
+                  <strong>LLL vs. Union Bound:</strong> With 10 clauses each failing w.p. <MathFormula tex="1/8" />, the
+                  global Union Bound already blows past 1 (<MathFormula tex="1.25" />). Yet because each clause only
+                  touches at most <MathFormula tex="d = 1" /> neighbor, the Symmetric LLL check{' '}
+                  <MathFormula tex="e \cdot (1/8) \cdot 2 \approx 0.680 \le 1" /> passes—and Moser–Tardos fixes broken
+                  clauses in at most 10 expected resamplings.
                 </li>
                 <li>
-                  <strong>G(n, p) Phase Shift:</strong> Watch the giant component snap from <MathFormula tex="O(\log n)" />{' '}
-                  at <MathFormula tex="c = 0.5" /> to <MathFormula tex="89.3\%" /> at <MathFormula tex="c = 2.5" /> and
-                  full connectivity past <MathFormula tex="\ln n" />.
+                  <strong>G(n, p) Phase Shift:</strong> Sweep mean degree <MathFormula tex="c = np" /> across four
+                  regimes on 1,000 nodes: watch the largest cluster jump from ~8 nodes (<code>0.5</code>) to ~100
+                  (<code>1.0</code>), surge to ~893 (<code>2.5</code>, yet still ~82 isolated stragglers!), and finally
+                  hit 100% connectivity past <MathFormula tex="\ln 1000 \approx 6.91" />.
                 </li>
                 <li>
-                  <strong>Spectral Gap &amp; Mixing:</strong> Contrast bipartite <MathFormula tex="C_{10}" /> (
-                  <MathFormula tex="\lambda_{10} = -2 = -d" />) against the non-bipartite Ramanujan Petersen graph (
-                  <MathFormula tex="\lambda = 2 \le 2\sqrt{2}" />).
+                  <strong>Spectral Gap &amp; Mixing:</strong> Compare two 10-node graphs side by side. Bipartite{' '}
+                  <MathFormula tex="C_{10}" /> slams into the red <MathFormula tex="\lambda_n/d = -1" /> wall, while the
+                  3-regular Petersen graph packs every nontrivial eigenvalue inside the dashed Ramanujan box{' '}
+                  <MathFormula tex="[-2\sqrt{2}/3, +2\sqrt{2}/3]" /> with clean gap <MathFormula tex="1/3" />.
                 </li>
               </ol>
             </>
@@ -1031,10 +1474,12 @@ export const randomGraphsSpectralExpandersTopic: Topic = {
           ),
           notes: (
             <p>
-              Congratulations on completing Chapter 8! You now bridge randomized existence proofs, extremal Turán
-              bounds, Moser–Tardos constructive LLL, <MathFormula tex="G(n,p)" /> phase transitions, spectral expanders,
-              2024–2026 HDX/qLDPC codes, and production gossip/FEC engineering—ready for Chapter 9 (Asymptotic Bounds,
-              Master Theorem &amp; Akra–Bazzi Recurrences)!
+              Congratulations on finishing Module 8! You now connect everyday coin-flip averages all the way to Ramsey
+              lower bounds, Turán extremal limits, Moser–Tardos constructive LLL, <MathFormula tex="G(n,p)" /> phase
+              transitions, Cheeger and Expander Mixing inequalities, Ramanujan graphs, 2024–2026 HDX/qLDPC codes, and
+              real gossip/FEC systems. Notice one tiny takeaway worth keeping forever: always check <em>both</em> ends of
+              a graph&apos;s spectrum (<MathFormula tex="\lambda_2" /> and <MathFormula tex="\lambda_n" />) before
+              trusting a non-lazy random walk!
             </p>
           ),
         },

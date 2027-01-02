@@ -20,11 +20,11 @@ function TotalVsPartialOrderSvg() {
     >
       {/* Left: Total Order */}
       <rect x="14" y="10" width="380" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="30" y="33" fontSize="11.8" fontWeight="700" fill="var(--accent)">
+      <text x="30" y="33" fontSize="11.2" fontWeight="700" fill="var(--accent)">
         A. Total (Linear) Order: (&#123;1, 2, 3, 4&#125;, ≤)
       </text>
-      <text x="30" y="49" fontSize="9.8" fill="var(--text-muted)">
-        Comparability axiom: ∀x, y ∈ S, either x ≤ y or y ≤ x
+      <text x="30" y="49" fontSize="9.6" fill="var(--text-muted)">
+        Every pair is comparable: ∀x, y ∈ S, x ≤ y or y ≤ x
       </text>
 
       {[
@@ -46,17 +46,17 @@ function TotalVsPartialOrderSvg() {
         </g>
       ))}
 
-      <text x="204" y="168" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="204" y="168" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         1 single chain · 0 incomparable pairs
       </text>
 
       {/* Right: Partial Order */}
       <rect x="412" y="10" width="394" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="428" y="33" fontSize="11.8" fontWeight="700" fill="var(--ok)">
-        B. Partially Ordered Set (Poset): (P(&#123;a, b&#125;), ⊆)
+      <text x="428" y="33" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        B. Poset Example: (𝒫(&#123;a, b&#125;), ⊆)
       </text>
-      <text x="428" y="49" fontSize="9.8" fill="var(--text-muted)">
-        Reflexive + Antisymmetric + Transitive; allows incomparable pairs!
+      <text x="428" y="49" fontSize="9.6" fill="var(--text-muted)">
+        Reflexive + Antisymmetric + Transitive; allows ties/gaps
       </text>
 
       {/* Edges */}
@@ -89,7 +89,7 @@ function TotalVsPartialOrderSvg() {
         ∅
       </text>
 
-      <text x="609" y="189" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="609" y="189" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--warn)">
         &#123;a&#125; ⊈ &#123;b&#125; and &#123;b&#125; ⊈ &#123;a&#125; ⇒ incomparable (&#123;a&#125; ∥ &#123;b&#125;)
       </text>
     </svg>
@@ -116,7 +116,7 @@ function HasseReductionStepsSvg() {
         1. Full Relation Digraph
       </text>
       <text x="30" y="48" fontSize="9.2" fill="var(--text-muted)">
-        Includes self-loops + 1→4 shortcut
+        Self-loops + 1→4 shortcut included
       </text>
 
       {/* Self loops */}
@@ -175,7 +175,7 @@ function HasseReductionStepsSvg() {
         3. Final Hasse Diagram
       </text>
       <text x="570" y="48" fontSize="9.2" fill="var(--text-muted)">
-        Orient y strictly above x (no arrows)
+        Draw y strictly above x (no arrows)
       </text>
 
       <line x1="680" y1="148" x2="680" y2="130" stroke="var(--ok)" strokeWidth="2.2" />
@@ -194,8 +194,8 @@ function HasseReductionStepsSvg() {
         </g>
       ))}
 
-      <text x="680" y="188" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Transitive Reduction of finite Poset
+      <text x="680" y="186" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Unique minimal edges for finite Poset
       </text>
     </svg>
   );
@@ -204,78 +204,109 @@ function HasseReductionStepsSvg() {
 function ExtremaDistinctionSvg() {
   return (
     <svg
-      viewBox="0 0 820 198"
+      viewBox="0 0 820 206"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
-      aria-label="Poset with two minimal elements 2 and 3 and no least element versus bounded poset with unique least element 1 and greatest element 6"
+      aria-label="Three divisibility posets comparing Minimal vs Least, Maximal vs Greatest, and a Bounded Poset with both Least bottom and Greatest top"
     >
-      {/* Left: Multiple Minimal, No Least */}
-      <rect x="14" y="10" width="386" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="30" y="33" fontSize="11.6" fontWeight="700" fill="var(--warn)">
-        A. Minimal Elements ≠ Least Element (&#123;2, 3, 6&#125;, |)
+      {/* Panel A: Minimal != Least */}
+      <rect x="14" y="10" width="256" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="142" y="31" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--warn)">
+        A. Minimal ≠ Least (&#123;2, 3, 6&#125;, |)
       </text>
-      <text x="30" y="49" fontSize="9.6" fill="var(--text-muted)">
-        Both 2 and 3 have nothing strictly below them, yet neither divides the other!
+      <text x="142" y="46" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+        2 and 3 both minimal; no ⊥
       </text>
 
-      <line x1="140" y1="126" x2="207" y2="88" stroke="var(--warn)" strokeWidth="2" />
-      <line x1="274" y1="126" x2="207" y2="88" stroke="var(--warn)" strokeWidth="2" />
+      <line x1="88" y1="126" x2="142" y2="90" stroke="var(--warn)" strokeWidth="1.8" />
+      <line x1="196" y1="126" x2="142" y2="90" stroke="var(--warn)" strokeWidth="1.8" />
 
-      <rect x="165" y="64" width="84" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="207" y="82" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="78" y="64" width="128" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="142" y="82" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         6 (Greatest ⊤)
       </text>
 
-      <rect x="92" y="124" width="96" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="140" y="142" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="34" y="124" width="102" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="85" y="142" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         2 (Minimal)
       </text>
 
-      <rect x="226" y="124" width="96" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="274" y="142" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="148" y="124" width="102" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="199" y="142" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         3 (Minimal)
       </text>
 
-      <text x="207" y="175" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--warn)">
-        2 minimal elements &#123;2, 3&#125; ⇒ NO Least Element (⊥)
+      <text x="142" y="178" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+        2 minimal ⇒ NO Least (⊥)
       </text>
 
-      {/* Right: Bounded Poset */}
-      <rect x="420" y="10" width="386" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="436" y="33" fontSize="11.6" fontWeight="700" fill="var(--ok)">
-        B. Bounded Poset: Unique Least (⊥) &amp; Greatest (⊤)
+      {/* Panel B: Maximal != Greatest */}
+      <rect x="282" y="10" width="256" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="410" y="31" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+        B. Maximal ≠ Greatest (&#123;1, 2, 3&#125;, |)
       </text>
-      <text x="436" y="49" fontSize="9.6" fill="var(--text-muted)">
-        Adding 1 creates a universal floor: ∀x, 1 | x and x | 6
+      <text x="410" y="46" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+        2 and 3 both maximal; no ⊤
       </text>
 
-      <line x1="550" y1="108" x2="613" y2="80" stroke="var(--ok)" strokeWidth="1.8" />
-      <line x1="676" y1="108" x2="613" y2="80" stroke="var(--ok)" strokeWidth="1.8" />
-      <line x1="613" y1="142" x2="550" y2="118" stroke="var(--ok)" strokeWidth="1.8" />
-      <line x1="613" y1="142" x2="676" y2="118" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="355" y1="92" x2="410" y2="128" stroke="var(--purple)" strokeWidth="1.8" />
+      <line x1="465" y1="92" x2="410" y2="128" stroke="var(--purple)" strokeWidth="1.8" />
 
-      <rect x="571" y="60" width="84" height="24" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="613" y="76" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="302" y="64" width="102" height="28" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="353" y="82" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        2 (Maximal)
+      </text>
+
+      <rect x="416" y="64" width="102" height="28" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="467" y="82" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        3 (Maximal)
+      </text>
+
+      <rect x="352" y="124" width="116" height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="410" y="142" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        1 (Least ⊥)
+      </text>
+
+      <text x="410" y="178" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--purple)">
+        2 maximal ⇒ NO Greatest (⊤)
+      </text>
+
+      {/* Panel C: Bounded Poset */}
+      <rect x="550" y="10" width="256" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="678" y="31" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        C. Bounded: (&#123;1, 2, 3, 6&#125;, |)
+      </text>
+      <text x="678" y="46" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+        Unique ⊥ = 1 and unique ⊤ = 6
+      </text>
+
+      <line x1="628" y1="112" x2="678" y2="82" stroke="var(--ok)" strokeWidth="1.7" />
+      <line x1="728" y1="112" x2="678" y2="82" stroke="var(--ok)" strokeWidth="1.7" />
+      <line x1="678" y1="146" x2="628" y2="122" stroke="var(--ok)" strokeWidth="1.7" />
+      <line x1="678" y1="146" x2="728" y2="122" stroke="var(--ok)" strokeWidth="1.7" />
+
+      <rect x="630" y="60" width="96" height="24" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="678" y="76" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         6 (⊤)
       </text>
 
-      <rect x="520" y="102" width="60" height="22" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="550" y="117" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="598" y="102" width="60" height="22" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="628" y="117" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         2
       </text>
 
-      <rect x="646" y="102" width="60" height="22" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="676" y="117" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="698" y="102" width="60" height="22" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="728" y="117" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         3
       </text>
 
-      <rect x="571" y="138" width="84" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="613" y="154" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="630" y="140" width="96" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="678" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         1 (⊥)
       </text>
 
-      <text x="613" y="177" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Least (⊥) &amp; Greatest (⊤) are ALWAYS unique if they exist
+      <text x="678" y="182" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        ⊥ &amp; ⊤ always unique if present
       </text>
     </svg>
   );
@@ -297,11 +328,11 @@ function LinearExtensionsSvg() {
 
       {/* Left: Build DAG */}
       <rect x="14" y="10" width="320" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="30" y="33" fontSize="11.4" fontWeight="700" fill="var(--accent)">
-        A. Dependency Directed Acyclic Graph (DAG)
+      <text x="30" y="33" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        A. Dependency DAG (A→B, C→D)
       </text>
       <text x="30" y="49" fontSize="9.4" fill="var(--text-muted)">
-        A → B, A → C, B → D, C → D (B ∥ C)
+        Directed Acyclic Graph: A→B, A→C, B→D, C→D
       </text>
 
       <line x1="92" y1="112" x2="150" y2="86" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#lin-ext-arr)" />
@@ -325,11 +356,11 @@ function LinearExtensionsSvg() {
 
       {/* Right: Multiple Linear Extensions */}
       <rect x="352" y="10" width="454" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="368" y="33" fontSize="11.4" fontWeight="700" fill="var(--ok)">
-        B. Valid Topological Linear Extensions (Total Orders Extending ≤)
+      <text x="368" y="33" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        B. Valid Linear Extensions (Topological Sorts)
       </text>
       <text x="368" y="49" fontSize="9.4" fill="var(--text-muted)">
-        Every u → v obeys pos(u) &lt; pos(v); incomparable B, C can swap order
+        Every u → v obeys pos(u) &lt; pos(v); incomparable B, C can swap
       </text>
 
       <rect x="372" y="68" width="414" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
@@ -357,33 +388,30 @@ function LatticeVsNonLatticeSvg() {
       viewBox="0 0 820 212"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
-      aria-label="Boolean Lattice Hasse diagram for subsets of {a,b,c} contrasted against the Bowtie non-lattice poset where {2,3} lack a Least Upper Bound"
+      aria-label="Boolean Lattice Hasse diagram for subsets of {a,b,c} contrasted against the Bowtie non-lattice poset where {a,b} lack a Least Upper Bound"
     >
       {/* Left: Boolean Lattice Cube */}
       <rect x="14" y="10" width="424" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="30" y="33" fontSize="11.6" fontWeight="700" fill="var(--ok)">
-        A. Boolean Lattice (P(&#123;a, b, c&#125;), ⊆): Join = ∪, Meet = ∩
+      <text x="30" y="33" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        A. Boolean Lattice (𝒫(&#123;a,b,c&#125;), ⊆): ⊔=∪, ⊓=∩
       </text>
 
       {/* Level lines */}
-      {/* Bottom to L1 */}
       <line x1="226" y1="170" x2="112" y2="140" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="226" y1="170" x2="226" y2="140" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="226" y1="170" x2="340" y2="140" stroke="var(--ok)" strokeWidth="1.5" />
-      {/* L1 to L2 */}
       <line x1="112" y1="120" x2="112" y2="96" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="112" y1="120" x2="226" y2="96" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="226" y1="120" x2="112" y2="96" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="226" y1="120" x2="340" y2="96" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="340" y1="120" x2="226" y2="96" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="340" y1="120" x2="340" y2="96" stroke="var(--ok)" strokeWidth="1.5" />
-      {/* L2 to Top */}
       <line x1="112" y1="76" x2="226" y2="54" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="226" y1="76" x2="226" y2="54" stroke="var(--ok)" strokeWidth="1.5" />
       <line x1="340" y1="76" x2="226" y2="54" stroke="var(--ok)" strokeWidth="1.5" />
 
       {[
-        { lbl: '{a,b,c}', x: 226, y: 48 },
+        { lbl: '{a,b,c}', x: 226, y: 49 },
         { lbl: '{a,b}', x: 112, y: 86 },
         { lbl: '{a,c}', x: 226, y: 86 },
         { lbl: '{b,c}', x: 340, y: 86 },
@@ -393,7 +421,7 @@ function LatticeVsNonLatticeSvg() {
         { lbl: '∅', x: 226, y: 174 },
       ].map((n) => (
         <g key={n.lbl}>
-          <rect x={n.x - 34} y={n.y - 11} width="68" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.3" />
+          <rect x={n.x - 38} y={n.y - 11} width="76" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.3" />
           <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {n.lbl}
           </text>
@@ -402,11 +430,11 @@ function LatticeVsNonLatticeSvg() {
 
       {/* Right: Bowtie Non-Lattice */}
       <rect x="454" y="10" width="352" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="470" y="33" fontSize="11.6" fontWeight="700" fill="var(--danger)">
+      <text x="470" y="33" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         B. Bowtie Poset (NOT a Lattice)
       </text>
-      <text x="470" y="49" fontSize="9.4" fill="var(--text-muted)">
-        Two minimal upper bounds c, d for &#123;a, b&#125; → no unique a ⊔ b
+      <text x="470" y="49" fontSize="9.2" fill="var(--text-muted)">
+        Incomparable ceilings c, d for &#123;a, b&#125; → no unique a ⊔ b
       </text>
 
       <line x1="556" y1="142" x2="556" y2="86" stroke="var(--danger)" strokeWidth="1.8" />
@@ -435,7 +463,7 @@ function LatticeVsNonLatticeSvg() {
         </g>
       ))}
 
-      <text x="630" y="186" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="630" y="186" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--danger)">
         c ∥ d ⇒ a ⊔ b undefined (and c ⊓ d undefined)!
       </text>
     </svg>
@@ -458,7 +486,7 @@ function DataflowCfgLatticeSvg() {
 
       {/* Left: CFG Merge */}
       <rect x="14" y="10" width="424" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="30" y="33" fontSize="11.4" fontWeight="700" fill="var(--accent)">
+      <text x="30" y="33" fontSize="11.2" fontWeight="700" fill="var(--accent)">
         A. Control-Flow Graph (CFG) Join Point
       </text>
 
@@ -482,14 +510,14 @@ function DataflowCfgLatticeSvg() {
         B2: x := 7
       </text>
 
-      <rect x="92" y="150" width="268" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="226" y="168" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="88" y="150" width="276" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="226" y="168" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         Join: 5 ⊔ 7 = ⊤ (Not Constant)
       </text>
 
       {/* Right: Flat Constant Propagation Lattice */}
       <rect x="454" y="10" width="352" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="470" y="33" fontSize="11.4" fontWeight="700" fill="var(--purple)">
+      <text x="470" y="33" fontSize="11.2" fontWeight="700" fill="var(--purple)">
         B. Constant Propagation Lattice (Height h = 2)
       </text>
 
@@ -500,8 +528,8 @@ function DataflowCfgLatticeSvg() {
       <line x1="630" y1="120" x2="630" y2="148" stroke="var(--purple)" strokeWidth="1.5" />
       <line x1="728" y1="120" x2="630" y2="148" stroke="var(--purple)" strokeWidth="1.5" />
 
-      <rect x="546" y="44" width="168" height="24" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="630" y="60" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="518" y="44" width="224" height="24" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="630" y="60" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         ⊤ (Overdefined / Non-Const)
       </text>
 
@@ -518,8 +546,8 @@ function DataflowCfgLatticeSvg() {
         </g>
       ))}
 
-      <rect x="546" y="148" width="168" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="630" y="164" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <rect x="518" y="148" width="224" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="630" y="164" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         ⊥ (Unvisited / Undef)
       </text>
     </svg>
@@ -549,6 +577,33 @@ def kahn_toposort(nodes: list[str], edges: list[tuple[str, str]]) -> list[str]:
     if len(order) != len(nodes):
         raise ValueError("Cycle detected: relation violates antisymmetry!")
     return order`;
+
+const CRDT_EXAMPLES = [
+  {
+    name: 'G-Set (Grow-Only Set)',
+    state: 'Set of added items S',
+    merge: 'A ⊔ B = A ∪ B (union)',
+    example: '{a, b} ⊔ {b, c} = {a, b, c} (items cannot be deleted)',
+  },
+  {
+    name: 'PN-Counter (+/− Counter)',
+    state: 'Two per-replica maps (P, N)',
+    merge: 'Elementwise max on P & N; value = ΣP − ΣN',
+    example: '(P:{A:2}, N:{A:1}) ⊔ (P:{A:1,B:3}, N:{}) = (P:{A:2,B:3}, N:{A:1}) → 4',
+  },
+  {
+    name: 'OR-Set (Observed-Remove Set)',
+    state: 'Tagged adds (x, id) minus observed removed tags',
+    merge: 'Union of add-tags & tombstone tags',
+    example: 'Concurrent add(x, t₂) beats remove(x, {t₁}) because t₂ was unseen',
+  },
+  {
+    name: 'LWW-Register (Last-Write-Wins)',
+    state: 'Triple (value, timestamp, nodeId)',
+    merge: 'Keep pair with largest (timestamp, nodeId)',
+    example: '("ok", 10, A) ⊔ ("err", 10, B) = ("err", 10, B) (tie-break by nodeId)',
+  },
+];
 
 export const posetsTopoSortLatticesTopic: Topic = {
   id: 'posets-toposort-lattices',
@@ -587,11 +642,12 @@ export const posetsTopoSortLatticesTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Three Poset Axioms</div>
+                    <div className="panel-box-title">1. What Is a Poset?</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      (1) <strong>Reflexive</strong> (<MathFormula tex="a \le a" />), (2) <strong>Antisymmetric</strong>{' '}
-                      (<MathFormula tex="a \le b \land b \le a \Rightarrow a = b" />—no cycles!), and (3){' '}
-                      <strong>Transitive</strong> (<MathFormula tex="a \le b \land b \le c \Rightarrow a \le c" />).
+                      Plain English: a set with a “comes before or equals” rule that has <strong>no cycles</strong>.
+                      Formally: (1) <strong>Reflexive</strong> (<MathFormula tex="a \le a" />), (2){' '}
+                      <strong>Antisymmetric</strong> (<MathFormula tex="a \le b \land b \le a \Rightarrow a = b" />), and
+                      (3) <strong>Transitive</strong> (<MathFormula tex="a \le b \land b \le c \Rightarrow a \le c" />).
                     </p>
                   </div>
                 </Fragment>
@@ -601,9 +657,10 @@ export const posetsTopoSortLatticesTopic: Topic = {
                       2. Strict (&lt;) vs. Non-Strict (≤)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Dropping the diagonal <MathFormula tex="(a, a)" /> turns <MathFormula tex="\le" /> into a{' '}
+                      Dropping self-pairs <MathFormula tex="(a, a)" /> turns <MathFormula tex="\le" /> into a{' '}
                       <strong>strict partial order</strong> (<MathFormula tex="&lt;" />): irreflexive, asymmetric, and
-                      transitive (e.g., <MathFormula tex="\subsetneq" /> or happens-before <MathFormula tex="\to" />).
+                      transitive (e.g., proper subset <MathFormula tex="\subset" /> or happens-before{' '}
+                      <MathFormula tex="\to" />).
                     </p>
                   </div>
                 </Fragment>
@@ -613,8 +670,9 @@ export const posetsTopoSortLatticesTopic: Topic = {
                       3. Chains vs. Antichains
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      A <strong>chain</strong> is a totally ordered subset (sequential bottleneck / critical path); an{' '}
-                      <strong>antichain</strong> is a pairwise incomparable subset (tasks eligible to run in parallel!).
+                      In Panel B, <MathFormula tex="\{\emptyset, \{a\}, \{a, b\}\}" /> is a <strong>chain</strong>{' '}
+                      (every pair comparable—a sequential path). Meanwhile <MathFormula tex="\{\{a\}, \{b\}\}" /> is an{' '}
+                      <strong>antichain</strong> (no two items comparable—eligible to run in parallel!).
                     </p>
                   </div>
                 </Fragment>
@@ -624,8 +682,23 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the immediate systems payoff: in parallel task scheduling, the longest chain bounds parallel
-                execution time (span), while the maximum antichain width bounds peak concurrency!
+                Up to now, “ordering” probably meant a single straight line like Panel A: given any two numbers, one is
+                always smaller than the other. A <strong>Partially Ordered Set</strong> (<strong>Poset</strong>) relaxes
+                that rule—it allows some pairs to be <strong>incomparable</strong> (written{' '}
+                <MathFormula tex="a \parallel b" />), meaning neither comes before the other.
+              </p>
+              <p>
+                Look at Panel B, the subsets of <MathFormula tex="\{a, b\}" /> ordered by subset inclusion{' '}
+                <MathFormula tex="\subseteq" />. Clearly <MathFormula tex="\emptyset \subseteq \{a\} \subseteq \{a, b\}" />,
+                so those three form a straight <strong>chain</strong>. But compare <MathFormula tex="\{a\}" /> and{' '}
+                <MathFormula tex="\{b\}" />: neither is a subset of the other! So <MathFormula tex="\{a\} \parallel \{b\}" />,
+                and the pair <MathFormula tex="\{\{a\}, \{b\}\}" /> forms an <strong>antichain</strong>.
+              </p>
+              <p>
+                Think of real build tasks or college prerequisites: Calculus I comes before Calculus II (a chain), while
+                History and Art can be taken in either order or at the same time (an antichain). In parallel computing,
+                the longest chain sets the minimum runtime (critical path), while the largest antichain sets peak
+                parallelism!
               </p>
             </>
           ),
@@ -658,25 +731,27 @@ export const posetsTopoSortLatticesTopic: Topic = {
               <HasseReductionStepsSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">1. Covering Relation Definition</div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Covering Edge (No Stepping Stone)</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      <MathFormula tex="y" /> <strong>covers</strong> <MathFormula tex="x" /> (<MathFormula tex="x \lessdot y" />)
-                      iff <MathFormula tex="x &lt; y" /> and{' '}
-                      <MathFormula tex="\neg \exists z \in S \text{ such that } x &lt; z &lt; y" />. In{' '}
+                      Plain English: <MathFormula tex="x \lessdot y" /> (“<MathFormula tex="y" /> covers{' '}
+                      <MathFormula tex="x" />”) means <MathFormula tex="y" /> sits <em>immediately</em> above{' '}
+                      <MathFormula tex="x" /> with no stepping stone <MathFormula tex="z" /> strictly between them (
+                      <MathFormula tex="\neg \exists z,\, x &lt; z &lt; y" />). On{' '}
                       <MathFormula tex="(\{1, 2, 4\}, \mid)" />, <MathFormula tex="1 \lessdot 2" /> and{' '}
                       <MathFormula tex="2 \lessdot 4" />, so <MathFormula tex="1 \to 4" /> is pruned!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Reconstructing ≤ from Hasse
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Because finite posets have no cycles (antisymmetry), taking the reflexive–transitive closure of
-                      upward paths recovers the exact original relation <MathFormula tex="\le" /> uniquely!
+                      Because finite posets have no cycles (antisymmetry), you lose zero information by deleting
+                      shortcuts and arrowheads: <MathFormula tex="a \le b" /> holds iff <MathFormula tex="a = b" /> or
+                      there is a strictly upward path from <MathFormula tex="a" /> to <MathFormula tex="b" />!
                     </p>
                   </div>
                 </Fragment>
@@ -686,8 +761,24 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Hasse diagrams are the <em>unique minimal transitive reduction</em> of any finite DAG/Poset—an essential
-                visualization tool in version-control commit graphs and package dependency analyzers.
+                Drawing every single pair in a Poset gets messy fast—even a tiny 4-element Poset can have 10 arrows! A{' '}
+                <strong>Hasse diagram</strong> cleans up the drawing in three mechanical steps, shown left to right on{' '}
+                <MathFormula tex="(\{1, 2, 4\}, \mid)" /> where <MathFormula tex="a \mid b" /> means “
+                <MathFormula tex="a" /> divides <MathFormula tex="b" /> evenly.”
+              </p>
+              <p>
+                In Step 1, we start with all arrows: three dashed self-loops (because every number divides itself), the
+                chain <MathFormula tex="1 \to 2 \to 4" />, and the dashed shortcut <MathFormula tex="1 \to 4" />. In
+                Step 2, we erase all self-loops (reflexivity is always assumed) and erase every shortcut implied by
+                transitivity—keeping only the direct <strong>covering edges</strong> <MathFormula tex="1 \lessdot 2" />{' '}
+                and <MathFormula tex="2 \lessdot 4" /> because no element in <MathFormula tex="\{1, 2, 4\}" /> sits
+                between 1 and 2, or between 2 and 4.
+              </p>
+              <p>
+                In Step 3, we place bigger elements strictly higher on the page and drop the arrowheads altogether.
+                Reading upward instantly tells you <MathFormula tex="1 \mid 4" /> because you can climb from{' '}
+                <code>1</code> to <code>2</code> to <code>4</code>. That cleaned-up skeleton is the unique minimal
+                transitive reduction of any finite Poset!
               </p>
             </>
           ),
@@ -696,47 +787,48 @@ export const posetsTopoSortLatticesTopic: Topic = {
         {
           id: 'extrema-chains-dilworth',
           title: 'Extrema in Posets: Minimal vs. Least & Maximal vs. Greatest',
-          subtitle: 'Why a Poset can have many minimal elements yet zero least element (⊥), and Dilworth’s Chain Theorem',
+          subtitle: 'Why a Poset can have multiple minimal or maximal elements yet zero ⊥ or ⊤, plus Dilworth’s Theorem',
           tag: 'Concept · Extrema & Bounds',
           fragments: 2,
           takeaway:
-            'A minimal element simply has nothing strictly below it, whereas a least element (⊥) sits below EVERY element in the poset; least/greatest elements are unique if they exist, while minimal/maximal elements need not be.',
+            'Minimal/maximal elements simply have nothing strictly below/above them (and can be multiple), whereas least (⊥) and greatest (⊤) elements are comparable to EVERY element and are always unique if they exist.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <ExtremaDistinctionSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Quantifier Contrast (Ch. 1 Payoff!)</div>
-                    <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       <li>
-                        <strong>Minimal <MathFormula tex="m" />:</strong>{' '}
-                        <MathFormula tex="\forall x, x \le m \Rightarrow x = m" /> (no one below me).
+                        <strong>Minimal <MathFormula tex="m" />:</strong> nothing strictly below{' '}
+                        <MathFormula tex="m" /> (<MathFormula tex="\forall x, x \le m \Rightarrow x = m" />).
                       </li>
                       <li>
-                        <strong>Least <MathFormula tex="\bot" />:</strong>{' '}
-                        <MathFormula tex="\forall x, \bot \le x" /> (below everyone!).
+                        <strong>Least <MathFormula tex="\bot" /> (“bottom”):</strong> below <em>everyone</em> (
+                        <MathFormula tex="\forall x, \bot \le x" />).
                       </li>
                       <li>
-                        <strong>Least <MathFormula tex="\Rightarrow" /> Unique Minimal:</strong> If{' '}
-                        <MathFormula tex="\bot_1, \bot_2" /> are both least, <MathFormula tex="\bot_1 \le \bot_2" /> and{' '}
-                        <MathFormula tex="\bot_2 \le \bot_1 \Rightarrow \bot_1 = \bot_2" /> by antisymmetry.
+                        <strong>Maximal <MathFormula tex="M" />:</strong> nothing strictly above{' '}
+                        <MathFormula tex="M" />. <strong>Greatest <MathFormula tex="\top" /> (“top”):</strong> above{' '}
+                        <em>everyone</em> (<MathFormula tex="\forall x, x \le \top" />).
                       </li>
                     </ul>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       2. Upper/Lower Bounds &amp; Dilworth’s Theorem
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      For a subset <MathFormula tex="A \subseteq S" />, the <strong>Least Upper Bound (LUB)</strong>{' '}
-                      <MathFormula tex="\sup A" /> is the <em>least</em> element among all upper bounds of{' '}
-                      <MathFormula tex="A" />; the <strong>Greatest Lower Bound (GLB)</strong>{' '}
-                      <MathFormula tex="\inf A" /> is the <em>greatest</em> lower bound. By{' '}
-                      <strong>Dilworth’s Theorem (1950)</strong>, the max antichain size equals the min number of
-                      chains partitioning <MathFormula tex="S" />.
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      For a subset <MathFormula tex="A \subseteq S" />, its <strong>Least Upper Bound (LUB)</strong> is
+                      the lowest ceiling above all of <MathFormula tex="A" />; its{' '}
+                      <strong>Greatest Lower Bound (GLB)</strong> is the highest floor below all of{' '}
+                      <MathFormula tex="A" />. <strong>Dilworth’s Theorem (1950):</strong> max antichain size = min
+                      number of chains covering <MathFormula tex="S" />. In Panel C: max antichain{' '}
+                      <MathFormula tex="\{2, 3\}" /> (size 2) = min chains{' '}
+                      <MathFormula tex="\{1, 2, 6\}" /> and <MathFormula tex="\{3\}" /> (2 chains)!
                     </p>
                   </div>
                 </Fragment>
@@ -746,10 +838,24 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>Least</code> vs. <code>Minimal</code> mirrors quantifier alternation from Chapter 1:{' '}
-                <code>Least</code> requires a single element <MathFormula tex="\bot" /> comparable with all{' '}
-                <MathFormula tex="x" />, whereas <code>Minimal</code> only forbids elements strictly below{' '}
-                <MathFormula tex="m" />.
+                People mix up <em>minimal</em> vs. <em>least</em> (and <em>maximal</em> vs. <em>greatest</em>) all the
+                time because in ordinary numbers they mean the same thing. In a Poset with incomparable items, they
+                split apart! Look across the three panels using divisibility <MathFormula tex="a \mid b" />:
+              </p>
+              <p>
+                In <strong>Panel A</strong> (<MathFormula tex="\{2, 3, 6\}" />), both <code>2</code> and <code>3</code>{' '}
+                have no divisor strictly below them in the set, so both are <strong>minimal</strong>. Yet neither
+                divides the other, so there is NO single <strong>least element</strong> (<MathFormula tex="\bot" />,
+                pronounced “bottom”) sitting below everyone! Flip it upside down in <strong>Panel B</strong> (
+                <MathFormula tex="\{1, 2, 3\}" />): <code>1</code> is the unique least element{' '}
+                <MathFormula tex="\bot" />, while both <code>2</code> and <code>3</code> are <strong>maximal</strong>{' '}
+                with NO <strong>greatest element</strong> (<MathFormula tex="\top" />, pronounced “top”).
+              </p>
+              <p>
+                <strong>Panel C</strong> puts both <code>1</code> and <code>6</code> together, forming a{' '}
+                <strong>bounded Poset</strong>. Notice the Ch. 1 quantifier lesson: “below everyone” (
+                <MathFormula tex="\bot" />) is much stronger than “no one below me” (minimal)—and by antisymmetry,{' '}
+                <MathFormula tex="\bot" /> and <MathFormula tex="\top" /> are always unique whenever they exist!
               </p>
             </>
           ),
@@ -803,8 +909,11 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Always verify whether the order relation is divisibility <MathFormula tex="\mid" /> or standard{' '}
-                <MathFormula tex="\le" />! Confusing numerical magnitude with poset order is the classic exam trap.
+                Always double-check <em>which</em> relation defines the Poset before reading off minimal elements or
+                edges! Here the symbol is divisibility <MathFormula tex="\mid" />, not ordinary less-than{' '}
+                <MathFormula tex="\le" />. Ask two quick questions: (1) is there a number in{' '}
+                <MathFormula tex="\{2, 3, 4, 6, 12\}" /> that evenly divides <em>every</em> other number? (2) Does{' '}
+                <code>2 → 12</code> have a stepping stone strictly in between (like <code>4</code> or <code>6</code>)?
               </p>
             </>
           ),
@@ -833,31 +942,33 @@ export const posetsTopoSortLatticesTopic: Topic = {
           tag: 'Mechanism · Linear Extensions',
           fragments: 2,
           takeaway:
-            'A topological sort of a finite Poset (S, ≤) is a Total Order (linear extension) preserving every x ≤ y constraint; by Szpilrajn’s Theorem one always exists, and it is unique iff the Poset has no incomparable pairs.',
+            'A topological sort (linear extension) of a finite Poset (S, ≤) is a Total Order preserving every x ≤ y constraint; by Szpilrajn’s Theorem one always exists, and it is unique iff the Poset has no incomparable pairs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <LinearExtensionsSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">1. Constructive Proof by Induction</div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Plain Meaning &amp; Induction Proof</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Every non-empty finite Poset has at least one <strong>minimal element</strong>{' '}
-                      <MathFormula tex="m" /> (proved via Well-Ordering / finite no-cycle walk). Output{' '}
-                      <MathFormula tex="m" /> first, delete it from <MathFormula tex="S" />, and invoke Strong Induction
-                      on <MathFormula tex="S \setminus \{m\}" />!
+                      A <strong>linear extension</strong> flattens a Poset into a single line without breaking any
+                      arrow: if <MathFormula tex="u \to v" />, then <MathFormula tex="u" /> appears before{' '}
+                      <MathFormula tex="v" />. Every non-empty finite Poset has a minimal element{' '}
+                      <MathFormula tex="m" />—put <MathFormula tex="m" /> first, delete it, and repeat via Chapter 2{' '}
+                      <strong>Strong Induction</strong> on <MathFormula tex="S \setminus \{m\}" />!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Uniqueness Criterion (Hamiltonian Path)
+                      2. Uniqueness Criterion (Single Chain)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      A topological sort is <strong>unique</strong> iff the Poset is already a Total Order (i.e., the
-                      Hasse diagram is a single chain <MathFormula tex="v_1 \lessdot v_2 \lessdot \dots \lessdot v_n" />
-                      ). Any pair <MathFormula tex="x \parallel y" /> creates at least 2 valid linearizations!
+                      <strong>Szpilrajn’s Theorem (1930)</strong> guarantees at least one linear extension always
+                      exists. It is <strong>unique</strong> iff the Poset is already a Total Order (a single chain{' '}
+                      <MathFormula tex="v_1 \lessdot v_2 \lessdot \dots \lessdot v_n" />). Any incomparable pair{' '}
+                      <MathFormula tex="x \parallel y" /> yields at least 2 valid orders!
                     </p>
                   </div>
                 </Fragment>
@@ -867,8 +978,23 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                In Kahn’s algorithm, choosing a priority queue (min-heap) instead of a First-In, First-Out (FIFO) queue
-                deterministically produces the <em>lexicographically smallest</em> linear extension!
+                Suppose you have a single CPU core and need to run the four build tasks in Panel A one after another.
+                Task <code>A</code> must finish before <code>B</code> and <code>C</code>; both <code>B</code> and{' '}
+                <code>C</code> must finish before <code>D</code>. A <strong>linear extension</strong> (called a{' '}
+                <strong>topological sort</strong> in algorithms) is simply a valid single-file schedule that obeys every
+                dependency arrow.
+              </p>
+              <p>
+                Look at Panel B: because <code>B</code> and <code>C</code> are incomparable (<MathFormula tex="B \parallel C" />),
+                you can run <code>B</code> before <code>C</code> <em>or</em> <code>C</code> before <code>B</code>—so
+                this Poset has two valid linear extensions! Wait: why can we always find at least one valid schedule for
+                any finite Poset? That is <strong>Szpilrajn’s Theorem</strong>, and on finite sets its proof is a
+                one-paragraph Chapter 2 Strong Induction: pick any minimal element (zero unmet prerequisites), emit it
+                first, erase it from the graph, and sort the smaller leftover Poset!
+              </p>
+              <p>
+                Tip for coding interviews: swapping a plain FIFO queue for a min-heap in Kahn’s algorithm
+                deterministically outputs the <em>lexicographically smallest</em> linear extension.
               </p>
             </>
           ),
@@ -928,9 +1054,10 @@ export const posetsTopoSortLatticesTopic: Topic = {
               />
               <Callout kind="invariant" title="Depth-First Search (DFS) Three-Color Alternative">
                 <p style={{ margin: 0, fontSize: '0.81rem' }}>
-                  In <strong>Depth-First Search (DFS)</strong> topological sort, a vertex finishes (turns{' '}
-                  <code>BLACK</code>) only after all reachable descendants finish, so reversing post-order places every{' '}
-                  <code>u</code> before <code>v</code>; hitting a <code>GRAY</code> (in-stack) vertex flags a cycle
+                  In <strong>Depth-First Search (DFS)</strong> topological sort, unvisited nodes are <code>WHITE</code>,
+                  active call-stack nodes are <code>GRAY</code>, and finished nodes are <code>BLACK</code>. A node
+                  turns <code>BLACK</code> only after all its dependents finish—so reversing finishing order puts every{' '}
+                  <code>u</code> before <code>v</code>; seeing an edge to a <code>GRAY</code> node flags a cycle
                   immediately in <MathFormula tex="O(V + E)" />.
                 </p>
               </Callout>
@@ -939,9 +1066,22 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Use Kahn’s algorithm when you want parallel wave scheduling (all nodes simultaneously at{' '}
-                <code>in_deg == 0</code> form a parallel batch!) or lexicographic tie-breaking; use DFS when you already
-                need Strongly Connected Components (`SCCs`) via Tarjan/Kosaraju.
+                Notice how cleanly <code>kahn_toposort</code> implements the induction proof from the previous slide! In
+                Step 1, <code>in_deg[u] == 0</code> identifies every current minimal element—tasks with zero unmet
+                prerequisites. In Step 2, popping <code>u</code> and subtracting 1 from every neighbor’s{' '}
+                <code>in_deg</code> is the code equivalent of deleting <code>u</code> from the Poset. Whenever a
+                neighbor hits <code>0</code>, it just became minimal and enters the ready queue.
+              </p>
+              <p>
+                Step 3 is the built-in antisymmetry alarm: if a cycle exists (say <code>A → B → A</code>), neither node
+                ever drops to <code>in_deg == 0</code>, so the loop terminates early with{' '}
+                <code>len(order) &lt; len(nodes)</code> and raises a clear error.
+              </p>
+              <p>
+                When should you pick Kahn vs. the three-color DFS alternative? Use <strong>Kahn</strong> when you want
+                parallel build waves (all nodes currently in the queue can run simultaneously!) or lexicographic ordering
+                with a heap. Use <strong>DFS</strong> when you are already running recursion to compute Strongly
+                Connected Components (<code>SCCs</code>) via Tarjan or Kosaraju.
               </p>
             </>
           ),
@@ -967,36 +1107,36 @@ export const posetsTopoSortLatticesTopic: Topic = {
                     label: 'Init',
                     summary: 'Compute initial in-degrees; only libc has in_deg = 0 (unique minimal element).',
                     state: {
-                      'in_deg': 'libc:0, runtime:1, net:1, app:2',
-                      'ready_queue': '[libc]',
-                      'linear_order': '[]',
+                      in_deg: 'libc:0, runtime:1, net:1, app:2',
+                      ready_queue: '[libc]',
+                      linear_order: '[]',
                     },
                   },
                   {
                     label: 'Emit libc',
                     summary: 'Pop libc; decrement runtime and net to in_deg = 0, unlocking both in parallel.',
                     state: {
-                      'in_deg': 'libc:done, runtime:0, net:0, app:2',
-                      'ready_queue': '[runtime, net]',
-                      'linear_order': '[libc]',
+                      in_deg: 'libc:done, runtime:0, net:0, app:2',
+                      ready_queue: '[runtime, net]',
+                      linear_order: '[libc]',
                     },
                   },
                   {
                     label: 'Emit runtime',
                     summary: 'Pop runtime; decrement app (in_deg 2 → 1). app still waits on net.',
                     state: {
-                      'in_deg': 'libc:done, runtime:done, net:0, app:1',
-                      'ready_queue': '[net]',
-                      'linear_order': '[libc, runtime]',
+                      in_deg: 'libc:done, runtime:done, net:0, app:1',
+                      ready_queue: '[net]',
+                      linear_order: '[libc, runtime]',
                     },
                   },
                   {
                     label: 'Emit net',
                     summary: 'Pop net; decrement app (in_deg 1 → 0), pushing app into ready_queue.',
                     state: {
-                      'in_deg': 'libc:done, runtime:done, net:done, app:0',
-                      'ready_queue': '[app]',
-                      'linear_order': '[libc, runtime, net]',
+                      in_deg: 'libc:done, runtime:done, net:done, app:0',
+                      ready_queue: '[app]',
+                      linear_order: '[libc, runtime, net]',
                     },
                   },
                   {
@@ -1004,9 +1144,9 @@ export const posetsTopoSortLatticesTopic: Topic = {
                     summary: 'All 4 nodes emitted (len == 4): valid linear extension [libc, runtime, net, app].',
                     status: 'ok',
                     state: {
-                      'in_deg': 'libc:done, runtime:done, net:done, app:done',
-                      'ready_queue': '[]',
-                      'linear_order': '[libc, runtime, net, app]',
+                      in_deg: 'libc:done, runtime:done, net:done, app:done',
+                      ready_queue: '[]',
+                      linear_order: '[libc, runtime, net, app]',
                     },
                   },
                 ]}
@@ -1023,8 +1163,21 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice step 2 (`ready_queue = [runtime, net]`): because <code>runtime</code> and <code>net</code> form
-                an antichain, Bazel or Cargo can compile both crates simultaneously on separate CPU cores!
+                Step through this five-row trace slowly and watch <code>in_deg</code> act like a live countdown of unmet
+                prerequisites. In step 0 (<code>Init</code>), only <code>libc</code> has zero dependencies, so it is the
+                lone entry in <code>ready_queue</code>.
+              </p>
+              <p>
+                Now watch step 1 (<code>Emit libc</code>): popping <code>libc</code> satisfies the sole prerequisite for
+                both <code>runtime</code> and <code>net</code> at the same instant, producing{' '}
+                <code>ready_queue = [runtime, net]</code>. Because those two crates form an antichain with no edge
+                between them, real tools like Cargo and Bazel compile them in parallel on separate CPU cores!
+              </p>
+              <p>
+                Notice why <code>app</code> does NOT enter the queue in step 2: decrementing from <code>2 → 1</code>{' '}
+                leaves <code>net</code> still pending. Only in step 3, after <code>net</code> finishes, does{' '}
+                <code>app</code> hit <code>0</code> and enter the queue, producing the complete valid ordering{' '}
+                <code>[libc, runtime, net, app]</code>.
               </p>
             </>
           ),
@@ -1069,8 +1222,11 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                In fact, extracting the exact cycle takes only a few lines: follow any remaining node’s incoming
-                dependency pointers inside the unvisited set until a vertex repeats!
+                Try the quick Chapter 2 Proof by Contradiction in your head: pretend those 4 leftover crates had NO
+                cycle. Pick any one of them and step backward to a crate it depends on, and keep stepping backward. With
+                only 4 crates, you cannot keep finding fresh nodes forever—so either you hit a crate with{' '}
+                <code>in_deg == 0</code> (impossible, since the queue is empty!) or you revisit a crate, exposing the
+                exact circular dependency!
               </p>
             </>
           ),
@@ -1095,7 +1251,7 @@ export const posetsTopoSortLatticesTopic: Topic = {
         {
           id: 'lattices-join-meet-axioms',
           title: 'Lattices & Semilattices: Algebra of Join (⊔) and Meet (⊓)',
-          subtitle: 'Posets where every pair {x, y} has a unique Least Upper Bound (LUB = x ⊔ y) and Greatest Lower Bound (GLB = x ⊓ y)',
+          subtitle: 'Posets where every pair {x, y} has a unique Least Upper Bound (x ⊔ y) and Greatest Lower Bound (x ⊓ y)',
           tag: 'Internals · Lattice Algebra',
           fragments: 3,
           takeaway:
@@ -1106,12 +1262,13 @@ export const posetsTopoSortLatticesTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Algebraic Laws of ⊔ and ⊓</div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Both <MathFormula tex="\sqcup" /> and <MathFormula tex="\sqcap" /> are{' '}
-                      <strong>Associative</strong>, <strong>Commutative</strong>, and <strong>Idempotent</strong> (
-                      <MathFormula tex="x \sqcup x = x" />), linked by <strong>Absorption</strong>:{' '}
-                      <MathFormula tex="x \sqcup (x \sqcap y) = x" /> and <MathFormula tex="x \le y \iff x \sqcup y = y" />.
+                    <div className="panel-box-title">1. Join (⊔) &amp; Meet (⊓) Plainly</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <strong>Join</strong> <MathFormula tex="x \sqcup y" /> = “smallest common ceiling” (LUB): in Panel
+                      A, <MathFormula tex="\{a\} \sqcup \{b\} = \{a, b\}" />; under divisibility,{' '}
+                      <MathFormula tex="4 \sqcup 6 = \text{lcm}(4, 6) = 12" />. <strong>Meet</strong>{' '}
+                      <MathFormula tex="x \sqcap y" /> = “largest common floor” (GLB):{' '}
+                      <MathFormula tex="\{a\} \sqcap \{b\} = \emptyset" />; <MathFormula tex="4 \sqcap 6 = \text{gcd}(4, 6) = 2" />.
                     </p>
                   </div>
                 </Fragment>
@@ -1120,23 +1277,24 @@ export const posetsTopoSortLatticesTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Semilattices (Half a Lattice)
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       A <strong>Join-Semilattice</strong> requires ONLY a unique <MathFormula tex="x \sqcup y" /> for
-                      every pair (e.g., <MathFormula tex="\mathcal{P}(S) \setminus \{\emptyset\}" /> under{' '}
-                      <MathFormula tex="\cup" />). A <strong>Meet-Semilattice</strong> requires only{' '}
-                      <MathFormula tex="x \sqcap y" />.
+                      every pair (e.g., <MathFormula tex="\mathcal{P}(\{a, b\}) \setminus \{\emptyset\}" /> under{' '}
+                      <MathFormula tex="\cup" />: join works, but <MathFormula tex="\{a\} \sqcap \{b\}" /> is missing!).
+                      A <strong>Meet-Semilattice</strong> requires only <MathFormula tex="x \sqcap y" />.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      3. Finite Bounded Lattice Theorem
+                      3. Algebraic Laws (ACI + Absorption)
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Every finite lattice automatically has a unique bottom <MathFormula tex="\bot = \bigsqcap L" />{' '}
-                      and top <MathFormula tex="\top = \bigsqcup L" />. Conversely, a Poset with{' '}
-                      <MathFormula tex="\bot, \top" /> can STILL fail to be a lattice if an internal bowtie exists!
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Both <MathFormula tex="\sqcup, \sqcap" /> are <strong>Associative</strong>,{' '}
+                      <strong>Commutative</strong>, and <strong>Idempotent</strong> (<MathFormula tex="x \sqcup x = x" />),
+                      linked by <strong>Absorption</strong>: <MathFormula tex="x \sqcup (x \sqcap y) = x" />. Every
+                      finite lattice automatically has unique <MathFormula tex="\bot" /> and <MathFormula tex="\top" />!
                     </p>
                   </div>
                 </Fragment>
@@ -1146,10 +1304,26 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Two equivalent views of a lattice exist: <em>order-theoretic</em> (every pair has unique LUB &amp; GLB)
-                and <em>algebraic</em> (operations <MathFormula tex="\sqcup, \sqcap" /> satisfying ACI + Absorption).
-                They are mathematically isomorphic—recover <MathFormula tex="\le" /> via{' '}
-                <MathFormula tex="x \le y \iff x \sqcup y = y" />!
+                A <strong>Lattice</strong> is a special Poset where you can always merge any two items cleanly—both
+                upward and downward. Picture climbing up from <code>x</code> and <code>y</code>: their{' '}
+                <strong>Join</strong> (<MathFormula tex="x \sqcup y" />, cup-like flat-bottom symbol reminding you of
+                union <MathFormula tex="\cup" />) is the <em>lowest unique meeting point above both</em>. Climbing down,
+                their <strong>Meet</strong> (<MathFormula tex="x \sqcap y" />, cap-like symbol reminding you of{' '}
+                <MathFormula tex="\cap" />) is the <em>highest unique meeting point below both</em>.
+              </p>
+              <p>
+                Check Panel A: pick any two subsets of <MathFormula tex="\{a, b, c\}" />. Their union always sits cleanly
+                above both, and their intersection always sits cleanly below both—so it is a full lattice (a{' '}
+                <strong>Boolean Lattice</strong>) with <MathFormula tex="\bot = \emptyset" /> and{' '}
+                <MathFormula tex="\top = \{a, b, c\}" />. Now contrast Panel B, the infamous <strong>Bowtie Poset</strong>.
+                Try finding <MathFormula tex="a \sqcup b" />: both <code>c</code> and <code>d</code> sit above{' '}
+                <code>a</code> and <code>b</code>, yet neither lies below the other! Because there is no single unique
+                ceiling, the Bowtie is a valid Poset, NOT a lattice.
+              </p>
+              <p>
+                One more subtle point: a finite lattice always has <MathFormula tex="\bot" /> and{' '}
+                <MathFormula tex="\top" />, but simply adding <MathFormula tex="\bot" /> and <MathFormula tex="\top" />{' '}
+                around a Bowtie does NOT fix the missing <MathFormula tex="a \sqcup b" /> inside!
               </p>
             </>
           ),
@@ -1176,42 +1350,71 @@ export const posetsTopoSortLatticesTopic: Topic = {
           takeaway:
             'In Kildall’s monotone dataflow framework, CFG branch merges join facts with ⊔ on a finite-height lattice L; monotonicity x ≤ y ⇒ f(x) ≤ f(y) guarantees convergence to the least fixed point in ≤ h · |V| updates.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <DataflowCfgLatticeSvg />
+              {/* Plain-English definitions BEFORE Knaster-Tarski */}
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.75rem',
+                  fontSize: '0.8rem',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.6rem',
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ color: 'var(--accent)' }}>Monotone function:</strong>{' '}
+                  <MathFormula tex="x \le y \Rightarrow f(x) \le f(y)" /> (“bigger input never produces smaller output”).
+                  YES: <MathFormula tex="f(S) = S \cup \{c\}" />. NO: complement <MathFormula tex="f(S) = U \setminus S" />.
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ color: 'var(--ok)' }}>Fixed point:</strong> a value where{' '}
+                  <MathFormula tex="f(x) = x" /> (“running one more pass changes nothing”). Example: adding reachable
+                  nodes stops once every neighbor is already in the set!
+                </div>
+              </div>
+
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <Derivation
-                    title="Kleene / Finite-Height Convergence Bound"
-                    revealAllByDefault={false}
-                    steps={[
-                      {
-                        label: 'Initialize at Bottom ⊥',
-                        tex: 'X^{(0)} = \\bot \\in L^{|V|}',
-                        note: 'Every Control-Flow Graph (CFG) node starts at the least informative fact ⊥.',
-                      },
-                      {
-                        label: 'Monotone Transfer + Join',
-                        tex: 'X^{(t+1)}[v] = \\bigsqcup_{u \\to v} f_{u,v}\\!\\left(X^{(t)}[u]\\right) \\ge X^{(t)}[v]',
-                        note: 'Because transfer functions f and join ⊔ are monotone, state only climbs upward along ≤.',
-                      },
-                      {
-                        label: 'Finite-Height Ascending Chain Bound',
-                        tex: '\\bot &lt; x_1 &lt; \\dots &lt; x_k \\le \\top \\implies k \\le h(L)',
-                        note: 'Each node can strictly advance at most height h(L) times, halting at the least fixed point F(X*) = X* in ≤ h · |V| steps!',
-                      },
-                    ]}
-                  />
+                  <div style={{ minWidth: 0 }}>
+                    <Derivation
+                      title="Kleene / Finite-Height Convergence Bound"
+                      revealAllByDefault={false}
+                      steps={[
+                        {
+                          label: 'Initialize at Bottom ⊥',
+                          tex: 'X^{(0)} = \\bot \\in L^{|V|}',
+                          note: 'Every Control-Flow Graph (CFG) node starts at the least informative fact ⊥.',
+                        },
+                        {
+                          label: 'Monotone Transfer + Join',
+                          tex: 'X^{(t+1)}[v] = \\bigsqcup_{u \\to v} f_{u,v}\\!\\left(X^{(t)}[u]\\right) \\ge X^{(t)}[v]',
+                          note: 'Because transfer functions f and join ⊔ are monotone, state only climbs upward along ≤.',
+                        },
+                        {
+                          label: 'Finite-Height Ascending Chain Bound',
+                          tex: '\\bot < x_1 < \\dots < x_k \\le \\top \\implies k \\le h(L)',
+                          note: 'Each node can strictly advance at most height h(L) times, halting at the least fixed point F(X*) = X* in ≤ h · |V| steps!',
+                        },
+                      ]}
+                    />
+                  </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <Callout kind="invariant" title="Knaster–Tarski Fixed-Point Theorem (1955)">
-                    <p style={{ margin: 0, fontSize: '0.81rem' }}>
-                      For any monotone function <MathFormula tex="F: L \to L" /> on a <strong>complete lattice</strong>{' '}
-                      <MathFormula tex="L" />, the set of fixed points is non-empty and itself forms a complete lattice—with
-                      a unique <strong>least fixed point</strong>{' '}
-                      <MathFormula tex="\text{lfp}(F) = \bigsqcap \{x \in L \mid F(x) \le x\}" />! That theorem underpins
-                      live-variable analysis, reaching definitions, abstract interpretation, and Datalog recursion.
-                    </p>
-                  </Callout>
+                  <div style={{ minWidth: 0 }}>
+                    <Callout kind="invariant" title="Knaster–Tarski Fixed-Point Theorem (1955)">
+                      <p style={{ margin: 0, fontSize: '0.81rem' }}>
+                        For any monotone function <MathFormula tex="F: L \to L" /> on a <strong>complete lattice</strong>{' '}
+                        <MathFormula tex="L" />, the set of fixed points is non-empty and itself forms a complete
+                        lattice—with a unique <strong>least fixed point</strong>{' '}
+                        <MathFormula tex="\text{lfp}(F) = \bigsqcap \{x \in L \mid F(x) \le x\}" />! That theorem
+                        underpins live-variable analysis, reaching definitions, abstract interpretation, and Datalog
+                        recursion.
+                      </p>
+                    </Callout>
+                  </div>
                 </Fragment>
               </div>
             </div>
@@ -1219,9 +1422,24 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why a <em>lattice</em> (not an arbitrary poset!) is mandatory for compilers: at any{' '}
-                <code>if/else</code> merge or loop header, two incoming Control-Flow Graph edges must combine into a
-                single unambiguous dataflow summary via <MathFormula tex="\sqcup" /> (or <MathFormula tex="\sqcap" />).
+                Here is why compilers LOVE lattices! Look at Panel A: an <code>if/else</code> statement sets{' '}
+                <code>x := 5</code> on one branch and <code>x := 7</code> on the other. When those two branches rejoin,
+                what does the compiler know about <code>x</code>? Look at Panel B, the flat{' '}
+                <strong>Constant Propagation Lattice</strong>. At the bottom sits <MathFormula tex="\bot" /> (“we have
+                not visited this code yet”). In the middle sit every possible integer constant (<code>5, 6, 7, ...</code>).
+                At the top sits <MathFormula tex="\top" /> (“overdefined—could be multiple values, NOT a constant”).
+              </p>
+              <p>
+                Joining the two branches computes <MathFormula tex="5 \sqcup 7 = \top" />—safely telling the optimizer
+                not to hard-code <code>x</code>! Now read the two plain-English definitions right below the diagram:{' '}
+                <strong>monotone</strong> means facts only ever climb upward (never forgetting what we proved), and a{' '}
+                <strong>fixed point</strong> means running another pass over loops changes nothing.
+              </p>
+              <p>
+                Even though there are billions of integers, every single path from <MathFormula tex="\bot" /> to{' '}
+                <MathFormula tex="\top" /> has <strong>height 2</strong>! That is why the Derivation guarantees the
+                solver halts after at most <MathFormula tex="2 \cdot |V|" /> updates per variable—and{' '}
+                <strong>Knaster–Tarski</strong> proves it lands on the single most precise answer possible!
               </p>
             </>
           ),
@@ -1287,9 +1505,11 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how flat lattices like Constant Propagation can have millions of constant values (infinite{' '}
-                <MathFormula tex="|L|" /> in theory!) yet height <MathFormula tex="h = 2" />, guaranteeing{' '}
-                <MathFormula tex="\le 2 \cdot |V|" /> lattice updates per variable!
+                Notice the clever distractor here: the total number of elements <MathFormula tex="|L| = 1{,}000" /> looks
+                scary, but worklist termination depends ONLY on the <strong>height</strong> <MathFormula tex="h = 4" />{' '}
+                (because monotone updates strictly climb upward, never wandering sideways across incomparable elements!).
+                The two real show-stoppers are a missing unique join (like a Bowtie Poset) or a non-monotone step that
+                pushes a fact back downward and causes an infinite loop.
               </p>
             </>
           ),
@@ -1318,29 +1538,58 @@ export const posetsTopoSortLatticesTopic: Topic = {
         {
           id: 'crdt-join-semilattices-sota',
           title: 'State of the Art: Conflict-Free Replicated Data Types (CRDTs) & SSA Lattices',
-          subtitle: 'How Associative, Commutative, Idempotent (ACI) Join-Semilattices power geo-replicated databases and Static Single Assignment (SSA) compilers',
+          subtitle: 'How ACI Join-Semilattices power geo-replicated databases (G-Set, PN-Counter, OR-Set, LWW-Register) and SSA compilers',
           tag: 'SOTA · Distributed Systems & Compilers',
           fragments: 3,
           takeaway:
             'State-based Conflict-Free Replicated Data Types (CRDTs) embed replica states in a Join-Semilattice (S, ⊔) so replicas converge with zero coordination; production compilers (LLVM/Rust) run Sparse Conditional Constant Propagation (SCCP) over finite-height SSA lattices.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.55rem 0.75rem', fontSize: '0.82rem' }}>
-                <strong>One Algebraic Abstraction, Two Pillars of Systems:</strong> Whether merging diverged replicas
-                across continents or optimizing Static Single Assignment (<strong>SSA</strong>) Intermediate
-                Representation (<strong>IR</strong>) inside a compiler, convergence rests on{' '}
-                <strong>Join-Semilattices</strong> <MathFormula tex="(S, \sqcup)" />.
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              {/* Plain-English 4 CRDTs table */}
+              <div className="panel-box" style={{ padding: '0.45rem 0.7rem', overflowX: 'auto' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent)', marginBottom: '0.25rem' }}>
+                  Four Everyday CRDTs — All Merge via a Join-Semilattice (⊔)
+                </div>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.76rem' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border-strong)', color: 'var(--text-muted)' }}>
+                      <th style={{ textAlign: 'left', padding: '0.22rem 0.4rem' }}>CRDT Type</th>
+                      <th style={{ textAlign: 'left', padding: '0.22rem 0.4rem' }}>State Stored</th>
+                      <th style={{ textAlign: 'left', padding: '0.22rem 0.4rem' }}>Join Merge (⊔)</th>
+                      <th style={{ textAlign: 'left', padding: '0.22rem 0.4rem' }}>Concrete Example</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {CRDT_EXAMPLES.map((c, idx) => (
+                      <tr
+                        key={c.name}
+                        style={{
+                          borderBottom: idx < CRDT_EXAMPLES.length - 1 ? '1px solid var(--border)' : 'none',
+                        }}
+                      >
+                        <td className="mono" style={{ padding: '0.24rem 0.4rem', fontWeight: 700, color: 'var(--text)' }}>
+                          {c.name}
+                        </td>
+                        <td style={{ padding: '0.24rem 0.4rem', color: 'var(--text-secondary)' }}>{c.state}</td>
+                        <td style={{ padding: '0.24rem 0.4rem', color: 'var(--ok)' }}>{c.merge}</td>
+                        <td className="mono" style={{ padding: '0.24rem 0.4rem', fontSize: '0.71rem', color: 'var(--text-muted)' }}>
+                          {c.example}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
+
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. State-Based CRDTs (CvRDTs)</div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Shapiro et al. (2011) proved Strong Eventual Consistency whenever replica states form a{' '}
-                      <strong>Join-Semilattice</strong> <MathFormula tex="(S, \sqcup)" /> and updates only climb upward.
-                      Because <MathFormula tex="\sqcup" /> is <strong>Associative, Commutative, and Idempotent (ACI)</strong>,
-                      out-of-order or duplicate packets merge to the exact same Least Upper Bound (<code>LUB</code>): e.g.,{' '}
-                      <strong>Grow-Only Counter (G-Counter)</strong> takes elementwise <code>max</code>.
+                    <div className="panel-box-title">1. Why ACI Neutralizes Networks</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Shapiro et al. (2011) proved Strong Eventual Consistency when states form a{' '}
+                      <strong>Join-Semilattice</strong> <MathFormula tex="(S, \sqcup)" />: <strong>Associativity</strong>{' '}
+                      handles arbitrary grouping, <strong>Commutativity</strong> handles packet reordering, and{' '}
+                      <strong>Idempotence</strong> (<MathFormula tex="x \sqcup x = x" />) handles duplicate retries!
                     </p>
                   </div>
                 </Fragment>
@@ -1349,11 +1598,11 @@ export const posetsTopoSortLatticesTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Production DBs &amp; CALM Theorem
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Redis Enterprise</strong>, <strong>Riak</strong>, <strong>Automerge</strong>, and{' '}
-                      <strong>Yjs</strong> execute local-first and multi-region replication via CRDT lattices without
-                      consensus locks. The <strong>CALM Theorem</strong> (Consistency As Logical Monotonicity; Hellerstein
-                      &amp; Alvaro, 2020) proves monotone programs over lattices need zero distributed coordination!
+                      <strong>Yjs</strong> replicate collaborative docs and counters via CRDT lattices without locks.
+                      The <strong>CALM Theorem</strong> (Hellerstein &amp; Alvaro, 2020) proves monotone programs over
+                      lattices need zero distributed coordination!
                     </p>
                   </div>
                 </Fragment>
@@ -1362,11 +1611,10 @@ export const posetsTopoSortLatticesTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       3. Compiler SSA Lattices (SCCP)
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Wegman &amp; Zadeck’s (1991) <strong>Sparse Conditional Constant Propagation (SCCP)</strong>—used
-                      in Low-Level Virtual Machine (LLVM) and Java Virtual Machine (JVM) HotSpot—joins SSA{' '}
-                      <MathFormula tex="\phi" />-nodes over the height-2 constant lattice, while Rust’s borrow checker
-                      solves liveness fixed points over subset lattices!
+                      in LLVM and JVM HotSpot—joins Static Single Assignment (SSA) <MathFormula tex="\phi" />-nodes over
+                      the height-2 constant lattice, while Rust’s borrow checker solves liveness over subset lattices!
                     </p>
                   </div>
                 </Fragment>
@@ -1376,11 +1624,23 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>CRDT</code>s require a <em>Join-Semilattice</em> rather than a full lattice: replicas
-                only <code>merge</code> (join <MathFormula tex="\sqcup" />) states upward—they never need a meet
-                (<MathFormula tex="\sqcap" />)! Every ACI property directly neutralizes a real network hazard:
-                Associativity handles arbitrary grouping, Commutativity handles packet reordering, and Idempotence
-                handles duplicate retries!
+                A <strong>Conflict-Free Replicated Data Type (CRDT)</strong> is a data structure copied across multiple
+                servers that can accept edits independently—even offline!—and later merge automatically with zero
+                conflicts. Notice why a <em>Join-Semilattice</em> is enough: replicas only ever merge upward using{' '}
+                <MathFormula tex="\sqcup" />; they never need a meet <MathFormula tex="\sqcap" />.
+              </p>
+              <p>
+                Walk through the four classic CRDTs in the table. A <strong>G-Set</strong> simply unions two sets. A{' '}
+                <strong>PN-Counter</strong> lets counts go both up <em>and</em> down without losing monotonicity by
+                keeping two separate grow-only maps: <code>P</code> for increments and <code>N</code> for decrements,
+                merging each replica slot with <code>max</code> and subtracting at read time. An <strong>OR-Set</strong>{' '}
+                supports deleting and re-adding items by attaching a unique tag to each add so deletes only cancel tags
+                they actually saw. And an <strong>LWW-Register</strong> stores one value with a timestamp (plus node ID
+                for deterministic tie-breaking).
+              </p>
+              <p>
+                Every single one obeys the three <strong>ACI</strong> laws—directly neutralizing real network chaos:
+                arbitrary batching, out-of-order delivery, and duplicate retries!
               </p>
             </>
           ),
@@ -1422,27 +1682,29 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Step through all four presets using the <strong>Predict–Observe–Explain (POE)</strong> workflow:
+                Time to put every concept from Chapter 3 to work hands-on! For each preset, commit to your prediction on
+                Step 0 <em>before</em> clicking Next so your brain actively tests what it knows:
               </p>
               <ul>
                 <li>
-                  <strong>Preset 1 (Divisors D₁₂):</strong> Watch transitive edges like <MathFormula tex="1 \to 4" />{' '}
-                  prune into the 7-edge Hasse diagram, then confirm <MathFormula tex="4 \sqcup 6 = 12" /> and{' '}
-                  <MathFormula tex="4 \sqcap 6 = 2" />.
+                  <strong>Preset 1 (Divisors D₁₂):</strong> Watch the dashed transitive shortcuts (like{' '}
+                  <MathFormula tex="1 \to 4" />) disappear into the clean 7-edge Hasse diagram, then confirm{' '}
+                  <MathFormula tex="4 \sqcup 6 = \text{lcm}(4, 6) = 12" /> and{' '}
+                  <MathFormula tex="4 \sqcap 6 = \text{gcd}(4, 6) = 2" />.
                 </li>
                 <li>
-                  <strong>Preset 2 (Bowtie &#123;2, 3, 12, 18&#125;):</strong> Valid Poset with linear extension{' '}
-                  <code>[2, 3, 12, 18]</code>, yet <MathFormula tex="2 \sqcup 3" /> fails uniqueness between incomparable
-                  12 and 18!
+                  <strong>Preset 2 (Bowtie &#123;2, 3, 12, 18&#125;):</strong> Notice it IS a valid Poset with linear
+                  extension <code>[2, 3, 12, 18]</code>, yet <MathFormula tex="2 \sqcup 3" /> gets stuck between
+                  incomparable ceilings <code>12</code> and <code>18</code>!
                 </li>
                 <li>
-                  <strong>Preset 3 (Non-Empty Subsets):</strong> Forms a <strong>Join-Semilattice</strong> sufficient
-                  for <code>CRDT</code> state union, even though excluding <MathFormula tex="\emptyset" /> removes{' '}
-                  <MathFormula tex="\{A\} \sqcap \{B\}" />.
+                  <strong>Preset 3 (Non-Empty Subsets):</strong> Removing <MathFormula tex="\emptyset" /> breaks the
+                  meet <MathFormula tex="\{A\} \sqcap \{B\}" />, leaving a <strong>Join-Semilattice</strong>—still
+                  plenty for a G-Set CRDT!
                 </li>
                 <li>
-                  <strong>Preset 4 (Cyclic Deps):</strong> Cycle <MathFormula tex="A \to B \to C \to A" /> breaks
-                  antisymmetry and stalls Kahn’s topological sort.
+                  <strong>Preset 4 (Cyclic Deps):</strong> The loop <MathFormula tex="A \to B \to C \to A" /> breaks
+                  antisymmetry and stalls Kahn’s queue on step 0.
                 </li>
               </ul>
             </>
@@ -1488,9 +1750,11 @@ export const posetsTopoSortLatticesTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 3! From Set Algebra and Cantor’s Diagonalization to Equivalence
-                Relations, Posets, Hasse Diagrams, Topological Sort, and Lattices, you now hold the foundational order
-                and relation toolkit used across algorithms, compilers, and distributed systems.
+                Congratulations on finishing Chapter 3! This final check connects all four layers you just built:
+                Posets (is the Bowtie acyclic? Yes!), topological sort (can it be linearized? Yes!), lattices (does{' '}
+                <MathFormula tex="2 \sqcup 3" /> have a unique ceiling? No!), and CRDTs (why does missing uniqueness
+                cause permanent divergence across regions?). You now carry the core set, relation, and order toolkit
+                behind databases, compilers, and distributed systems!
               </p>
             </>
           ),

@@ -154,14 +154,14 @@ const DC_PRESETS: Record<DcPresetId, DcPreset> = {
     bars: [
       {
         label: 'Schoolbook (4¹⁰ leaves)',
-        detail: '4 recursive half-size products at each of 10 levels',
+        detail: '4 half-size calls at each of 10 levels',
         pct: 100,
         valueText: '1,048,576 mults',
         tone: 'danger',
       },
       {
         label: 'Karatsuba (3¹⁰ leaves)',
-        detail: '3 recursive products + linear add/sub combine',
+        detail: '3 calls + linear add/sub combine',
         pct: 12,
         valueText: '59,049 mults',
         tone: 'ok',
@@ -193,14 +193,14 @@ const DC_PRESETS: Record<DcPresetId, DcPreset> = {
     bars: [
       {
         label: 'Guaranteed ≥ pivot p*',
-        detail: 'Half of 20 groups × 3 elements = 10 × 3 = 30 elements',
+        detail: '10 groups × 3 elements = 30 guaranteed',
         pct: 30,
         valueText: '≥ 30 elements',
         tone: 'ok',
       },
       {
         label: 'Max recursive partition',
-        detail: 'Adversary places target on the larger side: 100 − 30',
+        detail: 'Worst side keeps at most 100 − 30 items',
         pct: 70,
         valueText: '≤ 70 elements',
         tone: 'accent',
@@ -239,7 +239,7 @@ const DC_PRESETS: Record<DcPresetId, DcPreset> = {
       },
       {
         label: 'Worst-case partition call',
-        detail: 'Half of n/3 groups × 2 elements = n/3 discarded → 2n/3 remain',
+        detail: 'Only n/3 pruned → 2n/3 elements remain',
         pct: 66.7,
         valueText: '2n / 3 work',
         tone: 'danger',
@@ -271,14 +271,14 @@ const DC_PRESETS: Record<DcPresetId, DcPreset> = {
     bars: [
       {
         label: 'Normal Quickselect path',
-        detail: 'Median-of-3 / Tukey ninther keeps depth ~ O(log n)',
+        detail: 'Median-of-3 keeps depth ~ O(log n)',
         pct: 25,
         valueText: '~2.5n comps (fast)',
         tone: 'ok',
       },
       {
         label: 'Adversarial depth limit hit',
-        detail: 'Budget exhausted → switches to worst-case O(n) / O(n log n) guard',
+        detail: 'Budget spent → switches to safe guard',
         pct: 90,
         valueText: 'Fallback triggers!',
         tone: 'warn',
@@ -599,13 +599,13 @@ export function FftAndDivideConquerLab() {
               ))}
 
               {/* Connector Labels placed ABOVE connectors (y=46), completely clear of node boxes */}
-              <rect x="148" y="38" width="102" height="16" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+              <rect x="141" y="38" width="116" height="16" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
               <text x="199" y="49" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
                 rev(idx) permute
               </text>
 
-              <rect x="358" y="38" width="110" height="16" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
-              <text x="413" y="49" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              <rect x="348" y="38" width="116" height="16" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
+              <text x="406" y="49" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
                 butterfly E ± ωO
               </text>
 
@@ -710,7 +710,7 @@ export function FftAndDivideConquerLab() {
                     <line
                       x1="368"
                       y1={cy}
-                      x2="444"
+                      x2="435"
                       y2={cy}
                       stroke="var(--accent)"
                       strokeWidth="1.2"
@@ -720,9 +720,9 @@ export function FftAndDivideConquerLab() {
 
                     {/* Col 3: Stage 1 / NTT */}
                     <rect
-                      x="450"
+                      x="441"
                       y={y}
-                      width="150"
+                      width="168"
                       height={boxH}
                       rx="5"
                       fill={showObserve ? 'var(--bg-subtle)' : 'var(--bg-subtle)'}
@@ -742,7 +742,7 @@ export function FftAndDivideConquerLab() {
 
                     {/* Connector 3 -> 4 */}
                     <line
-                      x1="600"
+                      x1="609"
                       y1={cy}
                       x2="658"
                       y2={cy}
@@ -825,8 +825,8 @@ export function FftAndDivideConquerLab() {
 
               {dcPreset.bars.map((bar, idx) => {
                 const y = 58 + idx * 66;
-                const trackX = 270;
-                const trackW = 390;
+                const trackX = 368;
+                const trackW = 294;
                 const fillW = showObserve ? Math.max(18, (bar.pct / 100) * trackW) : 0;
                 const toneColor =
                   bar.tone === 'ok'
@@ -850,7 +850,7 @@ export function FftAndDivideConquerLab() {
                     <rect
                       x="26"
                       y={y}
-                      width="232"
+                      width="330"
                       height="48"
                       rx="6"
                       fill={toneSoft}
@@ -870,7 +870,7 @@ export function FftAndDivideConquerLab() {
                     <text
                       x="38"
                       y={y + 36}
-                      fontSize="8.8"
+                      fontSize="8.9"
                       fill="var(--text-secondary)"
                     >
                       {bar.detail}
@@ -896,16 +896,16 @@ export function FftAndDivideConquerLab() {
                       />
                     )}
                     <rect
-                      x="672"
+                      x="674"
                       y={y + 8}
-                      width="142"
+                      width="140"
                       height="30"
                       rx="5"
                       fill="var(--bg-subtle)"
                       stroke="var(--border-strong)"
                     />
                     <text
-                      x="743"
+                      x="744"
                       y={y + 27}
                       textAnchor="middle"
                       fontSize="9.8"

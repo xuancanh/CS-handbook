@@ -16,7 +16,7 @@ const INFONCE_CLIP_CODE = `def symmetric_clip_infonce(img_feats, txt_feats, logi
     z_img = F.normalize(img_feats, dim=-1)                # (B, D), ||z_i||_2 = 1
     z_txt = F.normalize(txt_feats, dim=-1)                # (B, D), ||z_j||_2 = 1
 
-    # 2. Learnable inverse temperature s = 1/tau, clamped to prevent logit explosion
+    # 2. Learnable inverse temperature scale = 1/tau, clamped to prevent logit explosion
     scale = logit_scale.exp().clamp(max=max_scale)        # scalar in (0, 100]
 
     # 3. Pairwise similarity matrix (requires all-gather across GPUs in DDP!)
@@ -383,7 +383,7 @@ function ClipVsSiglipSvg() {
         −log σ(y_ij·(t·x_iᵀy_j + b))
       </text>
       <text x="410" y="93" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        init t = log 10, b = −10
+        init t = 10 (t′=log 10), b = −10
       </text>
       <text x="410" y="126" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Comm: chunked ring exchange
@@ -451,14 +451,18 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
             'In natural images and video, high-frequency unpredictable detail dominates pixel entropy H(X); L2 pixel loss averages multimodal futures into blur and starves semantic gradients.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>Quick Definitions:</strong>{' '}
+                <strong>SSL</strong> (Self-Supervised Learning) derives training targets directly from unlabeled data rather than human labels.{' '}
+                <strong>JEPA</strong> (Joint-Embedding Predictive Architecture) predicts abstract latent embeddings rather than raw RGB pixels.{' '}
+                <strong>MSE / L₂</strong> is squared pixel error; <MathFormula tex="H(y \mid x)" /> is conditional Shannon entropy (unpredictable bits remaining).
+              </div>
               <PixelVsLatentEntropySvg />
               <Fragment index={1}>
                 <Callout kind="invariant" title="Core SSL Insight: Representation ≠ Generation">
-                  Self-Supervised Learning (<strong>SSL</strong>) creates supervision signals directly from unlabeled
-                  data rather than human labels. If your goal is <em>understanding</em> ("is a car approaching?"),
-                  forcing a decoder to predict every blade of grass, sensor noise grain, and wave ripple wastes the
-                  majority of model capacity on unpredictable residual entropy{' '}
-                  <MathFormula tex="H(y \mid \text{semantics})" />.
+                  If your goal is <em>understanding</em> ("is a car approaching?"), forcing a decoder to predict every
+                  blade of grass, sensor noise grain, and wave ripple wastes the majority of model capacity on
+                  unpredictable residual entropy <MathFormula tex="H(y \mid \text{semantics})" />.
                 </Callout>
               </Fragment>
             </div>
@@ -466,19 +470,21 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Consider predicting the next frame of a street scene. The car's trajectory follows crisp Newtonian
-                physics (low entropy, high semantic value). Meanwhile, ten thousand swaying tree leaves and reflections
-                on wet asphalt vary stochastically. Under Mean Squared Error (MSE, <MathFormula tex="L_2" />), the
-                Bayes-optimal prediction is the conditional mean{' '}
-                <MathFormula tex="\hat{y} = \mathbb{E}[y \mid x]" /> — a blurry superposition of all plausible leaf
-                positions — and gradients are dominated by tiny RGB mismatches rather than object identity.
+                Walk through Panel A of the diagram first. Imagine predicting the next frame of a rainy street scene:
+                the car follows crisp Newtonian motion (roughly 20% of the information budget, high semantic value),
+                while ten thousand swaying tree leaves, sensor noise, and wet-asphalt ripples behave stochastically
+                (roughly 80%). Under Mean Squared Error (<MathFormula tex="\text{MSE} / L_2" />), the Bayes-optimal
+                prediction is the conditional mean <MathFormula tex="\hat{y} = \mathbb{E}[y \mid x]" /> — a blurry
+                superposition of plausible leaf positions whose gradients drown out object identity.
               </p>
               <p>
-                Joint-embedding SSL flips the objective: map views <MathFormula tex="x, y" /> into an abstract latent
-                space via an encoder <MathFormula tex="f_\theta" /> so stochastic nuisance detail can be safely
-                discarded. The catch? Without a pixel decoder anchoring outputs to input variation, nothing stops{' '}
-                <MathFormula tex="f_\theta(x) \equiv \mathbf{c}" /> (representation collapse). Every modern SSL family
-                — contrastive, non-contrastive, self-distilled, and JEPA — is defined by how it defeats collapse.
+                Now look at Panel B. Joint-embedding SSL and JEPA skip the pixel decoder completely: an encoder{' '}
+                <MathFormula tex="f_\theta" /> maps two views <MathFormula tex="x, y" /> straight into an abstract
+                representation space where unpredictable nuisance detail <MathFormula tex="z" /> can be safely
+                discarded. The fundamental catch is <strong>representation collapse</strong>: without a pixel decoder
+                anchoring outputs to input variation, nothing stops <MathFormula tex="f_\theta(x) \equiv \mathbf{c}" />.
+                Every family in this chapter — contrastive, non-contrastive, self-distilled, and JEPA — is defined by
+                how it defeats that trivial shortcut.
               </p>
             </>
           ),
@@ -502,6 +508,16 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
             'InfoNCE turns representation learning into (K+1)-way classification on the unit hypersphere S^{d-1}, pulling the positive pair together while pushing K negatives apart.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>Geometry Setup:</strong> Embeddings live on the <strong>unit hypersphere</strong>{' '}
+                <MathFormula tex="\mathcal{S}^{d-1} = \{z \in \mathbb{R}^d : \|z\|_2 = 1\}" /> (drawn in 2D as{' '}
+                <MathFormula tex="\mathcal{S}^1" />), so dot product equals <strong>cosine similarity</strong>{' '}
+                <MathFormula tex="s = \langle q, k\rangle \in [-1, 1]" />. A <strong>positive pair</strong>{' '}
+                <MathFormula tex="(q, k^+)" /> comes from two augmented views of the same image;{' '}
+                <strong>negative pairs</strong> <MathFormula tex="(q, k_j^-)" /> come from other images.{' '}
+                <strong>Temperature</strong> <MathFormula tex="\tau &gt; 0" /> divides logits to control softmax sharpness;{' '}
+                <strong>nats</strong> are natural-log loss units (<MathFormula tex="1\text{ nat} \approx 1.443\text{ bits}" />).
+              </div>
               <HypersphereContrastiveSvg />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
@@ -525,19 +541,23 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the hand calculation for <MathFormula tex="\tau = 0.50" />: dividing{' '}
-                <MathFormula tex="s = [0.80, 0.60, 0.00, -0.50]" /> by <MathFormula tex="0.50" /> gives logits{' '}
-                <MathFormula tex="[1.60, 1.20, 0.00, -1.00]" />. Exponentiating yields{' '}
-                <MathFormula tex="[4.953, 3.320, 1.000, 0.368]" />, sum <MathFormula tex="9.641" />, so{' '}
-                <MathFormula tex="p^+ = 4.953 / 9.641 = 0.5137" /> and{' '}
-                <MathFormula tex="\mathcal{L} = -\ln(0.5137) = 0.666\text{ nats}" />.
+                Start on the left in Panel A: place anchor <MathFormula tex="q" /> at cosine 1.0 on the unit circle{' '}
+                <MathFormula tex="\mathcal{S}^1" />. Its positive twin <MathFormula tex="k^+" /> sits nearby at cosine
+                0.80, while three negatives sit progressively farther away at 0.60 (<MathFormula tex="k_1^-" />), 0.00
+                (<MathFormula tex="k_2^-" />), and −0.50 (<MathFormula tex="k_3^-" />). Because every vector has unit
+                norm, dot products read straight off as angular similarity.
               </p>
               <p>
-                Now repeat at <MathFormula tex="\tau = 0.07" /> (the classic CLIP / SimCLR scale): logits jump to{' '}
+                Now read Panel B column by column. At gentle <MathFormula tex="\tau = 0.50" />, logits{' '}
+                <MathFormula tex="z = s/\tau" /> are <MathFormula tex="[1.60, 1.20, 0.00, -1.00]" />. Exponentiating
+                gives <MathFormula tex="[4.953, 3.320, 1.000, 0.368]" /> (sum <MathFormula tex="9.641" />), so{' '}
+                <MathFormula tex="p^+ = 0.514" /> and <MathFormula tex="\mathcal{L} = -\ln(0.514) = 0.666" /> nats;
+                notice all three negatives share repulsion gradient (<MathFormula tex="+0.689, +0.207, +0.076" />). Drop{' '}
+                <MathFormula tex="\tau" /> to 0.07 (CLIP/SimCLR territory) and logits stretch to{' '}
                 <MathFormula tex="[11.43, 8.57, 0.00, -7.14]" />. Relative to the max,{' '}
-                <MathFormula tex="\exp(8.57 - 11.43) = 0.057" /> while <MathFormula tex="\exp(0 - 11.43) \approx 10^{-5}" />.
-                Thus <MathFormula tex="k_2^-" /> and <MathFormula tex="k_3^-" /> effectively vanish from both the loss
-                and the backward pass!
+                <MathFormula tex="k_2^-" /> and <MathFormula tex="k_3^-" /> shrink below <MathFormula tex="10^{-5}" />,
+                so loss falls to 0.056 nats and effectively 100% of negative repulsion hits the single hardest neighbor{' '}
+                <MathFormula tex="k_1^-" /> (<MathFormula tex="+0.776" />).
               </p>
             </>
           ),
@@ -625,6 +645,12 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
             'Temperature τ controls gradient sharpness directly: small τ magnifies hard-negative repulsion (risking false-negative collisions), while large τ wastes updates on trivial negatives.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>Hard-Negative Mining:</strong> Emphasizing negative samples <MathFormula tex="k_j^-" /> that lie
+                closest to the anchor (largest cosine similarity <MathFormula tex="s_j^-" />) — the ones most easily
+                confused with the positive. InfoNCE performs this <em>implicitly</em> via <MathFormula tex="\tau" /> without
+                a separate sampler.
+              </div>
               <div className="lab-grid-2" style={{ gap: '0.7rem' }}>
                 <div className="panel-box">
                   <div className="panel-box-title">Exact InfoNCE Similarity Gradients</div>
@@ -670,12 +696,21 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also the gradient norm factor <MathFormula tex="1/\tau" />: shrinking <MathFormula tex="\tau" />{' '}
-                both concentrates probability mass onto the nearest negative AND multiplies the global gradient step
-                size by <MathFormula tex="1/\tau" />. That is why SimCLR (using fixed <MathFormula tex="\tau = 0.1" /> or{' '}
-                <MathFormula tex="0.5" />) needs LARS / careful warmup, and why CLIP clamps its learnable{' '}
-                <MathFormula tex="\exp(\text{logit\_scale}) = 1/\tau \le 100" /> (<MathFormula tex="\tau \ge 0.01" />
-                ) to prevent logit and gradient explosions mid-training.
+                Look at the two equations on the left card together. Every unit of positive pull{' '}
+                <MathFormula tex="(1 - p^+)/\tau" /> equals the exact sum of negative pushes{' '}
+                <MathFormula tex="\sum_j p_j^- / \tau" />. Because <MathFormula tex="p_j^-" /> contains{' '}
+                <MathFormula tex="\exp(s_j^-/\tau)" />, shrinking <MathFormula tex="\tau" /> does <em>two</em> things at
+                once: it focuses almost all negative weight onto the nearest neighbor (implicit hard-negative mining),
+                and it amplifies overall gradient magnitude by <MathFormula tex="1/\tau" />.
+              </p>
+              <p>
+                Now read the bar chart on the right: jumping from a tiny batch (<MathFormula tex="K=3" />, 2 bits) to
+                MoCo's huge queue (<MathFormula tex="K=65{,}535" />, 16 bits) buys logarithmic headroom — doubling{' '}
+                <MathFormula tex="K" /> adds only +1 bit of MI ceiling. That explains why choosing{' '}
+                <MathFormula tex="\tau" /> carefully matters as much as raw batch size: too large wastes updates on
+                easy negatives, while too small (e.g., 0.02) explodes gradients and tears apart true same-class
+                neighbors (false negatives). In practice, SimCLR relies on LARS warmup, and CLIP clamps its learnable{' '}
+                <MathFormula tex="1/\tau \le 100" /> (<MathFormula tex="\tau \ge 0.01" />).
               </p>
             </>
           ),
@@ -751,12 +786,20 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
             'SimCLR needs massive synchronized batches (4K–8K) for end-to-end negatives; MoCo decouples K = 65,536 from mini-batch size B via a FIFO queue updated by a slow EMA key encoder.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>Key Terms:</strong> <strong>NT-Xent</strong> (Normalized Temperature-Scaled Cross-Entropy) is
+                symmetric InfoNCE over in-batch views. <strong>EMA</strong> (Exponential Moving Average) smoothly blends
+                slow target weights <MathFormula tex="\theta_k \leftarrow m\theta_k + (1-m)\theta_q" />.{' '}
+                <strong>Stop-gradient</strong> (<MathFormula tex="\mathrm{sg}(u)" />, PyTorch <code>.detach()</code>)
+                passes values forward while blocking gradients (<MathFormula tex="\partial \mathrm{sg}(u)/\partial\theta = 0" />).{' '}
+                <strong>FIFO queue</strong> is a First-In, First-Out ring buffer caching past keys.
+              </div>
               <SimclrVsMocoSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2" style={{ gap: '0.65rem' }}>
                   <div className="panel-box">
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Why Throw Away the MLP Projector g(h)?
+                      Why Throw Away the MLP Projector <span style={{ textTransform: 'none' }}>g(h)</span>?
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       In SimCLR (Chen et al., ICML 2020), the loss enforces invariance to heavy augmentations (color
@@ -769,7 +812,7 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
                   </div>
                   <div className="panel-box">
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      Why MoCo Needs Slow EMA (m = 0.999)
+                      Why MoCo Needs Slow EMA (<span style={{ textTransform: 'none' }}>m = 0.999</span>)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       A FIFO queue mixes keys encoded across hundreds of past SGD steps. If{' '}
@@ -787,11 +830,19 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle augmentation trap in SimCLR: <strong>random cropping + color jitter</strong> were
-                essential (dropping color jitter caused a &gt;20% accuracy crash because two crops of the same image
-                share an identical color histogram shortcut!). Also, standard BatchNorm leaks intra-batch mean/variance
-                between positive pairs across GPUs; MoCo v1 solved this with <em>Shuffling BN</em>, while SimCLR used{' '}
-                <em>Global SyncBN</em>.
+                Compare the two pipelines before revealing the cards. Look at Panel A: SimCLR generates two augmented
+                views of each image, runs both through one shared encoder <MathFormula tex="f_\theta" /> and MLP head{' '}
+                <MathFormula tex="g" />, and treats every other augmented image in the mini-batch as a negative (
+                <MathFormula tex="2N - 2" /> negatives). Its catch is memory: getting thousands of negatives requires
+                huge synchronized batches (4K–8K) with global SyncBN or all-gather.
+              </p>
+              <p>
+                Panel B shows MoCo's clever decoupling: keep a small mini-batch <MathFormula tex="B" /> while reading
+                <MathFormula tex="K = 65{,}536" /> past keys from a FIFO ring queue. Crucially, the key encoder{' '}
+                <MathFormula tex="f_{\theta_k}" /> uses stop-gradient plus a slow Exponential Moving Average (
+                <MathFormula tex="m = 0.999" />) so older queued keys stay in nearly the same coordinate frame as the
+                query. Also remember SimCLR's augmentation lesson: dropping color jitter crashes accuracy by over 20%
+                because random crops from the same photo share identical color histograms!
               </p>
             </>
           ),
@@ -859,10 +910,19 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Watch out for a classic distributed PyTorch bug: <code>dist.all_gather</code> drops autograd gradients
-                by default! In DDP contrastive learning, you must either use{' '}
-                <code>torch.distributed.nn.functional.all_gather</code> or re-insert the local rank's tensor slice
-                back into the gathered list so gradients flow back into the local encoder weights.
+                Step through all four highlighted blocks slowly. First (lines 4–5), <code>F.normalize</code> pins both
+                <code>(B, D)</code> feature batches onto the unit hypersphere so the matrix multiply produces pure
+                cosine similarities — blocking the shortcut of inflating norms to shrink cross-entropy. Next (line 8),{' '}
+                <code>logit_scale.exp().clamp(max=100.0)</code> enforces <MathFormula tex="\tau \ge 0.01" /> so mixed-precision
+                softmax never overflows.
+              </p>
+              <p>
+                Lines 11–12 form the full <code>(B, B)</code> pairwise similarity matrix, and lines 15–18 treat the
+                diagonal <code>[0, 1, ..., B-1]</code> as ground-truth targets in both directions (image→text and
+                text→image) so neither tower hogs the gradient. One classic multi-GPU pitfall in DDP (Distributed Data
+                Parallel): plain <code>dist.all_gather</code> severs the autograd graph! Use{' '}
+                <code>torch.distributed.nn.functional.all_gather</code> or overwrite the local rank's slice in the
+                gathered list so gradients actually flow back to your local encoder.
               </p>
             </>
           ),
@@ -946,12 +1006,20 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Wang &amp; Isola proved a remarkable theorem: decomposing the InfoNCE loss gives{' '}
-                <MathFormula tex="\mathcal{L}_{\text{InfoNCE}} = -\frac{1}{\tau}\mathbb{E}[\langle f(x), f(x^+)\rangle] + \mathbb{E}\log\left(\frac{1}{K}\sum_j e^{\langle f(x), f(y_j)\rangle/\tau}\right) + \log K" />.
-                The first term is literally <MathFormula tex="\mathcal{L}_{\text{align}}" /> (since{' '}
-                <MathFormula tex="\|u - v\|_2^2 = 2 - 2\langle u, v\rangle" /> on <MathFormula tex="\mathcal{S}^{d-1}" />),
-                and as <MathFormula tex="K \to \infty" /> the second term converges to the log-sum-exp potential of{' '}
-                <MathFormula tex="\mathcal{L}_{\text{uniform}}" /> (with <MathFormula tex="t = 1/(2\tau)" />).
+                Read the two equations at the top side by side: <strong>Alignment</strong> measures mean squared
+                distance between positive views (smaller means tighter invariance), while <strong>Uniformity</strong>{' '}
+                takes the log average Gaussian RBF potential between random data pairs (more negative means features
+                spread evenly across <MathFormula tex="\mathcal{S}^{d-1}" />). Because{' '}
+                <MathFormula tex="\|u - v\|_2^2 = 2 - 2\langle u, v\rangle" /> on the unit sphere, expanding InfoNCE
+                splits directly into Alignment plus Uniformity (with <MathFormula tex="t = 1/(2\tau)" />) as{' '}
+                <MathFormula tex="K \to \infty" />!
+              </p>
+              <p>
+                Now step through the three <code>StateTrace</code> regimes. In Step 1 (complete collapse), alignment
+                looks deceptively perfect (0.000), yet uniformity hits its worst value (0.000) because{' '}
+                <MathFormula tex="\exp(0) = 1" />. Step 2 (random uniform sphere) flips that trade-off: great spread
+                (−3.85), awful grouping (2.000). Only Step 3 balances both — tight positive clusters tiling the sphere
+                evenly — which is why you must <em>always</em> monitor both curves together.
               </p>
             </>
           ),
@@ -1034,10 +1102,19 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of the modality gap concretely: a matched (image, caption) pair might have raw cosine similarity
-                of only <strong>0.28</strong>, while two completely unrelated images have cosine similarity{' '}
-                <strong>0.62</strong>! That is why CLIP retrieval works via <em>ranking</em> within a query row (softmax
-                cancels the shared cone offset) rather than absolute raw cosine similarity thresholds across modalities.
+                Walk through both panels as two separate ways contrastive embeddings fail to fill the sphere. On the
+                left, <strong>dimensional collapse</strong> happens even with thousands of negatives: strong
+                augmentations crush variance along augmented axes, while deep projectors implicitly shrink smaller
+                singular values of the covariance matrix <MathFormula tex="\Sigma" /> to zero. Dropping the linear
+                projector and applying InfoNCE directly to a feature slice (DirectCLR) restores lost rank.
+              </p>
+              <p>
+                On the right, the <strong>modality gap</strong> explains a surprising production quirk in CLIP: a
+                matched (image, caption) pair might score cosine <strong>0.28</strong>, while two completely unrelated
+                images score <strong>0.62</strong> because each tower starts inside its own narrow cone! Cross-modal
+                ranking still works because softmax cancels the shared cone offset within each row, but absolute cosine
+                thresholds fail unless you subtract per-modality means. Streaming effective rank{' '}
+                <MathFormula tex="\mathrm{erank}(\Sigma)" /> (revealed in the callout) catches collapse early.
               </p>
             </>
           ),
@@ -1126,6 +1203,12 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
             'CLIP aligns vision and text towers on S^{d-1} using symmetric InfoNCE over N×N web-scale image-text pairs — turning arbitrary class labels into zero-shot linear classifier weights.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>CLIP</strong> (Contrastive Language-Image Pre-training) uses a <strong>dual encoder</strong>:
+                separate vision tower <MathFormula tex="v(\cdot)" /> and text tower <MathFormula tex="t(\cdot)" />{' '}
+                projecting both modalities into one shared unit hypersphere. <strong>Zero-shot classification</strong>{' '}
+                scores an image directly against embedded class-name prompts — no labeled training on those classes.
+              </div>
               <div className="panel-box">
                 <div className="panel-box-title">Symmetric Vision–Language Loss &amp; Zero-Shot Linear Head</div>
                 <MathFormula
@@ -1170,11 +1253,18 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a neat connection to linear probes: zero-shot prompt ensembling creates an exact cosine-similarity
-                linear classifier matrix <MathFormula tex="W_{\text{zs}} \in \mathbb{R}^{C \times D}" /> whose rows are
-                averaged normalized prompt embeddings (CLIP averaged 80 prompt templates for ImageNet!). And notice
-                why vision-only encoders inside modern VLMs (like LLaVA or PaliGemma) start from CLIP/SigLIP: language
-                supervision injects open-vocabulary semantics directly into patch tokens.
+                Notice how cleanly the top equation generalizes SimCLR to two modalities: instead of matching two
+                augmented crops of one image, <MathFormula tex="\mathcal{L}_{I \to T}" /> retrieves the right caption
+                among <MathFormula tex="N" /> texts and <MathFormula tex="\mathcal{L}_{T \to I}" /> retrieves the right
+                image among <MathFormula tex="N" /> images. Averaging both directions keeps vision and language
+                representations moving in lockstep.
+              </p>
+              <p>
+                The second equation shows zero-shot inference as a linear head constructed on the fly: CLIP averages
+                80 prompt templates per class (e.g., "a photo of a…", "a close-up of a…") to form rows of an effective
+                classifier matrix <MathFormula tex="W_{\text{zs}} \in \mathbb{R}^{C \times D}" />. The catch (right
+                card) is systems scale: at <MathFormula tex="N = 32{,}768" />, the logit matrix holds ~1.07 billion
+                entries (4.3 GB in FP32 per direction!) with global softmax sync across nodes — motivating SigLIP next.
               </p>
             </>
           ),
@@ -1212,18 +1302,19 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
                 <div className="lab-grid-2" style={{ gap: '0.65rem' }}>
                   <div className="panel-box" style={{ borderColor: 'var(--teal)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      Worked Init Trace (t = 10, b = −10)
+                      Worked Init Trace (<span style={{ textTransform: 'none' }}>t = 10, b = −10</span>)
                     </div>
                     <div className="mono" style={{ fontSize: '0.76rem', display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
-                      <div>pos (s = 0.90): z = −1.0 → p = 0.269, L = 1.313</div>
-                      <div>pos (s = 0.50): z = −5.0 → p = 0.007, L = 5.007</div>
+                      <div style={{ color: 'var(--text-muted)' }}>logit z = t·s + b,  σ(u) = 1/(1 + e⁻ᵘ)</div>
+                      <div>pos (s = 0.90): z = −1.0 → σ(z) = 0.269, L = 1.313</div>
+                      <div>pos (s = 0.50): z = −5.0 → σ(z) = 0.007, L = 5.007</div>
                       <div>neg (s = 0.60): z = −4.0 → σ(−z) = 0.982, L = 0.018</div>
                       <div>neg (s = 0.00): z = −10.0 → σ(−z) = 1.000, L ≈ 0.000</div>
                     </div>
                   </div>
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Why Initialize b = −10?
+                      Why Initialize <span style={{ textTransform: 'none' }}>b = −10</span>?
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       In a batch of <MathFormula tex="N = 32{,}768" />, there are{' '}
@@ -1240,12 +1331,20 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Systems bonus (why SigLIP shines at huge scale): because there is <strong>no global softmax
-                denominator</strong> linking pair <MathFormula tex="(i, j)" /> to pair <MathFormula tex="(i, k)" />,
-                each device can compute its local loss contribution using a memory-efficient <em>chunked ring
-                exchange</em> — passing small text-embedding shards around the device ring, accumulating scalar loss +
-                gradients on the fly, and discarding the tile without ever materializing the full{' '}
-                <MathFormula tex="N \times N" /> matrix!
+                Contrast the equation here with CLIP's softmax: every pair <MathFormula tex="(i, j)" /> is now an
+                independent binary classification problem — positive diagonal pairs carry label{' '}
+                <MathFormula tex="y_{ij} = +1" /> and off-diagonal negatives carry <MathFormula tex="y_{ij} = -1" />.
+                Check the worked init trace on the left card: with <MathFormula tex="t = 10" /> and{' '}
+                <MathFormula tex="b = -10" />, an orthogonal negative (<MathFormula tex="s = 0" />) starts at{' '}
+                <MathFormula tex="z = -10" />, giving <MathFormula tex="\sigma(-z) = 1.000" /> and near-zero loss!
+                That stops 32,767 easy negatives from swamping step-0 gradients.
+              </p>
+              <p>
+                Because there is no global row or column denominator linking pair <MathFormula tex="(i, j)" /> to pair{' '}
+                <MathFormula tex="(i, k)" />, distributed training unlocks <em>chunked ring exchange</em>: devices
+                pass small text-embedding shards around a ring, compute local sigmoid loss and gradients on the fly,
+                and discard the tile immediately — avoiding ever materializing the full{' '}
+                <MathFormula tex="N \times N" /> logit matrix.
               </p>
             </>
           ),
@@ -1286,11 +1385,17 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the striking convergence happening across 2024–2026 vision encoders: pure contrastive learning
-                (CLIP/SigLIP) gives strong <em>semantic/text</em> alignment but weak dense spatial features; pure
-                self-distillation (DINOv2/DINOv3) gives extraordinary <em>dense spatial</em> geometry with no text
-                alignment. Modern frontier encoders (SigLIP 2, tips/RADIO-style multi-teacher fusions) intentionally
-                blend both objectives!
+                Read the three SVG cards left to right to trace the architectural evolution of multimodal encoders.
+                CLIP (left) proved web-scale symmetric InfoNCE works, yet pays for global all-gather synchronization and
+                stays weak at small batch sizes and dense localization. SigLIP (center) swaps softmax for pairwise
+                sigmoid loss, slashing communication overhead and scaling smoothly to <MathFormula tex="B = 32\text{k}+" />.
+              </p>
+              <p>
+                SigLIP 2 (right, 2025) closes the remaining gap between global semantics and fine spatial geometry.
+                Notice how frontier vision encoders are converging: SigLIP 2 fuses sigmoid contrastive alignment with{' '}
+                <strong>LocCa</strong> (Localized Captioning for boxes and OCR), DINO/iBOT-style self-distillation, and
+                masked patch prediction — while its <strong>NaFlex</strong> mode keeps images at their native aspect
+                ratio instead of distorting wide screenshots or documents into 224×224 squares.
               </p>
             </>
           ),
@@ -1369,10 +1474,17 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                This connects directly to Chapters 15–16 (Multimodal VLMs / Omni-Models): when you feed a frozen CLIP ViT into an LLM,
-                visual hallucinations ("is there a red car left of the blue bike?") frequently trace back to the frozen
-                vision encoder rather than the LLM! Switching from vanilla CLIP to SigLIP 2 (or fusing DINOv2/v3 dense
-                tokens alongside SigLIP) eliminates a large share of spatial blindness.
+                Scan the capability chart from top to bottom. Pure image-level contrastive encoders ace the top two
+                bars (global zero-shot classes and coarse cross-modal retrieval) because caption-level bag-of-words
+                signals suffice to tell a dog from a sailboat. Drop down to the bottom three bars and scores plummet:
+                without patch-level objectives, CLIP struggles on dense depth/segmentation, fails attribute binding
+                ("red cube on blue sphere" vs. "blue cube on red sphere"), and cannot reliably count or process negation.
+              </p>
+              <p>
+                This connects directly forward to <strong>Chapters 15–16 (Video/World Models &amp; Omni-Modal VLMs)</strong>:
+                many spatial hallucinations blamed on the LLM actually originate inside a frozen vanilla CLIP vision
+                encoder! Upgrading to SigLIP 2 — or concatenating DINOv2/v3 dense patch tokens alongside SigLIP —
+                eliminates a huge fraction of those visual blind spots at the source.
               </p>
             </>
           ),

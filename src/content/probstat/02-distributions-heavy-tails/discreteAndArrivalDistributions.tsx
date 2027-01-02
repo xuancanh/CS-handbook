@@ -36,8 +36,8 @@ function BinomialVsGeometricSvg() {
       <text x="30" y="33" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         A. Binomial(n = 5, p = 0.2) — Fixed-Horizon Count
       </text>
-      <text x="30" y="49" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Count K successes in n=5 independent and identically distributed (i.i.d.) trials
+      <text x="30" y="49" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Count K successes in n = 5 i.i.d. trials (p = 0.2)
       </text>
 
       <line x1="48" y1="138" x2="372" y2="138" stroke="var(--border-strong)" strokeWidth="1.4" />
@@ -66,8 +66,8 @@ function BinomialVsGeometricSvg() {
       })}
 
       <rect x="30" y="166" width="354" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="207" y="181" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Support: &#123;0, 1, …, n&#125; · E[X] = np = 1.0 · Var(X) = np(1−p) = 0.8
+      <text x="207" y="181" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Support: &#123;0,…,n&#125; · E[X]=np=1.0 · Var=np(1−p)=0.8
       </text>
       <text x="207" y="194" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
         Example: Packet errors across a 5-frame batch
@@ -78,8 +78,8 @@ function BinomialVsGeometricSvg() {
       <text x="436" y="33" fontSize="11.5" fontWeight="700" fill="var(--teal)">
         B. Geometric(p = 0.2) — Trials Until 1st Success
       </text>
-      <text x="436" y="49" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Wait until first success: Probability Mass Function (PMF) decays as (1−p)^(k−1)·p
+      <text x="436" y="49" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Wait for 1st success: PMF (1−p)^(k−1)·p
       </text>
 
       <line x1="454" y1="138" x2="778" y2="138" stroke="var(--border-strong)" strokeWidth="1.4" />
@@ -108,8 +108,8 @@ function BinomialVsGeometricSvg() {
       })}
 
       <rect x="436" y="166" width="354" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="613" y="181" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Support: &#123;1, 2, …&#125; · E[T] = 1/p = 5.0 · Var(T) = (1−p)/p² = 20.0
+      <text x="613" y="181" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Support: &#123;1,2,…&#125; · E[T]=1/p=5.0 · Var=(1−p)/p²=20
       </text>
       <text x="613" y="194" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
         Example: Remote Procedure Call (RPC) retries until ACK
@@ -257,12 +257,12 @@ function ExponentialMemorylessSvg() {
       {/* Highlight conditional tail from s=1.5 */}
       <line x1="156" y1="74" x2="156" y2="176" stroke="var(--warn)" strokeWidth="1.6" strokeDasharray="4 3" />
       <circle cx="156" cy={176 - Math.exp(-1.5) * 100} r="4.5" fill="var(--warn)" />
-      <rect x="178" y="84" width="194" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="275" y="102" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="174" y="84" width="202" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="275" y="102" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         P(T &gt; s + t | T &gt; s) = e^(−λt)
       </text>
-      <text x="275" y="118" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        Rescaling tail at s recovers exact e^(−λt)!
+      <text x="275" y="118" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        Rescaling at s recovers exact e^(−λt)
       </text>
 
       <text x="220" y="196" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
@@ -326,8 +326,8 @@ function GaussianAndCltSvg() {
       <text x="30" y="32" fontSize="11.4" fontWeight="700" fill="var(--accent)">
         A. Gaussian N(μ, σ²) &amp; z-Score Bands
       </text>
-      <text x="30" y="48" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Probability Density Function (PDF) ∝ exp(−z² / 2), z = (x − μ)/σ
+      <text x="30" y="48" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        PDF ∝ exp(−z²/2), where z = (x − μ) / σ
       </text>
 
       <rect x="159" y="66" width="96" height="100" fill="var(--accent-soft)" opacity="0.65" />
@@ -447,23 +447,27 @@ export const discreteAndArrivalDistributionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every discrete arrival or retry model begins with a single{' '}
-                <strong>independent and identically distributed (i.i.d.)</strong> Bernoulli(<MathFormula tex="p" />) trial
-                (1 with probability <MathFormula tex="p" />, 0 with probability <MathFormula tex="1-p" />).
+                Walk through the two panels above to anchor both discrete coin-based distributions visually:
               </p>
               <ul>
                 <li>
-                  <strong>Binomial(<MathFormula tex="n, p" />):</strong> Used when the number of trials <MathFormula tex="n" />{' '}
-                  is known upfront (e.g., how many replicas out of <MathFormula tex="n=5" /> acknowledge a quorum write,
-                  or bit errors in a fixed-length network frame).
+                  <strong>Panel A (Binomial):</strong> Fixes the trial budget at <MathFormula tex="n = 5" /> frames.
+                  Because <MathFormula tex="p = 0.2" />, the single most likely outcome is <MathFormula tex="k = 1" />{' '}
+                  error (<MathFormula tex="\approx 0.41" />), and the mean is <MathFormula tex="np = 1.0" />.
                 </li>
                 <li>
-                  <strong>Geometric(<MathFormula tex="p" />):</strong> Used when you keep retrying until success (e.g.,
-                  ALOHA/CSMA wireless backoff collisions or hash-table probing). Watch the convention: some texts count{' '}
-                  <em>failures before</em> first success (<MathFormula tex="k \ge 0" />, mean <MathFormula tex="(1-p)/p" />);
-                  here <MathFormula tex="T \ge 1" /> counts total attempts including the success (mean <MathFormula tex="1/p" />).
+                  <strong>Panel B (Geometric):</strong> Keeps flipping until the <em>first</em> success. The tallest
+                  bar is always <MathFormula tex="k = 1" /> (<MathFormula tex="p = 0.20" />), and each extra retry
+                  shrinks by factor <MathFormula tex="(1 - p) = 0.80" />—creating an unbounded memoryless tail with
+                  mean <MathFormula tex="1/p = 5.0" />.
                 </li>
               </ul>
+              <p>
+                Every discrete arrival or retry model begins with a single{' '}
+                <strong>independent and identically distributed (i.i.d.)</strong> Bernoulli(<MathFormula tex="p" />) trial
+                (1 with probability <MathFormula tex="p" />, 0 with probability <MathFormula tex="1-p" />).
+                Here <MathFormula tex="T \ge 1" /> counts total attempts including the success (mean <MathFormula tex="1/p" />).
+              </p>
             </>
           ),
           terms: ['Bernoulli Trial', 'Binomial Distribution', 'Geometric Distribution', 'Probability Mass Function (PMF)'],
@@ -702,7 +706,7 @@ export const discreteAndArrivalDistributionsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       1. Poisson–Exponential Duality
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
@@ -822,12 +826,20 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
             />
           ),
           notes: (
-            <p>
-              This exact loop is the heart of discrete-event queueing simulators (Chapter 5). Notice we never slice{' '}
-              <code>horizon_s</code> into fixed <MathFormula tex="\Delta t" /> buckets—inverse-transform{' '}
-              <MathFormula tex="\operatorname{Exp}(\lambda)" /> jumps directly from event to event with zero discretization
-              bias.
-            </p>
+            <>
+              <p>
+                This exact loop is the heart of discrete-event queueing simulators (Chapter 5). Notice we never slice{' '}
+                <code>horizon_s</code> into fixed <MathFormula tex="\Delta t" /> buckets—inverse-transform{' '}
+                <MathFormula tex="\operatorname{Exp}(\lambda)" /> jumps directly from event to event with zero
+                discretization bias.
+              </p>
+              <p>
+                Trace the first two steps by hand with <MathFormula tex="\lambda = 2" /> req/s and uniform draws{' '}
+                <MathFormula tex="U = 0.5, 0.75" />: inter-arrival times are{' '}
+                <MathFormula tex="-\ln(0.5)/2 \approx 0.347" /> s and <MathFormula tex="-\ln(0.25)/2 \approx 0.693" /> s,
+                putting arrivals at <MathFormula tex="t = 0.347" /> s and <MathFormula tex="1.040" /> s!
+              </p>
+            </>
           ),
           terms: ['Poisson Process', 'Poisson Thinning', 'Exponential Distribution'],
           references: [
@@ -985,7 +997,7 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <div className="panel-box" style={{ padding: '0.85rem 1rem', borderColor: 'var(--accent-border)' }}>
-                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                   Lindeberg–Lévy Central Limit Theorem (CLT)
                 </div>
                 <MathFormula

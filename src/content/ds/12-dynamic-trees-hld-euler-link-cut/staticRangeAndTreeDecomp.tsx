@@ -12,12 +12,12 @@ import {
 function TreeFlatteningSvg() {
   return (
     <svg
-      viewBox="0 0 820 226"
+      viewBox="0 0 820 236"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="DFS entry tin and exit tout flattening mapping subtree(1) onto contiguous array slice [2..6]"
     >
-      <rect x="12" y="8" width="376" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="12" y="8" width="376" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="26" y="29" fontSize="11" fontWeight="700" fill="var(--text)">
         A. Rooted Tree With DFS [tin, tout]
       </text>
@@ -64,7 +64,7 @@ function TreeFlatteningSvg() {
       })}
 
       {/* Right Panel: Flattened Array */}
-      <rect x="404" y="8" width="404" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.5" />
+      <rect x="404" y="8" width="404" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.5" />
       <text x="418" y="29" fontSize="11" fontWeight="700" fill="var(--accent)">
         B. Flattened Array Flat[1..7] (Contiguous Subtrees)
       </text>
@@ -253,12 +253,12 @@ function MosAndSqrtSvg() {
 function HldChainsSvg() {
   return (
     <svg
-      viewBox="0 0 820 226"
+      viewBox="0 0 820 236"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Heavy-Light Decomposition partitioning edges into heavy chains and light edges mapped onto contiguous Segment Tree positions"
     >
-      <rect x="12" y="8" width="376" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="12" y="8" width="376" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="26" y="29" fontSize="11" fontWeight="700" fill="var(--text)">
         A. Heavy Edges (Solid) &amp; Light Edges (Dashed)
       </text>
@@ -312,7 +312,7 @@ function HldChainsSvg() {
       ))}
 
       {/* Right Panel: Contiguous DFS2 Segment Layout */}
-      <rect x="404" y="8" width="404" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <rect x="404" y="8" width="404" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="418" y="29" fontSize="11" fontWeight="700" fill="var(--ok)">
         B. DFS2 Order (heavy[u] First) -&gt; Segment Tree Array
       </text>
@@ -414,7 +414,38 @@ export const staticRangeAndTreeDecompTopic: Topic = {
           takeaway:
             'Recording DFS entry tin[u] and exit tout[u] assigns every subtree(u) a contiguous array slice [tin[u], tout[u]], turning dynamic subtree updates into 1D Fenwick/Segment queries.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--text)', textTransform: 'none' }}>
+                  Why Flatten a Tree? (Everyday Hierarchy Problem &amp; Tiny Trace)
+                </div>
+                <p style={{ margin: '0 0 0.3rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  Imagine an org chart or filesystem where you repeatedly ask for the total salary
+                  of an entire department subtree or the max permission weight on a path between two
+                  employees. Walking pointers every time costs <MathFormula tex="O(n)" /> per query.
+                  Instead, run one depth-first search (DFS) with a shared counter{' '}
+                  <code>timer</code>: stamp <code>tin[u]</code> the moment you <em>enter</em> node{' '}
+                  <code>u</code>, visit all children, and record <code>tout[u]</code> as the last
+                  timestamp seen before you <em>leave</em> <code>u</code>.
+                </p>
+                <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-muted)', lineHeight: 1.42 }}>
+                  <strong>Trace on Panel A:</strong> enter <code>0</code> (<code>tin=1</code>) →
+                  enter <code>1</code> (<code>2</code>) → enter <code>3</code> (<code>3</code>) →
+                  leaf <code>5</code> (<code>4..4</code>) → leaf <code>6</code> (<code>5..5</code>)
+                  → exit <code>3</code> (<code>tout=5</code>) → leaf <code>4</code> (
+                  <code>6..6</code>) → exit <code>1</code> (<code>tout=6</code>) → leaf{' '}
+                  <code>2</code> (<code>7..7</code>) → exit <code>0</code> (<code>tout=7</code>).
+                  Every descendant of <code>1</code> now sits side-by-side at{' '}
+                  <code>Flat[2..6]</code>!
+                </p>
+              </div>
               <TreeFlatteningSvg />
               <div
                 style={{
@@ -429,10 +460,12 @@ export const staticRangeAndTreeDecompTopic: Topic = {
                       Static vs. Dynamic Tree/Array Queries
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      If the tree shape is fixed and values never mutate, precomputed{' '}
-                      <strong>Sparse Tables / Binary Lifting</strong> answer queries without writes.
-                      When node weights mutate, flattening onto <code>Flat[tin..tout]</code> unlocks{' '}
-                      <MathFormula tex="O(\log n)" /> Fenwick &amp; Lazy Segment Trees.
+                      If values never mutate, precomputed power-of-two lookup tables (Sparse Tables
+                      &amp; Binary Lifting) answer queries with zero writes. When weights mutate,
+                      flattening onto <code>Flat[tin..tout]</code> unlocks{' '}
+                      <MathFormula tex="O(\log n)" /> updates and range queries via a{' '}
+                      <strong>Fenwick Tree</strong> (compact prefix-sum array using low-bit jumps)
+                      or <strong>Segment Tree</strong> (binary tree caching range aggregates).
                     </p>
                   </div>
                 </Fragment>
@@ -456,11 +489,21 @@ export const staticRangeAndTreeDecompTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>tout[u]</code> uses the <em>max tin</em> convention (incrementing{' '}
-                <code>timer</code> only on entry, so <code>Flat</code> has length <MathFormula tex="n" />)
-                for subtree queries, whereas the <code>+val / -val</code> Euler tour increments{' '}
-                <code>timer</code> on both entry and exit (length <MathFormula tex="2n" />) so
-                subtree increments cancel outside the current ancestor chain.
+                Think of DFS timestamps as putting every department in an org chart onto one long
+                bookshelf. Because depth-first search finishes an entire subtree before moving to a
+                sibling, all nodes inside <code>subtree(1)</code> occupy the single unbroken slice{' '}
+                <code>[2..6]</code> in Panel B. That lets you test whether <code>u</code> is an
+                ancestor of <code>v</code> in constant time simply by checking whether{' '}
+                <code>v</code>&apos;s interval sits completely inside <code>u</code>&apos;s interval.
+              </p>
+              <p>
+                Notice also the two ways to advance the clock. For subtree aggregates like total
+                headcount or budget, increment <code>timer</code> only on node entry and set{' '}
+                <code>tout[u]</code> to the highest entry time reached inside <code>u</code>, so the
+                flat array stays length <MathFormula tex="n" />. For root-to-node path sums, advance{' '}
+                <code>timer</code> on both entry and exit (length <MathFormula tex="2n" />) and
+                place <code>+val[u]</code> at entry and <code>-val[u]</code> at exit—any branch you
+                already left cancels itself out before reaching <code>v</code>.
               </p>
               <Callout kind="invariant" title="No Recursion Stack Overflow in Production">
                 Trees with <MathFormula tex="n = 10^6" /> skewed nodes exhaust an 8 MiB OS thread
@@ -542,10 +585,23 @@ int lca(int u, int v) {
           notes: (
             <>
               <p>
-                Binary Lifting also answers <strong>path-aggregate queries on static trees</strong>{' '}
-                (e.g., max edge weight or bottleneck bandwidth on path <code>u -&gt; v</code>) by
-                storing a parallel <code>agg[k][v]</code> table alongside <code>up[k][v]</code>!
-                For immutable trees, this avoids Heavy-Light Decomposition completely.
+                Both halves of this slide reuse the same doubling trick: precompute answers for
+                powers of two, then combine them in constant or logarithmic time. A{' '}
+                <strong>Sparse Table</strong> stores <code>st[k][i]</code> as the minimum over the{' '}
+                <MathFormula tex="2^k" />-element window starting at <code>i</code>. Because{' '}
+                <code>min(x, x) = x</code> (<em>idempotence</em>), overlapping windows do not
+                distort the answer, so two reads cover any range <code>[l, r]</code> in{' '}
+                <MathFormula tex="O(1)" />.
+              </p>
+              <p>
+                <strong>Binary Lifting</strong> applies that doubling idea to trees. Entry{' '}
+                <code>up[v][k]</code> stores the <MathFormula tex="2^k" />-th ancestor of{' '}
+                <code>v</code>, built from two <MathFormula tex="2^{k-1}" /> jumps. For{' '}
+                <code>lca(u, v)</code>, check the <code>tin/tout</code> ancestor test first;
+                otherwise lift <code>u</code> from the largest bit down whenever{' '}
+                <code>up[u][k]</code> is not yet an ancestor of <code>v</code>, returning{' '}
+                <code>up[u][0]</code>. Add a parallel <code>agg[k][v]</code> table for static
+                path-max queries without HLD.
               </p>
             </>
           ),
@@ -595,20 +651,30 @@ int lca(int u, int v) {
             </div>
           ),
           notes: (
-            <ul>
-              <li>
-                <strong>Subtree Mo&apos;s on Trees:</strong> Flatten the tree with{' '}
-                <code>tin/tout</code> (Slide 1), then run Mo&apos;s Algorithm on the intervals{' '}
-                <code>[tin[u], tout[u]]</code> to answer offline subtree distinct-color or
-                frequency-threshold queries in <MathFormula tex="O((n+q)\sqrt{n})" />!
-              </li>
-              <li>
-                <strong>Hilbert Curve Ordering:</strong> Sorting queries by their 2D{' '}
-                <strong>Hilbert curve index</strong> of <MathFormula tex="(l, r)" /> beats fixed
-                square-root buckets in practice (fewer L2/DRAM cache misses and automatic
-                adaptation when <MathFormula tex="Q \ll N" /> or <MathFormula tex="Q \gg N" />).
-              </li>
-            </ul>
+            <>
+              <p>
+                A Sparse Table breaks down the moment overlapping blocks double-count elements, as
+                happens with distinct counts, modes, or frequency histograms. When all queries are
+                known upfront (<em>offline</em>), Mo&apos;s Algorithm sidesteps algebra altogether.
+                Imagine maintaining one sliding window <code>[curL, curR]</code> over the array,
+                updating a tiny frequency counter as elements enter or leave in{' '}
+                <MathFormula tex="O(1)" /> time.
+              </p>
+              <p>
+                If you answered queries in arrival order, both pointers would thrash across the
+                entire array. Grouping queries into blocks of width{' '}
+                <MathFormula tex="B \approx N / \sqrt{Q}" /> by left endpoint <code>l</code>—and
+                sorting right endpoint <code>r</code> ascending on even blocks and descending on odd
+                blocks (the zig-zag pattern in Panel B)—keeps total right-pointer sweeps at{' '}
+                <MathFormula tex="O((N/B) \cdot N)" /> and left-pointer jitter at{' '}
+                <MathFormula tex="O(Q \cdot B)" />, balancing to{' '}
+                <MathFormula tex="O((N+Q)\sqrt{N})" />. Even better, flatten a rooted tree with{' '}
+                <code>tin/tout</code> first and run Mo&apos;s directly on{' '}
+                <code>[tin[u], tout[u]]</code> for offline subtree distinct-color queries. In
+                production code, ordering queries along a 2D Hilbert curve often beats fixed
+                square-root buckets by improving L2 cache locality automatically.
+              </p>
+            </>
           ),
         },
       ],
@@ -678,12 +744,30 @@ int lca(int u, int v) {
             </div>
           ),
           notes: (
-            <p>
-              In practice, plain <MathFormula tex="O(n \log n)" /> Sparse Table over the Euler tour
-              is already <MathFormula tex="O(1)" /> query with zero micro-block masks and wins in
-              wall-clock speed up to ~10M nodes, while Four-Russians ±1 RMQ shines when memory
-              bandwidth or strict <MathFormula tex="O(n)" /> space is mandatory.
-            </p>
+            <>
+              <p>
+                Walk through the four derivation steps in two pairs. Steps 1 and 2 give the
+                logarithmic promise behind Heavy-Light Decomposition: whenever you leave a
+                node&apos;s largest (<em>heavy</em>) child and step across a <em>light</em> edge to
+                a smaller child, the subtree size at least halves—or, climbing upward, at least
+                doubles. Since subtree size starts at 1 and cannot exceed <MathFormula tex="n" />,
+                you can double at most <MathFormula tex="\lfloor \log_2 n \rfloor" /> times along
+                any root-to-leaf path.
+              </p>
+              <p>
+                Steps 3 and 4 explain how static LCA reaches optimal <MathFormula tex="O(n)" />{' '}
+                space and <MathFormula tex="O(1)" /> query time. Because consecutive entries in a
+                full Euler tour always step to a parent or a child, adjacent depths differ by
+                exactly +1 or -1. Splitting that depth array into tiny micro-blocks of length{' '}
+                <MathFormula tex="b = \frac{1}{2}\log_2 n" /> leaves only{' '}
+                <MathFormula tex="2^{b-1} = \sqrt{n}" /> distinct relative shapes, so one tiny
+                shared lookup table resolves every in-block minimum while a shrunken Sparse Table
+                handles block boundaries in linear memory. In real-world systems, a plain{' '}
+                <MathFormula tex="O(n \log n)" /> Sparse Table is simpler and faster up to roughly
+                10 million nodes; Four-Russians compression matters when strict linear RAM is a hard
+                budget.
+              </p>
+            </>
           ),
           references: [
             {
@@ -758,22 +842,24 @@ int lca(int u, int v) {
             </div>
           ),
           notes: (
-            <ul>
-              <li>
-                <strong>Edge-Weighted Trees:</strong> Store each edge weight on its{' '}
-                <em>deeper endpoint node</em>. At the final step when <code>head[u] == head[v]</code>,
-                query <code>[pos[lca] + 1 .. pos[deeper]]</code> (skipping <code>pos[lca]</code>,
-                which represents the edge above the LCA!).
-              </li>
-              <li>
-                <strong>Why <MathFormula tex="O(\log^2 n)" /> vs. <MathFormula tex="O(\log n)" />:</strong>{' '}
-                Visiting <MathFormula tex="\le \log_2 n" /> heavy chains and calling an{' '}
-                <MathFormula tex="O(\log n)" /> Segment Tree on each gives{' '}
-                <MathFormula tex="O(\log^2 n)" /> worst-case, though in practice most heavy chains
-                are short and Fenwick/iterative Segment Tree constants are tiny (faster than LCT on
-                fixed trees!).
-              </li>
-            </ul>
+            <>
+              <p>
+                Panels A and B show HLD&apos;s key ordering trick. DFS1 computes subtree sizes and
+                picks each node&apos;s largest child as <code>heavy[u]</code>. DFS2 always visits{' '}
+                <code>heavy[u]</code> <em>first</em>, placing spine <code>0-1-3-5</code> into
+                contiguous Segment Tree slots <code>pos[0..3]</code> while keeping every subtree
+                contiguous at <code>[pos[u], pos[u] + sz[u] - 1]</code>.
+              </p>
+              <p>
+                Trace <code>path_query(u=6, v=2)</code> above: while <code>head[u] != head[v]</code>,
+                always climb the <em>deeper chain head</em> so you never overshoot the LCA. Node{' '}
+                <code>6</code> queries <code>seg[4..4]</code> and jumps to <code>3</code>; node{' '}
+                <code>2</code> queries <code>seg[6..6]</code> and jumps to <code>0</code>. Now both
+                share head <code>0</code>, so one final slice <code>seg[0..2]</code> finishes the
+                query. For edge-weighted trees, store each edge on its deeper endpoint and finish
+                with <code>[pos[lca] + 1 .. pos[deeper]]</code> to skip the edge above the LCA.
+              </p>
+            </>
           ),
         },
         {
@@ -816,9 +902,13 @@ int lca(int u, int v) {
           ),
           notes: (
             <p>
-              Always keep a unit test asserting{' '}
-              <code>pos[heavy[u]] == pos[u] + 1</code> for every non-leaf node <code>u</code>! That
-              one-line assertion catches DFS2 ordering bugs immediately.
+              This bug is notoriously sneaky because subtree queries continue passing every test
+              regardless of child visitation order—the DFS interval invariant still holds! What
+              silently breaks is heavy-chain contiguity: recursing into a light branch before{' '}
+              <code>heavy[u]</code> injects unrelated nodes straight into the middle of{' '}
+              <code>[pos[head[u]]..pos[u]]</code>. Keeping one quick unit-test assertion that{' '}
+              <code>pos[heavy[u]] == pos[u] + 1</code> for every non-leaf node catches DFS2
+              ordering mistakes before they ever reach production.
             </p>
           ),
         },

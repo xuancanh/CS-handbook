@@ -45,7 +45,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'First-Moment Max-Cut (m/2) & Conditional-Expectation Derandomization',
     problemSpec: 'Graph G = (V, E) with 4 vertices and m = 5 edges: (0,1), (1,2), (2,3), (3,0), (0,2)',
     questionStem:
-      'What does linearity of expectation guarantee for random coin-flip bipartitioning, and what cut size does greedy conditional expectation achieve?',
+      'What average cut size (edges crossing L ↔ R) do fair coin flips achieve, and what cut does greedy conditional expectation build?',
     options: [
       { id: 'mc_2', label: 'E[Cut] = 2.0; greedy cut achieves 2 edges' },
       { id: 'mc_25_4', label: 'E[Cut] = 2.5 ⇒ ∃ cut ≥ 3; conditional expectations build cut = 4' },
@@ -54,10 +54,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
     ],
     correctOptionId: 'mc_25_4',
     stepSummaries: [
-      'Assign each vertex v ∈ {0, 1, 2, 3} independently to L or R with fair coin p = 1/2. Predict E[Cut] and deterministic greedy cut.',
-      'For every edge e = {u, v}, P(u, v in opposite sides) = 1/2. Linearity of expectation sums E[X_e] without requiring edge independence: E[Cut] = 5 × 1/2 = 2.5.',
-      'Fix vertices deterministically via Conditional Expectations: place v₀ ∈ L, v₁ ∈ R (+1), v₂ ∈ L (+1, tie-break keeps E[Cut | prefix] = 3.0 ≥ 2.5), then v₃ ∈ R (+2).',
-      'Verified! Since max(Cut) ≥ ⌈E[Cut]⌉ = 3, a cut ≥ 3 must exist; conditional expectations deterministically construct {0, 2} | {1, 3} cutting 4 edges in O(V + E) time.',
+      'Assign each vertex v ∈ {0, 1, 2, 3} independently to team L or R with fair coin p = 1/2. Predict the mean cut size E[Cut] and deterministic greedy cut.',
+      'For every edge e = {u, v}, Pr[u, v on opposite sides] = 1/2. Linearity sums E[X_e] without requiring edge independence: E[Cut] = 5 × 1/2 = 2.5.',
+      'Place vertices deterministically: v₀ ∈ L (E = 2.5), v₁ ∈ R (E = 3.0 ≥ 2.5), v₂ ∈ L (tie: L gives 3.0 and R gives 3.0), then v₃ ∈ R (gains +2 cuts).',
+      'Verified! Since max(Cut) ≥ ⌈E[Cut]⌉ = 3, a cut ≥ 3 must exist; conditional expectations deterministically build {0, 2} | {1, 3} cutting 4 edges in O(V + E) time.',
     ],
     verdictDetail: 'E[Cut] = m/2 = 2.5 ⇒ ∃ cut ≥ 3; deterministic greedy sweep finds cut = 4.',
   },
@@ -65,9 +65,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'lll-vs-union',
     shortLabel: '2. LLL vs. Union Bound',
     title: 'Lovász Local Lemma (LLL) & Moser–Tardos Resampling vs. Union Bound',
-    problemSpec: 'm = 10 clauses of 3-SAT (p = P(Aᵢ) = 1/8 = 0.125), dependency degree d = 1',
+    problemSpec: 'm = 10 clauses of 3-SAT (fail prob p = 1/8 = 0.125), max neighbor degree d = 1',
     questionStem:
-      'Why does the global Union Bound fail here while the Symmetric LLL still guarantees a satisfying assignment?',
+      'Why does the global Union Bound (m·p) fail here while Symmetric LLL (e·p·(d+1) ≤ 1) still guarantees a valid assignment?',
     options: [
       { id: 'lll_both_fail', label: 'Both Union Bound and LLL fail because m·p = 1.25 > 1' },
       { id: 'lll_ub_ok', label: 'Union Bound succeeds at 1.25 because clauses are not identical' },
@@ -227,34 +227,23 @@ function MaxCutSvg({ step }: { step: number }) {
       </text>
 
       {[
-        { lbl: 'Init (Random)', detail: 'E[Cut] = Σ₅ (1/2) = 2.50', show: showEdges, tone: 'accent' },
-        { lbl: 'Fix v₀=L, v₁=R', detail: '1 cut + 4·(1/2) = 3.00 ≥ 2.50', show: showGreedy, tone: 'teal' },
-        { lbl: 'Fix v₂=L', detail: '1 cut + 0 internal + 2·(1/2) = 2.00? Wait: E[Cut|v₂=L]=2.0 vs R=3.0', show: false, tone: 'teal' },
-      ].slice(0, 2).map((row, idx) => {
+        { lbl: 'Init (random)', detail: '𝔼[Cut] = 5 × 1/2 = 2.50', show: showEdges, tone: 'accent' },
+        { lbl: 'v₀=L, v₁=R', detail: '1 cut + 4×(1/2) = 3.00 ≥ 2.50', show: showGreedy, tone: 'teal' },
+        { lbl: 'v₂=L (tie 3=3)', detail: '2 cuts + 2×(1/2) = 3.00; v₃=R ⇒ 4!', show: showGreedy, tone: 'accent' },
+      ].map((row, idx) => {
         const y = 46 + idx * 38;
         return (
           <g key={row.lbl} className="pm-anim-target">
-            <rect x="374" y={y} width="418" height="30" rx="6" fill="var(--bg-subtle)" stroke={row.show ? `var(--${row.tone})` : 'var(--border)'} />
-            <text x="386" y={y + 19} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${row.tone})`}>
+            <rect x="374" y={y} width="418" height="31" rx="6" fill="var(--bg-subtle)" stroke={row.show ? `var(--${row.tone})` : 'var(--border)'} />
+            <text x="386" y={y + 20} fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${row.tone})`}>
               {row.lbl}
             </text>
-            <text x="780" y={y + 19} textAnchor="end" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="780" y={y + 20} textAnchor="end" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
               {row.show ? row.detail : 'awaiting step'}
             </text>
           </g>
         );
       })}
-
-      {/* Corrected v2 greedy choice trace */}
-      <g className="pm-anim-target">
-        <rect x="374" y="122" width="418" height="32" rx="6" fill="var(--bg-subtle)" stroke={showGreedy ? 'var(--accent)' : 'var(--border)'} />
-        <text x="386" y="142" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-          Fix v₂=L, v₃=R
-        </text>
-        <text x="780" y="142" textAnchor="end" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
-          {showGreedy ? 'Cut: (0,1)+(1,2)+(2,3)+(3,0) = 4 edges!' : 'awaiting greedy sweep'}
-        </text>
-      </g>
 
       <rect
         x="374"
@@ -296,25 +285,25 @@ function LllVsUnionSvg({ step }: { step: number }) {
         const isResampled = showMt && pairIdx === 1;
         return (
           <g key={`pair-${pairIdx}`} className="pm-anim-target">
-            <line x1="126" y1={y} x2="214" y2={y} stroke="var(--border-strong)" strokeWidth="1.6" />
+            <line x1="126" y1={y} x2="206" y2={y} stroke="var(--border-strong)" strokeWidth="1.6" />
             <rect
-              x="54"
+              x="44"
               y={y - 11}
-              width="72"
+              width="82"
               height="22"
               rx="5"
               fill={isResampled ? 'var(--warn-soft)' : 'var(--accent-soft)'}
               stroke={isResampled ? 'var(--warn)' : 'var(--accent)'}
             />
-            <text x="90" y={y + 3.5} textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="85" y={y + 3.5} textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               A_{2 * pairIdx + 1} (p=⅛)
             </text>
-            <rect x="214" y={y - 11} width="72" height="22" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" />
-            <text x="250" y={y + 3.5} textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <rect x="206" y={y - 11} width="82" height="22" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" />
+            <text x="247" y={y + 3.5} textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               A_{2 * pairIdx + 2} (p=⅛)
             </text>
-            <text x="340" y={y + 3.5} textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              {isResampled ? 'resample vbl' : 'indep of others'}
+            <text x="342" y={y + 3.5} textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              {isResampled ? 're-flip scope' : 'indep of others'}
             </text>
           </g>
         );
@@ -492,7 +481,7 @@ function SpectralMixingSvg({ step }: { step: number }) {
         );
       })}
       <text x="792" y="198" textAnchor="end" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill={showGap ? 'var(--ok)' : 'var(--text-muted)'}>
-        {showGap ? 'Ramanujan wall ±2√2/3 ≈ ±0.94; γ = 1 − 2/3 = 1/3' : 'Dashed box = Ramanujan bound ±2√(d−1)/d'}
+        {showGap ? 'Ramanujan wall ±2√2/3 ≈ ±0.94; spectral gap γ = 1 − 2/3 = 1/3' : 'Dashed box = Ramanujan bound ±2√(d−1)/d'}
       </text>
     </svg>
   );

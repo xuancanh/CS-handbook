@@ -189,10 +189,18 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
             'When parameter updates stay tiny relative to initialization (‖θ_t − θ₀‖ / ‖θ₀‖ → 0 as width n → ∞), f(x; θ) equals its first-order Taylor expansion and evolves identically to kernel ridge regression under the frozen NTK Θ₀(x, x′) = ⟨∇_θ f(x), ∇_θ f(x′)⟩.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Key Terms (Plain English):</strong> The <strong>Neural Tangent Kernel (NTK)</strong> <MathFormula tex="\Theta_0(x, x')" /> measures how similarly two inputs push the network’s gradients—if training changes weights very little, it behaves like linear regression using that fixed similarity matrix. That frozen limit is the <strong>lazy regime</strong>. In the <strong>rich (feature-learning) regime</strong> (like μP), internal weights move meaningfully so the network builds new task-adapted features instead of coasting on random ones.
+              </div>
               <NtkVsFeatureSvg />
               <Fragment index={1}>
                 <div className="panel-box">
-                  <div className="panel-box-title">Hand-Traceable 2-Layer Width-n Scalings (Jacot et al., 2018)</div>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    Hand-Traceable 2-Layer Width-n Scalings (Jacot et al., 2018)
+                  </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Consider <MathFormula tex="f(x; \theta) = \frac{1}{\sqrt{n}} \sum_{k=1}^n a_k \phi(w_k^\top x)" />{' '}
                     with <MathFormula tex="a_k, w_{k,j} \sim \mathcal{N}(0, 1)" />. Because of the{' '}
@@ -218,10 +226,21 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the contrast with Chapter 3.1.3: NTK parametrization uses output scale{' '}
-                <MathFormula tex="1/\sqrt{n}" />, whereas μP uses output scale <MathFormula tex="1/n" /> (with matching
-                learning rates), boosting internal weight changes from <MathFormula tex="\mathcal{O}(n^{-1/2})" /> to{' '}
-                <MathFormula tex="\Theta(1)" />!
+                Contrast the two panels carefully—they explain why “making a network infinitely wide” can yield two
+                completely different machines depending on how you scale the readout. In <strong>Panel A</strong> (the
+                NTK or <em>lazy</em> limit), the network uses a <MathFormula tex="1/\sqrt{n}" /> output scale. As shown
+                in the numerical box, each individual neuron’s weight shifts by only{' '}
+                <MathFormula tex="\mathcal{O}(1/\sqrt{n})" />, which vanishes to zero as width grows! Yet because{' '}
+                <MathFormula tex="n" /> tiny nudges add together, the final output still moves by{' '}
+                <MathFormula tex="\Theta(1)" /> and fits the training labels—turning the entire deep network into
+                linear regression over frozen random features.
+              </p>
+              <p>
+                In <strong>Panel B</strong> (the <em>rich</em> or μP limit from Section 3.1.3), the output uses{' '}
+                <MathFormula tex="1/n" /> scaling with matched learning rates, boosting each hidden layer’s change back
+                up to <MathFormula tex="\Theta(1)" />. That lets the similarity kernel <MathFormula tex="\Theta_t" />{' '}
+                rotate toward the true task instead of staying stuck at its random starting snapshot{' '}
+                <MathFormula tex="\Theta_0" />.
               </p>
             </>
           ),
@@ -279,10 +298,23 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                In modern mechanistic analyses, measuring kernel alignment{' '}
-                <MathFormula tex="\frac{\langle \Theta_t, y y^\top \rangle_F}{\|\Theta_t\|_F \|y\|_2^2}" /> directly
-                separates lazy runs (flat alignment) from feature-learning runs (alignment shoots upward as hidden
-                neurons specialize).
+                Walk through the three derivation steps to see why the kernel governs training speed. Step 1 replaces
+                the neural network with its straight-line tangent plane around initialization <MathFormula tex="\theta_0" />.
+                That approximation holds whenever weights barely move relative to their starting scale.
+              </p>
+              <p>
+                Step 2 applies the chain rule to track how the vector of all training predictions moves over time: every
+                output moves according to the empirical NTK matrix{' '}
+                <MathFormula tex="\Theta_t = \nabla_\theta f(X)^\top \nabla_\theta f(X)" />. When{' '}
+                <MathFormula tex="\Theta_t" /> stays frozen at <MathFormula tex="\Theta_0" />, Step 3 solves that
+                differential equation in closed form—every error mode decays exponentially as{' '}
+                <MathFormula tex="e^{-\eta \Theta_0 t}" />, exactly like kernel ridge regression with early stopping!
+              </p>
+              <p>
+                In practice, you can test whether a run is lazy or rich by tracking <em>kernel alignment</em>{' '}
+                <MathFormula tex="\langle \Theta_t, yy^\top \rangle_F / (\|\Theta_t\|_F \|y\|_2^2)" />: flat alignment
+                means lazy kernel regression, whereas rising alignment proves the network is actively reshaping its
+                representation to match the labels.
               </p>
             </>
           ),
@@ -347,9 +379,20 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly this connects Topic 3.1 and Topic 3.2: <strong>μP</strong> is literally the unique
-                scaling limit that avoids the lazy NTK trap as <MathFormula tex="n \to \infty" /> while keeping
-                activations bounded!
+                Read the two rows of the <code>StateTrace</code> together—they connect the theory of NTK directly to why
+                foundation models work at all. Row 1 compares the two regimes side by side. A fixed rotation-invariant
+                kernel cannot hunt for a handful of relevant inputs in high dimension: to learn a sparse degree-
+                <MathFormula tex="k" /> rule in <MathFormula tex="d" /> dimensions, it needs{' '}
+                <MathFormula tex="\Omega(d^k)" /> examples. A rich feature-learning network rotates its hidden neurons
+                straight onto those <MathFormula tex="k" /> coordinates in just <MathFormula tex="\mathcal{O}(d)" />{' '}
+                examples, creating transferable circuits that power pre-training followed by fine-tuning.
+              </p>
+              <p>
+                Row 2 highlights a sneaky real-world failure mode. Even at finite width, if your readout initialization
+                or scaling multiplier is too big, the output head fits the labels effortlessly on its own while early
+                and middle blocks barely budge. Always inspect relative weight drift{' '}
+                <MathFormula tex="\|\Delta W_t^{(\ell)}\|_F / \|W_0^{(\ell)}\|_F" /> and CKA similarity against step 0
+                to confirm every layer is truly learning.
               </p>
             </>
           ),
@@ -396,9 +439,10 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Switching from NTK (<MathFormula tex="1/\sqrt{n}" /> readout) to μP (<MathFormula tex="1/n" /> readout
-                multiplier with matched LR) restores <MathFormula tex="\Theta(1)" /> hidden feature movement so linear
-                probing immediately jumps!
+                Compute the hidden weight step size at width <MathFormula tex="n = 16{,}384" />: with a{' '}
+                <MathFormula tex="1/\sqrt{n}" /> readout prefactor, each neuron’s gradient scales as{' '}
+                <MathFormula tex="1/\sqrt{16{,}384} = 1/128 \approx 0.008" />. Ask whether training loss reaching zero
+                requires individual hidden neurons to change noticeably.
               </p>
             </>
           ),
@@ -431,11 +475,17 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
             'Classical statistics warns against p ≥ N because at p = N a unique interpolator must twist violently (‖ŵ‖₂ ∝ 1/σ_min → ∞) to fit every noisy label; for p ≫ N, minimum-norm implicit bias spreads noise across orthogonal nullspace directions so test error falls again.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Key Terms (Plain English):</strong> <strong>Double descent</strong> happens when test error first falls, spikes violently right at the <strong>interpolation threshold</strong> (<MathFormula tex="p = N" />, where the model has just enough knobs to memorize every training point with zero wiggle room), and then falls a <em>second</em> time for <MathFormula tex="p \gg N" />. It recovers thanks to <strong>implicit bias</strong>: without an explicit penalty, gradient descent naturally picks the smallest-norm curve that fits the data instead of wild oscillations.
+              </div>
               <EpochDoubleDescentSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       Why p = N Explodes: Condition Number Peak
                     </div>
                     <MathFormula
@@ -450,7 +500,7 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
                     </p>
                   </div>
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       Why p ≫ N Recovers: Benign Overfitting
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -476,10 +526,21 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a concrete 1D analogy: fitting <MathFormula tex="N=10" /> noisy points with a degree-9
-                polynomial (<MathFormula tex="p=10" />) produces wild Runge oscillations between points, whereas an
-                over-parameterized spline or minimum-norm Fourier interpolator with <MathFormula tex="p=200" /> stays
-                smooth between the data points!
+                Look at <strong>Panel A</strong> above to see why modern deep learning overturns the textbook
+                bias–variance U-curve. To the left of the red dashed line (<MathFormula tex="p \ll N" />), adding
+                parameters reduces bias and gives the familiar U-shape. Right at <MathFormula tex="p = N" />, the
+                solution becomes unique: there is only <em>one</em> parameter vector that passes through every noisy
+                label. As the red math card shows, the matrix’s smallest singular value collapses toward zero, forcing{' '}
+                <MathFormula tex="\|\hat{w}\|_2" /> to explode just to bend through every noisy point—picture fitting 10
+                noisy dots with a degree-9 polynomial that whips wildly between points.
+              </p>
+              <p>
+                Now move right past the spike into <MathFormula tex="p \gg N" />. With far more parameters than data
+                points, infinitely many curves hit zero training error, and gradient descent’s implicit bias chooses the{' '}
+                <em>minimum-ℓ₂-norm</em> fit. That spreads label noise thinly across many extra directions, so test
+                error drops cleanly back down—often even lower than the classical sweet spot. Finally, notice the
+                invariant callout: strong ridge regularization (<MathFormula tex="\lambda \|w\|_2^2" />) clips tiny
+                singular values and smooths the peak away completely.
               </p>
             </>
           ),
@@ -505,6 +566,13 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="panel-box">
                 <div className="panel-box-title">Effective Model Complexity (Nakkiran et al., ICLR 2020)</div>
+                <p style={{ margin: '0 0 0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>Plain-English Meaning:</strong> Think of <strong>EMC</strong> as the largest noisy dataset
+                  that your <em>entire training recipe</em> (architecture + optimizer + epochs + regularization) can
+                  memorize to near-zero training error. Early in training, EMC is tiny; as you train longer, EMC climbs
+                  steadily upward, and test error spikes whenever it passes through your actual dataset size{' '}
+                  <MathFormula tex="N_{\text{train}}" />.
+                </p>
                 <MathFormula
                   tex="\operatorname{EMC}_{D, \varepsilon}(\mathcal{T}) \triangleq \max \Big\{ n \;\Big|\; \mathbb{E}_{S \sim D^n}\!\big[\operatorname{TrainError}_S(\mathcal{T}(S))\big] \le \varepsilon \Big\}"
                   display
@@ -533,9 +601,19 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also the <strong>sample-wise non-monotonicity</strong> corollary of EMC: adding slightly more
-                noisy data so <MathFormula tex="N" /> moves closer to <MathFormula tex="\text{EMC}(\mathcal{T})" /> can
-                temporarily <em>hurt</em> test error until <MathFormula tex="N" /> comfortably exceeds EMC!
+                Raw parameter count <MathFormula tex="p" /> never tells the whole story—a huge model stopped after 5
+                gradient steps behaves much simpler than a tiny model trained for 500 epochs. That is why Nakkiran et
+                al. introduced <strong>Effective Model Complexity (EMC)</strong>: it measures how many random-label
+                examples the <em>entire training pipeline</em> can memorize to error <MathFormula tex="\le \varepsilon" />.
+              </p>
+              <p>
+                This unifies every flavor of double descent under one rule: test error peaks whenever{' '}
+                <MathFormula tex="\operatorname{EMC}(\mathcal{T}) \approx N_{\text{train}}" />. If you hold model size
+                fixed and sweep <em>training epochs</em> (look back at Panel B on the previous slide), the model passes
+                through <MathFormula tex="\text{EMC}(t) \approx N" /> right around the moment training loss drops near
+                zero under label noise. Stopping early at that moment traps you at the <em>worst</em> possible
+                validation error—either stop much earlier with strong regularization, or keep training past the peak
+                into the smoother late-epoch basin.
               </p>
             </>
           ),
@@ -559,6 +637,12 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
             'On algorithmic tasks like (a + b) mod p, networks first reach 100% train accuracy / ~1% val accuracy via a fast, high-norm memorization circuit, then—after thousands of zero-train-loss epochs—suddenly jump ("grok") to 99%+ val accuracy by discovering a low-norm Fourier trigonometric algorithm.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Plain-English Meaning:</strong> <strong>Grokking</strong> is a dramatic delayed phase transition on structured, deterministic tasks: the network quickly hits 100% training accuracy while validation accuracy stays flat at random chance—and then, thousands of epochs later with training loss already at zero, validation accuracy suddenly leaps to 99%+.
+              </div>
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
@@ -610,9 +694,19 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                In Power et al. (2022), grokking was discovered on modular arithmetic (<MathFormula tex="a+b \bmod p" />,{' '}
-                <MathFormula tex="a/b \bmod p" />, <MathFormula tex="S_5" /> permutations) when training data fraction
-                was small (~30%–50%) and models trained 10×–100× past overfitting.
+                Grokking feels magical until you compare the two competing circuits side by side. On modular addition{' '}
+                <MathFormula tex="(a + b) \bmod 97" />, the red <strong>memorization lookup</strong> circuit on the left
+                is fast to find: gradient descent immediately assigns orthogonal directions to memorize each seen pair,
+                hitting 100% training accuracy early—at the cost of a huge parameter norm and random 1% validation
+                accuracy on unseen pairs.
+              </p>
+              <p>
+                The green <strong>Fourier circuit</strong> on the right uses trigonometry—mapping numbers onto a circle
+                and combining them via the angle-addition identity. It is harder to discover at first, so it grows
+                silently underneath the memorizing weights, yet it generalizes to every unseen pair using only a handful
+                of frequencies and a much smaller total weight norm. As the callout highlights, mechanistic{' '}
+                <em>restricted loss</em> confirms that validation progress is rising steadily all through the flat
+                plateau—it only looks sudden from the outside!
               </p>
             </>
           ),
@@ -693,11 +787,16 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
                 ]}
               />
               <Fragment index={1}>
-                <Callout kind="research" title="Omnigrok & Slingshot Dynamics (2022–2024)">
-                  Liu et al. (ICLR 2023, <em>Omnigrok</em>) showed that initializing weights inside the{' '}
-                  <em>Goldilocks</em> low-norm zone eliminates the grokking delay almost immediately—confirming that
-                  grokking occurs whenever initialization norm is too large relative to the generalizing circuit, forcing
-                  weight decay to walk down the norm landscape first.
+                <Callout kind="research" title="Omnigrok &amp; Slingshot Dynamics (2022–2024)">
+                  <strong>Omnigrok</strong> (Liu et al., ICLR 2023) showed that initializing weights inside the{' '}
+                  <em>Goldilocks</em> low-norm zone eliminates the grokking delay almost immediately—proving grokking
+                  happens when initial norm is too large, forcing weight decay to shrink it down first. Meanwhile, the{' '}
+                  <strong>Slingshot mechanism</strong> (Thilak et al., 2022) explains why grokking can sometimes fire
+                  even at <MathFormula tex="\lambda = 0" />: as logits saturate, Adam’s lagging second moment{' '}
+                  <MathFormula tex="v_t" /> triggers cyclic alternating phases—calm plateaus followed by sudden
+                  gradient-norm and weight-norm spikes (“slingshots”) that knock the model out of memorization into the
+                  generalizing circuit. Decoupled weight decay (<MathFormula tex="\lambda &gt; 0" />) triggers the
+                  transition far more reliably and cleanly.
                 </Callout>
               </Fragment>
             </div>
@@ -705,8 +804,22 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                In LLM post-training / synthetic reasoning benchmarks, delayed generalization can also surface when
-                learning algorithmic tools (e.g., multi-digit arithmetic or formal logic chains) under scarce data.
+                Step through the four rows of the <code>StateTrace</code> to watch the tug-of-war between cross-entropy
+                loss and weight decay unfold in slow motion. In <strong>Phase 1</strong>, data gradients dominate, so
+                train accuracy sprints to 100% while total norm <MathFormula tex="\|\theta\|_2" /> quadruples (12 to
+                48) and validation sits dead flat at random chance (1%).
+              </p>
+              <p>
+                In <strong>Phase 2</strong>, cross-entropy loss is almost zero, so the data gradient nearly shuts off.
+                Now AdamW’s decoupled decay (<MathFormula tex="\lambda = 0.05" />) runs the show: it relentlessly
+                shrinks the bloated memorization weights while the compact Fourier circuit keeps gaining relative share.
+                In <strong>Phase 3</strong>, total norm drops down to 21 and validation accuracy rockets from 4.5% to
+                99.4% almost overnight.
+              </p>
+              <p>
+                Contrast that with the red failure row (<MathFormula tex="\lambda = 0" />): without weight decay
+                pruning away norm, memorization stays comfortable forever—unless Adam’s cyclic <em>Slingshot</em> spikes
+                (defined in the callout) happen to shake it loose.
               </p>
             </>
           ),
@@ -753,9 +866,9 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the two regimes differ in data: classical double descent requires{' '}
-                <em>label noise or misspecification</em> to spike at <MathFormula tex="p=N" />, whereas grokking occurs on{' '}
-                <em>clean deterministic algebraic tasks</em> far beyond <MathFormula tex="p \gg N" />.
+                Keep the two data regimes separate as you read the options: classical double descent needs label noise
+                to make <MathFormula tex="\sigma_{\min}(X) \to 0" /> explode right at <MathFormula tex="p = N" />,
+                while grokking happens on clean deterministic math deep in the <MathFormula tex="p \gg N" /> regime.
               </p>
             </>
           ),
@@ -861,9 +974,23 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Warmup-Stable-Decay (<strong>WSD</strong>) schedules (Hu et al., 2024) pair naturally with μP and Muon:
-                you maintain a constant peak LR across the compute plateau so you can branch off a short cosine/linear
-                cooldown at any token checkpoint without re-running from scratch!
+                Think of this <code>StateTrace</code> as an on-call debugging chart for real pre-training runs. When
+                loss suddenly spikes in row 1, don’t immediately blame your architecture—check whether a bad or
+                repetitive batch hit a stale <MathFormula tex="\beta_2 = 0.999" /> second moment{' '}
+                <MathFormula tex="v_t" />. Lowering <MathFormula tex="\beta_2" /> to 0.95 lets Adam react faster, and
+                gradient-norm clipping (<MathFormula tex="\le 1.0" />) caps single-step damage.
+              </p>
+              <p>
+                Row 2 catches the slower, quieter killer: attention entropy collapse. If <MathFormula tex="Q" /> and{' '}
+                <MathFormula tex="K" /> norms drift unchecked, <MathFormula tex="QK^\top" /> logits soar past 50,
+                saturating softmax and killing gradients. Adding QK-Norm alongside μP’s{' '}
+                <MathFormula tex="1/d_{\text{head}}" /> scaling locks logits inside a healthy 8–18 band.
+              </p>
+              <p>
+                Row 3 ties everything together: combine μP width scaling, hybrid Muon/AdamW, calibrated{' '}
+                <MathFormula tex="\eta \cdot \lambda" /> (keeping steady-state weight norm near{' '}
+                <MathFormula tex="\sqrt{\eta/\lambda}" />), and a <strong>Warmup-Stable-Decay (WSD)</strong> schedule
+                so you can branch off a short cooldown from any plateau checkpoint without restarting from scratch.
               </p>
             </>
           ),
@@ -881,9 +1008,19 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all four presets in <strong>Predict → Observe → Explain</strong> order: first lock in a
-                hypothesis at Step 0, then step through the mechanism probe and dynamics trace to verify the exact
-                mathematical invariant.
+                Take a minute to explore all four interactive presets using the <strong>Predict → Observe → Explain</strong>{' '}
+                flow: pick a hypothesis at Step 0 before advancing so you actively test your intuition rather than
+                passively clicking through.
+              </p>
+              <p>
+                In <strong>Preset 1 (AdamW vs. Muon)</strong>, watch five Newton–Schulz iterations squeeze a 64×
+                singular-value gap right into the <MathFormula tex="[0.7, 1.2]" /> polar band (dropping effective{' '}
+                <MathFormula tex="\kappa" /> from 64.0 to 1.29). In <strong>Preset 2 (SP vs. μP)</strong>, watch SP’s
+                optimal learning rate drift leftward across 16× width while μP stays pinned cleanly at{' '}
+                <MathFormula tex="10^{-3}" />. Finally, use <strong>Preset 3</strong> to inspect the exact{' '}
+                <MathFormula tex="p/N = 1.0" /> double-descent spike, and <strong>Preset 4</strong> to compare{' '}
+                <MathFormula tex="\lambda = 0" /> stagnation against <MathFormula tex="\lambda = 0.05" /> grokking on
+                modular addition.
               </p>
             </>
           ),
@@ -930,8 +1067,9 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Always run a 10-step Coordinate Check before scaling from <MathFormula tex="n=512 \to 4096" />—catching a
-                missing <MathFormula tex="1/8" /> factor takes 2 minutes instead of wasting an entire cluster allocation!
+                Notice the two exact symptoms in the scenario: hidden activation deltas scaled up by the exact width
+                factor (8×), and attention logits saturated. Match each symptom directly to the scaling rule that
+                cancels linear width growth.
               </p>
             </>
           ),
@@ -998,9 +1136,19 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Next in Chapter 4, we move from optimization trajectories to the architectures being optimized—analyzing
-                Attention, positional encodings (RoPE/ALiBi), MoE routing, and representation geometry inside deep
-                Transformers.
+                Use the memory bar chart as a quick systems anchor for how each optimizer spends GPU HBM per parameter
+                (counting fp32 master weights plus optimizer states, excluding model weights and gradients). Plain SGD
+                with momentum uses 8 bytes per parameter; <strong>Muon</strong> on 2D hidden matrices drops that to 6
+                bytes by keeping just a single <code>bfloat16</code> momentum buffer instead of AdamW’s 12-byte pair—a
+                major win when fitting billion-parameter models in memory! SAM sits at the top (16 bytes plus 2× step
+                FLOPs), reminding you to reserve it for data-constrained or shift-sensitive regimes.
+              </p>
+              <p>
+                Pause on the five governing invariants below as your Chapter 3 mental model: Edge of Stability sets the
+                curvature ceiling; AdamW decouples shrinkage from variance; Muon orthogonalizes matrix updates; μP
+                preserves rich feature learning across width; and over-parameterization plus weight decay steers past{' '}
+                <MathFormula tex="p \approx N" /> spikes into compact generalizing circuits. You are now ready for
+                Chapter 4’s architecture deep dive.
               </p>
             </>
           ),

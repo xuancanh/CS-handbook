@@ -22,7 +22,7 @@ function IoRooflineWaterfallSvg() {
     >
       <rect x="6" y="4" width="808" height="204" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="22" y="25" fontSize="10.2" fontWeight="750" fill="var(--text)">
-        Storage-to-HBM Pipeline: Why a 989 TFLOPS H100 Idles at 18% Utilization
+        Storage-to-HBM Pipeline: Why a 989 TFLOPS H100 Idles at 25% Utilization
       </text>
       <text x="796" y="25" textAnchor="end" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         1,000× H100 Vision-Language Batch
@@ -296,17 +296,33 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <IoRooflineWaterfallSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Glossary:</strong>{' '}
+                <strong>POSIX</strong> (standard file API: <code>open/stat/read</code>) ·{' '}
+                <strong>MDS</strong> (Lustre Metadata Server tracking file paths/permissions) ·{' '}
+                <strong>IOPS</strong> (storage I/O operations/sec) ·{' '}
+                <strong>RPC</strong> (remote procedure call over network) ·{' '}
+                <strong>GIL</strong> (Python Global Interpreter Lock serializing threads) ·{' '}
+                <strong>PCIe DMA</strong> (Direct Memory Access copy engine) ·{' '}
+                <strong>Lustre</strong> (parallel HPC filesystem) ·{' '}
+                <strong>WebDataset</strong> (sequential <code>.tar</code> shard format).
+              </div>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Hand-Traceable Worked Math (1× H100 Vision Step)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Suppose a ViT/VLM step processes <strong className="mono">1,200 images/s</strong> per H100 (batch 32
-                      in <strong className="mono">28 ms</strong>). At <strong className="mono">50 KiB/JPEG</strong>, raw
-                      bytes are tiny (<strong className="mono">60 MB/s</strong> per GPU)—yet 1,000 H100s trigger{' '}
-                      <strong className="mono">1.2M file open()+stat()+read()</strong> calls/sec across Lustre/S3!
-                      Meanwhile, CPU <code>PIL.Image.open()</code> takes ~<strong className="mono">1.4 ms/core</strong>:
-                      8 cores deliver only ~5,700 img/s for 8 GPUs (712 img/s/GPU), leaving H100s idle 40%+ of every step.
+                      Suppose a ViT/VLM step processes batch 32 in <strong className="mono">28 ms</strong> ≈{' '}
+                      <strong className="mono">1,143 img/s</strong> per H100 (~<strong className="mono">1,200 img/s</strong>{' '}
+                      rounded). At <strong className="mono">50 KiB/JPEG</strong>, raw bytes are tiny (~
+                      <strong className="mono">56 MiB/s</strong> per GPU)—yet 1,000 H100s trigger ~
+                      <strong className="mono">1.2M files/s × 2 metadata RPCs (open + stat) = 2.4M metadata IOPS/s</strong>{' '}
+                      across Lustre/S3! Meanwhile, CPU <code>PIL.Image.open()</code> takes ~
+                      <strong className="mono">1.4 ms/core</strong>: 8 cores deliver ~5,714 img/s across 8 GPUs (714
+                      img/s/GPU), leaving H100s starved ~38% of step capacity from CPU decode alone.
                     </div>
                   </div>
                 </Fragment>
@@ -317,7 +333,7 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
                     items={[
                       {
                         label: 'Vision (Raw 50 KB JPEG)',
-                        sublabel: '60 GB/s bytes, but 2.4M POSIX metadata IOPS/s!',
+                        sublabel: '~56 GB/s bytes; 1.2M files/s × 2 (open+stat) = 2.4M IOPS/s',
                         value: 2400000,
                         displayValue: '2.4M IOPS',
                         tone: 'danger',
@@ -352,9 +368,18 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
                 <MathFormula tex="\text{Step Throughput} \le \min\left(\frac{\text{TFLOPS}_{\text{GPU}}}{\text{FLOP/sample}},\; \frac{\text{BW}_{\text{storage}}}{\text{B/sample}},\; \frac{\text{IOPS}_{\text{MDS}}}{\text{RPCs/sample}},\; \frac{\text{Decode}_{\text{CPU}}}{\text{CPU ms/sample}},\; \frac{\text{BW}_{\text{PCIe}}}{\text{B}_{\text{tensor}}\text{/sample}}\right)" />
               </p>
               <p>
-                Notice why small-file image or JSON datasets break first: bytes/sec looks harmless (60 GB/s across 1,000
-                GPUs), yet the <strong>metadata RPC rate</strong> (<code className="mono">open() + stat()</code>) blows
-                past the shared filesystem&apos;s Metadata Server (MDS) ceiling by 10×!
+                Walk the <strong>4-stage naive waterfall</strong> from left to right: Stage 1 (red) hits Lustre/S3 MDS
+                for <code>open()+stat()</code> metadata RPCs (<strong>42 ms</strong>); Stage 2 (amber) decodes JPEGs on
+                CPU threads contending on Python&apos;s GIL (<strong>58 ms</strong>); Stage 3 (purple) copies unpinned
+                host memory over PCIe (<strong>12 ms</strong>); and Stage 4 leaves the H100 doing only{' '}
+                <strong>28 ms</strong> of actual compute inside a <strong>112 ms</strong> wall-time step (28/112 = 25%
+                active, 75% idle wait).
+              </p>
+              <p>
+                Now compare the green bottom row: packing raw files into 128 MB sequential shards collapses metadata
+                calls from <strong>2.4M IOPS</strong> to <strong>950 IOPS</strong> (below the 200K MDS ceiling), DALI/NVDEC
+                and GDS cuFile shrink decode+transfer to ~5.3 ms, and async prefetch overlaps them completely behind the
+                28 ms GPU step!
               </p>
             </>
           ),
@@ -399,11 +424,16 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           ),
           notes: (
             <p>
-              In stateless web microservices, starting 7 of 8 replicas serves 87.5% of traffic. In synchronous ML
-              training (Ch 7), starting 7 of 8 ranks causes <code>torch.distributed</code> rendezvous to hang at 0%
-              utilization while still billing 7×8 = 56 H100s! Thus, <strong>gang scheduling</strong> is mandatory for
-              tightly coupled TP/PP/CP jobs, while <strong>elastic scheduling</strong> adds controlled elasticity across
-              the Data-Parallel (DP) axis.
+              Walk all three panels of the diagram left to right. In <strong>Panel 1 (Naive FIFO)</strong>, stateless
+              microservice scheduling happily starts 4 of 8 nodes for Job A and 4 of 8 for Job B—which works when
+              serving independent web requests, but causes a total <strong>0% useful-work deadlock</strong> in
+              synchronous ML training (Ch 7) because NCCL collectives block indefinitely waiting for the missing ranks. In{' '}
+              <strong>Panel 2 (Gang Scheduling)</strong>, Slurm/Kueue/Volcano hold pods until all 8 required nodes can
+              boot atomically on a single InfiniBand leaf switch, eliminating deadlocks; the trade-off is that a single
+              hardware fault pauses the entire gang. <strong>Panel 3 (Elastic + Hot-Spare Pool)</strong> preserves
+              throughput across 16K+ GPUs by keeping spare nodes warmed up and scaling across the Data-Parallel (DP)
+              axis via TorchElastic/MAST re-rendezvous, recovering from XID faults in ~45 s instead of losing queue
+              position.
             </p>
           ),
           terms: ['Gang Scheduling', 'Elastic Queuing'],
@@ -419,6 +449,16 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
             'Balancing periodic checkpoint pause overhead (δ/T) against expected crash rollback rework (T / 2·MTBF) yields the Young–Daly optimum T* = √(2δ·MTBF); async DCP cuts δ from 480 s to ~2.5 s, lifting 16K-GPU MFU_effective from ~65% to >92% of step MFU.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Glossary:</strong>{' '}
+                <strong>MTBF</strong> (Mean Time Between Failures—average uptime between crashes) ·{' '}
+                <strong>Poisson failure</strong> (memoryless random crash model where failure rate λ adds linearly with
+                GPU count) · <strong>Goodput</strong> (fraction of total wall-clock time spent on <em>useful</em>{' '}
+                un-rolled-back training steps).
+              </div>
               <Derivation
                 title="Young–Daly Optimal Checkpoint Cadence & Effective MFU Derivation"
                 revealAllByDefault={false}
@@ -436,7 +476,7 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
                   {
                     label: '3. Minimize Waste W(T) → Young–Daly Optimum T*',
                     tex: String.raw`\frac{dW}{dT} = -\frac{\delta}{T^2} + \frac{1}{2\,\text{MTBF}} = 0 \implies T^* = \sqrt{2\,\delta \cdot \text{MTBF}}`,
-                    note: 'Sync Lustre (δ = 8 min, MTBF = 186 min) → T* = √(2×8×186) ≈ 54.5 min (steep ~29% combined stall+rollback loss!). Async DCP (δ = 2.5 s = 0.042 min) → T* ≈ 3.9 min (or 10–15 min in practice, <1% waste!).',
+                    note: 'Sync Lustre (δ = 8 min, MTBF = 186 min) → T* = √(2×8×186) ≈ 54.55 min (W = 8/54.55 + 54.55/372 ≈ 29.3% stall+rollback loss!). Async DCP (δ = 2.5 s = 0.042 min) → T* = √(2×0.042×186) ≈ 3.95 min (W = 0.042/3.95 + 3.95/372 ≈ 2.1%!). At practical 10–15 min cadence to cap flush load, W ≈ 3.1%–4.3% (excl. R/MTBF).',
                   },
                   {
                     label: '4. Effective Goodput & Effective MFU',
@@ -458,12 +498,19 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           ),
           notes: (
             <p>
-              In Daly (2006), the higher-order expansion adds a small <MathFormula tex="-\delta" /> correction when{' '}
-              <MathFormula tex="\delta" /> is non-negligible, but <MathFormula tex="T^* \approx \sqrt{2\delta \cdot \text{MTBF}}" />{' '}
-              is the canonical production rule. Crucially, <strong>Goodput</strong> (<MathFormula tex="\eta_{\text{goodput}}" />)
-              multiplies step-level MFU: a job with 56% step MFU and 65% goodput yields only{' '}
-              <MathFormula tex="36.4\%\;\text{MFU}_{\text{effective}}" />—losing to a job with 48% step MFU and 94%
-              goodput (<MathFormula tex="45.1\%\;\text{MFU}_{\text{effective}}" />)!
+              Step through the four derivation lines carefully. Line 1 turns individual GPU unreliability into cluster
+              MTBF (3.1 hr = 186 min at 16K GPUs). Line 2 sums three disjoint losses: periodic save pauses{' '}
+              <MathFormula tex="\delta/T" />, average rollback rework <MathFormula tex="T/(2\cdot\text{MTBF})" />, and
+              fixed restart downtime <MathFormula tex="R/\text{MTBF}" />. Taking the derivative in Line 3 sets the two{' '}
+              <MathFormula tex="T" />-dependent terms equal at <MathFormula tex="T^* = \sqrt{2\delta \cdot \text{MTBF}}" />
+              —double-checking our async numbers: at <MathFormula tex="\delta = 0.042\text{ min}" />, optimal{' '}
+              <MathFormula tex="T^* \approx 3.95\text{ min}" /> gives ~2.1% combined pause+rollback waste, whereas
+              running every 10–15 min trades ~1–2% extra rollback (3.1%–4.3% waste) for 3× lower storage write load. In
+              Daly (2006), a higher-order term subtracts a small correction when <MathFormula tex="\delta" /> is large,
+              but the square-root law governs production. Finally, Line 4 multiplies step MFU by{' '}
+              <strong>Goodput</strong> (<MathFormula tex="\eta_{\text{goodput}}" />): a run with 56% step MFU and 65%
+              goodput delivers only <MathFormula tex="36.4\%\;\text{MFU}_{\text{effective}}" />—losing to 48% step MFU
+              at 94% goodput (<MathFormula tex="45.1\%" />)!
             </p>
           ),
           references: [
@@ -514,10 +561,14 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how Young–Daly math also dictates storage bandwidth: even though{' '}
-              <MathFormula tex="T^* \approx 6.3\text{ min}" /> minimizes compute waste, flushing 6.5 TB every 6.3 min
-              requires sustained write bandwidth—so Staff engineers enforce{' '}
-              <MathFormula tex="T = \max(T^*,\; T_{\text{storage\_drain}})" />!
+              Use this mental checklist whenever evaluating a checkpoint upgrade. First compare the baseline terms: sync
+              saves at 60 min waste <code>8/60 = 13.3%</code> pausing plus <code>60/1200 = 5.0%</code> rollback plus{' '}
+              <code>15/600 = 2.5%</code> restarting (<strong>20.8%</strong> total). Notice how async DCP slashes{' '}
+              <MathFormula tex="\delta" /> by 240× (8 min → 2 s), which shrinks <em>both</em> terms that scale with{' '}
+              <MathFormula tex="\delta" /> and brings <MathFormula tex="T^*" /> down to ~6.3 min. Finally, remember
+              storage reality: flushing 6.5 TB every 6.3 min demands 17.2 GB/s sustained write bandwidth, so Staff
+              engineers enforce <MathFormula tex="T = \max(T^*,\; T_{\text{storage\_drain}})" /> (typically 10–15 min)
+              so background uploads finish before the next snapshot triggers!
             </p>
           ),
         },
@@ -586,6 +637,17 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
                   </div>
                 </div>
               </div>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Numeric Contrast &amp; Terms:</strong>{' '}
+                <strong className="mono">10,000 × 50 KB JPEGs = 10,000 open()s</strong> vs.{' '}
+                <strong className="mono">4 × 128 MB .tar shards = 4 open()s</strong> (2,500× fewer metadata RPCs!).{' '}
+                <strong>NVDEC</strong> (dedicated hardware video/JPEG decode engine on the GPU) ·{' '}
+                <strong>Arrow</strong> (zero-copy columnar in-memory table format) ·{' '}
+                <strong>Object store</strong> (HTTP key-value blob storage like S3/GCS, no POSIX directory tree).
+              </div>
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)', background: 'var(--warn-soft)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
@@ -610,11 +672,15 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           ),
           notes: (
             <p>
-              For pure text pretraining, offline tokenization into flat binary <code>uint16</code>/<code>uint32</code>{' '}
-              (or <code>MDS</code>/<code>Lance</code>) files turns CPU tokenization into zero-cost sequential slice reads.
-              For multimodal video/image training where raw media cannot be pre-decoded into uncompressed tensors (a
-              1080p frame expands ~30× from JPEG to RGB FP16!), <strong>WebDataset / Lance + NVIDIA DALI</strong> or
-              disaggregated <strong>Ray Data</strong> CPU pools are essential.
+              Match the storage format to your modality rather than picking one tool blindly. For pure text
+              pretraining, offline tokenization into flat binary <code>uint16</code>/<code>uint32</code> (or{' '}
+              <code>MDS</code>/<code>Lance</code>) files turns CPU tokenization into zero-cost sequential slice reads.
+              For multimodal image and video runs, uncompressed tensors blow up ~30× from JPEG to RGB FP16, so you must
+              ship compressed media in <strong>64–256 MB sequential shards</strong> (cutting metadata RPCs by ~2,500×)
+              and offload decoding to <strong>NVIDIA DALI</strong> (using GPU hardware NVDEC) or disaggregated{' '}
+              <strong>Ray Data</strong> CPU worker pools streaming over Arrow/object store. Finally, remember the
+              amber warning box: hash-prefixing S3 keys spreads request queues across backend partitions so a 1,000-GPU
+              epoch start does not trigger <code>503 SlowDown</code> throttling.
             </p>
           ),
           terms: ['WebDataset / MDS / Lance', 'NVIDIA DALI & Ray Data'],
@@ -659,6 +725,18 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
                   },
                 ]}
               />
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Glossary:</strong>{' '}
+                <strong>BAR1</strong> (PCIe Base Address Register exposing GPU HBM window to PCIe peers) ·{' '}
+                <strong>O_DIRECT</strong> (Linux flag bypassing OS page cache for direct DMA) ·{' '}
+                <strong>NVMe-oF</strong> (NVMe over Fabrics—RDMA access to remote SSDs) ·{' '}
+                <strong>Pinned host RAM</strong> (page-locked CPU memory the OS cannot swap, required for async DMA) ·{' '}
+                <strong>libcuda pthread mutex</strong> (internal CUDA driver lock duplicated in locked state across{' '}
+                <code>fork()</code>).
+              </div>
               <Fragment index={1} focusMode="keep">
                 <StateTrace
                   title="Data Path State Transition: fork() Hang vs. spawn+pin vs. GDS cuFile"
@@ -724,6 +802,17 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <DcpAndSafetensorsSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Primer — <code>mmap()</code> &amp; <code>safetensors</code> Layout:</strong>{' '}
+                <code>mmap()</code> maps a file on disk directly into a process&apos;s virtual address space so the OS
+                kernel lazily loads only the pages you slice (no 2× RAM copy). A <code>safetensors</code> file has a
+                simple, safe 3-part binary layout:{' '}
+                <strong className="mono">[8-byte u64 header_len] + [JSON header w/ dtype, shape &amp; offsets] + [contiguous raw tensors]</strong>{' '}
+                — zero executable Python code!
+              </div>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
                 <Fragment index={1} focusMode="keep">
                   <SequenceDiagram
@@ -857,6 +946,16 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
                   </ul>
                 </div>
               </div>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Glossary:</strong>{' '}
+                <strong>Clos fabric</strong> (3-tier non-blocking network: <em>Rail</em> switches linking same-index GPU
+                NICs → <em>Leaf</em> rack switches → <em>Spine</em> core switches) ·{' '}
+                <strong>DRA</strong> (Kubernetes Dynamic Resource Allocation for topology-aware GPUs/NICs) ·{' '}
+                <strong>NVL72</strong> (NVIDIA rack domain binding 72 GPUs across 18 nodes via 1,800 GB/s NVLink).
+              </div>
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box">
                   <div className="panel-box-title">Why Rack Affinity &amp; Rail-Optimized IB Alignment Matter</div>
@@ -881,10 +980,14 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           ),
           notes: (
             <p>
-              Modern AI infrastructure is converging on <strong>Kubernetes + Kueue + Kubeflow Training Operator /
-              JobSet</strong> for multi-tenant cloud fleets (sharing GPUs across training, RL, and vLLM serving), while
-              dedicated frontier pretraining superclusters often still favor <strong>Slurm</strong> for ultra-low
-              scheduling latency and deterministic bare-metal topology control.
+              Compare the two orchestration columns by workload mix. <strong>Slurm</strong> remains the gold standard on
+              dedicated frontier pretraining clusters: its static <code>topology.conf</code> gives sub-second gang
+              placement onto minimal InfiniBand leaf switches and runs <code>dcgmi</code> Prolog/Epilog checks right
+              before jobs touch hardware. <strong>Kubernetes + Kueue/Volcano</strong> solves multi-tenant cloud fleets
+              that share GPUs across pretraining, RL rollouts, and vLLM serving, using gang <code>PodGroup</code>s (so
+              default single-pod scheduling never deadlocks) plus Topology-Aware Scheduling (TAS) and DRA. In either
+              stack, respect both boundaries below: splitting a job across Clos spine switches spikes tail latency by
+              2.5–4×, and splitting a 72-GPU job across two GB200 NVL72 cliques drops collective bandwidth 18×!
             </p>
           ),
           terms: ['Kueue / Volcano Topology-Aware Gang'],
@@ -903,9 +1006,14 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           ),
           notes: (
             <p>
-              Try switching Tab 1 from <em>Raw 50 KiB JPEGs</em> to <em>WebDataset / MDS + DALI</em> and notice how MDS
-              metadata IOPS plummet by 2,500×. Then switch to Tab 2 on <em>16,384 GPUs</em> and compare Sync Lustre
-              saves vs. PyTorch DCP Async at the Young–Daly optimum!
+              Use this lab to turn the formulas from Section 8.1.1 into intuition before jumping to Topic 8.2. On{' '}
+              <strong>Tab 1 (I/O Roofline)</strong>, switch from <em>Raw 50 KiB JPEGs</em> to{' '}
+              <em>WebDataset / MDS + DALI</em> and watch MDS metadata IOPS drop ~2,500× while GPU utilization climbs
+              from starved to compute-bound; also toggle <code>fork()</code> vs. <code>spawn</code> to see why host
+              worker safety matters. On <strong>Tab 2 (Young–Daly Goodput)</strong>, select <em>16,384 GPUs</em> and
+              compare synchronous Lustre saves (<code>δ = 8 min</code>) against PyTorch DCP async snapshots (
+              <code>δ = 2.5 s</code>): verify how shrinking <code>δ</code> lifts both Effective Goodput (η) and
+              Effective MFU while capping practical storage flush bursts.
             </p>
           ),
         },
@@ -946,9 +1054,14 @@ export const dataIoCheckpointingAndOrchestrationTopic: Topic = {
           ),
           notes: (
             <p>
-              With Data/Checkpoint I/O, Young–Daly Goodput math, and Cluster Orchestration mastered, Topic 8.2 dives into
-              hardware stragglers, XID/ECC faults, kernel-level GPU profiling (<code>Kineto</code>, <code>nsys</code>,{' '}
-              <code>ncu</code>), and MLPerf benchmarking!
+              Notice how production incident triage works backward from each symptom to its unique layer: a{' '}
+              <strong>20-second nondeterministic startup hang</strong> points to <code>fork()</code> duplicating a
+              locked CUDA driver mutex (not network bandwidth); <strong>19% GPU utilization paired with 100% MDS CPU</strong>{' '}
+              fingerprints a small-file metadata RPC storm plus CPU decode starvation (fixed by 128 MB sequential shards
+              and DALI); and <strong>two 32-node jobs each holding 16 idle pods</strong> is the signature of missing
+              gang scheduling (fixed by Kueue/Volcano PodGroups plus rack TAS). Mastering those three invariants equips
+              you for Topic 8.2: hardware stragglers, XID/ECC faults, kernel profiling (<code>Kineto</code>,{' '}
+              <code>nsys</code>, <code>ncu</code>), and MLPerf benchmarking!
             </p>
           ),
         },

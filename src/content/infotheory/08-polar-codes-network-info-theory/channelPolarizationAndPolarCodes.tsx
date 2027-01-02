@@ -12,73 +12,85 @@ import {
 function ArikanButterflyAndTreeSvg() {
   return (
     <svg
-      viewBox="0 0 820 206"
+      viewBox="0 0 820 208"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Two-bit Arikan channel polarization butterfly splitting two BEC(0.5) wires into W minus at 0.25 bits and W plus at 0.75 bits, extending to a 4-bit polarization tree"
     >
       {/* Left: 2x2 Butterfly */}
-      <rect x="14" y="10" width="388" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="30" y="31" fontSize="10.5" fontWeight="700" fill="var(--accent)">
-        A. 2-Bit Arıkan Kernel G₂: Splitting Two BEC(0.50) Wires
+      <rect x="14" y="10" width="388" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="30" y="31" fontSize="10.2" fontWeight="700" fill="var(--accent)">
+        A. 2-Bit Arıkan Kernel G₂: Two BEC(0.50) Wires
       </text>
-      <text x="30" y="47" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        x₁ = u₁ ⊕ u₂, x₂ = u₂ · Total raw capacity = 0.50 + 0.50 = 1.00 bit
+      <text x="30" y="47" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        x₁ = u₁ ⊕ u₂, x₂ = u₂ · Raw sum = 0.50 + 0.50 = 1.00 bit
       </text>
 
-      {/* Top wire u1 */}
-      <text x="36" y="88" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">u₁</text>
-      <line x1="56" y1="84" x2="174" y2="84" stroke="var(--danger)" strokeWidth="2" />
-      <circle cx="116" cy="84" r="11" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="116" y="88" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">⊕</text>
+      {/* Top wire u1 -> x1 */}
+      <text x="34" y="88" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">u₁</text>
+      <line x1="54" y1="84" x2="162" y2="84" stroke="var(--danger)" strokeWidth="2" />
+      <circle cx="106" cy="84" r="11" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="106" y="88" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">⊕</text>
+      <text x="142" y="76" textAnchor="middle" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">x₁</text>
 
-      {/* Bottom wire u2 */}
-      <text x="36" y="144" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">u₂</text>
-      <line x1="56" y1="140" x2="174" y2="140" stroke="var(--ok)" strokeWidth="2" />
-      <line x1="116" y1="140" x2="116" y2="95" stroke="var(--accent)" strokeWidth="1.8" />
-      <circle cx="116" cy="140" r="3.5" fill="var(--accent)" />
+      {/* Bottom wire u2 -> x2 */}
+      <text x="34" y="144" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">u₂</text>
+      <line x1="54" y1="140" x2="162" y2="140" stroke="var(--ok)" strokeWidth="2" />
+      <line x1="106" y1="140" x2="106" y2="95" stroke="var(--accent)" strokeWidth="1.8" />
+      <circle cx="106" cy="140" r="3.5" fill="var(--accent)" />
+      <text x="142" y="132" textAnchor="middle" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">x₂</text>
 
       {/* Channel boxes */}
-      <rect x="174" y="68" width="70" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="209" y="88" textAnchor="middle" fontSize="8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">W (0.5)</text>
-      <rect x="174" y="124" width="70" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="209" y="144" textAnchor="middle" fontSize="8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">W (0.5)</text>
+      <rect x="162" y="68" width="66" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="195" y="88" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">W (0.5)</text>
+      <rect x="162" y="124" width="66" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="195" y="144" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">W (0.5)</text>
 
-      {/* Outputs & polarized rates */}
-      <text x="262" y="88" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        W⁻: I = 0.25 b (ε⁻=0.75)
+      {/* Output arrows */}
+      <line x1="228" y1="84" x2="244" y2="84" stroke="var(--danger)" strokeWidth="1.6" />
+      <line x1="228" y1="140" x2="244" y2="140" stroke="var(--ok)" strokeWidth="1.6" />
+
+      {/* Outputs & polarized rates (generous right padding inside x=402) */}
+      <text x="250" y="81" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        W⁻: I = 0.25 bit
       </text>
-      <text x="262" y="144" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        W⁺: I = 0.75 b (ε⁺=0.25)
+      <text x="250" y="95" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        erasure ε⁻ = 0.75
+      </text>
+      <text x="250" y="137" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        W⁺: I = 0.75 bit
+      </text>
+      <text x="250" y="151" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        erasure ε⁺ = 0.25
       </text>
 
-      <rect x="30" y="164" width="356" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="208" y="179" textAnchor="middle" fontSize="7.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        I(W⁻) + I(W⁺) = 0.25 + 0.75 = 1.00 bit (Zero capacity lost!)
+      <rect x="30" y="166" width="356" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="208" y="181" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        I(W⁻) + I(W⁺) = 0.25 + 0.75 = 1.00 bit (Zero loss!)
       </text>
 
       {/* Right: 4-Bit Tree */}
-      <rect x="418" y="10" width="388" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="434" y="31" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+      <rect x="418" y="10" width="388" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="434" y="31" fontSize="10.2" fontWeight="700" fill="var(--ok)">
         B. 4-Bit Recursion: [0.0625, 0.4375, 0.5625, 0.9375]
       </text>
-      <text x="434" y="47" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Freeze noisy u₁, u₂ to 0; carry data bits on clean u₃, u₄!
+      <text x="434" y="47" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Freeze noisy u₁, u₂ to 0; carry payload on clean u₃, u₄!
       </text>
 
       {[
-        { label: 'u₁ (W⁻⁻)', val: '0.0625', tag: 'FROZEN = 0', w: 12, color: 'var(--danger)', y: 66 },
-        { label: 'u₂ (W⁻⁺)', val: '0.4375', tag: 'FROZEN = 0', w: 74, color: 'var(--warn)', y: 98 },
-        { label: 'u₃ (W⁺⁻)', val: '0.5625', tag: 'INFO DATA', w: 95, color: 'var(--teal)', y: 130 },
-        { label: 'u₄ (W⁺⁺)', val: '0.9375', tag: 'INFO DATA', w: 158, color: 'var(--ok)', y: 162 },
+        { label: 'u₁ (W⁻⁻)', val: '0.0625', tag: 'FROZEN = 0', w: 10, color: 'var(--danger)', y: 66 },
+        { label: 'u₂ (W⁻⁺)', val: '0.4375', tag: 'FROZEN = 0', w: 70, color: 'var(--warn)', y: 98 },
+        { label: 'u₃ (W⁺⁻)', val: '0.5625', tag: 'INFO DATA', w: 90, color: 'var(--teal)', y: 130 },
+        { label: 'u₄ (W⁺⁺)', val: '0.9375', tag: 'INFO DATA', w: 150, color: 'var(--ok)', y: 162 },
       ].map((row) => (
         <g key={row.label}>
-          <text x="436" y={row.y + 13} fontSize="8" fontWeight="700" fontFamily="var(--font-mono)" fill={row.color}>
+          <text x="436" y={row.y + 13} fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill={row.color}>
             {row.label}
           </text>
-          <rect x="514" y={row.y} width="168" height="18" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
-          <rect x="514" y={row.y} width={row.w} height="18" rx="4" fill={row.color} opacity="0.85" />
-          <text x="690" y={row.y + 13} fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill={row.color}>
+          <rect x="512" y={row.y} width="160" height="18" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
+          <rect x="512" y={row.y} width={row.w} height="18" rx="4" fill={row.color} opacity="0.85" />
+          <text x="682" y={row.y + 13} fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill={row.color}>
             {row.val} ({row.tag})
           </text>
         </g>
@@ -87,9 +99,7 @@ function ArikanButterflyAndTreeSvg() {
   );
 }
 
-const POLAR_SC_CODE = `import math
-
-def f_minsum(l1, l2):
+const POLAR_SC_CODE = `def f_minsum(l1, l2):
     """W^- check-node LLR: sign product * min magnitude."""
     sgn = 1.0 if (l1 >= 0) == (l2 >= 0) else -1.0
     return sgn * min(abs(l1), abs(l2))
@@ -134,8 +144,8 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
       summary:
         'Trace how combining two identical channels via x₁ = u₁⊕u₂, x₂ = u₂ concentrates capacity onto W⁺ while pushing noise onto W⁻, prove I(W⁻)+I(W⁺) = 2I(W), and bound reliability with the Bhattacharyya parameter Z(W).',
       prerequisites: [
-        'Chapter 2 (infotheory-01-entropy: Mutual Information Chain Rule)',
-        'Chapter 6 (infotheory-03-channel-fec: BSC & BEC Channel Capacity)',
+        'Mutual Information & Chain Rule I(A,B;C) = I(A;C) + I(B;C|A)',
+        'Binary Erasure & Symmetric Channel Capacity (BEC(ε), BSC(p))',
       ],
       terms: [
         'Channel Polarization',
@@ -153,8 +163,26 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           takeaway:
             'XOR-coupling two identical BEC(ε) channels splits total capacity 2(1−ε) unevenly: u₁ sees degraded channel W⁻ with erasure 2ε−ε², while u₂ (given u₁) sees upgraded channel W⁺ with erasure ε².',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <ArikanButterflyAndTreeSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                  background: 'var(--bg-subtle)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>On-canvas primer:</strong>{' '}
+                <strong>BEC(ε)</strong> (Binary Erasure Channel) delivers each bit intact with probability{' '}
+                <MathFormula tex="1-\epsilon" /> or erases it to <code>?</code> with probability{' '}
+                <MathFormula tex="\epsilon" />. Its capacity (max reliable bits/use) is{' '}
+                <MathFormula tex="I(W) = 1 - \epsilon" />.{' '}
+                <strong>⊕</strong> is modulo-2 addition (XOR over <code>GF(2)</code>, where{' '}
+                <code>1⊕1 = 0</code>), and <strong>frozen bits</strong> are weak input slots pinned to a
+                shared constant <code>0</code>.
+              </div>
               <div
                 style={{
                   display: 'grid',
@@ -194,17 +222,32 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           notes: (
             <>
               <p>
-                Erdal Arıkan (2009) asked a deceptively simple question: Shannon proved random codes achieve capacity{' '}
-                <MathFormula tex="C" />, and Chapter 6 showed iterative LDPC approaches it empirically—but can we{' '}
-                <em>explicitly construct</em> a deterministic code with provable <MathFormula tex="O(N\log N)" /> encoding
-                and decoding that mathematically reaches capacity <MathFormula tex="C" /> on every symmetric binary-input
-                channel? The answer was <strong>Channel Polarization</strong>!
+                Suppose you have two identical flaky wires that each erase half of all bits—a Binary Erasure Channel
+                with <MathFormula tex="\epsilon = 0.50" /> and capacity <MathFormula tex="I(W) = 0.50" /> bit. Earlier
+                we saw random long codes and sparse-graph LDPC codes approach that limit. In 2009, Erdal Arıkan asked
+                whether an <em>explicit, deterministic</em> code could prove capacity achievement with{' '}
+                <MathFormula tex="O(N \log N)" /> complexity.
+              </p>
+              <p>
+                In Panel A, Arıkan couples two inputs with one XOR gate: <MathFormula tex="x_1 = u_1 \oplus u_2" /> and{' '}
+                <MathFormula tex="x_2 = u_2" />. Decoding <MathFormula tex="u_1" /> first fails if <em>either</em> wire
+                erases, dropping capacity to <MathFormula tex="0.25" /> bit (<MathFormula tex="W^-" />). Once{' '}
+                <MathFormula tex="u_1" /> is known, <MathFormula tex="u_2" /> gets two independent observations (
+                <MathFormula tex="y_2" /> and <MathFormula tex="y_1 \oplus u_1" />), lifting capacity to{' '}
+                <MathFormula tex="0.75" /> bit (<MathFormula tex="W^+" />)—conserving total capacity at{' '}
+                <MathFormula tex="1.00" /> bit.
+              </p>
+              <p>
+                Panel B applies the same butterfly recursively to four wires, polarizing capacities to{' '}
+                <MathFormula tex="[0.0625, 0.4375, 0.5625, 0.9375]" /> (sum <MathFormula tex="2.00" />). Freezing the
+                noisy slots (<MathFormula tex="u_1, u_2" />) to <code>0</code> leaves clean channels for data. Next, we
+                prove why this works on every symmetric binary-input channel.
               </p>
               <Callout kind="invariant" title="Frozen Bits Are Not Wasted">
-                If you freeze the bad inputs <MathFormula tex="\mathcal{F}" /> (like <MathFormula tex="u_1" /> in{' '}
-                <MathFormula tex="W^-" />) to known constant <code>0</code> shared by encoder and decoder, you don’t
-                pay transmission errors on them—while unlocking the upgraded synthetic channels{' '}
-                <MathFormula tex="\mathcal{A} = \mathcal{F}^c" /> for real payload bits!
+                Freezing the bad inputs <MathFormula tex="\mathcal{F}" /> (like <MathFormula tex="u_1" /> in{' '}
+                <MathFormula tex="W^-" />) to known constant <code>0</code> prevents transmission errors on unreliable
+                leaves while unlocking the upgraded synthetic channels{' '}
+                <MathFormula tex="\mathcal{A} = \mathcal{F}^c" /> for real payload bits.
               </Callout>
             </>
           ),
@@ -225,7 +268,7 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           tag: 'Foundations · Stage 2 Proof',
           fragments: 0,
           takeaway:
-            'Because G₂ is invertible over GF(2), Mutual Information Chain Rule guarantees I(W⁻)+I(W⁺) = 2I(W); meanwhile, Bhattacharyya recursion Z(W⁺) = Z(W)² drives a fraction I(W) of synthetic channels to Z → 0 with error O(2^(−N^β)) for β < ½.',
+            'Because G₂ is invertible over GF(2), the Mutual Information Chain Rule guarantees I(W⁻)+I(W⁺) = 2I(W); meanwhile, Bhattacharyya recursion Z(W⁺) = Z(W)² drives a fraction I(W) of synthetic channels to Z → 0 with error O(2^(−N^β)) for β < ½.',
           visual: (
             <Derivation
               title="Polarization Conservation & Bhattacharyya Convergence"
@@ -234,22 +277,22 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
                 {
                   label: 'Bijection Preserves Joint Mutual Information',
                   tex: 'I(U_1, U_2; Y_1, Y_2) = I(X_1, X_2; Y_1, Y_2) = I(X_1; Y_1) + I(X_2; Y_2) = 2 I(W)',
-                  note: 'Since (x₁, x₂) = (u₁⊕u₂, u₂) is a 1-to-1 linear map over GF(2) and the two channel uses are independent, total mutual info is strictly 2 I(W).',
+                  note: 'Recall mutual information I(X;Y) measures bits learned about X from observing Y. Because (x₁, x₂) = (u₁⊕u₂, u₂) is a 1-to-1 linear map over GF(2) and both channel uses are independent, total information is strictly 2 I(W).',
                 },
                 {
                   label: 'Chain Rule Splits Capacity into W⁻ and W⁺',
-                  tex: 'I(U_1, U_2; Y_1, Y_2) = \\underbrace{I(U_1; Y_1, Y_2)}_{I(W^-)} + \\underbrace{I(U_2; Y_1, Y_2, U_1)}_{I(W^+)} = 2 I(W)',
-                  note: 'With uniform U₁, U₂, U₁ is independent of U₂ so I(U₂; Y₁,Y₂ | U₁) = I(U₂; Y₁,Y₂,U₁) = I(W⁺). Moreover I(W⁻) ≤ I(W) ≤ I(W⁺)!',
+                  tex: 'I(U_1, U_2; Y_1, Y_2) = \\underbrace{I(U_1; Y_1, Y_2)}_{I(W^-)} + \\underbrace{I(U_2; Y_1, Y_2 \\mid U_1)}_{I(W^+)} = 2 I(W)',
+                  note: 'By the Chain Rule I(A,B;C) = I(A;C) + I(B;C|A). With uniform independent U₁, U₂ (so I(U₁;U₂)=0), I(U₂; Y₁,Y₂ | U₁) = I(U₂; Y₁,Y₂,U₁) = I(W⁺). Moreover, I(W⁻) ≤ I(W) ≤ I(W⁺)!',
                 },
                 {
                   label: 'Bhattacharyya Parameter Z(W) Recursion',
                   tex: 'Z(W) = \\sum_y \\sqrt{W(y\\mid 0)W(y\\mid 1)},\\qquad Z(W^+) = Z(W)^2,\\qquad Z(W^-) \\le 2Z(W) - Z(W)^2',
-                  note: 'Z(W) ∈ [0, 1] upper-bounds single-bit ML error (≤ Z(W)). Every "+" step squares Z(W), rapidly crushing error on good channels!',
+                  note: 'Z(W) ∈ [0, 1] upper-bounds single-bit maximum-likelihood error. Plug in numbers: for BEC(ε), Z(W) = ε identically (so Z(W⁺)=ε², Z(W⁻)=2ε−ε² with equality!). For BSC(0.1), Z = 2√(0.1·0.9) = 0.6 exactly.',
                 },
                 {
                   label: 'Arıkan–Telatar Rate & Error Exponent (N = 2ⁿ)',
                   tex: '\\lim_{N\\to\\infty} \\frac{\\bigl|\\{i : I(W_N^{(i)}) > 1 - \\delta\\}\\bigr|}{N} = I(W),\\qquad P_e(\\mathrm{SC}) \\le \\sum_{i \\in \\mathcal{A}} Z(W_N^{(i)}) = O\\!\\left(2^{-N^{\\beta}}\\right)\\;\\forall \\beta < \\tfrac{1}{2}',
-                  note: 'Any rate R < C is achieved reliably with O(N log N) encoding G_N = B_N F^{⊗n} and O(N log N) Successive Cancellation decoding!',
+                  note: 'Here 𝒜 is the set of active info-bit indices, and G_N = B_N F^{⊗n} is the n-fold Kronecker power of F = [[1,0],[1,1]] (with bit-reversal permutation B_N). Any rate R < C is achieved reliably in O(N log N) time!',
                 },
               ]}
             />
@@ -257,12 +300,24 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <MathFormula tex="I(W_N^{(i)})" /> forms a <strong>bounded martingale</strong> as{' '}
-                <MathFormula tex="n \to \infty" />! At each tree split, one child gains capacity and the other loses the{' '}
-                <em>exact same amount</em>, so the expected capacity across leaves stays equal to{' '}
-                <MathFormula tex="I(W)" />, while the variance forces every leaf to converge to either{' '}
-                <MathFormula tex="0" /> (useless) or <MathFormula tex="1" /> (noiseless)—making Polar codes the first
-                explicit capacity-achieving family with low-complexity decoding!
+                Step 1 relies purely on invertibility: because <MathFormula tex="(u_1, u_2)" /> maps 1-to-1 onto{' '}
+                <MathFormula tex="(x_1, x_2)" />, total mutual information stays strictly <MathFormula tex="2I(W)" />.
+                Step 2 applies the Chain Rule to split that fixed budget unevenly into <MathFormula tex="W^-" />{' '}
+                (decoding <MathFormula tex="u_1" /> alone) and <MathFormula tex="W^+" /> (decoding{' '}
+                <MathFormula tex="u_2" /> with <MathFormula tex="u_1" /> revealed).
+              </p>
+              <p>
+                To prove errors actually vanish, Arıkan tracks the Bhattacharyya overlap <MathFormula tex="Z(W)" />. On
+                a Binary Symmetric Channel flipping bits with <MathFormula tex="p = 0.1" />,{' '}
+                <MathFormula tex="Z = 2\sqrt{0.1 \cdot 0.9} = 0.6" />. Each <code>+</code> step squares{' '}
+                <MathFormula tex="Z" /> (<MathFormula tex="0.6 \to 0.36 \to 0.1296" />), driving error probability
+                rapidly toward zero.
+              </p>
+              <p>
+                Across the full tree, leaf capacities form a <strong>bounded martingale</strong>: their average remains{' '}
+                <MathFormula tex="I(W)" /> while splitting variance forces leaves toward <MathFormula tex="0" /> or{' '}
+                <MathFormula tex="1" />. Section 7.1.2 next turns this theorem into an <MathFormula tex="O(N \log N)" />{' '}
+                decoder.
               </p>
             </>
           ),
@@ -317,8 +372,16 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the BEC recursion works even by hand: <MathFormula tex="I(W^{--}) = (1-\epsilon)^4" />{' '}
-                while <MathFormula tex="I(W^{++}) = 1 - \epsilon^4" />!
+                Notice how cleanly the BEC recursion predicts the extremes even by hand: taking only <code>−</code>{' '}
+                branches gives <MathFormula tex="I(W^{--}) = (1-\epsilon)^4 = 0.75^4 \approx 0.3164" />, whereas taking
+                only <code>+</code> branches gives <MathFormula tex="I(W^{++}) = 1 - \epsilon^4 = 1 - 0.25^4 \approx 0.9961" />.
+                Meanwhile, the total across all four leaves never moves from <MathFormula tex="4(1-\epsilon) = 3.000" />.
+              </p>
+              <p>
+                The common misconception behind option (c) is reversing the decoding order: <MathFormula tex="u_1" />{' '}
+                sees <MathFormula tex="W^{--}" /> precisely because it must be decoded <em>first</em> with zero side
+                information, so every single erasure along the chain hurts it. Freezing <MathFormula tex="u_1 = 0" />{' '}
+                at design time needs no side channel and unlocks the three strong leaves for payload data.
               </p>
             </>
           ),
@@ -349,50 +412,79 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           takeaway:
             'Successive Cancellation walks a depth-log₂(N) binary tree: left branches compute box-plus f-node LLRs for W⁻, and right branches combine previously decoded partial sums via additive g-node LLRs for W⁺.',
           visual: (
-            <CodeWalkthrough
-              title="Recursive N = 4 Successive Cancellation (SC) LLR Decoder"
-              filename="polar_sc_decode.py"
-              language="python"
-              code={POLAR_SC_CODE}
-              steps={[
-                {
-                  title: '1. W⁻ Check-Node Min-Sum Rule (f-node)',
-                  lines: [3, 4, 5, 6],
-                  tag: 'f-node',
-                  explanation:
-                    'Equivalent to LDPC’s parity check for u₁ = x₁⊕x₂: sign is the XOR of signs, and reliability is capped by the weaker branch min(|L₁|, |L₂|).',
-                },
-                {
-                  title: '2. W⁺ Variable-Node Update (g-node)',
-                  lines: [8, 9, 10],
-                  tag: 'g-node',
-                  explanation:
-                    'Once û₁ is decided, x₁ = u₁⊕u₂ implies LLR(u₂) adds +L₁ (if û₁=0) or −L₁ (if û₁=1) directly to L₂—boosting reliability!',
-                },
-                {
-                  title: '3. Decode Left Subtree (u₁, u₂) with Frozen Clamping',
-                  lines: [14, 15, 16, 17, 18, 19],
-                  tag: 'Left Subtree',
-                  explanation:
-                    'If frozen_mask[i] is True, force û_i = 0 unconditionally regardless of noisy channel LLR! Otherwise decide 0 if LLR ≥ 0 else 1.',
-                },
-                {
-                  title: '4. Propagate Partial Sums into Right Subtree (u₃, u₄)',
-                  lines: [21, 22, 23, 24, 25, 26, 27, 28],
-                  tag: 'Partial Sums',
-                  explanation:
-                    'Re-encode partial sums (u₁⊕u₂, u₂) to feed exact g_combine values into the right half, unlocking high-reliability u₃ and u₄!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                  background: 'var(--bg-subtle)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>LLR convention:</strong> A{' '}
+                <strong>Log-Likelihood Ratio</strong> <MathFormula tex="L(x) = \ln\!\bigl(P(y\mid x{=}0)/P(y\mid x{=}1)\bigr)" />{' '}
+                encodes both bit sign (<code>+</code> favors <code>0</code>, <code>−</code> favors <code>1</code>) and
+                confidence (magnitude <MathFormula tex="|L|" />). Hardware uses <code>f_minsum</code> as a fast
+                approximation to the exact box-plus rule{' '}
+                <MathFormula tex="2\,\mathrm{atanh}\!\bigl(\tanh(L_1/2)\tanh(L_2/2)\bigr)" />.
+              </div>
+              <CodeWalkthrough
+                title="Recursive N = 4 Successive Cancellation (SC) LLR Decoder"
+                filename="polar_sc_decode.py"
+                language="python"
+                code={POLAR_SC_CODE}
+                steps={[
+                  {
+                    title: '1. W⁻ Check-Node Min-Sum Rule (f-node)',
+                    lines: [1, 2, 3, 4],
+                    tag: 'f-node',
+                    explanation:
+                      'Solves the parity constraint u₁ = x₁⊕x₂: sign is the XOR of signs, and reliability is capped by the weaker branch min(|L₁|, |L₂|).',
+                  },
+                  {
+                    title: '2. W⁺ Variable-Node Update (g-node)',
+                    lines: [6, 7, 8],
+                    tag: 'g-node',
+                    explanation:
+                      'Once û₁ is decided, x₁ = u₁⊕u₂ implies LLR(u₂) adds +L₁ (if û₁=0) or −L₁ (if û₁=1) directly to L₂—boosting reliability!',
+                  },
+                  {
+                    title: '3. Decode Left Subtree (u₁, u₂) with Frozen Clamping',
+                    lines: [12, 13, 14, 15, 16, 17, 18],
+                    tag: 'Left Subtree',
+                    explanation:
+                      'If frozen_mask[i] is True, force û_i = 0 unconditionally regardless of noisy channel LLR! Otherwise decide 0 if LLR ≥ 0 else 1.',
+                  },
+                  {
+                    title: '4. Propagate Partial Sums into Right Subtree (u₃, u₄)',
+                    lines: [20, 21, 22, 23, 24, 26, 27, 28],
+                    tag: 'Partial Sums',
+                    explanation:
+                      'Re-encode partial sums (u₁⊕u₂, u₂) to feed exact g_combine values into the right half, unlocking high-reliability u₃ and u₄!',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice the striking parallel between Chapter 6’s LDPC Min-Sum rule and Polar’s{' '}
-                <code>f_minsum</code>! Both solve the exact same 2-variable parity constraint{' '}
-                <MathFormula tex="u_1 = x_1 \oplus x_2" /> in Log-Likelihood Ratio (LLR) arithmetic, while{' '}
-                <code>g_combine</code> adds two independent LLRs just like an LDPC variable node!
+                Real decoders replace erasures with soft Log-Likelihood Ratios (LLRs): positive favors <code>0</code>,
+                negative favors <code>1</code>, and larger magnitude signals higher confidence. Notice how{' '}
+                <code>f_minsum</code> and <code>g_combine</code> mirror the check-node and variable-node rules of LDPC
+                sparse-graph belief propagation.
+              </p>
+              <p>
+                Walk through <code>sc_decode_4bit</code> top-down. First, <code>l_minus</code> applies{' '}
+                <code>f_minsum</code> to pairs <code>(0, 2)</code> and <code>(1, 3)</code>, capping magnitude at the
+                weaker branch. After clamping frozen bits to <code>0</code> and deciding <code>u1</code> and{' '}
+                <code>u2</code>, line 21 re-encodes partial sums <code>s0 = u1 ^ u2</code> and <code>s1 = u2</code>.
+              </p>
+              <p>
+                Feeding those sums into <code>g_combine</code> removes XOR coupling and coherently adds both wires’
+                LLRs, boosting <code>u3</code> and <code>u4</code>. Total work is <MathFormula tex="O(N \log N)" />,
+                yet one bad early bit cascades downstream—motivating list decoding next.
               </p>
             </>
           ),
@@ -407,56 +499,86 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           takeaway:
             'Plain SC fails at short blocklengths because one early mistake cascades down the tree; Tal–Vardy CA-SCL tracks L candidate paths scored by LLR Path Metric (PM) and filters survivors with an embedded CRC, matching ML decoding at N ≤ 1024.',
           visual: (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                gap: '0.85rem',
-              }}
-            >
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    1. Tal–Vardy SC-List &amp; CRC-Aided (CA-SCL)
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                  background: 'var(--bg-subtle)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>On-canvas primer:</strong>{' '}
+                <strong>CRC</strong> (Cyclic Redundancy Check) appends a short polynomial checksum to detect corrupted
+                candidates. <strong>ML</strong> (Maximum Likelihood) decoding picks the globally closest valid codeword.{' '}
+                <strong>BLER</strong> (Block Error Rate) is the fraction of whole packets decoded with ≥1 wrong bit, and{' '}
+                <strong>dB</strong> (decibels) measures SNR gain on a log scale (<MathFormula tex="10\log_{10}" />).
+              </div>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.85rem',
+                }}
+              >
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Tal–Vardy SC-List &amp; CRC-Aided (CA-SCL)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      At each unfrozen bit <MathFormula tex="u_i" />, SC-List forks every active path into{' '}
+                      <code>0</code> and <code>1</code> (doubling <MathFormula tex="L \to 2L" /> paths), penalizes
+                      disagreeing LLR signs via hardware-friendly{' '}
+                      <strong>Path Metric</strong> <MathFormula tex="\mathrm{PM}_i = \mathrm{PM}_{i-1} + |L_i|" /> when{' '}
+                      <MathFormula tex="\hat{u}_i \neq \text{hard}(L_i)" />, and prunes back to the lowest-cost{' '}
+                      <MathFormula tex="L" /> paths (e.g., <MathFormula tex="L = 8" /> or <MathFormula tex="32" />). At
+                      the end, an appended <strong>11- or 24-bit CRC</strong> selects the single valid path—often
+                      beating the top-PM unverified path by &gt;1 dB!
+                    </p>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    At each unfrozen bit <MathFormula tex="u_i" />, SC-List forks every active path into{' '}
-                    <code>0</code> and <code>1</code> (doubling <MathFormula tex="L \to 2L" /> paths), penalizes
-                    disagreeing LLR signs via hardware-friendly{' '}
-                    <strong>Path Metric</strong> <MathFormula tex="\mathrm{PM}_i = \mathrm{PM}_{i-1} + |L_i|" /> when{' '}
-                    <MathFormula tex="\hat{u}_i \neq \text{hard}(L_i)" />, and prunes back to top <MathFormula tex="L" />{' '}
-                    (e.g., <MathFormula tex="L = 8" /> or <MathFormula tex="32" />). At the end, an appended{' '}
-                    <strong>11- or 24-bit CRC</strong> selects the single valid path—often beating the top-PM unverified
-                    path by &gt;1 dB!
-                  </p>
-                </div>
-              </Fragment>
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    2. 5G NR (3GPP TS 38.212) Rate Matching
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. 5G NR (3GPP TS 38.212) Rate Matching
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Arıkan mother codes exist only at lengths <MathFormula tex="N = 2^n" /> (64, 128, 256, 512,
+                      1024), whereas 5G NR control channels (<strong>PDCCH</strong> downlink, <strong>PUCCH</strong>{' '}
+                      uplink, <strong>PBCH</strong> broadcast) need arbitrary packet lengths <MathFormula tex="E" />.
+                      3GPP applies sub-block interleaving plus:
+                    </p>
+                    <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <li><strong>Puncturing</strong> (<MathFormula tex="E &lt; N" />, low rate): omit bits, set LLR = 0;</li>
+                      <li><strong>Shortening</strong> (<MathFormula tex="E &lt; N" />, high rate): force known 0s, set LLR = +∞;</li>
+                      <li><strong>Repetition</strong> (<MathFormula tex="E &gt; N" />): wrap circular buffer &amp; sum LLRs!</li>
+                    </ul>
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Arıkan mother codes exist only at lengths <MathFormula tex="N = 2^n" /> (e.g. 64, 128, 256, 512,
-                    1024), whereas 5G NR control channels (<strong>PDCCH / PUCCH / PBCH</strong>) need arbitrary packet
-                    lengths <MathFormula tex="E" />. 3GPP uses sub-block interleaving plus:
-                  </p>
-                  <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    <li><strong>Puncturing</strong> (<MathFormula tex="E &lt; N" />, low rate): omit bits, set LLR = 0;</li>
-                    <li><strong>Shortening</strong> (<MathFormula tex="E &lt; N" />, high rate): force known 0s, set LLR = +∞;</li>
-                    <li><strong>Repetition</strong> (<MathFormula tex="E &gt; N" />): wrap circular buffer &amp; combine LLRs!</li>
-                  </ul>
-                </div>
-              </Fragment>
+                </Fragment>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice a clever 5G NR engineering trick: <strong>Distributed CRC</strong>! Instead of putting all CRC
-                check bits at the very end of the payload, 5G NR interleaves CRC parity bits across the message so an
-                illegal path can be pruned early inside the list decoder, saving power and cutting false-alarm rates on
-                blind PDCCH control-channel searches!
+                At short lengths like <MathFormula tex="N = 128" />, polarization is incomplete. If a mediocre leaf
+                shows a weak LLR of <MathFormula tex="+0.2" />, plain SC commits to <code>0</code>—and if true bit{' '}
+                <code>1</code> was sent, every downstream partial sum turns toxic. Tal and Vardy’s{' '}
+                <strong>SC-List (SCL)</strong> keeps <MathFormula tex="L" /> candidate paths alive instead of gambling.
+              </p>
+              <p>
+                For <MathFormula tex="L = 2" />, picking <code>0</code> agrees with <MathFormula tex="+0.2" /> (penalty{' '}
+                <code>0</code>) while picking <code>1</code> pays just <MathFormula tex="0.2" />, so both survive. Later
+                strong evidence kills the bad branch, and a trailing CRC selects the single valid codeword even if a
+                corrupted path scored slightly better.
+              </p>
+              <p>
+                To match arbitrary packet lengths to power-of-two mother codes, 5G NR combines sub-block interleaving
+                with puncturing, shortening, or repetition. It also interleaves <strong>Distributed CRC</strong> bits
+                across the payload to prune illegal paths early during blind PDCCH searches—before switching to LDPC on
+                long data frames next.
               </p>
             </>
           ),
@@ -469,9 +591,9 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
               year: 2015,
             },
             {
-              label: 'Polar Codes for 5G NR (3GPP TS 38.212)',
+              label: 'Design of Polar Codes in 5G New Radio',
               authors: 'Bioglio, V., Condo, C. & Land, I.',
-              venue: 'IEEE Communications Surveys & Tutorials, 23(1), pp. 29–55',
+              venue: 'IEEE Communications Surveys & Tutorials, 23(1), pp. 29–40',
               year: 2021,
             },
           ],
@@ -485,9 +607,9 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           takeaway:
             'Polar CA-SCL beats QC-LDPC at short control blocklengths (N ≤ 1024) with zero error floor, but suffers O(N) serial bit-by-bit dependencies and O(N^(−1/2)) finite-blocklength polarization rate loss that let parallel QC-LDPC dominate multi-Gbps long blocks.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.72rem' }}>
               <MetricChart
-                title="5G NR Control (N=128) vs. Data (N=8192) Silicon Trade-Off Profile"
+                title="5G NR Control (N=128) vs. Data (N=8192) Relative Regime Suitability (0–100)"
                 defaultScale="linear"
                 items={[
                   {
@@ -499,7 +621,7 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
                   },
                   {
                     label: 'QC-LDPC (Min-Sum, N=8192 Data)',
-                    sublabel: 'Massive parallel circulant barrel shifters; >20 Gbps/ASIC throughput',
+                    sublabel: 'Quasi-Cyclic LDPC parallel circulant shifters; >20 Gbps/ASIC throughput',
                     value: 96,
                     displayValue: 'Wins N ≥ 4096',
                     tone: 'accent',
@@ -512,7 +634,7 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
                     tone: 'warn',
                   },
                 ]}
-                footnote="Finite-blocklength Polar rate scales with scaling exponent μ ≈ 3.63 (slower than optimal random coding dispersion μ = 2), motivating CA-SCL list decoding and PAC/PACE pre-transforms."
+                footnote="Bars show relative suitability for each target regime (not raw dB/Gbps). Finite-blocklength Polar gap scales as N^(−1/μ) with μ ≈ 3.63 on BEC (slower than optimal random coding μ = 2), motivating CA-SCL and PAC/PACE pre-transforms."
               />
               <div
                 style={{
@@ -540,10 +662,11 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
                       2. Why QC-LDPC Wins Multi-Gbps Long Blocks
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      At <MathFormula tex="N = 4{,}096\text{–}16{,}384" />, <strong>QC-LDPC</strong> evaluates thousands
-                      of check and variable nodes in <em>simultaneous hardware lanes</em> every iteration, achieving
-                      tens of Gbps at low area/watt—whereas at <MathFormula tex="N = 64\text{–}512" />, LDPC Tanner graphs
-                      develop short cycles/trapping sets where Polar CA-SCL wins cleanly!
+                      <strong>QC-LDPC</strong> (Quasi-Cyclic LDPC) structures parity matrices from shifted identity
+                      blocks so hardware updates thousands of nodes in <em>parallel lanes</em> at{' '}
+                      <MathFormula tex="N = 4{,}096\text{–}16{,}384" />. At short <MathFormula tex="N = 64\text{–}512" />,
+                      however, its sparse graph develops short cycles called <strong>trapping sets</strong> that flatten
+                      error decay into an <em>error floor</em>—where Polar CA-SCL wins cleanly!
                     </p>
                   </div>
                 </Fragment>
@@ -552,6 +675,23 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Every real modem balances two competing physics constraints: error-correction quality at finite block
+                length <MathFormula tex="N" />, and silicon parallelism measured in gigabits per second per watt. On
+                short control packets (<MathFormula tex="N \le 1{,}024" />), sparse LDPC parity-check graphs have too
+                few edges to stay locally tree-like. Short cycles form small near-codeword configurations called{' '}
+                <strong>trapping sets</strong> where iterative message passing gets stuck even at high SNR, creating a
+                stubborn error floor. Polar CA-SCL avoids those graph cycles completely and achieves clean waterfall
+                reliability right down to <MathFormula tex="10^{-5}" /> BLER.
+              </p>
+              <p>
+                Flip to long bulk data frames (<MathFormula tex="N = 4{,}096\text{–}16{,}384" />) and the trade-off
+                inverts. Polar’s sequential chain of decisions (<MathFormula tex="u_1 \to u_2 \to \dots \to u_N" />)
+                prevents decoding the right half of the tree until the left half finishes, and sorting{' '}
+                <MathFormula tex="2L" /> Path Metrics at every unfrozen bit eats critical-path latency. Meanwhile,
+                Quasi-Cyclic LDPC evaluates thousands of parity checks in parallel across barrel shifters every clock
+                cycle, pushing past 20 Gbps per ASIC with a fraction of the latency.
+              </p>
               <Callout kind="production" title="Fast-SSC Pruning Cuts Polar Latency 5–10×">
                 Real 5G silicon never steps down to single leaves when an entire subtree consists of all frozen bits
                 (Rate-0 node → return all 0s immediately), all info bits (Rate-1 node → hard-slice LLRs in parallel), or
@@ -603,9 +743,15 @@ export const channelPolarizationAndPolarCodesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Chapter 6 (LDPC) and Chapter 7 (Polar) fit together in real hardware: neither code
-                dominates everywhere—blocklength <MathFormula tex="N" /> and serial vs. parallel silicon constraints
-                dictate the boundary!
+                Notice why option (c) gets graph girth backward: Tanner graphs represent parity equations as edges
+                connecting check and variable nodes. Squeezing a useful code into just 128 bits leaves very little room
+                to route edges without creating short 4-cycles that trap iterative belief propagation into an error
+                floor, giving Polar CA-SCL a decisive advantage on short headers.
+              </p>
+              <p>
+                This completes our single-link picture of modern error correction: Polar codes and LDPC divide the
+                blocklength spectrum neatly in real 5G silicon. In Section 7.2 we zoom out from a single point-to-point
+                wire to <em>networks</em> with multiple encoders, receivers, relays, and shared interference.
               </p>
             </>
           ),

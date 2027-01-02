@@ -191,13 +191,19 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
               <DdpmForwardTraceSvg />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                     One-Step Transition vs. Closed-Form Marginal (Ho, Jain &amp; Abbeel, 2020)
                   </div>
                   <MathFormula
                     tex="q(x_t \mid x_{t-1}) = \mathcal{N}\!\big(\sqrt{1-\beta_t}\,x_{t-1},\ \beta_t I\big) \quad\Longrightarrow\quad q(x_t \mid x_0) = \mathcal{N}\!\big(\sqrt{\bar\alpha_t}\,x_0,\ (1-\bar\alpha_t) I\big),\ \ \bar\alpha_t = \prod_{s=1}^{t}(1-\beta_s)"
                     display
                   />
+                  <p style={{ fontSize: '0.8rem', margin: '0.4rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                    <strong>Key definitions:</strong> <em>Markov chain</em> = each noisy state <MathFormula tex="x_t" /> depends only on <MathFormula tex="x_{t-1}" /> (memoryless).{' '}
+                    <em>Variance schedule</em> <MathFormula tex="\beta_t \in (0,1)" /> = noise variance added at step <MathFormula tex="t" />.{' '}
+                    <em>Cumulative signal retention</em> <MathFormula tex="\bar\alpha_t" /> = fraction of original signal variance surviving to step <MathFormula tex="t" />.{' '}
+                    <em>SNR (signal-to-noise ratio)</em> <MathFormula tex="= \bar\alpha_t / (1-\bar\alpha_t)" />.
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -205,19 +211,21 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>diffusion model</strong> learns to reverse a fixed noising process. The forward chain is not
-                learned at all: at every step we multiply the current value by{' '}
-                <MathFormula tex="\sqrt{\alpha_t} = \sqrt{1-\beta_t}" /> and add fresh Gaussian noise of variance{' '}
-                <MathFormula tex="\beta_t" />. With <MathFormula tex="\beta = (0.1, 0.2, 0.3)" /> the cumulative signal
-                fraction is <MathFormula tex="\bar\alpha = (0.9, 0.72, 0.504)" />.
+                Walk across the four cards in the diagram from left to right. A <strong>diffusion model</strong> learns to
+                reverse a fixed, unlearned <strong>Markov chain</strong>—meaning each step depends only on the
+                immediately previous state <MathFormula tex="x_{t-1}" />, multiplying it by{' '}
+                <MathFormula tex="\sqrt{\alpha_t} = \sqrt{1-\beta_t}" /> and adding Gaussian noise of variance{' '}
+                <MathFormula tex="\beta_t" />. With the variance schedule <MathFormula tex="\beta = (0.1, 0.2, 0.3)" />,
+                the cumulative signal retention drops <MathFormula tex="\bar\alpha = 1 \to 0.900 \to 0.720 \to 0.504" />.
               </p>
               <p>
-                Trace the arithmetic: <MathFormula tex="x_3 = \sqrt{0.504}\cdot 2 + \sqrt{0.496}\cdot 0.5 = 1.420 + 0.352 = 1.772" />.
-                The <strong>signal-to-noise ratio</strong> <MathFormula tex="\mathrm{SNR}(t) = \bar\alpha_t/(1-\bar\alpha_t)" />{' '}
-                drops <MathFormula tex="\infty \to 9.0 \to 2.57 \to 1.02" />. Real models use{' '}
-                <MathFormula tex="T = 1000" /> tiny steps (<MathFormula tex="\beta_t" /> from{' '}
-                <MathFormula tex="10^{-4}" /> to <MathFormula tex="0.02" />) so that{' '}
-                <MathFormula tex="x_T" /> is indistinguishable from <MathFormula tex="\mathcal{N}(0, I)" />.
+                Because Gaussians compose, we jump straight from <MathFormula tex="x_0 = 2" /> to{' '}
+                <MathFormula tex="x_3 = \sqrt{0.504}\cdot 2 + \sqrt{0.496}\cdot 0.5 = 1.772" />, while the{' '}
+                <strong>SNR</strong> falls <MathFormula tex="\infty \to 9.0 \to 2.57 \to 1.02" />. The bottom-left card
+                verifies variance preservation (stays 1 when <MathFormula tex="\mathrm{Var}(x_0)=1" />), and the
+                bottom-right purple card previews the reverse posterior mean we derive next. Real models use{' '}
+                <MathFormula tex="T = 1000" /> tiny steps so <MathFormula tex="x_T" /> approaches pure{' '}
+                <MathFormula tex="\mathcal{N}(0, I)" />.
               </p>
             </>
           ),
@@ -280,16 +288,21 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
           notes: (
             <>
               <p>
-                The key asymmetry: <MathFormula tex="q(x_{t-1} \mid x_t) = \int q(x_{t-1} \mid x_t, x_0)\, q(x_0 \mid x_t)\, dx_0" />{' '}
-                requires the unknown data posterior, but the integrand’s first factor is a closed-form Gaussian. The
-                learned reverse model <MathFormula tex="p_\theta(x_{t-1} \mid x_t) = \mathcal{N}(\mu_\theta, \sigma_t^2 I)" />{' '}
-                therefore effectively learns <MathFormula tex="\mathbb{E}[x_0 \mid x_t]" /> and plugs it into{' '}
-                <MathFormula tex="\tilde\mu_t" />.
+                Notice the central asymmetry that makes diffusion trainable. Computing the true reverse step{' '}
+                <MathFormula tex="q(x_{t-1} \mid x_t) = \int q(x_{t-1} \mid x_t, x_0)\, q(x_0 \mid x_t)\, dx_0" /> is
+                intractable because we do not know the data posterior <MathFormula tex="q(x_0 \mid x_t)" />. Yet
+                conditioning on the clean sample <MathFormula tex="x_0" />—which we <em>do</em> have during training—turns
+                the first factor into an exact Gaussian with mean <MathFormula tex="\tilde\mu_t" /> and variance{' '}
+                <MathFormula tex="\tilde\beta_t" />.
               </p>
               <p>
-                Ho et al. found both <MathFormula tex="\sigma_t^2 = \beta_t" /> and{' '}
-                <MathFormula tex="\sigma_t^2 = \tilde\beta_t" /> work at <MathFormula tex="T=1000" />; Improved DDPM
-                (Nichol &amp; Dhariwal, 2021) learned an interpolation between them to enable fewer sampling steps.
+                In step 5, substituting <MathFormula tex="x_0" /> in terms of <MathFormula tex="x_t" /> and{' '}
+                <MathFormula tex="\epsilon" /> shows the learned reverse mean{' '}
+                <MathFormula tex="\mu_\theta(x_t, t)" /> simply plugs the network’s noise prediction{' '}
+                <MathFormula tex="\epsilon_\theta" /> into <MathFormula tex="\tilde\mu_t" />. Ho et al. found both{' '}
+                <MathFormula tex="\sigma_t^2 = \beta_t" /> and <MathFormula tex="\sigma_t^2 = \tilde\beta_t" /> work
+                well at <MathFormula tex="T = 1000" />; Improved DDPM (Nichol &amp; Dhariwal, 2021) later learned an
+                interpolation between them to support fewer sampling steps.
               </p>
             </>
           ),
@@ -415,13 +428,20 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
               />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                     Equivalent Prediction Targets (all linear in x_t)
                   </div>
                   <MathFormula
                     tex="\hat x_0 = \frac{x_t - \sqrt{1-\bar\alpha_t}\,\hat\epsilon}{\sqrt{\bar\alpha_t}}, \qquad v \equiv \sqrt{\bar\alpha_t}\,\epsilon - \sqrt{1-\bar\alpha_t}\,x_0 \ \ (\text{Salimans \& Ho, 2022}), \qquad \nabla_x \log p_t(x_t) \approx -\frac{\hat\epsilon}{\sqrt{1-\bar\alpha_t}}"
                     display
                   />
+                  <p style={{ fontSize: '0.8rem', margin: '0.4rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                    <strong>ε-prediction</strong> predicts the added noise <MathFormula tex="\epsilon" /> (unstable at{' '}
+                    <MathFormula tex="\bar\alpha_t \to 0" /> when dividing by <MathFormula tex="\sqrt{\bar\alpha_t}" />).{' '}
+                    <strong>x₀-prediction</strong> predicts the clean signal directly (hard at tiny noise).{' '}
+                    <strong>v-prediction</strong> blends both into a unit-scale velocity target that stays well conditioned at every <MathFormula tex="t" />.{' '}
+                    Shapes: <MathFormula tex="(B, C, H, W)" /> = (batch, channels, height, width).
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -429,15 +449,21 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
           notes: (
             <>
               <p>
-                Note the shape contract: the model maps <MathFormula tex="(B, C, H, W) \times (B,) \to (B, C, H, W)" />.
-                The timestep is injected through a sinusoidal embedding followed by an MLP and fed into every block (via
-                FiLM / adaptive normalization — see DiT adaLN-Zero in Section 10.2.3).
+                Read the training function top to bottom: it takes a batch of clean tensors shaped{' '}
+                <MathFormula tex="(B, C, H, W)" />—batch size, channels, height, width—picks an independent random
+                timestep <MathFormula tex="t" /> per sample, broadcasts <MathFormula tex="\bar\alpha_t" /> to{' '}
+                <MathFormula tex="(B, 1, 1, 1)" />, jumps straight to <MathFormula tex="x_t" />, and regresses the
+                network’s output onto the true noise <MathFormula tex="\epsilon" />. The timestep enters every U-Net or
+                DiT block via a sinusoidal embedding and MLP.
               </p>
               <p>
-                The three targets are algebraically interchangeable given <MathFormula tex="x_t" />, but they are{' '}
-                <em>numerically</em> different: ε-prediction is ill-conditioned at <MathFormula tex="\bar\alpha_t \to 0" />{' '}
-                (recovering x₀ divides by <MathFormula tex="\sqrt{\bar\alpha_t}" />), while v-prediction stays well
-                scaled at both ends.
+                By contrast, <code>ddpm_ancestral_sample</code> runs a strict sequential loop from{' '}
+                <MathFormula tex="T-1" /> down to <MathFormula tex="0" />, incurring <MathFormula tex="T" /> sequential{' '}
+                <strong>NFE</strong> (number of function evaluations) per image. Although{' '}
+                <MathFormula tex="\epsilon" />-, <MathFormula tex="x_0" />-, and <MathFormula tex="v" />-prediction are
+                algebraically interconvertible given <MathFormula tex="x_t" />, they behave very differently
+                numerically: dividing by <MathFormula tex="\sqrt{\bar\alpha_t}" /> amplifies errors near pure noise,
+                which is why modern samplers prefer <MathFormula tex="v" />-prediction or preconditioning.
               </p>
             </>
           ),
@@ -462,7 +488,10 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
                     image mean survives into <MathFormula tex="x_T" />. At inference we start from zero-mean noise, so the
                     model can never produce very dark or very bright images.
                   </p>
-                  <MathFormula tex="\text{Fix: rescale so } \bar\alpha_T = 0,\ \text{use } v\text{-pred, trailing timesteps}" display />
+                  <MathFormula tex="\text{Zero-terminal-SNR: rescale } \bar\alpha_T = 0,\ v\text{-pred, trailing } t" display />
+                  <p style={{ fontSize: '0.77rem', margin: '0.35rem 0 0', lineHeight: 1.4, color: 'var(--text-muted)' }}>
+                    <strong>Trailing timesteps</strong> = start sampling strictly at <MathFormula tex="t = T" /> (where <MathFormula tex="\mathrm{SNR}=0" />).
+                  </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
@@ -474,6 +503,9 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
                     pull gradients against high-noise steps, slowing convergence.
                   </p>
                   <MathFormula tex="w_t^{\text{Min-SNR}} = \frac{\min(\mathrm{SNR}(t),\ \gamma)}{\mathrm{SNR}(t)},\ \ \gamma = 5" display />
+                  <p style={{ fontSize: '0.77rem', margin: '0.35rem 0 0', lineHeight: 1.4, color: 'var(--text-muted)' }}>
+                    <strong>Min-SNR-γ</strong> caps the effective loss weight at high SNR so tiny-noise steps stop dominating gradients.
+                  </p>
                 </div>
               </div>
               <Fragment index={1}>
@@ -615,13 +647,17 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
               />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                     Hand Check: p₀ = N(0, 1) ⇒ p_t = N(0, 1), score = −x
                   </div>
                   <MathFormula
                     tex="\mathbb{E}[x_0 \mid x_t = 1.772] = \frac{1.772 + 0.496\cdot(-1.772)}{0.710} = \frac{0.893}{0.710} = 1.258 = \sqrt{0.504}\cdot 1.772 \ \ \checkmark"
                     display
                   />
+                  <p style={{ fontSize: '0.8rem', margin: '0.4rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                    <strong>Score function</strong> <MathFormula tex="\nabla_x \log p(x)" /> = gradient vector field pointing uphill toward higher probability density (here <MathFormula tex="-x" /> pulls toward the origin).{' '}
+                    <strong>Tweedie’s formula</strong> links the <em>MMSE (minimum mean-squared error)</em> denoiser <MathFormula tex="\mathbb{E}[x_0 \mid x_t]" /> directly to this score.
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -629,16 +665,18 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
           notes: (
             <>
               <p>
-                The hand check matches the textbook Gaussian posterior mean{' '}
-                <MathFormula tex="\mathrm{Cov}(x_0, x_t)/\mathrm{Var}(x_t)\cdot x_t = \sqrt{\bar\alpha}\,x_t" />. Notice
-                how the denoiser shrinks toward the data mean: for multi-modal data it averages over all modes consistent
-                with <MathFormula tex="x_t" />, which is why a single denoising jump from high noise yields a{' '}
-                <strong>blurry average</strong> (see Lab preset 1).
+                Think of the <strong>score function</strong> <MathFormula tex="\nabla_x \log p_t(x)" /> as a compass
+                field pointing uphill toward regions of higher probability density. <strong>Tweedie’s formula</strong>{' '}
+                shows an astonishing equivalence: the best possible denoiser in squared error (the MMSE posterior mean{' '}
+                <MathFormula tex="\mathbb{E}[x_0 \mid x_t]" />) is literally a rescaled copy of that score vector field.
               </p>
               <p>
-                Efron (JASA 2011) popularized the formula (originally attributed to Tweedie via Robbins, 1956) for
-                empirical-Bayes selection bias correction; diffusion models are, in a precise sense, empirical Bayes at
-                scale.
+                Check the concrete numbers in the bottom box for a standard normal prior where{' '}
+                <MathFormula tex="\nabla_x \log p_t(x) = -x" /> and <MathFormula tex="\bar\alpha = 0.504" />: plugging in{' '}
+                <MathFormula tex="x_t = 1.772" /> gives <MathFormula tex="1.258 = \sqrt{0.504}\cdot 1.772" />, matching
+                the textbook Gaussian shrinkage factor <MathFormula tex="\mathrm{Cov}(x_0, x_t)/\mathrm{Var}(x_t)" />.
+                For multimodal data, this posterior mean averages over every plausible clean mode—which is why a single
+                denoising jump from pure noise produces a blurry average (explore this in Lab preset 1).
               </p>
             </>
           ),
@@ -725,17 +763,23 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
               <SdeOdeTrajectorySvg />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                     Forward / Reverse SDE Pair and the Two Canonical Instances
                   </div>
                   <MathFormula
-                    tex="\underbrace{dx = f(x,t)\,dt + g(t)\,dw}_{\text{forward}} \qquad \underbrace{dx = \big[f(x,t) - g(t)^2\,\nabla_x \log p_t(x)\big]dt + g(t)\,d\bar w}_{\text{reverse (time runs } T \to 0)}"
+                    tex="\underbrace{dx = f(x,t)\,dt + g(t)\,dw}_{\text{forward Itô SDE}} \qquad \underbrace{dx = \big[f(x,t) - g(t)^2\,\nabla_x \log p_t(x)\big]dt + g(t)\,d\bar w}_{\text{Anderson reverse-time SDE (}T \to 0\text{)}}"
                     display
                   />
                   <MathFormula
-                    tex="\text{VP: } f = -\tfrac12\beta(t)x,\ g = \sqrt{\beta(t)} \qquad\quad \text{VE: } f = 0,\ g = \sqrt{d\sigma^2(t)/dt}"
+                    tex="\text{VP-SDE (DDPM): } f = -\tfrac12\beta(t)x,\ g = \sqrt{\beta(t)} \qquad\quad \text{VE-SDE (NCSN): } f = 0,\ g = \sqrt{d\sigma^2(t)/dt}"
                     display
                   />
+                  <p style={{ fontSize: '0.79rem', margin: '0.35rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                    <strong>Itô SDE:</strong> deterministic <em>drift</em> <MathFormula tex="f(x,t)\,dt" /> + random <em>diffusion</em> <MathFormula tex="g(t)\,dw" />, where{' '}
+                    <strong>Brownian motion / Wiener process</strong> <MathFormula tex="dw" /> is nowhere-differentiable Gaussian jitter with <MathFormula tex="\mathrm{Var}(\Delta w) = \Delta t" /> (and <MathFormula tex="d\bar w" /> runs backward in time).{' '}
+                    <strong>VP-SDE (Variance-Preserving)</strong> shrinks <MathFormula tex="x" /> to keep variance bounded;{' '}
+                    <strong>VE-SDE (Variance-Exploding)</strong> has zero drift and lets noise variance <MathFormula tex="\sigma^2(t)" /> grow.
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -743,19 +787,22 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
           notes: (
             <>
               <p>
-                In the DDPM recursion <MathFormula tex="x_t = \sqrt{1-\beta_t}\,x_{t-1} + \sqrt{\beta_t}\,\epsilon" />, set{' '}
-                <MathFormula tex="\beta_t = \beta(t)\Delta t" /> and Taylor-expand{' '}
-                <MathFormula tex="\sqrt{1-\beta(t)\Delta t} \approx 1 - \tfrac12\beta(t)\Delta t" />: the drift is{' '}
-                <MathFormula tex="-\tfrac12\beta(t)x\,\Delta t" /> and the noise is{' '}
-                <MathFormula tex="\sqrt{\beta(t)}\sqrt{\Delta t}\,\epsilon \to \sqrt{\beta(t)}\,dw" />. NCSN’s noise ladder
-                similarly becomes the variance-exploding SDE.
+                Compare the two panels in the schematic side by side. On the left, <strong>Panel A (green)</strong> shows
+                smooth, non-crossing, deterministic trajectories of the <strong>Probability-Flow ODE</strong> starting
+                from Gaussian noise <MathFormula tex="x_T \sim \mathcal{N}(0, I)" /> and gliding to data{' '}
+                <MathFormula tex="x_0" /> in just 10–35 steps. On the right, <strong>Panel B (amber)</strong> shows
+                jagged sample paths of <strong>Anderson’s reverse-time SDE</strong>: the same marginal densities{' '}
+                <MathFormula tex="p_t" /> hold at every slice of <MathFormula tex="t" />, but the backward Brownian
+                increments <MathFormula tex="d\bar w" /> inject fresh random jitter along the way.
               </p>
               <p>
-                Anderson (1982) proved the reverse-time diffusion has the same diffusion coefficient and a drift
-                corrected by <MathFormula tex="-g^2 \nabla \log p_t" />. Plug in the learned{' '}
-                <MathFormula tex="s_\theta \approx \nabla \log p_t" /> and any SDE solver (Euler–Maruyama,
-                predictor–corrector with Langevin steps) becomes a sampler. The lab implements exactly this VP-SDE with{' '}
-                <MathFormula tex="\beta_{\min} = 0.1,\ \beta_{\max} = 20" />.
+                To reach this continuous limit from DDPM, write <MathFormula tex="\beta_t = \beta(t)\Delta t" /> and
+                expand <MathFormula tex="\sqrt{1-\beta(t)\Delta t} \approx 1 - \tfrac12\beta(t)\Delta t" />: that yields
+                the drift <MathFormula tex="-\tfrac12\beta(t)x" /> and diffusion coefficient{' '}
+                <MathFormula tex="\sqrt{\beta(t)}" /> of the <strong>VP-SDE</strong>. Dropping the drift gives
+                NCSN’s <strong>VE-SDE</strong>. Plugging our learned score <MathFormula tex="s_\theta" /> into
+                Anderson’s reverse SDE lets any solver—such as Euler–Maruyama—generate data; the lab simulates this
+                exact VP-SDE with <MathFormula tex="\beta_{\min}=0.1,\ \beta_{\max}=20" />.
               </p>
             </>
           ),
@@ -781,7 +828,7 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
                   {
                     label: '1. Fokker–Planck Equation of the Forward SDE',
                     tex: '\\partial_t p_t(x) = -\\nabla \\cdot \\big(f(x,t)\\,p_t(x)\\big) + \\tfrac12 g(t)^2\\,\\Delta p_t(x)',
-                    note: 'Describes how the density of x_t evolves under drift f and isotropic diffusion g.',
+                    note: 'Density-conservation PDE (partial differential equation): divergence ∇· measures net outflow under drift f; Laplacian Δ = ∇² spreads density via noise g.',
                   },
                   {
                     label: '2. Absorb Diffusion into Drift via Δp = ∇·(p ∇log p)',
@@ -791,22 +838,22 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
                   {
                     label: '3. Continuity Equation ⇒ Deterministic Flow',
                     tex: '\\frac{dx}{dt} = \\tilde f(x,t) = f(x,t) - \\tfrac12 g(t)^2\\,\\nabla_x \\log p_t(x)',
-                    note: 'Any density obeying ∂p = −∇·(ṽ p) is transported by particles following dx/dt = ṽ — no Brownian term.',
+                    note: 'Any density obeying ∂p = −∇·(ṽ p) is transported by particles following dx/dt = ṽ — the deterministic twin of the SDE with identical marginals p_t(x) and zero Brownian noise.',
                   },
                   {
                     label: '4. Exact Log-Likelihood (Instantaneous Change of Variables)',
                     tex: '\\log p_0(x_0) = \\log p_T(x_T) + \\int_0^T \\nabla \\cdot \\tilde f(x_t, t)\\, dt',
-                    note: 'Same machinery as continuous normalizing flows (Chapter 9); the trace is estimated with Hutchinson probes.',
+                    note: 'Same machinery as continuous normalizing flows (Chapter 9); the divergence trace is estimated via Hutchinson probes (randomized εᵀ J ε products).',
                   },
                 ]}
               />
               <Fragment index={1}>
                 <Callout kind="invariant" title="DDIM = Euler on the PF-ODE in (σ, x/√ᾱ) Coordinates">
-                  DDIM’s deterministic update{' '}
-                  <MathFormula tex="x_{t-1} = \sqrt{\bar\alpha_{t-1}}\,\hat x_0 + \sqrt{1-\bar\alpha_{t-1}}\,\hat\epsilon" /> is
-                  a first-order solve of the PF-ODE; DPM-Solver(++) exploits the semi-linear structure with an exact
-                  exponential integrator on the linear part, and EDM uses 2nd-order Heun — all reach good quality in
-                  roughly 10–35 NFE instead of 1000.
+                  <strong>DDIM (Denoising Diffusion Implicit Models)</strong> uses update{' '}
+                  <MathFormula tex="x_{t-1} = \sqrt{\bar\alpha_{t-1}}\,\hat x_0 + \sqrt{1-\bar\alpha_{t-1}}\,\hat\epsilon" />, a
+                  first-order deterministic (<MathFormula tex="\eta = 0" />) solve of the PF-ODE (setting <MathFormula tex="\eta = 1" /> recovers stochastic DDPM).{' '}
+                  <strong>DPM-Solver(++)</strong> uses an exact exponential integrator on the linear part, and{' '}
+                  <strong>EDM</strong> (Elucidating the Design Space of Diffusion Models) uses 2nd-order Heun — reaching strong quality in ~10–35 <strong>NFE</strong> (network evaluations per sample).
                 </Callout>
               </Fragment>
             </div>
@@ -921,10 +968,19 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
           notes: (
             <>
               <p>
-                Read the trace as a decision procedure: the <em>checkpoint</em> fixes the score field; the{' '}
-                <em>solver</em> decides how faithfully we integrate it. In production, first switch to a 2nd-order
-                deterministic solver, then tune the timestep spacing (Karras ρ-schedule or trailing), and only then
-                consider distillation if latency still exceeds the budget.
+                Step through the five rows of the <code>StateTrace</code> to see how one identical checkpoint behaves
+                under different inference-time solvers. Row 1 (DDPM ancestral, <MathFormula tex="\eta = 1" />) buys
+                reference quality at 1000 sequential <strong>NFE</strong> (number of network evaluations), and breaks
+                down if you slash steps because stochastic noise compounds. Rows 2–4 switch to deterministic PF-ODE
+                solvers—DDIM (50 NFE, invertible for editing), DPM-Solver++ 2M (20 NFE), and EDM Heun (18 steps × 2
+                evaluations/step = 35 NFE)—staying sharp with no retraining.
+              </p>
+              <p>
+                Row 5 hits the fundamental wall: at 2–4 steps, trajectory curvature overwhelms <em>every</em>{' '}
+                training-free solver and samples collapse into a blurry Tweedie average. On the log-scale{' '}
+                <code>MetricChart</code> below, notice the three-order-of-magnitude drop from the red 1000-NFE bar down
+                to the teal 1–4 NFE bar (distillation/consistency, Topic 10.2). Remember the footnote: with
+                classifier-free guidance enabled, each NFE runs two passes unless guidance itself is distilled.
               </p>
             </>
           ),
@@ -1078,7 +1134,7 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
-                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                     Symptoms at High w
                   </div>
                   <ul style={{ fontSize: '0.84rem', margin: 0, paddingLeft: '1.1rem', lineHeight: 1.55 }}>
@@ -1095,8 +1151,8 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
                   <ul style={{ fontSize: '0.84rem', margin: 0, paddingLeft: '1.1rem', lineHeight: 1.55 }}>
                     <li><strong>CFG rescale</strong> (Lin et al., 2024): match std of guided to conditional prediction</li>
                     <li><strong>Guidance interval</strong> (Kynkäänniemi et al., 2024): apply w only at mid noise</li>
-                    <li><strong>Autoguidance</strong> (Karras et al., 2024): guide with a smaller/undertrained model</li>
-                    <li><strong>APG</strong> (Sadat et al., 2025): down-weight the update parallel to the prediction</li>
+                    <li><strong>Autoguidance</strong> (Karras et al., 2024): guide with a smaller/undertrained version of the same model</li>
+                    <li><strong>APG (Adaptive Projected Guidance)</strong> (Sadat et al., 2025): down-weight the component parallel to the prediction</li>
                   </ul>
                 </div>
               </div>
@@ -1147,24 +1203,31 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                   EDM Preconditioning (σ_data = 0.5 for normalized images)
                 </div>
+                <MathFormula
+                  tex="D_\theta(x;\sigma) = c_{\text{skip}}(\sigma)\,x + c_{\text{out}}(\sigma)\,F_\theta\!\big(c_{\text{in}}(\sigma)\,x;\ c_{\text{noise}}(\sigma)\big)"
+                  display
+                />
                 <MathFormula
                   tex="c_{\text{skip}} = \frac{\sigma_d^2}{\sigma^2 + \sigma_d^2}, \quad c_{\text{out}} = \frac{\sigma\,\sigma_d}{\sqrt{\sigma^2 + \sigma_d^2}}, \quad c_{\text{in}} = \frac{1}{\sqrt{\sigma^2 + \sigma_d^2}}, \quad c_{\text{noise}} = \tfrac14 \ln \sigma, \quad \ln\sigma \sim \mathcal{N}(-1.2,\ 1.2^2)"
                   display
                 />
+                <p style={{ fontSize: '0.79rem', margin: '0.35rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                  <MathFormula tex="c_{\text{in}}" /> normalizes input variance to 1, <MathFormula tex="c_{\text{skip}}" /> controls the identity skip, <MathFormula tex="c_{\text{out}}" /> scales the raw network output <MathFormula tex="F_\theta" /> so its regression target has unit variance, and <MathFormula tex="c_{\text{noise}}" /> compresses <MathFormula tex="\sigma" /> for timestep conditioning.
+                </p>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Low noise (σ → 0)</div>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>Low noise (σ → 0)</div>
                   <p style={{ fontSize: '0.84rem', margin: 0, lineHeight: 1.5 }}>
                     <MathFormula tex="c_{\text{skip}} \to 1,\ c_{\text{out}} \to 0" />: the denoiser passes x through and
                     the network predicts a small correction — like ε-prediction, avoiding error amplification.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
-                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>High noise (σ ≫ σ_d)</div>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>High noise (σ ≫ σ_d)</div>
                   <p style={{ fontSize: '0.84rem', margin: 0, lineHeight: 1.5 }}>
                     <MathFormula tex="c_{\text{skip}} \to 0,\ c_{\text{out}} \to \sigma_d" />: the network predicts x₀
                     directly — like x₀-prediction, avoiding the 1/√ᾱ blow-up of ε-prediction.
@@ -1184,12 +1247,20 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
           notes: (
             <>
               <p>
-                EDM reframed the zoo of DDPM/NCSN/VP/VE design choices as independent knobs: noise schedule{' '}
-                <MathFormula tex="\sigma(t) = t" />, scaling, sampler (Heun with{' '}
-                <MathFormula tex="\rho = 7" /> spacing), preconditioning, loss weighting{' '}
-                <MathFormula tex="\lambda(\sigma) = 1/c_{\text{out}}^2" /> and the training noise distribution. The
-                preconditioning is effectively a smooth interpolation between ε- and x₀-prediction — v-prediction is the
-                special case of matching weights at <MathFormula tex="\sigma = \sigma_d" />.
+                Neural networks train best when both inputs and regression targets stay near unit variance, yet in
+                diffusion the noise level <MathFormula tex="\sigma" /> spans four orders of magnitude. Karras et al.
+                (EDM, NeurIPS 2022) solved this with four analytic scalars: <MathFormula tex="c_{\text{in}}" />{' '}
+                rescales the noisy input, <MathFormula tex="c_{\text{skip}}" /> and <MathFormula tex="c_{\text{out}}" />{' '}
+                smoothly interpolate between pure skip and pure prediction, and <MathFormula tex="c_{\text{noise}}" />{' '}
+                maps <MathFormula tex="\sigma" /> to a gentle logarithmic embedding.
+              </p>
+              <p>
+                Read the two regime cards together: at tiny noise (<MathFormula tex="\sigma \to 0" />) the network
+                predicts a tiny residual like <MathFormula tex="\epsilon" />-prediction; at huge noise (
+                <MathFormula tex="\sigma \gg \sigma_d" />) it predicts <MathFormula tex="x_0" /> directly without the{' '}
+                <MathFormula tex="1/\sqrt{\bar\alpha}" /> blow-up. In this view, <MathFormula tex="v" />-prediction is a
+                matched-weight special case. EDM2 (2024) pushed the same conditioning philosophy inside every layer of
+                the network via magnitude-preserving ops and forced weight normalization.
               </p>
             </>
           ),

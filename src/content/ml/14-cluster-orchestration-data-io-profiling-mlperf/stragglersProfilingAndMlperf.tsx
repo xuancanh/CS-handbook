@@ -90,7 +90,7 @@ function StragglerAmplificationSvg() {
 
       <line x1="686" y1="38" x2="686" y2="152" stroke="var(--danger)" strokeWidth="1.6" strokeDasharray="3 3" />
       <text x="22" y="176" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        165.9 GPU-seconds wasted per step across healthy nodes → DCGM / XID quarantine drops 1 bad node &amp; restores 100% pace!
+        165.7 GPU-seconds wasted per step across healthy nodes → DCGM / XID quarantine drops 1 bad node &amp; restores 100% pace!
       </text>
     </svg>
   );
@@ -242,6 +242,19 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <StragglerAmplificationSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Worked Order-Statistics Math:</strong> If each GPU has just a{' '}
+                <strong className="mono">0.1%</strong> chance of a jitter stall on a step, across{' '}
+                <strong className="mono">1,024</strong> synchronous GPUs the probability that <em>at least one</em>{' '}
+                rank stalls is{' '}
+                <strong className="mono">1 − 0.999¹⁰²⁴ ≈ 64.1%</strong>!{' '}
+                <strong style={{ color: 'var(--text)' }}>Terms:</strong> <strong>TIM</strong> (Thermal Interface Material
+                paste between GPU die &amp; coldplate) · <strong>ECC scrub cycle</strong> (background HBM3 scan that
+                detects/corrects bit flips, briefly pausing memory banks).
+              </div>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
                 <Fragment index={1} focusMode="keep">
                   <div className="panel-box" style={{ minWidth: 0 }}>
@@ -271,11 +284,13 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              Extreme-value order statistics explain why scale magnifies variance: if each GPU&apos;s step time has even
-              a 0.1% probability of a 100 ms GC/ECC/OS-jitter stall, then across <MathFormula tex="N = 1{,}024" />{' '}
-              synchronous GPUs, the probability that <em>at least one</em> GPU stalls on any given step is{' '}
-              <MathFormula tex="1 - 0.999^{1024} \approx 64\%" />! Pinning CPUs, disabling transparent hugepage
-              compaction jitter, and quarantining degraded GPUs are mandatory at scale.
+              Walk the diagram top to bottom: Rank 0..418 and Rank 420..1023 finish compute in <strong>420 ms</strong>,
+              then burn <strong>162 ms</strong> sitting idle at the dashed <code>AllReduce Sync</code> barrier waiting on
+              one throttled GPU (Rank 419, <strong>582 ms</strong>). Multiplying 1,023 waiting GPUs by 0.162 s wastes{' '}
+              <strong>165.7 GPU-seconds on every single step</strong>—nearly 28% of fleet capacity destroyed by 0.1% of
+              the hardware! That extreme-value tax is why <MathFormula tex="1 - 0.999^{1024} \approx 64.1\%" /> of
+              steps suffer at least one stall when per-GPU jitter goes unchecked. Pinning CPU threads, disabling
+              transparent hugepage compaction stalls, and auto-quarantining degraded GPUs are mandatory at scale.
             </p>
           ),
           terms: ['Straggler Rank Amplification', 'ECC Row-Remapping'],
@@ -335,6 +350,17 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
                   </tbody>
                 </table>
               </div>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Glossary:</strong>{' '}
+                <strong>RMA</strong> (Return Merchandise Authorization—vendor hardware replacement) ·{' '}
+                <strong>BMC</strong> (Baseboard Management Controller—out-of-band power/reset chip like iDRAC/iLO) ·{' '}
+                <strong>GSP</strong> (GPU System Processor—dedicated onboard firmware microcontroller) ·{' '}
+                <strong>Flight Recorder</strong> (PyTorch ring buffer dumping last NCCL collectives before crash/hang) ·{' '}
+                <strong>dcgmi</strong> (NVIDIA Data Center GPU Manager CLI for health diagnostics).
+              </div>
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="Automated DCGM + Node Problem Detector Loop">
                   In Kubernetes (<code>dcgm-exporter</code> + <code>node-problem-detector</code> + Slurm{' '}
@@ -348,9 +374,15 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice why separating <strong>XID 31</strong> from <strong>XID 48/64/79/95</strong> saves hours of SRE
-              toil: an out-of-bounds Triton/CUDA kernel written by a researcher triggers XID 31 on whichever healthy node
-              runs it. Auto-RMAing nodes on XID 31 would quarantine your entire healthy cluster!
+              Read the XID matrix by <strong>blast radius</strong>, from benign user bugs to uncontained corruption.{' '}
+              <strong>XID 31</strong> (memory page fault) almost always reflects an out-of-bounds Triton/CUDA kernel
+              written by a user—auto-RMAing nodes on XID 31 would wipe out healthy GPUs! By contrast,{' '}
+              <strong>XID 48</strong> (uncorrectable double-bit ECC) and <strong>XID 64</strong> (HBM3 row-remapping
+              table full) mean physical memory degradation; <strong>XID 79</strong> means the GPU vanished off PCIe
+              requiring a BMC hard power-cycle; <strong>XID 95</strong> is the most dangerous for correctness because
+              corrupted tensors may already have crossed into gradients—so you must roll back to the last clean
+              checkpoint. <strong>XID 119/120</strong> flag onboard GSP firmware hangs, typically resolved by a node
+              reboot after dumping driver bug reports.
             </p>
           ),
           terms: ['NVIDIA XID Faults', 'DCGM Quarantine'],
@@ -367,10 +399,24 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <KinetoNsysTimelineSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Worked Bubble Read &amp; Terms:</strong> At{' '}
+                <strong className="mono">t=10.0 ms</strong> CPU calls <code>aten::item</code> → GPU finishes prior
+                kernel &amp; sits in a <strong className="mono">2.4 ms white gap</strong> waiting on host D2H sync →
+                next kernel finally launches at <strong className="mono">t=12.4 ms</strong>.{' '}
+                <strong style={{ color: 'var(--text)' }}>Terms:</strong> <strong>NVTX</strong> (NVIDIA Tools Extension
+                custom code-range markers) · <strong>osrt</strong> (OS runtime trace: mutexes, sleeps, syscalls) ·{' '}
+                <strong>Perfetto</strong> (browser trace viewer opened at <code>ui.perfetto.dev</code>).
+              </div>
               <div className="lab-grid-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
                 <Fragment index={1} focusMode="keep">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">PyTorch Kineto (`torch.profiler`)</div>
+                    <div className="panel-box-title">
+                      PyTorch Kineto (<code>torch.profiler</code>)
+                    </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       Kineto is PyTorch&apos;s built-in low-overhead profiler exporting Perfetto/Chrome traces. It correlates
                       Python stack frames (<code>nn.Linear</code>, <code>DataLoader.__next__</code>) directly to CUDA
@@ -380,7 +426,9 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="keep">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">NVIDIA Nsight Systems (`nsys`)</div>
+                    <div className="panel-box-title">
+                      NVIDIA Nsight Systems (<code>nsys</code>)
+                    </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <code>nsys</code> captures OS thread scheduling (<code>osrt</code>), <code>cudaStreamSynchronize</code>{' '}
                       locks, NVTX ranges, PCIe/NVLink DMA, and NCCL ring waits across ranks. If the GPU stream shows white
@@ -393,11 +441,14 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              A classic training bug caught instantly in <code>nsys</code>: logging <code>loss.item()</code> or{' '}
-              <code>torch.nonzero(mask)</code> inside every microstep forces an implicit{' '}
-              <code>cudaStreamSynchronize()</code>—stalling the CPU so it cannot enqueue the next layer&apos;s kernels
-              until the GPU finishes all prior work. Always restrict profiling capture to 2–3 steady-state steps via{' '}
-              <code>torch.cuda.cudart().cudaProfilerStart()</code> so traces stay tens of MB instead of gigabytes!
+              Walk the three horizontal swimlanes of the timeline from left to right. The top lane (CPU Python/ATen)
+              shows kernel launch calls; the middle lane (GPU Compute S0) shows Tensor Core execution; the bottom lane
+              shows overlapped H2D copies and NCCL collectives. Whenever a dashed <strong>BUBBLE</strong> appears on S0,
+              look directly <em>up</em> or <em>down</em>: directly above bubble 1 sits <code>.item()</code> (an implicit{' '}
+              <code>cudaStreamSynchronize</code> forcing CPU to wait on GPU); above bubble 2 sits a slow Python dispatch
+              gap (fixed by CUDA Graphs / <code>torch.compile</code>); directly below bubble 3 sits an unoverlapped{' '}
+              <code>ncclAllReduce</code> (fixed by bucketing gradient comms behind backward compute). Always restrict
+              capture to 2–3 steady-state steps via <code>cudaProfilerStart()</code> so traces stay tens of MB!
             </p>
           ),
           terms: ['nsys / PyTorch Kineto'],
@@ -447,6 +498,18 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
                   },
                 ]}
               />
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Glossary:</strong>{' '}
+                <strong>Warp</strong> (GPU lockstep unit of 32 threads issuing instructions together) ·{' '}
+                <strong>CTA</strong> (Cooperative Thread Array—a CUDA thread block sharing SMEM) ·{' '}
+                <strong>Scoreboard</strong> (hardware dependency tracker holding warps waiting on pending memory loads) ·{' '}
+                <strong>SMEM bank conflict</strong> (multiple threads hitting same shared-memory bank, serializing
+                reads) · <strong>Unswizzled</strong> (unscrambled SMEM layout causing bank conflicts) ·{' '}
+                <strong>TMA / cp.async</strong> (async hardware copy from HBM straight into shared memory).
+              </div>
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="invariant" title="Reading ncu Counters Correctly: Not All Stalls Are Bad!">
                   <strong>Pipe Throttle</strong> means warps are waiting because Tensor Core / FP32 pipelines are
@@ -461,10 +524,16 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              Remember the golden workflow: <strong>nsys/Kineto</strong> inspects multi-second timelines across CPU,
-              DataLoader, NCCL, and GPU streams (low ~2% overhead). <strong>ncu (Nsight Compute)</strong> replays an
-              individual kernel multiple times to collect hardware SM performance counters (very high 20–100× overhead—never
-              run <code>ncu</code> across a full training epoch or multi-node run!).
+              Follow the two-stage profiling workflow strictly: <strong>nsys/Kineto</strong> inspects multi-second
+              timelines across CPU, DataLoader, NCCL, and GPU streams at ~2% overhead, while <strong>ncu (Nsight
+              Compute)</strong> replays a single isolated kernel dozens of times to gather SM hardware counters at
+              20–100× overhead—never run <code>ncu</code> across a full epoch or multi-node job! Read the four bars in
+              the chart as distinct prescriptions: red <strong>Long Scoreboard (64%)</strong> means warps wait on HBM/L2
+              returns (fuse ops, tile into SRAM, add TMA/<code>cp.async</code>); amber <strong>Barrier (41%)</strong>{' '}
+              means imbalanced work inside a CTA stalls fast warps at <code>__syncthreads()</code>; purple{' '}
+              <strong>Short Scoreboard (28%)</strong> points to SMEM latency or bank conflicts (swizzle shared-memory
+              tiles); and green <strong>Math Pipe Throttle (52%)</strong> is actually <em>good news</em>—warps are
+              queued behind saturated Tensor Cores!
             </p>
           ),
           terms: ['ncu Warp Stall Counters'],
@@ -506,8 +575,13 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              Separating macro timeline gaps (<code>nsys</code>) from micro SM warp stalls (<code>ncu</code>) prevents
-              engineers from spending two weeks optimizing a Triton kernel that was only waiting on a Python CPU sync!
+              Treat Case 1 and Case 2 as a two-question decision tree during performance reviews. First ask:{' '}
+              <em>&ldquo;Are there white gaps between kernels on the GPU stream in <code>nsys</code>?&rdquo;</em> If
+              yes (Case 1, triggered by <code>aten::item</code>), the GPU is starved by host CPU synchronization or
+              dispatch overhead—do not touch kernel math yet! Only when kernels pack tightly back-to-back do you open{' '}
+              <code>ncu</code> (Case 2): seeing <strong>68% Long Scoreboard</strong> alongside just{' '}
+              <strong>14% Tensor Core utilization</strong> proves the kernel is memory-latency bound, not compute
+              bound—so fusion, SRAM tiling, vectorized 128-bit loads, and Hopper TMA unlock speedups.
             </p>
           ),
         },
@@ -522,7 +596,7 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
         'MLPerf Training & Inference (Offline vs. Server TTFT/TPOT SLOs, 99%/99.9% accuracy parity, benchmark gaming traps), sizing Lustre/NVMe bandwidth vs. 1,000-GPU training + checkpoint recovery budgets, and full Staff CLI forensics.',
       prerequisites: [
         'Sections 8.1.1–8.2.1 (I/O Roofline, Young–Daly Goodput, DCP, Stragglers, Kineto/nsys/ncu)',
-        'ML Ch 9–10 (TTFT, TPOT, Continuous Batching, Quantization)',
+        'ML Ch 4 (Prefill/Decode), Ch 6 (Quantization), Ch 7 (Parallelism); previews Ch 10–11 (Serving & Batching)',
       ],
       terms: [
         'MLPerf Training & Inference',
@@ -581,6 +655,22 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
                   </ul>
                 </div>
               </div>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}
+              >
+                <strong style={{ color: 'var(--text)' }}>1-Request Latency Timeline:</strong>{' '}
+                <strong className="mono">t=0 arrive → t=180 ms first token [TTFT] → +25 ms/token [TPOT]</strong>.{' '}
+                <strong style={{ color: 'var(--text)' }}>Inline Primers:</strong>{' '}
+                <strong>TTFT</strong> (Time To First Token—prefill wait) ·{' '}
+                <strong>TPOT</strong> (Time Per Output Token—inter-token decode gap) ·{' '}
+                <strong>Poisson arrival</strong> (random, bursty real-user traffic) ·{' '}
+                <strong>Chunked Prefill</strong> (splits long prompts so decode isn&apos;t blocked) ·{' '}
+                <strong>Radix prefix cache</strong> (reuses KV blocks for shared system prompts) ·{' '}
+                <strong>Disaggregated P/D</strong> (separate GPU pools for prefill vs. decode) ·{' '}
+                <strong>ROUGE/F1</strong> (summary/QA overlap metrics) ·{' '}
+                <strong>Speculative decoding</strong> (small draft model proposes tokens verified in parallel).
+              </div>
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)', background: 'var(--danger-soft)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
@@ -607,10 +697,16 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              In MLPerf Training, note why <strong>Closed Division</strong> forbids altering optimizer math or batch
-              schedules beyond approved rules: otherwise a vendor could claim a 2× speedup simply by training on easier
-              samples or lowering validation accuracy! Always inspect both <strong>Time-to-Accuracy</strong> and{' '}
-              <strong>System Power (MLPerf Power)</strong> when comparing clusters.
+              Compare the three MLPerf modes like a skeptical buyer reviewing vendor slides. <strong>Training</strong>{' '}
+              reports <em>Time-to-Train</em> to a fixed target validation metric—never raw FLOPs—and its{' '}
+              <strong>Closed Division</strong> locks model architecture and optimizer rules so nobody wins by dropping
+              quality. <strong>Inference Offline</strong> pours the entire prompt set into the engine at once to chase
+              peak tokens/sec with huge batches, whereas <strong>Inference Server</strong> fires a bursty Poisson stream
+              requiring p99 TTFT and p99 TPOT SLOs on every interactive query simultaneously. Finally, check both the{' '}
+              <strong>99% vs. 99.9% accuracy gate</strong> (INT4 often fails 99.9% on reasoning/code, pushing teams to
+              FP8 or mixed-precision NVFP4) and the <strong>5 gaming traps</strong>—especially uncounted tokenization,
+              pre-warmed Radix caches, and cherry-picked fixed 512-token prompts. Also inspect{' '}
+              <strong>MLPerf Power</strong> (tokens/sec/Watt) when comparing datacenter TCO.
             </p>
           ),
           terms: ['MLPerf Training & Inference', 'Offline vs. Server Scenario', '99% vs. 99.9% Accuracy Parity', 'Benchmark Gaming Traps'],
@@ -637,18 +733,18 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
                   },
                   {
                     label: '2. Checkpoint State & Local NVMe Burst Tier (70B AdamW + RNG)',
-                    tex: String.raw`S_{\text{ckpt}} \approx 70\text{B} \times 16\text{ B} = 1.12\text{ TB (1 replica)} \implies \text{per node (125 nodes)} \approx 9\text{ GB/node (or } 4\text{ TB w/ multi-gen)}`,
-                    note: 'Wait: if DP=16 replicates or stores separate optimizer shards across 125 nodes (e.g. ZeRO-1/FSDP + DCP deduplication), unique state is ~1.12–2.8 TB. Local 30 TB NVMe per node absorbs Stage-2 snapshot in <2 s!',
+                    tex: String.raw`S_{\text{ckpt}} = 70\text{B}\times 16\text{ B} = 1{,}120\text{ GB (1.12 TB unique)} \xrightarrow{\times 2.5\text{ envelope}} 2{,}800\text{ GB (2.80 TB)}`,
+                    note: 'Exact arithmetic: 16 B/param (BF16 weights + BF16 grads + FP32 master/m/v) = 1,120 GB unique. Applying a 2.5× planning factor (2 retained checkpoint generations + RNG/optimizer metadata/staging) gives 1,120 × 2.5 = 2,800 GB = 2.80 TB, or 22.4 GB/node across 125 nodes (8.96 GB/node unique). Local 30 TB NVMe absorbs Stage-2 snapshots in <2 s!',
                   },
                   {
                     label: '3. Async Background Flush to Shared Lustre (15-min Cadence, 50% Duty)',
                     tex: String.raw`\text{BW}_{\text{flush}} = \frac{2{,}800\text{ GB}}{450\text{ s}} \approx \mathbf{6.2\text{ GB/s}} \;\text{(jittered across nodes)}`,
-                    note: 'Rate-limiting async uploads over 7.5 min avoids write storms on Lustre OSTs.',
+                    note: '15-min cadence = 900 s; draining 2,800 GB over 50% duty (450 s = 7.5 min) requires 6.22 GB/s sustained—rate-limited to prevent write storms on Lustre OSTs.',
                   },
                   {
                     label: '4. Cold Cluster Recovery Read SLA (1,000 GPUs Reload in ≤ 180 s)',
-                    tex: String.raw`\text{BW}_{\text{recovery}} = \frac{2{,}800\text{ GB}}{180\text{ s}} = 15.6\text{ GB/s} \quad\text{(or }\mathbf{120+\text{ GB/s}}\text{ for 405B 6.5 TB + container pulls in 60 s!)}`,
-                    note: 'Design Target: 150–250 GB/s parallel Lustre/WEKA + 25 GB/s local NVMe/node covers ingest, async flush, and sub-minute recovery simultaneously with 2× headroom!',
+                    tex: String.raw`\text{BW}_{\text{recovery}} = \frac{2{,}800\text{ GB}}{180\text{ s}} = 15.6\text{ GB/s} \quad\text{(or }\mathbf{120+\text{ GB/s}}\text{ for 405B 6.48 TB + container pulls in 60 s!)}`,
+                    note: 'For 405B: 405B × 16 B = 6,480 GB ÷ 60 s = 108 GB/s (120+ GB/s incl. startup reads). Design Target: 150–250 GB/s parallel Lustre/WEKA + 25 GB/s local NVMe/node covers ingest, async flush, and sub-minute recovery simultaneously with ~2× headroom!',
                   },
                 ]}
               />
@@ -664,10 +760,15 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice the sizing asymmetry: training data ingest for text is modest (~20–40 GB/s for 1,000 GPUs), whereas
-              <strong>simultaneous cold-boot container pulls, checkpoint recovery reads, and multi-TB DCP flushes</strong>{' '}
-              drive peak Lustre/NVMe-oF requirements. Keeping a 1–2 TB local NVMe burst tier on every GPU node plus
-              node-local container images cuts shared Lustre pressure by 5–10×!
+              Walk the 4-step sizing budget as a <strong>max-over-modes</strong> problem rather than adding average
+              loads blindly. Step 1 gives steady-state training data ingest (<strong>40 GB/s</strong> across 1,000 GPUs),
+              which looks modest because shard reads hit local NVMe cache. Step 2 derives exact checkpoint size (
+              <code>70B × 16 B = 1,120 GB</code> unique, scaled <code>×2.5 = 2,800 GB</code> for two retained
+              generations plus metadata/staging). Step 3 spreads that async flush over 450 s (half of a 15-min window)
+              for just <strong>6.2 GB/s</strong> background write pressure. Step 4 reveals the real bottleneck:{' '}
+              <strong>cold recovery bursts</strong>—reloading 2.8 TB in 180 s takes 15.6 GB/s, while a 405B model (
+              <code>6,480 GB</code>) in 60 s demands <strong>108 GB/s</strong> (120+ GB/s with startup overhead). Pairing
+              node-local NVMe burst tiers and baked container images cuts shared-Lustre spike pressure by 5–10×!
             </p>
           ),
           terms: ['Lustre / NVMe Recovery Sizing'],
@@ -720,9 +821,14 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              Note why <code>lfs getstripe</code> matters for DCP / large shards: if a 50 GB file lands with stripe count
-              = 1 on a single Lustre OST (Object Storage Target), every rank reading or writing that file funnels
-              through one storage server NIC instead of striping across all OSTs!
+              Bookmark this 4-step CLI sequence as your bottom-up incident runbook—never jump to step 4 before ruling
+              out steps 1–3. First run <code>dmesg</code>, <code>nvidia-smi</code>, and <code>dcgmi diag -r 3</code> to
+              verify you are not chasing a thermal cap, PCIe link downgrade, or uncorrectable XID fault. Second verify
+              Lustre server health and stripe width: if <code>lfs getstripe</code> reveals <code>stripe_count = 1</code>{' '}
+              on a 50 GB checkpoint or shard, every node funnels through a single OST (Object Storage Target) NIC instead
+              of striping across the parallel filesystem! Third run <code>nsys</code> over 2–3 steady-state steps to
+              expose host sync bubbles or unoverlapped NCCL waits. Only when hardware, storage, and macro timelines are
+              clean do you invoke high-overhead <code>ncu</code> on one filtered kernel (<code>-c 5</code>).
             </p>
           ),
         },
@@ -735,11 +841,14 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           visual: <ClusterIoProfilingMlperfLab />,
           notes: (
             <p>
-              Explore Tab 3 in particular: inject a single <em>Thermal Clock Cap</em> or <em>XID 64 ECC Row-Remap</em>{' '}
-              on 1 rank out of 1,024 GPUs, observe fleet efficiency plunge, then toggle{' '}
-              <strong>Automated DCGM/XID Quarantine</strong> to watch hot-spare swapping restore ~99% efficiency! Also
-              test why <em>INT4 AWQ</em> fails the MLPerf 99.9% high-accuracy parity gate even when throughput looks
-              great.
+              Use all three tabs together to connect Chapters 7 and 8 end-to-end. On <strong>Tab 1 (I/O Roofline)</strong>{' '}
+              compare raw small-file JPEGs against compacted shards + DALI. On <strong>Tab 2 (Young–Daly)</strong>{' '}
+              verify how cutting save stall <code>δ</code> lifts Effective Goodput (η) and Effective MFU. Finally, focus
+              on <strong>Tab 3 (Stragglers &amp; MLPerf)</strong>: inject a <em>Thermal Clock Cap</em> or{' '}
+              <em>XID 64 ECC Row-Remap</em> on just 1 rank out of 1,024 GPUs, watch fleet efficiency plunge, then toggle{' '}
+              <strong>Automated DCGM/XID Quarantine</strong> ON to see hot-spare swapping restore ~99% pace! Also
+              toggle <em>INT4 AWQ</em> under <em>Server</em> mode to observe how aggressive quantization misses the
+              MLPerf 99.9% high-accuracy parity gate even when raw tok/s looks tempting.
             </p>
           ),
         },
@@ -782,9 +891,16 @@ export const stragglersProfilingAndMlperfTopic: Topic = {
           ),
           notes: (
             <p>
-              With AI Cluster Orchestration, Data/Checkpoint I/O, GPU Profiling, and MLPerf Benchmarking mastered, Chapter
-              9 next turns to <strong>Mixture-of-Experts (MoE) &amp; Frontier Architectures</strong>—where Expert
-              Parallelism All-to-All stragglers and DeepSeek MLA directly build on Chapters 7 and 8!
+              This capstone review ties together every invariant from Chapter 8 into one real Staff-level audit. On the
+              training report, notice the 20-point chasm between 54% <code>MFU_step</code> and 34%{' '}
+              <code>MFU_effective</code>: never fix that by tuning kernels—both synchronous 7-minute checkpoints and a
+              fail-slow <strong>XID 64</strong> straggler on Rank 211 are stealing fleet Goodput directly! Fix them
+              with PyTorch DCP async snapshots at Young–Daly <MathFormula tex="T^*" /> plus automated DCGM/XID
+              quarantine and hot-spare swap. On the inference report, catch both MLPerf traps immediately: Offline
+              batch throughput says nothing about interactive Poisson TTFT/TPOT SLOs, and INT4 typically clears only
+              the 99% parity tier rather than 99.9%. Chapter 9 next moves up the stack to{' '}
+              <strong>Mixture-of-Experts (MoE) &amp; Frontier Architectures</strong>—building directly on these
+              parallelism, straggler, and memory foundations!
             </p>
           ),
         },

@@ -54,15 +54,15 @@ function MemoryHierarchyGapSvg() {
           tone: 'ok',
         },
         {
-          title: 'Dynamic Random-Access Memory (DRAM)',
+          title: 'Main Memory (DRAM)',
           cap: '16 GiB – 512 GiB',
           blk: 'B = 64 B / 4 KiB page',
           lat: '~80 – 100 ns',
           tone: 'accent',
         },
         {
-          title: 'Non-Volatile Memory Express (NVMe)',
-          cap: '1 TB – 64 TB Solid-State Drive (SSD)',
+          title: 'NVMe Solid-State Drive (SSD)',
+          cap: '1 TB – 64 TB (SSD)',
           blk: 'B = 4 KiB – 128 KiB',
           lat: '~50 – 150 µs',
           tone: 'warn',
@@ -158,8 +158,8 @@ function AggarwalVitterModelSvg() {
       {[0, 1, 2, 3].map((b) => (
         <g key={`blk-${b}`}>
           <rect x={42 + b * 66} y="106" width="58" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.3" />
-          <text x={71 + b * 66} y="128" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-            B items
+          <text x={71 + b * 66} y="128" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            B rec
           </text>
         </g>
       ))}
@@ -180,8 +180,8 @@ function AggarwalVitterModelSvg() {
         Holds M / B resident blocks
       </text>
       <rect x="426" y="106" width="188" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.3" />
-      <text x="520" y="128" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Random access here costs 0 I/O
+      <text x="520" y="128" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        0 I/O random access inside M
       </text>
 
       {/* CPU */}
@@ -369,7 +369,7 @@ function PageCacheVsDirectIoSvg() {
         NVMe SSD
       </text>
       <text x="88" y="120" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Solid-State Drive
+        Block storage
       </text>
 
       <line x1="136" y1="107" x2="162" y2="107" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#algo9-dio-bad)" />
@@ -392,8 +392,8 @@ function PageCacheVsDirectIoSvg() {
         Copy #2
       </text>
 
-      <text x="218" y="160" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        2× RAM waste + Least Recently Used (LRU) thrash + writeback stalls
+      <text x="218" y="160" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        2× RAM + LRU cache thrashing + writeback stalls
       </text>
 
       {/* Right: O_DIRECT */}
@@ -402,25 +402,25 @@ function PageCacheVsDirectIoSvg() {
         B. O_DIRECT + User-Space Double-Buffered Pool
       </text>
 
-      <rect x="446" y="84" width="110" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="501" y="104" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="446" y="84" width="100" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="496" y="104" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         NVMe SSD
       </text>
-      <text x="501" y="120" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="496" y="120" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         4 KiB aligned
       </text>
 
-      <line x1="556" y1="107" x2="634" y2="107" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo9-dio-ok)" />
-      <rect x="562" y="79" width="66" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="595" y="93" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="546" y1="107" x2="640" y2="107" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo9-dio-ok)" />
+      <rect x="552" y="79" width="82" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="593" y="93" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Direct DMA
       </text>
 
-      <rect x="640" y="84" width="158" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="719" y="104" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="646" y="84" width="152" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="722" y="104" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         User Buffer Pool (M)
       </text>
-      <text x="719" y="120" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="722" y="120" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Buf A compute || Buf B I/O
       </text>
 
@@ -495,7 +495,52 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           takeaway:
             'Because every cache and storage boundary transfers contiguous blocks of size B, sequential scans cost Θ(N/B) transfers while random pointer chasing degrades to Θ(N) transfers.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.25rem' }}>
+                  Why Jumping Randomly in a 100 GB File Is 1,000× Slower Than Scanning
+                </div>
+                <p style={{ margin: '0 0 0.45rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  Imagine a library warehouse storing 100 GB of books in crates of <strong>B</strong> books each. To
+                  grab one random book, the forklift still hauls an entire crate and ignores the other{' '}
+                  <strong>B − 1</strong> books. Reading a shelf straight through keeps every book in the crate.
+                </p>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: '0.45rem',
+                    fontSize: '0.76rem',
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  <div style={{ minWidth: 0, padding: '0.32rem 0.48rem', borderRadius: 6, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                    <strong>N</strong> = total items (ex: <strong>1,000</strong>)
+                  </div>
+                  <div style={{ minWidth: 0, padding: '0.32rem 0.48rem', borderRadius: 6, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                    <strong>M</strong> = fast memory (ex: <strong>100</strong>)
+                  </div>
+                  <div style={{ minWidth: 0, padding: '0.32rem 0.48rem', borderRadius: 6, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                    <strong>B</strong> = block size (ex: <strong>10</strong>/crate)
+                  </div>
+                  <div style={{ minWidth: 0, padding: '0.32rem 0.48rem', borderRadius: 6, background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+                    <strong>1 I/O</strong> = move 1 block of B
+                  </div>
+                  <div style={{ minWidth: 0, padding: '0.32rem 0.48rem', borderRadius: 6, background: 'var(--ok-soft)', border: '1px solid var(--ok-border)', color: 'var(--ok)' }}>
+                    <strong>scan(N)</strong> = N/B = <strong>100 I/Os</strong>
+                  </div>
+                  <div style={{ minWidth: 0, padding: '0.32rem 0.48rem', borderRadius: 6, background: 'var(--accent-soft)', border: '1px solid var(--accent-border)', color: 'var(--accent)' }}>
+                    <strong>sort(N)</strong> = (N/B)log<sub>M/B</sub>(N/B) = <strong>200</strong>
+                  </div>
+                </div>
+              </div>
               <MemoryHierarchyGapSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -528,14 +573,25 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that the exact same physics governs L1/L2 CPU cache lines (<MathFormula tex="B = 64\text{ B}" />),
-                Translation Lookaside Buffer (TLB) virtual pages (<MathFormula tex="B = 4\text{ KiB}" />), and NVMe SSD
-                pages (<MathFormula tex="B = 4\text{ KiB} \text{–} 128\text{ KiB}" />).
+                Introductory algorithms courses pretend every memory read costs one unit of time, whether it hits a
+                register or a disk drive. That shortcut breaks completely once your dataset exceeds fast memory. Think
+                of a warehouse storing books inside crates of size <MathFormula tex="B" />: fetching one random book
+                still dispatches the forklift for the entire crate, wasting <MathFormula tex="B - 1" /> neighbors, while
+                reading straight down a shelf uses every single item you paid to carry.
+              </p>
+              <p>
+                Follow the hierarchy diagram from left to right. Every boundary—CPU cache lines (64 B), memory pages
+                (4 KiB), and NVMe SSD blocks (4–128 KiB)—moves contiguous chunks, and miss latency jumps by up to
+                100,000×. Plugging tiny numbers into the cheat sheet shows the payoff: with{' '}
+                <MathFormula tex="N = 1{,}000" />, <MathFormula tex="M = 100" />, and <MathFormula tex="B = 10" />, a
+                sequential scan needs only 100 block transfers (I/Os), and optimal sorting needs roughly{' '}
+                <MathFormula tex="(N/B)\log_{M/B}(N/B) = 100 \cdot \log_{10}(100) = 200" /> I/Os.
               </p>
               <Callout kind="invariant" title="Uniform Cost vs. Block I/O Cost">
                 An <MathFormula tex="O(N \log N)" /> algorithm with <MathFormula tex="\Theta(N \log N)" /> random jumps
                 on disk can run <strong>orders of magnitude slower</strong> than an{' '}
                 <MathFormula tex="O(N \log N)" /> algorithm that streams in <MathFormula tex="\Theta(N/B)" /> blocks.
+                Next, we formalize this picture as the Aggarwal–Vitter <MathFormula tex="(M, B)" /> model.
               </Callout>
             </>
           ),
@@ -607,13 +663,30 @@ export const externalMemoryIoAndSortingTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how huge <MathFormula tex="\log_{M/B}(N/B)" /> compression is in practice: if{' '}
-              <MathFormula tex="M = 4\text{ GiB}" /> and <MathFormula tex="B = 64\text{ KiB}" />, then{' '}
-              <MathFormula tex="M/B = 65{,}536" />—so <MathFormula tex="4\text{ TiB}" /> of data has{' '}
-              <MathFormula tex="N/B \approx 6.7 \times 10^7" />, which needs{' '}
-              <MathFormula tex="\log_{65536}(6.7 \times 10^7) &lt; 2" /> passes!
-            </p>
+            <>
+              <p>
+                The Aggarwal–Vitter model deliberately simplifies hardware to highlight the true bottleneck. Because CPU
+                comparisons take nanoseconds while storage transfers take tens of microseconds, the model treats all
+                computation inside fast memory <MathFormula tex="M" /> as free and counts <em>only</em> how many{' '}
+                <MathFormula tex="B" />-item blocks cross the wire between slow storage and <MathFormula tex="M" />.
+              </p>
+              <p>
+                Walk through the three derivation steps above to see why sorting cannot beat{' '}
+                <MathFormula tex="\Theta((N/B)\log_{M/B}(N/B))" />. Step 1 counts all distinguishable input orderings
+                after assuming each block arrives pre-sorted. Step 2 bounds how many outcomes a single block read can
+                separate when merged with the <MathFormula tex="M - B" /> records already sitting in memory. Step 3
+                takes base-2 logarithms and simplifies with Stirling’s approximation, turning the familiar binary{' '}
+                <MathFormula tex="\log_2" /> into the much flatter <MathFormula tex="\log_{M/B}" />.
+              </p>
+              <p>
+                That base change is enormous in practice. If <MathFormula tex="M = 4\text{ GiB}" /> and{' '}
+                <MathFormula tex="B = 64\text{ KiB}" />, then <MathFormula tex="M/B = 65{,}536" />—so sorting{' '}
+                <MathFormula tex="4\text{ TiB}" /> (<MathFormula tex="N/B \approx 6.7 \times 10^7" /> blocks) needs{' '}
+                <MathFormula tex="\log_{65536}(6.7 \times 10^7) &lt; 2" /> merge passes! Meanwhile, B-trees match the{' '}
+                <MathFormula tex="\log_B N" /> search bound, and arbitrary permutations either touch{' '}
+                <MathFormula tex="N" /> random blocks or tag and sort items in <MathFormula tex="\text{sort}(N)" />.
+              </p>
+            </>
           ),
           references: [
             {
@@ -664,9 +737,9 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           ),
           notes: (
             <p>
-              Whenever you see <MathFormula tex="N \gg M" /> in storage systems, ask whether accesses are{' '}
-              <MathFormula tex="\Theta(N/B)" /> sequential, <MathFormula tex="\Theta(\text{sort}(N))" /> batched, or{' '}
-              <MathFormula tex="\Theta(N)" /> unbatched random I/Os.
+              Before picking an option, compare how many useful records come back from each single block fetch across
+              all three access patterns: reading neighbors straight down a file, sorting through{' '}
+              <MathFormula tex="M/B" /> memory blocks, and hopping to an arbitrary next pointer in RAM-less storage.
             </p>
           ),
         },
@@ -697,7 +770,23 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           takeaway:
             'Allocating k = M/B − 1 single-block input buffers and 1 output block buffer reduces merge depth to ⌈log_k(N/M)⌉, matching the optimal Θ((N/B) log_{M/B}(N/B)) I/O bound.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--ok-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--ok)' }}>Plain-English Fan-In Intuition:</strong> If fast memory holds{' '}
+                <strong className="mono">M = 10</strong> blocks of size <strong className="mono">B = 1</strong>, keep{' '}
+                <strong>9 input buffers</strong> (each reading one sorted run) and <strong>1 output buffer</strong>{' '}
+                (writing the merged result). So fan-in is <strong className="mono">k = M/B − 1 = 9</strong>—you merge 9
+                runs at once instead of just 2!
+              </div>
               <KWayMergeSvg />
               <Derivation
                 title="Exact I/O Count for Two-Phase k-Way External Merge Sort"
@@ -747,11 +836,31 @@ export const externalMemoryIoAndSortingTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              If <MathFormula tex="N/M \le M/B - 1" /> (i.e., <MathFormula tex="N \lesssim M^2 / B" />), external merge
-              sort completes in <strong>just one merge pass</strong>! For <MathFormula tex="M = 4\text{ GiB}" /> and{' '}
-              <MathFormula tex="B = 1\text{ MiB}" />, <MathFormula tex="M^2/B = 16\text{ TiB}" /> sorts in 2 passes total.
-            </p>
+            <>
+              <p>
+                Now let us build an algorithm that actually achieves the Aggarwal–Vitter sorting lower bound. Why can we
+                not run standard binary merge sort on disk? Binary merge reads only two sorted lists at a time, which
+                leaves almost all of fast memory <MathFormula tex="M" /> sitting empty and forces{' '}
+                <MathFormula tex="\lceil \log_2(N/M) \rceil" /> slow trips over the entire dataset.
+              </p>
+              <p>
+                Look at the two-phase diagram above. In Phase 1, you load <MathFormula tex="M" /> records at a time,
+                sort them in memory for zero external I/O, and write out <MathFormula tex="\lceil N/M \rceil" /> sorted
+                runs (reading and writing each block once, so <MathFormula tex="2\lceil N/B \rceil" /> I/Os total). In
+                Phase 2, you carve memory into <MathFormula tex="M/B" /> block-sized buffers: one block gathers outgoing
+                sorted keys, and the remaining <MathFormula tex="k = M/B - 1" /> blocks stream the heads of{' '}
+                <MathFormula tex="k" /> runs simultaneously. A tiny in-memory loser tree picks the next smallest key in{' '}
+                <MathFormula tex="\lceil \log_2 k \rceil" /> comparisons with fewer swaps and branch misses than a
+                regular heap.
+              </p>
+              <p>
+                Whenever <MathFormula tex="N/M \le M/B - 1" /> (roughly <MathFormula tex="N \le M^2/B" />), Phase 2
+                finishes in <strong>a single merge pass</strong>! For example, <MathFormula tex="M = 4\text{ GiB}" />{' '}
+                and <MathFormula tex="B = 1\text{ MiB}" /> can sort <MathFormula tex="16\text{ TiB}" /> in just two
+                full reads and writes of the file. Next, we ask whether Phase 1 can produce even fewer, longer initial
+                runs from the same memory budget.
+              </p>
+            </>
           ),
           references: [
             {
@@ -778,7 +887,23 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           takeaway:
             'Replacement Selection produces runs of expected length 2M on uniform random keys (and up to N on nearly sorted inputs), halving initial run count before merging.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Tiny Snowplow Example (M = 3 slots):</strong> Heap starts with{' '}
+                <code className="mono">[6, 14, 22]</code>. Emit <strong>6</strong>; incoming <strong>3 &lt; 6</strong>{' '}
+                is too small for Run 1, so it <em>freezes</em> for Run 2. Next emit <strong>14</strong>; incoming{' '}
+                <strong>18 ≥ 14</strong> stays <em>active</em>! Run 1 reaches <strong>5 items</strong> from only 3
+                memory slots—and averages <strong>2M</strong> on random data.
+              </div>
               <CodeWalkthrough
                 title="Replacement Selection Run Generator (Active vs. Frozen Heap)"
                 filename="replacement_selection.py"
@@ -841,11 +966,30 @@ export const externalMemoryIoAndSortingTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Replacement Selection shines historically on sequential magnetic tapes (where halving runs cuts tape
-              rewinds) and whenever inputs have strong pre-existing order (reducing <MathFormula tex="N/M" /> runs down
-              toward 1!).
-            </p>
+            <>
+              <p>
+                A straightforward Phase 1 reads <MathFormula tex="M" /> keys, sorts them, flushes a run of length{' '}
+                <MathFormula tex="M" />, and empties memory completely. Replacement Selection asks a cleverer question:
+                as soon as we emit the smallest key from our <MathFormula tex="M" />-slot heap, why not read the next
+                incoming key right away? If that newcomer is at least as large as the key we just emitted, it still fits
+                in the current sorted run—so the run keeps growing past <MathFormula tex="M" />.
+              </p>
+              <p>
+                Walk through the Python code above to see the neat trick that avoids rebuilding the heap. Every entry
+                stores a pair <code>(run_id, key)</code>. Line 20 tags newcomers smaller than <code>min_key</code> with{' '}
+                <code>cur_run + 1</code>, effectively parking them in a frozen partition at the back of the same
+                priority queue. Only after every active <code>cur_run</code> element leaves does the popped{' '}
+                <code>run_id</code> tick forward (lines 16–18), seamlessly starting the next run.
+              </p>
+              <p>
+                Knuth explained the expected <MathFormula tex="2M" /> length with a snowplow circling a track of
+                circumference <MathFormula tex="M" /> as snow falls evenly: at steady state, half the heap holds frozen
+                snow behind the plow and half holds active snow ahead, so sweeping <MathFormula tex="M" /> slots clears{' '}
+                <MathFormula tex="2M" /> keys—and on nearly sorted data, runs can stretch all the way to{' '}
+                <MathFormula tex="N" />. On modern NVMe SSDs, however, if a single merge pass already fits, engines like
+                DuckDB often favor cache-friendly SIMD quicksort or radix sort over pointer-heavy heaps.
+              </p>
+            </>
           ),
           references: [
             {
@@ -866,7 +1010,23 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           takeaway:
             'Using O_DIRECT with an explicit user-space double-buffered pool avoids OS page-cache duplication and overlaps block I/O with in-memory merging at k = M/(2B) − 1.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--warn-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--warn)' }}>Plain-English Terms:</strong>{' '}
+                <strong>OS page cache double-buffering</strong> happens when Linux keeps its own hidden RAM copy of
+                temporary run files that your sorter already buffers—wasting 2× RAM and stalling on flush bursts.{' '}
+                <strong>O_DIRECT</strong> is a file-open flag telling the OS to DMA page-aligned blocks straight into
+                your user buffer pool, skipping that hidden copy.
+              </div>
               <PageCacheVsDirectIoSvg />
               <MetricChart
                 title="Buffered OS Page Cache vs. O_DIRECT + Async Double-Buffering (Qualitative Profile)"
@@ -924,11 +1084,32 @@ export const externalMemoryIoAndSortingTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="production" title="Choosing Block Size B for SSDs vs. Spinning Disks">
-              Although physical flash pages are 4 KiB–16 KiB, production external sorters choose logical transfer blocks{' '}
-              <MathFormula tex="B = 256\text{ KiB} \text{–} 2\text{ MiB}" /> so NVMe command submission and syscall
-              overhead stay amortized while <MathFormula tex="M/B" /> still easily exceeds <MathFormula tex="10^3" />!
-            </Callout>
+            <>
+              <p>
+                On paper, <MathFormula tex="k" />-way merge sort only worries about disk block count. On a real Linux
+                server, however, calling ordinary <code>read()</code> and <code>write()</code> silently routes every
+                block through the Operating System (OS) page cache. That cache is wonderful for small files read
+                repeatedly, but terrible for giant one-pass merge runs: as shown on the left side of the diagram, every
+                block is copied twice—once into kernel RAM and once into your user-space buffer—doubling memory use,
+                evicting genuinely hot application pages, and triggering sudden writeback stalls when dirty pages hit
+                kernel limits.
+              </p>
+              <p>
+                The right side fixes this with <code>O_DIRECT</code> plus explicit user-space double buffering. Passing{' '}
+                <code>O_DIRECT</code> asks the storage controller to transfer aligned blocks straight into your{' '}
+                <MathFormula tex="M" />-byte pool via Direct Memory Access (DMA). Giving each stream two{' '}
+                <MathFormula tex="B" />-sized buffers lets the CPU merge from Buffer A while <code>io_uring</code>{' '}
+                refills Buffer B in the background. Cutting fan-in from <MathFormula tex="M/B" /> to{' '}
+                <MathFormula tex="M/(2B)" /> barely affects <MathFormula tex="\log_{M/B}(N/B)" /> while keeping the
+                CPU and SSD busy together.
+              </p>
+              <Callout kind="production" title="Choosing Block Size B for SSDs vs. Spinning Disks">
+                Although physical flash pages are 4 KiB–16 KiB, production external sorters choose logical transfer
+                blocks <MathFormula tex="B = 256\text{ KiB} \text{–} 2\text{ MiB}" /> so NVMe command submission and
+                syscall overhead stay amortized while <MathFormula tex="M/B" /> still easily exceeds{' '}
+                <MathFormula tex="10^3" />!
+              </Callout>
+            </>
           ),
         },
         {
@@ -971,8 +1152,9 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           ),
           notes: (
             <p>
-              Always account for both kernel page-cache overhead and double-buffer pairs when sizing <MathFormula tex="M" />{' '}
-              in containerized data pipelines!
+              Trace where every temporary run block actually resides in memory when a process uses standard{' '}
+              <code>read()</code> and <code>write()</code> inside a strict container cap. Ask which layers hold a copy
+              before picking how <code>O_DIRECT</code> changes the footprint.
             </p>
           ),
         },

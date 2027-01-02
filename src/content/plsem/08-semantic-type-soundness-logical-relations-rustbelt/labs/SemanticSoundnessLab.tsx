@@ -142,7 +142,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { id: 'single-root-disjoint', label: 'Two &mut roots conflict on overlap; one raw root p with disjoint ranges passes Miri' },
       { id: 'raw-ptrs-unchecked', label: 'Miri skips Tree Borrows checks inside unsafe blocks' },
       { id: 'ffi-needs-arc', label: 'Slices can only be split safely using Arc<Mutex<[u8]>>' },
-      { id: 'miri-rejects-add', label: 'Pointer `.add(mid)` is always UB under Tree Borrows' },
+      { id: 'miri-rejects-add', label: 'Pointer .add(mid) is always UB under Tree Borrows' },
     ],
     truth: 'single-root-disjoint',
     stepSummaries: [

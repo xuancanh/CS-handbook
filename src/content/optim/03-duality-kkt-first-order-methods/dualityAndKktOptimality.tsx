@@ -8,6 +8,105 @@ import {
   StateTrace,
 } from '@/primitives';
 
+const GRID_2_STYLE = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gap: '0.75rem',
+} as const;
+
+function BudgetShadowPriceSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 206"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Everyday intuition comparing a hard budget fence at x = 1 with a smooth toll fee that prices every unit past the fence"
+    >
+      {/* Left: Hard Wall */}
+      <rect x="14" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="30" y="34" fontSize="11.5" fontWeight="700" fill="var(--accent)">
+        A. Everyday Hard Rule: “Do Not Spend Past $1”
+      </text>
+      <text x="30" y="51" fontSize="9.8" fill="var(--text-muted)">
+        Your dream spot is x = 3, but a brick wall at x = 1 blocks you completely
+      </text>
+
+      {/* Road / number line */}
+      <line x1="44" y1="146" x2="372" y2="146" stroke="var(--border-strong)" strokeWidth="2" />
+      <rect x="180" y="72" width="192" height="74" rx="6" fill="var(--danger-soft)" opacity="0.55" />
+      <line x1="180" y1="68" x2="180" y2="154" stroke="var(--danger)" strokeWidth="3" />
+      <text x="112" y="92" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">
+        Allowed (x ≤ 1)
+      </text>
+      <text x="276" y="92" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--danger)">
+        Blocked Wall (cost = +∞)
+      </text>
+
+      {/* Best allowed vs dream spot */}
+      <circle cx="180" cy="146" r="6" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
+      <text x="180" y="169" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Best allowed: x* = 1
+      </text>
+      <circle cx="322" cy="146" r="6" fill="var(--accent)" opacity="0.85" />
+      <text x="322" y="169" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Dream: x = 3
+      </text>
+      <text x="251" y="133" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+        Regret = (1 − 3)² = 4
+      </text>
+
+      {/* Right: Soft Toll / Price */}
+      <rect x="420" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="436" y="34" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+        B. Dual Trick: Replace the Wall With a Fair Toll (λ)
+      </text>
+      <text x="436" y="51" fontSize="9.8" fill="var(--text-muted)">
+        Pay λ dollars per unit past x = 1; earn a λ rebate per unit under x = 1
+      </text>
+
+      {/* Price scale */}
+      <rect x="444" y="68" width="338" height="36" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="613" y="90" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Total cost = (x − 3)² + λ · (x − 1)
+      </text>
+
+      {/* Three toll scenarios */}
+      <rect x="444" y="116" width="104" height="62" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="496" y="135" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        λ = 0 (free)
+      </text>
+      <text x="496" y="152" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        Picks x = 3
+      </text>
+      <text x="496" y="167" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Low bound = 0
+      </text>
+
+      <rect x="561" y="116" width="104" height="62" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="613" y="135" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        λ* = 4 (exact!)
+      </text>
+      <text x="613" y="152" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        Picks x = 1
+      </text>
+      <text x="613" y="167" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Bound = 4 = p*
+      </text>
+
+      <rect x="678" y="116" width="104" height="62" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="730" y="135" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        λ = 6 (too high)
+      </text>
+      <text x="730" y="152" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        Over-rebates x = 0
+      </text>
+      <text x="730" y="167" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Bound drops to 3
+      </text>
+    </svg>
+  );
+}
+
 function LagrangianRelaxationSvg() {
   return (
     <svg
@@ -73,6 +172,92 @@ function LagrangianRelaxationSvg() {
   );
 }
 
+function DualParabolaWorkedSvg() {
+  // g(lambda) = 4 - (lambda - 4)^2 / 4 for lambda in [0, 8]
+  // map lam in [0, 8] -> [66, 368], val in [0, 5] -> [176, 68]
+  const mapL = (lam: number) => 66 + lam * 37.75;
+  const mapV = (val: number) => 176 - val * 21.6;
+  const pts: string[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const lam = (8 * i) / 40;
+    const g = 4 - ((lam - 4) ** 2) / 4;
+    pts.push(`${mapL(lam).toFixed(1)},${mapV(g).toFixed(1)}`);
+  }
+
+  return (
+    <svg
+      viewBox="0 0 820 208"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Concave dual curve g(lambda) = 4 - (lambda - 4)^2 / 4 peaking at lambda* = 4 with d* = 4 matching primal p* = 4, and shadow price perturbation illustration"
+    >
+      {/* Left: Concave Dual Curve */}
+      <rect x="14" y="10" width="386" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="30" y="33" fontSize="11.3" fontWeight="700" fill="var(--ok)">
+        A. Dual Function g(λ) = 4 − (λ − 4)² / 4
+      </text>
+      <text x="30" y="49" fontSize="9.6" fill="var(--text-muted)">
+        Upside-down parabola (concave!) climbs until it touches p* = 4
+      </text>
+
+      <line x1="56" y1={mapV(0)} x2="378" y2={mapV(0)} stroke="var(--border-strong)" strokeWidth="1.2" />
+      <line x1={mapL(0)} y1="62" x2={mapL(0)} y2="180" stroke="var(--border-strong)" strokeWidth="1.2" />
+      <line x1={mapL(0)} y1={mapV(4)} x2="376" y2={mapV(4)} stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="5 3" />
+      <text x="348" y={mapV(4) - 6} fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        p* = 4
+      </text>
+
+      <polyline fill="none" stroke="var(--ok)" strokeWidth="2.8" points={pts.join(' ')} />
+
+      {[0, 2, 4, 6].map((lam) => {
+        const g = 4 - ((lam - 4) ** 2) / 4;
+        return (
+          <g key={lam}>
+            <circle cx={mapL(lam)} cy={mapV(g)} r={lam === 4 ? 5.5 : 4} fill={lam === 4 ? 'var(--ok)' : 'var(--warn)'} />
+            <text x={mapL(lam)} y="189" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              λ={lam}
+            </text>
+          </g>
+        );
+      })}
+      <text x={mapL(4)} y={mapV(4) - 10} textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Peak d* = 4 at λ* = 4
+      </text>
+      <text x={mapL(2) - 4} y={mapV(3) + 15} textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+        g(2)=3
+      </text>
+      <text x={mapL(6) + 6} y={mapV(3) + 15} fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+        g(6)=3
+      </text>
+
+      {/* Right: Shadow Price Interpretation */}
+      <rect x="420" y="10" width="386" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="436" y="33" fontSize="11.3" fontWeight="700" fill="var(--accent)">
+        B. What Does λ* = 4 Mean? The Shadow Price!
+      </text>
+      <text x="436" y="49" fontSize="9.6" fill="var(--text-muted)">
+        Relaxing the wall slightly from x ≤ 1 to x ≤ 1 + ε lowers best cost by 4ε
+      </text>
+
+      <rect x="440" y="68" width="346" height="50" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="454" y="88" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Wall at x ≤ 1.00  ⇒  p*(0) = (1 − 3)² = 4.000
+      </text>
+      <text x="454" y="106" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Wall at x ≤ 1.01  ⇒  p*(0.01) = (1.01 − 3)² = 3.9601
+      </text>
+
+      <rect x="440" y="130" width="346" height="50" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="613" y="152" textAnchor="middle" fontSize="10.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Savings per +1 unit of slack ≈ 4.00
+      </text>
+      <text x="613" y="169" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+        (3.9601 − 4.000) / 0.01 = −3.99 ≈ −λ* = −4!
+      </text>
+    </svg>
+  );
+}
+
 function StrongDualitySlaterSvg() {
   return (
     <svg
@@ -117,7 +302,7 @@ function StrongDualitySlaterSvg() {
         B. Non-Convex Perturbation ⇒ Duality Gap (d* &lt; p*)
       </text>
       <text x="436" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Dual optimum d* hits the convex biconjugate envelope at u = 0
+        Dual optimum d* hits the convex lower envelope at u = 0
       </text>
 
       <line x1="454" y1="168" x2="786" y2="168" stroke="var(--border-strong)" strokeWidth="1.2" />
@@ -142,7 +327,96 @@ function StrongDualitySlaterSvg() {
         Gap p* − d* &gt; 0
       </text>
       <text x="614" y="190" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
-        No hyperplane separates non-convex bump at u = 0
+        No flat line supports the non-convex bump at u = 0
+      </text>
+    </svg>
+  );
+}
+
+function BallInFenceSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 202"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Physical intuition for KKT conditions: a ball pulled downhill rests against fence 1 which pushes back equally while far-away fence 2 exerts zero push"
+    >
+      <defs>
+        <marker id="ball-arr-down" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="ball-arr-push" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left: Touching Fence */}
+      <rect x="14" y="10" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="30" y="33" fontSize="11.4" fontWeight="700" fill="var(--ok)">
+        A. Active Fence (Touching): Force Balance!
+      </text>
+      <text x="30" y="49" fontSize="9.6" fill="var(--text-muted)">
+        Ball wants to roll right-downhill; Fence 1 pushes straight back
+      </text>
+
+      {/* Tilted floor & fence */}
+      <polygon points="48,166 250,166 250,74 48,128" fill="var(--teal-soft)" opacity="0.45" />
+      <line x1="250" y1="68" x2="250" y2="170" stroke="var(--teal)" strokeWidth="3.2" />
+      <text x="262" y="84" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        Fence 1 (g₁ = 0)
+      </text>
+
+      <circle cx="234" cy="118" r="14" fill="var(--accent)" stroke="var(--bg-elevated)" strokeWidth="2" />
+      <text x="234" y="122" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="white">x*</text>
+
+      {/* Pull arrow right */}
+      <line x1="248" y1="118" x2="324" y2="118" stroke="var(--accent)" strokeWidth="2.5" markerEnd="url(#ball-arr-down)" />
+      <text x="328" y="114" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        −∇f₀
+      </text>
+      <text x="328" y="127" fontSize="8.8" fill="var(--text-muted)">
+        (wants out)
+      </text>
+
+      {/* Pushback arrow left */}
+      <line x1="220" y1="118" x2="144" y2="118" stroke="var(--ok)" strokeWidth="2.5" markerEnd="url(#ball-arr-push)" />
+      <text x="96" y="114" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        −λ₁∇g₁
+      </text>
+      <text x="96" y="127" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        (λ₁ &gt; 0 push)
+      </text>
+
+      <text x="207" y="182" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Net force = 0  ⇒  Stationarity!
+      </text>
+
+      {/* Right: Far-away Fence */}
+      <rect x="420" y="10" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="436" y="33" fontSize="11.4" fontWeight="700" fill="var(--purple)">
+        B. Untouched Fence (Gap &gt; 0): Zero Push!
+      </text>
+      <text x="436" y="49" fontSize="9.6" fill="var(--text-muted)">
+        A fence the ball never touches cannot push or pull on it
+      </text>
+
+      <line x1="454" y1="138" x2="770" y2="138" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="726" y1="68" x2="726" y2="152" stroke="var(--purple)" strokeWidth="3.2" strokeDasharray="5 3" />
+      <text x="726" y="166" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Fence 2 (g₂ &lt; 0)
+      </text>
+
+      <circle cx="536" cy="122" r="14" fill="var(--accent)" stroke="var(--bg-elevated)" strokeWidth="2" />
+      <text x="536" y="126" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="white">x*</text>
+
+      {/* Air gap */}
+      <line x1="556" y1="122" x2="718" y2="122" stroke="var(--purple)" strokeWidth="1.8" strokeDasharray="4 3" />
+      <text x="637" y="112" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Air gap ⇒ λ₂* = 0!
+      </text>
+
+      <text x="613" y="182" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Either touching (gᵢ = 0) OR zero force (λᵢ = 0)
       </text>
     </svg>
   );
@@ -185,7 +459,7 @@ function KktGeometrySvg() {
 
       {/* Active normal vectors */}
       <line x1="206" y1="122" x2="170" y2="56" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#kkt-geo-ok)" />
-      <text x="116" y="68" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="108" y="68" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         ∇f₁ (λ₁ &gt; 0)
       </text>
       <line x1="206" y1="122" x2="294" y2="86" stroke="var(--purple)" strokeWidth="2.1" markerEnd="url(#kkt-geo-purp)" />
@@ -232,6 +506,79 @@ function KktGeometrySvg() {
   );
 }
 
+function SvmThreePointSvg() {
+  // x in [-3, 4] -> [64, 756]
+  const mapX = (x: number) => 64 + ((x + 3) / 7) * 692;
+  return (
+    <svg
+      viewBox="0 0 820 188"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Tiny 3-point 1D SVM showing support vectors at x = -2 and x = +1 holding the widest margin while interior point x = +3 gets alpha = 0"
+    >
+      <rect x="14" y="10" width="792" height="168" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="32" y="34" fontSize="11.5" fontWeight="700" fill="var(--accent)">
+        Widest Street Between Classes: x₁ = −2 (Class −1), x₂ = +1 (Class +1), x₃ = +3 (Class +1)
+      </text>
+      <text x="32" y="50" fontSize="9.7" fill="var(--text-muted)">
+        Decision line sits midway at x = −0.5; the two edge points pin the curbs (α &gt; 0), while x₃ sits far back (α₃ = 0)
+      </text>
+
+      {/* Margin street shading between x=-2 and x=1 */}
+      <rect x={mapX(-2)} y="66" width={mapX(1) - mapX(-2)} height="66" fill="var(--teal-soft)" opacity="0.55" />
+      <line x1={mapX(-2)} y1="64" x2={mapX(-2)} y2="136" stroke="var(--danger)" strokeWidth="2" strokeDasharray="5 3" />
+      <line x1={mapX(-0.5)} y1="62" x2={mapX(-0.5)} y2="140" stroke="var(--text)" strokeWidth="2.4" />
+      <line x1={mapX(1)} y1="64" x2={mapX(1)} y2="136" stroke="var(--ok)" strokeWidth="2" strokeDasharray="5 3" />
+
+      {/* Main x axis */}
+      <line x1="48" y1="100" x2="772" y2="100" stroke="var(--border-strong)" strokeWidth="1.8" />
+
+      {/* Tick labels */}
+      {[-2, -0.5, 1, 3].map((x) => (
+        <text key={x} x={mapX(x)} y="152" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+          x = {x}
+        </text>
+      ))}
+
+      {/* Labels for boundary & margin */}
+      <text x={mapX(-0.5)} y="76" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        wx + b = 0
+      </text>
+      <text x={mapX(-1.25)} y="125" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--teal)">
+        half-width = 1.5
+      </text>
+      <text x={mapX(0.25)} y="125" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--teal)">
+        half-width = 1.5
+      </text>
+
+      {/* Points */}
+      <circle cx={mapX(-2)} cy="100" r="8" fill="var(--danger)" stroke="var(--bg-elevated)" strokeWidth="2" />
+      <text x={mapX(-2)} y="82" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        y₁ = −1 (SV!)
+      </text>
+      <text x={mapX(-2)} y="166" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        α₁* = 2/9
+      </text>
+
+      <circle cx={mapX(1)} cy="100" r="8" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="2" />
+      <text x={mapX(1)} y="82" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        y₂ = +1 (SV!)
+      </text>
+      <text x={mapX(1)} y="166" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        α₂* = 2/9
+      </text>
+
+      <circle cx={mapX(3)} cy="100" r="7.5" fill="var(--purple)" opacity="0.7" stroke="var(--bg-elevated)" strokeWidth="2" />
+      <text x={mapX(3)} y="82" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        y₃ = +1 (slack)
+      </text>
+      <text x={mapX(3)} y="166" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        α₃* = 0!
+      </text>
+    </svg>
+  );
+}
+
 export const dualityAndKktOptimalityTopic: Topic = {
   id: 'duality-and-kkt-optimality',
   number: '4.1',
@@ -246,7 +593,7 @@ export const dualityAndKktOptimalityTopic: Topic = {
       title: 'Lagrangian Relaxation, Weak vs. Strong Duality & Slater’s Condition',
       depth: 'concept',
       summary:
-        'Why the Lagrange dual function is always concave regardless of primal convexity, how weak duality bounds non-convex programs, and when Slater’s condition closes the duality gap.',
+        'Start from a plain-English budget wall vs. toll fee analogy, trace a 1D quadratic by hand, see why the dual function is always concave, and learn when Slater’s condition closes the duality gap.',
       prerequisites: ['optim-01-convexity', 'optim-02-lp-ilp'],
       terms: [
         'Lagrangian Function',
@@ -258,6 +605,95 @@ export const dualityAndKktOptimalityTopic: Topic = {
       ],
       slides: [
         {
+          id: 'budget-wall-and-duality-primer',
+          title: 'Hard Walls vs. Fair Tolls: Plain-English Duality Primer',
+          subtitle: 'Every constrained optimization problem can be viewed either as hitting a brick wall or paying a shadow price',
+          tag: 'Intuition · Start Here',
+          fragments: 2,
+          takeaway:
+            'Instead of forbidding rule violations with an infinite brick wall, duality lets you cross the line for a toll λ ≥ 0—turning a hard-to-solve rule into a smooth price-tuning game.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <BudgetShadowPriceSvg />
+              <div style={GRID_2_STYLE}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Plain-English Core Vocabulary (Primal, Lagrangian, Dual)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.26rem' }}>
+                      <li>
+                        <strong>Primal problem:</strong> the original task you actually care about (e.g., minimize cost{' '}
+                        <MathFormula tex="f_0(x)" /> while obeying every budget or safety rule). Its best score is{' '}
+                        <MathFormula tex="p^*" />.
+                      </li>
+                      <li>
+                        <strong>Lagrangian</strong> <MathFormula tex="\mathcal{L}(x, \lambda, \nu)" />: a blended
+                        score that adds a <em>soft toll</em> for each rule violation instead of throwing out rule-breakers.
+                      </li>
+                      <li>
+                        <strong>Dual multiplier (shadow price)</strong> <MathFormula tex="\lambda_i \ge 0" />: the
+                        price per unit of breaking inequality <MathFormula tex="f_i(x) \le 0" />. (Equalities{' '}
+                        <MathFormula tex="h_j(x) = 0" /> get free-sign prices <MathFormula tex="\nu_j \in \mathbb{R}" />.)
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Dual Problem, Gap &amp; Slater’s Condition
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.26rem' }}>
+                      <li>
+                        <strong>Dual problem:</strong> pick the highest-scoring fair tolls so that the best relaxed
+                        score <MathFormula tex="g(\lambda, \nu)" /> rises as high as possible, giving optimum{' '}
+                        <MathFormula tex="d^*" />.
+                      </li>
+                      <li>
+                        <strong>Duality gap</strong> <MathFormula tex="p^* - d^*" />: always <MathFormula tex="\ge 0" />{' '}
+                        (Weak Duality). When it hits <MathFormula tex="0" />, we have <strong>Strong Duality</strong>.
+                      </li>
+                      <li>
+                        <strong>Slater’s condition:</strong> on a bowl-shaped (convex) problem, having at least one
+                        point with comfortable breathing room (<MathFormula tex="f_i(\tilde{x}) &lt; 0" />) guarantees{' '}
+                        <MathFormula tex="d^* = p^*" />!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose you want to park as close as possible to a landmark at <MathFormula tex="x = 3" />, so your
+                annoyance is the squared distance <MathFormula tex="(x - 3)^2" />. Unfortunately, a hard concrete wall
+                at <MathFormula tex="x = 1" /> forces <MathFormula tex="x \le 1" />. That original constrained problem
+                is the <strong>primal</strong>: your best legal spot is right against the wall at{' '}
+                <MathFormula tex="x^* = 1" />, paying cost <MathFormula tex="p^* = (1 - 3)^2 = 4" />.
+              </p>
+              <p>
+                <strong>How to read the two panels above:</strong> Panel A shows the hard-wall view—any{' '}
+                <MathFormula tex="x &gt; 1" /> is banned outright. Panel B shows the <strong>Lagrangian</strong>{' '}
+                trick: remove the wall and instead charge a toll of <MathFormula tex="\lambda" /> dollars per unit past{' '}
+                <MathFormula tex="x = 1" /> (and give a rebate of <MathFormula tex="\lambda" /> dollars per unit inside{' '}
+                <MathFormula tex="x = 1" />).
+              </p>
+              <p>
+                Look at the three toll cards on the right. If the toll is too cheap (<MathFormula tex="\lambda = 0" />),
+                you ignore the rule and park at <MathFormula tex="x = 3" />, giving a weak lower bound of{' '}
+                <MathFormula tex="0" />. If the toll is too steep (<MathFormula tex="\lambda = 6" />), the rebate tempts
+                you all the way back to <MathFormula tex="x = 0" />, and the bound drops back down to{' '}
+                <MathFormula tex="3" />. Right at the sweet spot <MathFormula tex="\lambda^* = 4" />, you freely choose{' '}
+                <MathFormula tex="x = 1" /> on your own—and the soft lower bound hits <MathFormula tex="4 = p^*" />!
+              </p>
+            </>
+          ),
+          terms: ['Lagrangian Function', 'Lagrange Dual Function', 'Strong Duality', 'Slater’s Condition'],
+        },
+        {
           id: 'lagrangian-relaxation-primal-to-dual',
           title: 'From Hard Constraints to Soft Dual Prices: The Lagrangian',
           subtitle: 'Replacing infinite hard-wall barriers with linear constraint penalties λᵢ ≥ 0 and νⱼ ∈ ℝ',
@@ -268,34 +704,34 @@ export const dualityAndKktOptimalityTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <LagrangianRelaxationSvg />
-              <div className="lab-grid-2">
+              <div style={GRID_2_STYLE}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       1. Standard Constrained Primal
                     </div>
                     <MathFormula
                       tex="\min_{x \in \mathcal{D}} f_0(x) \quad \text{s.t. } f_i(x) \le 0 \; (i=1..m), \; h_j(x) = 0 \; (j=1..p)"
                       display
                     />
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Optimal value <MathFormula tex="p^*" /> minimizes <MathFormula tex="f_0(x)" /> over points
                       satisfying all inequalities <MathFormula tex="f_i(x) \le 0" /> and equalities{' '}
-                      <MathFormula tex="h_j(x) = 0" />. Just like a Linear Program (LP) or Semidefinite Program (SDP),
-                      hard constraints forbid infeasible <MathFormula tex="x" />.
+                      <MathFormula tex="h_j(x) = 0" />. (This covers Linear Programs—linear objectives with flat
+                      inequalities—and Semidefinite Programs, which constrain matrices to have non-negative eigenvalues.)
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Lagrangian Relaxation L(x, λ, ν)
                     </div>
                     <MathFormula
                       tex="\mathcal{L}(x, \lambda, \nu) = f_0(x) + \sum_{i=1}^{m} \lambda_i f_i(x) + \sum_{j=1}^{p} \nu_j h_j(x), \qquad \lambda \succeq 0"
                       display
                     />
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Non-negative dual multipliers <MathFormula tex="\lambda_i \ge 0" /> act as shadow prices: any
                       feasible <MathFormula tex="x" /> has <MathFormula tex="\lambda_i f_i(x) \le 0" /> and{' '}
                       <MathFormula tex="\nu_j h_j(x) = 0" />, so <MathFormula tex="\mathcal{L}(x, \lambda, \nu) \le f_0(x)" />{' '}
@@ -309,17 +745,28 @@ export const dualityAndKktOptimalityTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>How to read the two panels above:</strong> Panel A shows a hard constraint wall at{' '}
+                <MathFormula tex="x = 0" />: the objective <MathFormula tex="f_0(x)" /> rises left to right, so the
+                lowest legal value is pinned right on the wall at <MathFormula tex="p^* = f_0(x^*)" />. Panel B replaces
+                that infinite wall with the green Lagrangian curve <MathFormula tex="\mathcal{L}(x, \lambda)" />. On
+                the legal right side (<MathFormula tex="f_1(x) \le 0" />), adding <MathFormula tex="\lambda f_1(x) \le 0" />{' '}
+                pulls the green curve <em>below</em> the dashed original curve <MathFormula tex="f_0(x)" />. On the
+                illegal left side (<MathFormula tex="f_1(x) &gt; 0" />), the penalty shoots it upward. Because the green
+                curve dips below <MathFormula tex="p^*" />, its unconstrained minimum <MathFormula tex="g(\lambda)" />{' '}
+                always underestimates <MathFormula tex="p^*" />.
+              </p>
+              <p>
                 Notice the sign asymmetry between inequality multipliers <MathFormula tex="\lambda_i \ge 0" /> and
                 equality multipliers <MathFormula tex="\nu_j \in \mathbb{R}" />. An inequality{' '}
                 <MathFormula tex="f_i(x) \le 0" /> only penalizes positive violations <MathFormula tex="f_i(x) &gt; 0" />{' '}
-                when <MathFormula tex="\lambda_i \ge 0" />; if <MathFormula tex="\lambda_i &lt; 0" />, violating the
-                constraint would get <em>rewarded</em>! In contrast, an equality <MathFormula tex="h_j(x) = 0" /> forbids
-                deviations in either sign, so <MathFormula tex="\nu_j" /> can take any real sign.
+                when <MathFormula tex="\lambda_i \ge 0" />; if <MathFormula tex="\lambda_i &lt; 0" />, breaking the rule
+                would actually get <em>rewarded</em>! By contrast, an equality <MathFormula tex="h_j(x) = 0" /> forbids
+                deviations in either sign, so <MathFormula tex="\nu_j" /> can be positive, negative, or zero.
               </p>
               <Callout kind="invariant" title="Saddle-Point Game Interpretation">
                 Recovering the primal problem is exact via an adversarial game:{' '}
                 <MathFormula tex="p^* = \inf_{x \in \mathcal{D}} \sup_{\lambda \succeq 0,\, \nu} \mathcal{L}(x, \lambda, \nu)" />
-                . If <MathFormula tex="x" /> violates any constraint, the adversary pushes <MathFormula tex="\lambda_i \to +\infty" />{' '}
+                . If <MathFormula tex="x" /> breaks any rule, the adversary cranks <MathFormula tex="\lambda_i \to +\infty" />{' '}
                 (or <MathFormula tex="\nu_j \to \pm\infty" />), driving the inner supremum to <MathFormula tex="+\infty" />.
               </Callout>
             </>
@@ -333,6 +780,85 @@ export const dualityAndKktOptimalityTopic: Topic = {
               year: 2004,
             },
           ],
+        },
+        {
+          id: 'duality-hand-trace-1d-quadratic',
+          title: 'Hand-Traceable Worked Example: min (x − 3)² Subject to x ≤ 1',
+          subtitle: 'Compute primal p* = 4, derive g(λ) = 4 − (λ − 4)²/4, verify d* = 4, and read off the shadow price λ* = 4',
+          tag: 'Worked Trace · Exact Numbers',
+          fragments: 2,
+          takeaway:
+            'Maximizing the concave dual g(λ) finds λ* = 4 and d* = 4 = p*. That number λ* = 4 is literally the shadow price: relaxing the wall by ε = 0.01 cuts the best cost by ≈ 4 × 0.01 = 0.04.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <DualParabolaWorkedSvg />
+              <div style={GRID_2_STYLE}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Form L(x, λ) &amp; Minimize Over x
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
+                      <div>
+                        Rewrite <MathFormula tex="x \le 1" /> as <MathFormula tex="f_1(x) = x - 1 \le 0" />:
+                      </div>
+                      <MathFormula tex="\mathcal{L}(x, \lambda) = (x - 3)^2 + \lambda(x - 1)" display />
+                      <div>
+                        Set slope to zero: <MathFormula tex="2(x - 3) + \lambda = 0 \implies x(\lambda) = 3 - \frac{\lambda}{2}" />.
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Plug x(λ) Back In to Get g(λ)
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
+                      <div>
+                        <MathFormula tex="x(\lambda) - 3 = -\lambda/2" /> and <MathFormula tex="x(\lambda) - 1 = 2 - \lambda/2" />:
+                      </div>
+                      <MathFormula tex="g(\lambda) = \frac{\lambda^2}{4} + 2\lambda - \frac{\lambda^2}{2} = 2\lambda - \frac{\lambda^2}{4} = 4 - \frac{(\lambda - 4)^2}{4}" display />
+                      <div>
+                        Peak over <MathFormula tex="\lambda \ge 0" />: <MathFormula tex="\lambda^* = 4 \implies d^* = g(4) = 4 = p^*" />!
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the algebra slowly with pencil and paper—this tiny 1D parabola exposes every single idea
+                in duality! First, rewrite the constraint into standard <MathFormula tex="f_1(x) \le 0" /> form:{' '}
+                <MathFormula tex="x \le 1" /> becomes <MathFormula tex="x - 1 \le 0" />. Next, form the Lagrangian by
+                adding <MathFormula tex="\lambda(x - 1)" />. For any fixed toll <MathFormula tex="\lambda \ge 0" />,{' '}
+                <MathFormula tex="\mathcal{L}(x, \lambda)" /> is just an unconstrained upward parabola in{' '}
+                <MathFormula tex="x" />, so setting its derivative <MathFormula tex="2(x - 3) + \lambda = 0" /> gives
+                the exact minimizer <MathFormula tex="x(\lambda) = 3 - \lambda/2" />.
+              </p>
+              <p>
+                Check four concrete tolls on Panel A: at <MathFormula tex="\lambda = 0" />,{' '}
+                <MathFormula tex="x = 3" /> and <MathFormula tex="g(0) = 0" />. At <MathFormula tex="\lambda = 2" />,{' '}
+                <MathFormula tex="x = 2" /> and <MathFormula tex="g(2) = (2 - 3)^2 + 2(2 - 1) = 1 + 2 = 3" />. At{' '}
+                <MathFormula tex="\lambda = 4" />, <MathFormula tex="x = 1" /> and{' '}
+                <MathFormula tex="g(4) = 4 + 0 = 4" />—matching the primal optimum <MathFormula tex="p^* = 4" /> with
+                zero duality gap! Push past to <MathFormula tex="\lambda = 6" /> and{' '}
+                <MathFormula tex="x = 0" />, giving <MathFormula tex="g(6) = 9 - 6 = 3" />.
+              </p>
+              <p>
+                Panel B reveals the famous economic meaning of <MathFormula tex="\lambda^* = 4" />: it is the{' '}
+                <strong>shadow price</strong> (marginal value) of relaxing the constraint. If someone lets you nudge
+                the wall from <MathFormula tex="x \le 1" /> to <MathFormula tex="x \le 1.01" />, your best cost drops
+                from <MathFormula tex="4.000" /> to <MathFormula tex="(1.01 - 3)^2 = 3.9601" />—a savings of{' '}
+                <MathFormula tex="0.0399 \approx 4 \times 0.01" />. That is why economists and power-grid operators
+                literally read optimal prices directly off dual multipliers!
+              </p>
+            </>
+          ),
+          terms: ['Lagrangian Function', 'Lagrange Dual Function', 'Strong Duality'],
         },
         {
           id: 'dual-function-concavity-and-weak-duality',
@@ -355,7 +881,7 @@ export const dualityAndKktOptimalityTopic: Topic = {
                 {
                   label: 'Conclude g(λ, ν) is ALWAYS Concave',
                   tex: 'g\\big(\\theta (\\lambda_1, \\nu_1) + (1-\\theta)(\\lambda_2, \\nu_2)\\big) \\ge \\theta g(\\lambda_1, \\nu_1) + (1-\\theta) g(\\lambda_2, \\nu_2) \\quad \\forall\\, \\theta \\in [0, 1]',
-                  note: 'The pointwise infimum of a family of affine functions is always concave (just as the pointwise supremum of affine functions is always convex).',
+                  note: 'Picture stacking many straight lines and always tracing the lowest line underneath: the lower envelope of flat lines can never bend upward—it is ALWAYS dome-shaped (concave)!',
                 },
                 {
                   label: 'Prove Weak Duality for Every Feasible x̃ and λ ≽ 0',
@@ -368,11 +894,20 @@ export const dualityAndKktOptimalityTopic: Topic = {
           notes: (
             <>
               <p>
-                Weak duality (<MathFormula tex="d^* \le p^*" />) is one of the most powerful computational tools in
+                Pause and appreciate the surprising magic in Step 2. An <em>affine</em> function is simply a flat line
+                or flat plane of the form <MathFormula tex="a + b^T \lambda" />. Once you freeze{' '}
+                <MathFormula tex="x" />, the terms <MathFormula tex="f_0(x)" />, <MathFormula tex="f_i(x)" />, and{' '}
+                <MathFormula tex="h_j(x)" /> are just plain constant numbers—so <MathFormula tex="\mathcal{L}(x, \lambda, \nu)" />{' '}
+                is a flat plane in <MathFormula tex="(\lambda, \nu)" />. Taking the pointwise lowest value across a
+                collection of flat planes always produces a tent or dome that curves downward—never a valley! That
+                means maximizing <MathFormula tex="g(\lambda, \nu)" /> is always a friendly single-peak problem (concave
+                maximization, equivalent to minimizing the convex function <MathFormula tex="-g" />).
+              </p>
+              <p>
+                Weak duality (<MathFormula tex="d^* \le p^*" />) is therefore one of the most useful tools in
                 engineering: even for NP-hard combinatorial or non-convex problems—such as mixed-integer scheduling,
-                MAX-CUT Semidefinite Program (SDP) relaxations, or neural network verification—solving the convex dual{' '}
-                <MathFormula tex="\max_{\lambda \succeq 0, \nu} g(\lambda, \nu)" /> yields a <strong>certified lower bound</strong>{' '}
-                on the true optimum <MathFormula tex="p^*" />!
+                MAX-CUT Semidefinite Program (SDP) relaxations, or neural network verification—solving the convex dual
+                yields a <strong>certified lower bound</strong> on the true optimum <MathFormula tex="p^*" />!
               </p>
               <Callout kind="production" title="Anytime Optimality Certificates in Solvers">
                 Production convex solvers monitor the primal–dual gap <MathFormula tex="f_0(x_k) - g(\lambda_k, \nu_k) \ge f_0(x_k) - p^*" />{' '}
@@ -409,38 +944,39 @@ export const dualityAndKktOptimalityTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <StrongDualitySlaterSvg />
-              <div className="lab-grid-2">
+              <div style={GRID_2_STYLE}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       1. Slater’s Condition (Sufficient for d* = p*)
                     </div>
                     <MathFormula
                       tex="\exists\, \tilde{x} \in \operatorname{relint}(\mathcal{D}) : \quad f_i(\tilde{x}) < 0 \;\; (\text{non-affine}), \quad A\tilde{x} = b, \quad C\tilde{x} \preceq d"
                       display
                     />
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      For a convex problem, if there exists a point <MathFormula tex="\tilde{x}" /> strictly inside
-                      every non-affine inequality (<MathFormula tex="f_i(\tilde{x}) &lt; 0" />), Strong Duality{' '}
-                      <MathFormula tex="d^* = p^*" /> holds and the dual optimum is attained! Notice affine inequalities{' '}
-                      <MathFormula tex="C\tilde{x} \preceq d" /> only need non-strict feasibility.
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Here <MathFormula tex="\operatorname{relint}(\mathcal{D})" /> simply means a point in the{' '}
+                      <em>interior</em> of the allowed domain (not pinned on an edge). If there exists a point{' '}
+                      <MathFormula tex="\tilde{x}" /> strictly inside every curved inequality (<MathFormula tex="f_i(\tilde{x}) &lt; 0" />),
+                      Strong Duality <MathFormula tex="d^* = p^*" /> holds! Flat linear inequalities{' '}
+                      <MathFormula tex="C\tilde{x} \preceq d" /> only need <MathFormula tex="\le" />.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       2. Why Zero-Gap Can Fail Without Qualification
                     </div>
                     <MathFormula
                       tex="\min_{x \in \mathbb{R}} e^{-x} \;\;\text{s.t. } \frac{x^2}{y} \le 0, \;\; y > 0 \quad \implies \quad p^* = 1 \;\text{ vs. }\; d^* = 0"
                       display
                     />
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Even on convex problems, if the feasible set touches only at a degenerate boundary with no strict
-                      interior point (Slater fails), the optimal-value curve <MathFormula tex="p^*(u)" /> can have an
-                      infinite vertical slope at <MathFormula tex="u = 0" />, leaving a strict gap{' '}
-                      <MathFormula tex="p^* - d^* &gt; 0" />!
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Without a strict interior point, the optimal-value curve <MathFormula tex="p^*(u)" /> (best cost
+                      as a function of rule slack <MathFormula tex="u" />) can hit a vertical cliff at{' '}
+                      <MathFormula tex="u = 0" />—no finite slope <MathFormula tex="-\lambda^*" /> can sit underneath it,
+                      leaving a strict gap <MathFormula tex="p^* - d^* &gt; 0" />!
                     </p>
                   </div>
                 </Fragment>
@@ -450,10 +986,24 @@ export const dualityAndKktOptimalityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the special privilege of linear programs: if all objectives and constraints are affine, weak
+                <strong>How to read the two panels above:</strong> The horizontal axis <MathFormula tex="u" /> measures
+                how much slack you allow in the constraint (<MathFormula tex="f_i(x) \le u" />), and the blue curve{' '}
+                <MathFormula tex="p^*(u)" /> tracks the resulting best primal cost. In Panel A (convex + Slater), the
+                curve is bowl-shaped and <MathFormula tex="u = 0" /> sits comfortably inside the feasible region, so a
+                straight dashed <em>supporting line</em> (a flat line touching the curve from below without crossing it)
+                fits cleanly with finite slope <MathFormula tex="-\lambda^*" />. That line’s height at{' '}
+                <MathFormula tex="u = 0" /> equals <MathFormula tex="d^* = p^*(0)" />.
+              </p>
+              <p>
+                In Panel B (non-convex), the curve has an upward bump at <MathFormula tex="u = 0" />. Any straight line
+                staying underneath the whole curve (its convex lower envelope—imagine stretching a rubber band tightly
+                from below) bridges straight underneath the bump, leaving a visible red vertical gap{' '}
+                <MathFormula tex="p^* - d^* &gt; 0" />.
+              </p>
+              <p>
+                Recall the special gift of linear programs (where objectives and constraints are all flat lines): weak
                 feasibility (<MathFormula tex="Ax = b, \, Cx \le d" />) alone implies Strong Duality whenever{' '}
-                <MathFormula tex="p^*" /> is finite—no strict interior point is required! That is why LP duality in
-                Chapter 3 always had zero duality gap.
+                <MathFormula tex="p^*" /> is finite—no strict interior point is required!
               </p>
               <Callout kind="invariant" title="Slater Also Guarantees Dual Attainment">
                 Beyond closing the gap (<MathFormula tex="d^* = p^*" />), Slater’s condition ensures there exists at
@@ -519,9 +1069,24 @@ export const dualityAndKktOptimalityTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep the direction of Weak Duality straight for minimization problems: the dual maximizes a{' '}
-                <strong>lower bound</strong> (<MathFormula tex="d^* \le p^*" />). For maximization primals, the dual
-                minimizes an upper bound.
+                <strong>Why (b) is right:</strong> Even though <MathFormula tex="f_0(x) = x^4 - 4x^2" /> looks like a
+                double-well W-shape in <MathFormula tex="x" />, the dual treats <MathFormula tex="\lambda" /> as the
+                variable and freezes <MathFormula tex="x" /> inside each line{' '}
+                <MathFormula tex="f_0(x) + \lambda f_1(x)" />. The lowest envelope of a bundle of straight lines is{' '}
+                <em>always</em> concave, and Weak Duality guarantees every dual value sits at or below{' '}
+                <MathFormula tex="p^*" />—leaving a possible gap <MathFormula tex="p^* - d^* &gt; 0" /> because the
+                primal is non-convex.
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong> Option <strong>(a)</strong> confuses the shape of the primal
+                (in <MathFormula tex="x" />) with the shape of the dual (in <MathFormula tex="\lambda" />) and assumes
+                feasibility closes the gap, which fails on non-convex bumps. Option <strong>(c)</strong> is too
+                strict—Slater’s condition happily handles curved convex inequalities like{' '}
+                <MathFormula tex="x^2 \le 1" /> as long as an interior point satisfies{' '}
+                <MathFormula tex="f_i(\tilde{x}) &lt; 0" />. Option <strong>(d)</strong> flips the sign: for a{' '}
+                <em>minimization</em> primal, the dual gives a <em>lower</em> bound (<MathFormula tex="d^* \le p^*" />),
+                which is why we <em>maximize</em> <MathFormula tex="g(\lambda)" /> to squeeze that floor as close to{' '}
+                <MathFormula tex="p^*" /> as possible.
               </p>
             </>
           ),
@@ -534,7 +1099,7 @@ export const dualityAndKktOptimalityTopic: Topic = {
       title: 'Karush–Kuhn–Tucker (KKT) Conditions, Complementary Slackness & Support Vector Machines',
       depth: 'mechanism',
       summary:
-        'Derive the four Karush–Kuhn–Tucker (KKT) optimality conditions, solve active-set problems systematically, and see how complementary slackness produces sparse Support Vector Machines.',
+        'Build physical force-balance intuition for the four KKT conditions, solve active-set problems by branching, trace a tiny 3-point Support Vector Machine (SVM) by hand, and spot LICQ failure modes.',
       prerequisites: ['lagrangian-duality-and-slater'],
       terms: [
         'Karush–Kuhn–Tucker (KKT) Conditions',
@@ -544,6 +1109,98 @@ export const dualityAndKktOptimalityTopic: Topic = {
         'Support Vector Machine (SVM)',
       ],
       slides: [
+        {
+          id: 'kkt-force-balance-intuition-primer',
+          title: 'Ball Against a Fence: Plain-English KKT Vocabulary Primer',
+          subtitle: 'Every KKT condition is just common-sense physics for a ball rolling downhill inside a fenced yard',
+          tag: 'Intuition · Start Here',
+          fragments: 2,
+          takeaway:
+            'At rest inside a fenced yard, a ball must stay inside the fences, fences can only push inward (never glue/pull), untouched fences exert zero push, and active pushes cancel gravity.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <BallInFenceSvg />
+              <div style={GRID_2_STYLE}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      1. The Four KKT Rules in Plain English
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                      <li>
+                        <strong>Primal feasibility:</strong> the ball stays inside every fence (
+                        <MathFormula tex="f_i(x^*) \le 0, \, h_j(x^*) = 0" />).
+                      </li>
+                      <li>
+                        <strong>Dual feasibility:</strong> fences only push inward (<MathFormula tex="\lambda_i^* \ge 0" />
+                        )—no sticky glue pulling the ball toward the wall!
+                      </li>
+                      <li>
+                        <strong>Complementary slackness:</strong> if there is an air gap to fence{' '}
+                        <MathFormula tex="i" />, its push is zero (<MathFormula tex="\lambda_i^* f_i(x^*) = 0" />).
+                      </li>
+                      <li>
+                        <strong>Stationarity:</strong> downhill pull and fence pushes cancel out to zero.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
+                      2. Three Extra Terms You Will See Right Ahead
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                      <li>
+                        <strong>Active set:</strong> the exact list of fences the ball is physically touching right now (
+                        <MathFormula tex="f_i(x^*) = 0" />).
+                      </li>
+                      <li>
+                        <strong>LICQ (constraint qualification):</strong> touching fences point in genuinely distinct
+                        directions (linearly independent normals) so KKT forces cannot cancel weirdly.
+                      </li>
+                      <li>
+                        <strong>Support Vector Machine (SVM):</strong> a classifier that draws the widest possible
+                        street between two label groups; only the edge points touching the curbs (<em>support vectors</em>)
+                        push the boundary!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before writing a single Greek symbol, picture dropping a heavy marble onto a tilted floor surrounded by
+                fences. Where does the marble come to rest? It obeys four totally obvious rules of physics—and those
+                four rules are literally the <strong>Karush–Kuhn–Tucker (KKT)</strong> conditions!
+              </p>
+              <p>
+                <strong>How to read the two panels above:</strong> In Panel A, gravity pulls the marble right (along
+                the downhill arrow <MathFormula tex="-\nabla f_0" />). It stops dead against Fence 1 because Fence 1
+                pushes straight back to the left with matching strength <MathFormula tex="\lambda_1 &gt; 0" />. That is{' '}
+                <strong>Stationarity</strong>: zero net force. In Panel B, Fence 2 sits across an open air gap (
+                <MathFormula tex="g_2 &lt; 0" />). A fence you are not even touching cannot exert any force on you, so
+                its multiplier <em>must</em> be <MathFormula tex="\lambda_2^* = 0" />. That is{' '}
+                <strong>Complementary Slackness</strong>.
+              </p>
+              <p>
+                Notice how cleanly this also previews Support Vector Machines (SVMs): imagine each training point is a
+                fence holding back a stretched elastic margin boundary. Data points sitting far behind the curb never
+                touch the boundary, so just like Fence 2, they get multiplier <MathFormula tex="\alpha_i^* = 0" /> and
+                can even be deleted without moving the line!
+              </p>
+            </>
+          ),
+          terms: [
+            'Karush–Kuhn–Tucker (KKT) Conditions',
+            'Complementary Slackness',
+            'Stationarity',
+            'Support Vector Machine (SVM)',
+          ],
+        },
         {
           id: 'four-kkt-optimality-pillars',
           title: 'The Four Karush–Kuhn–Tucker (KKT) Optimality Pillars',
@@ -555,10 +1212,10 @@ export const dualityAndKktOptimalityTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <KktGeometrySvg />
-              <div className="lab-grid-2">
+              <div style={GRID_2_STYLE}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       1. Feasibility &amp; Complementary Slackness
                     </div>
                     <MathFormula
@@ -573,8 +1230,8 @@ export const dualityAndKktOptimalityTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Stationarity (Force Balance)
                     </div>
                     <MathFormula
@@ -582,9 +1239,9 @@ export const dualityAndKktOptimalityTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Geometrically, the downhill pull <MathFormula tex="-\nabla f_0(x^*)" /> is exactly balanced by a
-                      non-negative combination of outward normal vectors of active constraints—leaving zero feasible
-                      descent directions!
+                      Geometrically, the downhill pull <MathFormula tex="-\nabla f_0(x^*)" /> lies inside the{' '}
+                      <em>normal cone</em>—all non-negative blends of outward perpendicular arrows{' '}
+                      <MathFormula tex="\nabla f_i(x^*)" /> of active fences—leaving zero legal downhill moves!
                     </p>
                   </div>
                 </Fragment>
@@ -594,16 +1251,26 @@ export const dualityAndKktOptimalityTopic: Topic = {
           notes: (
             <>
               <p>
-                Why do the four <strong>Karush–Kuhn–Tucker (KKT)</strong> conditions emerge directly from Strong Duality?
-                Write the chain of inequalities at any optimal pair <MathFormula tex="(x^*, \lambda^*, \nu^*)" />:
+                <strong>How to read Panel A:</strong> The teal wedge is the feasible set <MathFormula tex="\Omega" />{' '}
+                (built by intersecting two halfspaces—flat regions defined by linear inequalities). At the corner{' '}
+                <MathFormula tex="x^*" />, two fences meet. Their gradients <MathFormula tex="\nabla f_1" /> and{' '}
+                <MathFormula tex="\nabla f_2" /> point straight outward (perpendicular to each fence). Every positive
+                combination <MathFormula tex="\lambda_1 \nabla f_1 + \lambda_2 \nabla f_2" /> sweeps out the V-shaped
+                fan between them—the <em>normal cone</em>. Because the blue downhill arrow{' '}
+                <MathFormula tex="-\nabla f_0(x^*)" /> lands right inside that fan, no legal step inside the teal wedge
+                can reduce <MathFormula tex="f_0" />!
+              </p>
+              <p>
+                Why do the four <strong>Karush–Kuhn–Tucker (KKT)</strong> conditions drop straight out of Strong
+                Duality? Write the sandwich chain at any optimal pair <MathFormula tex="(x^*, \lambda^*, \nu^*)" />:
               </p>
               <MathFormula
                 tex="f_0(x^*) = g(\lambda^*, \nu^*) = \inf_x \mathcal{L}(x, \lambda^*, \nu^*) \le \mathcal{L}(x^*, \lambda^*, \nu^*) = f_0(x^*) + \sum_i \lambda_i^* f_i(x^*) \le f_0(x^*)."
                 display
               />
               <p>
-                Because both ends equal <MathFormula tex="f_0(x^*)" />, every inequality in the chain must be an
-                equality! That immediately forces <MathFormula tex="x^*" /> to minimize{' '}
+                Because both ends equal <MathFormula tex="f_0(x^*)" />, every single <MathFormula tex="\le" /> in the
+                middle must be an exact <MathFormula tex="=" />! That forces <MathFormula tex="x^*" /> to minimize{' '}
                 <MathFormula tex="\mathcal{L}(\cdot, \lambda^*, \nu^*)" /> (Stationarity) and forces every non-positive
                 term <MathFormula tex="\lambda_i^* f_i(x^*) = 0" /> (Complementary Slackness).
               </p>
@@ -702,15 +1369,106 @@ export const dualityAndKktOptimalityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Branch 2 failed with <MathFormula tex="\lambda_2 = -3.0 &lt; 0" />: at{' '}
-                <MathFormula tex="(0.5, 1.5)" />, the constraint <MathFormula tex="x_2 \le 1.5" /> would have to{' '}
-                <em>pull</em> the iterate upward to hold it at <MathFormula tex="1.5" />, whereas inequality constraints
-                can only push inward (<MathFormula tex="\lambda_i \ge 0" />). Active-set quadratic programming solvers
-                walk between branches precisely by dropping constraints whose multipliers turn negative!
+                Notice how systematic active-set branching turns KKT into a clean checklist! With two inequality
+                constraints, each constraint is either <em>active</em> (touching the wall) or <em>slack</em> (floating
+                free), giving four candidate branches—and we eliminate impossible ones right away.
+              </p>
+              <p>
+                In <strong>Branch 1</strong>, ignoring both fences drops you straight at the dream target{' '}
+                <MathFormula tex="(3, 1)" />, which fails Primal Feasibility because{' '}
+                <MathFormula tex="3 + 1 = 4 &gt; 2" />. In <strong>Branch 2</strong>, forcing the marble into the corner{' '}
+                <MathFormula tex="(0.5, 1.5)" /> yields <MathFormula tex="\lambda_2 = -3.0 &lt; 0" />. Remember the
+                fence analogy: a negative multiplier means the ceiling <MathFormula tex="x_2 \le 1.5" /> would have to{' '}
+                <em>glue</em> the marble upward to hold it there—impossible because inequality fences can only push
+                inward!
+              </p>
+              <p>
+                Dropping the ceiling fence lands us on <strong>Branch 3</strong>: <MathFormula tex="x^* = (2, 0)" />{' '}
+                with <MathFormula tex="\lambda^* = (1, 0)" />. Double-check the fourth branch (only{' '}
+                <MathFormula tex="g_2" /> active) mentally: it gives <MathFormula tex="(3, 1.5)" />, which still
+                violates <MathFormula tex="x_1 + x_2 \le 2" />. Production active-set Quadratic Programming solvers
+                literally hop between branches by adding violated fences and dropping fences whose multiplier turns
+                negative!
               </p>
             </>
           ),
           terms: ['Complementary Slackness', 'Karush–Kuhn–Tucker (KKT) Conditions'],
+        },
+        {
+          id: 'svm-3point-hand-trace',
+          title: 'Tiny 3-Point SVM Hand Trace: Why Interior Points Get αᵢ = 0',
+          subtitle: 'Solve a 1D Support Vector Machine by hand and verify exact primal–dual equality p* = d* = 2/9',
+          tag: 'Worked Trace · SVM Sparsity',
+          fragments: 2,
+          takeaway:
+            'Only the two edge points x₁ = −2 and x₂ = +1 touch the margin curbs (α₁* = α₂* = 2/9 > 0); moving or deleting x₃ = +3 (α₃* = 0) does not change the classifier at all!',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <SvmThreePointSvg />
+              <div style={GRID_2_STYLE}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Primal Solution (Widest Street)
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.26rem' }}>
+                      <div>
+                        Constraints <MathFormula tex="y_i(wx_i + b) \ge 1" /> for <MathFormula tex="(-2,-1), (1,+1), (3,+1)" />:
+                      </div>
+                      <MathFormula tex="2w - b \ge 1, \quad w + b \ge 1, \quad 3w + b \ge 1" display />
+                      <div>
+                        Tight on pts 1 &amp; 2: adding gives <MathFormula tex="3w = 2 \implies w^* = \tfrac{2}{3}, \; b^* = \tfrac{1}{3}" />.
+                        Primal cost <MathFormula tex="p^* = \tfrac{1}{2}(w^*)^2 = \tfrac{2}{9}" />!
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Check Margin Slack &amp; Dual Multipliers αᵢ*
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.26rem' }}>
+                      <div>
+                        Pt 3 margin: <MathFormula tex="1 \cdot (\tfrac{2}{3}\cdot 3 + \tfrac{1}{3}) = \tfrac{7}{3} &gt; 1 \implies \alpha_3^* = 0" />!
+                      </div>
+                      <div>
+                        Stationarity: <MathFormula tex="-\alpha_1 + \alpha_2 = 0" /> and{' '}
+                        <MathFormula tex="2\alpha_1 + \alpha_2 = \tfrac{2}{3} \implies \alpha_1^* = \alpha_2^* = \tfrac{2}{9}" />.
+                      </div>
+                      <div>
+                        Dual check: <MathFormula tex="d^* = (\alpha_1 + \alpha_2) - \tfrac{1}{2}(w^*)^2 = \tfrac{4}{9} - \tfrac{2}{9} = \tfrac{2}{9} = p^*" /> ✓
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Nothing clarifies Support Vector Machine (SVM) sparsity faster than three numbers on a line! We have
+                one negative point at <MathFormula tex="x_1 = -2" /> and two positive points at{' '}
+                <MathFormula tex="x_2 = +1" /> and <MathFormula tex="x_3 = +3" />. Intuitively, the widest balanced
+                street cuts straight halfway between <MathFormula tex="-2" /> and <MathFormula tex="+1" />, landing at{' '}
+                <MathFormula tex="x = -0.5" /> with half-width <MathFormula tex="1.5" />. Check our formula:{' '}
+                <MathFormula tex="\tfrac{2}{3}(-0.5) + \tfrac{1}{3} = 0" />!
+              </p>
+              <p>
+                Now watch <strong>Complementary Slackness</strong> do its magic. Plugging in{' '}
+                <MathFormula tex="w^* = \tfrac{2}{3}, b^* = \tfrac{1}{3}" /> gives exact margin{' '}
+                <MathFormula tex="1" /> for both edge points (<MathFormula tex="x_1" /> and <MathFormula tex="x_2" />),
+                so they are active <em>support vectors</em> allowed to hold positive weight{' '}
+                <MathFormula tex="\alpha_1^* = \alpha_2^* = \tfrac{2}{9}" />. Point <MathFormula tex="x_3 = 3" />,
+                however, has margin <MathFormula tex="\tfrac{7}{3} \approx 2.33 &gt; 1" />—strictly behind the curb!
+                Just like the untouched fence on the earlier slide, it <strong>must</strong> get{' '}
+                <MathFormula tex="\alpha_3^* = 0" />. You could move <MathFormula tex="x_3" /> to{' '}
+                <MathFormula tex="x_3 = 1{,}000" /> and the optimal street would not budge a millimeter.
+              </p>
+            </>
+          ),
+          terms: ['Support Vector Machine (SVM)', 'Complementary Slackness', 'Strong Duality'],
         },
         {
           id: 'kkt-svm-and-constraint-qualification',
@@ -722,8 +1480,8 @@ export const dualityAndKktOptimalityTopic: Topic = {
             'In a Support Vector Machine (SVM), complementary slackness αᵢ[yᵢ(wᵀxᵢ + b) − 1] = 0 ensures non-margin points have αᵢ = 0; without constraint qualification like LICQ, KKT necessity can fail.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                   Support Vector Machine (SVM) Hard-Margin Primal &amp; KKT Conditions
                 </div>
                 <MathFormula
@@ -731,10 +1489,10 @@ export const dualityAndKktOptimalityTopic: Topic = {
                   display
                 />
               </div>
-              <div className="lab-grid-2">
+              <div style={GRID_2_STYLE}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       1. Stationarity &amp; Dual Kernel Expansion
                     </div>
                     <MathFormula
@@ -742,19 +1500,20 @@ export const dualityAndKktOptimalityTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Because <MathFormula tex="w^*" /> is a weighted sum of training examples, inner products{' '}
-                      <MathFormula tex="w^{*T} x = \sum_i \alpha_i^* y_i (x_i^T x)" /> only depend on pairwise similarities—unlocking
-                      the kernel trick!
+                      Because <MathFormula tex="w^*" /> is a weighted sum of training examples, scoring a new point{' '}
+                      <MathFormula tex="x" /> only needs <em>dot products</em>{' '}
+                      <MathFormula tex="x_i^T x" /> (multiply matching coordinates and add)—unlocking the kernel trick
+                      for nonlinear boundaries!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       2. Complementary Slackness ⇒ Support Vectors
                     </div>
                     <MathFormula
-                      tex="\alpha_i^* \big(y_i(w^{*T} x_i + b^*) - 1\big) = 0 \implies \begin{cases} y_i(w^{*T} x_i + b^*) &gt; 1 \implies \alpha_i^* = 0 \\ \alpha_i^* &gt; 0 \implies y_i(w^{*T} x_i + b^*) = 1 \end{cases}"
+                      tex="\alpha_i^* \big(y_i(w^{*T} x_i + b^*) - 1\big) = 0 \implies \begin{cases} y_i(w^{*T} x_i + b^*) > 1 \implies \alpha_i^* = 0 \\ \alpha_i^* > 0 \implies y_i(w^{*T} x_i + b^*) = 1 \end{cases}"
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -769,19 +1528,27 @@ export const dualityAndKktOptimalityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that KKT conditions are <strong>sufficient</strong> for global optimality on any differentiable
-                convex problem (even without Slater or Linear Independence Constraint Qualification (LICQ)!). However,
-                they are only guaranteed to be <strong>necessary</strong> at an optimum <MathFormula tex="x^*" /> if a
-                constraint qualification holds.
+                Everything from the 3-point trace now generalizes effortlessly to <MathFormula tex="N" /> points in{' '}
+                <MathFormula tex="d" /> dimensions! Note the dual symmetry: predicting a new input{' '}
+                <MathFormula tex="x" /> computes <MathFormula tex="w^{*T} x + b^* = \sum_i \alpha_i^* y_i (x_i^T x) + b^*" />.
+                Because inputs only ever show up inside pairwise dot products <MathFormula tex="x_i^T x" />, you can
+                swap <MathFormula tex="x_i^T x" /> for any similarity kernel <MathFormula tex="K(x_i, x)" /> without
+                ever explicitly computing high-dimensional feature vectors!
+              </p>
+              <p>
+                Also remember the logical direction of KKT carefully: KKT conditions are always{' '}
+                <strong>sufficient</strong> for global optimality on any differentiable convex problem (even without
+                Slater or LICQ!). However, they are only guaranteed to be <strong>necessary</strong> at an optimum{' '}
+                <MathFormula tex="x^*" /> if a constraint qualification holds.
               </p>
               <Callout kind="pitfall" title="When Linear Independence Constraint Qualification (LICQ) Fails">
                 Consider minimizing <MathFormula tex="f_0(x_1, x_2) = -x_1" /> subject to{' '}
-                <MathFormula tex="x_2 \ge 0" /> and <MathFormula tex="x_2 - (1 - x_1)^3 \le 0" />. The optimum is{' '}
-                <MathFormula tex="x^* = (1, 0)" />, where both active gradients{' '}
+                <MathFormula tex="x_2 \ge 0" /> and <MathFormula tex="x_2 - (1 - x_1)^3 \le 0" />. The optimum sits at
+                the sharp cusp <MathFormula tex="x^* = (1, 0)" />, where both active gradients{' '}
                 <MathFormula tex="\nabla g_1(1, 0) = (0, -1)" /> and <MathFormula tex="\nabla g_2(1, 0) = (0, 1)" /> are
-                parallel (failing <strong>Linear Independence Constraint Qualification (LICQ)</strong>!). Because{' '}
-                <MathFormula tex="-\nabla f_0(1, 0) = (1, 0)" /> has a nonzero <MathFormula tex="x_1" /> component, NO
-                multipliers <MathFormula tex="\lambda_1, \lambda_2" /> satisfy KKT stationarity at the true optimum!
+                strictly vertical (parallel—failing <strong>Linear Independence Constraint Qualification (LICQ)</strong>!).
+                Because <MathFormula tex="-\nabla f_0(1, 0) = (1, 0)" /> points horizontally, NO multipliers{' '}
+                <MathFormula tex="\lambda_1, \lambda_2" /> can satisfy KKT stationarity at the true optimum!
               </Callout>
             </>
           ),
@@ -846,9 +1613,23 @@ export const dualityAndKktOptimalityTopic: Topic = {
           notes: (
             <>
               <p>
-                In practice, a non-zero product <MathFormula tex="|\lambda_i g_i(x)|" /> directly measures the{' '}
-                <strong>duality gap residual</strong> contributed by constraint <MathFormula tex="i" /> in primal–dual
-                interior-point methods.
+                <strong>Why (d) is right:</strong> Picture the ball-and-fence diagram again. Constraint{' '}
+                <MathFormula tex="g_2(x^*) = -0.8 &lt; 0" /> means there is an open air gap of <MathFormula tex="0.8" />{' '}
+                between the ball and Fence 2. An untouched fence cannot push, so its multiplier{' '}
+                <MathFormula tex="\lambda_2^*" /> <em>must</em> be <MathFormula tex="0" />. Plugging in{' '}
+                <MathFormula tex="\lambda_2^* g_2(x^*) = (0.3)(-0.8) = -0.24 \neq 0" /> catches the violation immediately!
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong> Option <strong>(a)</strong> misreads{' '}
+                <MathFormula tex="g_1(x) \le 0" />—touching the boundary (<MathFormula tex="g_1 = 0" />) is completely
+                legal, and is actually where active constraints live. Option <strong>(b)</strong> confuses dual
+                multipliers with probabilities that sum to 1; shadow prices <MathFormula tex="\lambda_i \ge 0" /> can be
+                any non-negative number (remember <MathFormula tex="\lambda^* = 4" /> in our 1D parabola!). Option{' '}
+                <strong>(c)</strong> confuses constrained optimization with unconstrained optimization: at a fence,
+                gravity <MathFormula tex="-\nabla f_0(x^*)" /> does <em>not</em> vanish—it gets balanced by the fence
+                pushes <MathFormula tex="\sum \lambda_i^* \nabla g_i(x^*)" />. In interior-point solvers, the magnitude{' '}
+                <MathFormula tex="|\lambda_i g_i(x)|" /> is literally the remaining duality gap residual of constraint{' '}
+                <MathFormula tex="i" />.
               </p>
             </>
           ),

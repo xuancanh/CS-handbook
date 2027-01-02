@@ -35,7 +35,7 @@ const MARKING_CODE = `def randomized_marking(requests, k):
 function OnlineVsOfflineSvg() {
   return (
     <svg
-      viewBox="0 0 840 220"
+      viewBox="0 0 840 222"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Comparison between irrevocable online decision-making at time t versus clairvoyant offline OPT seeing the full future request sequence"
@@ -44,58 +44,92 @@ function OnlineVsOfflineSvg() {
         x="10"
         y="8"
         width="820"
-        height="204"
+        height="206"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
         strokeWidth="1.5"
       />
       <text x="26" y="31" fontSize="11.5" fontWeight="700" fill="var(--text)">
-        Zero Future Visibility: Irrevocable Online Step t vs. Clairvoyant Offline OPT
+        The Ski-Trip Dilemma: Irrevocable Online Decision vs. Clairvoyant Hindsight (OPT)
       </text>
 
       {/* Left box: Online */}
-      <rect x="24" y="46" width="388" height="150" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.5" />
-      <text x="40" y="68" fontSize="11.5" fontWeight="700" fill="var(--warn)">
-        Online Algorithm ALG (Prefix sigma_1..t Only)
+      <rect
+        x="24"
+        y="46"
+        width="388"
+        height="152"
+        rx="8"
+        fill="var(--warn-soft)"
+        stroke="var(--warn-border)"
+        strokeWidth="1.5"
+      />
+      <text x="40" y="68" fontSize="11.2" fontWeight="700" fill="var(--warn)">
+        Online Algorithm ALG (Past Prefix Only)
       </text>
       <rect x="40" y="80" width="356" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-      <text x="218" y="97" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text
+        x="218"
+        y="97"
+        textAnchor="middle"
+        fontSize="9.2"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--warn)"
+      >
         Sees: [r_1, r_2, ..., r_t]  |  Hidden: [r_t+1 ... r_n]
       </text>
-      <text x="40" y="126" fontSize="10" fill="var(--text-secondary)">
-        Must commit irrevocably now (buy vs. rent, evict page, route job).
+      <text x="40" y="126" fontSize="9.8" fill="var(--text-secondary)">
+        Must commit irrevocably right now (rent or buy, keep or evict).
       </text>
-      <text x="40" y="145" fontSize="10" fill="var(--text-secondary)">
-        Example (Ski Rental $1/d vs $10): Buying on Day 1 fails if T=1 (10x);
+      <text x="40" y="145" fontSize="9.8" fill="var(--text-secondary)">
+        Skis: $10/day rent vs. $100 buy (break-even B = 10 snow days).
       </text>
-      <text x="40" y="164" fontSize="10" fill="var(--text-secondary)">
-        waiting forever fails if T=100 (10x). Only balanced stopping survives!
+      <text x="40" y="164" fontSize="9.8" fill="var(--text-secondary)">
+        Buy Day 1 fails if T=1 (10x!); rent forever fails if T=100 (10x!).
       </text>
-      <text x="40" y="184" fontSize="8.8" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Regret compared post-hoc against best hindsight trajectory OPT
+      <text x="40" y="185" fontSize="8.7" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Judged post-hoc by worst-case cost ratio vs. hindsight OPT
       </text>
 
       {/* Right box: Offline OPT */}
-      <rect x="428" y="46" width="388" height="150" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="444" y="68" fontSize="11.5" fontWeight="700" fill="var(--ok)">
-        Clairvoyant Offline OPT (Full Sequence Benchmark)
+      <rect
+        x="428"
+        y="46"
+        width="388"
+        height="152"
+        rx="8"
+        fill="var(--ok-soft)"
+        stroke="var(--ok-border)"
+        strokeWidth="1.5"
+      />
+      <text x="444" y="68" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        Clairvoyant Offline OPT (Full Future Known)
       </text>
       <rect x="444" y="80" width="356" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="622" y="97" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text
+        x="622"
+        y="97"
+        textAnchor="middle"
+        fontSize="9.2"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--ok)"
+      >
         Full Input: [r_1, r_2, ..., r_t, r_t+1, ..., r_n]
       </text>
-      <text x="444" y="126" fontSize="10" fill="var(--text-secondary)">
-        Knows exact season length T (buys Day 1 iff T &gt;= B) and exact next
+      <text x="444" y="126" fontSize="9.8" fill="var(--text-secondary)">
+        Knows exact season length T upfront: buys Day 1 iff T &gt;= 10 days.
       </text>
-      <text x="444" y="145" fontSize="10" fill="var(--text-secondary)">
-        page arrival (Belady MIN evicts furthest-in-future cache entry).
+      <text x="444" y="145" fontSize="9.8" fill="var(--text-secondary)">
+        For caches, Belady MIN evicts the page needed furthest in future.
       </text>
-      <text x="444" y="164" fontSize="10" fill="var(--text-secondary)">
-        Notice: Competitive ratio measures information deficit, NOT P vs. NP!
+      <text x="444" y="164" fontSize="9.8" fill="var(--text-secondary)">
+        Measures information deficit, NOT slowness or NP-hardness!
       </text>
-      <text x="444" y="184" fontSize="8.8" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Competitive Ratio rho = sup_sigma ALG(sigma) / OPT(sigma)
+      <text x="444" y="185" fontSize="8.7" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Competitive Ratio c = max_sigma ALG(sigma) / OPT(sigma)
       </text>
     </svg>
   );
@@ -124,19 +158,36 @@ function AdversaryHierarchySvg() {
       </text>
 
       {/* Card 1 */}
-      <rect x="24" y="46" width="252" height="150" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <rect
+        x="24"
+        y="46"
+        width="252"
+        height="150"
+        rx="8"
+        fill="var(--ok-soft)"
+        stroke="var(--ok-border)"
+        strokeWidth="1.5"
+      />
       <text x="40" y="68" fontSize="11" fontWeight="700" fill="var(--ok)">
         1. Oblivious Adversary
       </text>
       <rect x="38" y="79" width="224" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="150" y="94" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text
+        x="150"
+        y="94"
+        textAnchor="middle"
+        fontSize="8.2"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--ok)"
+      >
         Fixes sigma BEFORE coins are tossed
       </text>
       <text x="40" y="120" fontSize="9.5" fill="var(--text-secondary)">
         Knows ALG&apos;s code &amp; distribution,
       </text>
       <text x="40" y="137" fontSize="9.5" fill="var(--text-secondary)">
-        but zero runtime feedback.
+        but gets zero runtime feedback.
       </text>
       <text x="40" y="159" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         Paging: 2 H_k = O(log k)
@@ -146,16 +197,33 @@ function AdversaryHierarchySvg() {
       </text>
 
       {/* Card 2 */}
-      <rect x="294" y="46" width="252" height="150" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.5" />
+      <rect
+        x="294"
+        y="46"
+        width="252"
+        height="150"
+        rx="8"
+        fill="var(--warn-soft)"
+        stroke="var(--warn-border)"
+        strokeWidth="1.5"
+      />
       <text x="310" y="68" fontSize="11" fontWeight="700" fill="var(--warn)">
         2. Adaptive-Online Adversary
       </text>
       <rect x="308" y="79" width="224" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-      <text x="420" y="94" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text
+        x="420"
+        y="94"
+        textAnchor="middle"
+        fontSize="8.2"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--warn)"
+      >
         Sees ALG_1..t; must serve online too
       </text>
       <text x="310" y="120" fontSize="9.5" fill="var(--text-secondary)">
-        Picks sigma_{'{t+1}'} after observing
+        Picks next request after observing
       </text>
       <text x="310" y="137" fontSize="9.5" fill="var(--text-secondary)">
         ALG&apos;s move; ADV also pays online.
@@ -168,12 +236,29 @@ function AdversaryHierarchySvg() {
       </text>
 
       {/* Card 3 */}
-      <rect x="564" y="46" width="252" height="150" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <rect
+        x="564"
+        y="46"
+        width="252"
+        height="150"
+        rx="8"
+        fill="var(--danger-soft)"
+        stroke="var(--danger-border)"
+        strokeWidth="1.5"
+      />
       <text x="580" y="68" fontSize="11" fontWeight="700" fill="var(--danger)">
         3. Adaptive-Offline Adversary
       </text>
       <rect x="578" y="79" width="224" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="690" y="94" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text
+        x="690"
+        y="94"
+        textAnchor="middle"
+        fontSize="8.2"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--danger)"
+      >
         Sees ALG_1..t AND computes OPT offline
       </text>
       <text x="580" y="120" fontSize="9.5" fill="var(--text-secondary)">
@@ -206,13 +291,14 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
       title: 'Irrevocable Decisions, Competitive Ratio & Adversary Models',
       depth: 'concept',
       summary:
-        'Why online algorithms face an information barrier rather than computational hardness, formal strict vs. asymptotic competitive ratio ρ, the three adversary models, and Yao’s Minimax Principle.',
+        'Why online algorithms face an information barrier rather than computational hardness, formal strict vs. asymptotic competitive ratio c, the three adversary models, and Yao’s Minimax Principle.',
       prerequisites: [
         'Chapter 2 (algo-01-amortized: Potential method Φ and amortized bounds)',
         'Chapter 9 (algo-08-randomized: Expectation, probability distributions, and randomized bounds)',
       ],
       terms: [
-        'Competitive Ratio (ρ)',
+        'Competitive Ratio (c / ρ)',
+        'Offline Optimum OPT(σ)',
         'Oblivious Adversary',
         'Adaptive-Online Adversary',
         'Adaptive-Offline Adversary',
@@ -223,43 +309,85 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           id: 'irrevocable-online-decisions',
           title: 'Irrevocable Decisions Under Zero Future Visibility',
           subtitle:
-            'From hindsight-free Rent-or-Buy and Cache Eviction to Competitive Ratio ρ against Clairvoyant OPT',
+            'A plain-English starter: renting vs. buying skis ($10/day vs. $100) and the vocabulary of competitive analysis',
           tag: 'Concept · Stage 1 Intuition',
           fragments: 2,
           takeaway:
-            'An online algorithm commits irrevocably to step t using only prefix σ₁..σ_t; competitive analysis bounds its worst-case cost ratio against a clairvoyant offline optimum OPT(σ) without probabilistic traffic assumptions.',
+            'An online algorithm commits irrevocably using only past events σ₁..σ_t; competitive analysis bounds its worst-case ratio c = ALG(σ) / OPT(σ) against a clairvoyant offline optimum with zero probabilistic guesswork.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <OnlineVsOfflineSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      1. Worked Example: Rent-or-Buy ($1/day vs. $10 Buy)
+                      Plain-English Primer: Core Cost Terms
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Suppose renting skis costs <MathFormula tex="r = \$1/\text{day}" /> and buying costs{' '}
-                      <MathFormula tex="B = \$10" />. Buying on Day 1 pays <MathFormula tex="\$10" /> if a storm ends
-                      skiing after Day 1 (<MathFormula tex="10\times" /> worse than{' '}
-                      <MathFormula tex="\mathrm{OPT} = \$1" />!). Never buying pays <MathFormula tex="\$100" /> over a
-                      100-day winter (<MathFormula tex="10\times" /> worse than <MathFormula tex="\mathrm{OPT} = \$10" />
-                      ). Buying on Day 10 caps worst-case loss at <MathFormula tex="\$19/\$10 = 1.90 \le 2" />!
-                    </p>
+                    <ul
+                      style={{
+                        margin: 0,
+                        paddingLeft: '1.1rem',
+                        fontSize: '0.78rem',
+                        color: 'var(--text-secondary)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.25rem',
+                      }}
+                    >
+                      <li>
+                        <strong>Irrevocable decision:</strong> A choice you cannot undo once made (buy skis, evict a
+                        cached page, assign a job).
+                      </li>
+                      <li>
+                        <strong>Offline optimum <MathFormula tex="\mathrm{OPT}(\sigma)" />:</strong> Lowest possible cost
+                        for input sequence <MathFormula tex="\sigma" /> if you could peek at the entire future first.
+                      </li>
+                      <li>
+                        <strong>Online cost <MathFormula tex="\mathrm{ALG}(\sigma)" />:</strong> Actual cost paid by our
+                        real-time rule seeing only past steps <MathFormula tex="\sigma_1 \dots \sigma_t" />.
+                      </li>
+                      <li>
+                        <strong>Competitive ratio <MathFormula tex="c = \mathrm{ALG}/\mathrm{OPT}" />:</strong> Worst-case
+                        hindsight multiplier (also written <MathFormula tex="\rho" />). Buying skis on Day 10 pays at most{' '}
+                        <MathFormula tex="\$190/\$100 = 1.90 \le 2" />!
+                      </li>
+                    </ul>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      2. Worked Example: 2-Slot Cache Paging Over {`{A, B, C}`}
+                      Plain-English Primer: Adversaries &amp; Yao
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      With cache size <MathFormula tex="k = 2" /> and sequence{' '}
-                      <code>(A, B, C, A, B, C)</code>, Least-Recently-Used (LRU) starts{' '}
-                      <code>[A, B]</code>, evicts <code>A</code> on <code>C</code>, then immediately misses on{' '}
-                      <code>A</code>—suffering <strong>6 misses</strong>. Clairvoyant <strong>Belady MIN</strong>{' '}
-                      evicts <code>B</code> on <code>C</code> (furthest next use), suffering only{' '}
-                      <strong>4 misses</strong> (2 warm-up + 2)!
-                    </p>
+                    <ul
+                      style={{
+                        margin: 0,
+                        paddingLeft: '1.1rem',
+                        fontSize: '0.78rem',
+                        color: 'var(--text-secondary)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.25rem',
+                      }}
+                    >
+                      <li>
+                        <strong>Oblivious adversary:</strong> Writes down the entire future request list{' '}
+                        <MathFormula tex="\sigma" /> <em>before</em> your algorithm flips any random coins.
+                      </li>
+                      <li>
+                        <strong>Adaptive adversary:</strong> Watches each choice your algorithm makes at step{' '}
+                        <MathFormula tex="t" /> and picks the worst possible next request <MathFormula tex="\sigma_{t+1}" />.
+                      </li>
+                      <li>
+                        <strong>Yao&apos;s minimax intuition:</strong> To prove <em>no</em> randomized rule can beat some
+                        ratio, flip the game—pick one sneaky random input distribution that defeats <em>every</em>{' '}
+                        deterministic rule.
+                      </li>
+                      <li>
+                        <strong>Tiny cache taste (<MathFormula tex="k = 2" />):</strong> On{' '}
+                        <code>(A,B,C,A,B,C)</code>, LRU suffers 6 misses while hindsight Belady MIN suffers only 4!
+                      </li>
+                    </ul>
                   </div>
                 </Fragment>
               </div>
@@ -268,17 +396,35 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Unlike NP-hardness (where the input is completely known upfront and computation time is the bottleneck),
-                an <strong>online algorithm</strong> can even have unlimited CPU time at each step and still be strictly
-                bounded away from <MathFormula tex="\mathrm{OPT}" /> solely because future requests{' '}
-                <MathFormula tex="\sigma_{t+1}, \dots, \sigma_n" /> are unknown.
+                Imagine standing at a mountain lodge rental counter at the start of winter. Renting skis costs{' '}
+                <MathFormula tex="\$10" /> per day, while buying a pair outright costs <MathFormula tex="B = \$100" />.
+                Nobody can tell you whether snow will last one day or one hundred days, yet every morning you must make an{' '}
+                <strong>irrevocable decision</strong>: pay another <MathFormula tex="\$10" /> to rent or commit{' '}
+                <MathFormula tex="\$100" /> to buy. Even if you possessed an infinitely fast computer, you would still
+                struggle—because the barrier is missing information about the future, not slow computation.
+              </p>
+              <p>
+                Competitive analysis grades your real-time rule against an all-knowing twin called the{' '}
+                <strong>offline optimum</strong>, <MathFormula tex="\mathrm{OPT}(\sigma)" />. On a 1-day trip, buying
+                immediately spends <MathFormula tex="\$100" /> versus <MathFormula tex="\mathrm{OPT} = \$10" /> (a painful{' '}
+                <MathFormula tex="10\times" /> mistake). On a 100-day winter, refusing to ever buy spends{' '}
+                <MathFormula tex="\$1{,}000" /> versus <MathFormula tex="\mathrm{OPT} = \$100" /> (another{' '}
+                <MathFormula tex="10\times" /> mistake). Waiting until Day 10 caps the worst-case{' '}
+                <strong>competitive ratio</strong> <MathFormula tex="c = \mathrm{ALG}/\mathrm{OPT}" /> at{' '}
+                <MathFormula tex="\$190/\$100 = 1.90 \le 2" /> no matter how long it snows.
+              </p>
+              <p>
+                Notice the subtle vocabulary we will use throughout this chapter: an <strong>oblivious adversary</strong>{' '}
+                fixes the weather report before you flip any coins, an <strong>adaptive adversary</strong> peeks at your
+                choices before deciding whether it snows tomorrow, and <strong>Yao&apos;s minimax principle</strong> gives
+                us a clean way to prove nobody can beat a target ratio with clever coin flips.
               </p>
               <Callout kind="invariant" title="Strict vs. Asymptotic Competitive Ratio">
                 A deterministic algorithm <MathFormula tex="\mathrm{ALG}" /> is{' '}
-                <strong>strictly <MathFormula tex="\rho" />-competitive</strong> for minimization if{' '}
-                <MathFormula tex="\mathrm{ALG}(\sigma) \le \rho \cdot \mathrm{OPT}(\sigma)" /> for every input{' '}
-                <MathFormula tex="\sigma" />, and <strong>asymptotically <MathFormula tex="\rho" />-competitive</strong>{' '}
-                if <MathFormula tex="\mathrm{ALG}(\sigma) \le \rho \cdot \mathrm{OPT}(\sigma) + \alpha" /> for some
+                <strong>strictly <MathFormula tex="c" />-competitive</strong> for minimization if{' '}
+                <MathFormula tex="\mathrm{ALG}(\sigma) \le c \cdot \mathrm{OPT}(\sigma)" /> for every input{' '}
+                <MathFormula tex="\sigma" />, and <strong>asymptotically <MathFormula tex="c" />-competitive</strong>{' '}
+                if <MathFormula tex="\mathrm{ALG}(\sigma) \le c \cdot \mathrm{OPT}(\sigma) + \alpha" /> for some
                 constant <MathFormula tex="\alpha" /> independent of <MathFormula tex="|\sigma|" /> (absorbing initial
                 cold-cache fills).
               </Callout>
@@ -319,18 +465,18 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
                       {
                         label: 'Yao’s Inequality (Minimax Bound)',
                         tex: '\\min_{p} \\max_{\\sigma} \\mathbb{E}_{A \\sim p}\\!\\left[\\frac{\\mathrm{cost}(A, \\sigma)}{\\mathrm{OPT}(\\sigma)}\\right] \\ge \\max_{D} \\min_{A \\in \\mathcal{A}_{\\text{det}}} \\mathbb{E}_{\\sigma \\sim D}\\!\\left[\\frac{\\mathrm{cost}(A, \\sigma)}{\\mathrm{OPT}(\\sigma)}\\right]',
-                        note: 'To lower-bound EVERY randomized algorithm against an oblivious adversary, exhibit ONE input distribution D that makes every deterministic algorithm pay >= rho.',
+                        note: 'To lower-bound EVERY randomized algorithm against an oblivious adversary, exhibit ONE input distribution D that makes every deterministic algorithm pay >= c.',
                       },
                       {
                         label: 'Example: Yao Lower Bound for Paging (H_k)',
                         tex: 'D = \\text{i.i.d. uniform } \\sigma_t \\in \\{1, \\dots, k+1\\} \\implies \\mathbb{E}[\\text{fault}] = \\frac{1}{k+1}',
-                        note: 'While every deterministic cache misses w.p. 1/(k+1) per step, Belady MIN lasts Theta(k log k) steps between offline faults (coupon collector), proving rho_rand >= H_k.',
+                        note: 'Every deterministic cache misses w.p. 1/(k+1) per step, while Belady MIN lasts Theta(k log k) steps between faults (coupon collector), proving c_rand >= H_k.',
                       },
                     ]}
                   />
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Ben-David et al. (1994) Adversary Bridge
                     </div>
@@ -359,10 +505,27 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Oblivious Adversary</strong> models real production workloads well for non-malicious
-                clients (e.g., request traces generated independently of internal server RNG seeds), whereas{' '}
-                <strong>Adaptive-Online</strong> models strategic users or attackers who observe cache hit/miss timing
-                side channels and adapt their next query!
+                Once you add coin flips to an online algorithm, a crucial question immediately arises: how much does the
+                worst-case input generator know about those flips? The three colored cards above rank adversaries from
+                weakest to strongest. An <strong>oblivious adversary</strong> models ordinary, non-malicious production
+                workloads whose request traces are unaffected by internal server randomness. An{' '}
+                <strong>adaptive-online adversary</strong> models a strategic user who observes latency spikes or
+                evictions step by step and reacts immediately, yet still has to serve the same requests online. Finally,
+                an <strong>adaptive-offline adversary</strong> combines real-time spying with full hindsight—and
+                completely erases any benefit from randomization.
+              </p>
+              <p>
+                In the left derivation box, <strong>Yao&apos;s Minimax Principle</strong> flips a frustrating proof
+                problem upside down. Instead of trying to analyze every conceivable randomized strategy simultaneously,
+                you simply design <em>one</em> clever random input distribution <MathFormula tex="D" />—such as uniform
+                random draws over <MathFormula tex="k + 1" /> pages—and show that <em>no deterministic rule</em> can
+                score well on average against it. The minimax theorem guarantees that no randomized algorithm can beat
+                that average either.
+              </p>
+              <p>
+                On the right, Ben-David et al.&apos;s bridge links the three tiers quantitatively with{' '}
+                <MathFormula tex="c_{\mathrm{det}} \le c_{\mathrm{ao}} \cdot c_{\mathrm{af}}" />. Keep that inequality
+                handy: before designing a randomized policy, ask which adversary actually matches your threat model.
               </p>
               <Callout kind="pitfall" title="Yao’s Ratio vs. Expectation of Ratio">
                 Be careful when applying Yao’s Minimax to ratios: <MathFormula tex="\mathbb{E}[\mathrm{ALG}/\mathrm{OPT}]" />{' '}
@@ -394,7 +557,7 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           tag: 'Retrieval Check · Section 10.1.1',
           fragments: 0,
           takeaway:
-            'To lower-bound every randomized online algorithm against an oblivious adversary, construct one probability distribution D over inputs such that no deterministic online algorithm achieves expected ratio better than ρ.',
+            'To lower-bound every randomized online algorithm against an oblivious adversary, construct one probability distribution D over inputs such that no deterministic online algorithm achieves expected ratio better than c.',
           visual: (
             <CheckQuestion
               scenario="An engineer claims that because Randomized Marking uses an unbiased uniform RNG to pick which unmarked page to evict, it maintains its O(log k) competitive ratio even against a timing-attack client that observes each cache miss latency and immediately requests whichever page was just evicted."
@@ -427,8 +590,9 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           ),
           notes: (
             <p>
-              Keep the three-tier ordering clear: <MathFormula tex="\text{Oblivious} \le \text{Adaptive-Online} \le \text{Adaptive-Offline}" />,
-              where randomization shines strictly against Oblivious adversaries.
+              Focus on <em>when</em> the client chooses its next request relative to the cache&apos;s coin flip. Ask
+              yourself whether the request sequence was frozen beforehand or reacts to live eviction feedback, then
+              match it to the three-tier hierarchy before locking in your answer.
             </p>
           ),
         },
@@ -443,11 +607,11 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
         'Canonical online algorithms and tight proofs: Deterministic vs. Karlin randomized Ski Rental (2 vs. e/(e−1)), Deterministic LRU/FIFO vs. Randomized Marking Paging (k vs. 2H_k), and Graham’s (2 − 1/m) List Scheduling.',
       prerequisites: ['Section 10.1.1 (Competitive ratio, Oblivious adversary, and Yao Minimax)'],
       terms: [
-        'Ski Rental',
-        'Karlin Randomized Distribution',
+        'Break-Even B',
+        'Ski Rental (2 vs. e/(e−1))',
+        'Cache Hit / Miss',
         'Randomized Marking (2H_k)',
-        'Belady MIN',
-        'Graham List Scheduling',
+        'Graham List Scheduling Makespan',
       ],
       slides: [
         {
@@ -458,41 +622,55 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           tag: 'Mechanism · Rent-or-Buy',
           fragments: 2,
           takeaway:
-            'Deterministic Ski Rental buys on day B for ratio 2 − 1/B ≤ 2; Karlin et al. randomize the buy threshold via p(x) ∝ e^{x/B}, equalizing expected competitive ratio across every T to e/(e−1) ≈ 1.582.',
+            'With break-even B = Buy/Rent days, deterministic Ski Rental buys on day B for ratio 2 − 1/B ≤ 2; Karlin et al. randomize the buy day via p(x) ∝ e^{x/B}, balancing every season length T to e/(e−1) ≈ 1.582.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.48rem 0.72rem', borderColor: 'var(--accent-border)', background: 'var(--bg-subtle)' }}
+              >
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong style={{ color: 'var(--accent)' }}>Plain-English Setup — Break-Even B:</strong>{' '}
+                  Divide purchase price by daily rent: <MathFormula tex="B = \$100 / \$10 = 10\text{ days}" /> (same as
+                  normalized <MathFormula tex="\$1/\text{day vs. } \$10" /> in the interactive lab). Before day 10 renting
+                  is cheaper; from day 10 onward owning wins.
+                </span>
+              </div>
               <StateTrace
-                title="Worked Trace: Ski Rental (Rent = $1/day, Buy = $10) Across Season Lengths T"
+                title="Worked Trace: Ski Rental (Rent = $10/day, Buy = $100, Break-Even B = 10 days)"
                 columns={['Policy', 'Rule / Cost', 'Ratio vs. OPT(T)']}
                 steps={[
                   {
-                    label: 'T = 1 (Early End)',
+                    label: 'T = 1 (Early Thaw)',
                     status: 'ok',
-                    summary: 'Season ends after Day 1 (OPT = $1). Deterministic Wait-to-10 pays $1 (ratio 1.00); Buy-Day-1 pays $10 (10.0x!).',
+                    summary:
+                      'Season ends after Day 1 (OPT = $10). Buy-Day-10 pays $10 (1.00x); Buy-Day-1 pays $100 (10.0x!).',
                     state: {
-                      Det_Buy_10: '$1 rent -> 1.00x OPT',
-                      Buy_Day_1: '$10 buy -> 10.0x OPT',
-                      Karlin_Rand: 'E[cost] = $1.58 -> 1.58x',
+                      Det_Buy_10: '$10 rent -> 1.00x OPT',
+                      Buy_Day_1: '$100 buy -> 10.0x OPT',
+                      Karlin_Rand: 'E[cost] = $15.82 -> 1.58x',
                     },
                   },
                   {
                     label: 'T = 10 (Break-Even)',
                     status: 'fault',
-                    summary: 'Worst-case for Det-Buy-10: rents Days 1..9 ($9) + buys Day 10 ($10) = $19 while OPT = $10 (ratio 1.90).',
+                    summary:
+                      'Worst-case for Buy-Day-10: rents Days 1..9 ($90) + buys Day 10 ($100) = $190 while OPT = $100 (ratio 1.90).',
                     state: {
-                      Det_Buy_10: '$9 + $10 = $19 (1.90x)',
-                      Buy_Day_1: '$10 buy (1.00x)',
-                      Karlin_Rand: 'E[cost] = $15.82 (1.58x)',
+                      Det_Buy_10: '$90 + $100 = $190 (1.90x)',
+                      Buy_Day_1: '$100 buy (1.00x)',
+                      Karlin_Rand: 'E[cost] = $158.20 (1.58x)',
                     },
                   },
                   {
                     label: 'T = 50 (Long Winter)',
                     status: 'ok',
-                    summary: 'Buying at <= B protects long horizons: Det-Buy-10 stays $19 (1.90x) while Always-Rent explodes to $50 (5.00x)!',
+                    summary:
+                      'Buying at B caps long horizons: Buy-Day-10 stays $190 (1.90x) while Always-Rent explodes to $500 (5.00x)!',
                     state: {
-                      Det_Buy_10: '$19 total (1.90x)',
-                      Always_Rent: '$50 rent (5.00x)',
-                      Karlin_Rand: 'E[cost] <= $15.82 (1.58x)',
+                      Det_Buy_10: '$190 total (1.90x)',
+                      Always_Rent: '$500 rent (5.00x)',
+                      Karlin_Rand: 'E[cost] <= $158.20 (1.58x)',
                     },
                   },
                 ]}
@@ -504,7 +682,7 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
                     revealAllByDefault={false}
                     steps={[
                       {
-                        label: 'Choose continuous buy-time density p(x) on [0, B]',
+                        label: 'Choose continuous buy-time density p(x) on [0, B] (normalized r = 1)',
                         tex: 'p(x) = \\frac{e^{x/B}}{B(e - 1)}, \\quad \\int_0^B p(x)\\,dx = 1',
                         note: 'Probability mass grows exponentially toward B so later stopping costs are balanced.',
                       },
@@ -522,7 +700,7 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
                   />
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Why Buy-Day <MathFormula tex="k = B" /> Is Deterministically Optimal
                     </div>
@@ -540,11 +718,33 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Ski Rental is the &ldquo;Hello World&rdquo; of online optimization because it cleanly isolates the
-              exploration-vs.-commitment trade-off—and reappears verbatim in TCP delayed-ACK timers, spin-vs.-block
-              mutexes, and cloud reserved-vs.-spot provisioning.
-            </p>
+            <>
+              <p>
+                Every rent-or-buy problem starts with its <strong>break-even point</strong> <MathFormula tex="B" />:
+                the number of rental days whose total cost equals buying outright. With{' '}
+                <MathFormula tex="\$10" />/day rent and a <MathFormula tex="\$100" /> purchase price,{' '}
+                <MathFormula tex="B = 10" /> days (dividing both prices by <MathFormula tex="\$10" /> gives the
+                normalized <MathFormula tex="\$1" /> vs. <MathFormula tex="\$10" /> numbers you will see in the
+                interactive lab). Walk through the three rows in the trace above and notice how buying deterministically
+                on Day 10 never suffers a catastrophic <MathFormula tex="10\times" /> mistake—its worst moment is{' '}
+                <MathFormula tex="T = 10" />, right when the season ends immediately after you buy, for a ratio of{' '}
+                <MathFormula tex="1.90" />.
+              </p>
+              <p>
+                Why can randomness shave that <MathFormula tex="2.00" /> barrier down to{' '}
+                <MathFormula tex="e/(e - 1) \approx 1.582" />? Because an oblivious adversary has to pick the season
+                length <MathFormula tex="T" /> <em>without</em> knowing which day <MathFormula tex="x" /> your random
+                schedule chose to buy. Karlin&apos;s exponential density places small buy probabilities on early days
+                (protecting you against short winters) and heavier weight near <MathFormula tex="B" /> (so you rarely
+                over-rent).
+              </p>
+              <p>
+                As the derivation confirms, the expected cost line flattens to the exact same{' '}
+                <MathFormula tex="1.582\times" /> slope for every single <MathFormula tex="T \le B" />. This same
+                threshold structure shows up everywhere in systems: spin-vs.-block mutex locks, TCP delayed-ACK timers,
+                and cloud Reserved-vs.-On-Demand instance commitments.
+              </p>
+            </>
           ),
           references: [
             {
@@ -565,7 +765,21 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           takeaway:
             'Every deterministic paging algorithm has competitive ratio >= k (matched by LRU/FIFO); Fiat et al. Randomized Marking drops the oblivious expected ratio exponentially to <= 2 H_k = O(log k).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.48rem 0.72rem', borderColor: 'var(--accent-border)', background: 'var(--bg-subtle)' }}
+              >
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong style={{ color: 'var(--accent)' }}>Plain-English Terms:</strong>{' '}
+                  A <strong>cache hit</strong> (cost 0) finds the requested page already in the{' '}
+                  <MathFormula tex="k" />-slot RAM cache; a <strong>miss / fault</strong> (cost 1) loads it from disk and
+                  evicts one resident page. The <strong>Marking algorithm</strong> pins pages touched in the current{' '}
+                  <MathFormula tex="k" />-distinct-page phase (&ldquo;marked&rdquo;) and evicts a random{' '}
+                  <em>unmarked</em> page—for <MathFormula tex="k = 3" />, cycling <code>A,B,C,D</code> hits LRU 100% of
+                  the time (<MathFormula tex="3\times" /> OPT).
+                </span>
+              </div>
               <CodeWalkthrough
                 title="Fiat et al. (1991) Randomized Marking Algorithm"
                 filename="randomized_marking.py"
@@ -587,7 +801,8 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
                   {
                     title: 'Evict uniformly at random among unmarked pages',
                     lines: [16, 17, 18, 19, 20],
-                    explanation: 'An oblivious adversary cannot predict which unmarked slot was evicted, bounding expected stale misses by H_k.',
+                    explanation:
+                      'An oblivious adversary cannot predict which unmarked slot was evicted, bounding expected stale misses by H_k.',
                     tag: 'RANDOM EVICT',
                   },
                 ]}
@@ -598,16 +813,16 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
                 items={[
                   {
                     label: 'Deterministic LRU / FIFO (k = 64)',
-                    sublabel: 'Tight worst-case deterministic bound ρ = k',
+                    sublabel: 'Tight worst-case deterministic bound c = k',
                     value: 64,
                     displayValue: '64.0×',
                     tone: 'danger',
                   },
                   {
                     label: 'Randomized Marking (k = 64, 2 H_64)',
-                    sublabel: 'Harmonic phase bound: 2 · (ln 64 + γ) ≈ 9.48×',
-                    value: 9.48,
-                    displayValue: '9.48×',
+                    sublabel: 'Harmonic phase bound: 2 · (ln 64 + γ) ≈ 9.49×',
+                    value: 9.49,
+                    displayValue: '9.49×',
                     tone: 'accent',
                   },
                   {
@@ -632,17 +847,25 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           notes: (
             <>
               <p>
-                How does the Marking proof work in 3 lines? Partition the sequence into phases of <MathFormula tex="k" />{' '}
-                distinct pages. Call a page in phase <MathFormula tex="i" /> <strong>clean</strong> if it was NOT in
-                phase <MathFormula tex="i-1" />, and let <MathFormula tex="c_i" /> be the number of clean pages in phase{' '}
-                <MathFormula tex="i" />. First, across two consecutive phases <MathFormula tex="i-1, i" />, there are{' '}
-                <MathFormula tex="k + c_i" /> distinct pages requested, so <MathFormula tex="\mathrm{OPT}" /> must fault
-                at least <MathFormula tex="c_i" /> times across the pair (<MathFormula tex="\ge c_i / 2" /> amortized
-                per phase). Second, in phase <MathFormula tex="i" />, each of the <MathFormula tex="c_i" /> clean pages
-                causes 1 miss and evicts an unmarked slot; by the time <MathFormula tex="j" /> distinct stale pages have
-                been requested, only <MathFormula tex="c_i" /> out of <MathFormula tex="k - j" /> stale slots have been
-                evicted, so each stale page misses with probability <MathFormula tex="\le c_i / (k - j)" />—summing to{' '}
-                <MathFormula tex="\le c_i H_k \le 2 H_k \cdot \mathrm{OPT}_i" />!
+                Caching feels completely different from Ski Rental, yet it obeys the exact same adversarial logic.
+                Whenever a deterministic cache of size <MathFormula tex="k" /> evicts a page from a universe of{' '}
+                <MathFormula tex="k + 1" /> pages, the adversary knows <em>exactly</em> which single page is missing and
+                requests it next—forcing a miss on every single step while offline Belady MIN faults only once every{' '}
+                <MathFormula tex="k" /> steps. That is why the red bar at <MathFormula tex="k = 64" /> climbs straight
+                to <MathFormula tex="64\times" />.
+              </p>
+              <p>
+                Follow the three highlighted blocks in <code>randomized_marking.py</code> to see how adding a single
+                &ldquo;marked&rdquo; bit per page breaks that lockstep cycle. Slice time into phases containing{' '}
+                <MathFormula tex="k" /> distinct pages. Call the <MathFormula tex="c_i" /> pages in phase{' '}
+                <MathFormula tex="i" /> that were absent in phase <MathFormula tex="i - 1" /> <strong>clean</strong>:
+                across both phases combined, <MathFormula tex="k + c_i" /> distinct pages arrive, so{' '}
+                <MathFormula tex="\mathrm{OPT}" /> must fault at least <MathFormula tex="c_i" /> times across the pair
+                (<MathFormula tex="\ge c_i / 2" /> amortized per phase). Meanwhile, when the{' '}
+                <MathFormula tex="(j+1)" />-th stale page arrives, at most <MathFormula tex="c_i" /> out of{' '}
+                <MathFormula tex="k - j" /> unrequested stale slots have been evicted, so expected misses per phase sum
+                to <MathFormula tex="c_i(1 + H_k - H_{c_i}) \le c_i H_k" />—cutting <MathFormula tex="64\times" /> down
+                to just <MathFormula tex="9.49\times" />!
               </p>
               <Callout kind="pitfall" title="LFU Is Not Competitive!">
                 Least-Frequently-Used (LFU) can build up a high hit count on old warm-up pages and refuse to evict them
@@ -670,7 +893,20 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           takeaway:
             'Greedy List Scheduling achieves makespan C_max <= (2 − 1/m)·OPT in O(log m) per job by bounding the start time of the last-finishing job against average machine load.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.48rem 0.72rem', borderColor: 'var(--accent-border)', background: 'var(--bg-subtle)' }}
+              >
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong style={{ color: 'var(--accent)' }}>Plain-English Definition — Makespan (<MathFormula tex="C_{\max}" />):</strong>{' '}
+                  Total time until the <em>slowest (last-finishing)</em> machine empties its queue.{' '}
+                  <strong>Graham&apos;s rule:</strong> as each job arrives, drop it immediately onto whichever of the{' '}
+                  <MathFormula tex="m" /> machines currently has the smallest total queued work (e.g., loads{' '}
+                  <code>[2, 2, 2]</code> + big job <code>3</code> &rarr; <code>[5, 2, 2]</code>, so{' '}
+                  <MathFormula tex="C_{\max} = 5" />).
+                </span>
+              </div>
               <StateTrace
                 title="Tight Worst-Case Trace: m = 3 Machines, 6 unit-1 Jobs + 1 big Job of length 3 (OPT = 3)"
                 columns={['Arriving Job', 'Machine Loads [M1, M2, M3]', 'Ratio vs. OPT=3']}
@@ -698,7 +934,8 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
                   {
                     label: 'Offline OPT Packing',
                     status: 'ok',
-                    summary: 'OPT puts Job 7 alone on M1 (load 3) and splits 6 unit jobs across M2, M3 ([3, 3]) -> ratio 5/3 = 2 − 1/3!',
+                    summary:
+                      'OPT puts Job 7 alone on M1 (load 3) and splits 6 unit jobs across M2, M3 ([3, 3]) -> ratio 5/3 = 2 − 1/3!',
                     state: {
                       OPT_Schedule: '[3] | [1,1,1] | [1,1,1] -> 3',
                       ALG_Ratio: '5 / 3 = 2 - 1/m',
@@ -725,13 +962,13 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
                       {
                         label: 'Add p_{j*} to get final makespan C_max',
                         tex: 'C_{\\max} = t_0 + p_{j^*} \\le \\mathrm{OPT} + \\left(1 - \\frac{1}{m}\\right)p_{j^*} \\le \\left(2 - \\frac{1}{m}\\right)\\mathrm{OPT}',
-                        note: 'Note: Using a min-heap over m machine loads runs in O(log m) per incoming job!',
+                        note: 'Using a min-heap over m machine loads runs in O(log m) per incoming job!',
                       },
                     ]}
                   />
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Offline Sorting (LPT) vs. Online Non-Clairvoyance
                     </div>
@@ -739,7 +976,9 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
                       If jobs can be buffered and sorted offline by <strong>Longest Processing Time first (LPT)</strong>,
                       Graham (1969) drops the ratio to <MathFormula tex="4/3 - 1/(3m)" />. Online, however, you cannot
                       wait for big jobs before dispatching small ones—yet even simple min-heap load balancing holds{' '}
-                      <MathFormula tex="< 2\times" /> worst-case makespan (and better randomization beats <MathFormula tex="2" /> slightly for <MathFormula tex="m \ge 4" />, e.g. Fleischer–Wahl <MathFormula tex="\approx 1.9201" />).
+                      <MathFormula tex="< 2\times" /> worst-case makespan (and better randomization beats{' '}
+                      <MathFormula tex="2" /> slightly for <MathFormula tex="m \ge 4" />, e.g. Fleischer–Wahl{' '}
+                      <MathFormula tex="\approx 1.9201" />).
                     </p>
                   </div>
                 </Fragment>
@@ -747,11 +986,30 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Graham’s 1966 analysis of List Scheduling is widely considered the founding paper of worst-case
-              approximation and online competitive analysis—demonstrating how two elementary lower bounds on{' '}
-              <MathFormula tex="\mathrm{OPT}" /> yield an immediate tight guarantee.
-            </p>
+            <>
+              <p>
+                Our third classic problem moves from money and memory to parallel compute. Suppose{' '}
+                <MathFormula tex="m" /> identical servers must accept incoming jobs immediately upon arrival, and you
+                cannot migrate a job once queued. The goal is to minimize the <strong>makespan</strong>{' '}
+                <MathFormula tex="C_{\max}" />, which is simply the wall-clock time when the very last server finishes.
+                Graham&apos;s 1966 List Scheduling rule is refreshingly blunt: always assign the next job to whichever
+                server currently has the lightest load.
+              </p>
+              <p>
+                Look at the trace above to see the worst thing an adversary can do to that greedy rule: feed six tiny
+                1-second jobs first so all three machines fill to load 2, and only <em>then</em> drop a heavy 3-second
+                job. Because nobody left room for the late giant, the makespan jumps to{' '}
+                <MathFormula tex="5" />, while offline OPT packs the giant alone for <MathFormula tex="3" />—hitting{' '}
+                <MathFormula tex="5/3 = 2 - 1/m" /> on the nose.
+              </p>
+              <p>
+                What makes the 3-line derivation below so memorable is how little machinery it needs. Identify the job{' '}
+                <MathFormula tex="j^*" /> that finishes last, observe that every machine stayed busy up until{' '}
+                <MathFormula tex="j^*" /> began at <MathFormula tex="t_0" />, and compare <MathFormula tex="t_0" /> and{' '}
+                <MathFormula tex="p_{j^*}" /> against two trivial lower bounds on <MathFormula tex="\mathrm{OPT}" />. In
+                production, a simple min-heap implements this guarantee in <MathFormula tex="O(\log m)" /> time per task!
+              </p>
+            </>
           ),
           references: [
             {
@@ -802,9 +1060,9 @@ export const onlineModelsAndClassicProblemsTopic: Topic = {
           ),
           notes: (
             <p>
-              With Topic 10.1 complete, you have the core competitive toolkit: adversary models, Yao’s Minimax, Ski
-              Rental, Paging Marking, and List Scheduling. Next, Topic 10.2 tackles online stopping, primal-dual
-              matching/AdWords, learning-augmented SOTA, and cloud production systems.
+              Trace the four core queues right after the 12 short tasks arrive, then place the final 4-second task on
+              the least-loaded core. Compare that finish time against the best possible offline packing before picking
+              your answer—and notice how Topic 10.2 next explores stopping rules, online matching, and ML advice.
             </p>
           ),
         },

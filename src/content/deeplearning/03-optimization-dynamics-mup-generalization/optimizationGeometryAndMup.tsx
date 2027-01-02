@@ -210,8 +210,8 @@ function MupWidthScalingSvg() {
       <text x="446" y="83" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Input: σ²=Θ(1), η=η_base | Hidden: σ²=1/n, η=η_base/n
       </text>
-      <text x="446" y="102" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Output readout: σ²=1/n² (or 1/n mult), η=η_base/n
+      <text x="446" y="102" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Output: σ²=1/n² &amp; η=η_base/n (or 1/n mult &amp; η_base)
       </text>
       <text x="434" y="138" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         • Every hidden feature: h^(ℓ) = Θ(1) AND Δh^(ℓ) = Θ(1)
@@ -260,6 +260,12 @@ export const optimizationGeometryAndMupTopic: Topic = {
             'Gradient Descent step size η is capped by 2/λ_max of the steepest ravine wall, forcing tiny progress along flat valleys (κ = λ_max / λ_min ≫ 1) while flat basins tolerate distribution shifts better than sharp wells.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Key Terms (Plain English):</strong> The <strong>Hessian</strong> (<MathFormula tex="H = \nabla^2 L" />) is the matrix of second derivatives measuring how sharply the loss bowl curves in every direction. Each <strong>eigenvalue</strong> (<MathFormula tex="\lambda" />) gives the curvature along one principal axis (large positive <MathFormula tex="\lambda" /> = steep wall; <MathFormula tex="\lambda \approx 0" /> = flat). An <strong>anisotropic ravine</strong> is a valley with unequal curvature—steep walls, gently sloping floor—and the <strong>condition number</strong> (<MathFormula tex="\kappa = \lambda_{\max}/\lambda_{\min}" />) measures how stretched that valley is.
+              </div>
               <RavineAndBasinSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2">
@@ -300,16 +306,27 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Every optimization algorithm in deep learning—from Heavy-Ball Momentum to AdamW and Newton–Schulz Muon—is
-                ultimately fighting the ill-conditioning of <MathFormula tex="H = \nabla^2 L(w)" /> while keeping
-                iterates inside wide, generalizable basins.
+                Think of training a neural network as rolling a ball down a high-dimensional mountain landscape. Start
+                with <strong>Panel A</strong> above: the dashed ovals are height contours of a simple two-variable loss,
+                narrow vertically and stretched wide horizontally. That stretched shape is an{' '}
+                <em>anisotropic ravine</em>. Along the steep vertical wall, the curvature (eigenvalue{' '}
+                <MathFormula tex="\lambda_2 = 10" />) is 100 times stronger than along the gentle floor (
+                <MathFormula tex="\lambda_1 = 0.1" />), giving a condition number of <MathFormula tex="\kappa = 100" />.
               </p>
               <p>
-                Notice our 2D numerical example: <MathFormula tex="\lambda_1 = 0.1" /> and{' '}
-                <MathFormula tex="\lambda_2 = 10" /> means <MathFormula tex="1 - \eta\lambda_1 = 0.985" /> (slow
-                decay) while <MathFormula tex="1 - \eta\lambda_2 = -0.50" /> (oscillation). Raising{' '}
-                <MathFormula tex="\eta" /> above <MathFormula tex="0.20" /> immediately blows up{' '}
-                <MathFormula tex="w_2" />.
+                Trace the red zig-zag line from <MathFormula tex="w_0 = (10, 1)" />. To avoid bouncing out of the steep
+                wall, your step size <MathFormula tex="\eta" /> must stay below <MathFormula tex="2/\lambda_2 = 0.20" />.
+                At <MathFormula tex="\eta = 0.15" />, the vertical coordinate multiplies by{' '}
+                <MathFormula tex="1 - 0.15 \times 10 = -0.5" /> (flipping violently across the canyon floor!), while the
+                horizontal coordinate multiplies by <MathFormula tex="1 - 0.15 \times 0.1 = 0.985" />—creeping only 1.5%
+                closer to the optimum.
+              </p>
+              <p>
+                Now glance at <strong>Panel B</strong>: even when two valleys both hit zero training loss, a tiny
+                distribution shift <MathFormula tex="\Delta w" /> pushes you straight up the walls of the sharp valley
+                on the left, whereas the flat basin on the right barely changes loss. Every optimizer we study next—from
+                momentum and AdamW to Muon and SAM—fights Panel A’s zig-zagging while steering toward Panel B’s wide,
+                forgiving valleys.
               </p>
             </>
           ),
@@ -325,6 +342,12 @@ export const optimizationGeometryAndMupTopic: Topic = {
             'Deep neural Hessians decompose into a near-zero bulk (redundant/flat directions) plus ~C outlier directions; during GD training, λ_max(H) rises ("progressive sharpening") until locking right around 2/η—the Edge of Stability.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Plain-English Intuition:</strong> A neural network’s <strong>Hessian spectrum</strong> is simply the histogram of all its curvature eigenvalues <MathFormula tex="\lambda_i" /> (probed without building the giant matrix using <strong>Hessian-vector products</strong> <MathFormula tex="Hv" /> via Lanczos iteration). The <strong>Edge of Stability (EoS)</strong> describes gradient descent naturally sharpening the valley walls until <MathFormula tex="\lambda_{\max}" /> hits the exact instability border <MathFormula tex="2/\eta" />—and then riding right along that border without exploding.
+              </div>
               <MetricChart
                 title="Typical Empirical Hessian Eigenvalue Regimes in a C-Class Transformer / ResNet"
                 defaultScale="log"
@@ -385,14 +408,25 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Lanczos / Hessian-vector product (<MathFormula tex="Hv = \nabla_w (\nabla L(w)^\top v)" />) probes show
-                that ~95%+ of parameters sit in a near-zero curvature bulk. Only a tiny subspace (scaling roughly with
-                output classes or dominant token clusters) carries huge positive eigenvalues.
+                Read the log-scale chart from bottom to top to see what a real neural network’s curvature looks like.
+                Surprisingly, roughly 95% of all parameter directions live in the green <strong>flat bulk</strong> near
+                zero: moving weights along those axes barely changes the loss. Above that sits a moderate{' '}
+                <strong>active feature subspace</strong> doing the real representation work, and at the very top sit a
+                handful of red <strong>outlier eigenvalues</strong>—roughly one per output class or dominant token
+                cluster—that are hundreds of times steeper than everything else.
               </p>
               <p>
-                In AdamW, the preconditioned Hessian <MathFormula tex="P^{-1/2} H P^{-1/2}" /> exhibits an analogous{' '}
-                <em>Adaptive Edge of Stability</em> ceiling determined by <MathFormula tex="\eta" /> and{' '}
-                <MathFormula tex="\beta_2" />.
+                Because we never materialize a billion-by-billion Hessian matrix explicitly, researchers probe these top
+                eigenvalues with <em>Hessian-vector products</em> (<MathFormula tex="Hv = \nabla_w(\nabla L^\top v)" />)
+                inside Lanczos iteration, which costs only one extra backward pass.
+              </p>
+              <p>
+                Watch the amber bar marked <MathFormula tex="2/\eta" />. Classical convex optimization says crossing
+                that line should cause instant divergence. Instead, real networks undergo <em>progressive sharpening</em>{' '}
+                until <MathFormula tex="\lambda_{\max}" /> locks right around <MathFormula tex="2/\eta" />, bouncing
+                slightly up and down while long-run training loss keeps falling. When cosine decay lowers{' '}
+                <MathFormula tex="\eta" /> at the end of training, that ceiling shoots upward to infinity, letting the
+                optimizer settle calmly into the floor of the canyon.
               </p>
             </>
           ),
@@ -416,6 +450,12 @@ export const optimizationGeometryAndMupTopic: Topic = {
             'SAM replaces empirical risk L(w) with max_{‖ε‖₂ ≤ ρ} L(w + ε); a first-order Taylor expansion gives closed-form adversarial perturbation ε̂(w) = ρ ∇L(w)/‖∇L(w)‖₂, then takes the descent step using ∇L(w + ε̂(w)).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Plain-English Intuition:</strong> Standard training only checks the loss at your exact current point <MathFormula tex="w" />—so a razor-thin pinhole valley looks just as good as a wide bowl. <strong>Sharpness-Aware Minimization (SAM)</strong> adds a quick two-step check: first step distance <MathFormula tex="\rho" /> uphill to the <em>worst</em> point inside a tiny ball around <MathFormula tex="w" />, then evaluate the gradient there and descend from <MathFormula tex="w" />. That forces the whole neighborhood to stay low.
+              </div>
               <Derivation
                 title="Derivation of Sharpness-Aware Minimization (SAM) Update (Foret et al., ICLR 2021)"
                 revealAllByDefault={false}
@@ -456,10 +496,25 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why dropping <MathFormula tex="\partial \hat{\epsilon}/\partial w" /> works in practice: near
-                gradient norms that vary smoothly, <MathFormula tex="\nabla L(w + \hat{\epsilon}) \approx \nabla L(w) + H(w)\hat{\epsilon}" />{' '}
-                already adds <MathFormula tex="\rho \frac{H \nabla L}{\|\nabla L\|}" />, pushing the optimizer away from
-                high-curvature ridge directions.
+                Walk through the four derivation steps one by one to see how clean SAM really is. Step 1 writes down our
+                wish list as a minimax game: find weights <MathFormula tex="w" /> such that even after an adversary nudges
+                them anywhere inside an <MathFormula tex="\ell_2" /> sphere of radius <MathFormula tex="\rho" />, the
+                loss stays low.
+              </p>
+              <p>
+                Solving that inner maximization exactly would be expensive, so Step 2 replaces the loss surface inside
+                the tiny ball with a flat tangent plane. By Cauchy–Schwarz, the steepest uphill point on a sphere is
+                simply to walk distance <MathFormula tex="\rho" /> straight along the unit gradient{' '}
+                <MathFormula tex="\hat{\epsilon}(w) = \rho \nabla L(w) / \|\nabla L(w)\|_2" />.
+              </p>
+              <p>
+                Step 3 takes the gradient of the perturbed loss and drops the second-order Hessian term{' '}
+                <MathFormula tex="\partial \hat{\epsilon}/\partial w" /> so we never need Hessian-vector products. That
+                works because the gradient evaluated at the perturbed point,{' '}
+                <MathFormula tex="\nabla L(w + \hat{\epsilon}) \approx \nabla L(w) + H(w)\hat{\epsilon}" />, already
+                carries a strong curvature signal pushing away from steep walls. Step 4 gives the practical recipe: Pass
+                1 finds <MathFormula tex="\hat{\epsilon}" />, and Pass 2 steps downward from the original{' '}
+                <MathFormula tex="w_t" /> using the gradient measured at <MathFormula tex="w_t + \hat{\epsilon}" />.
               </p>
             </>
           ),
@@ -485,14 +540,15 @@ export const optimizationGeometryAndMupTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                    m-Sharpness Paradox (Batch Averaging)
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                    m-Sharpness Paradox (Micro-Batch Size m)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Surprisingly, computing <MathFormula tex="\hat{\epsilon}" /> separately on each GPU micro-batch of
-                    size <MathFormula tex="m" /> (e.g. <MathFormula tex="m=32" />) and averaging the resulting SAM
-                    gradients generalizes <strong>better</strong> than computing one <MathFormula tex="\hat{\epsilon}" />{' '}
-                    on the full global batch <MathFormula tex="B = 4096" />! Averaging gradients before normalizing cancels
+                    Here <strong>m</strong> is the local micro-batch size per perturbation step. Surprisingly, computing{' '}
+                    <MathFormula tex="\hat{\epsilon}_m" /> separately on each small micro-batch of size{' '}
+                    <MathFormula tex="m" /> (e.g. <MathFormula tex="m=32" />) and averaging the resulting SAM gradients
+                    generalizes <strong>better</strong> than computing one <MathFormula tex="\hat{\epsilon}" /> on the
+                    full global batch <MathFormula tex="B = 4096" />! Averaging gradients before normalizing cancels
                     example-level sharpness signals, reducing SAM toward plain SGD.
                   </p>
                 </div>
@@ -551,8 +607,20 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                To amortize SAM’s 2× cost in long runs, variants such as <strong>LookSAM</strong> reuse the perturbation
-                projection periodically (every <MathFormula tex="k" /> steps) or restrict perturbation to sensitive layers.
+                Before reaching for SAM on every project, pause and check the two panels and the budget table together.
+                The left panel highlights the subtle <strong>m-sharpness</strong> effect: if you average gradients across
+                4,096 examples first, opposing micro-batch perturbations cancel each other out, so the single uphill
+                step <MathFormula tex="\hat{\epsilon}" /> becomes too smooth to detect sharp spots. Computing{' '}
+                <MathFormula tex="\hat{\epsilon}_m" /> locally on each micro-batch of size <MathFormula tex="m" />{' '}
+                preserves that sharpness signal—and as the <code>StateTrace</code> shows, doing it inside{' '}
+                <code>no_sync()</code> avoids any extra distributed AllReduce communication.
+              </p>
+              <p>
+                The right panel answers the real engineering decision: SAM always doubles your forward and backward
+                compute per step. When your dataset is small or fixed (ImageNet from scratch, vision transformers,
+                noisy labels, or scarce fine-tuning data), you can afford extra compute per epoch to chase flat basins.
+                In compute-bounded LLM pre-training, where data is practically unlimited, spending that same 2× GPU
+                budget to read twice as many fresh tokens with AdamW or Muon almost always wins on perplexity.
               </p>
             </>
           ),
@@ -599,9 +667,10 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the scale numerically: <MathFormula tex="\frac{1}{2}\rho^2 \lambda_{\max}" /> for{' '}
-                <MathFormula tex="\rho=0.05" /> is <MathFormula tex="0.15" /> in Valley A vs.{' '}
-                <MathFormula tex="0.0025" /> in Valley B—a 60× sharpness penalty!
+                Before choosing an option, plug <MathFormula tex="\rho = 0.05" /> into the second-order Taylor penalty{' '}
+                <MathFormula tex="\frac{1}{2}\rho^2 \lambda_{\max}" /> for both valleys: Valley A pays 60× more
+                worst-case loss than Valley B. Remember that SAM stays purely first-order—it never runs Lanczos or
+                modifies the learning rate ceiling.
               </p>
             </>
           ),
@@ -634,6 +703,12 @@ export const optimizationGeometryAndMupTopic: Topic = {
             'Momentum averages gradients temporally to cancel high-frequency ravine zig-zags and accelerate flat valleys by 1/(1−β₁); Adam additionally divides each coordinate by its empirical RMS gradient √v̂_t, acting as a diagonal preconditioner.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Key Terms (Plain English):</strong> An <strong>EMA (Exponential Moving Average)</strong> blends each new number into a running average with weight <MathFormula tex="1-\beta" /> for the newest value and <MathFormula tex="\beta" /> for history (roughly averaging the last <MathFormula tex="1/(1-\beta)" /> steps). <strong>Heavy-ball momentum</strong> acts like a rolling ball whose velocity averages past gradients to cancel zig-zags. A <strong>preconditioner</strong> rescales the gradient before stepping—Adam’s <MathFormula tex="1/\sqrt{\hat{v}_t}" /> acts as a diagonal preconditioner, normalizing each parameter separately.
+              </div>
               <div className="lab-grid-2">
                 <div className="panel-box">
                   <div className="panel-box-title">SGD + Heavy-Ball Momentum (Polyak)</div>
@@ -650,9 +725,9 @@ export const optimizationGeometryAndMupTopic: Topic = {
                   </p>
                 </div>
                 <div className="panel-box">
-                  <div className="panel-box-title">Adam: First + Second Moment Preconditioning</div>
+                  <div className="panel-box-title">Adam: First + Second Moment EMA Preconditioning</div>
                   <MathFormula
-                    tex="v_t = \beta_2 v_{t-1} + (1-\beta_2) g_t^{\odot 2}, \qquad \Delta\theta_t = -\eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}"
+                    tex="m_t = \beta_1 m_{t-1} + (1-\beta_1) g_t, \quad v_t = \beta_2 v_{t-1} + (1-\beta_2) g_t^{\odot 2}, \quad \Delta\theta_t = -\eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}"
                     display
                   />
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
@@ -690,10 +765,24 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Why <MathFormula tex="\epsilon" /> matters in practice: typically <MathFormula tex="\epsilon = 10^{-8}" />{' '}
-                in float32, though large LLM pre-training often tunes <MathFormula tex="\beta_2 = 0.95" /> (faster
-                adaptation to gradient spikes than default <MathFormula tex="0.999" />) and checks that{' '}
-                <MathFormula tex="\epsilon" /> does not dominate very small gradients in late training.
+                Compare the two equations side by side. On the left, Polyak’s <strong>heavy-ball momentum</strong> keeps
+                an unnormalized running sum of gradients: opposing flips across a ravine wall cancel out, while steady
+                slopes down the valley floor accumulate up to a 10× speedup (for <MathFormula tex="\beta_1 = 0.9" />).
+              </p>
+              <p>
+                On the right, <strong>Adam</strong> uses two <em>EMAs</em> (exponential moving averages):{' '}
+                <MathFormula tex="m_t" /> tracks the average gradient direction, and <MathFormula tex="v_t" /> tracks the
+                average squared gradient size. Because both start at zero, early steps divide by{' '}
+                <MathFormula tex="1 - \beta^t" /> (bias correction) so step 1 is not shrunk artificially toward zero.
+                Dividing <MathFormula tex="\hat{m}_t" /> by <MathFormula tex="\sqrt{\hat{v}_t} + \epsilon" /> solves
+                the rare-token problem shown in the numerical box: a 1,000× gradient scale gap between rare embeddings
+                and dense MLP weights collapses to nearly equal step sizes of <MathFormula tex="\approx \pm\eta" />.
+              </p>
+              <p>
+                In practice, LLM pre-training typically lowers <MathFormula tex="\beta_2" /> from the default{' '}
+                <MathFormula tex="0.999" /> down to <MathFormula tex="0.95" /> (a shorter ~20-step memory instead of
+                1,000 steps) so <MathFormula tex="\sqrt{\hat{v}_t}" /> reacts rapidly to sudden gradient spikes instead
+                of lagging behind.
               </p>
             </>
           ),
@@ -717,6 +806,12 @@ export const optimizationGeometryAndMupTopic: Topic = {
             'In SGD, L₂ regularization (λ/2 ‖θ‖²) equals weight decay (θ ← (1−ηλ)θ); in Adam, adding λθ to the gradient feeds λθ into √v̂_t and divides the shrinkage by √v̂_t, crippling regularization on large-gradient parameters. AdamW applies (1−ηλ)θ directly.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Plain-English Intuition:</strong> <strong>Weight decay</strong> gently pulls every weight closer to zero each step by multiplying by <MathFormula tex="1 - \eta\lambda" />, preventing norms from drifting arbitrarily large. In plain SGD, adding an <MathFormula tex="L_2" /> penalty to the loss produces the exact same shrinkage—but in Adam, mixing <MathFormula tex="\lambda\theta" /> into the gradient accidentally divides that shrinkage by <MathFormula tex="\sqrt{\hat{v}_t}" />. <strong>AdamW</strong> separates (“decouples”) shrinkage from the adaptive step.
+              </div>
               <AdamVsAdamwSvg />
               <Fragment index={1}>
                 <Derivation
@@ -753,10 +848,26 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also how <strong>schedule-dependent</strong> coupled vs. decoupled decay behave: in AdamW,
-                when the learning rate <MathFormula tex="\eta_t" /> decays via cosine schedule, the effective decay{' '}
-                <MathFormula tex="\eta_t \lambda" /> shrinks proportionally so late-stage weights stop decaying toward
-                zero—whereas coupled L2 with fixed <MathFormula tex="\lambda" /> can keep perturbing moments!
+                Follow the red box on the left side of the diagram first—that is the subtle bug that plagued early Adam
+                implementations for years. When you add an <MathFormula tex="L_2" /> penalty{' '}
+                <MathFormula tex="\frac{\lambda}{2}\|\theta\|^2" /> to your loss, its gradient{' '}
+                <MathFormula tex="\lambda\theta_t" /> enters both the numerator and the second-moment denominator{' '}
+                <MathFormula tex="\sqrt{\hat{v}_t}" />. Parameters that see large gradients accumulate a large{' '}
+                <MathFormula tex="\sqrt{\hat{v}_t}" />, which accidentally turns down their weight decay by 100× or
+                more compared to quiet parameters!
+              </p>
+              <p>
+                Now compare the green box on the right. <strong>AdamW</strong> feeds only the pure data gradient{' '}
+                <MathFormula tex="g_t" /> into <MathFormula tex="m_t" /> and <MathFormula tex="v_t" />, then applies
+                uniform shrinkage <MathFormula tex="(1 - \eta\lambda)\theta_t" /> directly to the weights outside the
+                fraction. Every 2D weight now shrinks at the exact same rate per step, and the derivation below shows
+                why this works cleanly for any preconditioner <MathFormula tex="P_t^{-1}" />.
+              </p>
+              <p>
+                Two practical habits follow immediately: first, when your cosine schedule lowers <MathFormula tex="\eta_t" />{' '}
+                near the end of training, AdamW’s shrinkage automatically tapers off smoothly; second, always exempt 1D
+                biases and normalization gains (<MathFormula tex="\gamma" />) from weight decay so you don’t collapse
+                layer variance.
               </p>
             </>
           ),
@@ -781,7 +892,10 @@ export const optimizationGeometryAndMupTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="panel-box">
-                <div className="panel-box-title">Matrix Steepest Descent & Polar Decomposition</div>
+                <div className="panel-box-title">Matrix Steepest Descent &amp; Polar Decomposition (Muon)</div>
+                <p style={{ margin: '0 0 0.45rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>Muon</strong> (<em>MomentUm Orthogonalized by Newton–Schulz</em>) treats each weight matrix as a linear operator instead of a flat list of numbers. The <strong>polar factor</strong> <MathFormula tex="\operatorname{msign}(M) = UV^\top" /> is the closest orthogonal/semi-orthogonal matrix to <MathFormula tex="M = U\Sigma V^\top" />: it keeps the input/output directions (<MathFormula tex="U, V" />) intact while snapping every positive singular value in <MathFormula tex="\Sigma" /> to <MathFormula tex="1" />. <strong>Newton–Schulz</strong> approximates <MathFormula tex="UV^\top" /> using only fast matrix multiplications—no slow SVD needed.
+                </p>
                 <MathFormula
                   tex="M_t = \beta M_{t-1} + G_t, \qquad O_t = \operatorname{msign}(M_t) = U V^\top \;\;(\text{where } M_t = U\Sigma V^\top), \qquad W_{t+1} = (1 - \eta\lambda)W_t - \eta \sqrt{\max(1, d_{\text{out}}/d_{\text{in}})}\, O_t"
                   display
@@ -792,7 +906,9 @@ export const optimizationGeometryAndMupTopic: Topic = {
                   <MathFormula tex="\|\Delta W\|_2 \le 1" /> (bounding worst-case activation amplification{' '}
                   <MathFormula tex="\|\Delta W x\|_2 / \|x\|_2" />) has unique closed-form solution{' '}
                   <MathFormula tex="\Delta W = -U V^\top" />—every nonzero singular value of <MathFormula tex="M_t" /> is
-                  snapped to <MathFormula tex="1" />!
+                  snapped to <MathFormula tex="1" />! The aspect-ratio factor{' '}
+                  <MathFormula tex="\sqrt{\max(1, d_{\text{out}}/d_{\text{in}})}" /> keeps rectangular updates
+                  balanced in RMS magnitude across layer shapes.
                 </p>
               </div>
               <Fragment index={1}>
@@ -829,9 +945,11 @@ export const optimizationGeometryAndMupTopic: Topic = {
               <Fragment index={2}>
                 <Callout kind="research" title="Hand-Traceable 1D Singular Value Contraction">
                   Evaluate <MathFormula tex="p(s) = 3.4445s - 4.7750s^3 + 2.0315s^5" /> at{' '}
-                  <MathFormula tex="s = 0.2" />: step 1 yields <MathFormula tex="p(0.2) = 0.651" />; step 2 gives{' '}
-                  <MathFormula tex="p(0.651) = 1.160" />; step 3 gives <MathFormula tex="p(1.160) = 0.996" />—collapsing
-                  a 5× gap to nearly <MathFormula tex="1.0" /> in three Tensor-Core MatMuls!
+                  <MathFormula tex="s = 0.2" />: step 1 gives <MathFormula tex="p(0.2) = 0.651" />, step 2 gives{' '}
+                  <MathFormula tex="p(0.651) = 1.162" />, step 3 gives <MathFormula tex="p(1.162) = 0.815" />, step 4
+                  gives <MathFormula tex="0.953" />, and step 5 lands at <MathFormula tex="0.747" />. Notice the quintic
+                  coefficients deliberately oscillate inside <MathFormula tex="[0.7, 1.2]" /> rather than converging
+                  slowly to exact <MathFormula tex="1.000" />—fast enough to crush a 64× gap in 5 Tensor-Core MatMuls!
                 </Callout>
               </Fragment>
             </div>
@@ -839,13 +957,25 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Muon does <em>not</em> need exact convergence to <MathFormula tex="1.000" />: keeping singular
-                values in the band <MathFormula tex="[0.7, 1.3]" /> already eliminates the <MathFormula tex="100\times" />{' '}
-                ill-conditioning of gradient updates while running cleanly in <code>bfloat16</code>!
+                AdamW looks at each weight entry individually, blind to how rows and columns interact as a matrix.{' '}
+                <strong>Muon</strong> steps up a level of abstraction: if you decompose a 2D momentum matrix as{' '}
+                <MathFormula tex="M = U\Sigma V^\top" />, usually one or two huge singular values dominate while dozens
+                of quieter directions carry useful features. Replacing <MathFormula tex="M" /> with its polar factor{' '}
+                <MathFormula tex="UV^\top" /> boosts those quiet directions and tames the loud ones—all without ever
+                changing the underlying singular vectors.
               </p>
               <p>
-                In Attention projections, Jordan et al. (2024) apply Muon per-head or to Q/K/V matrices individually so
-                orthogonalization respects head boundaries.
+                Now walk through <code>muon_ns.py</code> line by line. First, line 5 transposes tall matrices so the
+                Gram matrix <MathFormula tex="A = XX^\top" /> is always as small as possible. Second, line 10 divides by
+                the Frobenius norm <MathFormula tex="\|X\|_F" />, guaranteeing every singular value starts safely inside{' '}
+                <MathFormula tex="[0, 1]" />. Third, lines 13–16 run five iterations of an odd polynomial using pure{' '}
+                <code>bfloat16</code> matrix multiplies—blazingly fast on GPU Tensor Cores.
+              </p>
+              <p>
+                Don’t be surprised by the callout’s oscillating trace (<MathFormula tex="0.2 \to 0.651 \to 1.162 \to 0.815 \to 0.953 \to 0.747" />):
+                Jordan et al. tuned those quintic coefficients specifically to shoot tiny singular values up into{' '}
+                <MathFormula tex="[0.7, 1.2]" /> in just 5 steps, because eliminating 100× spectral skew already captures
+                almost the entire optimization benefit.
               </p>
             </>
           ),
@@ -928,10 +1058,23 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the synergy with distributed training: computing Newton–Schulz on each tensor takes{' '}
-                <MathFormula tex="\mathcal{O}(d^3)" /> FLOPs once per optimizer step—negligible compared to{' '}
-                <MathFormula tex="\mathcal{O}(B \cdot L \cdot d^2)" /> forward/backward FLOPs when batch token count{' '}
-                <MathFormula tex="B \cdot L \gg d" /> (typically &lt; 1%–1.5% step overhead).
+                Use the <code>StateTrace</code> above as your exact wiring checklist when putting Muon into a real
+                Transformer. Step 1 shows the sweet spot: dense 2D hidden linear layers (Q, K, V, O, and MLP projections)
+                benefit enormously from orthogonalizing their momentum matrix, and they only need <em>one</em>{' '}
+                <code>bfloat16</code> momentum buffer <MathFormula tex="M" /> instead of AdamW’s pair{' '}
+                <MathFormula tex="(m, v)" />—cutting optimizer state memory in half on the bulk of the network.
+              </p>
+              <p>
+                Steps 2 and 3 explain why you should never blindly run Muon on every parameter. Token embeddings and the
+                LM unembedding head are ultra-sparse (most rows receive zero gradient in a batch), so full-matrix
+                orthogonalization wastes effort mixing unrelated tokens; keep them on AdamW. Even worse, a 1D RMSNorm
+                gain or bias has only one singular value, so taking its polar factor collapses its update to a fixed
+                unit vector regardless of how tiny or huge its true gradient is—always keep 1D parameters on AdamW with
+                zero weight decay.
+              </p>
+              <p>
+                Finally, remember the compute math: Newton–Schulz costs <MathFormula tex="\mathcal{O}(d^3)" /> once per
+                step, which is under 1.5% of step time whenever batch tokens <MathFormula tex="B \cdot L \gg d" />.
               </p>
             </>
           ),
@@ -978,10 +1121,10 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle difference between <strong>axis-aligned</strong> conditioning (AdamW) and{' '}
-                <strong>rotation-invariant</strong> spectral conditioning (Muon): if you rotate inputs/activations by an
-                orthogonal matrix <MathFormula tex="Q" />, Muon’s trajectory is completely invariant whereas AdamW’s
-                diagonal <MathFormula tex="\sqrt{\hat{v}_t}" /> changes!
+                Pause on the difference between <em>axis-aligned</em> and <em>rotation-invariant</em> conditioning.
+                AdamW can only stretch or shrink individual entries in the standard coordinate grid, whereas Muon’s odd
+                polynomial <MathFormula tex="p(M) = U p(\Sigma) V^\top" /> equalizes singular values even when the
+                steep and flat directions are tilted diagonally across the matrix.
               </p>
             </>
           ),
@@ -1014,6 +1157,12 @@ export const optimizationGeometryAndMupTopic: Topic = {
             'At initialization t=0, random W_ij ~ N(0, 1/n) is uncorrelated with x so Wx = Θ(1); after 1 Adam step, ΔW correlates with xᵀ, making ΔW x sum n aligned terms of Θ(η) to yield Θ(ηn) blowup unless LR shrinks with width.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Key Terms (Plain English):</strong> <strong>SP (Standard Parametrization)</strong> is the default habit of initializing weights with variance <MathFormula tex="1/n" /> and leaving Adam’s learning rate <MathFormula tex="\eta" /> unchanged as you widen a model. <strong>μP (Maximal Update Parametrization)</strong> adjusts init variance, per-layer learning rate, and output scale by exact powers of width <MathFormula tex="n" /> so internal features keep changing by <MathFormula tex="\Theta(1)" />—neither blowing up nor freezing—at every width.
+              </div>
               <MupWidthScalingSvg />
               <Fragment index={1}>
                 <div className="panel-box">
@@ -1044,9 +1193,26 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                This correlation insight (Yang et al., 2022) is the single most important mathematical realization behind
-                modern scaling engineering: random initialization sums scale as <MathFormula tex="\sqrt{n}" />, while
-                gradient-aligned updates sum coherently as <MathFormula tex="n" />!
+                This slide reveals one of the sharpest insights in modern deep learning scaling. Look at the red{' '}
+                <strong>Standard Parametrization (SP)</strong> card on the left. Before training starts (step 0),
+                random weights <MathFormula tex="W_{ij}^{(0)}" /> and activations <MathFormula tex="x_j" /> are
+                uncorrelated, so positive and negative terms mostly cancel out—by the Central Limit Theorem, summing{' '}
+                <MathFormula tex="n" /> terms of variance <MathFormula tex="1/n" /> nicely stays{' '}
+                <MathFormula tex="\Theta(1)" />.
+              </p>
+              <p>
+                But the moment you take <em>one</em> Adam step, that cancellation vanishes! Because the update{' '}
+                <MathFormula tex="\Delta W_{ij} \approx -\eta \operatorname{sign}(\delta_i x_j)" /> is literally built
+                from <MathFormula tex="x_j" />, multiplying <MathFormula tex="\Delta W_{ij}" /> back against{' '}
+                <MathFormula tex="x_j" /> makes every term share the same sign! Now you are summing <MathFormula tex="n" />{' '}
+                aligned terms of size <MathFormula tex="\Theta(\eta)" />, producing a giant{' '}
+                <MathFormula tex="\Theta(\eta \cdot n)" /> explosion unless you shrink <MathFormula tex="\eta" />.
+              </p>
+              <p>
+                That is why SP forces your optimal learning rate to drift leftward every time you double width. Now look
+                at the green <strong>μP</strong> card on the right: by scaling init variance and learning rates to
+                cancel that coherent factor of <MathFormula tex="n" />, both activations and feature updates stay{' '}
+                <MathFormula tex="\Theta(1)" /> across every width—unlocking zero-shot hyperparameter transfer.
               </p>
             </>
           ),
@@ -1092,11 +1258,13 @@ export const optimizationGeometryAndMupTopic: Topic = {
                 <Callout kind="invariant" title="Equivalence of Output Multiplier vs. 1/n² Init">
                   In practice, initializing <MathFormula tex="W_{\text{out}} \sim \mathcal{N}(0, 1/n^2)" /> with{' '}
                   <MathFormula tex="\eta_{\text{out}} = \eta_{\text{base}}/n" /> can underflow low-precision{' '}
-                  <code>bf16</code>. Production codebases instead initialize{' '}
-                  <MathFormula tex="W_{\text{out}} \sim \mathcal{N}(0, 1/n)" /> and multiply logits by width factor{' '}
-                  <MathFormula tex="m_{\text{out}} = n_{\text{base}} / n" /> (with{' '}
-                  <MathFormula tex="\eta_{\text{out}} = \eta_{\text{base}}" /> or adjusted equivalently), preserving{' '}
-                  <code>bf16</code> dynamic range!
+                  <code>bf16</code>. Production codebases instead keep constant variance{' '}
+                  <MathFormula tex="W_{\text{out}} \sim \mathcal{N}(0, 1/n_{\text{base}})" /> (i.e.,{' '}
+                  <MathFormula tex="\Theta(1)" /> in width <MathFormula tex="n" />), multiply logits by{' '}
+                  <MathFormula tex="m_{\text{out}} = n_{\text{base}} / n" />, and set{' '}
+                  <MathFormula tex="\eta_{\text{out}} = \eta_{\text{base}}" />—preserving{' '}
+                  <MathFormula tex="f_0 = \mathcal{O}(n^{-1/2})" />, <MathFormula tex="\delta^{(L)} = \mathcal{O}(1/n)" />,
+                  and <MathFormula tex="\Delta f = \Theta(1)" /> without <code>bf16</code> underflow!
                 </Callout>
               </Fragment>
             </div>
@@ -1104,10 +1272,26 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the backprop scale at the output layer: when <MathFormula tex="f(x) = \frac{1}{n} \tilde{W}_{\text{out}} h^{(L)}" />{' '}
-                (with <MathFormula tex="\tilde{W}_{\text{out}} \sim \mathcal{N}(0, 1)" /> or{' '}
-                <MathFormula tex="1/n" />), <MathFormula tex="\nabla_{h^{(L)}} L = \frac{1}{n}\tilde{W}_{\text{out}}^\top \nabla_f L" />{' '}
-                scales properly so upstream Adam moments stay balanced across widths.
+                Read the four derivation steps in order—every single rule comes from keeping one sum equal to{' '}
+                <MathFormula tex="\Theta(1)" /> as width <MathFormula tex="n \to \infty" />. Step 1 handles the input
+                layer: each hidden neuron only sums over a fixed input dimension <MathFormula tex="d_{\text{in}}" />{' '}
+                (or a single token row for embeddings), so neither the initial value nor the Adam step grows with{' '}
+                <MathFormula tex="n" />. Both variance and learning rate stay <MathFormula tex="\Theta(1)" />.
+              </p>
+              <p>
+                Step 2 handles hidden layers, where the coherent aligned sum multiplies Adam’s step by{' '}
+                <MathFormula tex="n" />. Setting <MathFormula tex="\eta_{\text{hid}} = \eta_{\text{base}} / n" />{' '}
+                cancels that factor cleanly so every layer updates its features by <MathFormula tex="\Theta(1)" />.
+              </p>
+              <p>
+                Step 3 handles the output readout. Using constant base variance{' '}
+                <MathFormula tex="W_{\text{out}} \sim \mathcal{N}(0, 1/n_{\text{base}})" /> with logit multiplier{' '}
+                <MathFormula tex="m_{\text{out}} = n_{\text{base}}/n" /> and <MathFormula tex="\eta_{\text{out}} = \eta_{\text{base}}" />{' '}
+                avoids <code>bf16</code> underflow while keeping initial logits vanishing, backward gradients scaled by{' '}
+                <MathFormula tex="1/n" />, and output updates at <MathFormula tex="\Theta(1)" />. Finally, Step 4 shows
+                why attention switches from <MathFormula tex="1/\sqrt{d_{\text{head}}}" /> to{' '}
+                <MathFormula tex="1/d_{\text{head}}" />: once <MathFormula tex="Q" /> and <MathFormula tex="K" /> learn
+                to align, their dot product grows linearly with head dimension rather than with its square root.
               </p>
             </>
           ),
@@ -1169,6 +1353,18 @@ export const optimizationGeometryAndMupTopic: Topic = {
                     </tr>
                   </tbody>
                 </table>
+                <p style={{ margin: '0.5rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  <strong>Why Muon is NOT divided by √n or n (RMS→RMS norm):</strong> The{' '}
+                  <strong>RMS→RMS operator norm</strong> measures how much a weight update changes the root-mean-square
+                  size of activations (<MathFormula tex="\sqrt{d_{\text{in}}/d_{\text{out}}}\,\|\Delta W\|_2" />).
+                  Because Muon’s polar factor <MathFormula tex="O = UV^\top" /> already has spectral norm{' '}
+                  <MathFormula tex="\|O\|_2 = 1" />, multiplying by <MathFormula tex="\sqrt{d_{\text{out}}/d_{\text{in}}}" />{' '}
+                  (just <MathFormula tex="\Theta(1)" /> for square <MathFormula tex="n\times n" /> matrices!) maps
+                  unit-RMS inputs straight to unit-RMS output changes <MathFormula tex="\Delta h = \Theta(1)" />. A{' '}
+                  <strong>Coordinate Check</strong> runs 5–10 steps across widths and plots{' '}
+                  <MathFormula tex="\mathbb{E}[|\Delta h^{(\ell)}|]" />; flat horizontal lines prove no layer is
+                  mis-scaled.
+                </p>
               </div>
               <Fragment index={1}>
                 <StateTrace
@@ -1205,11 +1401,26 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why SGD hidden LR is <MathFormula tex="\Theta(1)" /> while AdamW hidden LR is{' '}
-                <MathFormula tex="\Theta(1/n)" />: in SGD, the backward gradient into a hidden layer already carries a{' '}
-                <MathFormula tex="1/n" /> factor from the output scaling, whereas AdamW’s coordinate normalization{' '}
-                <MathFormula tex="\hat{m}/\sqrt{\hat{v}}" /> divides out that <MathFormula tex="1/n" /> factor—requiring
-                us to put <MathFormula tex="1/n" /> explicitly back into AdamW’s hidden learning rate!
+                Bookmark this table—it answers the #1 implementation question people get wrong when switching
+                optimizers. Compare the <strong>SGD</strong> and <strong>AdamW</strong> columns for hidden matrices:
+                SGD keeps <MathFormula tex="\Theta(1)" /> while AdamW uses <MathFormula tex="\Theta(1/n)" />. Why? In
+                SGD, the backward gradient arriving at a hidden layer already carries a <MathFormula tex="1/n" /> factor
+                from the scaled readout. AdamW divides by <MathFormula tex="\sqrt{\hat{v}_t}" />, accidentally erasing
+                that <MathFormula tex="1/n" />, so you must put <MathFormula tex="1/n" /> right back into AdamW’s hidden
+                learning rate.
+              </p>
+              <p>
+                Now look at the <strong>Muon</strong> column: hidden matrices scale as{' '}
+                <MathFormula tex="\Theta(\sqrt{d_{\text{out}}/d_{\text{in}}})" />, NOT divided by{' '}
+                <MathFormula tex="\sqrt{n}" /> or <MathFormula tex="n" />. For a square <MathFormula tex="n \times n" />{' '}
+                layer that factor is simply 1; for a <MathFormula tex="d \to 4d" /> MLP up-projection it is 2, and for
+                the <MathFormula tex="4d \to d" /> down-projection it is 0.5. Because the polar factor already caps
+                spectral norm at 1, that aspect ratio keeps RMS→RMS activation updates perfectly balanced across shapes.
+              </p>
+              <p>
+                Finish by reading the <code>StateTrace</code> below: a 5-step <strong>Coordinate Check</strong> catches
+                bugs instantly. In SP, the MLP delta jumps 16× when width grows 16×; in μP, every single layer stays
+                flat at <MathFormula tex="\approx 0.085" />.
               </p>
             </>
           ),
@@ -1292,8 +1503,22 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Real-world examples include OpenAI (GPT-4 scaling studies), Cerebras-GPT (open-source μP Llama/GPT recipes),
-                and 2024–2025 Spectral μP / CompleteP pipelines combining width + depth transfer with Muon.
+                Walk left to right across the three actors in the <code>SequenceDiagram</code> to see how real labs save
+                massive compute budgets. First, run the <strong>Coordinate Check</strong> at widths 128 through 1,024: it
+                takes under two GPU-minutes and guarantees your scaling code has zero silent bugs (like a forgotten{' '}
+                <MathFormula tex="1/s" /> multiplier on an output head or bias).
+              </p>
+              <p>
+                Second, freeze <MathFormula tex="n_{\text{base}} = 256" /> and run your entire grid sweep—learning rate,
+                init std, weight decay, and <MathFormula tex="\epsilon" />—on that tiny 40M proxy for roughly 0.5% of
+                the target compute budget. Third, multiply the width up by <MathFormula tex="s = 16" /> and launch the
+                full 7B–70B run with the exact same winning <MathFormula tex="\eta^*_{\text{base}}" /> zero-shot.
+              </p>
+              <p>
+                Always read the pitfall callout before launching: classical μP only guarantees transfer across{' '}
+                <em>width</em> at fixed depth. If you also triple depth, tie input/output embeddings, or scale hidden
+                AdamW decay down by <MathFormula tex="1/n" />, you must handle each explicitly (for instance with
+                depth-aware scaling such as Depth-μP or CompleteP).
               </p>
             </>
           ),
@@ -1340,9 +1565,9 @@ export const optimizationGeometryAndMupTopic: Topic = {
           notes: (
             <>
               <p>
-                Always verify with a 10-step Coordinate Check before committing compute: if{' '}
-                <MathFormula tex="\mathbb{E}[|\Delta h^{(\ell)}|]" /> moves upward at <MathFormula tex="n=2048" />, a
-                layer missed the <MathFormula tex="1/8" /> multiplier!
+                Separate the two fan-ins before choosing: hidden matrices sum over <MathFormula tex="n = 2048" />{' '}
+                aligned incoming activations, whereas each embedding row only activates on a single token. Then ask
+                whether aligned updates grow as <MathFormula tex="\sqrt{n}" /> or <MathFormula tex="n" />.
               </p>
             </>
           ),

@@ -94,7 +94,7 @@ const PRESETS: Record<PresetId, ProofPreset> = {
       {
         id: 'ih-k',
         title: 'Neighbor: P(k)',
-        subtitle: 'Cannot directly add +1¢ without 5¢ swap',
+        subtitle: 'Need +1¢, but only 4¢ & 5¢ exist',
         role: 'context',
         x: 552,
         y: 158,
@@ -137,7 +137,7 @@ const PRESETS: Record<PresetId, ProofPreset> = {
       {
         id: 'base5',
         title: 'Base: P(5)',
-        subtitle: '2⁵ = 32 > 25 = 5² (note P(4): 16 = 16 fails)',
+        subtitle: '2⁵ = 32 > 25 (at n=4: 16 = 16)',
         role: 'base',
         x: 36,
         y: 158,
@@ -189,7 +189,7 @@ const PRESETS: Record<PresetId, ProofPreset> = {
     goalNode: {
       id: 'goal',
       title: 'Claimed Step: P(k) ⇒ P(k + 1)',
-      subtitle: 'Link horse h₁ to h_{k+1} via overlap A ∩ B',
+      subtitle: 'Link horse h₁ to hₖ₊₁ via overlap A ∩ B',
       role: 'fault',
       x: 225,
       y: 20,
@@ -209,7 +209,7 @@ const PRESETS: Record<PresetId, ProofPreset> = {
       },
       {
         id: 'setA',
-        title: 'Subset A = {h₁..h_k}',
+        title: 'Subset A = {h₁..hₖ}',
         subtitle: 'At k=1: A = {h₁}',
         role: 'context',
         x: 284,
@@ -230,7 +230,7 @@ const PRESETS: Record<PresetId, ProofPreset> = {
     ],
     edges: [
       { from: 'base1', to: 'goal', label: 'k=1 only', kind: 'valid', labelDx: -14, labelDy: -2 },
-      { from: 'setA', to: 'goal', label: 'B = {h₂..h_{k+1}}', kind: 'unused', labelDx: 0, labelDy: 6 },
+      { from: 'setA', to: 'goal', label: 'B = {h₂..hₖ₊₁}', kind: 'unused', labelDx: 0, labelDy: 6 },
       { from: 'overlap', to: 'goal', label: 'A ∩ B = ∅ BROKEN!', kind: 'fault', labelDx: 14, labelDy: -2 },
     ],
     stepSummaries: [
@@ -337,11 +337,15 @@ export function InductionProofTreeLab() {
 
   useGSAP(
     () => {
-      if (reducedMotion || !containerRef.current) return;
+      if (!containerRef.current) return;
+      if (reducedMotion) {
+        gsap.set('.ind-anim-target', { clearProps: 'opacity,transform' });
+        return;
+      }
       gsap.fromTo(
         '.ind-anim-target',
         { opacity: 0.55, y: 6 },
-        { opacity: 1, y: 0, duration: 0.25, stagger: 0.04, ease: 'power2.out', overwrite: 'auto' }
+        { opacity: 1, y: 0, duration: 0.25, stagger: 0.04, ease: 'power2.out', overwrite: 'auto', clearProps: 'transform' }
       );
     },
     { scope: containerRef, dependencies: [step, presetId, reducedMotion] }
@@ -566,7 +570,7 @@ export function InductionProofTreeLab() {
 
               const midX = (x1 + x2) / 2 + (edge.labelDx ?? 0);
               const midY = (y1 + y2) / 2 + (edge.labelDy ?? 0);
-              const pillW = Math.max(108, edge.label.length * 6.3 + 16);
+              const pillW = Math.max(120, edge.label.length * 6.4 + 28);
 
               return (
                 <g key={`${edge.from}-${edge.to}`} className="ind-anim-target">

@@ -70,13 +70,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
     ],
     truth: 'zo-linear-d',
     stepSummaries: [
-      'Inspect convergence on f(x) = ½‖x‖₂² from ‖x₀‖ = 1.0: exact First-Order GD needs ~15 steps regardless of d = 2 or d = 200. Predict how 2-point Zeroth-Order SGD scales with d and smoothing μ.',
-      'Dimension Scaling Cliff: Random direction u ∈ ℝ^d only captures ~1/d of the true gradient energy per query (E[‖ĝ‖²] ≈ (d + 4)‖∇f‖²). At d = 200, η must shrink 100× smaller than at d = 2!',
+      'Inspect convergence on f(x) = ½‖x‖₂² from f(x₀) = 1.0: exact First-Order GD (η = 0.5/L) drops identically regardless of d = 2 or d = 200. Predict how 2-point Zeroth-Order SGD (η = 1/(d+2)) scales with d and smoothing μ.',
+      'Dimension Scaling Cliff: Random direction u ∈ ℝ^d only captures ~1/d of the true gradient energy per query (exact E[‖ĝ‖²] = (d + 2)‖∇f‖² on quadratics; ≤ 2(d + 4)‖∇f‖² for general smooth f). At d = 200, η shrinks ~50× smaller than at d = 2!',
       'Smoothing Radius μ Bias–Variance Trade-Off: Total MSE = O(μ²L²d²) + O(d σ_noise² / μ²). Setting μ too large adds O(μL) bias; setting μ = 10⁻⁸ under simulator noise σ = 10⁻⁴ explodes variance by 10⁸×!',
       'ZO-SGD Regime Rule: 2-point ZO-SGD pays an unavoidable Ω(d) factor (Duchi et al., 2015), making it ideal only when gradients are unavailable or low-rank (like MeZO LLM fine-tuning where effective rank r ≪ d).',
     ],
     verdictSummary:
-      'At t=80 evals: GD hits 10⁻¹² in any d; ZO-SGD hits 10⁻⁹ at d=2, 10⁻² at d=20, and stalls at 0.67 at d=200 (O(d) penalty!).',
+      'At t=80 iters: GD hits <10⁻¹² (clamped) in any d; ZO-SGD hits 1.0×10⁻¹⁰ at d=2, 0.024 at d=20, and stalls at 0.67 at d=200 (O(d) penalty!).',
     isOkVerdict: true,
   },
   'cmaes-vs-nm': {
@@ -84,9 +84,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '2. CMA-ES vs. Nelder–Mead',
     title: 'Nelder–Mead Simplex Collapse vs. CMA-ES Rank-μ Covariance Adaptation',
     subtitle:
-      'Rotated Narrow Valley: f(x₁, x₂) = (x₁ − 0.5)² + 30(x₂ − 0.5 x₁)²  (κ = 150, minimum at (0.50, 0.25))',
+      'Rotated Narrow Valley: f(x₁, x₂) = (x₁ − 0.5)² + 30(x₂ − 0.5 x₁)²  (κ ≈ 47, min at (0.50, 0.25))',
     predictionPrompt:
-      'On an ill-conditioned rotated ridge (κ = 150) without gradients, why does Nelder–Mead stagnate while Covariance Matrix Adaptation Evolution Strategy (CMA-ES) aligns with the valley?',
+      'On an ill-conditioned rotated ridge (κ ≈ 47, eigenvalues λ₁ ≈ 1.59, λ₂ ≈ 75.4) without gradients, why does Nelder–Mead stagnate while Covariance Matrix Adaptation Evolution Strategy (CMA-ES) aligns with the valley?',
     options: [
       {
         id: 'cmaes-cov-paths',
@@ -109,7 +109,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Second-Order Learning Without Gradients: CMA-ES learns an approximate inverse Hessian C ∝ H⁻¹ purely from sample rankings—excelling on rugged/non-smooth d ∈ [5, 200] black boxes before O(d²) covariance cost hits.',
     ],
     verdictSummary:
-      'Nelder–Mead stalls at f = 0.42 with a collapsed simplex; CMA-ES aligns its ellipse (κ_C → 150) and hits (0.50, 0.25) cleanly.',
+      'Nelder–Mead stalls at f = 0.42 with a collapsed simplex; CMA-ES aligns its ellipse (κ_C → 47) and hits (0.50, 0.25) cleanly.',
     isOkVerdict: true,
   },
   'gp-ucb-ei': {
@@ -123,7 +123,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     options: [
       {
         id: 'ucb-ei-explore',
-        label: 'Posterior variance σ(x) collapses near observed points and swells in the wide gap [0.35, 0.72]; √β σ(x) lifts GP-UCB / EI to sample x ≈ 0.55!',
+        label: 'Posterior variance σ(x) collapses near observed points and swells in the wide gap [0.35, 0.72]; √β σ(x) lifts GP-UCB / EI to sample x = 0.52!',
       },
       {
         id: 'gp-pure-mean',
@@ -136,13 +136,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
     ],
     truth: 'ucb-ei-explore',
     stepSummaries: [
-      'Inspect the Matérn 5/2 GP surrogate conditioned on 4 observations: notice μ(x) peaks near known x = 0.35 (y = 0.78), while uncertainty ±2σ(x) balloons across the unexplored gap [0.35, 0.72]. Adjust √β or step forward!',
-      'Pure Mean Trap (β = 0): Pure exploitation picks x ≈ 0.36 right next to the already-known point (0.35), completely missing the taller hidden peak around x* = 0.57!',
-      'Acquisition Balance (EI & GP-UCB): Adding √β σ(x) (or integrating max(0, f(x) − f⁺) in EI) targets the high-uncertainty, high-potential zone x_next ≈ 0.56 — collapsing uncertainty and revealing the global peak!',
+      'Inspect the Matérn 5/2 GP surrogate conditioned on 4 observations: notice μ(x) peaks at x = 0.38 (μ = 0.777, right near known x = 0.35), while uncertainty ±2σ(x) balloons across the unexplored gap [0.35, 0.72]. Adjust √β or step forward!',
+      'Pure Mean Trap (β = 0): Pure exploitation picks x = 0.38 right next to the already-known point (0.35), completely missing the taller hidden peak around x* = 0.57!',
+      'Acquisition Balance (EI & GP-UCB): Adding √β σ(x) (or integrating max(0, f(x) − f⁺) in EI) targets the high-uncertainty, high-potential zone x_next = 0.52 — collapsing uncertainty and revealing the global peak!',
       'Regret & Scaling Wall: Srinivas et al. (2010) bound GP-UCB cumulative regret R_T = O*(√(T β_T γ_T)) via information gain γ_T; however exact Cholesky (K + σ²I)⁻¹ hits an O(N³) wall above N ≈ 2,000!',
     ],
     verdictSummary:
-      'Pure μ(x) gets trapped at 0.35 (f = 0.78); GP-UCB (√β ≥ 1.8) & EI probe the uncertainty tube at x ≈ 0.56 and discover f* = 1.00!',
+      'Pure μ(x) gets trapped at x = 0.38 (μ = 0.78); GP-UCB (√β ≥ 0.8) & EI probe the uncertainty tube at x = 0.52 toward f* = 1.00!',
     isOkVerdict: true,
   },
   'turbo-asha-mezo': {
@@ -171,11 +171,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect three real-world walls: (1) Global GP acquisition pushes toward corners in d = 100; (2) Synchronous Hyperband stalls fast GPUs waiting on stragglers; (3) AdamW backprop on 30B LLM needs ~480 GB VRAM!',
       'Defeating High-d & Stragglers: TuRBO restricts GP modeling inside adaptive trust-region boxes (expanding on success, shrinking on failure), while ASHA promotes top 1/η configs lock-free as soon as a rung finishes!',
-      'MeZO PRNG Seed Replay: Instead of storing 30B activation graphs + AdamW (m, v), MeZO samples perturbation z ~ N(0, I) from a single 64-bit PRNG seed in-place across 2 forward passes — fitting 30B tuning inside 60 GB inference VRAM!',
+      'MeZO PRNG Seed Replay: Instead of storing 30B activation graphs + AdamW (m, v), MeZO samples perturbation z ~ N(0, I) from a single 64-bit PRNG seed in-place across 2 forward passes — fitting 30B tuning inside ~62 GB inference VRAM!',
       'Production Budget Engineering: Combine Optuna/BoTorch TuRBO + ASHA for 8×–15× GPU-hour savings on HPO, and switch to MeZO / 2-point ZO whenever backprop memory or non-differentiable simulators block gradients.',
     ],
     verdictSummary:
-      'TuRBO unlocks d = 100+ BO; ASHA cuts GPU-hours ~8× without sync barriers; MeZO cuts 30B fine-tuning VRAM ~8× (480 → 60 GB).',
+      'TuRBO unlocks d = 100+ BO; ASHA cuts GPU-hours ~8× without sync barriers; MeZO cuts 30B fine-tuning VRAM ~8× (480 → ~62 GB).',
     isOkVerdict: true,
   },
 };
@@ -280,7 +280,11 @@ export function BayesianCmaesOptLab() {
 
   useGSAP(
     () => {
-      if (reducedMotion || !containerRef.current) return;
+      if (!containerRef.current) return;
+      if (reducedMotion) {
+        gsap.set('.bo-anim-target', { opacity: 1, scale: 1 });
+        return;
+      }
       gsap.fromTo(
         '.bo-anim-target',
         { opacity: 0.45, scale: 0.98 },
@@ -460,8 +464,8 @@ export function BayesianCmaesOptLab() {
               return (
                 <>
                   <rect x="14" y="10" width="496" height="258" rx="9" fill="var(--bg-subtle)" stroke="var(--border)" />
-                  <text x="28" y="30" fontSize="10.4" fontWeight="700" fill="var(--text)">
-                    Log₁₀ Loss f(x_t) vs. Function Evaluations (GD vs. 2-Point ZO-SGD)
+                  <text x="28" y="30" fontSize="10.2" fontWeight="700" fill="var(--text)">
+                    Log₁₀ Loss f(x_t) vs. Iterations t (2 evals/iter for 2-Point ZO-SGD)
                   </text>
                   <line x1="52" y1="226" x2="494" y2="226" stroke="var(--border-strong)" strokeWidth="1.2" />
                   <line x1="56" y1="48" x2="56" y2="232" stroke="var(--border-strong)" strokeWidth="1.2" />
@@ -496,11 +500,11 @@ export function BayesianCmaesOptLab() {
                   <text x="540" y="30" fontSize="9.2" fontWeight="700" fill="var(--danger)">
                     1. Unavoidable O(d) Penalty
                   </text>
-                  <text x="540" y="48" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    E[‖ĝ‖²] ≈ (d + 4)‖∇f‖² ⇒ η ≤ 1/(dL)
+                  <text x="540" y="48" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+                    E[‖ĝ‖²] = (d + 2)‖∇f‖² (quad); η = 1/(d+2)
                   </text>
                   <text x="540" y="66" fontSize="8.0" fill="var(--text-muted)">
-                    100× larger d needs 100× more queries!
+                    General smooth: ≤ 2(d + 4)‖∇f‖²
                   </text>
 
                   <rect x="526" y="100" width="280" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--warn-border)" />
@@ -533,7 +537,7 @@ export function BayesianCmaesOptLab() {
               <>
                 <rect x="14" y="10" width="496" height="258" rx="9" fill="var(--bg-subtle)" stroke="var(--border)" />
                 <text x="28" y="30" fontSize="10.4" fontWeight="700" fill="var(--text)">
-                  Rotated Valley κ = 150: Nelder–Mead Collapse vs. CMA-ES Ellipse
+                  Rotated Valley κ ≈ 47: Nelder–Mead Collapse vs. CMA-ES Ellipse
                 </text>
                 {/* Valley contour tilted */}
                 <ellipse cx="290" cy="145" rx="185" ry="42" transform="rotate(-24 290 145)" fill="none" stroke="var(--border-strong)" strokeWidth="1.3" />
@@ -608,12 +612,12 @@ export function BayesianCmaesOptLab() {
             {/* PRESET 3: GP-UCB & EI */}
             {presetId === 'gp-ucb-ei' && (() => {
               const mapX = (x: number) => 48 + x * 442;
-              const mapY = (y: number) => 214 - y * 112;
+              const mapY = (y: number) => 170 - y * 62;
               const muPts = gpData.grid.map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.mu).toFixed(1)}`).join(' ');
-              const upperPts = gpData.grid.map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.mu + 1.6 * p.sigma).toFixed(1)}`);
-              const lowerPts = [...gpData.grid].reverse().map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.mu - 1.6 * p.sigma).toFixed(1)}`);
+              const upperPts = gpData.grid.map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.mu + 2.0 * p.sigma).toFixed(1)}`);
+              const lowerPts = [...gpData.grid].reverse().map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.mu - 2.0 * p.sigma).toFixed(1)}`);
               const bandPoly = [...upperPts, ...lowerPts].join(' ');
-              const ucbPts = gpData.grid.map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.ucb * 0.65).toFixed(1)}`).join(' ');
+              const ucbPts = gpData.grid.map((p) => `${mapX(p.x).toFixed(1)},${mapY(p.ucb * 0.55).toFixed(1)}`).join(' ');
 
               return (
                 <>
@@ -623,7 +627,7 @@ export function BayesianCmaesOptLab() {
                   </text>
                   <line x1="44" y1="226" x2="494" y2="226" stroke="var(--border-strong)" strokeWidth="1.2" />
 
-                  {/* Uncertainty tube */}
+                  {/* Uncertainty tube (±2σ exact!) */}
                   <polygon points={bandPoly} fill="var(--accent-soft)" fillOpacity="0.45" />
                   <polyline fill="none" stroke="var(--accent)" strokeWidth="2.3" points={muPts} />
 
@@ -643,9 +647,9 @@ export function BayesianCmaesOptLab() {
 
                   {showStep1 && (
                     <g className="bo-anim-target">
-                      <line x1={mapX(0.35)} y1="48" x2={mapX(0.35)} y2="226" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="3 3" />
-                      <text x={mapX(0.35) - 6} y="242" textAnchor="end" fontSize="8.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-                        Pure μ(x) stuck @ 0.35
+                      <line x1={mapX(0.38)} y1="44" x2={mapX(0.38)} y2="226" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="3 3" />
+                      <text x={mapX(0.38) - 6} y="242" textAnchor="end" fontSize="8.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                        Pure μ(x) stuck @ 0.38
                       </text>
                     </g>
                   )}
@@ -653,8 +657,8 @@ export function BayesianCmaesOptLab() {
                   {showStep2 && (
                     <g className="bo-anim-target">
                       <polyline fill="none" stroke="var(--purple)" strokeWidth="2.1" strokeDasharray="5 2" points={ucbPts} />
-                      <line x1={mapX(bestUcbPt.x)} y1="48" x2={mapX(bestUcbPt.x)} y2="226" stroke="var(--ok)" strokeWidth="2.2" />
-                      <circle cx={mapX(bestUcbPt.x)} cy={mapY(bestUcbPt.ucb * 0.65)} r="4.8" fill="var(--ok)" />
+                      <line x1={mapX(bestUcbPt.x)} y1="44" x2={mapX(bestUcbPt.x)} y2="226" stroke="var(--ok)" strokeWidth="2.2" />
+                      <circle cx={mapX(bestUcbPt.x)} cy={mapY(bestUcbPt.ucb * 0.55)} r="4.8" fill="var(--ok)" />
                       <text x={mapX(bestUcbPt.x) + 8} y="242" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                         UCB pick x={bestUcbPt.x.toFixed(2)}!
                       </text>
@@ -767,7 +771,7 @@ export function BayesianCmaesOptLab() {
                   <g className="bo-anim-target">
                     <rect x="578" y="124" width="204" height="52" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
                     <text x="680" y="145" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                      MeZO (PRNG seed): ~60 GB
+                      MeZO (PRNG seed): ~62 GB
                     </text>
                     <text x="680" y="163" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)">
                       2 fwd passes, zero activations!
@@ -788,7 +792,7 @@ export function BayesianCmaesOptLab() {
         {presetId === 'gp-ucb-ei' && (
           <div className="slider-control" style={{ padding: '0.2rem 0.4rem' }}>
             <label style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
-              <span>Tune GP-UCB Exploration Weight √β in μ(x) + √β σ(x):</span>
+              <span>Tune GP-UCB Exploration Weight √β (0.0 = pure exploit μ; ≥ 0.8 = explore gap):</span>
               <span className="mono" style={{ color: 'var(--purple)' }}>
                 √β = {betaSqrt.toFixed(1)} → Next Pick x = {bestUcbPt.x.toFixed(2)}
               </span>

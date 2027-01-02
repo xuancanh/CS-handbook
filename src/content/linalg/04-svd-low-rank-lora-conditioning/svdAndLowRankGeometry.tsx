@@ -442,10 +442,42 @@ export const svdAndLowRankGeometryTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <div
+                style={{
+                  padding: '0.58rem 0.85rem',
+                  borderRadius: '8px',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Worked 2×2 Example (Rank-1):</strong>{' '}
+                Let <MathFormula tex="B = [[1, 1], [1, 1]]" />. Its SVD is{' '}
+                <MathFormula tex="U = \frac{1}{\sqrt{2}}[[1,1],[1,-1]]" />,{' '}
+                <MathFormula tex="\Sigma = [[2,0],[0,0]]" /> (singular values <MathFormula tex="\sigma_1 = 2, \sigma_2 = 0" />),{' '}
+                <MathFormula tex="V^T = \frac{1}{\sqrt{2}}[[1,1],[1,-1]]" />. Trace <MathFormula tex="x = [1, 0]^T" />:{' '}
+                rotate <MathFormula tex="V^T x = \frac{1}{\sqrt{2}}[1, 1]^T" /> → stretch{' '}
+                <MathFormula tex="\Sigma V^T x = \sqrt{2}[1, 0]^T" /> → rotate{' '}
+                <MathFormula tex="U\Sigma V^T x = [1, 1]^T = Bx" /> ✓!
+              </div>
             </div>
           ),
           notes: (
             <>
+              <p>
+                <strong>Concrete 2×2 Arithmetic Verification:</strong> Let{' '}
+                <MathFormula tex="A = \begin{bmatrix} 3 &amp; 0 \\ 0 &amp; 1 \end{bmatrix}" /> (already aligned with the
+                axes) or a rotated rank-1 example{' '}
+                <MathFormula tex="B = \begin{bmatrix} 1 &amp; 1 \\ 1 &amp; 1 \end{bmatrix}" />. Its SVD is{' '}
+                <MathFormula tex="U = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}" />,{' '}
+                <MathFormula tex="\Sigma = \begin{bmatrix} 2 &amp; 0 \\ 0 &amp; 0 \end{bmatrix}" />, and{' '}
+                <MathFormula tex="V^T = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}" />.
+                Multiply left-to-right: <MathFormula tex="\Sigma V^T" /> keeps only row 1 scaled by{' '}
+                <MathFormula tex="\sigma_1 = 2" /> (<MathFormula tex="\sqrt{2}[1, 1]" />), and multiplying by{' '}
+                <MathFormula tex="U" /> outputs <MathFormula tex="\sigma_1 u_1 v_1^T = 2 \cdot \frac{1}{2}\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix} = B" /> ✓!
+              </p>
               <p>
                 Compare <strong>Eigenvalue Decomposition (EVD)</strong> (<MathFormula tex="A = S \Lambda S^{-1}" />) with{' '}
                 <strong>Singular Value Decomposition (SVD)</strong> (<MathFormula tex="A = U \Sigma V^T" />):
@@ -539,10 +571,37 @@ export const svdAndLowRankGeometryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an important subtlety: on paper, factoring <MathFormula tex="A^T A" /> proves SVD exists; in{' '}
-                <strong>floating-point numerical software</strong>, we <em>never</em> form <MathFormula tex="A^T A" />{' '}
-                to compute SVD because squaring <MathFormula tex="A" /> squares its condition number{' '}
-                <MathFormula tex="\kappa_2(A^T A) = \kappa_2(A)^2" /> (Section 6.2.1).
+                Walk through the 4-step derivation above line by line to see how the SVD emerges directly from Chapter
+                4’s Symmetric Spectral Theorem:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Build the symmetric Gram matrix):</strong> Even when <MathFormula tex="A" /> is
+                  rectangular (<MathFormula tex="m \times n" />), the product <MathFormula tex="A^T A" /> is square (
+                  <MathFormula tex="n \times n" />), symmetric, and Positive Semidefinite (PSD) because{' '}
+                  <MathFormula tex="x^T (A^T A) x = \|Ax\|_2^2 \ge 0" />. So its eigenvalues are guaranteed real and
+                  non-negative (<MathFormula tex="\lambda_i \ge 0" />), and its eigenvectors{' '}
+                  <MathFormula tex="v_1, \dots, v_n" /> are orthonormal!
+                </li>
+                <li>
+                  <strong>Steps 2–3 (Construct <MathFormula tex="u_i" /> automatically orthonormal):</strong> Setting{' '}
+                  <MathFormula tex="\sigma_i = \sqrt{\lambda_i}" /> and <MathFormula tex="u_i = Av_i / \sigma_i" /> for
+                  all <MathFormula tex="\sigma_i &gt; 0" /> makes <MathFormula tex="u_i^T u_j = \delta_{ij}" /> without
+                  running Gram–Schmidt on the active modes. Completing the remaining <MathFormula tex="m - r" /> columns
+                  fills out the left nullspace <MathFormula tex="\mathcal{N}(A^T)" />.
+                </li>
+                <li>
+                  <strong>Step 4 (Subspace payoff):</strong> Every input in the row space{' '}
+                  <MathFormula tex="\mathcal{C}(A^T)" /> maps orthogonally to the column space{' '}
+                  <MathFormula tex="\mathcal{C}(A)" /> scaled by <MathFormula tex="\sigma_i" />, while everything in{' '}
+                  <MathFormula tex="\mathcal{N}(A)" /> collapses to zero.
+                </li>
+              </ul>
+              <p>
+                Remember the critical numerical caveat: on paper, factoring <MathFormula tex="A^T A" /> proves SVD
+                exists; in <strong>floating-point numerical software</strong>, we <em>never</em> form{' '}
+                <MathFormula tex="A^T A" /> to compute SVD because squaring <MathFormula tex="A" /> squares its condition
+                number <MathFormula tex="\kappa_2(A^T A) = \kappa_2(A)^2" /> (Section 6.2.1).
               </p>
               <Callout kind="pitfall" title="Do Not Confuse Signs: SVD Is Unique Up to Paired Sign Flips">
                 For distinct nonzero singular values (<MathFormula tex="\sigma_1 &gt; \sigma_2 &gt; \dots &gt; \sigma_r &gt; 0" />),
@@ -597,7 +656,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
                       2. Rank-1 Spectral Layers (<MathFormula tex="\sum \sigma_i u_i v_i^T" />)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
@@ -680,11 +739,24 @@ export const svdAndLowRankGeometryTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep the two norms and two spaces crystal clear: <MathFormula tex="\|A\|_2 = \sigma_1" /> (worst-case
-                stretch), whereas <MathFormula tex="\|A\|_F = \sqrt{\sum \sigma_i^2}" /> (Euclidean norm of all entries).
-                And <MathFormula tex="v_i \in \mathbb{R}^n" /> (domain) while <MathFormula tex="u_i \in \mathbb{R}^m" />{' '}
-                (codomain).
+                Keep the two norms and two spaces crystal clear when reading any SVD <MathFormula tex="A = U \Sigma V^T" />:
               </p>
+              <ul>
+                <li>
+                  <strong>Norms:</strong> The operator 2-norm is the <em>single largest</em> stretch{' '}
+                  <MathFormula tex="\|A\|_2 = \sigma_1 = 6" /> (Option A squares it to <MathFormula tex="\lambda_1(A^T A) = 36" />).
+                  The Frobenius norm sums squares of all entries: <MathFormula tex="\|A\|_F = \sqrt{6^2 + 2^2} = \sqrt{40}" />{' '}
+                  (Option C confuses the two!).
+                </li>
+                <li>
+                  <strong>Domain vs. Codomain:</strong> For <MathFormula tex="A \in \mathbb{R}^{5\times 3}" />, right
+                  singular vectors <MathFormula tex="v_i \in \mathbb{R}^3" /> live in the <em>domain</em> (so{' '}
+                  <MathFormula tex="v_3" /> spans <MathFormula tex="\mathcal{N}(A)" />), while left singular vectors{' '}
+                  <MathFormula tex="u_i \in \mathbb{R}^5" /> live in the <em>codomain</em> (so <MathFormula tex="u_1, u_2" />{' '}
+                  span <MathFormula tex="\mathcal{C}(A)" /> and <MathFormula tex="u_3, u_4, u_5" /> span{' '}
+                  <MathFormula tex="\mathcal{N}(A^T)" />).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -819,13 +891,35 @@ export const svdAndLowRankGeometryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <MathFormula tex="x^+ = A^+ b" /> generalizes Chapter 3’s QR least squares: when{' '}
-                <MathFormula tex="A" /> is rank-deficient (<MathFormula tex="r &lt; n" />), normal equations{' '}
-                <MathFormula tex="A^T A x = A^T b" /> have infinitely many least-squares solutions differing by vectors in{' '}
-                <MathFormula tex="\mathcal{N}(A)" />. The pseudoinverse <MathFormula tex="A^+" /> automatically sets the{' '}
-                <MathFormula tex="\mathcal{N}(A)" /> component to zero, selecting the unique{' '}
-                <strong>minimum-norm</strong> solution!
+                Walk through the 4-step proof and pseudoinverse construction step by step:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Dimension pigeonhole):</strong> Any competing matrix <MathFormula tex="B" /> with{' '}
+                  <MathFormula tex="\operatorname{rank}(B) \le k" /> must annihilate a subspace{' '}
+                  <MathFormula tex="\mathcal{N}(B)" /> of dimension at least <MathFormula tex="n - k" />. Inside{' '}
+                  <MathFormula tex="\mathbb{R}^n" />, combining that subspace with the{' '}
+                  <MathFormula tex="(k+1)" />-dimensional top singular span <MathFormula tex="\operatorname{Span}(v_1, \dots, v_{k+1})" />{' '}
+                  sums to <MathFormula tex="(n-k)+(k+1) = n+1 &gt; n" />—forcing at least one shared unit vector{' '}
+                  <MathFormula tex="w" /> where <MathFormula tex="Bw = 0" />!
+                </li>
+                <li>
+                  <strong>Step 2 (No competitor can beat <MathFormula tex="\sigma_{k+1}" />):</strong> Applying{' '}
+                  <MathFormula tex="A - B" /> to that unit vector <MathFormula tex="w" /> drops <MathFormula tex="Bw" />{' '}
+                  completely, leaving <MathFormula tex="\|Aw\|_2" />—which is a weighted combination of the top{' '}
+                  <MathFormula tex="k+1" /> singular stretches, so it is at least <MathFormula tex="\sigma_{k+1}" />!
+                  Truncating the SVD hits <MathFormula tex="\sigma_{k+1}" /> exactly, proving global optimality.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (Minimum-norm pseudoinverse):</strong> When <MathFormula tex="A" /> is
+                  rank-deficient (<MathFormula tex="r &lt; n" />), normal equations <MathFormula tex="A^T A x = A^T b" />{' '}
+                  have infinitely many least-squares solutions differing by vectors in{' '}
+                  <MathFormula tex="\mathcal{N}(A)" />. Inverting only <MathFormula tex="\sigma_i &gt; 0" /> in{' '}
+                  <MathFormula tex="A^+ = V_r \Sigma_r^{-1} U_r^T" /> automatically zeroes out the{' '}
+                  <MathFormula tex="\mathcal{N}(A)" /> component, selecting the unique <strong>minimum-norm</strong>{' '}
+                  solution!
+                </li>
+              </ul>
               <Callout kind="production" title="Moore–Penrose Four Defining Equations">
                 <MathFormula tex="A^+" /> is the unique matrix satisfying: (1) <MathFormula tex="A A^+ A = A" />, (2){' '}
                 <MathFormula tex="A^+ A A^+ = A^+" />, (3) <MathFormula tex="(A A^+)^T = A A^+" /> (orthogonal projector
@@ -965,11 +1059,27 @@ export const svdAndLowRankGeometryTopic: Topic = {
           notes: (
             <>
               <p>
-                Watch out for Option A’s classic mistake: summing raw <MathFormula tex="\sigma_i" /> (which gives{' '}
-                <MathFormula tex="75\%" />) instead of <MathFormula tex="\sigma_i^2" /> (which gives{' '}
-                <MathFormula tex="90\%" />)! Variance and Frobenius energy are always quadratic in{' '}
-                <MathFormula tex="\sigma_i" />.
+                Check all three numbers in <strong>Option D</strong> by hand so the difference between spectral error,
+                Frobenius error, and variance share never blurs together:
               </p>
+              <ul>
+                <li>
+                  <strong>Spectral error (worst single direction):</strong> Simply the first dropped singular value,{' '}
+                  <MathFormula tex="\|\tilde{X} - \tilde{X}_2\|_2 = \sigma_3 = 2" />.
+                </li>
+                <li>
+                  <strong>Frobenius error (RMS across discarded tail):</strong>{' '}
+                  <MathFormula tex="\sqrt{\sigma_3^2 + \sigma_4^2} = \sqrt{2^2 + 1^2} = \sqrt{5} \approx 2.236" />{' '}
+                  (Option B mistakenly adds <MathFormula tex="2 + 1 = 3" /> without squaring).
+                </li>
+                <li>
+                  <strong>PCA variance retained:</strong> Variance scales with <em>squared</em> singular values{' '}
+                  <MathFormula tex="\sigma_i^2" />! Total energy is{' '}
+                  <MathFormula tex="6^2 + 3^2 + 2^2 + 1^2 = 36 + 9 + 4 + 1 = 50" />, and keeping the top two components
+                  retains <MathFormula tex="(36 + 9)/50 = 45/50 = 90.0\%" />—avoiding Option A’s classic trap of summing
+                  raw <MathFormula tex="\sigma_i" /> (<MathFormula tex="9/12 = 75\%" />)!
+                </li>
+              </ul>
             </>
           ),
         },

@@ -296,7 +296,7 @@ function computeDiffusionForcingCurve(
   // Noise schedule vector k_t for a 6-frame active sliding window at current frameIdx
   const windowNoise = Array.from({ length: 6 }, (_, i) => {
     if (mode === 'ar-naive') {
-      return i < 5 ? 0 : 0; // deterministic AR assumes clean context
+      return i < 5 ? 0 : 1.0; // standard AR assumes clean k=0 context to denoise next frame k=1
     }
     if (mode === 'hist-noise') {
       return i < 5 ? 0.15 : 0.65;
@@ -729,7 +729,7 @@ export function WorldModelRolloutLab() {
                   fontFamily="var(--font-mono)"
                   fill={balancedKl ? 'var(--ok)' : 'var(--danger)'}
                 >
-                  — H(q(z|o,h)) {balancedKl ? '(preserved)' : '(collapsed!)'}
+                  — I(z<tspan baselineShift="sub" fontSize="6">t</tspan>; o<tspan baselineShift="sub" fontSize="6">t</tspan>|h<tspan baselineShift="sub" fontSize="6">t</tspan>) {balancedKl ? '(preserved)' : '(collapsed!)'}
                 </text>
               </svg>
             </div>

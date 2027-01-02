@@ -142,9 +142,9 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           { key: 'Key Insight', value: 'Neither B1 nor B2 dominates B3!' },
         ],
         irLines: [
-          'DomTree: B0 -> { B1, B2, B3 } (flat depth-1 tree)',
-          'Because B3 is reachable via B0->B1->B3 and B0->B2->B3,',
-          'neither B1 nor B2 strictly dominates B3.',
+          'DomTree: B0 -> { B1, B2, B3 } (flat depth-1)',
+          'Because B3 is reachable via B0->B1->B3 and',
+          'B0->B2->B3, neither B1 nor B2 dominates B3.',
         ],
         summary:
           'Cooper–Harvey–Kennedy intersects predecessors (B1, B2) in Reverse Postorder and finds idom(B3) = B0. B1 dominates B1, not B3.',
@@ -280,10 +280,10 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           { key: 'Strict Dom?', value: 'Does B2 strictly dominate B1? NO!' },
         ],
         irLines: [
-          'Recall DF(X) definition:',
-          'Y ∈ DF(X) iff X dominates a predecessor of Y,',
-          'and X does NOT STRICTLY dominate Y.',
-          'Check X=B2, Y=B1: B2 dominates B2 (pred of B1), B2 !sdom B1!',
+          'DF(X) rule: Y ∈ DF(X) iff X dominates a',
+          'predecessor of Y, and X !sdom Y.',
+          'For X=B2, Y=B1: B2 dom B2 (pred of B1),',
+          'and B2 does NOT strictly dominate B1!',
         ],
         summary:
           'Every node dominates itself, so B2 dominates pred(B1)=B2, while B2 does NOT strictly dominate B1. Thus B1 ∈ DF(B2) immediately!',
@@ -318,7 +318,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           'Starting at B2, the runner adds B1 to DF(B2) and DF(B1) before hitting idom(B1) = B0. Exit B3 stays φ-free because B1 dominates B3.',
       },
       {
-        ruleBadge: 'Step 3 · Renamed Loop SSA (LCSSA / Closed Form)',
+        ruleBadge: 'Step 3 · Renamed Loop SSA (One Def per Name)',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'i0 = 0; jmp B1', tone: 'ok' },
           { id: 'B1', ...NODE_COORDS.B1, code: 'i1 = φ(i0,i2)', tone: 'ok', badge: 'SSA!' },
@@ -476,7 +476,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           { key: 'Final Result', value: 'ret 42 (zero runtime branches)', tone: 'ok' },
         ],
         irLines: [
-          'B0: ret 42   // after CFG SimplifyCFG / JumpThreading',
+          'B0: ret 42   // after collapsing empty jumps',
           '// Dead B2 and φ-node x3 completely eliminated!',
         ],
         summary:
@@ -584,7 +584,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
         irLines: [
           'If B1->B2 HAD been taken later, B2 would lower x1 to ⊥',
           'and re-queue B1 & B3 via SSA use-def edges.',
-          'Here B1->B2 never fires -> fixpoint freezes x1 = 1, z = 2.',
+          'B1->B2 never fires -> fixpoint freezes x1=1, z=2.',
         ],
         summary:
           'Both worklists drain with B2 untouched. Optimistic initialization never violates monotonicity (values only descend ⊤→C→⊥) and discovers z = 2.',
@@ -705,14 +705,14 @@ export function SsaDominanceOptLab() {
 
     if (edge.curved === 'top') {
       // B1 -> B2 top arc: clear of B0 (y<=84) and B1/B2 (y>=150)
-      pathD = `M ${src.cx + 68} ${src.cy - 10} Q 220 128 ${dst.cx - 68} ${dst.cy - 10}`;
+      pathD = `M ${src.cx + 68} ${src.cy - 10} Q 220 118 ${dst.cx - 68} ${dst.cy - 10}`;
       pillX = 220;
-      pillY = 128;
+      pillY = 140;
     } else if (edge.curved === 'bottom') {
       // B2 -> B1 bottom backedge: clear of B1/B2 (y<=194) and B3 (y>=256)
-      pathD = `M ${src.cx - 68} ${src.cy + 10} Q 220 218 ${dst.cx + 68} ${dst.cy + 10}`;
+      pathD = `M ${src.cx - 68} ${src.cy + 10} Q 220 226 ${dst.cx + 68} ${dst.cy + 10}`;
       pillX = 220;
-      pillY = 217;
+      pillY = 204;
     } else {
       // Diagonal vertical transitions (B0->B1, B0->B2, B1->B3, B2->B3)
       const goingDown = dst.cy > src.cy;
@@ -729,8 +729,18 @@ export function SsaDominanceOptLab() {
       pillY = midY;
     }
 
+    const edgeTitle =
+      edge.state === 'active'
+        ? `${edge.from} -> ${edge.to}: Active / executable / dominator edge`
+        : edge.state === 'phi-source'
+        ? `${edge.from} -> ${edge.to}: Dominance-Frontier / φ-input source edge`
+        : edge.state === 'dead'
+        ? `${edge.from} -> ${edge.to}: Unreachable / dead edge (pruned by SCCP)`
+        : `${edge.from} -> ${edge.to}: Pending / not yet evaluated`;
+
     return (
       <g key={`${edge.from}-${edge.to}-${idx}`} opacity={opacity} className="ssa-lab-anim">
+        <title>{edgeTitle}</title>
         <path
           d={pathD}
           fill="none"
@@ -913,6 +923,7 @@ export function SsaDominanceOptLab() {
               const p = toneColors(blk.tone);
               return (
                 <g key={blk.id} className="ssa-lab-anim">
+                  <title>{`${blk.id}: ${blk.code}${blk.badge ? ` (${blk.badge})` : ''}`}</title>
                   <rect
                     x={blk.cx - 68}
                     y={blk.cy - 22}
@@ -936,9 +947,9 @@ export function SsaDominanceOptLab() {
                   {blk.badge && (
                     <g>
                       <rect
-                        x={blk.cx + 12}
+                        x={blk.cx + 4}
                         y={blk.cy - 17}
-                        width={50}
+                        width={58}
                         height={15}
                         rx={7}
                         fill="var(--bg-elevated)"
@@ -946,10 +957,10 @@ export function SsaDominanceOptLab() {
                         strokeWidth="1"
                       />
                       <text
-                        x={blk.cx + 37}
+                        x={blk.cx + 33}
                         y={blk.cy - 6.5}
                         textAnchor="middle"
-                        fontSize="8.5"
+                        fontSize="8.3"
                         fontWeight="700"
                         fontFamily="var(--font-mono)"
                         fill={p.text}
@@ -1076,6 +1087,43 @@ export function SsaDominanceOptLab() {
               {current.ruleBadge}
             </text>
           </svg>
+
+          {/* Self-Contained Edge Legend & Symbol Quick-Key */}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              gap: '0.5rem 1rem',
+              marginTop: '0.45rem',
+              paddingTop: '0.4rem',
+              borderTop: '1px solid var(--border)',
+              fontSize: '0.73rem',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <span style={{ width: 14, height: 2.5, background: 'var(--ok)', display: 'inline-block', borderRadius: 2 }} />
+                Active / Dominator
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <span style={{ width: 14, height: 2.5, background: 'var(--accent)', display: 'inline-block', borderRadius: 2 }} />
+                DF / φ-input edge
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <span style={{ width: 14, height: 0, borderTop: '2px dashed var(--danger)', display: 'inline-block' }} />
+                Dead / pruned edge
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <span style={{ width: 14, height: 2, background: 'var(--text-muted)', display: 'inline-block', borderRadius: 2 }} />
+                Pending
+              </span>
+            </div>
+            <div className="mono" style={{ fontSize: '0.71rem', color: 'var(--text-muted)' }}>
+              <strong>idom</strong>=immediate dom · <strong>DF</strong>=dominance frontier · <strong>φ</strong>=merge selector · <strong>⊤</strong>=unreached · <strong>⊥</strong>=varies · <strong>⊓</strong>=meet
+            </div>
+          </div>
         </div>
 
         {/* Step Observation & Verdict Banner */}

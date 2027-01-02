@@ -57,7 +57,7 @@ def empirical_entropy_rates(data: bytes) -> tuple[float, float, float]:
     h1 = -sum((cnt / (n - 1)) * math.log2(cnt / prev_counts[a]) for (a, _), cnt in pairs.items())
     # Order-2 conditional entropy H(X_t | X_{t-2}, X_{t-1})
     triples = Counter(zip(data, data[1:], data[2:]))
-    ctx2 = Counter(zip(data[:-1], data[1:]))
+    ctx2 = Counter(zip(data[:-2], data[1:-1]))
     h2 = -sum((cnt / (n - 2)) * math.log2(cnt / ctx2[(a, b)]) for (a, b, _), cnt in triples.items())
     return h0, h1, h2
 
@@ -191,7 +191,7 @@ function BwtMtfPipelineSvg() {
           x: 426,
           w: 174,
           title: '3. MTF + RLE0',
-          line1: '[2,3,0,3,3,0,0]',
+          line1: '[1,2,0,3,3,0,0]',
           line2: 'Runs collapse to zeros',
           tone: 'var(--purple)',
           fill: 'var(--purple-soft)',
@@ -234,7 +234,7 @@ function BwtMtfPipelineSvg() {
       ))}
 
       <text x="410" y="169" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Key Insight: BWT changes ZERO symbol frequencies (H(X₁) unchanged), yet turns global Markov context into local runs!
+        Sentinel-last order (A &lt; B &lt; N &lt; $): BWT keeps H(X₁) unchanged yet turns global Markov context into local runs!
       </text>
     </svg>
   );
@@ -284,7 +284,7 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
                 steps={[
                   {
                     title: '1. LZ77 Ring-Buffer Search & (distance, length) Match',
-                    lines: [5, 6, 7, 8, 9, 10, 11, 12, 13],
+                    lines: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
                     tag: 'LZ77 Match',
                     explanation:
                       'Scan backward up to win bytes (hash-chained in gzip/zstd). Any ≥3-byte match collapses into (distance, length), letting the decoder copy bytes straight from its own already-decompressed output buffer.',
@@ -298,7 +298,7 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
                   },
                   {
                     title: '3. LZW 12-Bit Cap & Freeze Cliff',
-                    lines: [27, 28, 29, 30],
+                    lines: [28, 29, 30, 31],
                     tag: 'Table Cap',
                     explanation:
                       'Once next_code hits 4096 (or 65536), LZW stops learning new phrases unless it emits a special CLEAR reset code—causing catastrophic ratio collapse when data schema shifts mid-stream!',
@@ -312,8 +312,9 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       LZ77 decoders do <em>zero</em> dictionary allocation or trie pointer chasing: a{' '}
                       <code>(dist, len)</code> token is just a SIMD copy from <code>out[pos - dist]</code>! Pairing
-                      LZ77 matches with Huffman (<code>DEFLATE</code>/<code>gzip</code>) or FSE/tANS (<code>zstd</code>)
-                      yields gigabyte-per-second decompression.
+                      LZ77 matches with Huffman (<code>DEFLATE</code>/<code>gzip</code>) or <strong>FSE/tANS</strong>{' '}
+                      (table-based Asymmetric Numeral Systems, an entropy coder packing fractional bits/symbol in{' '}
+                      <code>zstd</code>) yields gigabyte-per-second decompression.
                     </p>
                   </div>
                 </Fragment>
@@ -335,10 +336,27 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>Zstandard (<code>zstd</code>, RFC 8878)</strong> supercharges LZ77: instead of storing
-                every offset from scratch, it caches the <strong>3 most recent match offsets</strong> (`repcode 1..3`)!
-                In structured arrays of structs or JSON records with fixed stride (e.g., every record is 64 bytes
-                apart), repeating the same offset costs ~1–2 bits via FSE instead of a full 16–24 bit distance!
+                Both LZ77 and LZ78/LZW achieve Ziv–Lempel universality asymptotically, yet they make radically different
+                data-structure bets on modern CPUs. Compare the two panels above: LZ77 (Panel A) uses the already-emitted
+                sliding window of the last <MathFormula tex="W" /> bytes as an <em>implicit</em> dictionary, emitting
+                either a literal byte or a <code>(distance, length)</code> back-reference. Decoding requires zero hash
+                tables and zero pointer chasing—just contiguous SIMD memory copies straight out of an L1/L2-resident
+                ring buffer.
+              </p>
+              <p>
+                By contrast, LZ78 and <strong>LZW</strong> (Panel B) build an explicit integer-indexed prefix trie.
+                LZW improves on raw LZ78 by pre-seeding codes <code>0..255</code> with single bytes so it never wastes
+                bits emitting innovation literals, keeping the decoder one step behind the encoder. That creates the
+                notorious <code>cScSc</code> corner case when a brand-new code is emitted immediately after being added,
+                handled by reconstructing <code>prev + prev[0]</code>. Worse, once LZW hits its 12-bit cap of 4,096
+                entries, it either freezes on stale phrases or flushes everything with a <code>CLEAR</code> code.
+              </p>
+              <p>
+                Modern <strong>Zstandard (<code>zstd</code>, RFC 8878)</strong> pushes LZ77 even further by caching the{' '}
+                <strong>3 most recent match offsets</strong> (<code>repcode 1..3</code>). In repeating JSON records or
+                arrays of fixed-size C structs spaced 64 bytes apart, reusing a cached offset costs just 1–2 bits via
+                FSE/tANS instead of a 16-to-24-bit distance—turning asymptotic theory into gigabyte-per-second reality.
+                Next, we examine a completely different universal strategy: block-sorting via BWT.
               </p>
             </>
           ),
@@ -370,37 +388,37 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <BwtMtfPipelineSvg />
               <StateTrace
-                title='Tracing Reversible BWT + MTF on "BANANA$" (Primary Index = 4)'
+                title='Tracing Reversible BWT + MTF on "BANANA$" (A < B < N < $, Primary Index = 3)'
                 columns={['Transform Stage', 'State / Sequence', 'Why Compression Improves']}
                 steps={[
                   {
                     label: '1. Sort 7 Cyclic Rotations',
                     summary:
-                      'Sort all cyclic shifts of "BANANA$" lexicographically ($ < A < B < N): rows begin with F = "$AAABNN" and end with L = "BNN$AAA".',
+                      'Sort all cyclic shifts of "BANANA$" with EOF sentinel "$" sorting last (A < B < N < $): first column F = "AAABNN$" and last column L = "BNN$AAA".',
                     status: 'ok',
                     state: {
-                      'Sorted Matrix (F..L)': '0:$BANANA, 1:A$BANAN, 2:ANA$BAN, 3:ANANA$B, 4:BANANA$, 5:NA$BANA, 6:NANA$BA',
-                      'BWT Output': 'Last column L = "BNN$AAA", primary index = 4',
+                      'Sorted Matrix (F..L)': '0:ANANA$B, 1:ANA$BAN, 2:A$BANAN, 3:BANANA$, 4:NANA$BA, 5:NA$BANA, 6:$BANANA',
+                      'BWT Output': 'Last column L = "BNN$AAA", primary index = 3',
                     },
                   },
                   {
                     label: '2. Move-to-Front (MTF)',
                     summary:
-                      'Maintain alphabet list [$ A B N]. Output each symbol’s index in the list, then move that symbol to index 0.',
+                      'Start with list [A, B, N, $]. Output each symbol’s index in the list, then move it to index 0 (B→1, N→2, N→0, $→3, A→3, A→0, A→0).',
                     status: 'ok',
                     state: {
                       'Input L': 'B · N · N · $ · A · A · A',
-                      'MTF Indices': '[2, 3, 0, 3, 3, 0, 0]  (repeated symbols → 0!)',
+                      'MTF Indices': '[1, 2, 0, 3, 3, 0, 0]  (repeated symbols → 0!)',
                     },
                   },
                   {
                     label: '3. LF-Mapping O(n) Decode',
                     summary:
-                      'Recover F by sorting L. Because sorting preserves relative order of identical chars, the k-th "A" in L IS the k-th "A" in F! Walk backwards from primary index 4.',
+                      'Recover F by sorting L (A < B < N < $). Because stable sorting preserves relative order, the k-th copy of any char in L IS the k-th copy in F! Walk backwards from primary index 3.',
                     status: 'ok',
                     state: {
-                      'First Col F': 'Sort("BNN$AAA") → "$AAABNN"',
-                      'Inverse Walk': 'idx 4(L="$") → idx 0(L="A") → idx 1(L="N") → ... → "BANANA$" ✓',
+                      'First Col F': 'Sort("BNN$AAA") → "AAABNN$"',
+                      'Inverse Walk': 'idx 3($) → 6(A) → 2(N) → 5(A) → 1(N) → 4(A) → 0(B) ⇒ rev = "BANANA$" ✓',
                     },
                   },
                 ]}
@@ -410,11 +428,31 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>bzip2</code> uses 900 KiB blocks with BWT + MTF + RLE0 + Huffman: building a Suffix
-                Array to compute BWT takes <MathFormula tex="O(n)" /> (SA-IS) or <MathFormula tex="O(n \log n)" /> time
-                and <MathFormula tex="\sim 5n\text{–}9n" /> bytes of RAM—much slower than <code>LZ4</code> or{' '}
-                <code>zstd</code>, yet it beats <code>gzip</code> substantially on repetitive English and source trees by
-                grouping long-range contexts together!
+                The <strong>Burrows–Wheeler Transform (BWT)</strong> feels almost magical until you look at its 4-stage
+                pipeline above: it does <em>not</em> shrink a single byte itself, nor does it alter symbol frequencies.
+                Instead, sorting every cyclic rotation lexicographically places every character right next to the
+                context that immediately <em>follows</em> it. Under the classic sentinel-last ordering (
+                <code>A &lt; B &lt; N &lt; $</code>), all three <code>A</code>s that precede <code>N</code> or{' '}
+                <code>$</code> cluster into a contiguous run <code>AAA</code> at the end of column{' '}
+                <code>L = &quot;BNN$AAA&quot;</code>—turning global Markov structure into purely local repeats.
+              </p>
+              <p>
+                Stage 3 applies <strong>Move-to-Front (MTF)</strong> starting from <code>[A, B, N, $]</code>: each
+                character outputs its current list index and slides to position <code>0</code>, so every repeated run
+                collapses into zeros (<code>[1, 2, 0, 3, 3, 0, 0]</code>). Adding zero run-length encoding (RLE0) and
+                Huffman or ANS then squashes that heavily skewed zero-rich distribution. Best of all, decoding needs no
+                giant matrix: sorting <code>L</code> recovers <code>F = &quot;AAABNN$&quot;</code>, and the{' '}
+                <strong>LF-mapping property</strong> guarantees the <MathFormula tex="k" />-th occurrence of a symbol in{' '}
+                <code>L</code> equals its <MathFormula tex="k" />-th occurrence in <code>F</code>—letting you trace
+                backwards from <code>primary_idx = 3</code> to recover <code>&quot;BANANA$&quot;</code> in{' '}
+                <MathFormula tex="O(n)" /> time.
+              </p>
+              <p>
+                In production, <code>bzip2</code> runs this pipeline on 900 KiB blocks. Constructing the suffix array
+                for BWT requires <MathFormula tex="O(n)" /> (SA-IS) or <MathFormula tex="O(n\log n)" /> sorting time
+                and <MathFormula tex="5n\text{–}9n" /> bytes of RAM—far heavier than <code>LZ4</code> or{' '}
+                <code>zstd</code>—yet it outperforms <code>gzip</code> substantially on repetitive English and source
+                trees. Next, we compare block sorting against direct statistical context modeling (PPM and CTW).
               </p>
             </>
           ),
@@ -483,12 +521,30 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does <strong>Context-Tree Weighting (CTW)</strong> matter theoretically? Because for any bounded
-                binary tree source of depth <MathFormula tex="\le D" /> with <MathFormula tex="|\mathcal{S}|" /> leaves,
-                CTW’s parameter + model-selection redundancy is provably bounded by{' '}
-                <MathFormula tex="\frac{|\mathcal{S}|}{2}\log_2 n + 2|\mathcal{S}| - 1" /> bits total—achieving the{' '}
-                <MathFormula tex="O(\frac{\log n}{n})" /> Rissanen optimal convergence rate instead of LZ78’s sluggish{' '}
-                <MathFormula tex="O(1/\log n)" />!
+                Rather than copying phrases (LZ77) or permuting blocks (BWT), statistical compressors directly estimate
+                the conditional next-symbol distribution <MathFormula tex="P(x_t \mid x_{&lt;t})" /> and hand it to an
+                arithmetic or ANS coder. <strong>Prediction by Partial Matching (PPM)</strong> uses a clean heuristic
+                hierarchy: search for the longest previously seen context up to order <MathFormula tex="k" />; whenever
+                the next byte is novel there, emit an escape probability and back off to order <MathFormula tex="k-1" />{' '}
+                while excluding symbols that already failed at longer orders.
+              </p>
+              <p>
+                <strong>Context-Tree Weighting (CTW)</strong> replaces PPM&apos;s heuristic escapes with exact Bayesian
+                inference. At every node <MathFormula tex="s" /> of a binary suffix tree up to depth{' '}
+                <MathFormula tex="D" />, CTW maintains a Krichevsky–Trofimov (KT) Beta-Bernoulli count estimator{' '}
+                <MathFormula tex="P_e(s)" /> and recursively mixes &ldquo;stop at depth{' '}
+                <MathFormula tex="|s|" />&rdquo; equally with &ldquo;branch deeper to <code>0s</code> and{' '}
+                <code>1s</code>.&rdquo; That simple <MathFormula tex="O(D)" /> recurrence computes an exact weighted
+                average over roughly <MathFormula tex="2^{2^D}" /> candidate Markov tree structures simultaneously—and
+                provably achieves Rissanen&apos;s optimal <MathFormula tex="O(\frac{\log n}{n})" /> redundancy rate,
+                dramatically faster than LZ78&apos;s <MathFormula tex="O(1/\log n)" />.
+              </p>
+              <p>
+                Card 3 shows how real engines choose along the speed–ratio Pareto frontier: <code>zstd</code> blends
+                fast LZ77 matches with FSE/tANS for hundreds of megabytes per second, whereas extreme archivers like{' '}
+                <code>paq8</code> and <code>cmix</code> combine hundreds of heterogeneous context models via online
+                neural logistic mixing plus Secondary Symbol Estimation (SSE). Next, we look at the latency, header, and
+                memory cliffs that trip up universal coders in production.
               </p>
             </>
           ),
@@ -598,11 +654,26 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the classic security trap too: <strong>CRIME / BREACH</strong> attacks exploit universal
-                compression length! If an HTTPS response compresses attacker-controlled query text together with a
-                secret CSRF token inside the same LZ77 window, matching prefixes shrink the ciphertext length—leaking
-                secret bytes one character at a time! Never compress secret tokens alongside untrusted user input in the
-                same LZ stream.
+                The chart above reveals why textbook asymptotic theorems can mislead production engineers. On a 10 MB
+                telemetry stream (green bar), <code>zstd -19</code> easily amortizes dictionary warmup and reaches{' '}
+                <MathFormula tex="1.4\text{ BPB}" />. Yet on a tiny 64-byte RPC payload without a shared dictionary
+                (red bar), cold <code>zstd</code> actually <em>expands</em> the message to{' '}
+                <MathFormula tex="9.2\text{ BPB}" /> (115% of raw size!) because the frame header and entropy tables
+                outweigh any repeatable matches inside 64 bytes.
+              </p>
+              <p>
+                The three cards below explain the underlying cliffs. First, LZ77 and LZ78 converge at only{' '}
+                <MathFormula tex="O(1/\log_2 n)" />, so going from a kilobyte to a megabyte barely halves the warmup
+                gap—and a finite 32 KiB <code>gzip</code> window forgets older schemas completely. Second, framing
+                headers and CRC trailers impose a hard floor on tiny HTTP headers or cache keys. Third, explicit high-order
+                byte context models hit an exponential <MathFormula tex="256^k" /> RAM wall, trading L3 cache hits for
+                DRAM pointer-chasing stalls (as seen in <code>PPMd</code> and <code>xz</code>/LZMA2).
+              </p>
+              <p>
+                There is also a critical security cliff whenever universal compression meets TLS or HTTP responses:
+                classic <strong>CRIME and BREACH</strong> attacks inject guessed prefixes alongside a secret CSRF token
+                inside the same LZ77 window. Whenever a guess matches the secret, compressed ciphertext shrinks—leaking
+                secrets byte by byte! Never compress secret tokens together with attacker-controlled input in one stream.
               </p>
             </>
           ),
@@ -649,10 +720,17 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the hierarchy sits: <code>LZ4</code> (speed, 64 KiB window) → <code>zstd</code>{' '}
-                (LZ77 + repcodes + FSE/tANS) → <code>bzip2</code> (BWT + MTF) → <code>PPMd</code>/<code>CTW</code>/<code>paq8</code>{' '}
-                (deep statistical context mixing). Next, Section 5.2.2 pushes context modeling to its 2024–2026 limit
-                with Large Language Models!
+                Option A ties both workloads directly to their underlying mechanics. On the 50 MB tarball (W1), block
+                sorting via BWT rearranges bytes by right-context so identical preceding characters sit side by side;
+                MTF turns those clusters into zeros, and the LF-mapping bijection restores the exact original block in{' '}
+                <MathFormula tex="O(n)" /> time without storing a permutation table.
+              </p>
+              <p>
+                On isolated 150-byte JSON events (W2), every cold universal compressor restarts with an empty window and
+                pays both frame headers and <MathFormula tex="O(1/\log n)" /> warmup lag—making pre-trained shared
+                dictionaries indispensable. Across the classical hierarchy—<code>LZ4</code> (speed) → <code>zstd</code>{' '}
+                → <code>bzip2</code> → <code>PPMd</code>/<code>CTW</code>/<code>paq8</code>—each step trades CPU cycles
+                for better context modeling. Section 5.2.2 pushes that predictor straight to Large Language Models.
               </p>
             </>
           ),
@@ -735,10 +813,11 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Equivalence: Predict = Compress</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Chapter 4’s Arithmetic Coder only needs a causal Cumulative Distribution Function (CDF) over
-                      next tokens <MathFormula tex="P_\theta(x_t \mid x_{&lt;t})" />. Evaluating the exact same
-                      deterministic LLM softmax on encoder and decoder compresses a stream to its exact cross-entropy{' '}
-                      <MathFormula tex="-\sum \log_2 P_\theta(x_t \mid x_{&lt;t})" /> bits!
+                      Arithmetic Coding encodes an entire stream as one sub-interval of <MathFormula tex="[0, 1)" />,
+                      narrowing it by each symbol&apos;s predicted probability <MathFormula tex="P_\theta(x_t \mid x_{&lt;t})" />{' '}
+                      to emit nearly exact cross-entropy{' '}
+                      <MathFormula tex="-\sum \log_2 P_\theta(x_t \mid x_{&lt;t})" /> bits! Evaluating the same
+                      deterministic LLM softmax on encoder and decoder yields lossless compression directly from logits.
                     </p>
                   </div>
                 </Fragment>
@@ -774,16 +853,34 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle determinism pitfall in real GPU deployment of LLM Arithmetic Coding: floating-point
-                non-associativity across different GPU architectures or batch sizes can flip a softmax probability by{' '}
-                <MathFormula tex="10^{-7}" />, shifting an arithmetic coding interval boundary and corrupting the entire
-                rest of the decoded file! Production implementations quantize logits to fixed-point integers (e.g., 16-bit
-                or 24-bit integer CDFs) and run identical deterministic kernels on encode and decode.
+                Every algorithm in this chapter—from Markov chains to BWT and CTW—has pursued one goal: assign the
+                highest possible probability to the next symbol before handing it to an entropy coder. The bar chart
+                above shows what happens when you replace hand-crafted byte context trees with a foundation model on 1
+                GB of English Wikipedia: raw UTF-8 takes <MathFormula tex="8.00\text{ BPB}" />, <code>gzip -9</code>{' '}
+                hits <MathFormula tex="2.58\text{ BPB}" />, <code>zstd -19</code> reaches{' '}
+                <MathFormula tex="2.24\text{ BPB}" />, and specialized context mixer <code>paq8/cmix</code> reaches{' '}
+                <MathFormula tex="1.12\text{ BPB}" />. Pairing Chinchilla 70B with Arithmetic Coding (Delétang et al.,
+                ICLR 2024) crushes them all at <MathFormula tex="0.66\text{ BPB}" />—just 8.3% of raw size!
+              </p>
+              <p>
+                Even more remarkably, Card 2 highlights cross-domain generalization: a text-trained Transformer
+                outperformed domain-specific lossless codecs like PNG on ImageNet patches and FLAC on LibriSpeech audio
+                simply by exploiting sequential structure in context. Card 3 notes the steep engineering catch: GPU LLM
+                decoders like <code>LLMZip</code> and Bellard&apos;s <code>ts_zip</code> run at roughly 10–100 KB/s (four
+                orders of magnitude slower than <code>zstd</code>) and require pre-shared multi-gigabyte weights at the
+                receiver.
+              </p>
+              <p>
+                There is also a subtle determinism hazard when wiring a neural network into Arithmetic Coding:
+                floating-point non-associativity across GPU architectures or batch sizes can perturb a single softmax
+                entry by <MathFormula tex="10^{-7}" />, shifting an interval boundary and corrupting the entire
+                downstream bitstream! Practical implementations quantize logits into deterministic fixed-point integer
+                CDFs (e.g., 16-bit or 24-bit) so encoder and decoder agree bit-for-bit.
               </p>
               <Callout kind="research" title="Hutter Prize & Solomonoff Induction">
-                Marcus Hutter’s Hutter Prize tests lossless compression of 1 GB of Wikipedia (`enwik9`) precisely
-                because compressing arbitrary human knowledge requires predicting syntax, physics, history, and code—making
-                universal compression mathematically dual to general intelligence!
+                Marcus Hutter’s Hutter Prize tests lossless compression of 1 GB of Wikipedia (<code>enwik9</code>)
+                precisely because compressing arbitrary human knowledge requires predicting syntax, physics, history,
+                and code—making universal compression mathematically dual to general intelligence!
               </Callout>
             </>
           ),
@@ -821,21 +918,21 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
                 steps={[
                   {
                     title: '1. Empirical H₀, H₁, H₂ Entropy Rate Ladder',
-                    lines: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+                    lines: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
                     tag: 'Telemetry Audit',
                     explanation:
                       'If H₀ ≈ 7.95 b/B (random AES ciphertext or UUIDv4 hex), NO compressor can shrink it—skip CPU! If H₀ = 4.8 b/B drops to H₂ = 1.4 b/B, massive schema correlation exists.',
                   },
                   {
                     title: '2. Tokenizer-Free LLM Benchmarking via BPB',
-                    lines: [16, 17, 18, 19],
+                    lines: [17, 18, 19, 20],
                     tag: 'LLM BPB',
                     explanation:
                       'Raw Perplexity exp(loss) rewards larger vocabularies unfairly (a 128k tokenizer has lower per-token entropy than a 32k one). Multiplying token count by bits/token and dividing by UTF-8 bytes yields universal BPB!',
                   },
                   {
                     title: '3. zstd --train Dictionary Egress ROI',
-                    lines: [21, 22, 23, 24],
+                    lines: [22, 23, 24, 25],
                     tag: 'Dict ROI',
                     explanation:
                       'On 400 B JSON records at 50k RPS, lifting compression from 5.2 BPB to 2.1 BPB via a shared 112 KiB dictionary saves 155 B/msg = 7.75 MB/s egress—for one L2-resident ZSTD_CDict!',
@@ -872,6 +969,24 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Before tuning compression flags or buying extra CPU cores, Staff engineers run the three-step diagnostic
+                script shown above. Start with <code>empirical_entropy_rates</code>: computing the marginal, order-1,
+                and order-2 conditional entropies (<MathFormula tex="H_0, H_1, H_2" />) immediately tells you whether a
+                payload is incompressible noise (UUIDv4, base64 keys, encrypted blobs near 7.95 b/B) or richly structured
+                telemetry where <MathFormula tex="H_0 \approx 4.8" /> drops sharply to <MathFormula tex="H_2 \approx 1.4" />.
+                Notice how <code>ctx2</code> slices <code>data[:-2]</code> and <code>data[1:-1]</code> so the final
+                bigram without a trailing byte never skews the conditional probability sum below 1.
+              </p>
+              <p>
+                The second function, <code>llm_loss_to_bpb</code>, prevents one of the most common LLM benchmarking
+                mistakes: comparing raw per-token perplexity <MathFormula tex="\exp(\text{loss})" /> across models with
+                different tokenizer vocabularies. Converting nats per token to bits via <MathFormula tex="1/\ln 2" /> and
+                dividing by raw UTF-8 byte count puts every model on the same Shannon <strong>Bits Per Byte (BPB)</strong>{' '}
+                ruler. The third function quantifies dictionary ROI: improving 400-byte JSON messages from 5.2 to 2.1
+                BPB saves 155 bytes per message, or <MathFormula tex="7.75\text{ MB/s}" /> of egress at 50,000 req/s—all
+                for a single 112 KiB shared dictionary!
+              </p>
               <Callout kind="production" title="Watch Out for Dictionary L2 Cache Thrashing & Version Drift">
                 If you create 500 per-tenant dictionaries of 112 KiB each (~56 MB), random tenant traffic evicts{' '}
                 <code>ZSTD_CDict</code> hash tables out of CPU L2/L3 cache and cuts throughput by 5×! Keep one
@@ -902,28 +1017,28 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Work through all four presets using the Step-0 <strong>Predict–Observe–Explain (POE)</strong> workflow:
+                This interactive lab brings all four pillars of Chapter 5 together under one Predict–Observe–Explain
+                workflow. Start with Preset 1 (<strong>Markov Entropy Rate</strong>) and drag the persistence slider{' '}
+                <MathFormula tex="p_{\text{stay}}" /> from <MathFormula tex="0.50" /> up to{' '}
+                <MathFormula tex="0.98" />: watch the sample run lengthen dramatically and the true conditional rate{' '}
+                <MathFormula tex="H(\mathcal{X}) = H_2(1 - p_{\text{stay}})" /> collapse toward zero while memoryless
+                i.i.d. coding remains frozen at <MathFormula tex="1.000\text{ bit/symbol}" />.
               </p>
-              <ol>
-                <li>
-                  <strong>Markov Entropy Rate:</strong> Drag <MathFormula tex="p_{\text{stay}}" /> from{' '}
-                  <MathFormula tex="0.50 \to 0.98" /> and watch true <MathFormula tex="H(\mathcal{X}) = H_2(1-p_{\text{stay}})" />{' '}
-                  collapse while memoryless i.i.d. Huffman/ANS stays trapped at <MathFormula tex="1.000\text{ bit/sym}" />!
-                </li>
-                <li>
-                  <strong>LZ78 Parsing &amp; Rate:</strong> Watch distinct-phrase greedy parsing expand trie depth
-                  sublinearly (<MathFormula tex="c(n) \le n / \log_2 n" />) with zero prior distribution <MathFormula tex="P" />.
-                </li>
-                <li>
-                  <strong>BWT + MTF Clustering:</strong> See cyclic rotation sorting pack all <code>A</code>s before{' '}
-                  <code>NA</code> into <code>L = &quot;BNN$AAA&quot;</code> and collapse runs to zeros under MTF.
-                </li>
-                <li>
-                  <strong>Short-Block vs. LLM BPB:</strong> Compare cold <code>gzip</code>/<code>zstd</code> on 400 B
-                  JSON (<MathFormula tex="5.20\text{ BPB}" />) against <code>zstd --train</code> (<MathFormula tex="2.10\text{ BPB}" />)
-                  and ICLR 2024 LLM Arithmetic Compression (<MathFormula tex="0.78\text{ BPB}" />).
-                </li>
-              </ol>
+              <p>
+                Next, step through Preset 2 (<strong>LZ78 Parsing &amp; Rate</strong>) to watch distinct-phrase greedy
+                parsing grow its explicit prefix trie over the 12-symbol input <code>&quot;ABABBABABABB&quot;</code>{' '}
+                without knowing <MathFormula tex="P" />. Switch to Preset 3 (<strong>BWT + MTF Clustering</strong>) to
+                compare the unsorted rotations against the sentinel-last sorted matrix (<code>A &lt; B &lt; N &lt; $</code>),
+                verify <code>L = &quot;BNN$AAA&quot;</code> at <code>primary_idx = 3</code>, and see Move-to-Front turn
+                adjacent repeats into zeros (<code>[1, 2, 0, 3, 3, 0, 0]</code>) while LF-mapping inverts losslessly.
+              </p>
+              <p>
+                Finish with Preset 4 (<strong>Short-Block &amp; LLM BPB</strong>), contrasting cold{' '}
+                <code>gzip</code>/<code>zstd</code> on 400-byte JSON frames (<MathFormula tex="5.20\text{ BPB}" />)
+                against a pre-trained <code>zstd --train</code> dictionary (<MathFormula tex="2.10\text{ BPB}" />) and
+                ICLR 2024 LLM arithmetic coding (<MathFormula tex="0.78\text{ BPB}" />). Always commit to a prediction
+                before stepping forward so misconceptions surface right away!
+              </p>
             </>
           ),
           terms: [
@@ -974,12 +1089,19 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 5 unifies classical information theory and modern AI: Shannon’s{' '}
-                <MathFormula tex="H(\mathcal{X})" />, Ziv–Lempel’s universal parsing, BWT/CTW context models,{' '}
-                <code>zstd --train</code> production dictionaries, and Delétang et al.’s (ICLR 2024) LLM arithmetic
-                coding all chase the exact same fundamental limit—minimizing expected codelength{' '}
-                <MathFormula tex="-\frac{1}{n}\log_2 P(X_1^n)" />! Next, Chapter 6 turns from <em>source compression</em>{' '}
-                to <em>noisy channels</em> and forward error correction.
+                Option C nails both halves of the diagnostic. Raw token loss favors bigger tokenizers only because each
+                token swallows more bytes; multiplying by token count, dividing by <MathFormula tex="\ln 2" /> to convert
+                nats into bits, and normalizing by raw UTF-8 bytes exposes Model A&apos;s superior compression rate (
+                <MathFormula tex="0.675" /> vs. <MathFormula tex="0.721\text{ BPB}" />). Meanwhile, at 80k req/s, GPU
+                LLM decoding is far too slow for live RPC payloads—so a shared <code>zstd --train</code> dictionary
+                eliminates cold-start warmup lag at sub-microsecond CPU cost.
+              </p>
+              <p>
+                Step back and appreciate the arc of Chapter 5: Markov entropy rate <MathFormula tex="H(\mathcal{X})" />,
+                Ziv–Lempel parsing, BWT+MTF, CTW, production <code>zstd</code> dictionaries, and Delétang et al.&apos;s
+                LLM arithmetic coding all chase the same Shannon floor—<MathFormula tex="-\frac{1}{n}\log_2 P(X_1^n)" />.
+                Chapter 6 next pivots from removing redundancy in <em>source coding</em> to deliberately adding structured
+                redundancy for <em>noisy channels</em> and forward error correction.
               </p>
             </>
           ),

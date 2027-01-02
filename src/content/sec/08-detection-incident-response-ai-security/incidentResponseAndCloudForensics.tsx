@@ -8,6 +8,140 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function OrderOfVolatilitySvg() {
+  return (
+    <svg
+      viewBox="0 0 840 242"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="RFC 3227 Order of Volatility collecting shortest-lived evidence first: CPU registers and cache, RAM, open file descriptors and network sockets, /proc/pid/exe deleted links, then persistent disks and remote WORM cloud logs"
+    >
+      <defs>
+        <marker id="rfc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="226" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="11.4" fontWeight="700" fill="var(--text)">
+        RFC 3227 Collection Order: Most Fragile First (Left) -&gt; Longest-Lived Last (Right)
+      </text>
+
+      {/* 5 tiers */}
+      <rect x="24" y="48" width="140" height="106" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
+      <text x="94" y="70" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">
+        1. CPU / Cache
+      </text>
+      <text x="94" y="90" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        Registers, L1/L2
+      </text>
+      <text x="94" y="110" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        Gone in ns–ms on
+      </text>
+      <text x="94" y="124" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        context switch
+      </text>
+      <text x="94" y="143" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Collect FIRST
+      </text>
+
+      <line x1="164" y1="101" x2="184" y2="101" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#rfc-arr)" />
+
+      <rect x="188" y="48" width="140" height="106" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="258" y="70" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
+        2. Physical RAM
+      </text>
+      <text x="258" y="90" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        AVML / LiME dump
+      </text>
+      <text x="258" y="110" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        Heap keys, memfd
+      </text>
+      <text x="258" y="124" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        &amp; plaintext configs
+      </text>
+      <text x="258" y="143" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Zeroed on reboot
+      </text>
+
+      <line x1="328" y1="101" x2="348" y2="101" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#rfc-arr)" />
+
+      <rect x="352" y="48" width="140" height="106" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="422" y="70" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
+        3. FDs &amp; Sockets
+      </text>
+      <text x="422" y="90" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        lsof · ss -tunap
+      </text>
+      <text x="422" y="110" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        Live C2 IP/port,
+      </text>
+      <text x="422" y="124" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        pipes &amp; handles
+      </text>
+      <text x="422" y="143" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Lost on close
+      </text>
+
+      <line x1="492" y1="101" x2="512" y2="101" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#rfc-arr)" />
+
+      <rect x="516" y="48" width="140" height="106" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
+      <text x="586" y="70" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">
+        4. /proc/&lt;pid&gt;/exe
+      </text>
+      <text x="586" y="90" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        (deleted) inode
+      </text>
+      <text x="586" y="110" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        Unlinked binary
+      </text>
+      <text x="586" y="124" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        &amp; environ secrets
+      </text>
+      <text x="586" y="143" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Lost on kill -9
+      </text>
+
+      <line x1="656" y1="101" x2="676" y2="101" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#rfc-arr)" />
+
+      <rect x="680" y="48" width="136" height="106" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="748" y="70" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
+        5. Disk &amp; Logs
+      </text>
+      <text x="748" y="90" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        EBS · CloudTrail
+      </text>
+      <text x="748" y="110" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        Block snapshots
+      </text>
+      <text x="748" y="124" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        &amp; WORM archives
+      </text>
+      <text x="748" y="143" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Days to years
+      </text>
+
+      {/* Why pulling power plug fails */}
+      <rect x="24" y="170" width="792" height="50" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.3" />
+      <text x="40" y="191" fontSize="9.8" fontWeight="700" fill="var(--danger)">
+        Why Pulling the Power Plug Destroys Fileless Malware:
+      </text>
+      <text x="40" y="209" fontSize="9.1" fill="var(--text)">
+        DRAM loses charge in seconds without power — instantly erasing memfd payloads, decrypted TLS/SSH keys, open C2 sockets, and /proc/&lt;pid&gt;/exe inodes.
+      </text>
+    </svg>
+  );
+}
+
+const PICERL_PITFALLS = [
+  { phase: '1. Preparation', doThis: 'Set up eBPF sensors, cross-account WORM forensic S3 bucket, break-glass admin role, and tested runbooks.', pitfall: 'Waiting until 3 AM to discover logs expired after 7 days or forensic bucket permissions fail.' },
+  { phase: '2. Identification', doThis: 'Confirm the alert is real, name one Incident Commander, open an append-only timeline, and assign severity.', pitfall: 'Five engineers silently poking the same host without coordinating — polluting timestamps.' },
+  { phase: '3. Containment', doThis: 'Apply deny-all NetworkPolicy / quarantine Security Group while keeping the workload powered on for RAM capture.', pitfall: 'Rebooting, deleting pods, or pulling the power plug before capturing volatile memory.' },
+  { phase: '4. Eradication', doThis: 'Patch the root-cause vulnerability, remove cron/systemd/SSH persistence, and rotate every exposed key/token.', pitfall: 'Killing the malware PID while leaving the attacker’s SSH key or OAuth refresh token alive.' },
+  { phase: '5. Recovery', doThis: 'Rebuild fresh compute from verified SLSA gold images (cryptographically attested builds) and monitor extra closely.', pitfall: 'Restoring full OS disk images from compromised servers straight back into production.' },
+  { phase: '6. Lessons Learned', doThis: 'Run a blameless postmortem within days: close detection gaps, enforce least-privilege guardrails, assign owners.', pitfall: 'Blaming the on-call engineer instead of fixing the missing egress rule or noisy alert.' },
+];
+
 export const incidentResponseAndCloudForensicsTopic: Topic = {
   id: 'incident-response-and-cloud-forensics',
   number: '11.2',
@@ -37,11 +171,11 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           title: 'The PICERL Incident Response Lifecycle',
           subtitle: 'Disciplined state transitions from pre-incident readiness through blameless postmortem',
           tag: 'Concept · Incident Response',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'PICERL (Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned) prevents panic-driven remediation from destroying forensic evidence or leaving attacker persistence behind.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.78rem' }}>
               <Fragment index={0}>
                 <StateTrace
                   title="PICERL Lifecycle State Transitions During a Cloud Node Compromise"
@@ -118,15 +252,41 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
               </Fragment>
 
               <Fragment index={1}>
-                <Callout kind="production" title="NIST SP 800-61 Alignment &amp; Cloud Evidence Discipline">
-                  <ul style={{ margin: 0, paddingLeft: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-                    <li>
-                      <strong>Six-Phase Cadence:</strong> <strong>PICERL</strong> (Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned) operationalizes NIST SP 800-61 so teams separate Containment from Eradication.
-                    </li>
-                    <li>
-                      <strong>Immutable Acquisition:</strong> Capture live memory (<code>AVML</code>) and <code>EBS</code> volume snapshots into a cross-account <code>WORM</code> bucket before terminating hosts or rotating IAM/STS credentials.
-                    </li>
-                  </ul>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.45rem',
+                  }}
+                >
+                  {PICERL_PITFALLS.map((row) => (
+                    <div
+                      key={row.phase}
+                      style={{
+                        minWidth: 0,
+                        padding: '0.45rem 0.62rem',
+                        borderRadius: 7,
+                        border: '1px solid var(--border)',
+                        background: 'var(--bg-elevated)',
+                        fontSize: '0.76rem',
+                        lineHeight: 1.38,
+                      }}
+                    >
+                      <strong style={{ color: 'var(--accent)' }}>{row.phase}</strong>
+                      <div style={{ color: 'var(--text-secondary)', marginTop: 2 }}>
+                        <span style={{ color: 'var(--ok)', fontWeight: 600 }}>Do:</span> {row.doThis}
+                      </div>
+                      <div style={{ color: 'var(--text-secondary)', marginTop: 2 }}>
+                        <span style={{ color: 'var(--danger)', fontWeight: 600 }}>Pitfall:</span> {row.pitfall}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
+                <Callout kind="production" title="NIST SP 800-61 Alignment & Plain-English Cloud Terms">
+                  <strong>PICERL</strong> turns the formal NIST SP 800-61 guide into an easy-to-remember sequence separating <em>Containment</em> (stopping spread while saving proof) from <em>Eradication</em> (wiping &amp; patching). Quick term guide: <strong>AVML</strong> captures Linux physical RAM to a file/stream; <strong>EBS</strong> is an AWS persistent virtual disk; <strong>STS</strong> issues short-lived cloud IAM tokens; <strong>IMDSv2</strong> is the token-protected metadata endpoint inside VMs (setting hop limit = 1 blocks containers from reaching the host&apos;s metadata); <strong>SCP</strong> (Service Control Policy) sets account-wide IAM guardrails; <strong>SLSA</strong> certifies a build artifact came from clean, verified source code.
                 </Callout>
               </Fragment>
             </div>
@@ -134,7 +294,13 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           notes: (
             <>
               <p>
-                A common rookie mistake during an outage is jumping straight from Identification to Eradication (rebooting servers or deleting pods). Without Containment + forensic capture first, responders often fail to discover how the attacker got in—leading to repeat compromise hours later.
+                Step through all six states of the interactive <code>StateTrace</code> above. Notice how <strong>Preparation</strong> happens weeks <em>before</em> an alert ever fires — if your cross-account Write-Once-Read-Many (WORM) S3 bucket or break-glass admin role is not ready ahead of time, 3:00 AM is too late to invent it.
+              </p>
+              <p>
+                The most important mental boundary in PICERL sits between <strong>Containment (Step 3)</strong> and <strong>Eradication (Step 4)</strong>. Beginners often panic during Identification and leap straight to deleting the pod or rebooting the virtual machine. The six Do / Pitfall cards below the trace spell out why separating these phases saves you: Containment locks the doors while preserving the crime scene (network cut, RAM alive, snapshots tagged), and only <em>after</em> evidence is safe does Eradication rotate leaked keys, patch the vulnerability, and terminate the compromised host.
+              </p>
+              <p>
+                Notice how Step 6 (Lessons Learned) feeds directly back into Step 1 (Preparation) for the next incident — fixing systemic guardrails like setting the IMDSv2 hop limit to 1 so containers cannot borrow the host node&apos;s cloud credentials.
               </p>
             </>
           ),
@@ -152,59 +318,70 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           title: 'Order of Volatility (RFC 3227): Preserving RAM, FDs & Containers',
           subtitle: 'Collect the most ephemeral state first—before reboots, rm, or cloud auto-scaling erase it',
           tag: 'Internals · Cloud Forensics',
-          fragments: 1,
+          fragments: 2,
           takeaway:
-            'RFC 3227 dictates collecting evidence from shortest-lived to longest-lived: registers/network/RAM and /proc file descriptors first, then disks, then remote immutable logs.',
+            'RFC 3227 dictates collecting evidence from shortest-lived to longest-lived: CPU registers/cache, RAM, open FDs/network sockets, and /proc/<pid>/exe first—then persistent disks and remote immutable logs.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
+                <OrderOfVolatilitySvg />
+              </Fragment>
+
+              <Fragment index={1}>
                 <MetricChart
                   title="RFC 3227 Evidence Persistence Lifetime (Log Scale — Collect Shortest-Lived First!)"
                   defaultScale="log"
                   items={[
                     {
-                      label: '1. CPU Registers, Caches & Live Network Flows',
-                      sublabel: 'Lost on next context switch or socket close',
+                      label: '1. CPU Registers & L1/L2 Cache',
+                      sublabel: 'Lost on next context switch',
                       value: 1,
-                      displayValue: 'ms – seconds',
+                      displayValue: 'ns – ms',
                       tone: 'danger',
                     },
                     {
-                      label: '2. RAM, /proc/<pid>/exe & Open File Descriptors',
-                      sublabel: 'Lost immediately on kill, pod delete, or reboot',
-                      value: 300,
-                      displayValue: 'minutes (volatile)',
+                      label: '2. Physical RAM (Heap Keys & memfd)',
+                      sublabel: 'Zeroed immediately on reboot or power-off',
+                      value: 120,
+                      displayValue: 'seconds – min',
                       tone: 'warn',
                     },
                     {
-                      label: '3. Ephemeral Container Overlay & Instance NVMe',
-                      sublabel: 'Lost when container exits or instance terminates',
-                      value: 7200,
-                      displayValue: 'hours (ephemeral)',
+                      label: '3. Open FDs & Live Network Sockets',
+                      sublabel: 'Lost when socket or pipe closes (lsof / ss)',
+                      value: 300,
+                      displayValue: 'minutes',
                       tone: 'accent',
                     },
                     {
-                      label: '4. Persistent Block Disk (EBS Snapshot)',
+                      label: '4. /proc/<pid>/exe (Unlinked Inode)',
+                      sublabel: 'Exists only while the suspicious PID is alive',
+                      value: 600,
+                      displayValue: 'until PID exits',
+                      tone: 'purple',
+                    },
+                    {
+                      label: '5. Persistent Block Disk (EBS Snapshot)',
                       sublabel: 'Survives reboot; retained until snapshot deleted',
                       value: 2592000,
                       displayValue: 'days – months',
                       tone: 'teal',
                     },
                     {
-                      label: '5. WORM Remote Audit Logs (CloudTrail / SIEM)',
+                      label: '6. WORM Remote Audit Logs (CloudTrail / SIEM)',
                       sublabel: 'Immutable cross-account log retention',
                       value: 31536000,
                       displayValue: 'years (archival)',
                       tone: 'ok',
                     },
                   ]}
-                  footnote="RFC 3227 Order of Volatility: always acquire volatile kernel/process/RAM artifacts before touching persistent disks or terminating workloads."
+                  footnote="RFC 3227 Order of Volatility: collect left-to-right / top-to-bottom so capturing durable logs never waits while volatile RAM expires."
                 />
               </Fragment>
 
-              <Fragment index={1}>
-                <Callout kind="pitfall" title="Never Run Destructive Hygiene on a Live Crime Scene">
-                  Running <code>rm</code> on suspicious scripts, <code>docker rm -f</code>, or <code>aws ec2 terminate-instances</code> before capture destroys unlinked <code>/proc/&lt;pid&gt;/fd</code> handles, decrypted keys in heap memory, and <code>memfd_create</code> implants. Worse, logging in interactively and running untrusted host binaries can overwrite page-cache timestamps or trigger attacker anti-forensic traps.
+              <Fragment index={2}>
+                <Callout kind="pitfall" title="Why Pulling the Power Plug or Running rm Destroys Fileless Malware">
+                  Pulling the power plug, running <code>docker rm -f</code>, or calling <code>aws ec2 terminate-instances</code> before capture wipes DRAM immediately — destroying <code>memfd_create</code> implants, decrypted session keys, and live <code>/proc/&lt;pid&gt;/fd</code> handles. Never run untrusted binaries on a compromised host either: interacting loosely can overwrite page-cache timestamps or trigger attacker anti-forensic wipe scripts.
                 </Callout>
               </Fragment>
             </div>
@@ -212,10 +389,13 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>RFC 3227</strong> (<em>Guidelines for Evidence Collection and Archiving</em>, Brezinski &amp; Killalea, 2002) remains the foundational rulebook for host forensics. On Linux cloud hosts, tools like Microsoft <strong>AVML</strong> (Acquire Volatile Memory for Linux) or <strong>LiME</strong> (Linux Memory Extractor) stream physical RAM directly to an isolated forensic S3 bucket without writing large dumps onto the compromised root disk.
+                <strong>RFC 3227</strong> (<em>Guidelines for Evidence Collection and Archiving</em>, Brezinski &amp; Killalea, 2002) states one simple rule: collect evidence in order of how fast it vanishes. Walk through the five visual boxes from left to right and match them to the log-scale chart below. CPU registers and L1/L2 cache change in nanoseconds to milliseconds, so you rarely snapshot them directly on cloud VMs — your practical starting point during live incident response is <strong>Tier 2 (RAM)</strong>, <strong>Tier 3 (open file descriptors and network sockets)</strong>, and <strong>Tier 4 (<code>/proc/&lt;pid&gt;/exe</code>)</strong>.
               </p>
               <p>
-                In Kubernetes, cordon and isolate the pod first, then use an ephemeral debug container or host-level forensic capture rather than restarting the Deployment, which causes the ReplicaSet controller to schedule a clean replacement and garbage-collect the compromised container filesystem.
+                Pay special attention to the red warning banner at the bottom of the diagram: <em>Why does pulling the power plug ruin a fileless-malware investigation?</em> Because modern Linux implants often live entirely in DRAM using <code>memfd_create()</code> and hold decrypted keys only in process heap memory. The moment power cuts (or someone triggers a reboot), the capacitors drain and every byte disappears permanently — leaving an empty disk snapshot that tells you almost nothing.
+              </p>
+              <p>
+                In practice, responders use memory-streaming tools like Microsoft <strong>AVML</strong> (Acquire Volatile Memory for Linux) or <strong>LiME</strong> (Linux Memory Extractor) to stream RAM directly off-host to a forensic bucket. On Kubernetes, cordon and isolate the pod with a NetworkPolicy rather than restarting the Deployment — restarting triggers the ReplicaSet controller to schedule a shiny new pod and garbage-collect the compromised container filesystem!
               </p>
             </>
           ),
@@ -233,11 +413,11 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           title: 'Cloud Containment Sequence: Isolate, Snapshot, Then Revoke',
           subtitle: 'Coordinating Security Groups, tagged EBS snapshots, and STS revocation without losing attribution',
           tag: 'Mechanism · Cloud IR Playbook',
-          fragments: 1,
+          fragments: 2,
           takeaway:
-            'In cloud containment, sever network egress and tag forensic snapshots before triggering noisy credential/host sweeps unless active external exfiltration forces immediate STS revocation.',
+            'In cloud containment, sever network egress and capture RAM/EBS snapshots before revoking credentials — unless active external exfiltration forces immediate parallel STS revocation.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.78rem' }}>
               <Fragment index={0}>
                 <SequenceDiagram
                   title="Cloud & Kubernetes Containment Ordering (Preserve Evidence While Cutting Blast Radius)"
@@ -278,8 +458,51 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
               </Fragment>
 
               <Fragment index={1}>
-                <Callout kind="invariant" title="Chain of Custody & Why Revocation Follows Isolation">
-                  If an attacker sees active credentials fail or watches an instance terminate before egress isolation, automated implants may wipe local logs or pivot via secondary backdoors. Isolating network egress first cuts off attacker control <em>and</em> protects volatile memory; only if stolen IAM credentials are already being abused externally from outside the VPC should responders revoke STS sessions simultaneously with network isolation.
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.6rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      minWidth: 0,
+                      padding: '0.58rem 0.72rem',
+                      borderRadius: 8,
+                      border: '1px solid var(--danger-border)',
+                      background: 'var(--danger-soft)',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.42,
+                    }}
+                  >
+                    <strong style={{ color: 'var(--danger)' }}>Trap: Revoking Credentials First</strong>
+                    <div style={{ marginTop: 3, color: 'var(--text-secondary)' }}>
+                      Sudden <code>403 AccessDenied</code> errors tip off an attacker still on the box — automated scripts may wipe local logs or trigger a backup backdoor. Worse, revoking one short-lived STS role misses long-lived <code>AKIA</code> keys, pre-signed S3 URLs, KMS grants, and active OAuth refresh tokens!
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      minWidth: 0,
+                      padding: '0.58rem 0.72rem',
+                      borderRadius: 8,
+                      border: '1px solid var(--ok-border)',
+                      background: 'var(--ok-soft)',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.42,
+                    }}
+                  >
+                    <strong style={{ color: 'var(--ok)' }}>Safe: Isolate -&gt; Snapshot -&gt; Revoke</strong>
+                    <div style={{ marginTop: 3, color: 'var(--text-secondary)' }}>
+                      Cutting network egress first locks the attacker out of the live host silently so RAM and snapshots stay untouched. <strong>Exception:</strong> if CloudTrail proves stolen IAM keys are already exfiltrating data from an <em>external IP outside your VPC</em>, revoke STS simultaneously with isolation.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
+                <Callout kind="invariant" title="Chain of Custody & The Shared-Pod Outage Trap">
+                  Compute and record a SHA-256 hash for every captured memory dump and snapshot, and tag EBS forensic copies (<code>Retention=LegalHold</code>, <code>IncidentId=INC-2026-041</code>) so automated cleanup jobs never delete evidence mid-investigation. When attaching AWS&apos;s <code>AWSRevokeOlderSessions</code> policy (explicit <code>Deny *</code> where <code>aws:TokenIssueTime &lt; timestamp</code>), remember it invalidates <strong>every</strong> healthy pod sharing that IAM role until they re-assume — and still leaves long-lived static keys untouched.
                 </Callout>
               </Fragment>
             </div>
@@ -287,10 +510,13 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how AWS IAM revokes existing short-lived <strong>Security Token Service (STS)</strong> sessions: attaching <code>AWSRevokeOlderSessions</code> (an inline <code>Deny *</code> where <code>aws:TokenIssueTime &lt; revocation_timestamp</code>) invalidates every prior session for that role immediately—but beware the <strong>shared-pod outage trap</strong>: attaching it to a shared production role breaks all healthy pods using that role until they re-assume, and does <em>not</em> revoke long-lived <code>AKIA</code> keys, S3 pre-signed URLs, or active KMS grants.
+                Read the four-step sequence diagram carefully from top to bottom. First, you talk to the <em>network plane</em> (Security Group or Kubernetes NetworkPolicy) — not the server itself — to silently sever outbound C2 and sideways VPC movement while keeping power on. Second, you pull volatile evidence (RAM via AVML and <code>/proc/&lt;pid&gt;</code> artifacts) straight into a separate, write-once forensics AWS account. Third, you snapshot and tag the persistent EBS disk so automated retention rules cannot purge it.
               </p>
               <p>
-                Tagging forensic snapshots (<code>Retention=LegalHold</code>, <code>IncidentId=INC-2026-041</code>) prevents automated lifecycle cleaners from pruning evidence mid-investigation.
+                Only at Step 4 do you touch the identity plane to revoke <strong>STS</strong> (Security Token Service) sessions and rotate keys. The two comparison cards explain <em>why</em> ordering matters: revoking tokens while the attacker still has a live SSH/C2 shell inside your VPC produces sudden <code>403</code> errors that act like a burglar alarm, prompting automated malware to delete logs or jump through a second, unmonitored refresh token or static <code>AKIA</code> key.
+              </p>
+              <p>
+                Always check the exception rule: if CloudTrail shows stolen credentials already hitting S3 from a completely external IP outside your VPC, a Security Group around the EC2 box will not stop them — in that case, revoke STS immediately alongside network isolation, and inventory <em>every</em> persistent credential type (refresh tokens, pre-signed URLs, KMS grants, API keys).
               </p>
             </>
           ),
@@ -338,7 +564,10 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           notes: (
             <>
               <p>
-                Options A and B destroy volatile memory and <code>memfd_create</code> binaries before capture. Option D leaves active egress open during analysis and deletes artifacts on disk—violating evidence preservation.
+                Match each option against the two rules you just learned: <em>stop the bleeding silently</em> and <em>save fragile evidence before durable evidence</em>. <strong>Option C</strong> is the only sequence that checks both boxes: cutting egress stops C2 traffic without powering off RAM, capturing RAM and <code>/proc</code> obeys RFC 3227, EBS snapshotting saves disk state, and STS revocation prepares clean eradication.
+              </p>
+              <p>
+                Why do the other choices fail? <strong>Option A</strong> (<code>kill -9</code> + reboot) instantly destroys the in-memory payload and <code>/proc/&lt;pid&gt;/exe</code> inode before anyone reads it. <strong>Option B</strong> (deleting the pod) tricks Kubernetes into replacing the container and garbage-collecting the compromised layer. <strong>Option D</strong> makes two mistakes at once: it leaves outbound C2 wide open while collecting a slower disk snapshot, and it runs <code>rm</code> on evidence!
               </p>
             </>
           ),

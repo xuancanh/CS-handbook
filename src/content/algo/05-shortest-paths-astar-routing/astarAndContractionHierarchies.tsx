@@ -12,7 +12,7 @@ import { ShortestPathAstarLab } from './labs/ShortestPathAstarLab';
 function DijkstraVsAstarWavefrontSvg() {
   return (
     <svg
-      viewBox="0 0 840 226"
+      viewBox="0 0 840 228"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Comparison of Dijkstra circular unguided search wavefront versus A-star elliptical goal-directed search wavefront toward target t"
@@ -27,72 +27,72 @@ function DijkstraVsAstarWavefrontSvg() {
       </defs>
 
       {/* Left: Dijkstra Circular Wavefront */}
-      <rect x="10" y="8" width="402" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="26" y="30" fontSize="11.6" fontWeight="700" fill="var(--accent)">
+      <rect x="10" y="8" width="402" height="212" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="26" y="30" fontSize="11.4" fontWeight="700" fill="var(--accent)">
         A. Dijkstra (h = 0): Isotropic Circular Wavefront
       </text>
-      <text x="26" y="47" fontSize="9.8" fill="var(--text-muted)">
+      <text x="26" y="47" fontSize="9.6" fill="var(--text-muted)">
         Explores equally in every direction until radius reaches target t
       </text>
 
-      <circle cx="154" cy="116" r="62" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="4 3" />
-      <circle cx="154" cy="116" r="38" fill="none" stroke="var(--accent)" strokeWidth="1.1" strokeOpacity="0.6" />
-      <rect x="136" y="102" width="36" height="26" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="154" y="119" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <circle cx="154" cy="118" r="60" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" strokeDasharray="4 3" />
+      <circle cx="154" cy="118" r="36" fill="none" stroke="var(--accent)" strokeWidth="1.1" strokeOpacity="0.6" />
+      <rect x="136" y="104" width="36" height="26" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="154" y="121" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         s
       </text>
 
-      <rect x="330" y="102" width="40" height="26" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="350" y="119" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="330" y="104" width="40" height="26" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="350" y="121" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         t
       </text>
-      <line x1="172" y1="115" x2="328" y2="115" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="3 3" markerEnd="url(#algo05-ast-acc)" />
-      <text x="264" y="105" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">
-        g(v) only
+      <line x1="172" y1="117" x2="328" y2="117" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="3 3" markerEnd="url(#algo05-ast-acc)" />
+      <text x="264" y="105" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+        g(n) only
       </text>
 
       <rect x="26" y="176" width="370" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="211" y="195" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        Settles O(pi * r^2) area nodes — wastes work away from t
+      <text x="211" y="195" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Settles O(pi * r^2) area — wastes work away from t
       </text>
 
       {/* Right: A* Elliptical Goal-Directed Search */}
-      <rect x="428" y="8" width="402" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="444" y="30" fontSize="11.6" fontWeight="700" fill="var(--ok)">
-        B. A-Star (A*) Search: f(v) = g(v) + h(v) Focuses Beam
+      <rect x="428" y="8" width="402" height="212" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="444" y="30" fontSize="11.4" fontWeight="700" fill="var(--ok)">
+        B. A-Star (A*) Search: f(n) = g(n) + h(n) Focuses Beam
       </text>
-      <text x="444" y="47" fontSize="9.8" fill="var(--text-muted)">
-        Lower-bound estimate h(v) steers priority queue toward t
+      <text x="444" y="47" fontSize="9.6" fill="var(--text-muted)">
+        Lower-bound estimate h(n) steers priority queue toward t
       </text>
 
-      <ellipse cx="628" cy="115" rx="164" ry="38" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" strokeDasharray="4 3" />
-      <rect x="470" y="102" width="38" height="26" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="489" y="119" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <ellipse cx="628" cy="118" rx="164" ry="40" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" strokeDasharray="4 3" />
+      <rect x="466" y="106" width="38" height="26" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="485" y="123" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         s
       </text>
 
-      <rect x="600" y="102" width="46" height="26" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="623" y="119" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        v
+      <rect x="592" y="106" width="42" height="26" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="613" y="123" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        n
       </text>
 
-      <rect x="742" y="102" width="40" height="26" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="762" y="119" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="744" y="106" width="38" height="26" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="763" y="123" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         t
       </text>
 
-      <line x1="508" y1="115" x2="598" y2="115" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#algo05-ast-ok)" />
-      <text x="553" y="105" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        g(v)
+      <line x1="504" y1="119" x2="590" y2="119" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#algo05-ast-ok)" />
+      <text x="547" y="100" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        g(n)
       </text>
-      <line x1="646" y1="115" x2="740" y2="115" stroke="var(--purple)" strokeWidth="1.8" strokeDasharray="4 3" markerEnd="url(#algo05-ast-ok)" />
-      <text x="693" y="105" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-        h(v) &lt;= delta(v,t)
+      <line x1="634" y1="119" x2="742" y2="119" stroke="var(--purple)" strokeWidth="1.8" strokeDasharray="4 3" markerEnd="url(#algo05-ast-ok)" />
+      <text x="688" y="100" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        h(n) &lt;= h*(n)
       </text>
 
       <rect x="444" y="176" width="370" height="30" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="629" y="195" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Expands only vertices with f(v) = g(v) + h(v) &lt;= delta(s, t)
+      <text x="629" y="195" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Expands only nodes with f(n) = g(n) + h(n) &lt;= delta(s, t)
       </text>
     </svg>
   );
@@ -120,28 +120,28 @@ function ContractionHierarchiesSvg() {
 
       {/* Left Panel: Offline Contraction & Witness Search */}
       <rect x="10" y="8" width="402" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="26" y="30" fontSize="11.5" fontWeight="700" fill="var(--purple)">
+      <text x="26" y="30" fontSize="11.4" fontWeight="700" fill="var(--purple)">
         A. Offline Contraction of Low-Rank Node v
       </text>
-      <text x="26" y="47" fontSize="9.8" fill="var(--text-muted)">
+      <text x="26" y="47" fontSize="9.6" fill="var(--text-muted)">
         Add shortcut (u, w) only if witness search finds no path &lt;= 2 + 3
       </text>
 
       <rect x="34" y="96" width="66" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="67" y="120" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="67" y="120" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         u (r=3)
       </text>
 
       <rect x="174" y="126" width="76" height="40" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeDasharray="4 3" />
-      <text x="212" y="144" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="212" y="144" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         v (r=1)
       </text>
-      <text x="212" y="159" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="212" y="159" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         contracted
       </text>
 
       <rect x="320" y="96" width="68" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="354" y="120" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="354" y="120" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         w (r=4)
       </text>
 
@@ -155,53 +155,53 @@ function ContractionHierarchiesSvg() {
       </text>
 
       <path d="M 100 106 Q 210 56, 318 106" fill="none" stroke="var(--purple)" strokeWidth="2.2" markerEnd="url(#algo05-ch-pur)" />
-      <rect x="148" y="64" width="124" height="20" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="210" y="78" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="138" y="64" width="144" height="22" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="210" y="79" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         shortcut (u, w) = 5
       </text>
 
       <rect x="26" y="178" width="370" height="32" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="211" y="198" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="211" y="198" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Order by Edge Diff = shortcuts_added - edges_removed
       </text>
 
       {/* Right Panel: Bidirectional Upward Search */}
       <rect x="428" y="8" width="402" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="444" y="30" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+      <text x="444" y="30" fontSize="11.4" fontWeight="700" fill="var(--ok)">
         B. Online Query: Upward Forward &amp; Backward Meet at Apex
       </text>
-      <text x="444" y="47" fontSize="9.8" fill="var(--text-muted)">
+      <text x="444" y="47" fontSize="9.6" fill="var(--text-muted)">
         Both searches follow strictly increasing rank(next) &gt; rank(curr)
       </text>
 
-      <rect x="446" y="128" width="64" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="478" y="150" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="446" y="128" width="66" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="479" y="150" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         s (r=2)
       </text>
 
-      <rect x="578" y="64" width="102" height="38" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="629" y="87" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="576" y="64" width="106" height="38" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="629" y="87" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         apex v* (r=9)
       </text>
 
-      <rect x="748" y="128" width="64" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="780" y="150" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="746" y="128" width="66" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="779" y="150" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         t (r=2)
       </text>
 
-      <line x1="510" y1="138" x2="576" y2="90" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo05-ch-ok)" />
-      <text x="530" y="102" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="512" y1="138" x2="574" y2="90" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo05-ch-ok)" />
+      <text x="530" y="102" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--ok)">
         up_fwd
       </text>
 
-      <line x1="748" y1="138" x2="682" y2="90" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo05-ch-ok)" />
-      <text x="728" y="102" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="746" y1="138" x2="684" y2="90" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo05-ch-ok)" />
+      <text x="728" y="102" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--ok)">
         up_bwd
       </text>
 
       <rect x="444" y="178" width="370" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="629" y="198" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        min_v (d_fwd[v] + d_bwd[v]) settles in ~400 hops on 24M nodes!
+      <text x="629" y="198" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        min_v (d_fwd[v]+d_bwd[v]) — ~400 nodes on 24M graph
       </text>
     </svg>
   );
@@ -221,30 +221,64 @@ export const astarAndContractionHierarchiesTopic: Topic = {
       title: 'A* Search: Admissible vs. Consistent Heuristics',
       depth: 'mechanism',
       summary:
-        'Focus Dijkstra toward the target using f(v) = g(v) + h(v), prove why consistency prevents re-expansions via non-negative reduced costs, and diagnose inconsistent-heuristic traps.',
+        'Define heuristic h(n) and priority f(n) = g(n) + h(n) plainly, compare admissible vs. consistent heuristics on tiny examples, prove reduced-cost equivalence to Dijkstra, and diagnose inconsistent-heuristic traps.',
       prerequisites: ['Section 6.1.2 (Dijkstra)', 'Section 6.1.3 (Potential Reweighting)'],
       terms: ['A* Search', 'Admissible Heuristic', 'Consistent (Monotone) Heuristic', 'ALT Heuristics'],
       slides: [
         {
           id: 'astar-goal-directed-wavefront',
-          title: 'Goal-Directed Search: A-Star (A*) Priority f(v) = g(v) + h(v)',
-          subtitle: 'Shrinking Dijkstra’s isotropic search ball into a narrow beam steered by a lower-bound heuristic h(v)',
+          title: 'Goal-Directed Search: A-Star (A*) Priority f(n) = g(n) + h(n)',
+          subtitle: 'Shrinking Dijkstra’s isotropic search ball into a narrow beam steered by a lower-bound heuristic h(n)',
           tag: 'Mechanism · Heuristic Search',
           fragments: 2,
           takeaway:
-            'A-star (A*) adds a target distance lower bound h(v) to exact prefix cost g(v), prioritizing vertices on promising s-to-t corridors without sacrificing optimality.',
+            'A-star (A*) adds a target distance lower bound h(n) to exact prefix cost g(n), prioritizing vertices on promising s-to-t corridors without sacrificing optimality.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <DijkstraVsAstarWavefrontSvg />
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: '0.55rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">g(n), h(n), and f(n)</div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <strong>g(n)</strong> is the exact distance paid from start <MathFormula tex="s" /> to{' '}
+                    <MathFormula tex="n" />. <strong>Heuristic h(n)</strong> estimates the remaining distance to goal{' '}
+                    <MathFormula tex="t" />. A* pops minimum <MathFormula tex="f(n) = g(n) + h(n)" />.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Admissible: h(n) &lt;= h*(n)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    Never <em>overestimates</em> the true remaining distance <MathFormula tex="h^*(n) = \delta(n, t)" />.
+                    Example: straight-line flight distance is 4 km while roads take 6 km (<MathFormula tex="4 \le 6" />).
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    Consistent (Triangle Rule)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    Every edge obeys <MathFormula tex="h(u) \le w(u, v) + h(v)" /> with <MathFormula tex="h(t) = 0" />.
+                    Your estimate never drops faster than the actual step you just walked!
+                  </p>
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Exact Cost g(v) + Lower Bound h(v)</div>
+                    <div className="panel-box-title">1. Tiny Example: Why A* Beats Dijkstra</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Whereas Dijkstra pops minimum <MathFormula tex="g(v) = d[v]" />,{' '}
-                      <strong>A-star (A*)</strong> pops minimum <MathFormula tex="f(v) = g(v) + h(v)" />, estimating
-                      total <MathFormula tex="s \to v \to t" /> cost. Setting <MathFormula tex="h(v) = 0" /> recovers
-                      Dijkstra exactly.
+                      Suppose node <code>A</code> sits 2 km west of <MathFormula tex="s" /> (away from goal,{' '}
+                      <MathFormula tex="h = 5" />), so <MathFormula tex="f(A) = 2 + 5 = 7" />. Node <code>B</code> sits
+                      5 km east toward goal (<MathFormula tex="h = 1" />), so <MathFormula tex="f(B) = 5 + 1 = 6" />.
+                      Dijkstra explores <code>A</code> first; A* jumps straight to <code>B</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -254,10 +288,9 @@ export const astarAndContractionHierarchiesTopic: Topic = {
                       2. Admissible Metric &amp; ALT Landmark Bounds
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      On grids and road maps, Euclidean distance divided by max road speed or Manhattan distance gives
-                      instant bounds. On general weighted graphs, <strong>A*, Landmarks, and Triangle Inequality (ALT)</strong>{' '}
-                      uses precomputed landmark distances{' '}
-                      <MathFormula tex="h(v) = \max_L |\delta(L, t) - \delta(L, v)|" />.
+                      On grids and maps, Euclidean or Manhattan distance gives instant bounds. On general weighted
+                      graphs, <strong>A*, Landmarks, and Triangle Inequality (ALT)</strong> uses precomputed landmark
+                      distances <MathFormula tex="h(n) = \max_L |\delta(L, t) - \delta(L, n)|" />.
                     </p>
                   </div>
                 </Fragment>
@@ -267,10 +300,22 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                In road routing, Euclidean distance divided by maximum highway speed is weak inside dense urban grids
-                (because detours and low speed limits dominate), which is why Goldberg &amp; Harrelson introduced ALT
-                landmarks—and why hierarchical preprocessing (Contraction Hierarchies) achieves orders-of-magnitude
-                tighter speedups.
+                Dijkstra has a glaring blind spot when you only care about a <em>single</em> destination{' '}
+                <MathFormula tex="t" />: because it knows nothing about where <MathFormula tex="t" /> sits, Panel A
+                shows its search ripple expanding equally in every direction—exploring thousands of intersections behind
+                you before touching the target straight ahead. <strong>A-star (A*)</strong> fixes that blindness by
+                ranking every frontier node by <MathFormula tex="f(n) = g(n) + h(n)" />, the exact distance already
+                traveled plus an optimistic guess at what remains. Setting <MathFormula tex="h(n) = 0" /> recovers plain
+                Dijkstra.
+              </p>
+              <p>
+                Look at the three vocabulary cards in the middle. An <strong>admissible</strong> heuristic is simply
+                optimistic: it never overestimates the true remaining distance <MathFormula tex="h^*(n)" />, like using
+                as-the-crow-flies distance on a road map. A <strong>consistent</strong> heuristic adds a stronger
+                step-by-step rule—across every edge <MathFormula tex="(u, v)" />, the guess cannot drop by more than the
+                edge&apos;s own weight. In the tiny example below, <code>B</code> wins priority{' '}
+                <code>f = 5 + 1 = 6</code> over backward node <code>A</code>&apos;s <code>f = 2 + 5 = 7</code>. Next,
+                let us prove why consistency turns A* into Dijkstra with zero re-expansions.
               </p>
             </>
           ),
@@ -293,13 +338,23 @@ export const astarAndContractionHierarchiesTopic: Topic = {
             'Consistency guarantees non-negative reduced weights w_h = w(u, v) + h(v) - h(u) >= 0, making A* mathematically identical to Dijkstra and guaranteeing zero node re-expansions.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title">Tiny Admissible-but-Inconsistent Counterexample</div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  Take edge <code>B -&gt; C</code> of weight <MathFormula tex="w = 1" />, with true remaining costs{' '}
+                  <MathFormula tex="h^*(B) = 5" /> and <MathFormula tex="h^*(C) = 4" />. Suppose{' '}
+                  <MathFormula tex="h(B) = 5" /> and <MathFormula tex="h(C) = 0" />. Both are{' '}
+                  <strong>admissible</strong> (<MathFormula tex="5 \le 5" /> and <MathFormula tex="0 \le 4" />), yet{' '}
+                  <strong>inconsistent</strong> because <MathFormula tex="h(B) = 5 &gt; w + h(C) = 1 + 0 = 1" />!
+                </p>
+              </div>
               <Derivation
                 title="Why Consistency Implies Admissibility and Single-Pop Optimality"
                 revealAllByDefault={false}
                 steps={[
                   {
                     label: 'Admissibility Definition (Endpoint Optimality)',
-                    tex: 'h(v) \\le \\delta(v, t) \\;\\forall v \\implies \\text{any suboptimal path to } t \\text{ has } f(t) > \\delta(s, t)',
+                    tex: 'h(n) \\le \\delta(n, t) \\;\\forall n \\implies \\text{any suboptimal path to } t \\text{ has } f(t) > \\delta(s, t)',
                     note: 'While optimal path vertices lie in the priority queue, at least one prefix vertex u has f(u) = g(u) + h(u) <= delta(s, t), preventing suboptimal t from popping first.',
                   },
                   {
@@ -331,10 +386,19 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Observe the unifying mathematical thread across Chapter 6: Johnson&apos;s APSP reweighting uses{' '}
-                <MathFormula tex="\hat{w}(u, v) = w(u, v) + h(u) - h(v) \ge 0" /> for source potentials, while A* with a
-                consistent heuristic uses <MathFormula tex="w_h(u, v) = w(u, v) + h(v) - h(u) \ge 0" /> for target
-                potentials—both guarantee Dijkstra settles every vertex on its very first pop!
+                Students often treat &ldquo;admissible&rdquo; and &ldquo;consistent&rdquo; as synonyms, so start with the
+                tiny edge box at the top. On <code>B -&gt; C</code> with weight 1, setting <code>h(B) = 5</code> and{' '}
+                <code>h(C) = 0</code> never overestimates the real remaining distance to the goal, yet the estimate drops
+                by 5 across a 1-unit step. That sudden drop lets a worse route into <code>C</code> look falsely cheap
+                and pop before the shorter route arriving through <code>B</code>.
+              </p>
+              <p>
+                Now reveal the derivation steps and notice the beautiful echo of Section 6.1.3. Johnson&apos;s algorithm
+                shifted edges by <MathFormula tex="\hat{w}(u, v) = w(u, v) + h(u) - h(v) \ge 0" /> using source
+                potentials; consistent A* shifts edges by <MathFormula tex="w_h(u, v) = w(u, v) + h(v) - h(u) \ge 0" />{' '}
+                using target estimates. Because every reduced cost <MathFormula tex="w_h" /> is non-negative, A* is
+                mathematically identical to Dijkstra—meaning <MathFormula tex="f" />-values never decrease and each node
+                is safely settled on its very first pop! Test your grasp of the inconsistent case next.
               </p>
             </>
           ),
@@ -380,7 +444,9 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that you can test this exact scenario live in Preset 3 of the interactive lab in the next section!
+                Separate what admissibility guarantees at the goal node <code>t</code> from what consistency guarantees
+                at every <em>intermediate</em> node along the way. Remember what happened to <code>C</code> in our
+                example when its heuristic dropped suddenly.
               </p>
             </>
           ),
@@ -414,7 +480,18 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           takeaway:
             'Contracting vertices in increasing importance order adds minimal shortcut edges verified by local witness searches, preserving all exact shortest-path distances.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box-title">How Drivers Plan Long Trips (Plain-English Intuition)</div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  When driving across a country, you do not search every residential cul-de-sac in the middle! You climb
+                  from your neighborhood onto an arterial, cruise along highways, and step back down near your
+                  destination. <strong>Contraction Hierarchies (CH)</strong> encodes that exact hierarchy offline: it
+                  assigns every intersection a <strong>rank (importance)</strong>, removes low-rank side streets one by
+                  one, and draws a direct <strong>shortcut edge</strong> (like <MathFormula tex="u \to w" /> of cost{' '}
+                  <MathFormula tex="2 + 3 = 5" />) whenever removing <MathFormula tex="v" /> would break a shortest path.
+                </p>
+              </div>
               <ContractionHierarchiesSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -447,10 +524,20 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Real road networks are nearly planar and strongly hierarchical (residential roads feed arterials, which
-                feed freeways). Because almost all candidate <MathFormula tex="(u, v, w)" /> triples are already matched
-                by local alternative routes or lie on degree-2 chains, contracting 24 million road nodes in Western
-                Europe roughly doubles edge count rather than causing quadratic blowup!
+                Even with a strong A* heuristic, searching from San Francisco to New York on a 24-million-intersection
+                road map still forces the search beam to inspect hundreds of thousands of small town streets in the
+                middle of the continent. <strong>Contraction Hierarchies (CH)</strong> solves that by spending a few
+                minutes preprocessing the map once offline. It ranks every vertex from least important (quiet side
+                streets) to most important (major highway interchanges) and virtually removes them from lowest rank up.
+              </p>
+              <p>
+                Panel A shows what happens when low-rank node <code>v</code> disappears between <code>u</code> and{' '}
+                <code>w</code>. To avoid losing the shortest path <code>u -&gt; v -&gt; w</code> of cost{' '}
+                <code>2 + 3 = 5</code>, CH runs a tiny local <em>witness search</em> around <code>v</code>. Only if no
+                alternate route of cost 5 or less exists does it add shortcut edge <code>(u, w) = 5</code>. Because real
+                road networks are sparse and nearly planar, contracting 24 million nodes roughly doubles edge count
+                instead of blowing up quadratically. Next, see how online queries use those shortcuts to finish in a
+                tenth of a millisecond.
               </p>
             </>
           ),
@@ -522,11 +609,21 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an important correctness rule in online CH queries: you cannot stop the moment forward and
-                backward searches first touch a common node <MathFormula tex="v" />—that first meeting could be a
-                suboptimal detour. Both directions only stall/stop expanding once their minimum priority-queue key
-                exceeds the best total distance <MathFormula tex="\mu = \min_x (d_\uparrow[x] + d_\downarrow[x])" />{' '}
-                seen so far!
+                Notice the logarithmic scale on the latency chart: plain Dijkstra burns over a full second inspecting 10
+                million nodes, while Contraction Hierarchies settles around 400 nodes in 0.12 milliseconds—roughly a
+                10,000x speedup. That happens because the online query launches two tiny upward-only Dijkstras: one
+                climbing ranks forward from <MathFormula tex="s" />, and one climbing ranks backward from{' '}
+                <MathFormula tex="t" />. Neither search ever drops back down into low-rank neighborhood streets.
+              </p>
+              <p>
+                One crucial correctness detail: you cannot stop the instant both searches first touch a shared vertex,
+                because an earlier-discovered meeting could still be a suboptimal detour. Both searches continue until
+                their minimum heap key exceeds the best combined sum{' '}
+                <MathFormula tex="d_\uparrow[x] + d_\downarrow[x]" /> found so far. Finally, when live rush-hour traffic
+                invalidates static CH shortcuts, production map engines switch to{' '}
+                <strong>Customizable Route Planning (CRP) / Multi-Level Dijkstra (MLD)</strong>, sacrificing a tiny bit
+                of query speed so weights update in under a second. Now try all four algorithms side by side in the
+                interactive lab!
               </p>
             </>
           ),
@@ -551,24 +648,24 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Step through all four scenarios starting at Step 0 (Predict first, then advance):
+                For each preset, pick your prediction at Step 0 before clicking Next:
               </p>
               <ol>
                 <li>
-                  <strong>Dijkstra Neg-Edge:</strong> Watch <code>A</code> freeze at <code>d=4</code> before{' '}
-                  <code>B -&gt; A (-3)</code> arrives, locking <code>d[T] = 6</code> instead of optimal <code>4</code>.
+                  <strong>Dijkstra Neg-Edge:</strong> Watch <code>A</code> freeze at <code>4</code> before{' '}
+                  <code>B -&gt; A (-3)</code> arrives, giving wrong <code>d[T] = 6</code>.
                 </li>
                 <li>
-                  <strong>A* Consistent:</strong> Watch <code>f(B) = 5 + 1 = 6</code> beat <code>f(A) = 2 + 5 = 7</code>{' '}
-                  so <code>T</code> settles without ever expanding <code>A</code>.
+                  <strong>A* Consistent:</strong> Watch <code>B</code> beat <code>A</code> and settle{' '}
+                  <code>T</code> with zero re-opens.
                 </li>
                 <li>
-                  <strong>A* Inconsistent:</strong> Watch <code>C</code> pop early at <code>g=5</code> before{' '}
-                  <code>B -&gt; C</code> discovers <code>g=4</code>, forcing re-opening.
+                  <strong>A* Inconsistent:</strong> Watch <code>C</code> pop early at <code>g = 5</code>, then re-open
+                  to <code>4</code>.
                 </li>
                 <li>
-                  <strong>Contraction Hierarchy:</strong> Watch forward and backward upward searches bypass rank-1
-                  valley node <code>V</code> and meet at apex <code>M</code> via shortcut <code>S -&gt; M</code>.
+                  <strong>Contraction Hierarchy:</strong> Watch both upward passes skip rank-1 <code>V</code> and meet
+                  at apex <code>M</code>.
                 </li>
               </ol>
             </>
@@ -614,9 +711,8 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                With Chapter 6 complete, you now hold the full shortest-path progression: from unweighted and 0–1 deque
-                BFS in <MathFormula tex="O(V + E)" />, through cache-tuned Dijkstra and Bellman–Ford/Johnson potentials,
-                to goal-directed A* and sub-millisecond Contraction Hierarchies!
+                Compare the current combined sum (42 minutes) against the minimum keys still waiting in the forward (18)
+                and backward (15) queues. Ask yourself whether another apex node could still sum to less than 42.
               </p>
             </>
           ),

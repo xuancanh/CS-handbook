@@ -149,17 +149,17 @@ function LoopInductionVsBmcSvg() {
         P ⇒ I
       </text>
 
-      <line x1="516" y1="78" x2="540" y2="78" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#loop-ok)" />
+      <line x1="516" y1="78" x2="532" y2="78" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#loop-ok)" />
 
-      <rect x="544" y="52" width="126" height="52" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="607" y="71" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+      <rect x="536" y="52" width="140" height="52" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="606" y="71" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         2. Consecution
       </text>
-      <text x="607" y="89" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="606" y="89" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         I ∧ B ⇒ wp(body, I)
       </text>
 
-      <line x1="670" y1="78" x2="694" y2="78" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#loop-ok)" />
+      <line x1="676" y1="78" x2="696" y2="78" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#loop-ok)" />
 
       <rect x="698" y="52" width="94" height="52" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
       <text x="745" y="71" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--teal)">
@@ -174,7 +174,7 @@ function LoopInductionVsBmcSvg() {
         Loop vanishes! Each obligation is loop-free → decidable in Z3
       </text>
       <text x="597" y="156" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
-        Connects directly to IC3/PDR (Ch 3): both find an inductive invariant I
+        Same idea as IC3/PDR: strengthen I to block unreachable bad states
       </text>
     </svg>
   );
@@ -396,14 +396,27 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
             'A Hoare Triple {P} c {Q} asserts that if precondition P holds before executing c and c terminates, postcondition Q holds afterward; assignment works backward by substitution Q[x := e].',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.6rem 0.85rem' }}>
+                <div className="panel-box-title">Quick Self-Contained Reminder: Reading a Hoare Triple</div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Write <MathFormula tex="\{P\}\;c\;\{Q\}" /> for a logical contract on code: <MathFormula tex="P" /> is
+                  the <strong>precondition</strong> (assumption before running), <MathFormula tex="c" /> is the{' '}
+                  <strong>command/statement</strong>, and <MathFormula tex="Q" /> is the <strong>postcondition</strong>{' '}
+                  (guarantee afterward). In the five rules below, <MathFormula tex="B" /> is a boolean branch/loop
+                  guard, <MathFormula tex="R" /> is a midpoint assertion between two statements,{' '}
+                  <MathFormula tex="I" /> is a loop invariant, and <MathFormula tex="P', Q'" /> are stronger/weaker
+                  assertions linked by implication.
+                </p>
+              </div>
               <HoareRulesSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Partial {'{P} c {Q}'} vs. Total [P] c [Q]</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <strong>Partial correctness</strong> (<MathFormula tex="\{P\}\;c\;\{Q\}" />) requires{' '}
-                      <MathFormula tex="Q" /> <em>if</em> <MathFormula tex="c" /> terminates (analogous to safety in Ch 1–2).{' '}
+                      <MathFormula tex="Q" /> <em>if</em> <MathFormula tex="c" /> terminates (analogous to a safety
+                      property: nothing bad happens if execution proceeds).{' '}
                       <strong>Total correctness</strong> (<MathFormula tex="[P]\;c\;[Q]" />) additionally requires
                       termination via a well-founded <em>ranking variant</em> <MathFormula tex="V \in \mathbb{N}" /> that
                       strictly decreases on every loop iteration.
@@ -411,7 +424,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Why Assignment Works Backward</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       To guarantee <code>x &gt; 5</code> <em>after</em> running <code>x := x + 1</code>, we simply
@@ -427,21 +440,31 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Tony Hoare (1969) gave programming languages an axiomatic semantics where each statement type has a
-                sound inference rule. Notice how cleanly the rules compose:
+                Now that Topic 5.1 showed how Z3 decides formulas over integers, arrays, and bitvectors, Topic 5.2 asks
+                the next question: how do we turn an ordinary imperative program into those formulas? Tony Hoare
+                (1969) answered by giving every language construct its own compositional inference rule over triples{' '}
+                <MathFormula tex="\{P\}\;c\;\{Q\}" />. Unlike testing or explicit-state model checking, Hoare logic
+                never enumerates individual variable values; a single assertion <MathFormula tex="P" /> represents
+                infinitely many program states at once.
               </p>
-              <ul>
-                <li>
-                  <strong>No State Enumeration:</strong> Unlike explicit-state model checking, Hoare logic reasons{' '}
-                  <em>symbolically</em> over infinite sets of states described by predicates <MathFormula tex="P, Q" />.
-                </li>
-                <li>
-                  <strong>Consequence Bridges to SMT:</strong> Whenever a proof rule produces a syntactic formula{' '}
-                  <MathFormula tex="P'" /> and we know precondition <MathFormula tex="P" />, the{' '}
-                  <strong>Rule of Consequence</strong> emits a pure logical implication <MathFormula tex="P \implies P'" />{' '}
-                  for Z3 to check.
-                </li>
-              </ul>
+              <p>
+                Read the five boxes in the diagram from left to right. The <strong>Assignment Axiom</strong> works
+                backward by replacing every free occurrence of <MathFormula tex="x" /> in postcondition{' '}
+                <MathFormula tex="Q" /> with expression <MathFormula tex="e" />, keeping the formula clean and
+                quantifier-free. <strong>Sequential Composition</strong> chains two proofs through a shared midpoint{' '}
+                <MathFormula tex="R" />, while the <strong>Conditional Rule</strong> splits on guard{' '}
+                <MathFormula tex="B" /> and its negation <MathFormula tex="\neg B" />. The <strong>While Loop Rule</strong>{' '}
+                trades an unbounded number of iterations for a single loop invariant <MathFormula tex="I" /> preserved
+                across the body (adding a strictly decreasing natural-number variant <MathFormula tex="V" /> upgrades
+                partial correctness to total correctness with guaranteed termination).
+              </p>
+              <p>
+                Finally, the <strong>Rule of Consequence</strong> is the bridge directly into Z3. Whenever a syntax
+                rule expects <MathFormula tex="P'" /> and your caller only promises <MathFormula tex="P" /> (or yields{' '}
+                <MathFormula tex="Q'" /> when your spec asks for <MathFormula tex="Q" />), Hoare logic emits pure
+                logical implications <MathFormula tex="P \Rightarrow P'" /> and <MathFormula tex="Q' \Rightarrow Q" />{' '}
+                that an SMT solver can discharge automatically.
+              </p>
             </>
           ),
           terms: ['Hoare Triple', 'Partial vs. Total Correctness'],
@@ -469,40 +492,63 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           takeaway:
             'Weakest Precondition (WP) propagates postcondition Q backward through assignments and branches; Verification Condition Generation (VCGen) proves {P} c {Q} iff P ∧ ¬wp(c, Q) is UNSAT in Z3.',
           visual: (
-            <Derivation
-              title="Weakest Precondition (WP) Derivation for: if (x < 0) { x := -x } else { x := x + 1 }  { x > 0 }"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Target Postcondition Q',
-                  tex: 'Q \\;\\equiv\\; (x > 0)',
-                  note: 'We want to prove {True} if (x < 0) { x := -x } else { x := x + 1 } {x > 0} for all unbounded Ints x.',
-                },
-                {
-                  label: 'Then-Branch Backward Assignment',
-                  tex: '\\text{wp}(x := -x,\\; x > 0) \\;=\\; (-x > 0) \\;\\equiv\\; (x < 0)',
-                  note: 'Apply the Assignment Axiom backward: replace every occurrence of x in Q with -x.',
-                },
-                {
-                  label: 'Else-Branch Backward Assignment',
-                  tex: '\\text{wp}(x := x + 1,\\; x > 0) \\;=\\; (x + 1 > 0) \\;\\equiv\\; (x \\ge 0)',
-                  note: 'Over Int, x + 1 > 0 simplifies to x >= 0 (note: over BitVec(32), INT_MAX + 1 would wrap!).',
-                },
-                {
-                  label: 'Conditional WP & Verification Condition (VC)',
-                  tex: '\\text{wp}(\\text{if } (x < 0) \\dots,\\; Q) \\;=\\; ((x < 0) \\Rightarrow (x < 0)) \\land (\\neg(x < 0) \\Rightarrow (x \\ge 0)) \\;\\equiv\\; \\text{True}',
-                  note: 'VCGen sends P ∧ ¬wp(c, Q) ≡ True ∧ ¬True ≡ False to Z3 → UNSAT! The program is proven for all ℤ.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.5rem 0.85rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                <strong>Variables in formula:</strong> <MathFormula tex="P" /> = caller precondition ·{' '}
+                <MathFormula tex="c" /> = program command · <MathFormula tex="Q" /> = desired postcondition ·{' '}
+                <MathFormula tex="\text{wp}(c, Q)" /> = weakest (most permissive) starting condition guaranteeing{' '}
+                <MathFormula tex="Q" /> holds after <MathFormula tex="c" /> ·{' '}
+                <strong>VC (Verification Condition)</strong> = <MathFormula tex="P \Rightarrow \text{wp}(c, Q)" />{' '}
+                (checked by handing its negation <MathFormula tex="P \land \neg \text{wp}(c, Q)" /> to Z3).
+              </div>
+              <Derivation
+                title="Weakest Precondition (WP) Derivation for: if (x < 0) { x := -x } else { x := x + 1 }  { x > 0 }"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Target Postcondition Q',
+                    tex: 'Q \\;\\equiv\\; (x > 0)',
+                    note: 'We want to prove {True} if (x < 0) { x := -x } else { x := x + 1 } {x > 0} for all unbounded Ints x.',
+                  },
+                  {
+                    label: 'Then-Branch Backward Assignment',
+                    tex: '\\text{wp}(x := -x,\\; x > 0) \\;=\\; (-x > 0) \\;\\equiv\\; (x < 0)',
+                    note: 'Apply the Assignment Axiom backward: replace every occurrence of x in Q with -x.',
+                  },
+                  {
+                    label: 'Else-Branch Backward Assignment',
+                    tex: '\\text{wp}(x := x + 1,\\; x > 0) \\;=\\; (x + 1 > 0) \\;\\equiv\\; (x \\ge 0)',
+                    note: 'Over Int, x + 1 > 0 simplifies to x >= 0 (note: over BitVec(32), INT_MAX + 1 would wrap!).',
+                  },
+                  {
+                    label: 'Conditional WP & Verification Condition (VC)',
+                    tex: '\\text{wp}(\\text{if } (x < 0) \\dots,\\; Q) \\;=\\; ((x < 0) \\Rightarrow (x < 0)) \\land (\\neg(x < 0) \\Rightarrow (x \\ge 0)) \\;\\equiv\\; \\text{True}',
+                    note: 'VCGen sends P ∧ ¬wp(c, Q) ≡ True ∧ ¬True ≡ False to Z3 → UNSAT! The program is proven for all ℤ.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Edsger Dijkstra (1975) turned Hoare logic into an algorithm by defining the{' '}
-                <strong>Weakest Precondition (WP)</strong> transformer <MathFormula tex="\text{wp}(c, Q)" />—the most
-                permissive set of initial states from which executing <MathFormula tex="c" /> is guaranteed to end in{' '}
+                Edsger Dijkstra (1975) turned Hoare logic from a manual pen-and-paper proof system into a mechanical
+                compiler pass by defining the <strong>Weakest Precondition (WP)</strong> transformer{' '}
+                <MathFormula tex="\text{wp}(c, Q)" />. Intuitively, instead of guessing intermediate assertions
+                forward, you start at the finish line <MathFormula tex="Q" /> and compute the exact, most permissive
+                starting condition that still forces every execution path of <MathFormula tex="c" /> to land inside{' '}
                 <MathFormula tex="Q" />.
+              </p>
+              <p>
+                Step through the four-stage derivation above to watch this happen on a branching program. Beginning from{' '}
+                <MathFormula tex="Q \equiv (x &gt; 0)" />, the then-branch substitutes <code>-x</code> for{' '}
+                <code>x</code> to demand <code>x &lt; 0</code>, while the else-branch substitutes <code>x + 1</code>{' '}
+                to demand <code>x ≥ 0</code> over unbounded integers. Combining both branches with their guard
+                implications yields two tautologies whose conjunction simplifies to <code>True</code>. Finally,
+                Verification Condition Generation negates the obligation into <MathFormula tex="P \land \neg \text{wp}(c, Q)" />{' '}
+                and asks Z3 for a counterexample; because <code>True ∧ ¬True</code> is <code>UNSAT</code>, the code is
+                proven for every integer at once. Note that if <code>x</code> were a signed 32-bit{' '}
+                <code>BitVec(32)</code>, Z3 would instead return <code>SAT</code> with <code>x = INT_MAX</code>!
               </p>
               <Callout kind="production" title="How Production Verifiers (Dafny, Boogie, Why3, Viper) Use WP">
                 Tools like Microsoft Dafny / Boogie do not search for Hoare proof trees manually. They desugar procedures
@@ -539,8 +585,14 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <LoopInductionVsBmcSvg />
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.45rem 0.85rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                <strong>Symbols:</strong> <MathFormula tex="P" /> = precondition before loop ·{' '}
+                <MathFormula tex="I" /> = candidate loop invariant (<MathFormula tex="I'" /> = after one iteration) ·{' '}
+                <MathFormula tex="B" /> = loop guard · <MathFormula tex="\text{body}" /> = loop body ·{' '}
+                <MathFormula tex="Q" /> = desired postcondition on exit.
+              </div>
               <StateTrace
-                title="Z3 Proof Trace: Proving `i := 0; while (i < n) { a[i] := 0; i := i + 1; }` Satisfies `(i == n) ∧ ∀k ∈ [0, n): a[k] == 0`"
+                title="Z3 Proof Trace: Proving i := 0; while (i < n) { a[i] := 0; i := i + 1; } Satisfies (i == n) ∧ ∀k ∈ [0, n): a[k] == 0"
                 columns={['Proof Attempt', 'Z3 Obligation & Verdict', 'Diagnosis']}
                 steps={[
                   {
@@ -555,7 +607,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
                   },
                   {
                     label: 'Missing Bound: I = ∀k < i: a[k] == 0',
-                    summary: 'Passes Initiation and Consecution, but FAILS Exit for `i == n` because `i` can start at `n + 5`!',
+                    summary: 'Passes Initiation and Consecution, but FAILS Exit for i == n because i can start at n + 5!',
                     status: 'fault',
                     state: {
                       'Initiation (n ≥ 0 ⇒ I)': 'UNSAT (vacuous for k < 0)',
@@ -580,17 +632,30 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Students often ask: <em>&ldquo;If a candidate invariant is true on every reachable iteration, why did Z3
-                reject it?&rdquo;</em> Because <strong>Consecution</strong> and <strong>Exit</strong> check{' '}
-                <em>every state satisfying <MathFormula tex="I" /></em>—not just states reachable from{' '}
-                <code>Init</code>!
+                Weakest preconditions handle straight-line code and branches effortlessly, but loops introduce an
+                unbounded number of paths. As the comparison diagram above shows, Bounded Model Checking unrolls a loop
+                only up to a fixed depth <MathFormula tex="k" />—catching shallow bugs quickly, yet leaving iteration{' '}
+                <MathFormula tex="k+1" /> completely unchecked. An <strong>inductive loop invariant</strong>{' '}
+                <MathFormula tex="I" /> cuts the cycle cleanly into three loop-free SMT checks: <em>Initiation</em>{' '}
+                (entry establishes <MathFormula tex="I" />), <em>Consecution</em> (one body step preserves{' '}
+                <MathFormula tex="I" />), and <em>Exit</em> (<MathFormula tex="I" /> plus the negated guard entails{' '}
+                <MathFormula tex="Q" />).
               </p>
               <p>
-                When <MathFormula tex="I" /> is too weak (forgetting <code>0 &lt;= i &lt;= n</code>), Z3 picks an
-                unreachable state like <code>i = 7, n = 2</code> that satisfies <MathFormula tex="I \land \neg B" />{' '}
-                but violates <MathFormula tex="Q" />. Strengthening <MathFormula tex="I" /> cuts away those spurious
-                unreachable states—the exact same principle behind <strong>IC3/PDR</strong> frame strengthening in
-                Chapter 3!
+                Step through all three attempts in the Z3 trace to feel why writing invariants is an art of precision.
+                Attempt 1 only tracks bounds (<code>0 ≤ i ≤ n</code>), so Z3 freely assigns <code>a[0] = 99</code> at
+                exit. Attempt 2 tracks the array contents (<code>∀k &lt; i: a[k] == 0</code>) but forgets the upper
+                bound on <code>i</code>, letting Z3 invent an unreachable state where <code>n = 2</code> and{' '}
+                <code>i = 7</code>! Because Consecution and Exit quantify over <em>every</em> state matching{' '}
+                <MathFormula tex="I" />—not just states reachable from the start—any missing fact lets Z3 slip through
+                an unreachable backdoor.
+              </p>
+              <p>
+                Attempt 3 conjoins both halves into <MathFormula tex="I^*" />. Now all three obligations return{' '}
+                <code>UNSAT</code> via McCarthy&apos;s Array Read-Over-Write axioms, proving the loop for every array
+                length <MathFormula tex="n \ge 0" />. That exact process—repeatedly strengthening an invariant until
+                unreachable counterexamples vanish—is also the core mechanism behind automated model checkers like
+                IC3/PDR (which discovers inductive clauses by blocking bad predecessor states one frame at a time).
               </p>
             </>
           ),
@@ -614,39 +679,45 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
             'Inductive loop invariants must be strong enough to block unreachable counterexamples at both Consecution and Exit, yet weak enough to hold at Initiation.',
           visual: (
             <CheckQuestion
-              scenario="You want to verify `{x >= 0} while (x > 0) { x := x - 1; } {x == 0}` using Hoare logic and Z3. You propose the candidate invariant `I ≡ True` (which trivially holds at Initiation and Consecution)."
-              prompt="Which of the three Hoare loop verification conditions fails in Z3 with `I ≡ True`, and what minimal inductive invariant fixes it?"
+              scenario="You want to verify {x >= 0} while (x > 0) { x := x - 1; } {x == 0} using Hoare logic and Z3. You propose the candidate invariant I ≡ True (which trivially holds at Initiation and Consecution)."
+              prompt="Which of the three Hoare loop verification conditions fails in Z3 with I ≡ True, and what minimal inductive invariant fixes it?"
               options={[
                 {
                   id: 'a',
-                  label: 'Exit (`I ∧ ¬(x > 0) ⇒ x == 0`) fails with e.g. x = -5; fix with `I ≡ (x >= 0)`',
+                  label: 'Exit (I ∧ ¬(x > 0) ⇒ x == 0) fails with e.g. x = -5; fix with I ≡ (x >= 0)',
                   detail: 'True ∧ x <= 0 allows negative x; x >= 0 ∧ x <= 0 forces x == 0 and survives x := x - 1 when x > 0.',
                 },
                 {
                   id: 'b',
-                  label: 'Initiation (`x >= 0 ⇒ True`) fails; fix with `I ≡ (x > 0)`',
+                  label: 'Initiation (x >= 0 ⇒ True) fails; fix with I ≡ (x > 0)',
                   detail: 'Every state satisfies True, while x > 0 fails at loop exit when x reaches 0.',
                 },
                 {
                   id: 'c',
-                  label: 'Consecution (`True ∧ x > 0 ⇒ True`) fails; fix by unrolling 100 steps',
+                  label: 'Consecution (True ∧ x > 0 ⇒ True) fails; fix by unrolling 100 steps',
                   detail: 'Unrolling only verifies bounded executions and does not fix an inductive invariant.',
                 },
                 {
                   id: 'd',
-                  label: 'All three checks pass with `I ≡ True`, proving partial and total correctness',
+                  label: 'All three checks pass with I ≡ True, proving partial and total correctness',
                   detail: 'I ≡ True is far too weak at Exit to entail the postcondition x == 0.',
                 },
               ]}
               correctId="a"
-              explanation="With `I ≡ True`, Initiation (`x >= 0 => True`) and Consecution (`True /\ x > 0 => True`) hold trivially, but Exit (`True /\ x <= 0 => x == 0`) fails in Z3 with any negative counterexample such as `x = -5`. Choosing `I ≡ (x >= 0)` satisfies Initiation (`x >= 0 => x >= 0`), Consecution (`x >= 0 /\ x > 0 => x - 1 >= 0` over integers), and Exit (`x >= 0 /\ x <= 0 => x == 0`)."
+              explanation="With I ≡ True, Initiation (x >= 0 => True) and Consecution (True ∧ x > 0 => True) hold trivially, but Exit (True ∧ x <= 0 => x == 0) fails in Z3 with any negative counterexample such as x = -5. Choosing I ≡ (x >= 0) satisfies Initiation (x >= 0 => x >= 0), Consecution (x >= 0 ∧ x > 0 => x - 1 >= 0 over integers), and Exit (x >= 0 ∧ x <= 0 => x == 0)."
             />
           ),
           notes: (
             <>
               <p>
-                Notice also why <strong>total correctness</strong> holds here: <code>V(x) = x</code> is bounded below by{' '}
-                <code>0</code> on <code>I ≡ (x &gt;= 0)</code> and strictly decreases by 1 each iteration.
+                Notice how cleanly this example tests the balance between <em>too weak</em> and <em>too strong</em>.
+                Choosing <MathFormula tex="I \equiv \text{True}" /> passes Initiation and Consecution effortlessly
+                because every state satisfies True—yet it forgets the crucial fact that <code>x</code> never drops below
+                zero, so Exit fails immediately on negative values like <code>x = -5</code>. Conversely, option (b)&apos;s{' '}
+                <code>x &gt; 0</code> is too strong because it breaks the moment the loop terminates at{' '}
+                <code>x == 0</code>. The sweet spot <code>x &gt;= 0</code> passes all three obligations, and pairing it
+                with the ranking variant <MathFormula tex="V(x) = x" /> (bounded below by 0 and decreasing by 1 each
+                step) upgrades the proof to <strong>total correctness</strong>.
               </p>
             </>
           ),
@@ -683,7 +754,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
               <CrashHoareLogicSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Volatile Page Cache &amp; Reordered Disks</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Operating System (OS) kernels and disk controllers buffer writes in RAM and flush blocks out of
@@ -694,7 +765,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Write-Ahead Log (WAL) Commit Ordering</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       To keep a <strong>Write-Ahead Log (WAL)</strong> crash-safe, <strong>FSCQ</strong> proves that
@@ -710,9 +781,22 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Traditional Hoare logic assumes a program runs uninterrupted from start to finish. Storage engines,
-                databases, and file systems (like ext4, SQLite, RocksDB) face a harsher adversarial model: power can
-                cut out between any two disk sector writes!
+                Classical Hoare logic assumes a program executes uninterrupted until it returns normally. Storage
+                engines, databases, and file systems face a much harsher adversary: power can vanish between any two
+                sector writes while the operating system page cache and disk controller still hold buffered updates in
+                volatile RAM. Because those dirty blocks may be flushed out of order unless pinned by an explicit{' '}
+                <code>fsync</code> barrier, a test suite that rarely interrupts power at the exact wrong microsecond
+                almost never catches torn-metadata bugs.
+              </p>
+              <p>
+                Trace the fork in the <strong>Crash Hoare Logic (CHL)</strong> diagram above. A specification attaches a
+                third assertion—the <strong>crash condition</strong> <MathFormula tex="C" />—alongside normal pre- and
+                postconditions <MathFormula tex="P" /> and <MathFormula tex="Q" />. If execution completes with no crash,
+                the normal path guarantees <MathFormula tex="Q" />. If power cuts out mid-operation, the disk can land in{' '}
+                <em>any</em> subset <MathFormula tex="S \subseteq \text{dirty}" /> satisfying <MathFormula tex="C" />,
+                and the paired recovery triple <MathFormula tex="\{C\}\;\text{recover}()\;\{R\}" /> must prove that
+                reboot recovery always restores a clean state <MathFormula tex="R" /> (either the old transaction or the
+                entirely committed new one, never half of each).
               </p>
               <Callout kind="research" title="FSCQ (SOSP 2015) & Symbolic Crash Checking (Yggdrasil / Ferrite)">
                 <strong>FSCQ</strong> (Chen et al., MIT CSAIL) introduced Crash Hoare Logic in Coq to certify an entire
@@ -751,7 +835,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
               <AwsZelkovaPipelineSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Multi-Theory Policy Semantics</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Cloud policies combine resource wildcards (<code>arn:aws:s3:::prod-*</code>) with{' '}
@@ -762,7 +846,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Subsumption, Public-Bucket Detection &amp; Portfolio</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       To detect if an <strong>S3</strong> bucket policy allows public access, Zelkova fixes a reference
@@ -778,9 +862,24 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why testing IAM policies with unit tests fails: there are infinitely many possible ARN strings and{' '}
-                <MathFormula tex="2^{32}" /> / <MathFormula tex="2^{128}" /> source IP addresses, plus subtle interactions
-                between <code>Allow</code>, <code>Explicit Deny</code>, and <code>NotAction</code> clauses.
+                Access-control policies look deceptively simple until you try to test them exhaustively. An AWS IAM or
+                S3 policy matches arbitrary resource name strings (infinite domain) alongside IPv4/IPv6 CIDR blocks (
+                <MathFormula tex="2^{32}" /> to <MathFormula tex="2^{128}" /> addresses), while mixing{' '}
+                <code>Allow</code>, <code>Explicit Deny</code>, and <code>NotAction</code> rules. Unit tests can check
+                a dozen expected requests, yet a single unintended wildcard interaction can expose a production bucket to
+                the entire internet.
+              </p>
+              <p>
+                Follow the four-stage pipeline above to see how <strong>AWS Zelkova</strong> turns policy review into
+                exact mathematics. Stage 1 takes a candidate policy <MathFormula tex="P_{\text{new}}" /> and a strict
+                reference policy <MathFormula tex="P_{\text{ref}}" />, asking whether any request{' '}
+                <MathFormula tex="\text{req}" /> satisfies <MathFormula tex="P_{\text{new}}(\text{req}) \land \neg P_{\text{ref}}(\text{req})" />.
+                Stage 2 compiles wildcard patterns into SMT String/automata constraints and CIDR masks into 32-bit or
+                128-bit <code>BitVec</code> range checks. Stage 3 races multiple SMT solvers (such as Z3 and CVC4/cvc5)
+                in a parallel portfolio so one solver&apos;s heuristic blind spot never stalls a customer request. Stage
+                4 delivers a binary, unmistakable verdict: <code>UNSAT</code> proves zero privilege escalation across
+                every conceivable request, while <code>SAT</code> hands security engineers the exact leaked request
+                tuple to fix immediately.
               </p>
               <Callout kind="production" title="AWS Zelkova: Symbolic Verification Without Changing User Code">
                 Customers write ordinary JSON IAM/S3 policies—no formal annotations required. Zelkova powers AWS IAM
@@ -816,27 +915,25 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           visual: <SmtZ3ProofLab />,
           notes: (
             <>
-              <p>Walk through all 4 scenarios in the lab:</p>
-              <ol>
-                <li>
-                  <strong>CDCL 1-UIP Backjump:</strong> Watch how resolving backward from conflict{' '}
-                  <MathFormula tex="\kappa" /> stops at bottleneck <code>x4</code> and jumps from Level 3 straight to
-                  Level 1—skipping unrelated Level 2.
-                </li>
-                <li>
-                  <strong>DPLL(T) EUF Conflict:</strong> See how CDCL satisfies the Boolean skeleton while the EUF
-                  Theory Solver rejects <MathFormula tex="a = b \land f(a) \neq f(b)" /> via lemma{' '}
-                  <code>(¬p1 ∨ p2)</code>.
-                </li>
-                <li>
-                  <strong>BitVec(32) vs. LIA:</strong> Observe why unbounded <code>Int</code> certifies an unsafe C
-                  guard as <code>UNSAT</code> while <code>BitVec(32)</code> finds an exact modular-wraparound exploit.
-                </li>
-                <li>
-                  <strong>Crash-Safety Invariant:</strong> Inspect how flushing <code>hdr_len</code> before{' '}
-                  <code>log[tail]</code> lets Z3 construct a concrete power-loss counterexample.
-                </li>
-              </ol>
+              <p>
+                Use this interactive lab to cement all four pillars of the chapter with a{' '}
+                <strong>Predict → Observe → Explain</strong> rhythm—commit to an answer before pressing Next so any
+                surprise locks the underlying rule into memory. Start with <strong>CDCL 1-UIP Backjump</strong> and watch
+                conflict resolution stop at bottleneck <code>x4</code>, allowing the solver to leap cleanly from Level 3
+                to Level 1 over the unrelated Level 2 decision. Then switch to <strong>DPLL(T) EUF Conflict</strong> to
+                observe how CDCL can happily satisfy a Boolean skeleton while the theory solver catches{' '}
+                <MathFormula tex="a = b \land f(a) \neq f(b)" /> and injects the blocking lemma{' '}
+                <code>(¬p1 ∨ p2)</code>.
+              </p>
+              <p>
+                In the final two presets, the focus shifts directly to real systems bugs.{' '}
+                <strong>BitVec(32) vs. LIA</strong> lets you compare the misleading <code>UNSAT</code> verdict of
+                unbounded integers against the concrete wraparound witness found under modulo-
+                <MathFormula tex="2^{32}" /> arithmetic. Finally, <strong>Crash-Safety Invariant</strong> demonstrates
+                how writing a log header length before flushing the payload block hands Z3 a power-loss counterexample
+                where reboot recovery reads uninitialized data—proving why <code>fsync</code> ordering is mathematically
+                essential.
+              </p>
             </>
           ),
         },
@@ -850,8 +947,8 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
             'Crash Hoare Logic requires proving recovery from arbitrary subsets of unflushed writes, and AWS Zelkova proves policy subsumption by verifying P_new ∧ ¬P_ref is UNSAT.',
           visual: (
             <CheckQuestion
-              scenario="A cloud security team replaces a strict reference IAM policy `P_ref` with a refactored policy `P_new` and uses an AWS Zelkova-style SMT check over `P_new(req) ∧ ¬P_ref(req)`."
-              prompt="What does an `UNSAT` verdict from Z3/CVC4 prove here—and what would a `SAT` verdict give the team?"
+              scenario="A cloud security team replaces a strict reference IAM policy P_ref with a refactored policy P_new and uses an AWS Zelkova-style SMT check over P_new(req) ∧ ¬P_ref(req)."
+              prompt="What does an UNSAT verdict from Z3/CVC4 prove here—and what would a SAT verdict give the team?"
               options={[
                 {
                   id: 'a',
@@ -875,18 +972,19 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Checking satisfiability of `P_new(req) ∧ ¬P_ref(req)` is the exact logical negation of universal implication `∀req: P_new(req) ⇒ P_ref(req)`. When Z3/CVC4 returns `UNSAT`, no request exists that `P_new` allows and `P_ref` denies—proving zero privilege escalation across all strings and IPs. When `SAT`, the SMT model gives a concrete `(principal, action, resource, sourceIP)` counterexample demonstrating the leak."
+              explanation="Checking satisfiability of P_new(req) ∧ ¬P_ref(req) is the exact logical negation of universal implication ∀req: P_new(req) ⇒ P_ref(req). When Z3/CVC4 returns UNSAT, no request exists that P_new allows and P_ref denies—proving zero privilege escalation across all strings and IPs. When SAT, the SMT model gives a concrete (principal, action, resource, sourceIP) counterexample demonstrating the leak."
             />
           ),
           notes: (
             <>
               <p>
-                Across all five foundational chapters of Formal Methods—Logic &amp; Transition Invariants (Ch 1), Temporal
-                Logic/TLA+ (Ch 2), Alloy &amp; IC3/PDR (Ch 3), Abstract Interpretation, CEGAR &amp; CBMC/Kani (Ch 4),
-                and CDCL SAT, DPLL(T)/Z3, Hoare/Crash Logic (Ch 5)—the same
-                unifying principle governs automated reasoning:
-                encode correctness as an assertion whose negation is handed to a solver, so <code>UNSAT</code> yields
-                a mathematical proof and <code>SAT</code> yields an actionable counterexample trace!
+                Notice that the exact same logical inversion governs every single tool you met in this chapter—from
+                CDCL SAT and DPLL(T) bitvector overflow checks to Hoare weakest preconditions, Crash Hoare Logic, and
+                cloud IAM verification. You state the safety property you want to prove, negate it into a search for a
+                bad counterexample, and hand that negated formula to the solver. In Zelkova, an <code>UNSAT</code>{' '}
+                answer means no request exists that slips past the reference policy, yielding a mathematical proof of
+                containment; a <code>SAT</code> answer hands engineers a concrete offending request to reproduce and
+                patch immediately.
               </p>
             </>
           ),

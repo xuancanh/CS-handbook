@@ -183,12 +183,12 @@ function OmegaCpoKleeneSvg() {
       </text>
 
       <rect x="594" y="62" width="198" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
-      <text x="606" y="83" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="604" y="83" fontSize="8.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         F³(⊥) = &#123;0↦1, 1↦1, 2↦2&#125;
       </text>
 
       <rect x="594" y="104" width="198" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
-      <text x="606" y="125" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="604" y="125" fontSize="8.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         F⁴(⊥) = &#123;0↦1, 1↦1, 2↦2, 3↦6&#125;
       </text>
 
@@ -242,6 +242,22 @@ export const churchEncodingsAndFixpointCombinatorsTopic: Topic = {
             'Church encodings represent values by their elimination principle: a Boolean is a 2-branch selector, a Pair is a closed-over continuation receiver, and a Numeral n is an n-fold iterator.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Start Here · Vocabulary Primer (Why Pure Functions Suffice)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  In Chapter 2, λ-calculus had only variables, functions (<code>λx. e</code>), and calls. A{' '}
+                  <strong>Church encoding</strong> represents data (booleans, pairs, numbers) purely as functions that
+                  choose or repeat callbacks. A language is <strong>Turing-complete</strong> if it can express any
+                  computable algorithm (including unbounded loops). <strong>Denotational semantics</strong> (later in
+                  this chapter) assigns every expression a mathematical meaning directly—using <strong>bottom</strong>{' '}
+                  (<MathFormula tex="\bot" />) to represent non-termination!
+                </p>
+              </div>
               <ChurchEncodingsSvg />
 
               <div className="lab-grid-2">
@@ -498,8 +514,10 @@ export const churchEncodingsAndFixpointCombinatorsTopic: Topic = {
 
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">1. Partial Order &amp; ω-Chain Completeness</div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Partial Order &amp; ω-Chain Completeness
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       A poset <MathFormula tex="(D, \sqsubseteq)" /> is reflexive, antisymmetric, and transitive. It is a{' '}
                       <strong>pointed <MathFormula tex="\omega" />-CPO</strong> if: (a) it has a least element{' '}

@@ -556,11 +556,22 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how engineering details compound: realistic error-correction inefficiency <MathFormula tex="f_{\text{EC}} \approx 1.16" />{' '}
-              (above Shannon’s 1.0 limit) plus finite-key statistical buffers usually drop the practical QBER operating
-              ceiling from the textbook <MathFormula tex="11\%" /> down to <MathFormula tex="\sim 6\%\text{–}8\%" />!
-            </p>
+            <>
+              <p>
+                Notice how real-world engineering tolerances stack together on top of the clean textbook theorem:
+                practical classical error-correction codes (such as LDPC or Cascade reconciliation) leak roughly{' '}
+                <MathFormula tex="f_{\text{EC}} \approx 1.10\text{–}1.16" /> times the Shannon limit{' '}
+                <MathFormula tex="H_2(\text{QBER})" />, and finite-key statistical fluctuation penalties{' '}
+                <MathFormula tex="\Delta_{\text{stat}} \propto \sqrt{\log(2/\epsilon_{\text{sec}})/N}" /> push the
+                effective phase error even higher.
+              </p>
+              <p>
+                As a result, live metro QKD links drop from the asymptotic <MathFormula tex="11\%" /> Shor–Preskill
+                cutoff down to a practical operating ceiling near <MathFormula tex="6\%\text{–}8\%" /> QBER—making
+                long block lengths (<MathFormula tex="N \ge 10^6\text{–}10^8" /> sifted bits) mandatory for composable
+                security!
+              </p>
+            </>
           ),
           terms: ['Shor–Preskill 11% Threshold', 'Quantum Bit Error Rate (QBER)', 'Decoy-State QKD'],
         },
@@ -574,11 +585,31 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
             'Explore how θ = 22.5° hits Tsirelson’s 2√2 ceiling, how Eve’s intercept-resend injects 25% QBER, how Decoy States expose PNS, and why small N blocks kill finite-key extractable bits.',
           visual: <BellNonlocalityQkdLab />,
           notes: (
-            <p>
-              Step through all four presets in the lab—try toggling Decoy-State ON/OFF at <MathFormula tex="L = 120\text{ km}" />{' '}
-              and <MathFormula tex="\mu = 1.5" /> in Preset 3, and compare <MathFormula tex="N = 10^4" /> vs.{' '}
-              <MathFormula tex="N = 10^7" /> in Preset 4!
-            </p>
+            <>
+              <p>
+                Walk through all four presets in order so every security claim in Chapter 8 becomes quantitative:
+              </p>
+              <ul>
+                <li>
+                  <strong>Preset 1 (CHSH Nonlocality):</strong> Rotate Bob’s analyzer angle toward{' '}
+                  <MathFormula tex="\theta = 22.5^\circ" /> to watch <MathFormula tex="|S|" /> cross the classical
+                  ceiling <MathFormula tex="2.0" /> and peak at Tsirelson’s <MathFormula tex="2\sqrt{2} \approx 2.828" />.
+                </li>
+                <li>
+                  <strong>Preset 2 (BB84 Intercept–Resend):</strong> Toggle Eve ON to observe her basis-guess errors
+                  inject <MathFormula tex="25\%" /> QBER into sifted bits.
+                </li>
+                <li>
+                  <strong>Preset 3 (Decoy-State PNS):</strong> At <MathFormula tex="L = 120\text{ km}" /> and{' '}
+                  <MathFormula tex="\mu = 1.5" />, toggle Decoy-State ON/OFF to see how weak intensity probes expose
+                  multi-photon photon-number splitting.
+                </li>
+                <li>
+                  <strong>Preset 4 (Finite-Key Cliff):</strong> Compare <MathFormula tex="N = 10^4" /> (zero extractable
+                  secret bits!) against <MathFormula tex="N = 10^7" /> sifted bits.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['CHSH Bell Inequality', 'Tsirelson Bound (2√2)', 'BB84 Protocol', 'Decoy-State QKD'],
         },
@@ -621,11 +652,21 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Quantum Information Theory and QKD complete, Chapter 9 shifts to today’s Noisy Intermediate-Scale
-              Quantum (NISQ) variational hardware—before Chapter 10 closes the course with rigorous Quantum Complexity
-              Theory!
-            </p>
+            <>
+              <p>
+                Look at the clean defense-in-depth ladder for real-world QKD deployments: <strong>Decoy States</strong>{' '}
+                seal the <em>source</em> weakness (multi-photon laser pulses susceptible to PNS splitting), while{' '}
+                <strong>Measurement-Device-Independent QKD (MDI-QKD)</strong> seals the <em>detector</em> weakness
+                (moving Avalanche Photodiodes to an untrusted central Bell-state analyzer so blinding attacks yield zero
+                key leakage). Loophole-free <strong>Device-Independent QKD (DI-QKD)</strong> removes trust from both
+                sides by certifying <MathFormula tex="S &gt; 2" /> live.
+              </p>
+              <p>
+                With Quantum Information Theory and QKD complete, Chapter 9 shifts to today’s Noisy Intermediate-Scale
+                Quantum (NISQ) variational algorithms and physical hardware modalities—before Chapter 10 closes the
+                10-chapter course with rigorous Quantum Complexity Theory!
+              </p>
+            </>
           ),
           terms: ['Decoy-State QKD', 'Detector-Blinding Attack', 'Device-Independent QKD (DI-QKD)'],
         },

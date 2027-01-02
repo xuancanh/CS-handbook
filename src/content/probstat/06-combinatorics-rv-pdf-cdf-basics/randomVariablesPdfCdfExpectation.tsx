@@ -9,6 +9,94 @@ import {
 } from '@/primitives';
 import { RvPdfCdfAndExpectationLab } from './labs/RvPdfCdfAndExpectationLab';
 
+function TwoCoinsPmfCdfSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 212"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Two fair coins random variable X equal to number of Heads showing its PMF bars at 0, 1, 2 and cumulative CDF staircase stepping through 0.25, 0.75, and 1.00"
+    >
+      {/* Left: PMF bars */}
+      <rect x="14" y="10" width="388" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        A. PMF p(x) = P(X = x) for 2 Fair Coins
+      </text>
+      <text x="30" y="48" fontSize="9.3" fill="var(--text-muted)">
+        X = count of Heads: TT → 0, &#123;HT, TH&#125; → 1, HH → 2
+      </text>
+
+      <line x1="60" y1="158" x2="368" y2="158" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="60" y1="68" x2="60" y2="158" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="52" y="75" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">0.50</text>
+      <text x="52" y="118" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">0.25</text>
+      <text x="52" y="161" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">0.00</text>
+
+      {[
+        { xVal: '0', p: 0.25, cx: 118, col: 'var(--teal)' },
+        { xVal: '1', p: 0.50, cx: 214, col: 'var(--accent)' },
+        { xVal: '2', p: 0.25, cx: 310, col: 'var(--teal)' },
+      ].map((b) => {
+        const h = b.p * 172;
+        return (
+          <g key={b.xVal}>
+            <rect x={b.cx - 24} y={158 - h} width="48" height={h} rx="4" fill={b.col} opacity="0.82" />
+            <text x={b.cx} y={158 - h - 7} textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill={b.col}>
+              {b.p.toFixed(2)}
+            </text>
+            <text x={b.cx} y="174" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              X = {b.xVal}
+            </text>
+          </g>
+        );
+      })}
+      {/* Mean fulcrum */}
+      <polygon points="214,179 207,190 221,190" fill="var(--warn)" />
+      <text x="278" y="191" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Balance E[X] = 1.0
+      </text>
+
+      {/* Right: CDF staircase */}
+      <rect x="418" y="10" width="388" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="434" y="32" fontSize="11.2" fontWeight="700" fill="var(--teal)">
+        B. CDF F(x) = P(X ≤ x) (Running Total)
+      </text>
+      <text x="434" y="48" fontSize="9.3" fill="var(--text-muted)">
+        Add up PMF bars from left to right; always climbs 0 → 1
+      </text>
+
+      <line x1="468" y1="158" x2="778" y2="158" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="468" y1="68" x2="468" y2="158" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="460" y="75" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">1.00</text>
+      <text x="460" y="97" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">0.75</text>
+      <text x="460" y="139" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">0.25</text>
+      <text x="460" y="161" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">0.00</text>
+
+      {/* Step segments: x<0 -> 0; [0,1) -> 0.25; [1,2) -> 0.75; >=2 -> 1.0 */}
+      <line x1="468" y1="158" x2="528" y2="158" stroke="var(--teal)" strokeWidth="3" />
+      <circle cx="528" cy="158" r="3.5" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.8" />
+      <circle cx="528" cy="136" r="4" fill="var(--teal)" />
+      <line x1="528" y1="136" x2="618" y2="136" stroke="var(--teal)" strokeWidth="3" />
+      <text x="573" y="128" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">0.25</text>
+      <circle cx="618" cy="136" r="3.5" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.8" />
+      <circle cx="618" cy="92" r="4" fill="var(--teal)" />
+      <line x1="618" y1="92" x2="708" y2="92" stroke="var(--teal)" strokeWidth="3" />
+      <text x="663" y="84" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">0.75</text>
+      <circle cx="708" cy="92" r="3.5" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.8" />
+      <circle cx="708" cy="70" r="4" fill="var(--teal)" />
+      <line x1="708" y1="70" x2="774" y2="70" stroke="var(--teal)" strokeWidth="3" />
+      <text x="742" y="63" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">1.00</text>
+
+      <text x="528" y="174" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">0</text>
+      <text x="618" y="174" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">1</text>
+      <text x="708" y="174" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">2</text>
+      <text x="622" y="191" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Step jump height at x = PMF p(x)
+      </text>
+    </svg>
+  );
+}
+
 function PmfVsPdfSvg() {
   return (
     <svg
@@ -244,8 +332,8 @@ function JointTableSvg() {
       <text x="502" y="99" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Slow: 0.12/0.20 = 60%   |   Err: 0.06/0.20 = 30%
       </text>
-      <text x="502" y="114" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Conditional probs renormalize: 10% + 60% + 30% = 100%
+      <text x="502" y="114" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Rows sum to 100%: 10% + 60% + 30%
       </text>
 
       <rect x="490" y="132" width="300" height="56" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
@@ -367,6 +455,96 @@ export const randomVariablesPdfCdfExpectationTopic: Topic = {
       ],
       slides: [
         {
+          id: 'rv-dice-coins-expectation-variance-primer',
+          title: 'Random Variables, Expectation & Variance on Two Coins and a Die',
+          subtitle:
+            'Before formulas or continuous densities, trace PMF, CDF, E[X], and Var(X) by hand with tiny numbers',
+          tag: 'Basics · Small-Number Worked Example',
+          fragments: 2,
+          takeaway:
+            'A Random Variable X turns outcomes into numbers; E[X] = ∑ x·p(x) is its weighted balance point, and Var(X) = E[(X−μ)²] = E[X²] − (E[X])² measures average squared spread around that balance point.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <TwoCoinsPmfCdfSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Expectation E[X] (Weighted Mean μ)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      A <strong>Random Variable</strong> <MathFormula tex="X" /> assigns a number to each outcome (here,
+                      Heads count on 2 coins). Its <strong>Expectation</strong>{' '}
+                      <MathFormula tex="\mathbb{E}[X] = \mu = \sum_x x \cdot p(x)" /> is:{' '}
+                      <MathFormula tex="0(0.25) + 1(0.50) + 2(0.25) = \mathbf{1.0}" />. On one fair 6-sided die,{' '}
+                      <MathFormula tex="\mathbb{E}[D] = \frac{1+2+3+4+5+6}{6} = \mathbf{3.5}" /> (notice the mean does
+                      not have to be a rollable face!).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
+                      2. Variance Var(X) &amp; Std Dev σ (Spread)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <strong>Variance</strong>{' '}
+                      <MathFormula tex="\mathrm{Var}(X) = \mathbb{E}[(X-\mu)^2] = \mathbb{E}[X^2] - (\mathbb{E}[X])^2" />{' '}
+                      averages squared distance from <MathFormula tex="\mu" />. For 2 coins:{' '}
+                      <MathFormula tex="\mathbb{E}[X^2] = 0^2(0.25)+1^2(0.50)+2^2(0.25) = 1.5" />, so{' '}
+                      <MathFormula tex="\mathrm{Var}(X) = 1.5 - 1^2 = \mathbf{0.5}" /> and standard deviation{' '}
+                      <MathFormula tex="\sigma = \sqrt{0.5} \approx \mathbf{0.71}" />.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk left-to-right across the two charts above to make four core symbols completely concrete:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Left — PMF Bars):</strong> The <strong>Probability Mass Function</strong>{' '}
+                  <MathFormula tex="p(x) = P(X=x)" /> puts a vertical bar above each possible numerical value{' '}
+                  <MathFormula tex="x \in \{0, 1, 2\}" />. Because two of the four coin traces (<code>HT</code>,{' '}
+                  <code>TH</code>) give <MathFormula tex="X=1" />, the middle bar has height{' '}
+                  <MathFormula tex="0.50" />, while <code>0</code> and <code>2</code> each have height{' '}
+                  <MathFormula tex="0.25" />. Check: <MathFormula tex="0.25 + 0.50 + 0.25 = 1.00" />. The orange
+                  triangle marks the physical balance point <MathFormula tex="\mathbb{E}[X] = 1.0" />!
+                </li>
+                <li>
+                  <strong>Panel B (Right — CDF Staircase):</strong> The <strong>Cumulative Distribution Function</strong>{' '}
+                  <MathFormula tex="F(x) = P(X \le x)" /> accumulates those bars from left to right. At{' '}
+                  <MathFormula tex="x=0" /> it jumps from <MathFormula tex="0" /> to <MathFormula tex="0.25" />; at{' '}
+                  <MathFormula tex="x=1" /> it jumps by <MathFormula tex="0.50" /> up to <MathFormula tex="0.75" />;
+                  at <MathFormula tex="x=2" /> it jumps by <MathFormula tex="0.25" /> up to <MathFormula tex="1.00" />.
+                  Filled dots mark the closed right-continuous endpoint (so <MathFormula tex="F(1) = 0.75" /> includes
+                  the bar at 1).
+                </li>
+                <li>
+                  <strong>Why square deviations in Variance?</strong> Plain deviations{' '}
+                  <MathFormula tex="(X - \mu)" /> always cancel to <MathFormula tex="0" /> (here{' '}
+                  <MathFormula tex="-1" /> and <MathFormula tex="+1" /> cancel). Squaring keeps every distance positive
+                  and penalizes outliers; taking the square root (<MathFormula tex="\sigma = \sqrt{\mathrm{Var}}" />)
+                  brings the units back from &ldquo;Heads²&rdquo; to &ldquo;Heads.&rdquo;
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Random Variable (RV)', 'Probability Mass Function (PMF)', 'Cumulative Distribution Function (CDF)'],
+          references: [
+            {
+              label: 'Introduction to Probability (2nd ed.) — Chapter 3 & Chapter 4',
+              authors: 'Blitzstein, J. K. & Hwang, J.',
+              venue: 'CRC Press',
+              year: 2019,
+            },
+          ],
+        },
+        {
           id: 'rv-pmf-vs-pdf-paradox',
           title: 'Random Variables (RVs): Discrete PMF vs. Continuous PDF',
           subtitle:
@@ -381,7 +559,9 @@ export const randomVariablesPdfCdfExpectationTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Random Variable X : Ω → ℝ</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Random Variable X : Ω → ℝ
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       A <strong>Random Variable (RV)</strong> is a deterministic numerical measurement on random
                       outcomes <MathFormula tex="\omega \in \Omega" />. For discrete{' '}
@@ -392,7 +572,7 @@ export const randomVariablesPdfCdfExpectationTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       2. Resolving P(X = x) = 0 &amp; f(x) &gt; 1
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -409,11 +589,33 @@ export const randomVariablesPdfCdfExpectationTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Compare the two panels side by side to cure the #1 confusion when moving from dice to real numbers:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Left — Discrete PMF):</strong> Our 2-coin variable again. Mass sits on three isolated
+                  spikes, so the height at <MathFormula tex="x=1" /> <em>is</em> the literal probability{' '}
+                  <MathFormula tex="P(X=1) = 0.50" />. No spike can ever exceed 1.
+                </li>
+                <li>
+                  <strong>Panel B (Right — Continuous PDF):</strong> Now imagine picking a real number uniformly
+                  between <MathFormula tex="0" /> and <MathFormula tex="0.25" />. Because the interval width is only{' '}
+                  <MathFormula tex="0.25" />, the rectangle must stand <strong>4 units tall</strong> so that its total{' '}
+                  <strong>area</strong> (<MathFormula tex="\text{height} \times \text{width} = 4 \times 0.25" />)
+                  equals <MathFormula tex="1.00" />! Density is probability <em>per unit length</em>—just like speed
+                  (km/h) can exceed 1 km even on a 0.25-hour trip.
+                </li>
+                <li>
+                  <strong>The dashed red slice at <MathFormula tex="x = 0.08" />:</strong> A single point has zero
+                  width, so area <MathFormula tex="= 4 \times 0 = 0" />.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Possible Does Not Mean Positive Probability">
-                In continuous models, <MathFormula tex="P(X = 0.5) = 0" /> does <strong>not</strong> mean{' '}
-                <MathFormula tex="0.5" /> is impossible—it only means a zero-width point holds zero fraction of a
+                In continuous models, <MathFormula tex="P(X = 0.08) = 0" /> does <strong>not</strong> mean{' '}
+                <MathFormula tex="0.08" /> is impossible—it only means a zero-width point holds zero fraction of a
                 continuum of real numbers! Always ask interval questions like{' '}
-                <MathFormula tex="P(0.49 \le X \le 0.51)" />.
+                <MathFormula tex="P(0.07 \le X \le 0.09) = 4 \times 0.02 = 0.08" />.
               </Callout>
             </>
           ),
@@ -522,6 +724,23 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
           notes: (
             <>
               <p>
+                Walk through the two functions in <code>inverse_cdf_sampler.py</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Continuous case (lines 3–5):</strong> Suppose you need random waiting times with rate{' '}
+                  <MathFormula tex="\lambda" />. Start from a uniform draw <MathFormula tex="U = 0.632" />: then{' '}
+                  <MathFormula tex="-\ln(1 - 0.632)/\lambda = 1.0/\lambda" />, landing right at the mean! Values near{' '}
+                  <MathFormula tex="U = 0.99" /> stretch far out to <MathFormula tex="4.6/\lambda" /> in the right tail.
+                </li>
+                <li>
+                  <strong>Discrete case (lines 7–15):</strong> Building <code>cdf</code> turns PMF probabilities like{' '}
+                  <code>[0.25, 0.50, 0.25]</code> into cumulative thresholds <code>[0.25, 0.75, 1.00]</code>. Drawing{' '}
+                  <MathFormula tex="U" /> uniformly on <MathFormula tex="[0, 1)" /> lands in each bucket with width
+                  equal to its exact probability!
+                </li>
+              </ul>
+              <p>
                 Notice why <code>bisect_left(cdf, u)</code> takes <MathFormula tex="O(\log K)" /> per sample: when you
                 need <MathFormula tex="O(1)" /> constant-time discrete sampling for large <MathFormula tex="K" /> (like
                 LLM vocabulary sampling or weighted load-balancing), Vose&rsquo;s <strong>Alias Method</strong>{' '}
@@ -585,6 +804,12 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
           ),
           notes: (
             <>
+              <p>
+                Check all three pieces step by step: (1) Because <MathFormula tex="X" /> is continuous,{' '}
+                <MathFormula tex="P(X = 0.5) = 0" /> (zero-width point). (2) Plugging into{' '}
+                <MathFormula tex="F(x) = x^2" /> gives <MathFormula tex="P(X \le 0.5) = 0.5^2 = 0.25" />. (3) Solving{' '}
+                <MathFormula tex="x^2 = U" /> yields <MathFormula tex="F^{-1}(U) = \sqrt{U}" />.
+              </p>
               <p>
                 Notice why <MathFormula tex="X = \sqrt{U}" /> biases samples toward 1: half of all uniform draws{' '}
                 <MathFormula tex="U \in [0.5, 1)" /> land above <MathFormula tex="\sqrt{0.5} \approx 0.707" />, matching
@@ -677,6 +902,14 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
                 <strong>Indicator Random Variables</strong>{' '}
                 <MathFormula tex="I_j \in \{0, 1\}" /> with <MathFormula tex="\mathbb{E}[I_j] = P(\text{event } j)" />!
               </p>
+              <p>
+                Verify the Coupon Collector trace with <MathFormula tex="n = 4" /> shards: shard 1 is always new (wait
+                1 draw, probability <MathFormula tex="4/4" />). Once you have 1 shard, 3 of 4 shards are still new, so
+                the expected wait is <MathFormula tex="4/3 \approx 1.33" /> draws. Next comes{' '}
+                <MathFormula tex="4/2 = 2" /> draws, and the final lonely shard takes <MathFormula tex="4/1 = 4" />{' '}
+                draws. Summing gives <MathFormula tex="1 + 1.33 + 2 + 4 = 8.33" /> draws—even if you never wrote down
+                the joint distribution of phase lengths!
+              </p>
             </>
           ),
           terms: ['Linearity of Expectation', 'Indicator Random Variable', 'Coupon Collector Problem'],
@@ -720,7 +953,7 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       2. Bilinear Covariance &amp; i.i.d. √n Law
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -737,8 +970,24 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
           notes: (
             <>
               <p>
-                Memorize the expansion of <MathFormula tex="\text{Var}\!\left(\sum_{i=1}^n X_i\right)" />:
+                Read the three variance bars in the diagram from left to right:
               </p>
+              <ul>
+                <li>
+                  <strong>Card 1 (Positive Covariance, red):</strong> When two latencies move up together, the cross-term{' '}
+                  <MathFormula tex="+2\mathrm{Cov}(X,Y)" /> pushes total spread past the sum of individual variances.
+                </li>
+                <li>
+                  <strong>Card 2 (Zero Covariance, blue):</strong> Uncorrelated errors add like perpendicular triangle
+                  sides (<MathFormula tex="\sigma_{X+Y}^2 = \sigma_X^2 + \sigma_Y^2" />), giving the celebrated{' '}
+                  <MathFormula tex="\sqrt{n}" /> scaling for sums (and <MathFormula tex="1/\sqrt{n}" /> shrinkage for
+                  averages).
+                </li>
+                <li>
+                  <strong>Card 3 (Negative Covariance, green):</strong> When one goes up and the other tends to go
+                  down, fluctuations cancel each other—reducing total variance!
+                </li>
+              </ul>
               <MathFormula
                 display
                 tex={String.raw`\text{Var}\!\left(\sum_{i=1}^n X_i\right) = \sum_{i=1}^n \text{Var}(X_i) + 2\sum_{1 \le i < j \le n} \text{Cov}(X_i, X_j)`}
@@ -801,6 +1050,13 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
           ),
           notes: (
             <>
+              <p>
+                Walk through the two steps separately so you never mix them up: (1) For the mean, ignore{' '}
+                <MathFormula tex="\rho = +0.6" /> entirely—<MathFormula tex="\mathbb{E}[X+Y] = 20 + 20 = 40" /> ms.
+                (2) For variance, compute <MathFormula tex="\mathrm{Cov}(X,Y) = \rho\sigma_X\sigma_Y = 0.6 \times 5 \times 5 = 15" />{' '}
+                ms², then add <MathFormula tex="25 + 25 + 2(15) = 80" /> ms² (standard deviation{' '}
+                <MathFormula tex="\sqrt{80} \approx 8.94" /> ms vs. <MathFormula tex="7.07" /> ms if independent).
+              </p>
               <p>
                 Contrast this with <strong>antithetic coupling</strong> (<MathFormula tex="\rho = -0.6" />):{' '}
                 <MathFormula tex="\text{Var}(X + Y)" /> would drop to{' '}
@@ -871,10 +1127,29 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
           notes: (
             <>
               <p>
+                Read the 2D table in Panel A row by row, then move right to Panel B:
+              </p>
+              <ul>
+                <li>
+                  <strong>Marginals (blue edges):</strong> Summing the <code>X=Hit</code> row gives{' '}
+                  <MathFormula tex="0.60 + 0.16 + 0.04 = 0.80" /> (80% cache hit rate). Summing the{' '}
+                  <code>Y=Err</code> column gives <MathFormula tex="0.04 + 0.06 = 0.10" /> (10% overall error rate).
+                </li>
+                <li>
+                  <strong>Conditioning (Panel B — amber slice):</strong> Once you know a request missed the cache
+                  (<code>X=Miss</code>), throw away the Hit row and divide the remaining row by its total{' '}
+                  <MathFormula tex="0.20" />. The error probability jumps from 10% overall to{' '}
+                  <MathFormula tex="0.06 / 0.20 = 30\%" />!
+                </li>
+                <li>
+                  <strong>Dependence test (red box):</strong> If cache state and latency were independent, cell{' '}
+                  <code>(Miss, Fast)</code> would equal <MathFormula tex="0.20 \times 0.62 = 0.124" />. Seeing{' '}
+                  <MathFormula tex="0.02" /> instead immediately proves dependence.
+                </li>
+              </ul>
+              <p>
                 Notice that the marginal distributions <MathFormula tex="p_X" /> and <MathFormula tex="p_Y" /> alone do{' '}
-                <strong>not</strong> determine the joint distribution <MathFormula tex="p_{X,Y}" />! Two completely
-                different systems (e.g., independent vs. positively coupled vs. negatively coupled) can share the exact
-                same marginals.
+                <strong>not</strong> determine the joint distribution <MathFormula tex="p_{X,Y}" />!
               </p>
             </>
           ),
@@ -903,7 +1178,7 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       1. Why Pearson ρ Misses Nonlinear Dependence
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -933,6 +1208,25 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
           ),
           notes: (
             <>
+              <p>
+                Walk through both halves of the diagram above—each exposes a classic dashboard mistake:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Left — Parabola <MathFormula tex="Y = X^2" />):</strong> Plot the 5 points{' '}
+                  <MathFormula tex="(-2,4), (-1,1), (0,0), (1,1), (2,4)" />. The best straight line through them is
+                  perfectly flat (<MathFormula tex="\rho = 0" />) because the left downward slope cancels the right
+                  upward slope! Yet knowing <MathFormula tex="X" /> determines <MathFormula tex="Y" /> with 100%
+                  certainty.
+                </li>
+                <li>
+                  <strong>Panel B (Right — Confounder DAG):</strong> A <strong>Directed Acyclic Graph (DAG)</strong>{' '}
+                  draws arrows from causes to effects. Here, a hidden traffic spike <MathFormula tex="Z" /> drives up{' '}
+                  <em>both</em> CPU Load (<MathFormula tex="X" />) and Error Rate (<MathFormula tex="Y" />). Even if
+                  CPU and Errors correlate tightly on a graph, throttling CPU might not fix the errors if the true
+                  cause is upstream traffic!
+                </li>
+              </ul>
               <Callout kind="invariant" title="Strict Implication Hierarchy">
                 <strong>Statistical Independence</strong> (<MathFormula tex="X \perp Y" />){' '}
                 <MathFormula tex="\implies" /> <strong>Zero Covariance / Uncorrelated</strong> (
@@ -1004,6 +1298,12 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
           ),
           notes: (
             <>
+              <p>
+                Notice how every piece of this opening chapter already powers modern 2024–2026 production systems:
+                stateless PRNGs rely on uniform draws and Inverse CDF transforms; Xor and Ribbon filters optimize the
+                Bloom filter occupancy math we derived with indicator variables; and the Staff checklist translates
+                Birthday bounds and nonlinear correlation directly into design reviews.
+              </p>
               <Callout kind="research" title="Modern Randomized Data Structures & Sampling Lineage">
                 Counter-based generators (Salmon et al., SC &rsquo;11) let any GPU thread evaluate{' '}
                 <MathFormula tex="\text{PRNG}(\text{key}, \text{counter})" /> in <MathFormula tex="O(1)" /> registers
@@ -1113,6 +1413,12 @@ def sample_discrete_cdf(values: list[str], probs: list[float]) -> str:
           ),
           notes: (
             <>
+              <p>
+                Compute the exact product sum to see the cancellation with your own eyes:{' '}
+                <MathFormula tex="\mathbb{E}[XY] = \frac{(-2)(4) + (-1)(1) + (0)(0) + (1)(1) + (2)(4)}{5} = \frac{-8 - 1 + 0 + 1 + 8}{5} = 0" />.
+                Yet the conditional distribution collapses to a single point whenever you observe{' '}
+                <MathFormula tex="X = -2" /> (<MathFormula tex="P(Y=4 \mid X=-2) = 1.0 \neq 0.40" />).
+              </p>
               <p>
                 In feature engineering, detecting zero-correlation nonlinear relationships like <MathFormula tex="Y = X^2" />{' '}
                 (e.g., latency blowing up when CPU utilization hits either 0% cold-cache or 100% saturation) requires

@@ -4,22 +4,34 @@ import {
   CheckQuestion,
   CodeWalkthrough,
   Fragment,
+  StateTrace,
 } from '@/primitives';
 import { MlirTritonFusionLab } from './labs/MlirTritonFusionLab';
 
+const grid2Style = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+  gap: '0.65rem',
+} as const;
+
+const cardStyle = {
+  minWidth: 0,
+  padding: '0.65rem 0.8rem',
+} as const;
+
 export function TritonBlockFusionSvg() {
   const naiveRows = [
-    { row: 'Row 0 [0..63]', bank: 'Bank 0', tone: 'danger' as const },
-    { row: 'Row 1 [0..63]', bank: 'Bank 0', tone: 'danger' as const },
-    { row: 'Row 2 [0..63]', bank: 'Bank 0', tone: 'danger' as const },
-    { row: 'Row 3 [0..63]', bank: 'Bank 0', tone: 'danger' as const },
+    { row: 'Row 0 [col 0]', bank: 'Bank 0' },
+    { row: 'Row 1 [col 0]', bank: 'Bank 0' },
+    { row: 'Row 2 [col 0]', bank: 'Bank 0' },
+    { row: 'Row 3 [col 0]', bank: 'Bank 0' },
   ];
 
   const swizzledRows = [
-    { row: 'Row 0 (r^0)', bank: 'Bank 0', tone: 'ok' as const },
-    { row: 'Row 1 (r^2)', bank: 'Bank 2', tone: 'ok' as const },
-    { row: 'Row 2 (r^4)', bank: 'Bank 4', tone: 'ok' as const },
-    { row: 'Row 3 (r^6)', bank: 'Bank 6', tone: 'ok' as const },
+    { row: 'Row 0 (0 ^ 0)', bank: 'Bank 0' },
+    { row: 'Row 1 (0 ^ 1)', bank: 'Bank 1' },
+    { row: 'Row 2 (0 ^ 2)', bank: 'Bank 2' },
+    { row: 'Row 3 (0 ^ 3)', bank: 'Bank 3' },
   ];
 
   return (
@@ -92,9 +104,9 @@ export function TritonBlockFusionSvg() {
       </text>
 
       <rect
-        x="42"
+        x="36"
         y="60"
-        width="336"
+        width="348"
         height="44"
         rx="7"
         fill="var(--bg-elevated)"
@@ -104,22 +116,22 @@ export function TritonBlockFusionSvg() {
         x="210"
         y="79"
         textAnchor="middle"
-        fontSize="10.2"
+        fontSize="10"
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fill="var(--text)"
       >
-        Off-Chip HBM: Tiles A[BM×BK], B[BK×BN], Bias[BN]
+        Off-Chip HBM: A[BM×BK], B[BK×BN], Bias[BN]
       </text>
       <text
         x="210"
         y="95"
         textAnchor="middle"
-        fontSize="9"
+        fontSize="8.8"
         fontFamily="var(--font-mono)"
         fill="var(--text-muted)"
       >
-        ~3.35 TB/s bus · tl.load() coalesced 128-byte lines
+        ~3.35 TB/s bus · tl.load() coalesced 128B lines
       </text>
 
       <line
@@ -153,9 +165,9 @@ export function TritonBlockFusionSvg() {
       </text>
 
       <rect
-        x="42"
+        x="36"
         y="134"
-        width="336"
+        width="348"
         height="84"
         rx="8"
         fill="var(--ok-soft)"
@@ -166,7 +178,7 @@ export function TritonBlockFusionSvg() {
         x="210"
         y="155"
         textAnchor="middle"
-        fontSize="10.4"
+        fontSize="10.2"
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fill="var(--text)"
@@ -177,31 +189,31 @@ export function TritonBlockFusionSvg() {
         x="210"
         y="175"
         textAnchor="middle"
-        fontSize="9.4"
+        fontSize="9.2"
         fontFamily="var(--font-mono)"
         fill="var(--text-secondary)"
       >
-        1. acc += tl.dot(A_tile, B_tile)  [Tensor Core]
+        1. acc += tl.dot(A_tile, B_tile) [Tensor Core]
       </text>
       <text
         x="210"
         y="192"
         textAnchor="middle"
-        fontSize="9.4"
+        fontSize="9.2"
         fontFamily="var(--font-mono)"
         fill="var(--ok)"
       >
-        2. acc = gelu(acc + bias)  [Zero HBM spills!]
+        2. acc = gelu(acc + bias) [Zero HBM spills!]
       </text>
       <text
         x="210"
         y="209"
         textAnchor="middle"
-        fontSize="8.8"
+        fontSize="8.6"
         fontFamily="var(--font-mono)"
         fill="var(--text-muted)"
       >
-        Compiler owns warp splits &amp; shared-memory barriers
+        Compiler owns warp splits &amp; SRAM barriers
       </text>
 
       <line
@@ -214,9 +226,9 @@ export function TritonBlockFusionSvg() {
         markerEnd="url(#comp5-triton-arr)"
       />
       <rect
-        x="52"
+        x="48"
         y="246"
-        width="316"
+        width="324"
         height="32"
         rx="7"
         fill="var(--accent-soft)"
@@ -226,7 +238,7 @@ export function TritonBlockFusionSvg() {
         x="210"
         y="266"
         textAnchor="middle"
-        fontSize="9.8"
+        fontSize="9.6"
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fill="var(--text)"
@@ -250,7 +262,7 @@ export function TritonBlockFusionSvg() {
       </text>
 
       {/* Sub-block 1: Naive */}
-      <text x="430" y="66" fontSize="9.8" fontWeight="700" fill="var(--danger)">
+      <text x="430" y="66" fontSize="9.6" fontWeight="700" fill="var(--danger)">
         Naive 128B Row Stride (32-Way Conflict on Bank 0)
       </text>
       {naiveRows.map((item, idx) => {
@@ -260,14 +272,14 @@ export function TritonBlockFusionSvg() {
             <rect
               x="430"
               y={ry}
-              width="136"
+              width="140"
               height="18"
               rx="4"
               fill="var(--bg-elevated)"
               stroke="var(--border-strong)"
             />
             <text
-              x="498"
+              x="500"
               y={ry + 12.5}
               textAnchor="middle"
               fontSize="8.8"
@@ -277,7 +289,7 @@ export function TritonBlockFusionSvg() {
               {item.row}
             </text>
             <line
-              x1="566"
+              x1="570"
               y1={ry + 9}
               x2="656"
               y2="108"
@@ -313,16 +325,16 @@ export function TritonBlockFusionSvg() {
         x="732"
         y="123"
         textAnchor="middle"
-        fontSize="8.8"
+        fontSize="8.6"
         fontFamily="var(--font-mono)"
         fill="var(--text-secondary)"
       >
-        32-cycle serialization!
+        32-cycle replay!
       </text>
 
       {/* Sub-block 2: Triton Swizzled */}
-      <text x="430" y="182" fontSize="9.8" fontWeight="700" fill="var(--ok)">
-        Triton XOR Swizzle / Padding (1-Cycle Conflict-Free)
+      <text x="430" y="182" fontSize="9.6" fontWeight="700" fill="var(--ok)">
+        XOR Swizzle: c_word ^ (r &amp; 31) (1-Cycle Parallel)
       </text>
       {swizzledRows.map((item, idx) => {
         const ry = 190 + idx * 22;
@@ -331,14 +343,14 @@ export function TritonBlockFusionSvg() {
             <rect
               x="430"
               y={ry}
-              width="136"
+              width="140"
               height="18"
               rx="4"
               fill="var(--bg-elevated)"
               stroke="var(--border-strong)"
             />
             <text
-              x="498"
+              x="500"
               y={ry + 12.5}
               textAnchor="middle"
               fontSize="8.8"
@@ -348,7 +360,7 @@ export function TritonBlockFusionSvg() {
               {item.row}
             </text>
             <line
-              x1="566"
+              x1="570"
               y1={ry + 9}
               x2="658"
               y2={ry + 9}
@@ -384,7 +396,7 @@ export function TritonBlockFusionSvg() {
         x="420"
         y="312"
         textAnchor="middle"
-        fontSize="9.6"
+        fontSize="9.4"
         fontFamily="var(--font-mono)"
         fill="var(--text-muted)"
       >
@@ -397,22 +409,25 @@ export function TritonBlockFusionSvg() {
 export function WasmGuardPagesSvg() {
   const segments = [
     {
-      title: '[0 .. heap_len) · Active RW Linear Memory',
-      sub: 'Backed by physical RAM pages (e.g., 64 MiB live heap)',
+      title: '[0 .. heap_len) · Active RW',
+      sub1: 'Physical RAM pages',
+      sub2: '(e.g., 64 MiB live heap)',
       x: 34,
       w: 224,
       tone: 'ok' as const,
     },
     {
-      title: '[heap_len .. 4 GiB) · Reserved Slot',
-      sub: 'PROT_NONE unmapped capacity up to 32-bit max',
+      title: '[heap_len .. 4 GiB) · Slot',
+      sub1: 'PROT_NONE unmapped',
+      sub2: 'capacity up to 32-bit max',
       x: 266,
       w: 242,
       tone: 'accent' as const,
     },
     {
       title: '[4 GiB .. 6 GiB) · 2 GiB Guard',
-      sub: 'PROT_NONE catches static_offset + disp32 OOB',
+      sub1: 'PROT_NONE trailing guard',
+      sub2: 'catches offset + disp32 OOB',
       x: 516,
       w: 290,
       tone: 'purple' as const,
@@ -433,17 +448,6 @@ export function WasmGuardPagesSvg() {
       aria-label="Wasmtime and Cranelift 6 GiB virtual address reservation: 4 GiB 32-bit WebAssembly linear memory slot followed by a 2 GiB PROT_NONE trailing guard region allowing branchless loads and trapping out-of-bounds via hardware SIGSEGV"
     >
       <defs>
-        <marker
-          id="comp5-wasm-arr"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto"
-        >
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
-        </marker>
         <marker
           id="comp5-wasm-ok-arr"
           viewBox="0 0 10 10"
@@ -478,7 +482,7 @@ export function WasmGuardPagesSvg() {
         stroke="var(--border-strong)"
         strokeWidth="1.5"
       />
-      <text x="26" y="32" fontSize="11.4" fontWeight="700" fill="var(--text)">
+      <text x="26" y="32" fontSize="11.2" fontWeight="700" fill="var(--text)">
         Wasmtime / Cranelift 64-Bit Virtual Address (VA) Sandbox: 4 GiB Slot + 2 GiB PROT_NONE Guard
       </text>
 
@@ -496,7 +500,7 @@ export function WasmGuardPagesSvg() {
         x="420"
         y="65"
         textAnchor="middle"
-        fontSize="9.8"
+        fontSize="9.6"
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fill="var(--text-secondary)"
@@ -513,7 +517,7 @@ export function WasmGuardPagesSvg() {
               x={seg.x}
               y="88"
               width={seg.w}
-              height="74"
+              height="78"
               rx="8"
               fill={p.fill}
               stroke={p.stroke}
@@ -521,7 +525,7 @@ export function WasmGuardPagesSvg() {
             />
             <text
               x={seg.x + seg.w / 2}
-              y="114"
+              y="112"
               textAnchor="middle"
               fontSize="9.8"
               fontWeight="700"
@@ -532,13 +536,23 @@ export function WasmGuardPagesSvg() {
             </text>
             <text
               x={seg.x + seg.w / 2}
-              y="136"
+              y="132"
               textAnchor="middle"
-              fontSize="8.9"
+              fontSize="8.8"
               fontFamily="var(--font-mono)"
               fill={p.stroke}
             >
-              {seg.sub}
+              {seg.sub1}
+            </text>
+            <text
+              x={seg.x + seg.w / 2}
+              y="148"
+              textAnchor="middle"
+              fontSize="8.6"
+              fontFamily="var(--font-mono)"
+              fill="var(--text-secondary)"
+            >
+              {seg.sub2}
             </text>
           </g>
         );
@@ -546,7 +560,7 @@ export function WasmGuardPagesSvg() {
 
       {/* Fast path vs OOB Trap */}
       <path
-        d="M 146 162 L 146 212"
+        d="M 146 166 L 146 212"
         fill="none"
         stroke="var(--ok)"
         strokeWidth="2"
@@ -566,7 +580,7 @@ export function WasmGuardPagesSvg() {
         x="217"
         y="236"
         textAnchor="middle"
-        fontSize="10.2"
+        fontSize="10"
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fill="var(--ok)"
@@ -577,17 +591,17 @@ export function WasmGuardPagesSvg() {
         x="217"
         y="255"
         textAnchor="middle"
-        fontSize="9.2"
+        fontSize="9"
         fontFamily="var(--font-mono)"
         fill="var(--text-secondary)"
       >
-        0 cmp/jb branches · MMU hardware checks validity
+        0 cmp/jb branches · MMU hardware checks bounds
       </text>
       <text
         x="217"
         y="271"
         textAnchor="middle"
-        fontSize="8.8"
+        fontSize="8.6"
         fontFamily="var(--font-mono)"
         fill="var(--text-muted)"
       >
@@ -595,7 +609,7 @@ export function WasmGuardPagesSvg() {
       </text>
 
       <path
-        d="M 660 162 L 660 212"
+        d="M 660 166 L 660 212"
         fill="none"
         stroke="var(--danger)"
         strokeWidth="2"
@@ -616,7 +630,7 @@ export function WasmGuardPagesSvg() {
         x="619"
         y="236"
         textAnchor="middle"
-        fontSize="10.2"
+        fontSize="10"
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fill="var(--danger)"
@@ -627,7 +641,7 @@ export function WasmGuardPagesSvg() {
         x="619"
         y="255"
         textAnchor="middle"
-        fontSize="9.2"
+        fontSize="9"
         fontFamily="var(--font-mono)"
         fill="var(--text-secondary)"
       >
@@ -637,18 +651,18 @@ export function WasmGuardPagesSvg() {
         x="619"
         y="271"
         textAnchor="middle"
-        fontSize="8.8"
+        fontSize="8.6"
         fontFamily="var(--font-mono)"
         fill="var(--text-muted)"
       >
-        Trap handler matches PC in table &rarr; safe Wasm trap
+        Trap handler matches PC in table &rarr; Wasm trap
       </text>
 
       <text
         x="420"
         y="305"
         textAnchor="middle"
-        fontSize="9.6"
+        fontSize="9.4"
         fontFamily="var(--font-mono)"
         fill="var(--text-muted)"
       >
@@ -673,8 +687,12 @@ export const tritonWasmAndGuardPagesTopic: Topic = {
       depth: 'internals',
       summary:
         'How Triton raises GPU kernel authoring from per-thread Compute Unified Device Architecture (CUDA) Single Instruction, Multiple Threads (SIMT) indexing to blocked tiles, automatically synthesizing coalesced HBM transfers and 32-bank SRAM swizzling.',
-      prerequisites: ['Section 11.1.2 (Roofline HBM vs. SRAM)', 'GPU warp / shared-memory basics'],
+      prerequisites: [
+        'Section 11.1.2 (Roofline HBM vs. SRAM)',
+        'Warps, 32-bank SRAM & bank conflicts are defined inline in this section',
+      ],
       terms: [
+        'Warp',
         'Single Program, Multiple Data (SPMD)',
         'Tile-Level Programming',
         'SRAM Bank Conflict',
@@ -682,6 +700,88 @@ export const tritonWasmAndGuardPagesTopic: Topic = {
         'Memory Coalescing',
       ],
       slides: [
+        {
+          id: 'triton-opening-primer',
+          title: 'On-Ramp Primer: Warps, Triton Tiles & 32-Bank SRAM',
+          subtitle:
+            'Self-contained GPU vocabulary before diving into Triton kernels and XOR swizzling—zero external architecture lookup required',
+          tag: 'Primer · GPU Execution & SRAM',
+          fragments: 0,
+          takeaway:
+            'Triton lets you write simple 2D tile math (tl.load, tl.dot, tl.store) while the compiler automatically coordinates 32-thread warps, coalesced HBM reads, and bank-conflict-free SRAM.',
+          visual: (
+            <div style={grid2Style}>
+              <div className="panel-box" style={cardStyle}>
+                <div className="panel-box-title">Warp &amp; SPMD vs. SIMT</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  A GPU runs threads in lockstep groups of 32 called a <strong>Warp</strong>. Classic
+                  CUDA uses <strong>SIMT</strong> (you manually index every single thread). Triton
+                  uses blocked <strong>SPMD</strong>: one program instance operates on an entire 2D{' '}
+                  <strong>Tile / Block</strong> of elements, and the compiler splits work across
+                  threads.
+                </p>
+              </div>
+              <div className="panel-box" style={cardStyle}>
+                <div className="panel-box-title">tl.load, tl.dot &amp; tl.store</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong><code>tl.load</code></strong> pulls a tile from slow off-chip HBM into
+                  on-chip SRAM/registers using <strong>Memory Coalescing</strong> (adjacent threads
+                  grab contiguous 128-byte cache lines together). <strong><code>tl.dot</code></strong>{' '}
+                  runs a tile matrix multiply on Tensor Cores; <strong><code>tl.store</code></strong>{' '}
+                  writes the finished tile back to HBM.
+                </p>
+              </div>
+              <div className="panel-box" style={{ ...cardStyle, borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  32-Bank SRAM &amp; Bank Conflict
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  On-chip SRAM is sliced into <strong>32 parallel banks</strong>, each 4 bytes wide:
+                  <code> bank = (byte_addr ÷ 4) mod 32</code>. If 32 threads in a warp hit 32{' '}
+                  <em>different</em> banks, all finish in <strong>1 cycle</strong>. If all 32 hit the{' '}
+                  <em>same</em> bank, that is a <strong>32-way bank conflict</strong> (32 cycles!).
+                </p>
+              </div>
+              <div className="panel-box" style={{ ...cardStyle, borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  XOR Swizzling
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  A tiny bitwise permutation (exclusive-OR between the column index and row index)
+                  that shifts each row sideways across banks when stored in SRAM. It wastes{' '}
+                  <strong>zero extra bytes</strong> of SRAM and preserves 128-byte alignment for fast
+                  HBM copies—unlike naive <code>+1</code> padding columns.
+                </p>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Pause on the <strong>32-Bank SRAM</strong> analogy—it makes the next two slides
+                effortless: imagine a grocery store with <strong>32 checkout lanes</strong> (banks
+                0 through 31). A warp is a busload of 32 shoppers arriving at the exact same moment.
+              </p>
+              <ul>
+                <li>
+                  If each shopper walks to a <em>different</em> lane, all 32 check out in{' '}
+                  <strong>1 cycle</strong>.
+                </li>
+                <li>
+                  If every shopper insists on using <strong>Lane 0</strong>, the cashier has to
+                  serve them one by one—a <strong>32-way bank conflict</strong> that makes the warp
+                  32× slower!
+                </li>
+              </ul>
+              <p>
+                <strong>XOR swizzling</strong> is the compiler&apos;s clever rule that assigns each
+                row&apos;s shoppers to a different checkout lane using a single free bitwise XOR
+                instruction.
+              </p>
+            </>
+          ),
+          terms: ['Warp', 'Single Program, Multiple Data (SPMD)', 'SRAM Bank Conflict', 'XOR Swizzling'],
+        },
         {
           id: 'triton-blocked-tile-model',
           title: 'Triton Blocked Programming: Tile-Level SPMD vs. CUDA SIMT',
@@ -694,9 +794,9 @@ export const tritonWasmAndGuardPagesTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <TritonBlockFusionSvg />
-              <div className="lab-grid-2">
+              <div style={grid2Style}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={cardStyle}>
                     <div className="panel-box-title">1. Tile-Level SPMD Abstraction</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       In CUDA SIMT, every programmer hand-computes <code>threadIdx.x</code>, warp
@@ -707,7 +807,7 @@ export const tritonWasmAndGuardPagesTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ ...cardStyle, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Bank-Conflict Padding &amp; XOR Swizzling
                     </div>
@@ -715,7 +815,7 @@ export const tritonWasmAndGuardPagesTopic: Topic = {
                       GPU SRAM splits into <strong>32 banks</strong> (4-byte stride). Power-of-two
                       row strides (e.g., 128B) map column 0 of every row to Bank 0 (32× stall!).
                       Triton inserts <strong>+padding</strong> or <strong>XOR swizzling</strong>{' '}
-                      (<code>col ^ (row &amp; mask)</code>) to restore 1-cycle parallel SRAM access.
+                      (<code>c_word ^ (r &amp; 31)</code>) to restore 1-cycle parallel SRAM access.
                     </p>
                   </div>
                 </Fragment>
@@ -725,10 +825,29 @@ export const tritonWasmAndGuardPagesTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through both halves of the diagram:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left panel (Triton dataflow):</strong> Tiles flow straight from off-chip
+                  HBM into on-chip SRAM via asynchronous copy hardware (<code>cp.async</code>).
+                  Both matrix multiplication (<code>tl.dot</code>) and fused epilogue math (
+                  <code>gelu(acc + bias)</code>) execute hot on-chip, followed by a single final{' '}
+                  <code>tl.store()</code> back to HBM.
+                </li>
+                <li>
+                  <strong>Right panel (32-bank SRAM):</strong> When a warp reads down column 0
+                  across consecutive rows of a 128-byte-wide row-major tile, every row wraps exactly
+                  around 32 banks (<code>128 B ÷ 4 B = 32</code>), slamming all 32 threads onto{' '}
+                  <strong>Bank 0</strong>. Applying XOR swizzling sends Row 0 to Bank 0, Row 1 to
+                  Bank 1, Row 2 to Bank 2, and so on—100% parallel in 1 cycle!
+                </li>
+              </ul>
+              <p>
                 Notice why naive <code>+1</code> padding is often worse than{' '}
                 <strong>XOR bank swizzling</strong>: adding extra pad columns breaks 128-byte
                 alignment required by asynchronous HBM-to-SRAM copy hardware (<code>cp.async</code>),
-                whereas XOR swizzling preserves 16-byte contiguous alignment with zero wasted SRAM.
+                whereas XOR swizzling preserves contiguous alignment with zero wasted SRAM.
               </p>
               <Callout kind="research" title="Triton MLIR Pipeline">
                 Under the hood, Triton lowers Python ASTs into a custom MLIR dialect stack (
@@ -748,6 +867,110 @@ export const tritonWasmAndGuardPagesTopic: Topic = {
             },
           ],
           terms: ['Single Program, Multiple Data (SPMD)', 'SRAM Bank Conflict', 'XOR Swizzling'],
+        },
+        {
+          id: 'triton-xor-swizzle-trace',
+          title: 'Worked Trace: Concrete Row/Column SRAM Bank Indices (Naive vs. XOR)',
+          subtitle:
+            'Tracing column-0 loads across a 32×64 FP16 tile (128 bytes/row = 32 banks/row): exact byte offset, 4-byte word index, and target SRAM bank',
+          tag: 'Worked Trace · Bank Math',
+          fragments: 0,
+          takeaway:
+            'With 128-byte row strides, (r × 32 + 0) mod 32 always collapses to Bank 0; XORing the 4-byte word column index with (r & 31) creates a bijection that maps all 32 warp threads to distinct banks.',
+          visual: (
+            <StateTrace
+              title="Column-0 Load Across 32-Bank SRAM (64 FP16 elems = 128 B/row, 4 B/bank)"
+              columns={['Thread / Row', 'Naive Bank', 'XOR-Swizzled Bank']}
+              steps={[
+                {
+                  label: 'r = 0, c_word = 0',
+                  summary: 'Row 0 byte offset 0 sits at Bank 0 in both layouts.',
+                  state: {
+                    ByteAddr: '0 × 128 + 0 = 0',
+                    NaiveBank: '(0 ÷ 4) % 32 = Bank 0',
+                    SwizzledBank: '0 ^ (0 & 31) = Bank 0',
+                    Conflicts: 'Baseline anchor',
+                  },
+                },
+                {
+                  label: 'r = 1, c_word = 0',
+                  summary: 'Row 1 wraps a full 32 banks (128 B / 4 B = 32): naive collides on Bank 0!',
+                  status: 'fault',
+                  state: {
+                    ByteAddr: '1 × 128 + 0 = 128',
+                    NaiveBank: '(128 ÷ 4) % 32 = 32 % 32 = Bank 0 (COLLISION!)',
+                    SwizzledBank: '0 ^ (1 & 31) = Bank 1 (Distinct!)',
+                    Conflicts: 'Naive: 2-way already · XOR: 0',
+                  },
+                },
+                {
+                  label: 'r = 2, c_word = 0',
+                  summary: 'Every additional row advances 32 banks—repeating Bank 0 naively while XOR visits Bank 2.',
+                  status: 'fault',
+                  state: {
+                    ByteAddr: '2 × 128 + 0 = 256',
+                    NaiveBank: '(256 ÷ 4) % 32 = 64 % 32 = Bank 0 (COLLISION!)',
+                    SwizzledBank: '0 ^ (2 & 31) = Bank 2 (Distinct!)',
+                    Conflicts: 'Naive: 3-way · XOR: 0',
+                  },
+                },
+                {
+                  label: 'r = 7, c_word = 0',
+                  summary: 'Even reading across a row (fixed r = 7, varying c_word 0..31) remains conflict-free because XOR is a bijection!',
+                  status: 'ok',
+                  state: {
+                    ByteAddr: '7 × 128 + 0 = 896',
+                    NaiveBank: '(896 ÷ 4) % 32 = 224 % 32 = Bank 0 (COLLISION!)',
+                    SwizzledBank: '0 ^ (7 & 31) = Bank 7 (Distinct!)',
+                    Conflicts: 'Row read c^7 also visits all 32 banks',
+                  },
+                },
+                {
+                  label: 'r = 31, c_word = 0',
+                  summary: 'Final warp thread lands on Bank 31 under XOR—all 32 threads served simultaneously in 1 cycle!',
+                  status: 'ok',
+                  state: {
+                    ByteAddr: '31 × 128 + 0 = 3968',
+                    NaiveBank: '(3968 ÷ 4) % 32 = Bank 0 (32-WAY STALL!)',
+                    SwizzledBank: '0 ^ (31 & 31) = Bank 31 (1-cycle!)',
+                    Conflicts: 'Total: Naive 32 cycles vs. XOR 1 cycle',
+                  },
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Verify the arithmetic yourself at each step! Each bank is <strong>4 bytes</strong>{' '}
+                wide (holding 2 FP16 numbers). A 64-element FP16 row occupies{' '}
+                <code>64 × 2 = 128 bytes</code>, which equals <code>128 ÷ 4 = 32</code> banks—an
+                exact multiple of the 32 hardware banks.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Naive Fails:</strong> For any row <code>r</code>, column 0 sits at
+                  word address <code>32r + 0</code>. Taking modulo 32 always cancels{' '}
+                  <code>32r</code>, leaving <code>Bank 0</code> for all 32 threads!
+                </li>
+                <li>
+                  <strong>Why XOR Works Both Ways:</strong> Bitwise XOR with a fixed mask{' '}
+                  <code>(r &amp; 31)</code> is a one-to-one shuffle (bijection) on integers{' '}
+                  <code>0..31</code>. That guarantees <strong>two</strong> wins at once:
+                  column loads (varying <code>r</code>, fixed <code>c_word</code>) hit 32 distinct
+                  banks, <em>and</em> row loads (fixed <code>r</code>, varying <code>c_word</code>)
+                  also hit 32 distinct banks!
+                </li>
+                <li>
+                  <strong>Hardware note:</strong> On real Ampere/Hopper GPUs using 16-byte{' '}
+                  <code>cp.async</code> vector copies, Triton applies the exact same XOR idea at
+                  16-byte chunk granularity (e.g., <code>#triton_gpu.shared&lt;vec=8, perPhase=1, maxPhase=8&gt;</code>)
+                  so contiguous 16-byte loads stay aligned while rows rotate across banks.
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['SRAM Bank Conflict', 'XOR Swizzling'],
         },
         {
           id: 'triton-fused-kernel-walkthrough',
@@ -813,18 +1036,49 @@ def fused_matmul_relu(A_ptr, B_ptr, Bias_ptr, Y_ptr, M, N, K,
             />
           ),
           notes: (
-            <p>
-              Notice <code>tl.constexpr</code> parameters (<code>BM</code>, <code>BN</code>,{' '}
-              <code>BK</code>): Triton specializes the MLIR/PTX binary per tile shape at compile
-              time so shared-memory sizes, XOR swizzle masks, and loop unroll factors are exact
-              compile-time constants (Tensor Core <code>tl.dot</code> requires{' '}
-              <code>BM, BN, BK &gt;= 16</code>, and production kernels pass explicit{' '}
-              <code>stride_am, stride_ak</code>). Measure shared-memory bank conflicts directly via{' '}
-              <code>
-                ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum
-              </code>
-              .
-            </p>
+            <>
+              <p>
+                Walk through the kernel line by line—notice how Python reads almost like NumPy
+                broadcasting, yet compiles to native GPU Tensor Core assembly:
+              </p>
+              <ul>
+                <li>
+                  <strong>Lines 2–3 (<code>tl.constexpr</code>):</strong> Tile dimensions{' '}
+                  <code>BM</code>, <code>BN</code>, <code>BK</code> are compile-time constants so
+                  Triton can specialize SRAM sizes, XOR swizzle masks, and loop unroll factors per
+                  tile shape (Tensor Core <code>tl.dot</code> requires{' '}
+                  <code>BM, BN, BK &ge; 16</code>).
+                </li>
+                <li>
+                  <strong>Lines 4–7:</strong> <code>pid_m, pid_n</code> pick which output block
+                  this program instance owns. The trailing <code>[:, None]</code> and{' '}
+                  <code>[None, :]</code> reshape 1D vectors into column and row vectors so{' '}
+                  <code>rm * K + rk[None, :]</code> broadcasts into a 2D block of memory addresses.
+                  We accumulate in <strong>FP32</strong> to prevent rounding drift across long{' '}
+                  <code>K</code> sums.
+                </li>
+                <li>
+                  <strong>Lines 9–13:</strong> Each loop iteration pulls a thin slice of{' '}
+                  <code>A</code> and <code>B</code>. Passing <code>mask=...</code> and{' '}
+                  <code>other=0.0</code> safely pads jagged matrix edges with zero.
+                </li>
+                <li>
+                  <strong>Lines 15–17:</strong> Here is <strong>epilogue fusion</strong> in plain
+                  sight: <code>acc + bias</code> and <code>tl.maximum(..., 0.0)</code> run directly
+                  on the register-resident <code>acc</code> before a single cast to FP16 and one{' '}
+                  <code>tl.store</code> back to HBM.
+                </li>
+              </ul>
+              <p>
+                Production kernels also accept explicit row/col strides (<code>stride_am, stride_ak</code>)
+                to support transposed views without copying. Measure shared-memory bank conflicts
+                directly via{' '}
+                <code>
+                  ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum
+                </code>
+                .
+              </p>
+            </>
           ),
           references: [
             {
@@ -876,12 +1130,36 @@ def fused_matmul_relu(A_ptr, B_ptr, Bias_ptr, Y_ptr, M, N, K,
             />
           ),
           notes: (
-            <p>
-              In the final section (11.2.2), we shift from GPU tensor compilers to portable CPU
-              sandboxes—examining how <strong>WebAssembly</strong> and{' '}
-              <strong>Wasmtime / Cranelift</strong> achieve linear-time validation and near-native
-              memory safety without bounds-check branches, followed by our interactive POE lab!
-            </p>
+            <>
+              <p>
+                Check every option before continuing to WebAssembly:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option A (False):</strong> GPU shared memory has 32 independent 4-byte
+                  banks designed to serve a full 32-thread warp in parallel.
+                </li>
+                <li>
+                  <strong>Option B (False):</strong> Boundary masks only prevent out-of-bounds HBM
+                  reads at matrix edges; they do not disable SRAM banking.
+                </li>
+                <li>
+                  <strong>Option C (False):</strong> Intra-block synchronization uses fast on-chip
+                  barriers (<code>__syncthreads</code>), never off-chip HBM fences.
+                </li>
+                <li>
+                  <strong>Option D (Correct):</strong> A 128-byte row is exactly 32 four-byte
+                  banks wide, so row <code>r</code> column 0 always maps to Bank 0. XOR swizzling
+                  shuffles rows onto distinct banks at zero SRAM cost.
+                </li>
+              </ul>
+              <p>
+                In our final section (<strong>11.2.2</strong>), we shift from GPU tensor compilers
+                to portable CPU sandboxes—seeing how <strong>WebAssembly</strong> and{' '}
+                <strong>Wasmtime / Cranelift</strong> achieve linear-time validation and near-native
+                memory safety without bounds-check branches.
+              </p>
+            </>
           ),
         },
       ],
@@ -897,15 +1175,99 @@ def fused_matmul_relu(A_ptr, B_ptr, Bias_ptr, Y_ptr, M, N, K,
         'comp-02-ssa-opt (Chapter 4: SSA & Dominators)',
         'comp-11-egraphs-verification (Chapter 9: Cranelift aegraphs)',
         'Section 11.1 (MLIR & Fusion) + Section 11.2.1 (Triton SRAM)',
+        'Virtual memory pages, PROT_NONE & SIGSEGV guard pages are defined inline below',
       ],
       terms: [
         'WebAssembly (Wasm)',
         'Structured Control Flow',
+        'Linear Memory',
         'Cranelift',
         'Virtual-Memory Guard Pages (PROT_NONE)',
         'Memory64 (wasm64)',
       ],
       slides: [
+        {
+          id: 'wasm-opening-primer',
+          title: 'On-Ramp Primer: WebAssembly, Linear Memory & Guard Pages',
+          subtitle:
+            'Self-contained bytecode & OS virtual-memory primer explaining Wasm stack validation and PROT_NONE / SIGSEGV guard pages inline',
+          tag: 'Primer · Wasm & Virtual Memory',
+          fragments: 0,
+          takeaway:
+            'WebAssembly combines restricted structured control flow (for O(n) single-pass validation) with a flat contiguous Linear Memory that OS virtual-memory guard pages protect at zero CPU branch cost.',
+          visual: (
+            <div style={grid2Style}>
+              <div className="panel-box" style={cardStyle}>
+                <div className="panel-box-title">Wasm Stack Machine &amp; Structured CFG</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>WebAssembly (Wasm)</strong> is a compact portable bytecode run on a{' '}
+                  <strong>stack machine</strong> (instructions push/pop values on an implicit stack).
+                  It bans arbitrary <code>goto</code> jumps—allowing only nested{' '}
+                  <strong><code>block</code> / <code>loop</code> / <code>if</code></strong> with
+                  relative branches (<code>br</code>) to enclosing scopes.
+                </p>
+              </div>
+              <div className="panel-box" style={cardStyle}>
+                <div className="panel-box-title">Linear Memory &amp; Bounds Checks</div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  Every Wasm module gets a single flat byte array called{' '}
+                  <strong>Linear Memory</strong> (addressed by 32-bit offsets from <code>0</code> to{' '}
+                  <code>heap_len</code>). For sandboxing, a buggy or malicious module must never read
+                  or write outside that range—traditionally enforced by a slow{' '}
+                  <strong>bounds check</strong> (<code>if addr &gt;= len trap</code>) on every load.
+                </p>
+              </div>
+              <div className="panel-box" style={{ ...cardStyle, borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  Virtual Memory Page &amp; PROT_NONE
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  The CPU&apos;s hardware <strong>MMU (Memory Management Unit)</strong> maps fake
+                  program addresses (<em>virtual addresses</em>) to physical RAM in chunks called{' '}
+                  <strong>pages</strong> (usually 4 KiB). Marking a page{' '}
+                  <strong><code>PROT_NONE</code></strong> reserves its address range with{' '}
+                  <strong>0 bytes of real RAM</strong> and forbids any read or write.
+                </p>
+              </div>
+              <div className="panel-box" style={{ ...cardStyle, borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  SIGSEGV Guard Page &amp; Cranelift
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  If code touches a <code>PROT_NONE</code> <strong>guard page</strong>, the CPU
+                  raises a hardware page fault that the OS delivers as a{' '}
+                  <strong><code>SIGSEGV</code></strong> signal. <strong>Cranelift</strong> (the
+                  Rust-based compiler inside Wasmtime) catches that signal and converts it into a
+                  safe Wasm trap—skipping software bounds-check branches!
+                </p>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                No separate Operating Systems course is needed to understand Cranelift&apos;s guard
+                page trick! Think of <strong>virtual memory</strong> like a gigantic hotel blueprint
+                with trillions of room numbers, where the hotel only actually builds the rooms you
+                check into (physical RAM pages).
+              </p>
+              <ul>
+                <li>
+                  Marking unused room numbers right after your active rooms as{' '}
+                  <strong><code>PROT_NONE</code></strong> costs <strong>zero</strong> real RAM—they
+                  exist only in the address-book blueprint—and sets an invisible tripwire on them.
+                </li>
+                <li>
+                  If Wasm code tries to peek past the end of its Linear Memory, it steps onto the
+                  tripwire and the hardware MMU immediately rings the{' '}
+                  <strong><code>SIGSEGV</code></strong> alarm—with zero <code>if</code> statements
+                  slowing down valid memory reads!
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['WebAssembly (Wasm)', 'Linear Memory', 'Virtual-Memory Guard Pages (PROT_NONE)'],
+        },
         {
           id: 'wasm-structured-cfg-validation',
           title: 'WebAssembly (Wasm) Structured Control-Flow Validation',
@@ -970,11 +1332,32 @@ fn translate_wasm_op(op: WasmOp, builder: &mut FunctionBuilder, ctrl: &mut Contr
           notes: (
             <>
               <p>
-                In traditional Java Virtual Machine (JVM) or LLVM bitcode, arbitrary{' '}
-                <code>goto</code> edges can create irreducible loops and force expensive quadratic
-                bytecode verification or Dominator-Tree passes. WebAssembly&apos;s structured control
-                flow guarantees every CFG is reducible by construction.
+                Notice how cleanly this Rust translator echoes <strong>MLIR Block Arguments</strong>{' '}
+                from Section 11.1.1! Walk through the three <code>match</code> arms:
               </p>
+              <ul>
+                <li>
+                  <strong><code>WasmOp::Block</code> (Lines 5–9):</strong> Creates a future{' '}
+                  <code>merge_bb</code> at the end of the block, giving it block parameters to
+                  receive the block&apos;s result value—zero post-pass Dominance Frontier{' '}
+                  <code>phi</code> insertion needed (compare Chapter 4).
+                </li>
+                <li>
+                  <strong><code>WasmOp::Loop</code> (Lines 10–15):</strong> Creates a single{' '}
+                  <code>header_bb</code> entry point. Branching to a <code>loop</code> jumps{' '}
+                  <em>backward</em> to repeat it; branching to a <code>block</code> jumps{' '}
+                  <em>forward</em> to exit it (a &ldquo;break&rdquo;). Because there is no arbitrary{' '}
+                  <code>goto</code>, tangled two-entry (&ldquo;irreducible&rdquo;) loops cannot even
+                  be encoded in valid Wasm bytes.
+                </li>
+                <li>
+                  <strong><code>WasmOp::BrIf</code> (Lines 16–21):</strong> <code>depth</code>{' '}
+                  counts outward on the lexical <code>ControlStack</code> (0 = innermost scope, 1 =
+                  parent scope). That means a browser or server can validate types and compile Wasm
+                  to native code in a single streaming <code>O(n)</code> pass while bytes are still
+                  downloading.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Stack-Polymorphic Unreachable Code">
                 After an unconditional <code>br</code> or <code>unreachable</code>, Wasm marks the
                 current control frame polymorphic so dead trailing instructions validate in O(1)
@@ -1005,9 +1388,9 @@ fn translate_wasm_op(op: WasmOp, builder: &mut FunctionBuilder, ctrl: &mut Contr
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <WasmGuardPagesSvg />
-              <div className="lab-grid-2">
+              <div style={grid2Style}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={cardStyle}>
                     <div className="panel-box-title">1. Why 4 GiB + 2 GiB = 6 GiB VA?</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       On x86-64, <code>[R15 + RDI + disp32]</code> zero-extends 32-bit{' '}
@@ -1018,15 +1401,16 @@ fn translate_wasm_op(op: WasmOp, builder: &mut FunctionBuilder, ctrl: &mut Contr
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ ...cardStyle, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Spectre v1 Margin &amp; Memory64 Limits
                     </div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       Because <code>PROT_NONE</code> has no page-table mapping, even speculative
-                      out-of-bounds loads cannot read host memory inside the 2 GiB guard. By contrast,{' '}
-                      <code>Memory64</code> (<code>wasm64</code>) allows 64-bit indices exceeding
-                      6 GiB, forcing Cranelift back to explicit checks or power-of-two masking.
+                      out-of-bounds loads cannot read host memory inside the 2 GiB guard. By
+                      contrast, <code>Memory64</code> (<code>wasm64</code>) allows 64-bit indices
+                      exceeding 6 GiB, forcing Cranelift back to explicit checks or power-of-two
+                      masking.
                     </p>
                   </div>
                 </Fragment>
@@ -1036,8 +1420,31 @@ fn translate_wasm_op(op: WasmOp, builder: &mut FunctionBuilder, ctrl: &mut Contr
           notes: (
             <>
               <p>
-                Every byte of a 32-bit WebAssembly linear address is bounded by{' '}
-                <code>4 GiB</code>, and Wasmtime only elides the software bounds check when{' '}
+                Read the three colored regions in the virtual-address diagram from left to right:
+              </p>
+              <ul>
+                <li>
+                  <strong>Green (<code>[0 .. heap_len)</code>):</strong> The live Wasm heap backed
+                  by real physical RAM (say, 64 MiB). Normal in-bounds loads land here and run at
+                  full native speed with <strong>zero</strong> <code>cmp</code>/<code>jb</code>{' '}
+                  bounds-check branches!
+                </li>
+                <li>
+                  <strong>Blue (<code>[heap_len .. 4 GiB)</code>):</strong> Unmapped{' '}
+                  <code>PROT_NONE</code> room reserved so the Wasm heap can grow up to its 32-bit
+                  maximum without moving <code>R15</code>.
+                </li>
+                <li>
+                  <strong>Purple (<code>[4 GiB .. 6 GiB)</code>):</strong> The 2 GiB trailing guard
+                  region. Why exactly 2 GiB? Because an x86-64 load instruction adds a dynamic
+                  unsigned 32-bit index (max <code>4 GiB - 1</code>) plus a signed 32-bit constant
+                  offset <code>disp32</code> (max <code>+2 GiB - 1</code>). Their sum can never
+                  exceed <code>6 GiB</code>—so an out-of-bounds access always hits{' '}
+                  <code>PROT_NONE</code>!
+                </li>
+              </ul>
+              <p>
+                Wasmtime only elides the software bounds check when{' '}
                 <code>static_offset + access_bytes &le; guard_size (2 GiB)</code>. For rare huge
                 static offsets <code>&ge; 2 GiB</code>, Cranelift safely emits an explicit bounds
                 branch.
@@ -1072,12 +1479,38 @@ fn translate_wasm_op(op: WasmOp, builder: &mut FunctionBuilder, ctrl: &mut Contr
             'Modern AI and sandbox compilers share one principle: preserve structured invariants just long enough to match hardware boundaries (SRAM tiles, 32-bank layouts, or 6 GiB MMU guard pages).',
           visual: <MlirTritonFusionLab />,
           notes: (
-            <p>
-              Always select a prediction at <strong>Step 0 (0. Predict)</strong> before stepping:
-              explore progressive MLIR lowering (Preset 1), TorchInductor/XLA SRAM epilogue fusion
-              (Preset 2), Triton 32-bank XOR swizzling (Preset 3), and Cranelift virtual-memory guard
-              pages (Preset 4).
-            </p>
+            <>
+              <p>
+                Use this four-preset simulator to test your intuition across the entire chapter.
+                For each preset, read the prompt, lock in your prediction at{' '}
+                <strong>0. Predict</strong>, and then click <strong>Next</strong> through all four
+                stages:
+              </p>
+              <ul>
+                <li>
+                  <strong>Preset 1 (MLIR Lowering):</strong> Watch how <code>linalg</code>{' '}
+                  preserves tensor structure before <code>affine</code> tiles it,{' '}
+                  <code>scf</code> introduces clean SSA <code>iter_args</code>, and{' '}
+                  <code>nvgpu/llvm</code> flattens to Tensor Core PTX.
+                </li>
+                <li>
+                  <strong>Preset 2 (XLA/Inductor Fusion):</strong> Contrast 3 separate eager HBM
+                  round-trips against one TorchDynamo-captured, epilogue-fused kernel keeping{' '}
+                  <code>T1</code> and <code>T2</code> inside SRAM/registers.
+                </li>
+                <li>
+                  <strong>Preset 3 (Triton Bank Swizzle):</strong> Reproduce the 32-way Bank 0
+                  collision on a 128-byte row-major tile, then watch XOR swizzling restore 1-cycle
+                  parallel bank access.
+                </li>
+                <li>
+                  <strong>Preset 4 (Wasm Guard Pages):</strong> Watch Cranelift emit a single
+                  branchless <code>mov eax, [r15 + rdi + 16]</code>, execute a valid in-bounds load
+                  at native speed, and trap an out-of-bounds offset cleanly via{' '}
+                  <code>PROT_NONE → SIGSEGV</code>.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -1119,12 +1552,39 @@ fn translate_wasm_op(op: WasmOp, builder: &mut FunctionBuilder, ctrl: &mut Contr
             />
           ),
           notes: (
-            <p>
-              Congratulations on completing <strong>Chapter 11</strong> and the full{' '}
-              <strong>Compilers</strong> track—from UTF-8 lexers and SSA Dominance Frontiers to
-              graph-coloring register allocation, speculative JITs, concurrent GC barriers, MLIR/Triton
-              GPU compilers, and WebAssembly sandboxes!
-            </p>
+            <>
+              <p>
+                Review every option for this final synthesis check:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option A (False):</strong> Dynamic array indices come from runtime data,
+                  so compilers cannot prove every load is in bounds statically.
+                </li>
+                <li>
+                  <strong>Option B (Correct):</strong> The 4 GiB slot covers every possible 32-bit{' '}
+                  <code>RDI</code> index, and the 2 GiB trailing <code>PROT_NONE</code> guard covers
+                  the constant <code>offset=16</code>—turning hardware page faults into safe Wasm
+                  traps at zero fast-path branch cost.
+                </li>
+                <li>
+                  <strong>Option C (False):</strong> Issuing an OS <code>mprotect</code> syscall
+                  before every load would destroy performance by orders of magnitude.
+                </li>
+                <li>
+                  <strong>Option D (False):</strong> Software TLB hashing adds branchy lookup
+                  overhead—whereas the hardware CPU MMU already handles virtual-to-physical
+                  translation in parallel with every load.
+                </li>
+              </ul>
+              <p>
+                Congratulations on completing <strong>Chapter 11</strong> and the full{' '}
+                <strong>Compilers</strong> track—from grammars and UTF-8 lexers (Ch 1–2) and SSA
+                Dominance Frontiers (Ch 4) to graph-coloring register allocation (Ch 7), e-graphs
+                (Ch 9), speculative JITs &amp; GC barriers (Ch 10), and now MLIR, XLA, Triton, and
+                WebAssembly sandboxes!
+              </p>
+            </>
           ),
         },
       ],

@@ -676,7 +676,7 @@ export function AnsHuffmanCodingLab() {
                     <rect x="136" y="146" width="448" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
                     <text x="360" y="163" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--accent)">A → [0.000, 0.343)</text>
                     <rect x="584" y="146" width="128" height="26" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2.2" />
-                    <text x="648" y="163" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">B → [0.343, 0.441)</text>
+                    <text x="648" y="163" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">B → [0.343, 0.441)</text>
                     <rect x="712" y="146" width="64" height="26" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
                     <text x="744" y="163" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--teal)">C</text>
                   </g>

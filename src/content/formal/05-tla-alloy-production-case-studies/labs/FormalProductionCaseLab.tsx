@@ -357,8 +357,8 @@ export function FormalProductionCaseLab() {
                 ))}
 
                 {/* Step 0: C1 acquires lease */}
-                <rect x="92" y="26" width="66" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" className="fpc-anim" />
-                <text x="125" y="44" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                <rect x="90" y="26" width="70" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" className="fpc-anim" />
+                <text x="125" y="44" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                   {presetId === 'lock-fenced' ? 'Acq tok=1' : 'Acq TTL=10'}
                 </text>
 
@@ -370,8 +370,8 @@ export function FormalProductionCaseLab() {
                       GC PAUSE (12s frozen!)
                     </text>
 
-                    <rect x="208" y="83" width="84" height="28" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
-                    <text x="250" y="101" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+                    <rect x="200" y="83" width="100" height="28" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
+                    <text x="250" y="101" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
                       {presetId === 'lock-fenced' ? 'Exp -> tok=2' : 't=10s Expired'}
                     </text>
                   </g>
@@ -395,14 +395,14 @@ export function FormalProductionCaseLab() {
                 {/* Step 3: C1 wakes and sends stale write */}
                 {showVerdict && (
                   <g className="fpc-anim">
-                    <rect x="320" y="26" width="84" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-                    <text x="362" y="44" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                    <rect x="316" y="26" width="94" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+                    <text x="363" y="44" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
                       {presetId === 'lock-fenced' ? 'W("A", tok=1)' : 'Stale W("A")'}
                     </text>
                     <line
-                      x1="362"
+                      x1="363"
                       y1="54"
-                      x2="362"
+                      x2="363"
                       y2="186"
                       stroke={presetId === 'lock-fenced' ? 'var(--ok)' : 'var(--danger)'}
                       strokeWidth="1.8"
@@ -410,9 +410,9 @@ export function FormalProductionCaseLab() {
                       markerEnd={presetId === 'lock-fenced' ? 'url(#fpc-ok)' : 'url(#fpc-err)'}
                     />
                     <rect
-                      x="330"
+                      x="326"
                       y="191"
-                      width="84"
+                      width="92"
                       height="26"
                       rx="5"
                       fill={presetId === 'lock-fenced' ? 'var(--ok-soft)' : 'var(--danger-soft)'}
@@ -423,7 +423,7 @@ export function FormalProductionCaseLab() {
                       x="372"
                       y="208"
                       textAnchor="middle"
-                      fontSize="8.4"
+                      fontSize="8.1"
                       fontWeight="700"
                       fontFamily="var(--font-mono)"
                       fill={presetId === 'lock-fenced' ? 'var(--ok)' : 'var(--danger)'}

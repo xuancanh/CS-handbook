@@ -523,46 +523,145 @@ function CollectivesInteractivePanel() {
 }
 
 function RingTopologyMiniSvg() {
-  const steps = [
-    { t: 'Init', g0: 'a₀ b₀ c₀ d₀', g1: 'a₁ b₁ c₁ d₁', g2: 'a₂ b₂ c₂ d₂', g3: 'a₃ b₃ c₃ d₃', phase: 'Local shards' },
-    { t: 'RS t=0', g0: 'send a₀→G1', g1: 'send b₁→G2', g2: 'send c₂→G3', g3: 'send d₃→G0', phase: 'ReduceScatter 1/3' },
-    { t: 'RS t=2', g0: 'holds Σb!', g1: 'holds Σc!', g2: 'holds Σd!', g3: 'holds Σa!', phase: '1 finished chunk/GPU' },
-    { t: 'AG t=3..5', g0: 'Σa Σb Σc Σd', g1: 'Σa Σb Σc Σd', g2: 'Σa Σb Σc Σd', g3: 'Σa Σb Σc Σd', phase: 'AllGather 3 hops → full Σ' },
+  const initVecs = [
+    [1, 2, 3, 4],
+    [10, 20, 30, 40],
+    [100, 200, 300, 400],
+    [1000, 2000, 3000, 4000],
   ];
+
+  // Exact 6-step Ring AllReduce trace: GPU i sends to (i+1) mod 4, receives from (i-1) mod 4
+  const steps: {
+    t: string;
+    vecs: number[][];
+    hi: number[];
+    done: number[][];
+    mode: 'init' | 'rs' | 'rs-done' | 'ag' | 'ag-done';
+    phase: string;
+  }[] = [
+    {
+      t: 'Init',
+      vecs: initVecs,
+      hi: [-1, -1, -1, -1],
+      done: [[], [], [], []],
+      mode: 'init',
+      phase: 'Local input',
+    },
+    {
+      t: 'RS t=0',
+      vecs: [
+        [1, 2, 3, 4004],
+        [11, 20, 30, 40],
+        [100, 220, 300, 400],
+        [1000, 2000, 3300, 4000],
+      ],
+      hi: [3, 0, 1, 2],
+      done: [[], [], [], []],
+      mode: 'rs',
+      phase: 'RS 1/3 (+)',
+    },
+    {
+      t: 'RS t=1',
+      vecs: [
+        [1, 2, 3303, 4004],
+        [11, 20, 30, 4044],
+        [111, 220, 300, 400],
+        [1000, 2220, 3300, 4000],
+      ],
+      hi: [2, 3, 0, 1],
+      done: [[], [], [], []],
+      mode: 'rs',
+      phase: 'RS 2/3 (+)',
+    },
+    {
+      t: 'RS t=2',
+      vecs: [
+        [1, 2222, 3303, 4004],
+        [11, 20, 3333, 4044],
+        [111, 220, 300, 4444],
+        [1111, 2220, 3300, 4000],
+      ],
+      hi: [1, 2, 3, 0],
+      done: [[1], [2], [3], [0]],
+      mode: 'rs-done',
+      phase: 'RS 3/3 (Σ!)',
+    },
+    {
+      t: 'AG t=3',
+      vecs: [
+        [1111, 2222, 3303, 4004],
+        [11, 2222, 3333, 4044],
+        [111, 220, 3333, 4444],
+        [1111, 2220, 3300, 4444],
+      ],
+      hi: [0, 1, 2, 3],
+      done: [[0, 1], [1, 2], [2, 3], [0, 3]],
+      mode: 'ag',
+      phase: 'AG 1/3 (=)',
+    },
+    {
+      t: 'AG t=4',
+      vecs: [
+        [1111, 2222, 3303, 4444],
+        [1111, 2222, 3333, 4044],
+        [111, 2222, 3333, 4444],
+        [1111, 2220, 3333, 4444],
+      ],
+      hi: [3, 0, 1, 2],
+      done: [[0, 1, 3], [0, 1, 2], [1, 2, 3], [0, 2, 3]],
+      mode: 'ag',
+      phase: 'AG 2/3 (=)',
+    },
+    {
+      t: 'AG t=5',
+      vecs: [
+        [1111, 2222, 3333, 4444],
+        [1111, 2222, 3333, 4444],
+        [1111, 2222, 3333, 4444],
+        [1111, 2222, 3333, 4444],
+      ],
+      hi: [2, 3, 0, 1],
+      done: [[0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]],
+      mode: 'ag-done',
+      phase: 'All done!',
+    },
+  ];
+
+  const rowY = (idx: number) => 98 + idx * 22 + (idx >= 4 ? 6 : 0);
 
   return (
     <svg
-      viewBox="0 0 820 176"
+      viewBox="0 0 820 290"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
-      aria-label="4-GPU Ring AllReduce topology and step-by-step chunk trace across ReduceScatter (t=0..2) and AllGather (t=3..5)"
+      aria-label="4-GPU Ring AllReduce topology and complete 6-step concrete numeric trace across ReduceScatter (t=0,1,2) and AllGather (t=3,4,5) summing to [1111, 2222, 3333, 4444]"
     >
-      <rect x="6" y="4" width="808" height="168" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="6" y="4" width="808" height="282" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" />
       {[0, 1, 2, 3].map((i) => {
-        const x = 36 + i * 195;
+        const x = 32 + i * 193;
         return (
           <g key={i}>
             <rect
               x={x}
               y="14"
-              width="126"
+              width="138"
               height="36"
               rx="7"
               fill="var(--accent-soft)"
               stroke={RANK_COLORS[i]}
               strokeWidth="1.5"
             />
-            <text x={x + 63} y="30" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-              GPU {i}
+            <text x={x + 69} y="29" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              GPU {i} (Ψ/4/slot)
             </text>
-            <text x={x + 63} y="43" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              chunk Ψ/4
+            <text x={x + 69} y="42" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              [{initVecs[i].join(',')}]
             </text>
             {i < 3 && (
               <g>
-                <line x1={x + 126} y1="32" x2={x + 188} y2="32" stroke="var(--accent)" strokeWidth="2" />
-                <polygon points={`${x + 186},28 ${x + 195},32 ${x + 186},36`} fill="var(--accent)" />
-                <text x={x + 158} y="25" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+                <line x1={x + 138} y1="32" x2={x + 186} y2="32" stroke="var(--accent)" strokeWidth="2" />
+                <polygon points={`${x + 184},28 ${x + 193},32 ${x + 184},36`} fill="var(--accent)" />
+                <text x={x + 165} y="25" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--accent)">
                   Ψ/4
                 </text>
               </g>
@@ -572,55 +671,270 @@ function RingTopologyMiniSvg() {
       })}
       {/* Wrap-around ring link GPU 3 -> GPU 0 */}
       <path
-        d="M 747 32 L 786 32 L 786 64 L 18 64 L 18 32 L 30 32"
+        d="M 749 32 L 786 32 L 786 64 L 18 64 L 18 32 L 26 32"
         fill="none"
         stroke="var(--teal)"
         strokeWidth="1.8"
         strokeDasharray="5 3"
       />
-      <polygon points="28,28 36,32 28,36" fill="var(--teal)" />
-      <text x="410" y="60" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <polygon points="24,28 32,32 24,36" fill="var(--teal)" />
+      <text x="410" y="60" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--teal)">
         Wrap-around (GPU 3 → GPU 0): All 4 links active simultaneously — zero central bottleneck
       </text>
 
-      {/* 4-GPU worked trace table (t = 0..5) */}
+      {/* Complete 6-step concrete trace table */}
       <line x1="20" y1="74" x2="800" y2="74" stroke="var(--border)" strokeWidth="1" />
-      <text x="24" y="88" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="22" y="90" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Step
       </text>
       {[0, 1, 2, 3].map((g) => (
-        <text key={`hdr-${g}`} x={122 + g * 134} y="88" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill={RANK_COLORS[g]}>
+        <text
+          key={`hdr-${g}`}
+          x={84 + g * 158 + 76}
+          y="90"
+          textAnchor="middle"
+          fontSize="8.6"
+          fontWeight="700"
+          fontFamily="var(--font-mono)"
+          fill={RANK_COLORS[g]}
+        >
           GPU {g}
         </text>
       ))}
-      <text x="796" y="88" textAnchor="end" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="798" y="90" textAnchor="end" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Phase
       </text>
+
+      {/* RS -> AG phase boundary divider */}
+      <line x1="20" y1="187" x2="800" y2="187" stroke="var(--teal-border)" strokeWidth="1" strokeDasharray="4 3" />
+
       {steps.map((st, idx) => {
-        const y = 105 + idx * 17;
+        const y = rowY(idx);
         return (
           <g key={st.t}>
-            <text x="24" y={y} fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text
+              x="22"
+              y={y + 12}
+              fontSize="8.4"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={st.mode === 'rs-done' ? 'var(--teal)' : st.mode === 'ag-done' ? 'var(--ok)' : 'var(--text)'}
+            >
               {st.t}
             </text>
-            {[st.g0, st.g1, st.g2, st.g3].map((val, g) => (
-              <text
-                key={`${st.t}-${g}`}
-                x={122 + g * 134}
-                y={y}
-                fontSize="8.4"
-                fontFamily="var(--font-mono)"
-                fill={idx === 2 ? 'var(--teal)' : idx === 3 ? 'var(--ok)' : 'var(--text-secondary)'}
-              >
-                {val}
-              </text>
-            ))}
-            <text x="796" y={y} textAnchor="end" fontSize="8.2" fill="var(--text-muted)">
+            {st.vecs.map((vec, g) => {
+              const bx = 84 + g * 158;
+              const hiIdx = st.hi[g];
+              const doneSet = st.done[g];
+              const boxFill =
+                st.mode === 'ag-done'
+                  ? 'var(--ok-soft)'
+                  : st.mode === 'rs-done'
+                    ? 'var(--teal-soft)'
+                    : 'var(--bg-subtle)';
+              const boxStroke =
+                st.mode === 'ag-done'
+                  ? 'var(--ok-border)'
+                  : st.mode === 'rs-done'
+                    ? 'var(--teal-border)'
+                    : 'var(--border)';
+              return (
+                <g key={`${st.t}-${g}`}>
+                  <rect x={bx} y={y} width="152" height="17" rx="4" fill={boxFill} stroke={boxStroke} strokeWidth="1" />
+                  <text
+                    x={bx + 76}
+                    y={y + 11.5}
+                    textAnchor="middle"
+                    fontSize="8"
+                    fontFamily="var(--font-mono)"
+                    fill="var(--text-secondary)"
+                  >
+                    [
+                    {vec.map((val, c) => {
+                      const isHi = c === hiIdx;
+                      const isDone = doneSet.includes(c);
+                      const fill =
+                        st.mode === 'ag-done'
+                          ? 'var(--ok)'
+                          : isHi && st.mode === 'rs'
+                            ? 'var(--accent)'
+                            : isHi && st.mode === 'rs-done'
+                              ? 'var(--teal)'
+                              : isHi && st.mode === 'ag'
+                                ? 'var(--ok)'
+                                : isDone
+                                  ? 'var(--teal)'
+                                  : 'var(--text-secondary)';
+                      return (
+                        <tspan key={c} fill={fill} fontWeight={isHi || st.mode === 'ag-done' ? 700 : 400}>
+                          {c > 0 ? ',' : ''}
+                          {val}
+                        </tspan>
+                      );
+                    })}
+                    ]
+                  </text>
+                </g>
+              );
+            })}
+            <text
+              x="798"
+              y={y + 12}
+              textAnchor="end"
+              fontSize="7.9"
+              fontWeight={st.mode === 'rs-done' || st.mode === 'ag-done' ? 700 : 400}
+              fontFamily="var(--font-mono)"
+              fill={st.mode === 'rs-done' ? 'var(--teal)' : st.mode === 'ag-done' ? 'var(--ok)' : 'var(--text-muted)'}
+            >
               {st.phase}
             </text>
           </g>
         );
       })}
+
+      {/* Legend & exact send rule */}
+      <text x="410" y="264" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Rule (GPU i → (i+1) mod 4): RS t=0..2 sends slot (i−t) mod 4 &amp; adds into recv slot · AG t=3..5 sends slot (i+4−t) mod 4 &amp; copies.
+      </text>
+      <text x="410" y="278" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        <tspan fill="var(--accent)" fontWeight="700">accent</tspan> = updated partial sum ·{' '}
+        <tspan fill="var(--teal)" fontWeight="700">teal</tspan> = completed Σ (1111/2222/3333/4444) ·{' '}
+        <tspan fill="var(--ok)" fontWeight="700">green</tspan> = copied via AllGather
+      </text>
+    </svg>
+  );
+}
+
+function RingVsTreeAllReduceSvg() {
+  const ringNodes = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+    const angle = (i * 2 * Math.PI) / 8 - Math.PI / 2;
+    return { i, x: 202 + Math.cos(angle) * 60, y: 120 + Math.sin(angle) * 60 };
+  });
+
+  const gx = (i: number) => 444 + i * 48;
+
+  const rhdStages: { label: string; size: string; pairs: [number, number][]; y: number; color: string }[] = [
+    { label: 'Hop 1', size: '±1 (Ψ/2)', pairs: [[0, 1], [2, 3], [4, 5], [6, 7]], y: 94, color: 'var(--accent)' },
+    { label: 'Hop 2', size: '±2 (Ψ/4)', pairs: [[0, 2], [1, 3], [4, 6], [5, 7]], y: 128, color: 'var(--teal)' },
+    { label: 'Hop 3', size: '±4 (Ψ/8)', pairs: [[0, 4], [1, 5], [2, 6], [3, 7]], y: 162, color: 'var(--purple)' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 264"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison on 8 GPUs of Ring AllReduce taking 14 sequential latency hops versus Recursive Halving-Doubling and Double-Binary-Tree taking 6 latency hops with the same ~2Ψ transfer volume"
+    >
+      {/* Left panel: Ring AllReduce on 8 GPUs */}
+      <rect x="6" y="4" width="394" height="256" rx="10" fill="var(--bg-elevated)" stroke="var(--warn-border)" strokeWidth="1.5" />
+      <text x="22" y="25" fontSize="10.8" fontWeight="700" fill="var(--warn)">
+        Ring AllReduce (N = 8 GPUs)
+      </text>
+      <text x="22" y="40" fontSize="8.3" fill="var(--text-muted)">
+        Sequential pipeline: each chunk walks all 7 hops in RS + 7 in AG
+      </text>
+
+      {ringNodes.map((n, idx) => {
+        const next = ringNodes[(idx + 1) % 8];
+        return (
+          <line
+            key={`rl-${idx}`}
+            x1={n.x}
+            y1={n.y}
+            x2={next.x}
+            y2={next.y}
+            stroke="var(--warn)"
+            strokeWidth="2"
+          />
+        );
+      })}
+      {ringNodes.map((n) => (
+        <g key={`rn-${n.i}`}>
+          <circle cx={n.x} cy={n.y} r="13" fill="var(--bg-subtle)" stroke="var(--warn)" strokeWidth="1.6" />
+          <text x={n.x} y={n.y + 3.5} textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            G{n.i}
+          </text>
+        </g>
+      ))}
+      <text x="202" y="114" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        7 RS + 7 AG
+      </text>
+      <text x="202" y="128" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        14 Hops
+      </text>
+
+      <rect x="20" y="198" width="366" height="48" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="32" y="214" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Latency:  2(N−1) = 14 hops   ·   O(N)
+      </text>
+      <text x="32" y="227" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Volume:   2((N−1)/N)Ψ = 1.75Ψ  (≈ 2Ψ)
+      </text>
+      <text x="32" y="240" fontSize="8.1" fontWeight="700" fill="var(--warn)">
+        Best: Large messages / low N (bandwidth-bound)
+      </text>
+
+      {/* Right panel: Rabenseifner / Double-Binary-Tree on 8 GPUs */}
+      <rect x="414" y="4" width="400" height="256" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="430" y="25" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        Tree / Halving-Doubling (N = 8 GPUs)
+      </text>
+      <text x="430" y="40" fontSize="8.3" fill="var(--text-muted)">
+        Logarithmic pairing: RS = 3 hops (Ψ/2+Ψ/4+Ψ/8 = 7/8 Ψ) + AG = 3 hops
+      </text>
+
+      {/* 8 GPU nodes header */}
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        <g key={`tn-${i}`}>
+          <line x1={gx(i)} y1="74" x2={gx(i)} y2="180" stroke="var(--border)" strokeWidth="1" strokeDasharray="3 3" />
+          <rect x={gx(i) - 13} y="53" width="26" height="20" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+          <text x={gx(i)} y="66.5" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            G{i}
+          </text>
+        </g>
+      ))}
+
+      {rhdStages.map((st) => (
+        <g key={st.label}>
+          {st.pairs.map(([a, b], pIdx) => {
+            const x1 = gx(a);
+            const x2 = gx(b);
+            const arcH = st.label === 'Hop 1' ? 12 : st.label === 'Hop 2' ? 16 : 20;
+            return (
+              <g key={`${st.label}-${pIdx}`}>
+                <path
+                  d={`M ${x1} ${st.y} Q ${(x1 + x2) / 2} ${st.y + arcH} ${x2} ${st.y}`}
+                  fill="none"
+                  stroke={st.color}
+                  strokeWidth="1.7"
+                />
+                <circle cx={x1} cy={st.y} r="3" fill={st.color} />
+                <circle cx={x2} cy={st.y} r="3" fill={st.color} />
+              </g>
+            );
+          })}
+          <rect x="424" y={st.y - 17} width="96" height="14" rx="3" fill="var(--bg-elevated)" />
+          <text x="428" y={st.y - 7} fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill={st.color}>
+            {st.label} {st.size}
+          </text>
+        </g>
+      ))}
+
+      <text x="614" y="191" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--ok)">
+        RS (3) + AG mirror (3) = 6 hops (2.3× vs Ring at N=8; 102× at N=1024)
+      </text>
+
+      <rect x="428" y="198" width="372" height="48" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="440" y="214" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Latency:  2 log₂(N) = 6 hops   ·   O(log N)
+      </text>
+      <text x="440" y="227" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Volume:   1.75Ψ (RHD) · 2Ψ (NCCL 2×Tree, Ψ/2 each)
+      </text>
+      <text x="440" y="240" fontSize="8.1" fontWeight="700" fill="var(--ok)">
+        Best: Small messages / large N (latency-bound)
+      </text>
     </svg>
   );
 }
@@ -975,7 +1289,7 @@ export const collectivesAndZeroFsdpTopic: Topic = {
                     <div className="panel-box-title">Wall 2 · Compute Time &amp; MFU vs. HFU</div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       Model FLOPs: <MathFormula tex="C \approx 6 \cdot N \cdot D" /> (70B × 15T tokens ={' '}
-                      <span className="mono">6.3×10²⁴</span>, ~577 yrs on 1 H100).{' '}
+                      <span className="mono">6.3×10²⁴</span>, ~505 yrs on 1 H100 @ 40% MFU).{' '}
                       <strong>MFU</strong> = <span className="mono">(6·N·tokens/step_s) / (P·Peak)</span> measures
                       useful model FLOPs; <strong>HFU</strong> counts extra activation-recompute FLOPs too.
                     </div>
@@ -1001,9 +1315,10 @@ export const collectivesAndZeroFsdpTopic: Topic = {
                 <li>
                   <strong>The Wall-Clock Compute Wall:</strong> Forward pass uses ~2 FLOPs per parameter per token
                   and backward uses ~4 FLOPs (2 for input gradients + 2 for weight gradients), totaling{' '}
-                  <code>6 N D</code> FLOPs. Training Llama-3-70B on 15T tokens requires ~6.3 × 10²⁴ FLOPs; even at
-                  40% <strong>Model FLOPs Utilization (MFU)</strong> on an H100 (396 TFLOPS effective), one GPU
-                  would run for ~500 years. Scaling to 8,192 GPUs brings wall-clock time down to ~3 weeks.
+                  <code>6 N D</code> FLOPs. Training Llama-3-70B on 15T tokens requires <code>6.3 × 10²⁴</code> FLOPs; at
+                  <strong>40% Model FLOPs Utilization (MFU)</strong> on an H100 (<code>0.40 × 989 ≈ 396 TFLOPS</code>{' '}
+                  effective), one GPU would run for <strong>~505 years</strong>. Scaling to 8,192 GPUs brings wall-clock
+                  time down to ~3.2 weeks (vs. ~577 years at 35% MFU on 1 GPU).
                 </li>
               </ul>
               <Callout kind="invariant" title="Static Memory Rule of Thumb">
@@ -1210,18 +1525,51 @@ export const collectivesAndZeroFsdpTopic: Topic = {
                 handle <code>2·N·Ψ</code> bytes—an O(N) bottleneck that collapses past ~8 nodes.
               </p>
               <p>
-                In <strong>Ring AllReduce</strong> (proven bandwidth-optimal by Patarasuk &amp; Yuan, 2009), every
-                GPU’s outbound link stays 100% saturated during both the <code>N−1</code> ReduceScatter steps and the{' '}
-                <code>N−1</code> AllGather steps. Even if you scale from <code>N = 8</code> to <code>N = 1,024</code>{' '}
-                GPUs, the bandwidth-bound transfer volume per GPU barely moves from <code>1.75Ψ</code> to{' '}
+                <strong>Step-by-step concrete 4-GPU trace</strong> (every cell matches the diagram above): start with{' '}
+                <code>G0=[1,2,3,4]</code>, <code>G1=[10,20,30,40]</code>, <code>G2=[100,200,300,400]</code>,{' '}
+                <code>G3=[1000,2000,3000,4000]</code>. Each step sends 1 slot clockwise (<code>i → (i+1) mod 4</code>):
+              </p>
+              <ul>
+                <li>
+                  <strong>RS t=0 (add):</strong> <code>G0[0]=1→G1</code> (G1 gets <code>11</code>),{' '}
+                  <code>G1[1]=20→G2</code> (G2 gets <code>220</code>), <code>G2[2]=300→G3</code> (G3 gets{' '}
+                  <code>3300</code>), <code>G3[3]=4000→G0</code> (G0 gets <code>4004</code>).
+                </li>
+                <li>
+                  <strong>RS t=1 (add):</strong> Forward the newly summed slots: <code>G0[3]=4004→G1</code>{' '}
+                  (<code>4044</code>), <code>G1[0]=11→G2</code> (<code>111</code>), <code>G2[1]=220→G3</code>{' '}
+                  (<code>2220</code>), <code>G3[2]=3300→G0</code> (<code>3303</code>).
+                </li>
+                <li>
+                  <strong>RS t=2 (add → 1 final Σ/GPU):</strong> <code>G0[2]=3303→G1</code> (<strong><code>3333</code></strong>),{' '}
+                  <code>G1[3]=4044→G2</code> (<strong><code>4444</code></strong>), <code>G2[0]=111→G3</code>{' '}
+                  (<strong><code>1111</code></strong>), <code>G3[1]=2220→G0</code> (<strong><code>2222</code></strong>).
+                </li>
+                <li>
+                  <strong>AG t=3 (overwrite):</strong> Broadcast each completed Σ clockwise: <code>G0[1]=2222→G1</code>,{' '}
+                  <code>G1[2]=3333→G2</code>, <code>G2[3]=4444→G3</code>, <code>G3[0]=1111→G0</code>.
+                </li>
+                <li>
+                  <strong>AG t=4 (overwrite):</strong> <code>G0[0]=1111→G1</code>, <code>G1[1]=2222→G2</code>,{' '}
+                  <code>G2[2]=3333→G3</code>, <code>G3[3]=4444→G0</code> (3 of 4 slots complete on every GPU).
+                </li>
+                <li>
+                  <strong>AG t=5 (overwrite → done):</strong> <code>G0[3]=4444→G1</code>, <code>G1[0]=1111→G2</code>,{' '}
+                  <code>G2[1]=2222→G3</code>, <code>G3[2]=3333→G0</code>. Every GPU now holds{' '}
+                  <strong><code>[1111, 2222, 3333, 4444]</code></strong>!
+                </li>
+              </ul>
+              <p>
+                In general (Patarasuk &amp; Yuan, 2009), every link stays 100% saturated for both{' '}
+                <code>N−1</code> RS hops and <code>N−1</code> AG hops. Even scaling from <code>N = 8</code> to{' '}
+                <code>N = 1,024</code> GPUs, transfer volume per GPU barely moves from <code>1.75Ψ</code> to{' '}
                 <code>1.998Ψ</code>!
               </p>
               <Callout kind="pitfall" title="The Latency Catch: O(N) Hops for Small Messages">
                 Look closely at the second term: <code>2(N−1)α</code>, where <code>α</code> is per-hop network
                 latency (~2–10 µs). On 1,024 GPUs, 2,046 sequential ring hops take ~10–20 ms even for a 1 KB tensor!
-                That is why <strong>NCCL automatically switches to Double-Binary-Tree AllReduce</strong> (same{' '}
-                <code>2Ψ</code> bandwidth, but only <code>O(log N)</code> latency hops) for large GPU counts or small
-                messages.
+                See the next slide for how <strong>Double-Binary-Tree &amp; Rabenseifner AllReduce</strong> slash
+                latency from <code>O(N)</code> to <code>O(log N)</code>.
               </Callout>
             </>
           ),
@@ -1235,6 +1583,99 @@ export const collectivesAndZeroFsdpTopic: Topic = {
             },
           ],
           terms: ['Ring AllReduce', 'Parameter Server', 'Double-Binary-Tree AllReduce'],
+        },
+        {
+          id: 'ml-dist-ring-vs-tree-allreduce',
+          title: 'Ring vs. Double-Binary-Tree & Rabenseifner AllReduce',
+          subtitle: 'Why both transfer ~2Ψ bytes—yet NCCL switches to Tree when latency dominates at large N or small tensors',
+          tag: 'Algorithm Trade-off',
+          fragments: 2,
+          takeaway:
+            'Ring and Tree/Rabenseifner both move ≈2Ψ bytes per GPU, but Ring takes 2(N−1) latency hops while Tree/RHD takes 2 log₂(N)—so NCCL picks Tree for latency-bound small messages and Ring for bandwidth-bound large tensors.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <RingVsTreeAllReduceSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="keep">
+                  <div className="panel-box">
+                    <div className="panel-box-title">Why Latency Wins at Small Messages / Large N</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                      Total time is <MathFormula tex="\text{latency} + \text{volume}/B" />. When{' '}
+                      <span className="mono">Ψ</span> is tiny (e.g., LayerNorm scales or loss sync) or{' '}
+                      <span className="mono">N = 1,024</span>, the <span className="mono">α</span> term dominates:{' '}
+                      <strong>14 vs. 6 hops</strong> at N=8, <strong>126 vs. 12</strong> at N=64, and{' '}
+                      <strong>2,046 vs. 20</strong> at N=1,024 (<strong>102× fewer hops!</strong>).
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="keep">
+                  <div className="panel-box">
+                    <div className="panel-box-title">How NCCL Picks Ring vs. Tree at Runtime</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                      <strong>Large buckets (tens–hundreds MB, low N):</strong> NCCL chooses <strong>Ring</strong>{' '}
+                      (perfect pipelining, minimal coordination overhead). <strong>Small tensors or high N:</strong>{' '}
+                      NCCL switches to <strong>Double-Binary-Tree</strong> (two complementary trees carrying{' '}
+                      <span className="mono">Ψ/2</span> each so leaves of A are internal nodes of B — full{' '}
+                      <span className="mono">2Ψ</span> bandwidth with zero root bottleneck!).
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                A common misconception is that Ring AllReduce always wins because it is bandwidth-optimal. That is
+                only true in the <strong>bandwidth-bound regime</strong> (large tensor <code>Ψ</code> relative to{' '}
+                <code>N · α · B</code>). Comparing Ring against logarithmic algorithms on <strong>8 GPUs</strong>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Ring AllReduce:</strong> <code>N−1 = 7</code> ReduceScatter hops + <code>7</code> AllGather
+                  hops = <strong><code>2(N−1) = 14</code> sequential latency hops</strong>. Volume per GPU is{' '}
+                  <code>2((8−1)/8)Ψ = 1.75Ψ</code>.
+                </li>
+                <li>
+                  <strong>Rabenseifner (Recursive Halving-Doubling, power-of-2 N):</strong> In ReduceScatter, each GPU
+                  exchanges <code>Ψ/2</code> at stride 1, <code>Ψ/4</code> at stride 2, and <code>Ψ/8</code> at stride
+                  4—totaling <code>7/8 Ψ</code> in just <strong>3 hops</strong>! Mirroring for AllGather finishes in{' '}
+                  <strong><code>2 log₂(8) = 6</code> hops</strong> with the <em>exact same</em>{' '}
+                  <code>1.75Ψ</code> lower-bound volume.
+                </li>
+                <li>
+                  <strong>NCCL Double-Binary-Tree:</strong> Unlike a naive single binary tree (where the root is
+                  bottlenecked at <code>2Ψ</code> while leaves sit half-idle), overlaying <em>two</em> edge-disjoint
+                  binary trees (each carrying <code>Ψ/2</code>) makes every GPU a leaf in one tree and an interior node
+                  in the other—achieving full <code>2Ψ</code> full-duplex throughput AND <code>O(log N)</code> latency
+                  for arbitrary non-power-of-2 cluster sizes!
+                </li>
+              </ul>
+              <Callout kind="production" title="Tuning Heuristic: NCCL_ALGO=Ring|Tree">
+                By default NCCL automatically picks between <code>Tree</code>, <code>Ring</code>, and{' '}
+                <code>CollNet</code> (SHARP) using an internal cost model over message size and node count. You rarely
+                override <code>NCCL_ALGO</code> manually unless benchmarking reveals a crossover mismatch on a custom
+                fabric.
+              </Callout>
+            </>
+          ),
+          references: [
+            {
+              label: 'Massively Parallel Allreduce with Double Binary Trees',
+              authors: 'S. Jeaugey (NVIDIA)',
+              venue: 'NVIDIA Technical Blog / NCCL 2.4',
+              year: 2019,
+              note: 'Explains why NCCL pairs two complementary binary trees to achieve full-duplex bandwidth with O(log N) latency.',
+            },
+            {
+              label: 'Optimization of Collective Reduction Operations',
+              authors: 'R. Rabenseifner',
+              venue: 'International Conference on Computational Science (ICCS)',
+              year: 2004,
+              note: 'Introduces recursive halving-doubling achieving 2((N−1)/N)Ψ bandwidth with 2 log₂(N) latency steps.',
+            },
+          ],
+          terms: ['Double-Binary-Tree AllReduce', 'Rabenseifner Algorithm', 'Recursive Halving-Doubling'],
         },
         {
           id: 'ml-dist-concept-check',

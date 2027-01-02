@@ -32,6 +32,54 @@ def gf256_inv_const_time(a: int) -> int:
         res = gf256_mul(res, sq)    # multiply a^2 * a^4 * ... * a^128
     return res                      # 0 -> 0 safely, nonzero a -> a^-1`;
 
+function Gf256XtimeSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 176"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Visual walkthrough of xtime in GF(2^8) showing multiplying a byte by x via left shift and conditional XOR with 0x1b when bit 7 overflows"
+    >
+      <rect x="12" y="10" width="796" height="156" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="26" y="32" fontSize="11" fontWeight="700" fill="var(--accent)">
+        What Is xtime(a)?  Multiplying an 8-Bit Polynomial by x mod (x⁸ + x⁴ + x³ + x + 1)
+      </text>
+
+      {/* Case 1: No overflow */}
+      <rect x="26" y="46" width="372" height="106" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
+      <text x="40" y="66" fontSize="10" fontWeight="700" fill="var(--teal)">
+        Case A: Bit 7 = 0 (No Overflow!)
+      </text>
+      <text x="40" y="88" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        a = 0x57 = 0101 0111   (x⁶+x⁴+x²+x+1)
+      </text>
+      <text x="40" y="108" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        a &lt;&lt; 1   = 1010 1110 = 0xae
+      </text>
+      <rect x="40" y="119" width="344" height="23" rx="5" fill="var(--bg-elevated)" stroke="var(--teal-border)" />
+      <text x="212" y="134" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        Highest term is x⁷ (&lt; x⁸) → Done! xtime(0x57) = 0xae
+      </text>
+
+      {/* Case 2: Overflow -> XOR 0x1b */}
+      <rect x="422" y="46" width="372" height="106" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="436" y="66" fontSize="10" fontWeight="700" fill="var(--warn)">
+        Case B: Bit 7 = 1 (x⁸ Overflows → XOR 0x1b!)
+      </text>
+      <text x="436" y="88" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        a = 0xae = 1010 1110   (bit 7 is 1!)
+      </text>
+      <text x="436" y="108" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        (a&lt;&lt;1)&amp;0xff = 0101 1100  ⊕  0001 1011 (0x1b)
+      </text>
+      <rect x="436" y="119" width="344" height="23" rx="5" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
+      <text x="608" y="134" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Replace x⁸ with x⁴+x³+x+1 → xtime(0xae) = 0x47
+      </text>
+    </svg>
+  );
+}
+
 function PclmulVsPshufbSvg() {
   return (
     <svg
@@ -46,10 +94,10 @@ function PclmulVsPshufbSvg() {
         SIMD PSHUFB: 4-Bit Nibble Split (GF(2⁸) Vectors)
       </text>
       <rect x="28" y="46" width="356" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="40" y="63" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        Byte b = (b_hi ≪ 4) ⊕ b_lo   (two 4-bit nibbles)
+      <text x="40" y="63" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
+        Byte b = (b_hi ≪ 4) ⊕ b_lo   (two 4-bit halves)
       </text>
-      <text x="40" y="79" fontSize="9" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="40" y="79" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--teal)">
         c ⊗ b = TBL_hi[b_hi] ⊕ TBL_lo[b_lo]   (𝔽₂-linear!)
       </text>
 
@@ -57,11 +105,11 @@ function PclmulVsPshufbSvg() {
       <text x="40" y="114" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         AVX2: 32 bytes/instr in XMM/YMM registers!
       </text>
-      <text x="40" y="131" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="40" y="131" fontSize="8.5" fill="var(--text-secondary)">
         Zero RAM loads → immune to L1 cache-timing leaks!
       </text>
 
-      <text x="28" y="168" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="28" y="168" fontSize="8.9" fill="var(--text-muted)">
         Used by: ISA-L Reed–Solomon, Ceph, AES-NI / vpaes
       </text>
 
@@ -71,10 +119,10 @@ function PclmulVsPshufbSvg() {
         Hardware Carryless Mul: PCLMULQDQ / PMULL
       </text>
       <rect x="436" y="46" width="356" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="448" y="63" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="448" y="63" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
         A(x), B(x) ∈ 𝔽₂[x] (64-bit) → 127-bit A(x)·B(x)
       </text>
-      <text x="448" y="79" fontSize="9" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="448" y="79" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--purple)">
         Zero carry chain (pure XOR array in 1–3 cycles)
       </text>
 
@@ -82,12 +130,155 @@ function PclmulVsPshufbSvg() {
       <text x="448" y="114" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         2-Step Barrett Reduction mod f(x) (degree 64/128)
       </text>
-      <text x="448" y="131" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="448" y="131" fontSize="8.5" fill="var(--text-secondary)">
         10+ GB/s CRC folding &amp; AES-GCM GHASH (GF(2¹²⁸))
       </text>
 
-      <text x="436" y="168" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        AVX-512 GFNI (VGF2P8AFFINEQB): 64-byte GF(2⁸) in 1 op!
+      <text x="436" y="168" fontSize="8.9" fill="var(--text-muted)">
+        AVX-512 GFNI (VGF2P8AFFINEQB): 64 bytes in 1 op!
+      </text>
+    </svg>
+  );
+}
+
+function NttRootsPrimerSvg() {
+  const pts = [
+    { label: 'ω⁰ = 1', x: 184, y: 108, tx: 204, ty: 112, anchor: 'start' as const, color: 'var(--ok)' },
+    { label: 'ω¹ = 4', x: 122, y: 46, tx: 122, ty: 34, anchor: 'middle' as const, color: 'var(--purple)' },
+    { label: 'ω² = 16 ≡ −1', x: 60, y: 108, tx: 54, ty: 128, anchor: 'middle' as const, color: 'var(--accent)' },
+    { label: 'ω³ = 13 ≡ −4', x: 122, y: 170, tx: 122, ty: 188, anchor: 'middle' as const, color: 'var(--teal)' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Unit-circle analogy comparing 4th roots of unity in F_17 with complex roots e to the minus 2 pi i over 4 and explaining bit-reversal butterfly halving"
+    >
+      {/* Left: 4th roots on a clock */}
+      <rect x="12" y="10" width="276" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="150" y="29" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">
+        4th Roots of Unity in 𝔽₁₇ (ω = 4)
+      </text>
+      <circle cx="122" cy="108" r="62" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="4 3" />
+      <line x1="60" y1="108" x2="184" y2="108" stroke="var(--border)" strokeWidth="1" />
+      <line x1="122" y1="46" x2="122" y2="170" stroke="var(--border)" strokeWidth="1" />
+      {pts.map((p) => (
+        <g key={p.label}>
+          <circle cx={p.x} cy={p.y} r="7" fill={p.color} />
+          <text x={p.tx} y={p.ty} textAnchor={p.anchor} fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill={p.color}>
+            {p.label}
+          </text>
+        </g>
+      ))}
+      <text x="122" y="111" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        × 4 (mod 17)
+      </text>
+
+      {/* Right: FFT vs NTT + Why Bit-Reversal */}
+      <rect x="304" y="10" width="504" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="320" y="32" fontSize="10.8" fontWeight="700" fill="var(--teal)">
+        Why ω Works Just Like Complex i in the Classic FFT
+      </text>
+
+      <rect x="320" y="44" width="472" height="58" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="334" y="63" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        Complex FFT (floats):  i¹=i,  i²=−1,  i³=−i,  i⁴=1   (drift risk!)
+      </text>
+      <text x="334" y="83" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Finite-Field NTT (𝔽₁₇): 4¹=4,  4²≡−1, 4³≡−4, 4⁴≡1  (100% EXACT!)
+      </text>
+      <text x="334" y="96" fontSize="8.2" fill="var(--text-muted)">
+        Because ω^(n/2) ≡ −1, pairs share the same square: (ω^k)² = (−ω^k)² — cutting work in half at every level!
+      </text>
+
+      <rect x="320" y="112" width="472" height="62" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="334" y="131" fontSize="9.3" fontWeight="700" fill="var(--ok)">
+        Bit-Reversal Splits Even &amp; Odd Terms Before Butterflies
+      </text>
+      <text x="334" y="149" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
+        a(x) = (a₀ + a₂x²) + x·(a₁ + a₃x²)   →   [a₀, a₂, a₁, a₃] = [1, 3, 2, 4]
+      </text>
+      <text x="334" y="165" fontSize="8.4" fill="var(--text-secondary)">
+        Inverse NTT (INTT): swap ω for ω⁻¹ mod p, then multiply every output by n⁻¹ mod p!
+      </text>
+    </svg>
+  );
+}
+
+function FrobeniusAndTowerSvg() {
+  const levels = [
+    { name: 'GF(2)', bits: '1 bit', elems: '2', color: 'var(--text-muted)', bg: 'var(--bg-subtle)' },
+    { name: 'GF(2²)', bits: '2 bits', elems: '4', color: 'var(--teal)', bg: 'var(--teal-soft)' },
+    { name: 'GF(2⁴)', bits: '4 bits', elems: '16', color: 'var(--accent)', bg: 'var(--accent-soft)' },
+    { name: 'GF(2⁸)', bits: '8 bits', elems: '256', color: 'var(--ok)', bg: 'var(--ok-soft)' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 180"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Freshman's Dream binomial cancellation in characteristic 2 and the GF(2) to GF(2^8) subfield tower diagram showing GF(2^3) does not embed in GF(2^8)"
+    >
+      {/* Left: Freshman's Dream */}
+      <rect x="12" y="10" width="356" height="160" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="26" y="32" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        Frobenius Map Φ(x) = xᵖ  (“Freshman’s Dream”)
+      </text>
+      <text x="26" y="54" fontSize="8.8" fill="var(--text-secondary)">
+        Characteristic p = smallest positive p with 1+1+…+1 = 0.
+      </text>
+      <rect x="26" y="64" width="328" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="190" y="83" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Mod 2:  (a + b)² = a² + 2ab + b² = a² + b²
+      </text>
+      <text x="190" y="100" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+        (2 ≡ 0 cancels the middle cross term!)
+      </text>
+      <text x="26" y="130" fontSize="8.8" fill="var(--text-secondary)">
+        General prime p: every middle C(p, i) ≡ 0 (mod p),
+      </text>
+      <text x="26" y="148" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        so (a + b)ᵖ = aᵖ + bᵖ  and  (ab)ᵖ = aᵖbᵖ!
+      </text>
+
+      {/* Right: Tower Lattice */}
+      <rect x="384" y="10" width="424" height="160" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="398" y="32" fontSize="10.8" fontWeight="700" fill="var(--teal)">
+        Tower Subfields:  GF(2ᵈ) ⊂ GF(2ᵏ)  ⟺  d divides k
+      </text>
+
+      {levels.map((lv, i) => {
+        const x = 400 + i * 100;
+        return (
+          <g key={lv.name}>
+            <rect x={x} y="52" width="84" height="58" rx="7" fill={lv.bg} stroke={lv.color} strokeWidth="1.5" />
+            <text x={x + 42} y="73" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill={lv.color}>
+              {lv.name}
+            </text>
+            <text x={x + 42} y="89" textAnchor="middle" fontSize="8.2" fill="var(--text)">
+              {lv.bits}
+            </text>
+            <text x={x + 42} y="102" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
+              {lv.elems} elems
+            </text>
+            {i < levels.length - 1 && (
+              <text x={x + 92} y="85" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text-muted)">
+                ⊂
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      <rect x="400" y="124" width="392" height="32" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="596" y="138" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--warn)">
+        1 | 2 | 4 | 8 all divide 8 → valid tower for AES hardware!
+      </text>
+      <text x="596" y="151" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        Does GF(2³) sit inside GF(2⁸)? NO — because 3 does NOT divide 8!
       </text>
     </svg>
   );
@@ -99,7 +290,7 @@ function ZkFieldsComparisonSvg() {
       name: 'Goldilocks',
       prime: '2⁶⁴ − 2³² + 1',
       twoAdic: '2³² NTT roots',
-      fastTrick: 'φ² ≡ φ − 1, φ³ ≡ −1 (φ = 2³²)',
+      fastTrick: 'φ² ≡ φ − 1, φ³ ≡ −1',
       engine: 'Plonky2, Polygon zkEVM',
       color: 'var(--accent)',
       bg: 'var(--accent-soft)',
@@ -108,7 +299,7 @@ function ZkFieldsComparisonSvg() {
       name: 'BabyBear',
       prime: '2³¹ − 2²⁷ + 1',
       twoAdic: '2²⁷ NTT roots',
-      fastTrick: 'Fits 31b → 8× AVX2 u32 lanes',
+      fastTrick: '31b → 8× AVX2 u32 lanes',
       engine: 'Plonky3, RISC Zero, SP1',
       color: 'var(--teal)',
       bg: 'var(--teal-soft)',
@@ -117,7 +308,7 @@ function ZkFieldsComparisonSvg() {
       name: 'Mersenne-31',
       prime: '2³¹ − 1',
       twoAdic: 'Circle group (2³¹)',
-      fastTrick: '2³¹ ≡ 1: bit-mask add/fold!',
+      fastTrick: '2³¹ ≡ 1: bit-mask fold!',
       engine: 'Circle STARKs (Stwo)',
       color: 'var(--purple)',
       bg: 'var(--purple-soft)',
@@ -126,7 +317,7 @@ function ZkFieldsComparisonSvg() {
       name: 'Binius Tower',
       prime: 'GF(2¹²⁸) tower',
       twoAdic: 'Additive FFT',
-      fastTrick: '1-bit VM cells + PCLMULQDQ',
+      fastTrick: '1-bit flags + PCLMULQDQ',
       engine: 'Irreducible Binius',
       color: 'var(--ok)',
       bg: 'var(--ok-soft)',
@@ -153,14 +344,14 @@ function ZkFieldsComparisonSvg() {
             <text x={x + 92} y="68" textAnchor="middle" fontSize="11" fontWeight="700" fill={f.color}>
               {f.name}
             </text>
-            <text x={x + 92} y="88" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x={x + 92} y="88" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               {f.prime}
             </text>
             <line x1={x + 14} y1="98" x2={x + 170} y2="98" stroke="var(--border)" />
             <text x={x + 92} y="116" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
               {f.twoAdic}
             </text>
-            <text x={x + 92} y="136" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x={x + 92} y="136" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
               {f.fastTrick}
             </text>
             <text x={x + 92} y="158" textAnchor="middle" fontSize="8" fontWeight="700" fill={f.color}>
@@ -207,6 +398,7 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             'In GF(2⁸), every byte encodes a degree-≤7 polynomial over 𝔽₂; addition is a single CPU XOR, and multiplying by x (xtime) shifts left 1 bit and conditionally XORs 0x1b (x⁴+x³+x+1) whenever bit 7 overflows.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Gf256XtimeSvg />
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title">AES Field: 0x11b (FIPS-197)</div>
@@ -224,7 +416,7 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     Storage systems often pick <MathFormula tex="f_{\text{RS}}(x) = x^8 + x^4 + x^3 + x^2 + 1" /> (
                     <code>0x11d</code>)—a <strong>primitive polynomial</strong> where <MathFormula tex="\alpha = x" />{' '}
-                    (<code>0x02</code>) itself has full order 255, simplifying Vandermonde exponent tables{' '}
+                    (<code>0x02</code>) itself has full order 255, simplifying exponent tables{' '}
                     <MathFormula tex="\alpha^0, \alpha^1, \dots, \alpha^{254}" />!
                   </p>
                 </div>
@@ -253,7 +445,7 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                     },
                     {
                       title: 'Timing-safe a^254 inversion',
-                      lines: [14, 15, 16, 17, 18, 19, 20],
+                      lines: [14, 15, 16, 17, 18, 19, 20, 21],
                       tag: 'Fermat FLT',
                       explanation:
                         'Because |GF(2⁸)×| = 255, Lagrange/Fermat gives a²⁵⁵ = 1 ⇒ a⁻¹ = a²⁵⁴ = a^(2+4+8+16+32+64+128) in 7 fixed iterations!',
@@ -272,11 +464,38 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how clean polynomial division is over <MathFormula tex="\mathbb{F}_2" />: there is no borrowing or
-              carrying, and subtraction is identical to addition (<code>^</code>). That is why hardware Galois arithmetic
-              uses far fewer transistors than integer multipliers!
-            </p>
+            <>
+              <p>
+                Now let&apos;s scale the tiny 4-element field <MathFormula tex="GF(4)" /> right up to real 8-bit bytes:{' '}
+                <MathFormula tex="GF(2^8)" />. Each bit in a byte is simply one polynomial coefficient—for example,{' '}
+                <code>0x57</code> in binary is <code>0101 0111</code>, which stands for{' '}
+                <MathFormula tex="x^6 + x^4 + x^2 + x + 1" />. Addition (and subtraction!) is a single carry-free CPU{' '}
+                <code>XOR</code> instruction because <code>1 + 1 = 0</code> mod 2.
+              </p>
+              <p>
+                To multiply arbitrary bytes, we only need one building block called <strong><code>xtime</code></strong>
+                —multiplying a polynomial by <code>x</code>. Trace both cases in the top diagram! On the left,{' '}
+                <code>0x57</code> has bit 7 equal to <code>0</code>, so shifting left by 1 bit produces{' '}
+                <code>0xae</code> with no overflow. On the right, <code>0xae</code> has bit 7 equal to <code>1</code>,
+                meaning shifting left creates an illegal <MathFormula tex="x^8" /> term! Just like wrapping around mod
+                5, AES replaces <MathFormula tex="x^8" /> with <MathFormula tex="x^4 + x^3 + x + 1" /> (<code>0x1b</code>)
+                via one XOR, landing on <code>0x47</code>.
+              </p>
+              <p>
+                Notice the two standard irreducible polynomials in the cards below: <strong>AES</strong> picked{' '}
+                <code>0x11b</code> (the lowest-weight irreducible degree-8 polynomial), while storage systems like{' '}
+                <strong>ISA-L</strong> and <strong>Ceph</strong> often pick <code>0x11d</code> because <code>0x02</code>{' '}
+                (<MathFormula tex="x" />) generates all 255 nonzero bytes directly. Step through Fragment 1&apos;s
+                Python code: <code>gf256_mul</code> is literally shift-and-XOR Russian peasant multiplication in
+                polynomials, and <code>gf256_inv_const_time</code> turns Lagrange&apos;s theorem into a 7-iteration
+                inverse with zero branches!
+              </p>
+              <p>
+                Before moving on, double-check Fragment 2&apos;s hand trace: <code>0x83</code> has bits 7, 1, and 0 set,
+                so <code>0x57 ⊗ 0x83</code> XORs <code>x⁷·0x57 = 0x38</code>, <code>x¹·0x57 = 0xae</code>, and{' '}
+                <code>x⁰·0x57 = 0x57</code> to get <code>0xc1</code>—no carries, no borrows!
+              </p>
+            </>
           ),
           terms: ['AES Irreducible Polynomial (0x11b)'],
         },
@@ -292,24 +511,24 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <StateTrace
                 title="Polynomial EEA Trace: Computing (x² + 1)⁻¹ in GF(2⁴) = 𝔽₂[x] / (x⁴ + x + 1)"
-                columns={['r(x) = a·s + b·t', 'q(x) = old_r // r', 'Bézout coeff t(x)']}
+                columns={['Variable', 'Polynomial in 𝔽₂[x]', 'Change vs Previous']}
                 steps={[
                   {
                     label: 'Init',
                     summary: 'Initialize a = x⁴+x+1 (t₀ = 0) and b = x²+1 (t₁ = 1).',
                     state: {
-                      'r(x) = a·s + b·t': 'old_r = x⁴+x+1,  r = x²+1',
-                      'q(x) = old_r // r': '—',
-                      'Bézout coeff t(x)': 'old_t = 0,  t = 1',
+                      'old_r, r': 'old_r = x⁴+x+1,  r = x²+1',
+                      'quotient q = old_r // r': '—',
+                      'old_t, t (Bézout coeff)': 'old_t = 0,  t = 1',
                     },
                   },
                   {
                     label: 'Div 1: deg 4 ÷ deg 2',
                     summary: '(x⁴+x+1) = (x²+1)(x²+1) + x, so q₁ = x²+1, r₂ = x, t₂ = 0 ⊕ (x²+1)·1 = x²+1.',
                     state: {
-                      'r(x) = a·s + b·t': 'old_r = x²+1,  r = x',
-                      'q(x) = old_r // r': 'x² + 1',
-                      'Bézout coeff t(x)': 'old_t = 1,  t = x² + 1',
+                      'old_r, r': 'old_r = x²+1,  r = x',
+                      'quotient q = old_r // r': 'x² + 1',
+                      'old_t, t (Bézout coeff)': 'old_t = 1,  t = x² + 1',
                     },
                   },
                   {
@@ -317,9 +536,9 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                     summary: '(x²+1) = x·x + 1, so q₂ = x, r₃ = 1, t₃ = 1 ⊕ x(x²+1) = x³ + x + 1.',
                     status: 'ok',
                     state: {
-                      'r(x) = a·s + b·t': 'old_r = x,  r = 1  (GCD = 1!)',
-                      'q(x) = old_r // r': 'x',
-                      'Bézout coeff t(x)': 'old_t = x²+1,  t = x³ + x + 1',
+                      'old_r, r': 'old_r = x,  r = 1  (GCD = 1!)',
+                      'quotient q = old_r // r': 'x',
+                      'old_t, t (Bézout coeff)': 'old_t = x²+1,  t = x³ + x + 1',
                     },
                   },
                   {
@@ -327,9 +546,9 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                     summary: 'r₄ = 0, returning t = x³ + x + 1. Check: (x²+1)(x³+x+1) = x⁵+x²+x+1 ≡ 1 mod (x⁴+x+1).',
                     status: 'ok',
                     state: {
-                      'r(x) = a·s + b·t': 'old_r = 1,  r = 0',
-                      'q(x) = old_r // r': 'x',
-                      'Bézout coeff t(x)': '(x² + 1)⁻¹ = x³ + x + 1  (0x0B) ✓',
+                      'old_r, r': 'old_r = 1,  r = 0',
+                      'quotient q = old_r // r': 'x',
+                      'old_t, t (Bézout coeff)': '(x² + 1)⁻¹ = x³ + x + 1  (0x0B) ✓',
                     },
                   },
                 ]}
@@ -345,13 +564,37 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Verify the last check by hand: <MathFormula tex="(x^2+1)(x^3+x+1) = x^5 + x^3 + x^2 + x^3 + x + 1 = x^5 + x^2 + x + 1" />{' '}
-              (since <MathFormula tex="x^3 + x^3 = 0" /> in <MathFormula tex="\mathbb{F}_2" />). Since{' '}
-              <MathFormula tex="x^4 \equiv x + 1" />, multiplying by <MathFormula tex="x" /> gives{' '}
-              <MathFormula tex="x^5 \equiv x^2 + x" />, which cancels <MathFormula tex="x^2 + x" /> to leave{' '}
-              <MathFormula tex="1" />!
-            </p>
+            <>
+              <p>
+                Suppose someone hands you an element in <MathFormula tex="GF(2^4) = \mathbb{F}_2[x]/(x^4 + x + 1)" />{' '}
+                and asks for its multiplicative inverse. How do you compute it algebraically without guessing all 15
+                nonzero elements? You run the exact same <strong>Extended Euclidean Algorithm (EEA)</strong> from
+                Chapter 5—just swapping integer division for polynomial long division over{' '}
+                <MathFormula tex="\mathbb{F}_2[x]" />!
+              </p>
+              <p>
+                Step through the trace one click at a time. At <strong>Init</strong>, we set our modulus{' '}
+                <code>old_r = x⁴ + x + 1</code> and target <code>r = x² + 1</code>, tracking the coefficient{' '}
+                <code>t</code> so that at every step <code>r ≡ t · (x² + 1) (mod x⁴ + x + 1)</code>. In{' '}
+                <strong>Div 1</strong>, divide <code>x⁴ + x + 1</code> by <code>x² + 1</code>: multiplying{' '}
+                <code>(x² + 1)(x² + 1)</code> gives <code>x⁴ + 1</code> (remember <code>x² + x² = 0</code> in mod 2!),
+                leaving remainder <code>x</code>. Update <code>t</code> by XORing <code>0 ⊕ (x²+1)·1 = x² + 1</code>.
+              </p>
+              <p>
+                In <strong>Div 2</strong>, divide <code>x² + 1</code> by <code>x</code>: quotient is <code>x</code>,
+                remainder drops to <code>1</code>, and <code>t</code> updates to{' '}
+                <code>1 ⊕ x(x²+1) = x³ + x + 1</code>. Since the remainder hit <code>1</code>, we already know{' '}
+                <code>(x³ + x + 1)·(x² + 1) ≡ 1</code>! Verify that product by hand to lock it in:{' '}
+                <code>(x²+1)(x³+x+1) = x⁵ + x³ + x² + x³ + x + 1 = x⁵ + x² + x + 1</code>. Since{' '}
+                <code>x⁴ ≡ x + 1</code>, multiplying both sides by <code>x</code> gives <code>x⁵ ≡ x² + x</code>, which
+                cancels <code>x² + x</code> completely and leaves <code>1</code>!
+              </p>
+              <p>
+                Notice Fragment 1&apos;s termination guarantee: the degree shrinks strictly at every division, so EEA
+                always finishes in at most <code>k</code> rounds. (Later in Section 6.2.2, we&apos;ll see why standard
+                EEA is great for math and offline tables, yet dangerous for secret cryptographic keys!)
+              </p>
+            </>
           ),
           terms: ['Polynomial EEA Inverse'],
         },
@@ -409,18 +652,40 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                   <MathFormula tex="b_{\text{hi}}, b_{\text{lo}} \in \{0, \dots, 15\}" />. Because multiplication distributes
                   over XOR, for any fixed multiplier <MathFormula tex="c" />,{' '}
                   <MathFormula tex="c \otimes b = (c \otimes 16\,b_{\text{hi}}) \oplus (c \otimes b_{\text{lo}})" />. Each
-                  half has only 16 entries—fitting inside a single 16-byte SIMD register (`xmm`) queried in constant
-                  time via `PSHUFB`!
+                  half has only 16 entries—fitting inside a single 16-byte SIMD register (<code>xmm</code>) queried in
+                  constant time via <code>PSHUFB</code>!
                 </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Note the crucial distinction: `PSHUFB` shines for multiplying a whole vector of bytes by a fixed scalar (as
-              in Reed–Solomon parity rows or AES `vpaes`), whereas `PCLMULQDQ` shines for multiplying two dynamic
-              64-bit polynomials (as in `AES-GCM` `GHASH` over <MathFormula tex="GF(2^{128})" /> and folded `CRC-32C`).
-            </p>
+            <>
+              <p>
+                A naive programmer implementing <MathFormula tex="GF(2^8)" /> for disk parity or encryption usually
+                starts with an 8-iteration loop (~0.15 GB/s per core), then upgrades to a 256-entry lookup table in RAM
+                (~2 GB/s). Both hit walls in production: the loop is 100× too slow for modern NVMe drives, and the
+                256-byte table leaks secret indices through L1 CPU cache timing! Real CPUs solve this with two totally
+                different SIMD tricks shown side by side above.
+              </p>
+              <p>
+                Look at the left card: <strong><code>PSHUFB</code></strong> (Packed Shuffle Bytes) treats a 16-byte SIMD
+                register as a tiny, RAM-free 16-entry lookup table. Because an 8-bit byte has 256 values, it won&apos;t
+                fit—so we split each byte into two 4-bit halves (<em>nibbles</em>): high 4 bits <code>b_hi</code> and
+                low 4 bits <code>b_lo</code>. Each nibble has only 16 possible values! By distributivity (Fragment 2),
+                multiplying a fixed scalar <code>c</code> by <code>b</code> equals{' '}
+                <code>TBL_hi[b_hi] ⊕ TBL_lo[b_lo]</code>. AVX2 runs that shuffle across <strong>32 bytes at once</strong>{' '}
+                purely inside registers—blazingly fast (~18 GB/s) and immune to cache-timing leaks!
+              </p>
+              <p>
+                Now look at the right card: <strong><code>PCLMULQDQ</code></strong> (x86 carryless multiply, or{' '}
+                <code>PMULL</code> on ARM). Unlike <code>PSHUFB</code>, which multiplies a buffer by a <em>fixed</em>{' '}
+                byte constant, <code>PCLMULQDQ</code> multiplies two <em>dynamic</em> 64-bit bit-polynomials with zero
+                carry propagation in 1–3 cycles. That powers high-speed CRC-32C folding and{' '}
+                <strong>AES-GCM <code>GHASH</code></strong>—the built-in authentication tag in TLS/HTTPS that multiplies
+                every ciphertext block by a secret key inside <MathFormula tex="GF(2^{128})" /> so attackers cannot
+                tamper with encrypted packets!
+              </p>
+            </>
           ),
           terms: ['Carryless Multiplication (PCLMULQDQ)', 'PSHUFB Nibble Lookup'],
         },
@@ -434,6 +699,7 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             'The Number Theoretic Transform (NTT) evaluates and multiplies degree-n polynomials in O(n log n) operations with zero floating-point rounding error whenever p − 1 is divisible by n.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <NttRootsPrimerSvg />
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
@@ -470,7 +736,8 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                   <MathFormula tex="\mathbb{Z}_q[x]/(x^{256}+1)" /> using NTT primes{' '}
                   <MathFormula tex="q = 3329 = 13 \cdot 2^8 + 1" /> and <MathFormula tex="q = 8380417 = 1023 \cdot 2^{13} + 1" />!
                   Notice how <MathFormula tex="3329 - 1 = 2^8 \cdot 13" /> provides a primitive 256th root of unity (and
-                  negacyclic 512th roots via incomplete NTT), slashing lattice key-encapsulation latency to microseconds.
+                  negacyclic pairing for <MathFormula tex="x^{256}+1" />), slashing lattice key-encapsulation latency to
+                  microseconds.
                 </Callout>
               </Fragment>
               <Fragment index={2}>
@@ -484,13 +751,41 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              For cyclic convolution of length <MathFormula tex="n" /> (like <MathFormula tex="x^n - 1" />), pick{' '}
-              <MathFormula tex="n \mid (p - 1)" />. For negacyclic convolution mod <MathFormula tex="x^n + 1" /> (used
-              in Ring-LWE / Kyber / Dilithium), you need a primitive <MathFormula tex="2n" />-th root{' '}
-              <MathFormula tex="\psi" /> satisfying <MathFormula tex="\psi^n \equiv -1 \pmod p" />, i.e.{' '}
-              <MathFormula tex="2n \mid (p - 1)" />!
-            </p>
+            <>
+              <p>
+                How do you multiply two degree-100,000 polynomials quickly? Schoolbook multiplication takes{' '}
+                <MathFormula tex="O(n^2)" /> steps. You probably know the Fast Fourier Transform (FFT) drops that to{' '}
+                <MathFormula tex="O(n \log n)" /> by evaluating polynomials at evenly spaced points on the complex unit
+                circle—but complex floats suffer rounding drift! The <strong>Number Theoretic Transform (NTT)</strong>{' '}
+                replaces the complex circle with a cyclic finite field <MathFormula tex="\mathbb{F}_p^\times" /> so
+                every single arithmetic step is 100% exact!
+              </p>
+              <p>
+                Stare at the clock diagram on the left of the primer SVG. An <strong>n-th root of unity</strong>{' '}
+                <MathFormula tex="\omega" /> (&quot;omega&quot;) is simply an element whose powers spin around a cycle
+                of length <code>n</code> before returning to <code>1</code>. Over <MathFormula tex="\mathbb{F}_{17}" />,
+                check <MathFormula tex="\omega = 4" />: <code>4⁰ = 1</code>, <code>4¹ = 4</code>,{' '}
+                <code>4² = 16 ≡ -1</code>, <code>4³ ≡ -4 ≡ 13</code>, and <code>4⁴ ≡ 1</code>! Because the halfway
+                point equals <code>-1</code>, opposite points on the clock square to the exact same value—allowing
+                Cooley–Tukey butterflies to split the polynomial in half at every level. That is why we reorder inputs
+                by <strong>bit-reversal</strong> (<code>[a₀, a₂, a₁, a₃]</code>): even powers sit together, odd powers
+                sit together!
+              </p>
+              <p>
+                When does a prime <code>p</code> give you an <code>n</code>-th root of unity? Whenever{' '}
+                <MathFormula tex="n \mid (p - 1)" />! That directly explains the famous post-quantum primes in Fragment
+                1: <code>q = 3329 = 13 · 2⁸ + 1</code> (Kyber/ML-KEM) was specifically picked so <code>q - 1</code> has
+                a big power of 2. And to undo the transform (<strong>Inverse NTT</strong>), just run the same algorithm
+                with <MathFormula tex="\omega^{-1} \bmod p" /> and multiply every entry by{' '}
+                <MathFormula tex="n^{-1} \bmod p" />.
+              </p>
+              <p>
+                Notice one neat bonus detail for lattice crypto: multiplying mod <MathFormula tex="x^n - 1" /> (cyclic)
+                needs <MathFormula tex="n \mid (p - 1)" />, whereas multiplying mod <MathFormula tex="x^n + 1" />{' '}
+                (negacyclic, used in Dilithium/ML-DSA) uses a <MathFormula tex="2n" />-th root so{' '}
+                <MathFormula tex="\psi^n \equiv -1 \pmod p" />!
+              </p>
+            </>
           ),
           terms: ['Number Theoretic Transform (NTT)'],
         },
@@ -534,8 +829,10 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
           ),
           notes: (
             <p>
-              Note why <MathFormula tex="p = 12289 = 3 \cdot 2^{12} + 1" /> was historically famous in early lattice
-              cryptography (NewHope): it was one of the smallest primes supporting 1024/2048-point negacyclic NTTs!
+              That divisibility check—&quot;does the highest power of 2 dividing <MathFormula tex="p - 1" /> cover my
+              transform size?&quot;—is called the prime&apos;s <strong>2-adicity</strong>. Keep{' '}
+              <MathFormula tex="p = 12289 = 3 \cdot 2^{12} + 1" /> in mind: it became famous in early lattice
+              cryptography (NewHope) as one of the smallest primes supporting 1024- and 2048-point negacyclic NTTs!
             </p>
           ),
         },
@@ -619,17 +916,44 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                 <Callout kind="production" title="Production Rule: Constant-Time Crypto Verification">
                   Verify constant-time execution in CI using <code>valgrind</code> taint tracking (<code>ctgrind</code> /{' '}
                   <code>dudect</code> statistical timing tests): secrets may NEVER drive branch conditions, array indices,
-                  or variable-latency hardware `DIV` instructions!
+                  or variable-latency hardware <code>DIV</code> instructions!
                 </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Note an extra bonus of <MathFormula tex="a^{q-2}" /> for AES S-box construction: for <MathFormula tex="a = 0" />,
-              <MathFormula tex="0^{254} = 0" /> automatically maps <MathFormula tex="0 \mapsto 0" /> without needing an{' '}
-              <code>if (a == 0)</code> branch!
-            </p>
+            <>
+              <p>
+                Two functions can compute the exact same mathematical answer—yet one is completely safe in a cloud
+                server and the other leaks your private encryption key! Compare the left (warning) card against the
+                right (green) card. Even though Extended Euclid (EEA) is fast on average, it terminates after a{' '}
+                <em>different</em> number of loop iterations depending on the secret value <code>a</code>, and it
+                branches on secret bits. An attacker sharing the same CPU core (or simply measuring many TLS handshake
+                latencies) can statistically reconstruct secret bits from tiny nanosecond timing shifts.
+              </p>
+              <p>
+                The classic cache-timing trap is even sneakier: storing the precomputed AES S-box inverse in a
+                256-byte array and indexing <code>SBOX[secret ^ key]</code> loads different L1 cache lines depending on
+                the key. Daniel Bernstein famously recovered full 128-bit AES keys over a normal network strictly from
+                those cache hits and misses!
+              </p>
+              <p>
+                Now look at the green fix: <strong>Constant-Time Fermat Inversion</strong>. By Lagrange&apos;s Theorem,
+                every nonzero element in <MathFormula tex="\mathbb{F}_q" /> satisfies{' '}
+                <MathFormula tex="a^{q-1} = 1" />, so <MathFormula tex="a^{-1} = a^{q-2}" />. Compute{' '}
+                <MathFormula tex="a^{q-2}" /> using a <em>fixed</em> chain of squarings and multiplications—every
+                secret input runs the exact same instructions in the exact same order! Bonus gift: for{' '}
+                <code>a = 0</code>, <MathFormula tex="0^{254} = 0" /> automatically matches the AES S-box convention{' '}
+                <code>0 ↦ 0</code> without needing an <code>if (a == 0)</code> branch.
+              </p>
+              <p>
+                And when 256-bit curves make Fermat slightly pricey (~265 multiplications), Fragment 1 points to modern
+                cryptography&apos;s best-of-both-worlds trick: Bernstein–Yang <code>divsteps</code>, a fixed-step
+                branchless GCD that runs even faster than Fermat. Fragment 2 lists the exact CI tools
+                (<code>ctgrind</code>, <code>dudect</code>) teams use to catch accidental secret branches before code
+                ships.
+              </p>
+            </>
           ),
           terms: ['Constant-Time Fermat Inversion', 'Cache-Timing Side Channel'],
           references: [
@@ -657,6 +981,7 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             'In characteristic p, the Frobenius map Φ(x) = xᵖ is an 𝔽ₚ-linear field automorphism; in GF(2ᵏ), squaring is pure bit-interleaving + XOR, and subfields GF(2ᵈ) exist iff d | k—enabling compact tower-field AES circuits.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <FrobeniusAndTowerSvg />
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title">Freshman’s Dream in Characteristic p</div>
@@ -694,24 +1019,50 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                 </Callout>
               </Fragment>
               <Fragment index={2}>
-                <Callout kind="pitfall" title="Do Not Confuse Quotient Subfields with Integer Divisors">
+                <Callout kind="pitfall" title="Do Not Confuse Subfield Exponents with Integer Divisors">
                   Just because <MathFormula tex="4 \mid 8" /> means <MathFormula tex="GF(2^4) \subset GF(2^8)" />, wait:
                   does <MathFormula tex="GF(2^3) \subset GF(2^8)" />? NO! Because <MathFormula tex="3 \nmid 8" />,{' '}
                   <MathFormula tex="GF(2^8)" /> contains NO copy of <MathFormula tex="GF(8)" />! Notice also that{' '}
-                  <MathFormula tex="8 = 2^3" /> has subfield <MathFormula tex="GF(2)" /> only, whereas{' '}
-                  <MathFormula tex="16 = 2^4" /> has <MathFormula tex="GF(2) \subset GF(4) \subset GF(16)" />.
+                  <MathFormula tex="GF(2^3)" /> has subfield <MathFormula tex="GF(2)" /> only, whereas{' '}
+                  <MathFormula tex="GF(2^4)" /> has <MathFormula tex="GF(2) \subset GF(4) \subset GF(16)" />.
                 </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Think of Frobenius <MathFormula tex="\Phi(x) = x^p" /> as the finite-field analogue of complex conjugation{' '}
-              <MathFormula tex="z \mapsto \bar{z}" /> over <MathFormula tex="\mathbb{C}/\mathbb{R}" />: the elements fixed
-              by <MathFormula tex="\Phi" /> (<MathFormula tex="x^p = x" />) are precisely the base field{' '}
-              <MathFormula tex="\mathbb{F}_p" />, and the Galois group <MathFormula tex="\operatorname{Gal}(GF(p^k)/\mathbb{F}_p)" />{' '}
-              is cyclic of order <MathFormula tex="k" />, generated by <MathFormula tex="\Phi" />!
-            </p>
+            <>
+              <p>
+                The phrase <strong>Frobenius endomorphism</strong> sounds fancy, so translate it into plain English
+                right away: it is just the function <MathFormula tex="\Phi(x) = x^p" /> (raising every element to the
+                field&apos;s prime characteristic <code>p</code>), and <em>endomorphism</em> means a map from the field
+                back to itself that preserves both <code>+</code> and <code>×</code>.
+              </p>
+              <p>
+                In high-school algebra, writing <MathFormula tex="(a + b)^2 = a^2 + b^2" /> gets you marked wrong
+                because you forgot the middle <code>2ab</code> term—hence the joke name{' '}
+                <strong>&quot;Freshman&apos;s Dream.&quot;</strong> In <MathFormula tex="GF(2^k)" />, however,{' '}
+                <code>2 ≡ 0</code>! The middle term literally vanishes, making{' '}
+                <MathFormula tex="(a + b)^2 = a^2 + b^2" /> 100% exact! The exact same miracle happens for any prime{' '}
+                <code>p</code> because every middle binomial coefficient <MathFormula tex="\binom{p}{i}" /> contains a
+                factor of <code>p</code> that never cancels, so it equals <code>0 mod p</code>. That makes squaring in{' '}
+                <MathFormula tex="GF(2^k)" /> practically free (Fragment 1): just spread each bit to even positions and
+                XOR a fixed reduction pattern!
+              </p>
+              <p>
+                Now look at the right side of the diagram: <strong>tower subfields</strong>. A smaller field{' '}
+                <MathFormula tex="GF(2^d)" /> fits cleanly inside <MathFormula tex="GF(2^k)" /> if and only if{' '}
+                <code>d</code> divides <code>k</code>. For AES&apos;s 8-bit field <MathFormula tex="GF(2^8)" />, the
+                divisors <code>1, 2, 4, 8</code> form a neat nested tower: every 8-bit byte acts like a tiny degree-1
+                polynomial over two 4-bit nibbles, each nibble splits over two 2-bit pairs, and each pair splits into
+                bits! Hardware engineers exploit that tower to shrink an AES chip&apos;s S-box inverter by more than 5×
+                in transistor count.
+              </p>
+              <p>
+                And watch the classic exam trap in Fragment 2: even though <code>3 &lt; 8</code>,{' '}
+                <MathFormula tex="GF(2^3)" /> does <em>not</em> sit inside <MathFormula tex="GF(2^8)" /> because{' '}
+                <code>3</code> does not divide <code>8</code>!
+              </p>
+            </>
           ),
           terms: ['Frobenius Endomorphism', 'Tower Field Decomposition'],
         },
@@ -755,9 +1106,10 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
           ),
           notes: (
             <p>
-              Always remember: in <MathFormula tex="GF(2^k)" />, the multiplicative group order is{' '}
-              <MathFormula tex="2^k - 1" />, NOT <MathFormula tex="2^k" />! Thus inversion exponent is{' '}
-              <MathFormula tex="2^k - 2" /> (e.g., <MathFormula tex="254" /> for <MathFormula tex="GF(2^8)" />).
+              Quick mental check you can always lean on: in <MathFormula tex="GF(2^k)" />, how many <em>nonzero</em>{' '}
+              elements exist? <MathFormula tex="2^k - 1" /> (not <MathFormula tex="2^k" />!). Subtract one more to get
+              the Fermat inversion exponent <MathFormula tex="2^k - 2" />—for example, <code>254</code> in{' '}
+              <MathFormula tex="GF(2^8)" /> and <code>14</code> in <MathFormula tex="GF(2^4)" />.
             </p>
           ),
         },
@@ -796,9 +1148,11 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                     <div className="panel-box-title">Why Small Primes Need Extension Fields</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       A 31-bit prime (<MathFormula tex="2^{31}-1" />) is too small for 128-bit cryptographic soundness
-                      alone (Schwartz–Zippel probability <MathFormula tex="d / |F| \approx 2^{-11}" />!). Provers keep
-                      huge VM witness tables in the fast 31-bit/64-bit <em>base field</em> and sample verifier
-                      challenges in a degree-4 or degree-2 <strong>extension field</strong>{' '}
+                      alone (by the Schwartz–Zippel lemma, two distinct degree-<code>d</code> polynomials can agree on at
+                      most <code>d</code> points, so a random check misses errors with probability{' '}
+                      <MathFormula tex="d / |F| \approx 2^{-11}" />!). Provers keep huge VM witness tables in the fast
+                      31-bit/64-bit <em>base field</em> and sample verifier challenges in a degree-4 or degree-2{' '}
+                      <strong>extension field</strong>{' '}
                       <MathFormula tex="\mathbb{F}_{p^4} = \mathbb{F}_p[x]/(x^4 - \beta)" />!
                     </p>
                   </div>
@@ -811,8 +1165,9 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                       has <MathFormula tex="p - 1" /> divisible only by <MathFormula tex="2^1" />, so Circle STARKs use
                       the curve <MathFormula tex="x^2 + y^2 \equiv 1 \pmod p" /> whose group order is{' '}
                       <MathFormula tex="p + 1 = 2^{31}" />!
-                      <br />• <strong>Binius (Diamond &amp; Posen 2024):</strong> Packs 1-bit VM registers natively in
-                      Cantor binary towers <MathFormula tex="GF(2^{2^k})" /> with zero 32× padding waste.
+                      <br />• <strong>Binius (Diamond &amp; Posen 2024):</strong> Stacks binary towers{' '}
+                      <MathFormula tex="GF(2) \subset GF(2^2) \subset \dots \subset GF(2^{128})" /> (Cantor towers) so
+                      1-bit VM flags need zero 32× padding waste!
                     </p>
                   </div>
                 </div>
@@ -830,12 +1185,38 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Every single piece of Chapter 6 converges here: cyclic group two-adicity (<MathFormula tex="2^k \mid p - 1" />)
-              determines whether classical NTT works (Goldilocks, BabyBear), algebraic curves rescue <MathFormula tex="p + 1" />{' '}
-              two-adicity when <MathFormula tex="p = 2^{31}-1" /> (Circle STARKs), and polynomial tower fields{' '}
-              <MathFormula tex="GF(2^{2^k})" /> give Binius native bit-level packing!
-            </p>
+            <>
+              <p>
+                Every single concept from this module comes alive inside 2024–2026 Zero-Knowledge (ZK) proof systems—the
+                engines that let a tiny phone verify a massive server computation in milliseconds. Early ZK provers
+                worked inside huge 256-bit prime fields tied to elliptic curves, which meant software spent most of its
+                time juggling slow multi-word BigInt arithmetic. The four cards above show how modern provers
+                co-designed finite fields specifically to fit native CPU registers!
+              </p>
+              <p>
+                <strong>Goldilocks</strong> (<code>2⁶⁴ - 2³² + 1</code>) fits inside one 64-bit register, has a huge{' '}
+                <MathFormula tex="2^{32}" /> NTT root subgroup, and reduces 128-bit products with just shifts and adds
+                (read Fragment 2&apos;s <MathFormula tex="\varphi^2 \equiv \varphi - 1" /> shortcut—zero slow CPU{' '}
+                <code>DIV</code> instructions!). <strong>BabyBear</strong> (<code>2³¹ - 2²⁷ + 1</code>) fits inside a
+                single 32-bit lane, letting AVX2 pack 8 field elements per vector instruction while still offering{' '}
+                <MathFormula tex="2^{27}" /> NTT roots.
+              </p>
+              <p>
+                <strong>Mersenne-31</strong> (<code>2³¹ - 1</code>) is even faster to reduce—because{' '}
+                <MathFormula tex="2^{31} \equiv 1" />, overflow wraps straight back to bit 0! Its only flaw is that{' '}
+                <code>p - 1</code> is barely divisible by <code>2</code>, blocking standard NTTs. Circle STARKs
+                brilliantly sidestep that by doing FFT-like halving on the unit circle{' '}
+                <MathFormula tex="x^2 + y^2 \equiv 1" />, which has <MathFormula tex="p + 1 = 2^{31}" /> points!
+              </p>
+              <p>
+                Finally, <strong>Binius</strong> throws out prime fields entirely and builds a nested binary tower{' '}
+                <MathFormula tex="GF(2) \subset GF(2^2) \subset \dots \subset GF(2^{128})" />—just like the AES tower
+                from Section 6.2.2! Single-bit flags in a CPU trace live natively as 1-bit field elements instead of
+                being wasted inside 32-bit or 64-bit primes. Notice Fragment 1 explains why tiny base fields always
+                pair with a degree-4 extension field for security checks: Schwartz–Zippel soundness requires a huge
+                random challenge space!
+              </p>
+            </>
           ),
           terms: ['Goldilocks Field', 'BabyBear / Mersenne-31 (Circle STARK)', 'Binius Binary Tower'],
           references: [
@@ -878,9 +1259,10 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                     2. AES MixColumns
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Multiplies each 4-byte state column over <MathFormula tex="GF(2^8)" /> by circulant MDS matrix{' '}
-                    <code>[02, 03, 01, 01]</code> (branch number = 5: 1-byte input diff flips ≥ 4 output bytes!).
-                    Inverse uses <code>[0e, 0b, 0d, 09]</code> over the same field.
+                    Multiplies each 4-byte state column over <MathFormula tex="GF(2^8)" /> by circulant matrix{' '}
+                    <code>[02, 03, 01, 01]</code>—an <strong>MDS</strong> (Maximum Distance Separable) matrix with
+                    branch number 5: flipping 1 input byte is guaranteed to change all 4 output bytes (1+4 = 5)! Inverse
+                    uses <code>[0e, 0b, 0d, 09]</code> over the same field.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
@@ -888,9 +1270,10 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                     3. ISA-L / Ceph / S3 RS(10, 4)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Reed–Solomon `(k=10, m=4)` evaluates data shards at distinct points in <MathFormula tex="GF(2^8)" />{' '}
-                    (supports <MathFormula tex="k+m \le 255" />!). Tolerates any 4 shard failures at{' '}
-                    <strong>1.4× storage</strong> vs 3.0× for 3-way replication—saving 53% raw disk fleet cost!
+                    Reed–Solomon <code>(k=10, m=4)</code> evaluates data shards at distinct points in{' '}
+                    <MathFormula tex="GF(2^8)" /> (supports <MathFormula tex="k+m \le 255" />!). Tolerates any 4 shard
+                    failures at <strong>1.4× storage</strong> vs 3.0× for 3-way replication—saving 53% raw disk fleet
+                    cost!
                   </p>
                 </div>
               </div>
@@ -899,8 +1282,8 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                   <strong>Throughput Budget:</strong> Suppose a storage node ingests 12 GB/s across Gen4 NVMe drives
                   using <code>RS(10, 4)</code>. Each stripe computes <MathFormula tex="m = 4" /> parity vectors across{' '}
                   <MathFormula tex="k = 10" /> data chunks. With Intel <code>ISA-L</code> (<code>ec_encode_data</code>{' '}
-                  using AVX2 `PSHUFB` nibble tables at ~18 GB/s total matrix throughput or AVX-512 `GFNI` at ~45 GB/s),
-                  encoding 12 GB/s of incoming data consumes only ~1–2 cores! Verify with{' '}
+                  using AVX2 <code>PSHUFB</code> nibble tables at ~18 GB/s total matrix throughput or AVX-512{' '}
+                  <code>GFNI</code> at ~45 GB/s), encoding 12 GB/s of incoming data consumes only ~1–2 cores! Verify with{' '}
                   <code>./isa-l/erasure_code/gf_vect_mul_perf</code> and inspect vector-port saturation via{' '}
                   <code>perf stat -e cycles,instructions,fp_arith_inst_retired.256b_packed_single</code> /{' '}
                   <code>ceph osd erasure-code-profile get</code>.
@@ -920,14 +1303,37 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice why <code>CRC-32C</code> is NOT cryptographic: because <MathFormula tex="\bmod G(x)" /> is{' '}
-              <MathFormula tex="\mathbb{F}_2" />-linear,{' '}
-              <MathFormula tex="\operatorname{CRC}(A \oplus B) = \operatorname{CRC}(A) \oplus \operatorname{CRC}(B)" />{' '}
-              (up to initialization/final XOR), so an active attacker can flip message bits and patch the CRC! Use CRC
-              strictly for accidental hardware bit-rot, and authenticated encryption (AES-GCM `GHASH` or ChaCha20-Poly1305)
-              for adversarial integrity.
-            </p>
+            <>
+              <p>
+                Here are the three classic systems engines powered by finite fields in everyday data centers. Start with{' '}
+                <strong>CRC-32C</strong> (left card): every packet header or NVMe block is treated as one gigantic
+                polynomial over <MathFormula tex="\mathbb{F}_2" />, shifted left by 32 bits, and divided by the fixed
+                Castagnoli generator polynomial <code>0x1EDC6F41</code>. The 32-bit remainder catches all 1-bit, 2-bit,
+                odd-bit, and burst errors up to 32 bits—and silicon <code>CRC32</code> plus <code>PCLMULQDQ</code>{' '}
+                folding keeps up effortlessly with 100 Gbps networking.
+              </p>
+              <p>
+                In the middle card, <strong>AES MixColumns</strong> multiplies each 4-byte column of the AES state by a
+                tiny circulant matrix over <MathFormula tex="GF(2^8)" />. Because it is <strong>MDS</strong> (Maximum
+                Distance Separable—meaning a single byte change forces all 4 output bytes to change, giving branch
+                number <code>1 + 4 = 5</code>), differences avalanche across the whole cipher block in just two rounds!
+              </p>
+              <p>
+                On the right card, cloud object stores like S3 and Ceph use <strong>Reed–Solomon <code>RS(10, 4)</code></strong>{' '}
+                over <MathFormula tex="GF(2^8)" /> to protect petabytes of data. Instead of storing 3 full copies (300%
+                raw disk), you store 10 data shards plus 4 parity shards (140% raw disk) and can lose <em>any 4</em>{' '}
+                drives without losing a single byte! Check Fragment 1&apos;s quick back-of-the-envelope capacity math:
+                encoding 12 GB/s takes barely 1–2 CPU cores using AVX2 <code>PSHUFB</code> tables inside Intel{' '}
+                <code>ISA-L</code>.
+              </p>
+              <p>
+                Remember two production pitfalls: first, Fragment 2 explains why Cauchy matrices replace naive
+                Vandermonde matrices when <code>m ≥ 3</code> (every square Cauchy submatrix is guaranteed invertible!).
+                Second, never mistake CRC-32C for cryptography—because remainder mod <code>G(x)</code> is XOR-linear, an
+                attacker can flip message bits and patch the CRC. Use CRC strictly for accidental hardware bit-rot, and{' '}
+                <code>AES-GCM GHASH</code> or <code>ChaCha20-Poly1305</code> against active attackers.
+              </p>
+            </>
           ),
           terms: ['CRC-32C (Castagnoli)', 'ISA-L Reed–Solomon Erasure Coding'],
         },
@@ -943,13 +1349,14 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Work through all four presets using Predict → Observe → Explain:
+                Work through all four presets using <strong>Predict → Observe → Explain</strong>. Don&apos;t skip Step
+                0: locking in a prediction before stepping forces your brain to test its mental model!
               </p>
               <ol>
                 <li>
                   <strong>Tropical (min, +):</strong> Trace <MathFormula tex="(W \otimes W)[0, 2]" /> and verify why{' '}
-                  <MathFormula tex="+\infty" /> is the additive identity and <MathFormula tex="0" /> is the multiplicative
-                  identity.
+                  <MathFormula tex="+\infty" /> is the additive identity (neutral for <code>min</code>) and{' '}
+                  <MathFormula tex="0" /> is the multiplicative identity (neutral for <code>+</code>).
                 </li>
                 <li>
                   <strong>Lagrange &amp; Primitive Root:</strong> Contrast order-3 subgroup{' '}
@@ -958,7 +1365,7 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
                 </li>
                 <li>
                   <strong>GF(2⁸) AES Mul:</strong> Watch <code>0x57 ⊗ 0x83</code> reduce modulo <code>0x11b</code> to{' '}
-                  <code>0xc1</code> via <code>xtime</code> and carryless XOR.
+                  <code>0xc1</code> via <code>xtime</code> shifts and carryless XOR.
                 </li>
                 <li>
                   <strong>4-Point NTT (𝔽₁₇):</strong> Trace bit-reversal and two butterfly stages with{' '}
@@ -1008,11 +1415,10 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
           ),
           notes: (
             <p>
-              Congratulations on completing Chapter 6! You now command the full algebraic stack from Monoids and
-              Tropical shortest-path semirings through Lagrange’s Theorem, Galois fields <MathFormula tex="GF(p^k)" />,
-              hardware carryless / SIMD acceleration, NTTs, and 2024–2026 ZK &amp; storage systems—ready for Chapter 7
-              (Graph Theory, Trees &amp; Matchings), Chapter 8 (Probabilistic Method, Extremal &amp; Expander Graph Theory),
-              and Chapter 9 (Asymptotic Bounds &amp; Recurrences).
+              Congratulations on completing Module 6! You now command the full algebraic stack from sets, binary
+              operations, Monoids, and Tropical shortest-path semirings through Lagrange’s Theorem, Galois fields{' '}
+              <MathFormula tex="GF(p^k)" />, hardware carryless / SIMD acceleration, NTTs, and 2024–2026 ZK &amp;
+              storage systems—ready for Graph Theory, Trees &amp; Matchings, Expander Graphs, and Asymptotic Bounds!
             </p>
           ),
         },

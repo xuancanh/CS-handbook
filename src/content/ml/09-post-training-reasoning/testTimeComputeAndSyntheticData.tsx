@@ -282,12 +282,15 @@ function ModelCollapseVsVerifiedSvg() {
       <text x="743" y="98" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">Verified traces</text>
       <text x="743" y="111" textAnchor="middle" fontSize="7.7" fill="var(--accent)">+ Real Data Mix</text>
 
-      <rect x="434" y="136" width="360" height="48" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="614" y="155" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--ok)">
+      <rect x="434" y="132" width="360" height="56" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="614" y="149" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--ok)">
         Why Verification Breaks Model Collapse:
       </text>
-      <text x="614" y="171" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
-        Compilers &amp; provers inject external ground truth, shifting probability mass UP onto hard solutions!
+      <text x="614" y="163" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
+        Compilers &amp; provers inject external ground truth,
+      </text>
+      <text x="614" y="176" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
+        shifting probability mass UP onto hard solutions!
       </text>
     </svg>
   );
@@ -302,7 +305,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
   status: 'ready',
   sections: [
     // =========================================================================
-    // SECTION 9.2.1 — SOTA (5 SLIDES)
+    // SECTION 13.2.1 — SOTA (5 SLIDES)
     // =========================================================================
     {
       id: 'test-time-compute-and-collapse',
@@ -528,9 +531,14 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In production, frontier systems routinely compose these axes: e.g., generating <strong>K = 4–8 parallel Sequential Long-CoT traces</strong> and reranking them with a deterministic unit-test runner or PRM/ORM verifier on the hardest queries, while serving 0-thinking-token fast replies on simple lookups.
-            </p>
+            <>
+              <p>
+                Match the strategy in the matrix to three real-world constraints: <strong>extra verifier availability</strong>, <strong>wall-clock latency SLA</strong>, and <strong>KV-cache sharing</strong>. Start with <strong>Majority Vote (Self-Consistency)</strong> when an exact final answer is extractable and you can afford parallel batch width: prompt KV prefixes are shared <MathFormula tex="N\times" />, keeping latency near 1× single decode. Move to <strong>Best-of-<MathFormula tex="N" /> + ORM/Verifier</strong> for open-ended tasks or when a deterministic unit test can pick the winner cleanly.
+              </p>
+              <p>
+                <strong>Beam / MCTS + PRM</strong> adds step-level barriers to prune dead-end math derivations early using Radix/tree KV sharing, though defining clean step boundaries in arbitrary code or prose remains brittle. <strong>Sequential Long-CoT (RLVR)</strong> flips the trade-off: zero extra verifier model at serve time and true backtracking beyond 1-shot <MathFormula tex="\text{pass@}1" />, at the cost of high serial latency (4K–64K tokens) and linear KV growth. In production, frontier stacks routinely <em>compose</em> these axes — generating <strong>K = 4–8 parallel Long-CoT traces</strong> and reranking with a unit-test runner or verifier on hard queries, while routing trivial lookups to 0-thinking-token fast replies.
+              </p>
+            </>
           ),
           terms: ['Parallel Scaling (Best-of-N)', 'Majority Voting (Self-Consistency)', 'Process Reward Model (PRM)', 'Sequential Scaling (Long-CoT)'],
         },
@@ -747,9 +755,14 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Post-Training, Alignment, Reasoning Scaling, and Inference Economics mastered, Chapter 14 closes the entire AI Systems stack by placing these reasoning LLMs inside <strong>Agentic Infrastructure</strong>: production RAG, MCP tool execution, Firecracker/gVisor sandboxes, prompt-injection security, and online evaluation harnesses.
-            </p>
+            <>
+              <p>
+                This review question pairs the two highest-impact production pitfalls of reasoning-model deployment. First, scaling average output length from <strong>400 tokens → 14,000 thinking tokens</strong> multiplies Decode FLOPs/bandwidth and per-request KV-cache blocks by <MathFormula tex="14{,}000 / 400 = 35\times" /> while leaving Prefill unchanged. On a 40% Prefill / 60% Decode split, Decode queues saturate and trigger KV-cache preemptions while Prefill GPUs sit idle — you must rebalance toward <strong>~85–90% Decode</strong> and pair it with MLA/FP8 KV compression plus lossless speculative decoding.
+              </p>
+              <p>
+                Second, blindly retraining on 100% unfiltered raw production logs executes textbook <strong>Model Collapse</strong> (Shumailov et al., Nature 2024): finite sampling and approximation errors permanently erase rare tail facts and edge cases with every generation. Synthetic retraining pipelines must always filter candidates through external verifiable oracles (compilers, unit tests, symbolic provers) and mix verified traces alongside real human corpora. Notice why the distractors fail: thinking tokens run in Decode (not Prefill), and speculative decoding rejection sampling is mathematically lossless (Ch 11). With Chapter 13 complete, Chapter 14 wraps these reasoning LLMs inside <strong>Agentic Infrastructure</strong> (RAG, MCP, sandboxes, security, and online evals).
+              </p>
+            </>
           ),
         },
       ],

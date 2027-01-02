@@ -10,6 +10,106 @@ import {
 } from '@/primitives';
 import { ModularCrtNumberLab } from './labs/ModularCrtNumberLab';
 
+function FermatEulerCrtPrimerSvg() {
+  const cards = [
+    {
+      title: "Fermat's Little Theorem",
+      sub: 'Prime p,  p ∤ a',
+      eq: 'a^(p−1) ≡ 1 (mod p)',
+      ex: 'p=5, a=2:  2⁴ = 16 ≡ 1 (mod 5)',
+      color: 'var(--ok)',
+      soft: 'var(--ok-soft)',
+      border: 'var(--ok-border)',
+    },
+    {
+      title: "Euler's Totient φ(m)",
+      sub: 'Count numbers coprime to m',
+      eq: 'φ(12) = |{1, 5, 7, 11}| = 4',
+      ex: 'Even / ÷3 share a factor with 12',
+      color: 'var(--teal)',
+      soft: 'var(--teal-soft)',
+      border: 'var(--teal-border)',
+    },
+    {
+      title: 'Multiplicative Group (ℤ/mℤ)*',
+      sub: 'Only the invertible units',
+      eq: '5 × 7 = 35 ≡ 11 (mod 12)',
+      ex: 'Closed under ×; 5² ≡ 7² ≡ 11² ≡ 1',
+      color: 'var(--accent)',
+      soft: 'var(--accent-soft)',
+      border: 'var(--accent-border)',
+    },
+    {
+      title: "Euler's Theorem",
+      sub: 'Any m ≥ 1,  gcd(a, m) = 1',
+      eq: 'a^φ(m) ≡ 1 (mod m)',
+      ex: 'm=12, a=5:  5⁴ = 625 ≡ 1 (mod 12)',
+      color: 'var(--purple)',
+      soft: 'var(--purple-soft)',
+      border: 'var(--purple-border)',
+    },
+    {
+      title: 'CRT (System of Congruences)',
+      sub: 'Pairwise coprime moduli',
+      eq: 'x≡2 (mod 3),  x≡3 (mod 5)',
+      ex: 'Unique solution: x ≡ 8 (mod 15)',
+      color: 'var(--accent)',
+      soft: 'var(--accent-soft)',
+      border: 'var(--accent-border)',
+    },
+    {
+      title: "Garner's Mixed-Radix Form",
+      sub: 'Small numbers, zero overflow',
+      eq: 'x = v₀ + v₁·m₀  (8 = 2 + 2·3)',
+      ex: 'All reductions stay mod mᵢ (never M)',
+      color: 'var(--warn)',
+      soft: 'var(--warn-soft)',
+      border: 'var(--warn-border)',
+    },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 248"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English overview of Fermat's Little Theorem, Euler's Totient phi(12)=4, multiplicative group (Z/12Z)*, Euler's Theorem, CRT mod 3 and 5, and Garner mixed-radix form"
+    >
+      <rect x="10" y="10" width="800" height="228" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="28" y="34" fontSize="12" fontWeight="700" fill="var(--text)">
+        Section 5.2 Roadmap: Six Big Ideas on Tiny Hand-Traceable Numbers
+      </text>
+      <text x="28" y="50" fontSize="9.8" fill="var(--text-muted)">
+        Read these six mini-examples once before the general proofs, Miller–Rabin primality testing, and RSA-CRT
+      </text>
+
+      {cards.map((c, idx) => {
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        const x = 24 + col * 260;
+        const y = 62 + row * 84;
+        return (
+          <g key={c.title}>
+            <rect x={x} y={y} width="248" height="74" rx="8" fill={c.soft} stroke={c.border} strokeWidth="1.5" />
+            <text x={x + 12} y={y + 19} fontSize="10.4" fontWeight="700" fill={c.color}>
+              {c.title}
+            </text>
+            <text x={x + 12} y={y + 33} fontSize="8.8" fill="var(--text-muted)">
+              {c.sub}
+            </text>
+            <text x={x + 12} y={y + 51} fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {c.eq}
+            </text>
+            <text x={x + 12} y={y + 66} fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              {c.ex}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function FermatPermutationSvg() {
   const inputs = [1, 2, 3, 4, 5, 6];
   const outputs = [3, 6, 2, 5, 1, 4]; // 3*x mod 7
@@ -59,8 +159,8 @@ function FermatPermutationSvg() {
       })}
 
       <rect x="28" y="168" width="764" height="26" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="410" y="185" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Multiply bottom = Multiply top: (3·1)(3·2)…(3·6) ≡ 6! (mod 7)  ⇒  3⁶·6! ≡ 6!  ⇒  3⁶ ≡ 1 (mod 7)  [gcd(6!, 7)=1]
+      <text x="410" y="185" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Multiply bottom = top: (3·1)(3·2)…(3·6) ≡ 6! (mod 7) ⇒ 3⁶·6! ≡ 6! ⇒ 3⁶ ≡ 1 (mod 7) [gcd(6!,7)=1]
       </text>
     </svg>
   );
@@ -78,7 +178,7 @@ function EulerTotientZ12Svg() {
     >
       <rect x="10" y="10" width="800" height="164" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="28" y="34" fontSize="12" fontWeight="700" fill="var(--text)">
-        Euler&apos;s Totient φ(n) Counts Invertible Units in (ℤ/nℤ)× — Example n = 12 = 2² × 3
+        Euler&apos;s Totient φ(n) Counts Invertible Units in (ℤ/nℤ)* — Example n = 12 = 2² × 3
       </text>
       <text x="28" y="51" fontSize="10" fill="var(--text-muted)">
         Green boxes satisfy gcd(k, 12) = 1 (units); gray boxes share a factor of 2 or 3 with 12 (zero divisors)
@@ -146,8 +246,8 @@ function EulerVsFermatSvg() {
         Fermat&apos;s Little Theorem (Prime p)
       </text>
       <rect x="28" y="48" width="354" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="205" y="74" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        gcd(a, p) = 1  ⇒  a^(p − 1) ≡ 1 (mod p)
+      <text x="205" y="74" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        gcd(a, p) = 1 ⇒ a^(p − 1) ≡ 1 (mod p)
       </text>
       <text x="205" y="114" textAnchor="middle" fontSize="10.4" fill="var(--text-secondary)">
         All p − 1 nonzero residues are invertible (φ(p) = p − 1).
@@ -155,8 +255,8 @@ function EulerVsFermatSvg() {
       <text x="205" y="136" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--accent)">
         Example (p = 7): 2⁶ = 64 ≡ 1 (mod 7)
       </text>
-      <text x="205" y="162" textAnchor="middle" fontSize="9.8" fill="var(--warn)">
-        Carmichael Trap: 561 = 3·11·17 passes a⁵⁶⁰ ≡ 1 for all gcd(a,561)=1!
+      <text x="205" y="162" textAnchor="middle" fontSize="9.6" fill="var(--warn)">
+        Carmichael Trap: 561 = 3·11·17 passes a⁵⁶⁰ ≡ 1 for all a ⊥ 561!
       </text>
 
       <rect x="422" y="10" width="386" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
@@ -164,17 +264,17 @@ function EulerVsFermatSvg() {
         Euler&apos;s Theorem (General n ≥ 1)
       </text>
       <rect x="438" y="48" width="354" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="615" y="74" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        gcd(a, n) = 1  ⇒  a^φ(n) ≡ 1 (mod n)
+      <text x="615" y="74" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        gcd(a, n) = 1 ⇒ a^φ(n) ≡ 1 (mod n)
       </text>
       <text x="615" y="114" textAnchor="middle" fontSize="10.4" fill="var(--text-secondary)">
-        Permutes only the φ(n) coprime units (ℤ/nℤ)×.
+        Permutes only the φ(n) coprime units (ℤ/nℤ)*.
       </text>
       <text x="615" y="136" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--teal)">
-        Example (n = 10): φ(10) = 4  ⇒  3⁴ = 81 ≡ 1 (mod 10)
+        Example (n = 10): φ(10) = 4 ⇒ 3⁴ = 81 ≡ 1 (mod 10)
       </text>
-      <text x="615" y="162" textAnchor="middle" fontSize="9.8" fill="var(--danger)">
-        Fails if gcd(a, n) &gt; 1: 2^φ(10) = 2⁴ = 16 ≡ 6 ≢ 1 (mod 10)!
+      <text x="615" y="162" textAnchor="middle" fontSize="9.6" fill="var(--danger)">
+        Fails if gcd(a, n) &gt; 1: 2⁴ = 16 ≡ 6 ≢ 1 (mod 10)!
       </text>
     </svg>
   );
@@ -266,16 +366,16 @@ function CrtGridZ12Svg() {
       <text x="542" y="88" fontSize="11" fontWeight="700" fill="var(--text)">
         Every pair (r₃, r₄) appears ONCE!
       </text>
-      <text x="542" y="108" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="542" y="108" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--ok)">
         Highlight: x = 11 ↔ (2 mod 3, 3 mod 4)
       </text>
       <text x="542" y="130" fontSize="9.8" fill="var(--text-secondary)">
         Ring Homomorphism preserves +, −, ×:
       </text>
-      <text x="542" y="148" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="542" y="148" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--accent)">
         (5 × 7) mod 12 = 35 mod 12 = 11
       </text>
-      <text x="542" y="166" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="542" y="166" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--teal)">
         (2·1 mod 3, 1·3 mod 4) = (2, 3) ↔ 11 ✓
       </text>
     </svg>
@@ -313,7 +413,7 @@ export const fermatEulerCrtRsaTopic: Topic = {
       title: "Fermat's Little Theorem (FLT), Euler's Totient φ(n) & Euler's Theorem",
       depth: 'concept',
       summary:
-        "Understand Fermat's Little Theorem (FLT) via residue permutation, derive Euler's Totient φ(n) for prime powers and coprime products, and apply Euler's Theorem safely for modular exponent reduction.",
+        "Preview all Section 5.2 ideas on tiny numbers first, understand Fermat's Little Theorem (FLT) via residue permutation, derive Euler's Totient φ(n) for prime powers and coprime products, and apply Euler's Theorem and Miller–Rabin safely.",
       prerequisites: ['Section 5.1.2 (Bézout Identity & Modular Inverses)'],
       terms: [
         "Fermat's Little Theorem (FLT)",
@@ -324,6 +424,87 @@ export const fermatEulerCrtRsaTopic: Topic = {
         'Strong Pseudoprime',
       ],
       slides: [
+        {
+          id: 'totient-groups-crt-primer',
+          title: 'Warm-Up: Tiny Examples of Fermat, φ(m), Units, CRT & Garner',
+          subtitle: 'Meet every idea in Section 5.2 with small hand-traceable numbers before the proofs',
+          tag: 'Primer · Section 5.2.1',
+          fragments: 2,
+          takeaway:
+            'Powers of units wrap back to 1 after φ(m) steps (the number of coprime residues mod m), and CRT splits one huge clock mod M into tiny independent clocks that Garner stitches back without overflow.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <FermatEulerCrtPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. What Is the Group (ℤ/mℤ)*?</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Throw away every number in <MathFormula tex="\mathbb{Z}/m\mathbb{Z}" /> that shares a factor with{' '}
+                      <MathFormula tex="m" />. The survivors are the <strong>units</strong> (written{' '}
+                      <MathFormula tex="(\mathbb{Z}/m\mathbb{Z})^*" />): multiplying two units stays a unit, and every
+                      unit has a modular inverse!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      2. How All Six Cards Glue Together in RSA
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <strong>Miller–Rabin</strong> (built on Fermat) finds big primes <code>p, q</code>;{' '}
+                      <strong>Euler&apos;s Theorem</strong> with <code>φ(pq) = (p−1)(q−1)</code> makes decryption undo
+                      encryption; <strong>CRT + Garner</strong> run decryption 4× faster!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before diving into general formulas, take 60 seconds to read the six cards above by hand—every proof in
+                Section 5.2 is just the general version of one of these six tiny pictures:
+              </p>
+              <ul>
+                <li>
+                  <strong>Fermat&apos;s Little Theorem (top-left):</strong> On a prime clock like <code>m = 5</code>,
+                  every nonzero number is a unit. Raise <code>2</code> to the 4th power (one less than 5) and you get{' '}
+                  <code>16 ≡ 1 (mod 5)</code>.
+                </li>
+                <li>
+                  <strong>Euler&apos;s Totient φ(m) &amp; Multiplicative Group (top-middle &amp; top-right):</strong> On
+                  a <em>composite</em> clock like <code>m = 12</code>, numbers sharing a factor of 2 or 3 are zero
+                  divisors, leaving only <MathFormula tex="(\mathbb{Z}/12\mathbb{Z})^* = \{1, 5, 7, 11\}" />. Count
+                  them and you get <MathFormula tex="\varphi(12) = 4" />. Multiply any two together—say{' '}
+                  <code>5 × 7 = 35 ≡ 11 (mod 12)</code>—and you stay safely inside those four invertible units.
+                </li>
+                <li>
+                  <strong>Euler&apos;s Theorem (bottom-left):</strong> Raising any unit mod 12 to the{' '}
+                  <MathFormula tex="\varphi(12) = 4" /> power brings it right back to 1 (<code>5⁴ = 625 = 52·12 + 1 ≡ 1</code>).
+                  Fermat is just the special case when <code>m = p</code> is prime, because{' '}
+                  <MathFormula tex="\varphi(p) = p - 1" />!
+                </li>
+                <li>
+                  <strong>CRT &amp; Garner (bottom-middle &amp; bottom-right):</strong> A{' '}
+                  <strong>system of congruences</strong> asks for a single integer <code>x</code> matching multiple
+                  clocks at once—here <code>x ≡ 2 (mod 3)</code> and <code>x ≡ 3 (mod 5)</code>. Scan 2, 5, 8: bingo,{' '}
+                  <code>8 mod 5 = 3</code>! CRT guarantees <code>8</code> is the unique answer modulo{' '}
+                  <code>3 × 5 = 15</code>. And <strong>Garner&apos;s algorithm</strong> writes <code>8</code> in
+                  mixed-radix form <code>v₀ + v₁·m₀ = 2 + 2·3</code> so intermediate arithmetic stays tiny even when
+                  moduli have thousands of bits.
+                </li>
+              </ul>
+              <p>
+                Notice how nothing here requires memorizing formulas blind—every card is small enough to check in your
+                head in five seconds!
+              </p>
+            </>
+          ),
+          terms: ["Fermat's Little Theorem (FLT)", "Euler's Totient φ(n)", 'Chinese Remainder Theorem (CRT)'],
+        },
         {
           id: 'fermat-little-theorem',
           title: "Fermat's Little Theorem (FLT): Residue Permutation & Prime Inversion",
@@ -361,13 +542,40 @@ export const fermatEulerCrtRsaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Why is <MathFormula tex="x \mapsto ax \bmod p" /> injective on <MathFormula tex="\{1, \dots, p-1\}" />?
-              If <MathFormula tex="ax \equiv ay \pmod p" />, then <MathFormula tex="p \mid a(x - y)" />. Since{' '}
-              <MathFormula tex="p" /> is prime and <MathFormula tex="p \nmid a" />, Euclid’s Lemma forces{' '}
-              <MathFormula tex="p \mid (x - y)" />, so <MathFormula tex="x = y" />. An injection from a finite set to
-              itself is automatically a bijection!
-            </p>
+            <>
+              <p>
+                Look at the arrow diagram above for prime <MathFormula tex="p = 7" /> and multiplier{' '}
+                <MathFormula tex="a = 3" />. Take the six nonzero numbers <MathFormula tex="\{1, 2, 3, 4, 5, 6\}" />{' '}
+                and multiply each one by 3 mod 7: you get <MathFormula tex="\{3, 6, 2, 5, 1, 4\}" />. It is the{' '}
+                <em>exact same six numbers</em>, just shuffled into a new order!
+              </p>
+              <p>
+                <strong>Why can&apos;t two arrows collide (or land on 0)?</strong> Suppose{' '}
+                <MathFormula tex="ax \equiv ay \pmod p" /> for two distinct inputs <MathFormula tex="x, y" />. Then{' '}
+                <MathFormula tex="p \mid a(x - y)" />. Because <MathFormula tex="p" /> is prime and{' '}
+                <MathFormula tex="p \nmid a" />, Euclid&apos;s Lemma (from Section 5.1.2) forces{' '}
+                <MathFormula tex="p \mid (x - y)" />, so <MathFormula tex="x = y" />. And since 6 distinct outputs
+                must fit inside the 6 nonzero slots <MathFormula tex="\{1, \dots, 6\}" />, every single slot gets hit
+                exactly once—a bijection!
+              </p>
+              <p>
+                Now multiply all 6 numbers in the bottom row and set that equal to multiplying all 6 numbers in the top
+                row: <MathFormula tex="(3 \cdot 1)(3 \cdot 2)\cdots(3 \cdot 6) \equiv 1 \cdot 2 \cdots 6 \pmod 7" />.
+                Pull out the six copies of 3 to get <MathFormula tex="3^6 \cdot 6! \equiv 6! \pmod 7" />. Because{' '}
+                <MathFormula tex="p = 7" /> is prime, none of <code>1..6</code> shares a factor with 7, so{' '}
+                <MathFormula tex="\gcd(6!, 7) = 1" />. That means we are allowed to <em>cancel</em>{' '}
+                <MathFormula tex="6!" /> from both sides, leaving <MathFormula tex="3^6 \equiv 1 \pmod 7" />!
+              </p>
+              <p>
+                Two quick payoffs: multiplying both sides by <MathFormula tex="a" /> gives the universal form{' '}
+                <MathFormula tex="a^p \equiv a \pmod p" /> (which even works when <MathFormula tex="p \mid a" />,
+                since both sides are 0!). And splitting <MathFormula tex="a^{p-1} = a \cdot a^{p-2}" /> hands you the
+                branchless prime inverse shortcut: e.g., <MathFormula tex="3^{-1} \equiv 3^5 = 243 = 34 \cdot 7 + 5 \equiv 5 \pmod 7" />{' '}
+                (check: <MathFormula tex="3 \cdot 5 = 15 \equiv 1 \pmod 7" />). Unlike EEA, computing{' '}
+                <code>pow(a, p - 2, p)</code> executes a fixed, branchless square-and-multiply schedule—a huge bonus in
+                elliptic-curve cryptography where timing side channels matter!
+              </p>
+            </>
           ),
           terms: ["Fermat's Little Theorem (FLT)"],
           references: [
@@ -382,7 +590,7 @@ export const fermatEulerCrtRsaTopic: Topic = {
         {
           id: 'euler-totient-multiplicativity',
           title: "Euler's Totient Function φ(n) & Multiplicativity",
-          subtitle: 'Counting invertible units in (ℤ/nℤ)× via prime factorization',
+          subtitle: 'Counting invertible units in (ℤ/nℤ)* via prime factorization',
           tag: 'Concept · Section 5.2.1',
           fragments: 1,
           takeaway:
@@ -403,7 +611,7 @@ export const fermatEulerCrtRsaTopic: Topic = {
                     {
                       label: 'Multiplicativity for coprime m, n',
                       tex: '\\gcd(m, n) = 1 \\implies \\varphi(mn) = \\varphi(m)\\varphi(n)',
-                      note: 'By the Chinese Remainder Theorem (CRT), x ∈ (ℤ/mnℤ)× corresponds bijectively to (x mod m, x mod n) ∈ (ℤ/mℤ)× × (ℤ/nℤ)×.',
+                      note: 'By the Chinese Remainder Theorem (CRT), x ∈ (ℤ/mnℤ)* corresponds bijectively to (x mod m, x mod n) ∈ (ℤ/mℤ)* × (ℤ/nℤ)*.',
                     },
                     {
                       label: 'General product formula',
@@ -416,13 +624,37 @@ export const fermatEulerCrtRsaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              The special case <MathFormula tex="\varphi(pq) = (p - 1)(q - 1)" /> for distinct large primes{' '}
-              <MathFormula tex="p, q" /> is the algebraic engine of Rivest–Shamir–Adleman (RSA): anyone knowing{' '}
-              <MathFormula tex="p, q" /> computes <MathFormula tex="\varphi(N)" /> instantly, whereas recovering{' '}
-              <MathFormula tex="\varphi(N)" /> from <MathFormula tex="N = pq" /> alone is equivalent to factoring{' '}
-              <MathFormula tex="N" />!
-            </p>
+            <>
+              <p>
+                Fermat&apos;s Little Theorem works when the modulus is prime because <em>every</em> nonzero residue is
+                invertible. When the modulus is composite—say <MathFormula tex="n = 12" /> in the strip above—we have to
+                throw out every box that shares a prime factor with 12 (the gray <code>÷2</code> and <code>÷3</code>{' '}
+                boxes, plus <code>0</code>). Only the four green units <MathFormula tex="\{1, 5, 7, 11\}" /> survive,
+                so <MathFormula tex="\varphi(12) = 4" />.
+              </p>
+              <p>
+                Listing all <MathFormula tex="n" /> boxes fails instantly when <MathFormula tex="n" /> has 600 decimal
+                digits, so the derivation builds a fast closed form in three steps. <strong>Step 1</strong> handles a
+                single prime power <MathFormula tex="p^k" />: the only numbers failing coprimality are multiples of{' '}
+                <MathFormula tex="p" />, and exactly one in every <MathFormula tex="p" /> numbers is a multiple of{' '}
+                <MathFormula tex="p" />. So removing them leaves <MathFormula tex="p^k - p^{k-1} = p^{k-1}(p - 1)" />{' '}
+                survivors (for <MathFormula tex="2^2 = 4" />, remove 2 and 4 → <MathFormula tex="4 - 2 = 2" />).
+              </p>
+              <p>
+                <strong>Step 2</strong> multiplies pieces together whenever they are <em>coprime</em>:{' '}
+                <MathFormula tex="\varphi(12) = \varphi(4) \cdot \varphi(3) = 2 \cdot 2 = 4" />. Be careful: this
+                breaks if the factors share a prime! For example, <MathFormula tex="\varphi(2 \cdot 2) = \varphi(4) = 2" />,
+                not <MathFormula tex="\varphi(2)\varphi(2) = 1 \cdot 1 = 1" />. <strong>Step 3</strong> bundles
+                everything into the one-line product formula{' '}
+                <MathFormula tex="\varphi(n) = n \prod_{p \mid n}(1 - 1/p)" />: for 12,{' '}
+                <MathFormula tex="12 \cdot (1 - \tfrac{1}{2})(1 - \tfrac{1}{3}) = 12 \cdot \tfrac{1}{2} \cdot \tfrac{2}{3} = 4" />.
+                For RSA&apos;s <MathFormula tex="N = pq" /> (distinct primes), that simplifies to{' '}
+                <MathFormula tex="\varphi(N) = (p - 1)(q - 1)" />—trivial to compute if you know the secret factors{' '}
+                <code>p, q</code>, and infeasible to find without factoring <code>N</code>! (Double-check: if you knew
+                both <code>N = pq</code> and <code>φ(N) = N − (p + q) + 1</code>, you could recover{' '}
+                <code>p + q</code> and solve a quadratic equation to crack <code>p</code> and <code>q</code> immediately.)
+              </p>
+            </>
           ),
           terms: ["Euler's Totient φ(n)"],
         },
@@ -452,18 +684,33 @@ export const fermatEulerCrtRsaTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Proof of Euler’s Theorem:</strong> Let <MathFormula tex="U = \{u_1, \dots, u_{\varphi(n)}\}" /> be
-                the <MathFormula tex="\varphi(n)" /> units modulo <MathFormula tex="n" />. Since{' '}
-                <MathFormula tex="\gcd(a, n) = 1" />, multiplying <MathFormula tex="U" /> by <MathFormula tex="a" />{' '}
-                permutes <MathFormula tex="U" />. Cancelling <MathFormula tex="\prod u_i" /> (which is itself a unit!)
-                yields <MathFormula tex="a^{\varphi(n)} \equiv 1 \pmod n" />.
+                Compare the green left card and blue right card above—Euler&apos;s Theorem is simply Fermat&apos;s
+                permutation trick run on the smaller set of <MathFormula tex="\varphi(n)" /> invertible units{' '}
+                <MathFormula tex="U = (\mathbb{Z}/n\mathbb{Z})^*" /> instead of all <MathFormula tex="n - 1" /> nonzero
+                numbers! When <MathFormula tex="\gcd(a, n) = 1" />, multiplying every unit <MathFormula tex="u \in U" />{' '}
+                by <MathFormula tex="a" /> gives a bijection back onto <MathFormula tex="U" />. Multiply all units
+                together, pull out <MathFormula tex="\varphi(n)" /> copies of <MathFormula tex="a" />, and cancel{' '}
+                <MathFormula tex="\prod u_i" /> (safe because a product of units is still a unit!). Out pops{' '}
+                <MathFormula tex="a^{\varphi(n)} \equiv 1 \pmod n" />.
               </p>
               <p>
-                <strong>Carmichael Numbers:</strong> Composite numbers like <MathFormula tex="561 = 3 \cdot 11 \cdot 17" />{' '}
-                satisfy <MathFormula tex="a^{560} \equiv 1 \pmod{561}" /> for <em>every</em> coprime{' '}
-                <MathFormula tex="a" /> (because <MathFormula tex="(p-1) \mid (561 - 1)" /> for each prime factor{' '}
-                <MathFormula tex="p \in \{3, 11, 17\}" />), fooling naive Fermat primality tests and motivating
-                Miller–Rabin!
+                This lets you crush huge exponents in one line—provided you dodge the two traps in the callout. First,
+                exponents reduce modulo <MathFormula tex="\varphi(n)" />, <strong>never</strong> modulo{' '}
+                <MathFormula tex="n" />: for <MathFormula tex="3^{13} \bmod 10" />, the cycle length is{' '}
+                <MathFormula tex="\varphi(10) = 4" /> (<code>3, 9, 7, 1, 3, 9, 7, 1…</code>), so{' '}
+                <MathFormula tex="13 = 3 \cdot 4 + 1" /> gives <MathFormula tex="3^1 \equiv 3 \pmod{10}" />—not{' '}
+                <MathFormula tex="3^{13 \bmod 10} = 3^3 \equiv 7" />! Second, always check{' '}
+                <MathFormula tex="\gcd(a, n) = 1" />: base <code>2</code> shares a factor with <code>10</code>, so{' '}
+                <MathFormula tex="2^4 = 16 \equiv 6 \not\equiv 1 \pmod{10}" />.
+              </p>
+              <p>
+                Finally, notice the amber warning on the Fermat card: <strong>Carmichael numbers</strong>. Can you test
+                if <code>n</code> is prime by checking <MathFormula tex="a^{n-1} \equiv 1 \pmod n" />? Sadly, no!{' '}
+                <MathFormula tex="561 = 3 \cdot 11 \cdot 17" /> is composite, yet <code>2</code> (from 3−1),{' '}
+                <code>10</code> (from 11−1), and <code>16</code> (from 17−1) all divide <code>560</code>. By CRT +
+                Fermat, <MathFormula tex="a^{560} \equiv 1" /> modulo 3, 11, and 17 simultaneously—and therefore modulo
+                561—for <em>every</em> coprime base <code>a</code>! Defeating these impostors is exactly why we need
+                Miller–Rabin on the next slide.
               </p>
             </>
           ),
@@ -519,11 +766,36 @@ export const fermatEulerCrtRsaTopic: Topic = {
           notes: (
             <>
               <p>
-                Unlike Fermat’s test, <strong>there are no Carmichael equivalents for Miller–Rabin</strong>: every odd
-                composite <MathFormula tex="n &gt; 9" /> has at most <MathFormula tex="\varphi(n)/4" /> strong liars
-                (Rabin 1980). Gary Miller (1976) first proved a deterministic polynomial-time bound conditional on the
-                Generalized Riemann Hypothesis (GRH), and Michael Rabin (1980) turned it into the unconditional
-                randomized test used across modern cryptography.
+                Here is the brilliant idea behind <strong>Miller–Rabin</strong>: in ordinary arithmetic, the only two
+                numbers whose square is <code>1</code> are <code>+1</code> and <code>-1</code>. On a prime clock{' '}
+                <code>mod p</code>, that same rule holds—because <MathFormula tex="x^2 - 1 = (x - 1)(x + 1)" />, so
+                prime <MathFormula tex="p" /> must divide one of the two factors, forcing{' '}
+                <MathFormula tex="x \equiv \pm 1 \pmod p" />. On a <em>composite</em> clock, however, extra impostor{' '}
+                <strong>non-trivial square roots of 1</strong> appear!
+              </p>
+              <p>
+                To catch them, Step 1 pulls all factors of 2 out of <MathFormula tex="n - 1" />. For Carmichael{' '}
+                <code>n = 561</code>, <MathFormula tex="560 = 16 \cdot 35 = 2^4 \cdot 35" />. Instead of jumping
+                straight to <MathFormula tex="2^{560} \bmod 561" /> (which hides the impostor by outputting <code>1</code>),
+                Miller–Rabin starts at <MathFormula tex="2^{35} \bmod 561" /> and squares step by step toward{' '}
+                <MathFormula tex="2^{560}" />:
+              </p>
+              <p>
+                Look at the chain in Step 3: <code>263 → 166 → 67 → 1</code>. We hit <code>1</code> directly from{' '}
+                <code>67</code>—not from <code>1</code> and not from <code>-1 ≡ 560</code>! Because{' '}
+                <MathFormula tex="67^2 = 4489 = 8 \cdot 561 + 1 \equiv 1 \pmod{561}" />, <code>67</code> is a red-handed
+                non-trivial square root of 1, instantly exposing 561 as composite (and{' '}
+                <MathFormula tex="\gcd(67 - 1, 561) = \gcd(66, 561) = 33" /> even cracks a factor!).
+              </p>
+              <p>
+                Best of all, Rabin (1980) proved there are <strong>no Carmichael numbers for Miller–Rabin</strong>: for
+                every odd composite <MathFormula tex="n &gt; 9" />, at least 3/4 of all random bases expose it—either by
+                failing Fermat&apos;s final check (<MathFormula tex="a^{n-1} \not\equiv 1" />) or by hitting a
+                non-trivial square root of 1 along the squaring chain. Running <code>k = 64</code> independent rounds
+                drops the false-prime chance below <MathFormula tex="4^{-64} = 2^{-128}" />—far less likely than a
+                cosmic ray flipping a CPU register during key generation! And when <code>n</code> fits in an unsigned
+                64-bit integer, mathematicians verified exhaustively that just the 7 fixed bases in the callout catch{' '}
+                <em>every</em> possible 64-bit composite with zero randomness required.
               </p>
             </>
           ),
@@ -583,8 +855,14 @@ export const fermatEulerCrtRsaTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how <MathFormula tex="7^4 = 2401 \equiv 1 \pmod{100}" /> has multiplicative order 4, which divides{' '}
-              <MathFormula tex="\varphi(100) = 40" /> (Carmichael’s <MathFormula tex="\lambda(100) = \text{lcm}(2, 20) = 20" />).
+              Always run this 3-step checklist on big modular powers: (1) check <MathFormula tex="\gcd(a, n) = 1" />,
+              (2) compute <MathFormula tex="\varphi(n)" /> from prime factors (remembering{' '}
+              <MathFormula tex="\varphi(p^k) = p^{k-1}(p - 1)" /> works even for square factors like{' '}
+              <MathFormula tex="2^2, 5^2" />!), and (3) reduce the exponent modulo <MathFormula tex="\varphi(n)" />.
+              Notice how the actual period of 7 mod 100 is 4 (since <MathFormula tex="7^4 = 2401 \equiv 1" />), which
+              neatly divides <MathFormula tex="\varphi(100) = 40" /> (and Carmichael&apos;s{' '}
+              <MathFormula tex="\lambda(100) = \text{lcm}(2, 20) = 20" />). So the last two digits of{' '}
+              <MathFormula tex="7^{2025}" /> are <code>07</code>!
             </p>
           ),
         },
@@ -630,17 +908,33 @@ export const fermatEulerCrtRsaTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Uniqueness Proof (1 line):</strong> Suppose both <MathFormula tex="x" /> and{' '}
-                <MathFormula tex="x'" /> satisfy <MathFormula tex="x \equiv x' \equiv a_i \pmod{m_i}" /> for every{' '}
-                <MathFormula tex="i" />. Then <MathFormula tex="m_i \mid (x - x')" /> for all <MathFormula tex="i" />.
-                Because the <MathFormula tex="m_i" /> are pairwise coprime, their product{' '}
-                <MathFormula tex="M = \prod m_i" /> divides <MathFormula tex="x - x'" />, so{' '}
-                <MathFormula tex="x \equiv x' \pmod M" />!
+                Stare at the <MathFormula tex="3 \times 4" /> table above—it makes the entire{' '}
+                <strong>Chinese Remainder Theorem (CRT)</strong> visually obvious! Every integer from <code>0</code> to{' '}
+                <code>11</code> occupies its own unique cell indexed by <code>(x mod 3, x mod 4)</code>. Zero
+                duplicates, zero empty cells. That one-to-one, onto correspondence is what mathematicians mean by a{' '}
+                <strong>bijection</strong>.
               </p>
               <p>
-                Because both <MathFormula tex="\mathbb{Z}/M\mathbb{Z}" /> and{' '}
-                <MathFormula tex="\prod \mathbb{Z}/m_i\mathbb{Z}" /> have exact size <MathFormula tex="M" />,
-                injectivity automatically guarantees surjectivity (existence) by the Pigeonhole Principle!
+                Even better, it is a <strong>ring isomorphism</strong>—meaning you can do addition, subtraction, and
+                multiplication separately inside each small column/row and get the exact same cell at the end! Look at
+                the box on the right: multiplying <code>5 × 7 mod 12</code> directly gives <code>35 mod 12 = 11</code>.
+                Split into channels first: <code>5 ↔ (2, 1)</code> and <code>7 ↔ (1, 3)</code>. Multiply coordinate by
+                coordinate: <code>(2·1 mod 3, 1·3 mod 4) = (2, 3)</code>. Look up row 2, column 3 in the table—bingo,{' '}
+                <code>x = 11</code>! That parallel splitting trick is how RSA-CRT decrypts 4× faster.
+              </p>
+              <p>
+                <strong>Why does uniqueness hold in general?</strong> Suppose <MathFormula tex="x" /> and{' '}
+                <MathFormula tex="x'" /> land in the exact same cell, so <MathFormula tex="m_i \mid (x - x')" /> for
+                every modulus <MathFormula tex="m_i" />. Because the moduli share no prime factors (pairwise coprime),
+                their product <MathFormula tex="M = \prod m_i" /> must divide <MathFormula tex="x - x'" />, forcing{' '}
+                <MathFormula tex="x \equiv x' \pmod M" />. And since the input set <MathFormula tex="\mathbb{Z}/M\mathbb{Z}" />{' '}
+                and output grid <MathFormula tex="\prod \mathbb{Z}/m_i\mathbb{Z}" /> both have the exact same finite
+                size <MathFormula tex="M" />, no collisions automatically means every single cell gets filled! Notice
+                one subtle word in the theorem: <strong>pairwise</strong> coprime. The triple{' '}
+                <code>(6, 10, 15)</code> has an overall GCD of <code>1</code>, yet <em>no two</em> numbers in it are
+                coprime—so CRT does <strong>not</strong> apply (just like <code>x ≡ 1 mod 4</code> forces odd{' '}
+                <code>x</code> while <code>x ≡ 2 mod 6</code> forces even <code>x</code>, leaving zero solutions).
+                Every single pair <MathFormula tex="(m_i, m_j)" /> must satisfy <MathFormula tex="\gcd(m_i, m_j) = 1" />.
               </p>
             </>
           ),
@@ -697,11 +991,46 @@ export const fermatEulerCrtRsaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Think of <MathFormula tex="e_i = M_i y_i" /> as the number-theoretic analogue of Lagrange interpolation
-              polynomials or standard unit vectors: <MathFormula tex="e_i" /> turns ON channel <MathFormula tex="i" />{' '}
-              and zeros out every other channel <MathFormula tex="j \neq i" />.
-            </p>
+            <>
+              <p>
+                Knowing a unique solution exists is nice—now how do we <em>compute</em> it without scanning up to{' '}
+                <MathFormula tex="M" />? The classic trick (dating back to Sunzi around 400 CE!) is to build one
+                &quot;switch&quot; number <MathFormula tex="e_i" /> for each equation that equals <code>1</code> on
+                its own clock and <code>0</code> on every other clock—just like standard basis vectors{' '}
+                <code>(1, 0, 0), (0, 1, 0), (0, 0, 1)</code> or Lagrange interpolation polynomials!
+              </p>
+              <p>
+                Follow the 4 steps above on <code>x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7)</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Kill other channels):</strong> Multiply all moduli to get{' '}
+                  <MathFormula tex="M = 105" />, then drop modulus <MathFormula tex="m_i" /> to form{' '}
+                  <MathFormula tex="M_i = M / m_i" />. For instance, <MathFormula tex="M_1 = 5 \cdot 7 = 35" /> is
+                  automatically <code>0</code> mod 5 and <code>0</code> mod 7!
+                </li>
+                <li>
+                  <strong>Step 2 (Normalize own channel to 1):</strong> Right now <MathFormula tex="M_1 = 35 \equiv 2 \pmod 3" />,
+                  not 1. So invert it mod 3 using EEA: <MathFormula tex="y_1 = 2^{-1} \equiv 2 \pmod 3" />. Notice{' '}
+                  <MathFormula tex="M_i" /> is guaranteed coprime to <MathFormula tex="m_i" /> because all moduli are
+                  pairwise coprime.
+                </li>
+                <li>
+                  <strong>Step 3 (Form switches):</strong> Multiply to get <MathFormula tex="e_1 = 35 \cdot 2 = 70" />,{' '}
+                  <MathFormula tex="e_2 = 21 \cdot 1 = 21" />, and <MathFormula tex="e_3 = 15 \cdot 1 = 15" />. Check
+                  each switch mod (3, 5, 7): they are literally <code>(1, 0, 0)</code>, <code>(0, 1, 0)</code>, and{' '}
+                  <code>(0, 0, 1)</code>!
+                </li>
+                <li>
+                  <strong>Step 4 (Blend &amp; reduce):</strong> Multiply each switch by its target remainder and add:{' '}
+                  <code>2·70 + 3·21 + 2·15 = 233 ≡ 23 (mod 105)</code>. Quick sanity check: <code>23 = 7·3 + 2</code>,{' '}
+                  <code>23 = 4·5 + 3</code>, <code>23 = 3·7 + 2</code>—every single equation matches! Even cooler: once
+                  the switches <code>(70, 21, 15)</code> are precomputed for moduli <code>(3, 5, 7)</code>, solving a{' '}
+                  <em>new</em> target like <code>(1, 0, 1)</code> takes just one dot product:{' '}
+                  <code>1·70 + 0·21 + 1·15 = 85</code> (check: <code>85 mod 3 = 1, 85 mod 5 = 0, 85 mod 7 = 1</code>)!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -755,11 +1084,50 @@ export const fermatEulerCrtRsaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Garner’s 2-modulus special case (<MathFormula tex="m_0 = q, m_1 = p" />) is the exact formula used inside
-              production <code>RSA-CRT</code> decryption:{' '}
-              <MathFormula tex="m = m_q + q \cdot \bigl((q^{-1} \bmod p)(m_p - m_q) \bmod p\bigr)" />.
-            </p>
+            <>
+              <p>
+                The basis formula <MathFormula tex="\sum a_i M_i y_i \bmod M" /> is great on paper, but ugly in code
+                when <MathFormula tex="M" /> is huge: every term multiplies up to <MathFormula tex="M" /> and then
+                divides by giant <MathFormula tex="M" />. <strong>Garner&apos;s algorithm</strong> dodges that by
+                expressing the answer in <strong>mixed-radix form</strong> (like hours, minutes, seconds instead of
+                total seconds): <MathFormula tex="x = v_0 + v_1 m_0 + v_2 m_0 m_1 + \dots" /> with each digit{' '}
+                <MathFormula tex="0 \le v_i &lt; m_i" />.
+              </p>
+              <p>
+                Hand-trace the Python loop on our exact same puzzle—<code>rems = [2, 3, 2]</code>,{' '}
+                <code>mods = [3, 5, 7]</code>—to watch every step stay tiny:
+              </p>
+              <ul>
+                <li>
+                  <strong>i = 0 (mod 3):</strong> No inner loop runs, so <MathFormula tex="v_0 = 2" />.
+                </li>
+                <li>
+                  <strong>i = 1 (mod 5):</strong> We need <MathFormula tex="v_0 + v_1 \cdot 3 \equiv 3 \pmod 5" />.
+                  Line 10 subtracts <code>2</code> and multiplies by <MathFormula tex="3^{-1} \equiv 2 \pmod 5" />:{' '}
+                  <MathFormula tex="v_1 = (3 - 2) \cdot 2 \bmod 5 = 2" />.
+                </li>
+                <li>
+                  <strong>i = 2 (mod 7):</strong> We peel off <MathFormula tex="v_0 = 2" /> (multiply by{' '}
+                  <MathFormula tex="3^{-1} \equiv 5 \pmod 7" /> → <code>(2 - 2)·5 = 0</code>), then peel off{' '}
+                  <MathFormula tex="v_1 = 2" /> (multiply by <MathFormula tex="5^{-1} \equiv 3 \pmod 7" /> →{' '}
+                  <code>(0 - 2)·3 = -6 ≡ 1 mod 7</code>). So <MathFormula tex="v_2 = 1" />!
+                </li>
+                <li>
+                  <strong>Assemble (lines 12–16):</strong>{' '}
+                  <MathFormula tex="x = 2 + 2 \cdot 3 + 1 \cdot (3 \cdot 5) = 2 + 6 + 15 = 23" />!
+                </li>
+              </ul>
+              <p>
+                Not a single operation inside the inner loop ever touched <code>M = 105</code>—only tiny remainders mod
+                3, 5, and 7! Each inner iteration <code>j</code> peels off the term <code>{'v_j · m₀…m_{j-1}'}</code> by
+                subtracting <code>v_j</code> and dividing by <code>m_j</code> (multiplying by{' '}
+                <MathFormula tex="m_j^{-1} \bmod m_i" />). For fixed moduli, you precompute those pairwise inverses
+                once, leaving just <MathFormula tex="O(k^2)" /> small modular multiplications. Notice too that the
+                2-modulus case (<MathFormula tex="m_0 = q, m_1 = p" />) is the exact recombination formula inside
+                production <strong>RSA-CRT</strong>:{' '}
+                <MathFormula tex="m = m_q + q \cdot ((q^{-1} \bmod p)(m_p - m_q) \bmod p)" />.
+              </p>
+            </>
           ),
           terms: ["Garner's Algorithm"],
           references: [
@@ -811,9 +1179,11 @@ export const fermatEulerCrtRsaTopic: Topic = {
           ),
           notes: (
             <p>
-              Reducing general non-coprime congruences by checking{' '}
-              <MathFormula tex="\gcd(m_1, m_2) \mid (a_1 - a_2)" /> and merging modulo{' '}
-              <MathFormula tex="\text{lcm}(m_1, m_2)" /> generalizes CRT to arbitrary moduli!
+              Think of non-coprime moduli as two gears sharing a common divisor: they can only line up if they agree
+              modulo <MathFormula tex="\gcd(m_1, m_2)" /> (here, both even or both odd). When{' '}
+              <MathFormula tex="\gcd(m_1, m_2) \mid (a_1 - a_2)" /> passes, the pair merges into a single congruence
+              modulo <MathFormula tex="\text{lcm}(m_1, m_2)" /> (30, not 60!). That lets you merge arbitrary lists of
+              congruences pairwise even when moduli share factors.
             </p>
           ),
         },
@@ -888,29 +1258,44 @@ export const fermatEulerCrtRsaTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>How RSA Keygen Uses Every Theorem in Chapter 5:</strong>
+                Every single theorem from Chapter 5 clicks together right here inside <strong>RSA</strong>—the algorithm
+                securing TLS handshakes, code signing, and SSH keys worldwide:
               </p>
               <ol>
                 <li>
-                  Pick distinct primes <MathFormula tex="p, q" />; set <MathFormula tex="N = pq" /> and{' '}
-                  <MathFormula tex="\varphi(N) = (p-1)(q-1)" />.
+                  <strong>Miller–Rabin</strong> picks two giant secret primes <MathFormula tex="p, q" />; publish{' '}
+                  <MathFormula tex="N = pq" /> and keep <MathFormula tex="\varphi(N) = (p - 1)(q - 1)" /> secret.
                 </li>
                 <li>
-                  Choose public exponent <MathFormula tex="e = 65537" /> with{' '}
-                  <MathFormula tex="\gcd(e, \varphi(N)) = 1" />, and compute private exponent{' '}
-                  <MathFormula tex="d = e^{-1} \bmod \varphi(N)" /> via <strong>Extended Euclidean Algorithm (EEA)</strong>.
+                  Choose public exponent <MathFormula tex="e = 65537" /> (<MathFormula tex="2^{16} + 1" />, super fast
+                  to raise to!) and use <strong>EEA</strong> to compute private exponent{' '}
+                  <MathFormula tex="d = e^{-1} \bmod \varphi(N)" />.
                 </li>
                 <li>
-                  Correctness uses <strong>Euler’s Theorem</strong> + <strong>CRT</strong>:{' '}
-                  <MathFormula tex="ed = 1 + k\varphi(N) \implies m^{ed} \equiv m \pmod p" /> and{' '}
-                  <MathFormula tex="\pmod q" /> (even when <MathFormula tex="p \mid m" />), so CRT lifts to{' '}
-                  <MathFormula tex="m^{ed} \equiv m \pmod N" />.
-                </li>
-                <li>
-                  Precompute <MathFormula tex="d_p = d \bmod (p-1)" />, <MathFormula tex="d_q = d \bmod (q-1)" />, and{' '}
-                  <MathFormula tex="q_{\text{inv}} = q^{-1} \bmod p" /> for <strong>4× RSA-CRT</strong>!
+                  <strong>Euler + CRT prove decryption works:</strong> since <MathFormula tex="ed = 1 + k(p-1)(q-1)" />,{' '}
+                  Fermat ensures <MathFormula tex="m^{ed} \equiv m \pmod p" /> (even when <MathFormula tex="p \mid m" />,
+                  since both sides are 0!) and identically mod <MathFormula tex="q" />. CRT lifts both back to{' '}
+                  <MathFormula tex="m^{ed} \equiv m \pmod N" />!
                 </li>
               </ol>
+              <p>
+                Now look at the bar chart to see why <strong>RSA-CRT</strong> delivers a <strong>4× speedup</strong>.
+                With schoolbook multiplication, multiplying two <code>k</code>-bit numbers takes{' '}
+                <MathFormula tex="O(k^2)" /> bit-ops, and a <code>k</code>-bit exponent requires ~<code>k</code>{' '}
+                steps—so cost scales as <MathFormula tex="O(k^3)" />. Splitting one 2048-bit exponentiation into two
+                1024-bit exponentiations mod <MathFormula tex="p" /> and mod <MathFormula tex="q" /> (with exponents
+                shrunk via Fermat to <MathFormula tex="d_p = d \bmod (p-1)" /> and{' '}
+                <MathFormula tex="d_q = d \bmod (q-1)" />) cuts work to{' '}
+                <MathFormula tex="2 \times (1/2)^3 = 1/4" />—four times faster! Recombining via 2-modulus Garner costs
+                almost nothing.
+              </p>
+              <p>
+                Just remember the dramatic Bellcore warning below the chart: if a single voltage glitch flips a bit
+                while computing <MathFormula tex="m_p" /> (leaving <MathFormula tex="m_q" /> intact), the returned value{' '}
+                <MathFormula tex="\hat{m}" /> still agrees with <MathFormula tex="c" /> mod <MathFormula tex="q" />{' '}
+                after raising to <MathFormula tex="e" />, while disagreeing mod <MathFormula tex="p" />. So{' '}
+                <MathFormula tex="\gcd(\hat{m}^e - c, N)" /> leaks secret prime <MathFormula tex="q" /> in one shot!
+              </p>
             </>
           ),
           terms: ['Rivest–Shamir–Adleman (RSA)', 'RSA-CRT Decryption', 'Bellcore Fault Attack'],
@@ -947,27 +1332,42 @@ export const fermatEulerCrtRsaTopic: Topic = {
           notes: (
             <>
               <p>
-                Work through all four presets using the Predict–Observe–Explain (POE) cycle:
+                Spend a few minutes testing yourself across all four interactive presets—always lock in a prediction at{' '}
+                <strong>Step 1 (Inspect &amp; Predict)</strong> before stepping forward so your intuition actually gets
+                challenged!
               </p>
               <ol>
                 <li>
-                  <strong>EEA Modular Inverse:</strong> Watch forward divisions and Bézout back-substitution produce{' '}
-                  <MathFormula tex="11^{-1} \equiv 16 \pmod{35}" />.
+                  <strong>EEA Modular Inverse:</strong> Watch the forward division column run{' '}
+                  <code>35 → 11 → 2 → 1 → 0</code>, then see Bézout back-substitution unwind on the right to produce{' '}
+                  <MathFormula tex="11^{-1} \equiv 16 \pmod{35}" />. Verify <MathFormula tex="11 \cdot 16 = 176 = 5 \cdot 35 + 1" />.
                 </li>
                 <li>
-                  <strong>Zero-Divisor Trap:</strong> See why <MathFormula tex="\gcd(6, 15) = 3" /> traps all multiples
-                  of 6 inside <MathFormula tex="\{0, 3, 6, 9, 12\}" />, making <MathFormula tex="6x \equiv 1 \pmod{15}" />{' '}
-                  impossible.
+                  <strong>Zero-Divisor Trap:</strong> Notice how the 15 residue boxes light up: multiples of 6 only
+                  ever land on <code>&#123;0, 3, 6, 9, 12&#125;</code> and jump right over <code>1</code>. That is the
+                  visual proof that <MathFormula tex="6^{-1} \bmod 15" /> cannot exist because{' '}
+                  <MathFormula tex="\gcd(6, 15) = 3 \nmid 1" />.
                 </li>
                 <li>
-                  <strong>Euler Totient φ(n):</strong> Trace the 4-element unit cycle <MathFormula tex="\{1, 3, 9, 7\}" />{' '}
-                  modulo 10 and why exponents reduce modulo <MathFormula tex="\varphi(10) = 4" />.
+                  <strong>Euler Totient φ(n):</strong> Watch the 4-step power cycle{' '}
+                  <code>1 → 3 → 9 → 7 → 1</code> mod 10. Pause on Step 3 and notice how exponent <code>100</code> is
+                  reduced modulo <MathFormula tex="\varphi(10) = 4" />—never modulo <code>10</code>!
                 </li>
                 <li>
-                  <strong>CRT Reconstruction:</strong> Combine orthogonal basis terms <MathFormula tex="140 + 63 + 30" />{' '}
-                  modulo <MathFormula tex="105" /> to recover <MathFormula tex="x = 23" />.
+                  <strong>CRT Reconstruction:</strong> Trace each of the three rows (mod 3, mod 5, mod 7) building its
+                  own switch term (<code>140</code>, <code>63</code>, <code>30</code>), summing to <code>233</code>, and
+                  reducing mod <code>105</code> to recover the unique answer <MathFormula tex="x = 23" />.
                 </li>
               </ol>
+              <p>
+                <strong>Solo self-check after finishing the lab:</strong> Grab scratch paper and verify you can do all
+                four tasks without peeking: (1) find <MathFormula tex="7^{-1} \bmod 26" /> using the two-row EEA table
+                (hint: <code>15</code>, since <code>7·15 = 105 = 4·26 + 1</code>); (2) explain in one sentence why{' '}
+                <code>8</code> has no inverse mod <code>20</code>; (3) compute <MathFormula tex="7^{100} \bmod 10" />{' '}
+                using <MathFormula tex="\varphi(10) = 4" />; and (4) solve{' '}
+                <code>x ≡ 1 (mod 3), x ≡ 2 (mod 4)</code> (answer: <code>10 mod 12</code>). If all four feel natural,
+                you have mastered Chapter 5!
+              </p>
             </>
           ),
         },
@@ -1011,9 +1411,10 @@ export const fermatEulerCrtRsaTopic: Topic = {
           ),
           notes: (
             <p>
-              With <MathFormula tex="e = 65537 = 2^{16} + 1" />, checking <MathFormula tex="\hat{s}^e \equiv m \pmod N" />{' '}
-              takes only 16 squarings and 1 multiplication—less than 1% overhead to eliminate a catastrophic key-recovery
-              vulnerability!
+              This is a textbook example of how number theory meets hardware security. Because{' '}
+              <MathFormula tex="e = 65537 = 2^{16} + 1" /> has only two <code>1</code>-bits in binary, checking{' '}
+              <MathFormula tex="\hat{s}^e \equiv m \pmod N" /> before returning the signature costs just 16 squarings
+              and 1 multiplication—less than 1% overhead to completely shut down a single-glitch total key compromise!
             </p>
           ),
         },

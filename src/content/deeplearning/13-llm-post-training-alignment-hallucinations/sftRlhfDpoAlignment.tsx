@@ -39,7 +39,7 @@ const DPO_LOSS_CODE = `def dpo_loss(policy_logps_w, policy_logps_l, ref_logps_w,
     pi_logratios  = policy_logps_w - policy_logps_l
     ref_logratios = ref_logps_w    - ref_logps_l
 
-    # 2. Scaled Bradley-Terry logit: beta * (r_hat(y_w) - r_hat(y_l))
+    # 2. Implicit reward margin: r_hat(y_w) - r_hat(y_l) = beta * (pi_logratios - ref_logratios)
     logits = beta * (pi_logratios - ref_logratios)
 
     # 3. Conservative DPO (cDPO) with optional label smoothing eps in [0, 0.5)
@@ -346,9 +346,9 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <BaseVsSftSvg />
               <Fragment index={1}>
-                <Callout kind="invariant" title="Capabilities vs. Elicitation">
+                <Callout kind="invariant" title="Capabilities vs. Elicitation (SFT = Supervised Fine-Tuning)">
                   Pretraining consumes <MathFormula tex="10^{12}\text{--}10^{13}" /> tokens to build representations and world knowledge.
-                  SFT typically consumes <MathFormula tex="10^4\text{--}10^7" /> tokens (<MathFormula tex="< 0.01\%" /> of pretraining FLOPs)—far too little
+                  <strong>SFT (Supervised Fine-Tuning)</strong> typically consumes <MathFormula tex="10^4\text{--}10^7" /> tokens (<MathFormula tex="< 0.01\%" /> of pretraining FLOPs)—far too little
                   to inject deep new domains, yet plenty to re-route formatting and response priors.
                 </Callout>
               </Fragment>
@@ -357,15 +357,17 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                When you prompt a raw pretrained base model with <code>&quot;Explain why the sky is blue.&quot;</code>,
-                the highest-likelihood continuation in web text is often another exam question or a multiple-choice list,
-                not a helpful answer. Supervised Fine-Tuning (SFT) optimizes standard causal cross-entropy on
-                curated <MathFormula tex="(x, y)" /> instruction–response pairs wrapped in explicit role tokens such as{' '}
-                <code>&lt;|user|&gt;</code> and <code>&lt;|assistant|&gt;</code>.
+                Compare Panel A and Panel B in the diagram above. When you prompt a raw pretrained base model with{' '}
+                <code>&quot;Explain why the sky is blue.&quot;</code>, it is not trying to be an assistant yet—it is
+                predicting the next token of an internet document. That is why Panel A puts 0.41 probability on a follow-up
+                question and 0.28 on multiple-choice options, burying the actual Rayleigh scattering explanation at just 0.12.
               </p>
               <p>
-                Notice that the model architecture and next-token cross-entropy objective do not change at all during SFT;
-                what changes is the training distribution and which token positions contribute to the gradient.
+                Supervised Fine-Tuning (SFT) fixes this without changing the architecture or cross-entropy loss at all.
+                We wrap curated <MathFormula tex="(x, y)" /> pairs in role markers (<code>&lt;|user|&gt;</code> and{' '}
+                <code>&lt;|assistant|&gt;</code>) and train only on the assistant span. As Panel B shows, probability mass
+                snaps to 0.89 on the direct explanation plus a clean <code>&lt;|im_end|&gt;</code> stop token—unlocking
+                knowledge that was already stored in the pretraining weights.
               </p>
             </>
           ),
@@ -423,11 +425,13 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
                 />
               </Fragment>
               <Fragment index={2}>
-                <Callout kind="research" title="Boundaries of the Hypothesis (2024–2026 Nuance)">
-                  While LIMA holds strongly for conversational style, safety tone, and general instructions,
-                  subsequent work (e.g., TÜLU 3, reasoning distillation) shows that <em>new capability surfaces</em>—like
-                  long-horizon tool schemas, multi-step verification formats, and coding conventions—do require
-                  larger, verifiable SFT mixtures (<MathFormula tex="10^5\text{--}10^6" /> traces) or RL.
+                <Callout kind="research" title="LIMA (Less Is More for Alignment) & 2024–2026 Nuance">
+                  Here <strong>KL</strong> (Kullback–Leibler divergence) measures how far the SFT output distribution drifts
+                  from the base model, far smaller than the base entropy <MathFormula tex="H(\pi_{\text{base}})" />. While
+                  LIMA holds strongly for conversational style, safety tone, and general instructions, subsequent work
+                  (e.g., TÜLU 3, reasoning distillation) shows that <em>new capability surfaces</em>—like long-horizon tool
+                  schemas, multi-step verification formats, and coding conventions—do require larger, verifiable SFT mixtures
+                  (<MathFormula tex="10^5\text{--}10^6" /> traces) or RL.
                 </Callout>
               </Fragment>
             </div>
@@ -435,16 +439,16 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                In <em>LIMA: Less Is More for Alignment</em> (NeurIPS 2023), Zhou et al. fine-tuned a 65B LLaMA base
-                model on just 1,000 carefully selected prompt–response pairs (750 from community forums, 250 authored
-                for style uniformity) without RLHF. Despite the tiny dataset, LIMA achieved strong human-preference
-                win rates against models trained on 50× more SFT data.
+                Look at the equation at the top first: SFT minimizes standard autoregressive negative log-likelihood on
+                dataset <MathFormula tex="\mathcal{D}_{\text{SFT}}" />, while the KL term notes that the resulting
+                policy barely moves away from the base model relative to the base model&apos;s total uncertainty.
               </p>
               <p>
-                The theoretical implication is sharp: SFT does not teach the model physics or Python syntax from
-                scratch—if you fine-tune on 1,000 examples containing factual errors or out-of-scope entities,
-                you incentivize the model to fabricate fluent responses in that style (a root cause of post-training
-                hallucinations explored in Topic 13.2).
+                The bar chart illustrates <em>LIMA: Less Is More for Alignment</em> (Zhou et al., NeurIPS 2023). Fine-tuning
+                a 65B LLaMA base model on just 1,000 carefully curated, diverse examples (750 from community forums, 250
+                written for clean style) matched or beat 52,000 noisier synthetic Alpaca pairs. The takeaway is sharp: SFT
+                selects <em>which</em> persona and format to speak in—it cannot reliably inject brand-new encyclopedic facts,
+                and training it on facts the base model lacks encourages confident fabrication.
               </p>
             </>
           ),
@@ -512,11 +516,18 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                Whether to mask prompt tokens is a critical hyperparameter choice. On long-context RAG or few-shot
-                prompts (where <MathFormula tex="|x| \gg |y|" />), unmasked prompt loss dominates the gradient norm and
-                overfits the model to phrasing in synthetic user queries. On very short prompts, some pipelines
-                occasionally retain a small prompt-loss weight to prevent representation drift, though assistant-only
-                masking is the standard default for multi-turn chat.
+                Walk through the three highlighted blocks in <code>sft_loss.py</code> step by step. First, lines 4–6
+                shift logits, labels, and the binary <code>assistant_mask</code> by one token because causal position{' '}
+                <MathFormula tex="t" /> always predicts token <MathFormula tex="t+1" />; forgetting to shift the mask
+                along with the labels creates an off-by-one bug that silently trains on the last prompt token or drops the
+                first assistant token.
+              </p>
+              <p>
+                Second, lines 9–13 replace every user/system label with PyTorch&apos;s sentinel{' '}
+                <code>ignore_index=-100</code>, which zeroes out both loss and gradient on prompt positions. This matters
+                hugely on long RAG or few-shot prompts (<MathFormula tex="|x| \gg |y|" />), where unmasked prompt loss
+                would drown out assistant behavior. Third, lines 16–20 average cross-entropy only over assistant tokens—making
+                sure to leave the final <code>&lt;|im_end|&gt;</code> token unmasked so the model learns when to stop.
               </p>
             </>
           ),
@@ -590,10 +601,18 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                SFT also lacks a negative signal: if a base model gives probability 0.35 to a plausible bug in Python
-                code and 0.40 to the bug-free implementation, SFT nudges the correct trajectory up slightly but never
-                sees the buggy trajectory directly as an error to suppress. Preference learning (RLHF, DPO) and
-                verifiable RL (GRPO) supply that missing negative gradient.
+                Step through the four rows of the state trace from top to bottom. In the healthy regime, a small learning
+                rate (roughly 5e-6 to 2e-5) for 2–3 epochs on diverse, verified pairs keeps turn termination clean and
+                preserves pretraining benchmarks like MMLU and GSM8K. Push past 5 epochs on a narrow dataset and row 2
+                appears: boilerplate memorization and a 3–8% drop from catastrophic forgetting.
+              </p>
+              <p>
+                Row 3 is subtler and catches many teams off guard: training SFT on obscure facts absent from pretraining
+                gives high fluency while teaching the model to guess confidently (a mechanism we prove formally in Topic
+                13.2). Row 4 highlights exposure bias—teacher forcing only ever feeds gold prefixes{' '}
+                <MathFormula tex="y_{<t}" />, and cross-entropy only pulls chosen answers up without pushing plausible
+                wrong answers down. Contrastive preference learning and RL exist specifically to supply that missing
+                negative gradient.
               </p>
             </>
           ),
@@ -669,24 +688,38 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <BradleyTerryTraceSvg />
               <Fragment index={1}>
-                <MathFormula
-                  tex="\mathcal{L}_{\text{RM}}(\phi) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}_{\text{pref}}}\!\left[\log \sigma\!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right)\right]"
-                  display
-                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <MathFormula
+                    tex="\mathcal{L}_{\text{RM}}(\phi) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}_{\text{pref}}}\!\left[\log \sigma\!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right)\right]"
+                    display
+                  />
+                  <Callout kind="invariant" title="Plain-English Definitions: Bradley–Terry & Sigmoid σ">
+                    The <strong>Bradley–Terry model</strong> converts a difference between two scalar reward scores into a
+                    win probability using the logistic sigmoid <MathFormula tex="\sigma(z) = 1/(1+e^{-z})" /> (mapping
+                    any real difference into <MathFormula tex="(0, 1)" />). Here <MathFormula tex="y_w" /> is the
+                    human-chosen winner, <MathFormula tex="y_l" /> is the rejected loser, and <MathFormula tex="r_\phi(x,y)" />{' '}
+                    is a neural Reward Model trained from the SFT backbone with a scalar output head.
+                  </Callout>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                Architecture-wise, the Reward Model <MathFormula tex="r_\phi(x, y) \in \mathbb{R}" /> is typically
-                initialized from the SFT model with its unembedding LM head replaced by a scalar linear projection
-                <MathFormula tex="w^\top h_T" /> on the final EOS token representation.
+                Follow the numbers in Panel A to build intuition before reading the formula. Asking humans &quot;rate this
+                essay from 1 to 10&quot; produces noisy, inconsistent scales across raters, so <strong>RLHF</strong>{' '}
+                (Reinforcement Learning from Human Feedback) asks which of two completions is better. In this worked pair,
+                the Reward Model scores the chosen answer at <MathFormula tex="+2.40" /> and the rejected fluff at{' '}
+                <MathFormula tex="+1.30" />—a margin of <MathFormula tex="\Delta r = +1.10" />. Plugging that into the
+                sigmoid gives <MathFormula tex="\sigma(1.10) = 0.750" />, so the negative log-likelihood loss is{' '}
+                <MathFormula tex="-\ln(0.750) = 0.2877" /> nats.
               </p>
               <p>
-                Because <MathFormula tex="\sigma(r(y_w) - r(y_l))" /> only depends on score differences, adding any
-                prompt-dependent constant <MathFormula tex="c(x)" /> leaves the preference loss completely unchanged.
-                Consequently, RLHF practitioners often center or normalize rewards per batch before running PPO.
+                Notice the purple invariance line: adding any prompt-only constant <MathFormula tex="c(x)" /> cancels in{' '}
+                <MathFormula tex="r(y_w) - r(y_l)" />, which is why practitioners center RM scores per batch. Panel B previews
+                why optimization needs a leash (<MathFormula tex="\beta > 0" />): maximizing reward alone collapses the
+                policy onto a single exploit string.
               </p>
             </>
           ),
@@ -708,42 +741,58 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           takeaway:
             'Maximizing expected reward minus β·KL(π ‖ π_ref) yields a unique analytical optimum: π*_β(y|x) = (1/Z(x))·π_ref(y|x)·exp(r(x,y)/β), which turns RLHF into an energy-based reweighting.',
           visual: (
-            <Derivation
-              title="Closed-Form Optimum of KL-Regularized RLHF"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'KL-regularized RLHF objective',
-                  tex: '\\max_{\\pi} \\; \\mathbb{E}_{x \\sim \\mathcal{D},\\, y \\sim \\pi(\\cdot\\mid x)}\\!\\left[r(x,y) - \\beta \\log \\frac{\\pi(y\\mid x)}{\\pi_{\\text{ref}}(y\\mid x)}\\right]',
-                  note: 'Maximize reward while penalizing reverse-KL divergence from the SFT reference policy π_ref.',
-                },
-                {
-                  label: 'Rewrite as reverse-KL to a Gibbs distribution',
-                  tex: '= \\min_{\\pi} \\; \\beta\\,\\mathbb{E}_{x}\\!\\left[\\sum_y \\pi(y\\mid x) \\log \\frac{\\pi(y\\mid x)}{\\frac{1}{Z(x)}\\pi_{\\text{ref}}(y\\mid x)\\exp\\!\\left(\\frac{1}{\\beta}r(x,y)\\right)} - \\log Z(x)\\right]',
-                  note: 'Factor out −β and introduce partition function Z(x) = ∑_y π_ref(y|x)·exp(r(x,y)/β), which is independent of π.',
-                },
-                {
-                  label: 'Identify non-negative KL term',
-                  tex: '= \\min_{\\pi} \\; \\beta\\,\\mathbb{E}_x\\!\\left[D_{\\text{KL}}\\!\\left(\\pi(\\cdot\\mid x)\\,\\|\\,\\pi^*_\\beta(\\cdot\\mid x)\\right) - \\log Z(x)\\right]',
-                  note: 'By Gibbs inequality, D_KL(π ‖ π*_β) ≥ 0 with equality if and only if π = π*_β almost everywhere.',
-                },
-                {
-                  label: 'Unique optimal RLHF policy',
-                  tex: '\\pi^*_\\beta(y\\mid x) = \\frac{1}{Z(x)}\\,\\pi_{\\text{ref}}(y\\mid x)\\,\\exp\\!\\left(\\frac{1}{\\beta}r(x,y)\\right), \\qquad Z(x) = \\sum_{y} \\pi_{\\text{ref}}(y\\mid x)\\exp\\!\\left(\\frac{1}{\\beta}r(x,y)\\right)',
-                  note: 'This exact bijection between reward r and optimal policy π*_β is the mathematical backbone of DPO!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <Callout kind="invariant" title="Reading Gibbs Distribution & Partition Function Z(x)">
+                A <strong>Gibbs (Boltzmann) distribution</strong> tilts a base prior <MathFormula tex="\pi_{\text{ref}}(y\mid x)" />{' '}
+                by an exponential reward factor <MathFormula tex="\exp(r(x,y)/\beta)" />—high-reward answers get amplified,
+                and the <strong>temperature <MathFormula tex="\beta" /></strong> controls how sharply. Because those tilted
+                weights no longer sum to 1, we divide by the <strong>partition function</strong>{' '}
+                <MathFormula tex="Z(x) = \sum_y \pi_{\text{ref}}(y\mid x)\exp(r(x,y)/\beta)" />, a prompt-only normalizing constant.
+              </Callout>
+              <Derivation
+                title="Closed-Form Optimum of KL-Regularized RLHF"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'KL-regularized RLHF objective',
+                    tex: '\\max_{\\pi} \\; \\mathbb{E}_{x \\sim \\mathcal{D},\\, y \\sim \\pi(\\cdot\\mid x)}\\!\\left[r(x,y) - \\beta \\log \\frac{\\pi(y\\mid x)}{\\pi_{\\text{ref}}(y\\mid x)}\\right]',
+                    note: 'Maximize reward while penalizing reverse-KL divergence from the SFT reference policy π_ref.',
+                  },
+                  {
+                    label: 'Rewrite as reverse-KL to a Gibbs distribution',
+                    tex: '= \\min_{\\pi} \\; \\beta\\,\\mathbb{E}_{x}\\!\\left[\\sum_y \\pi(y\\mid x) \\log \\frac{\\pi(y\\mid x)}{\\frac{1}{Z(x)}\\pi_{\\text{ref}}(y\\mid x)\\exp\\!\\left(\\frac{1}{\\beta}r(x,y)\\right)} - \\log Z(x)\\right]',
+                    note: 'Factor out −β and introduce partition function Z(x) = ∑_y π_ref(y|x)·exp(r(x,y)/β), which is independent of π.',
+                  },
+                  {
+                    label: 'Identify non-negative KL term',
+                    tex: '= \\min_{\\pi} \\; \\beta\\,\\mathbb{E}_x\\!\\left[D_{\\text{KL}}\\!\\left(\\pi(\\cdot\\mid x)\\,\\|\\,\\pi^*_\\beta(\\cdot\\mid x)\\right) - \\log Z(x)\\right]',
+                    note: 'By Gibbs inequality, D_KL(π ‖ π*_β) ≥ 0 with equality if and only if π = π*_β almost everywhere.',
+                  },
+                  {
+                    label: 'Unique optimal RLHF policy',
+                    tex: '\\pi^*_\\beta(y\\mid x) = \\frac{1}{Z(x)}\\,\\pi_{\\text{ref}}(y\\mid x)\\,\\exp\\!\\left(\\frac{1}{\\beta}r(x,y)\\right), \\qquad Z(x) = \\sum_{y} \\pi_{\\text{ref}}(y\\mid x)\\exp\\!\\left(\\frac{1}{\\beta}r(x,y)\\right)',
+                    note: 'This exact bijection between reward r and optimal policy π*_β is the mathematical backbone of DPO!',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Pause and admire Step 4: for any reward function <MathFormula tex="r(x, y)" />, the exact global
-                maximizer of the KL-regularized RLHF objective is a Boltzmann/Gibbs reweighting of{' '}
-                <MathFormula tex="\pi_{\text{ref}}" />. Notice the role of <MathFormula tex="\beta" />: as{' '}
-                <MathFormula tex="\beta \to 0" />, <MathFormula tex="\pi^*_\beta" /> concentrates on{' '}
-                <MathFormula tex="\arg\max_y r(x, y)" />; as <MathFormula tex="\beta \to \infty" />, it stays at{' '}
-                <MathFormula tex="\pi_{\text{ref}}" />.
+                Walk through the four derivation steps slowly—this single trick powers both classical RLHF theory and
+                modern DPO. Step 1 writes the standard RLHF goal: earn high reward <MathFormula tex="r(x,y)" /> while
+                paying a per-response penalty <MathFormula tex="\beta \log(\pi/\pi_{\text{ref}})" /> whenever we drift from
+                the SFT reference policy. Step 2 factors out <MathFormula tex="-\beta" /> to flip maximization into
+                minimization and sneaks in the normalizing constant <MathFormula tex="Z(x)" /> so the denominator becomes a
+                valid probability distribution <MathFormula tex="\pi^*_\beta" />.
+              </p>
+              <p>
+                Because <MathFormula tex="\log Z(x)" /> does not depend on <MathFormula tex="\pi" />, Step 3 leaves only a
+                non-negative KL divergence, which hits its unique minimum of zero when{' '}
+                <MathFormula tex="\pi = \pi^*_\beta" />. Notice the intuition on <MathFormula tex="\beta" />: tiny{' '}
+                <MathFormula tex="\beta" /> concentrates on the argmax reward string; huge <MathFormula tex="\beta" /> keeps
+                the model anchored at <MathFormula tex="\pi_{\text{ref}}" />.
               </p>
             </>
           ),
@@ -758,15 +807,24 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
             'Standard PPO-RLHF keeps four LLM-sized networks resident (Actor, Critic, frozen Reference, frozen Reward), using Generalized Advantage Estimation (GAE) and per-token −β·log(π_θ/π_ref) shaping with clipped policy ratios in [1−ε, 1+ε].',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <Callout kind="invariant" title="Policy Gradient & GAE (Generalized Advantage Estimation) Warmup">
-                <strong>1. Policy Gradient &amp; Baseline:</strong> Optimizing expected return via the score-function identity
-                gives <MathFormula tex="\nabla_\theta J(\theta) = \mathbb{E}[\sum_t \nabla_\theta \log \pi_\theta(y_t\mid s_t)\,\hat{A}_t]" />,
-                where subtracting a learned state-value baseline <MathFormula tex="V_\psi(s_t)" /> cuts gradient variance without bias.{' '}
-                <strong>2. Generalized Advantage Estimation (GAE):</strong> Compute 1-step TD residuals{' '}
-                <MathFormula tex="\delta_t = r_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)" /> and blend horizons via{' '}
-                <MathFormula tex="\hat{A}_t = \sum_{k \ge 0} (\gamma\lambda)^k \delta_{t+k}" /> (trading bias at{' '}
-                <MathFormula tex="\lambda = 0" /> against Monte Carlo variance at <MathFormula tex="\lambda = 1" />), then clip{' '}
-                <MathFormula tex="\rho_t = \pi_\theta/\pi_{\theta_{\text{old}}}" /> inside <MathFormula tex="[1-\varepsilon, 1+\varepsilon]" />.
+              <Callout kind="invariant" title="Zero-Prerequisite RL Primer: REINFORCE, Baseline, Advantage, GAE & PPO Clipping">
+                <strong>1. REINFORCE (Monte Carlo Policy Gradient):</strong> Increase <MathFormula tex="\log \pi_\theta(y_t\mid s_t)" />{' '}
+                for tokens in high-return rollouts and decrease it for low-return ones. Because raw returns swing wildly,
+                we subtract a learned <strong>value baseline</strong> <MathFormula tex="V_\psi(s_t)" /> (expected future
+                reward from prefix <MathFormula tex="s_t = (x, y_{<t})" />) to lower gradient variance without bias.{' '}
+                <strong>2. Advantage &amp; GAE (Generalized Advantage Estimation):</strong> Advantage{' '}
+                <MathFormula tex="\hat{A}_t" /> measures how much better token <MathFormula tex="y_t" /> turned out than
+                average at <MathFormula tex="s_t" />. GAE computes the 1-step TD (temporal-difference) residual{' '}
+                <MathFormula tex="\delta_t = r_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)" /> and blends horizons via{' '}
+                <MathFormula tex="\hat{A}_t = \sum_{k \ge 0} (\gamma\lambda)^k \delta_{t+k}" />—where{' '}
+                <MathFormula tex="\gamma \in [0,1]" /> discounts future steps (often <MathFormula tex="1.0" /> for finite
+                answers) and <MathFormula tex="\lambda \in [0,1]" /> trades bias (<MathFormula tex="\lambda=0" />) against
+                variance (<MathFormula tex="\lambda=1" />).{' '}
+                <strong>3. Importance Sampling Ratio &amp; PPO Clip <MathFormula tex="\varepsilon" />:</strong> The ratio{' '}
+                <MathFormula tex="r_t(\theta) = \rho_t = \pi_\theta(y_t\mid s_t) / \pi_{\theta_{\text{old}}}(y_t\mid s_t)" />{' '}
+                tracks how much an update changed token probability relative to the rollout policy, letting us reuse one
+                batch safely; clipping <MathFormula tex="\rho_t" /> to <MathFormula tex="[1-\varepsilon, 1+\varepsilon]" />{' '}
+                (typically <MathFormula tex="\varepsilon=0.2" />) stops any single step from breaking the policy.
               </Callout>
               <SequenceDiagram
                 title="One PPO-RLHF Rollout & Optimization Step"
@@ -820,12 +878,20 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                A subtle engineering detail from InstructGPT and OpenRLHF: the KL penalty{' '}
-                <MathFormula tex="-\beta(\log \pi_{\theta_{\text{old}}}(y_t\mid\cdot) - \log \pi_{\text{ref}}(y_t\mid\cdot))" />{' '}
-                is typically folded directly into the per-token reward <MathFormula tex="r_t" /> at every token{' '}
-                <MathFormula tex="t < T" />, while the scalar RM score <MathFormula tex="r_\phi(x, y)" /> is added at{' '}
-                <MathFormula tex="t = T" />. This prevents the policy from drifting into gibberish early in a response
-                before reaching EOS.
+                Trace the four columns of the sequence diagram from left to right—this is the exact dataflow of a classic
+                PPO-RLHF step. First, the Actor samples complete responses from <MathFormula tex="\pi_{\text{old}}" />,
+                and both the Actor and frozen Reference compute per-token log-probabilities so we can measure drift at
+                every position. Second, the frozen Reward Model places a single scalar score at the EOS token, while every
+                earlier token receives the dense KL shaping penalty{' '}
+                <MathFormula tex="-\beta(\log \pi_{\text{old}} - \log \pi_{\text{ref}})" /> to stop gibberish early in
+                the sentence.
+              </p>
+              <p>
+                Third, the Critic <MathFormula tex="V_\psi" /> turns those per-token rewards into low-variance GAE
+                advantages <MathFormula tex="\hat{A}_t" />. Fourth, PPO updates Actor weights using the clipped surrogate{' '}
+                <MathFormula tex="\min(\rho_t\hat{A}_t, \text{clip}(\rho_t, 1-\varepsilon, 1+\varepsilon)\hat{A}_t)" />{' '}
+                and trains the Critic with MSE. Keeping four LLM-sized networks in GPU memory makes PPO powerful yet
+                notoriously heavy to orchestrate.
               </p>
             </>
           ),
@@ -850,8 +916,11 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <GoodhartCurveSvg />
               <Fragment index={1}>
-                <Callout kind="pitfall" title="Classic RM Exploit Signatures in Production">
-                  (1) <strong>Verbosity hacking:</strong> annotators slightly prefer longer structured lists, so the RM
+                <Callout kind="pitfall" title="Goodhart's Law & Classic RM Exploit Signatures">
+                  <strong>Goodhart&apos;s Law:</strong> &ldquo;When a measure becomes a target, it ceases to be a good
+                  measure.&rdquo; Here <MathFormula tex="\beta_{\text{RL}}" /> and <MathFormula tex="\beta_{\text{BoN}}" />{' '}
+                  in the scaling box measure proxy-RM mismatch (distinct from the KL temperature <MathFormula tex="\beta" />).
+                  Watch for: (1) <strong>Verbosity hacking:</strong> annotators slightly prefer longer lists, so the RM
                   learns <code>length ∝ reward</code> and RL bloats every answer. (2) <strong>Formatting &amp; sycophancy exploits:</strong>{' '}
                   excessive markdown bullets, fake caveats, or flattering agreement with false user premises. (3)
                   <strong>KL-tracker failure:</strong> measuring KL only on the training prompt split misses out-of-distribution drift.
@@ -952,50 +1021,71 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           title: 'Exact Analytical Derivation of Direct Preference Optimization (DPO)',
           subtitle: 'Stage 2 · Inverting π*_β to eliminate both the Reward Model and RL loop',
           tag: 'Stage 2 · Exact Derivation',
-          fragments: 0,
+          fragments: 1,
           takeaway:
             'Because π*_β(y|x) ∝ π_ref(y|x)·exp(r(x,y)/β), solving for r(x,y) expresses any reward in terms of the policy itself, and the intractable partition function Z(x) cancels identically in Bradley–Terry differences.',
           visual: (
-            <Derivation
-              title="Deriving DPO from the KL-Regularized Optimum (Rafailov et al., 2023)"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Start from the exact RLHF policy optimum',
-                  tex: '\\pi^*_\\beta(y\\mid x) = \\frac{1}{Z(x)}\\,\\pi_{\\text{ref}}(y\\mid x)\\,\\exp\\!\\left(\\frac{1}{\\beta}r(x,y)\\right)',
-                  note: 'Proven in 13.1.2: every reward r induces a unique optimal KL-regularized policy π*_β.',
-                },
-                {
-                  label: 'Invert to express r(x, y) via policy log-ratio',
-                  tex: 'r(x, y) = \\beta \\log \\frac{\\pi^*_\\beta(y\\mid x)}{\\pi_{\\text{ref}}(y\\mid x)} + \\beta \\log Z(x)',
-                  note: 'Take logs on both sides and multiply by β. Note that β·log Z(x) depends ONLY on prompt x, not y!',
-                },
-                {
-                  label: 'Substitute into Bradley–Terry preference probability',
-                  tex: 'P^*(y_w \\succ y_l \\mid x) = \\sigma\\!\\Big(\\big(\\beta\\log\\tfrac{\\pi^*_\\beta(y_w\\mid x)}{\\pi_{\\text{ref}}(y_w\\mid x)} + \\cancel{\\beta\\log Z(x)}\\big) - \\big(\\beta\\log\\tfrac{\\pi^*_\\beta(y_l\\mid x)}{\\pi_{\\text{ref}}(y_l\\mid x)} + \\cancel{\\beta\\log Z(x)}\\big)\\Big)',
-                  note: 'The intractable partition function Z(x) cancels out identically! Policy π_θ directly parameterizes the reward difference.',
-                },
-                {
-                  label: 'Exact DPO supervised binary cross-entropy loss',
-                  tex: '\\mathcal{L}_{\\text{DPO}}(\\pi_\\theta; \\pi_{\\text{ref}}) = -\\mathbb{E}_{(x, y_w, y_l)}\\!\\left[\\log \\sigma\\!\\left(\\beta \\log \\frac{\\pi_\\theta(y_w\\mid x)}{\\pi_{\\text{ref}}(y_w\\mid x)} - \\beta \\log \\frac{\\pi_\\theta(y_l\\mid x)}{\\pi_{\\text{ref}}(y_l\\mid x)}\\right)\\right]',
-                  note: 'Zero explicit reward model, zero PPO critic, zero RL rollouts—just two forward passes (π_θ and frozen π_ref) on static pairs!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <Derivation
+                title="Deriving DPO from the KL-Regularized Optimum (Rafailov et al., 2023)"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Start from the exact RLHF policy optimum',
+                    tex: '\\pi^*_\\beta(y\\mid x) = \\frac{1}{Z(x)}\\,\\pi_{\\text{ref}}(y\\mid x)\\,\\exp\\!\\left(\\frac{1}{\\beta}r(x,y)\\right)',
+                    note: 'Proven in 13.1.2: every reward r induces a unique optimal KL-regularized policy π*_β.',
+                  },
+                  {
+                    label: 'Invert to express r(x, y) via policy log-ratio',
+                    tex: 'r(x, y) = \\beta \\log \\frac{\\pi^*_\\beta(y\\mid x)}{\\pi_{\\text{ref}}(y\\mid x)} + \\beta \\log Z(x)',
+                    note: 'Take logs on both sides and multiply by β. Note that β·log Z(x) depends ONLY on prompt x, not y!',
+                  },
+                  {
+                    label: 'Substitute into Bradley–Terry preference probability',
+                    tex: 'P^*(y_w \\succ y_l \\mid x) = \\sigma\\!\\Big(\\big(\\beta\\log\\tfrac{\\pi^*_\\beta(y_w\\mid x)}{\\pi_{\\text{ref}}(y_w\\mid x)} + \\cancel{\\beta\\log Z(x)}\\big) - \\big(\\beta\\log\\tfrac{\\pi^*_\\beta(y_l\\mid x)}{\\pi_{\\text{ref}}(y_l\\mid x)} + \\cancel{\\beta\\log Z(x)}\\big)\\Big)',
+                    note: 'The intractable partition function Z(x) cancels out identically! Policy π_θ directly parameterizes the reward difference.',
+                  },
+                  {
+                    label: 'Exact DPO supervised binary cross-entropy loss',
+                    tex: '\\mathcal{L}_{\\text{DPO}}(\\pi_\\theta; \\pi_{\\text{ref}}) = -\\mathbb{E}_{(x, y_w, y_l)}\\!\\left[\\log \\sigma\\!\\left(\\beta \\log \\frac{\\pi_\\theta(y_w\\mid x)}{\\pi_{\\text{ref}}(y_w\\mid x)} - \\beta \\log \\frac{\\pi_\\theta(y_l\\mid x)}{\\pi_{\\text{ref}}(y_l\\mid x)}\\right)\\right]',
+                    note: 'Zero explicit reward model, zero PPO critic, zero RL rollouts—just two forward passes (π_θ and frozen π_ref) on static pairs!',
+                  },
+                ]}
+              />
+              <Fragment index={1}>
+                <Callout kind="invariant" title="Quick Hand-Traceable Example: Implicit Reward Margin (β = 0.1)">
+                  Suppose for a chosen answer <MathFormula tex="y_w" />, training raises its log-probability from{' '}
+                  <MathFormula tex="\log\pi_{\text{ref}}(y_w) = -12.0" /> to <MathFormula tex="\log\pi_\theta(y_w) = -10.0" />{' '}
+                  (a <MathFormula tex="+2.0" /> shift), giving implicit reward{' '}
+                  <MathFormula tex="\hat{r}_w = 0.1 \times (+2.0) = +0.20" />. For the rejected answer <MathFormula tex="y_l" />,
+                  training lowers <MathFormula tex="\log\pi_{\text{ref}}(y_l) = -11.0" /> to{' '}
+                  <MathFormula tex="\log\pi_\theta(y_l) = -15.0" /> (a <MathFormula tex="-4.0" /> shift), giving{' '}
+                  <MathFormula tex="\hat{r}_l = 0.1 \times (-4.0) = -0.40" />. The margin is{' '}
+                  <MathFormula tex="\Delta\hat{r} = +0.20 - (-0.40) = +0.60" />, so{' '}
+                  <MathFormula tex="P(y_w \succ y_l) = \sigma(0.60) \approx 0.646" />,{' '}
+                  <MathFormula tex="\mathcal{L}_{\text{DPO}} = -\ln(0.646) \approx 0.438\text{ nats}" />, and the
+                  gradient weight <MathFormula tex="\sigma(-0.60) \approx 0.354" /> gently shrinks as the pair separates.
+                </Callout>
+              </Fragment>
+            </div>
           ),
           notes: (
             <>
               <p>
-                This cancellation is one of the cleanest algebraic results in modern LLM post-training (Rafailov et al.,
-                NeurIPS 2023). Every language model policy <MathFormula tex="\pi_\theta" /> implicitly defines an
-                equivalence class of reward functions{' '}
-                <MathFormula tex="\hat{r}_\theta(x, y) = \beta \log \frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}" />.
+                Step through the derivation line by line—this cancellation is one of the cleanest results in modern LLM
+                post-training (Rafailov et al., NeurIPS 2023). Step 1 recalls our closed-form RLHF optimum from 13.1.2.
+                Step 2 simply rearranges it to write reward in terms of the policy log-ratio plus{' '}
+                <MathFormula tex="\beta\log Z(x)" />. When Step 3 plugs both <MathFormula tex="y_w" /> and{' '}
+                <MathFormula tex="y_l" /> into Bradley–Terry, the intractable normalizing sum <MathFormula tex="Z(x)" />{' '}
+                vanishes completely!
               </p>
               <p>
-                Wait—does DPO solve the exact same problem as PPO? Not quite in practice! PPO optimizes over{' '}
-                <em>on-policy</em> samples <MathFormula tex="y \sim \pi_\theta" />, whereas vanilla DPO optimizes over{' '}
-                <em>offline</em> pre-collected pairs <MathFormula tex="(y_w, y_l)" />, creating subtle distribution
-                differences we examine next.
+                Now reveal the worked numerical example underneath: raising <MathFormula tex="y_w" /> by{' '}
+                <MathFormula tex="+2.0" /> log-prob units and lowering <MathFormula tex="y_l" /> by{' '}
+                <MathFormula tex="-4.0" /> units at <MathFormula tex="\beta=0.1" /> acts just like a{' '}
+                <MathFormula tex="+0.60" /> reward margin, pushing <MathFormula tex="\sigma(0.60)" /> to 0.646. One
+                crucial caveat: unlike PPO, which samples fresh <em>on-policy</em> responses, vanilla DPO learns from
+                static <em>offline</em> pairs.
               </p>
             </>
           ),
@@ -1055,11 +1145,21 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why the adaptive weight <MathFormula tex="\sigma(\hat{r}_\theta(y_l) - \hat{r}_\theta(y_w))" /> is
-                essential: naive unlikelihood training (<MathFormula tex="-\nabla \log \pi(y_w) + \nabla \log \pi(y_l)" />{' '}
-                without the sigmoid weight) pushes <MathFormula tex="\log \pi(y_l)" /> down without bound even after{' '}
-                <MathFormula tex="y_l" /> is already far below <MathFormula tex="y_w" />, causing rapid language
-                degeneration.
+                Read the gradient equation from left to right: the bracket{' '}
+                <MathFormula tex="\nabla_\theta\log\pi_\theta(y_w\mid x) - \nabla_\theta\log\pi_\theta(y_l\mid x)" />{' '}
+                simply pulls the chosen answer up and pushes the rejected answer down. What keeps that from destroying
+                the model is the adaptive sigmoid weight{' '}
+                <MathFormula tex="\sigma(\hat{r}_\theta(y_l) - \hat{r}_\theta(y_w))" />: when the policy wrongly prefers{' '}
+                <MathFormula tex="y_l" />, the weight approaches 1 and pushes hard; once <MathFormula tex="y_w" /> is
+                comfortably ahead, the weight decays toward 0. Naive unlikelihood training lacks this brake and quickly
+                collapses fluency.
+              </p>
+              <p>
+                In <code>dpo_loss.py</code>, lines 4–5 compute sequence log-probability ratios over assistant tokens only,
+                line 8 multiplies by <MathFormula tex="\beta" /> to produce the implicit reward margin, and lines 11–14
+                support Conservative DPO (cDPO) label smoothing for noisy human labels. Always log detached{' '}
+                <code>reward_w</code> and <code>reward_l</code> (lines 16–17) separately so you can spot likelihood
+                displacement immediately.
               </p>
             </>
           ),
@@ -1077,9 +1177,10 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
               <LikelihoodDisplacementSvg />
               <Fragment index={1}>
                 <Callout kind="pitfall" title="Three Failure Modes of Naive Offline DPO">
-                  (1) <strong>Likelihood displacement:</strong> even though <MathFormula tex="\Delta \hat{r}" /> rises,
+                  (1) <strong>Likelihood displacement:</strong> even though margin <MathFormula tex="\Delta \hat{r}" /> rises,
                   absolute <MathFormula tex="\log \pi_\theta(y_w)" /> drops below <MathFormula tex="\log \pi_{\text{ref}}(y_w)" />{' '}
-                  (diagnosed by monitoring <code>reward_w &lt; 0</code>!). (2) <strong>Deterministic preference overfitting:</strong>{' '}
+                  (diagnosed by monitoring <code>reward_w &lt; 0</code>!), leaking probability mass to{' '}
+                  <strong>OOD</strong> (out-of-distribution) tokens. (2) <strong>Deterministic preference overfitting:</strong>{' '}
                   if <MathFormula tex="P(y_w \succ y_l) = 1" />, minimizing <MathFormula tex="-\log\sigma(\beta\Delta\hat{r})" />{' '}
                   drives <MathFormula tex="\Delta\hat{r} \to +\infty" />, ignoring the KL constraint! (3) <strong>Off-policy OOD drift:</strong>{' '}
                   fixed pairs cannot penalize new bad responses generated by <MathFormula tex="\pi_\theta" /> itself—motivating{' '}
@@ -1091,11 +1192,19 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                Always log <code>reward_w = β·(log π_θ(y_w) − log π_ref(y_w))</code> and <code>reward_l</code> separately
-                rather than only their difference. Healthy DPO keeps <code>reward_w &ge; 0</code> (or gently positive)
-                and <code>reward_l &lt; 0</code>; if both turn sharply negative, your policy is bleeding probability mass
-                into unrelated tokens—add an SFT NLL term (<MathFormula tex="\lambda_{\text{NLL}}(-\log \pi_\theta(y_w\mid x))" />)
-                or switch to IPO/online rollouts.
+                Look closely at Panel A in the chart: the green curve (<MathFormula tex="\log\pi(y_w)" />) and red curve
+                (<MathFormula tex="\log\pi(y_l)" />) both slope downward! Because the gap between them widens, the DPO
+                loss drops happily even as the model forgets how to assign high probability to the chosen answer itself.
+                That pathology is called <strong>likelihood displacement</strong>, and Panel B explains why it happens:
+                when <MathFormula tex="y_w" /> and <MathFormula tex="y_l" /> share prefixes, style, or boilerplate imports,
+                the negative gradient pushing down <MathFormula tex="y_l" /> drags those shared tokens down in{' '}
+                <MathFormula tex="y_w" /> too.
+              </p>
+              <p>
+                In practice, always log <code>reward_w</code> and <code>reward_l</code> separately rather than only their
+                difference. Healthy DPO keeps <code>reward_w</code> near or above zero and <code>reward_l</code> negative;
+                if both drop steeply, add an SFT NLL anchor (<MathFormula tex="-\alpha\log\pi_\theta(y_w\mid x)" />) or
+                switch to bounded IPO or iterative on-policy pairs.
               </p>
             </>
           ),
@@ -1116,12 +1225,14 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
               />
               <Fragment index={1}>
                 <Callout kind="research" title="KTO (ICML 2024) & Constitutional AI / RLAIF (Bai et al., 2022)">
-                  <strong>KTO (Ethayarajh et al., 2024):</strong> Models human utility via Kahneman–Tversky prospect
-                  theory (<MathFormula tex="\lambda_L > \lambda_W" /> loss aversion relative to a KL baseline{' '}
-                  <MathFormula tex="z_0" />), allowing training on abundant <em>unpaired</em> thumbs-up/thumbs-down logs!{' '}
-                  <strong>Constitutional AI (CAI):</strong> (1) Supervised phase: model critiques and revises its own
-                  harmful drafts against an explicit written constitution; (2) RL phase (RLAIF): an AI evaluator picks
-                  between response pairs using constitutional principles to train a preference RM, cutting human safety labeling.
+                  <strong>IPO (Identity Preference Optimization)</strong> and <strong>SimPO (Simple Preference Optimization)</strong>{' '}
+                  appear above. <strong>KTO (Kahneman–Tversky Optimization, Ethayarajh et al., 2024):</strong> Models human
+                  utility via prospect theory (<MathFormula tex="\lambda_L > \lambda_W" /> loss aversion relative to a KL
+                  baseline <MathFormula tex="z_0" />), allowing training on abundant <em>unpaired</em> thumbs-up/thumbs-down
+                  logs! <strong>Constitutional AI (CAI) &amp; RLAIF (Reinforcement Learning from AI Feedback):</strong> (1)
+                  Supervised phase: model critiques and revises its own harmful drafts against a written constitution; (2)
+                  RL phase (RLAIF): an AI evaluator picks between response pairs using constitutional principles to train a
+                  preference RM, cutting human safety labeling.
                 </Callout>
               </Fragment>
               <Fragment index={2}>
@@ -1137,13 +1248,20 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                Each variant targets a specific mathematical flaw in vanilla DPO:
+                Each equation in this zoo fixes one concrete weakness of vanilla DPO. Start with{' '}
+                <strong>IPO</strong> (top equation): replacing DPO&apos;s unbounded <MathFormula tex="-\log\sigma" />{' '}
+                with a quadratic penalty centered at <MathFormula tex="1/(2\beta)" /> guarantees a finite KL distance even
+                when human preferences are 100% deterministic—if the margin overshoots <MathFormula tex="1/(2\beta)" />,
+                the gradient actually pushes back.
               </p>
-              <ul>
-                <li><strong>IPO:</strong> Replaces the unbounded <MathFormula tex="-\log\sigma(\cdot)" /> with squared regression onto finite margin <MathFormula tex="1/(2\beta)" />, guaranteeing a finite KL divergence even when preferences are 100% deterministic.</li>
-                <li><strong>SimPO:</strong> Removes the frozen <MathFormula tex="\pi_{\text{ref}}" /> forward pass (saving ~30–50% memory/compute) and normalizes by response length <MathFormula tex="|y|" /> plus target margin <MathFormula tex="\gamma" />.</li>
-                <li><strong>KTO:</strong> Works directly from unpaired binary labels (<code>good=1</code> / <code>bad=0</code>), ideal for real product telemetry where paired comparisons are unavailable.</li>
-              </ul>
+              <p>
+                Next is <strong>SimPO</strong> (bottom equation): it drops the frozen reference model altogether—saving
+                roughly a third to half of active VRAM—and divides log-probability by sequence length{' '}
+                <MathFormula tex="|y|" /> plus target margin <MathFormula tex="\gamma" /> so training matches decoding.
+                Finally, <strong>KTO</strong> unlocks unpaired thumbs-up/thumbs-down production telemetry using prospect
+                theory, while <strong>Constitutional AI / RLAIF</strong> scales safety feedback using explicit written
+                principles instead of expensive human red-teaming.
+              </p>
             </>
           ),
           references: [
@@ -1247,10 +1365,15 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how modern open post-training recipes (e.g., Llama-3 instruct, TÜLU 3) often combine SFT with
-                on-policy / iterative DPO (sampling fresh pairs from the current checkpoint and scoring with an RM or
-                verifier), capturing much of PPO&apos;s on-policy benefit without maintaining a Value Critic—until
-                reasoning RL arrives in Topic 13.2 with GRPO!
+                Use this five-row matrix as a quick architecture cheat sheet whenever you design a post-training run. Step
+                down the VRAM column first: PPO needs four full LLM-sized networks in memory, DPO/IPO/KTO cut that in half
+                to two (policy plus frozen reference), and SimPO goes all the way down to a single trainable model.
+              </p>
+              <p>
+                Next, check your data shape: if you have paired comparisons, DPO/IPO/SimPO fit naturally; if you only have
+                live product thumbs-up/down clicks, KTO avoids artificial pairing; and if you can afford online sampling
+                from your current checkpoint, iterative DPO captures much of PPO&apos;s on-policy benefit without a Value
+                Critic. In Topic 13.2, we add a sixth option—GRPO—tailored specifically to verifiable math and code.
               </p>
             </>
           ),

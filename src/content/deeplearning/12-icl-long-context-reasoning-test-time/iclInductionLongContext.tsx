@@ -183,18 +183,19 @@ def yarn_inv_freq(d_head=128, base=10000.0, L_train=4096, s=16.0,
     r = L_train / lam                                      # cycles in L_train
     gamma = ((r - alpha) / (beta - alpha)).clamp(0.0, 1.0) # NTK-by-parts ramp
     theta_new = (1 - gamma) * theta / s + gamma * theta    # interp / keep
-    return theta_new.float()
+    return theta_new                                       # keep float64
 
 def yarn_attention_scale(s=16.0):
-    sqrt_inv_t = 0.1 * math.log(s) + 1.0                   # sqrt(1/t)
-    return sqrt_inv_t                                       # applied to q AND k
+    mscale = 0.1 * math.log(s) + 1.0                       # mscale = sqrt(1/t)
+    return mscale                                          # applied to q AND k
 
-def apply_rope(x, pos, inv_freq):                           # x: [B,H,T,d]
-    ang = pos[:, None].double() * inv_freq[None, :]         # [T, d/2]
-    cos, sin = ang.cos().float(), ang.sin().float()
+def apply_rope(x, pos, inv_freq, s=16.0, mscale=None):     # x: [B,H,T,d]
+    ang = pos[:, None].double() * inv_freq[None, :]        # [T, d/2] float64
+    cos, sin = ang.cos().to(x.dtype), ang.sin().to(x.dtype)
     x1, x2 = x[..., 0::2], x[..., 1::2]
     out = torch.stack([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
-    return out.flatten(-2) * yarn_attention_scale()         # temperature fold-in`;
+    scale = yarn_attention_scale(s) if mscale is None else mscale
+    return out.flatten(-2) * scale                         # temperature fold-in`;
 
 export const iclInductionLongContextTopic: Topic = {
   id: 'dl-12-icl-induction-long-context',
@@ -248,9 +249,11 @@ export const iclInductionLongContextTopic: Topic = {
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
                     The parameters <MathFormula tex="\theta" /> are frozen. All &quot;learning&quot; happens in the
                     forward pass, through the activations that attention builds over the <MathFormula tex="k" />{' '}
-                    demonstrations. The induction head above is the minimal case: with prefix-match score 4.0 against
-                    three zero-score distractors, softmax puts <MathFormula tex="e^4/(e^4+3) = 0.948" /> of its mass on
-                    &quot;Potter&quot;.
+                    demonstrations. In the two-layer induction head above, the{' '}
+                    <strong>OV circuit</strong> (<MathFormula tex="W_V W_O" />) writes what content to copy and the{' '}
+                    <strong>QK circuit</strong> (<MathFormula tex="W_Q W_K^\top" />) decides where to look; with
+                    prefix-match score 4.0 against three zero-score distractors, softmax puts{' '}
+                    <MathFormula tex="e^4/(e^4+3) = 0.948" /> of its mass on &quot;Potter&quot;.
                   </p>
                 </div>
               </Fragment>
@@ -386,12 +389,12 @@ export const iclInductionLongContextTopic: Topic = {
                   {
                     label: '2. Bayes Rule over Demonstrations',
                     tex: 'p(\\theta \\mid S_k) \\propto p(\\theta) \\prod_{i=1}^{k} p(x_i, y_i \\mid \\theta)',
-                    note: 'Under an exchangeable / i.i.d. demonstration approximation the evidence factorizes. Xie et al. treat the boundaries between demonstrations as low-probability transitions of an HMM.',
+                    note: 'Under an exchangeable / i.i.d. demonstration approximation the evidence factorizes. Xie et al. treat the boundaries between demonstrations as low-probability transitions of an HMM (Hidden Markov Model).',
                   },
                   {
                     label: '3. Log-Odds Grow Linearly in k',
                     tex: '\\log \\frac{p(\\theta^* \\mid S_k)}{p(\\theta \\mid S_k)} = \\log \\frac{p(\\theta^*)}{p(\\theta)} + \\sum_{i=1}^{k} \\log \\frac{p(x_i,y_i \\mid \\theta^*)}{p(x_i,y_i \\mid \\theta)} \\approx \\log \\frac{p(\\theta^*)}{p(\\theta)} + k\\, \\mathrm{KL}_{\\theta^*\\|\\theta}',
-                    note: 'By the law of large numbers the sum grows at rate KL(p_θ* ‖ p_θ) per demonstration, so the posterior concentrates exponentially fast on θ*.',
+                    note: 'By the law of large numbers the sum grows at rate KL(p_θ* ‖ p_θ) — the Kullback–Leibler divergence, i.e., expected log-likelihood ratio per demonstration — so the posterior concentrates exponentially fast on θ*.',
                   },
                   {
                     label: '4. Hand Trace: Two Concepts',
@@ -459,7 +462,7 @@ export const iclInductionLongContextTopic: Topic = {
                   {
                     label: '1. In-Context Regression Loss',
                     tex: '\\mathcal{L}(W) = \\frac{1}{2k} \\sum_{i=1}^{k} \\| W x_i - y_i \\|_2^2, \\qquad x_i \\in \\mathbb{R}^{d_x},\\; y_i \\in \\mathbb{R}^{d_y}',
-                    note: 'The prompt contains k (x_i, y_i) pairs drawn from an unknown linear map W*. The model must predict y_q for a new x_q.',
+                    note: 'The prompt contains k (x_i, y_i) pairs drawn from an unknown linear map W*. Meta-gradient descent (mesa-optimization) means the frozen forward pass simulates optimizing this loss internally, without outer-loop backprop.',
                   },
                   {
                     label: '2. One GD Step from W₀ = 0',
@@ -474,7 +477,7 @@ export const iclInductionLongContextTopic: Topic = {
                   {
                     label: '4. Match to Linear Attention',
                     tex: '\\mathrm{LinAttn}(q) = \\sum_{i} v_i\\,(k_i^\\top q), \\quad k_i = x_i,\\; v_i = \\tfrac{\\eta}{k} y_i,\\; q = x_q \\;\\Longrightarrow\\; \\mathrm{LinAttn}(x_q) = \\hat{y}_q',
-                    note: 'Setting W_K = W_Q = I on the x-subspace and W_V = (η/k)·I on the y-subspace reproduces the GD prediction exactly. Stacking L layers gives L steps (with preconditioning variants).',
+                    note: 'Linear attention drops the softmax normalization, leaving a weighted sum of values by dot-product similarity. Setting W_K = W_Q = I on the x-subspace and W_V = (η/k)·I on the y-subspace reproduces the GD prediction exactly. Stacking L layers gives L steps (with preconditioning variants).',
                   },
                 ]}
               />
@@ -493,17 +496,23 @@ export const iclInductionLongContextTopic: Topic = {
           notes: (
             <>
               <p>
-                A short numeric check: take <MathFormula tex="d_x = d_y = 1" />, demonstrations{' '}
-                <MathFormula tex="(x,y) = (1, 2), (2, 4)" /> from <MathFormula tex="W^* = 2" />, and{' '}
-                <MathFormula tex="\eta = 0.4" />. Then <MathFormula tex="\Delta W = \tfrac{0.4}{2}(2\cdot 1 + 4 \cdot 2) = 2.0" />,
-                so a query <MathFormula tex="x_q = 3" /> gets <MathFormula tex="\hat y_q = 6" />, the exact answer after
-                one step. The linear-attention readout with the same keys and values gives{' '}
-                <MathFormula tex="0.2\,(2\cdot 3 + 4 \cdot 6) = 6" />.
+                Walk through the four derivation steps in order. Step 1 sets up an MSE objective on the{' '}
+                <MathFormula tex="k" /> in-context examples; Step 2 evaluates one gradient-descent step at{' '}
+                <MathFormula tex="W = 0" />, turning the update into a sum of outer products; Step 3 multiplies that
+                update by the query <MathFormula tex="x_q" /> to reveal a linear-kernel average over targets; and Step 4
+                matches that sum term-for-term to unnormalized linear attention with keys{' '}
+                <MathFormula tex="x_i" />, scaled values <MathFormula tex="(\eta/k)y_i" />, and query{' '}
+                <MathFormula tex="x_q" />.
               </p>
               <p>
-                The Bayesian and meta-gradient views are compatible. One describes <em>what</em> is computed (an
-                approximate posterior predictive); the other describes a possible <em>algorithm</em> the weights use to
-                compute it.
+                Let&apos;s verify with tiny numbers: take <MathFormula tex="d_x = d_y = 1" />, demonstrations{' '}
+                <MathFormula tex="(1, 2), (2, 4)" /> from <MathFormula tex="W^* = 2" />, and{' '}
+                <MathFormula tex="\eta = 0.4" />. Then{' '}
+                <MathFormula tex="\Delta W = \tfrac{0.4}{2}(2\cdot 1 + 4\cdot 2) = 2.0" />, so query{' '}
+                <MathFormula tex="x_q = 3" /> yields <MathFormula tex="\hat y_q = 6" /> — matching linear attention{' '}
+                <MathFormula tex="0.2\,(2\cdot 3 + 4\cdot 6) = 6" /> identically. As the Research note cautions,
+                this exact equivalence holds for linear attention on regression; in pretrained softmax LLMs it is a
+                useful guiding hypothesis, complementary to the Bayesian posterior view from the previous slide.
               </p>
             </>
           ),
@@ -728,7 +737,7 @@ export const iclInductionLongContextTopic: Topic = {
               <WavelengthTableSvg />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                     The Critical Dimension Where λᵢ = L_train
                   </div>
                   <MathFormula
@@ -736,10 +745,13 @@ export const iclInductionLongContextTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    For <MathFormula tex="d_h = 128,\; b = 10^4,\; L_{\text{train}} = 4096" />:{' '}
+                    <strong>RoPE</strong> (Rotary Position Embedding) rotates each 2D pair <MathFormula tex="i" /> of
+                    query and key features by angle <MathFormula tex="m \cdot \theta_i" /> at token position{' '}
+                    <MathFormula tex="m" />. For <MathFormula tex="d_h = 128,\; b = 10^4,\; L_{\text{train}} = 4096" />:{' '}
                     <MathFormula tex="i_{\text{crit}} = 64 \cdot \ln(651.9)/\ln(10^4) = 45.0" />. So pairs 46–63 (18
-                    of 64) never complete a full rotation in training. These are the red OOD bars in the lab&apos;s
-                    extrapolation preset.
+                    of 64) never complete a full rotation in training and become{' '}
+                    <strong>out-of-distribution (OOD)</strong> — seeing unseen angles — past{' '}
+                    <MathFormula tex="L_{\text{train}}" />.
                   </p>
                 </div>
               </Fragment>
@@ -827,11 +839,20 @@ export const iclInductionLongContextTopic: Topic = {
           notes: (
             <>
               <p>
-                PI and NTK-aware are two different ways of spreading interpolation across frequencies. PI applies
-                uniform interpolation everywhere. NTK-aware applies geometrically graded interpolation: none at the top,
-                full at the bottom. Neither uses the fact that the right treatment depends on how a pair&apos;s
-                wavelength compares to <MathFormula tex="L_{\text{train}}" />. YaRN (next slide) makes that comparison
-                explicit.
+                Walk through the derivation comparing two ways of spreading interpolation across the rotary pairs. In
+                Step 1, Position Interpolation (PI) divides every frequency uniformly by{' '}
+                <MathFormula tex="s = L_{\text{target}} / L_{\text{train}}" />, which guarantees that even the slowest
+                pair stays inside its trained angle range. The price shows up in Step 2: on the fastest pair (
+                <MathFormula tex="i = 0" />), adjacent tokens that used to sit 1 rad (<MathFormula tex="57^\circ" />)
+                apart get squeezed down to <MathFormula tex="3.6^\circ" /> at <MathFormula tex="s = 16" />, blurring
+                local word order.
+              </p>
+              <p>
+                Steps 3 and 4 show NTK-aware base scaling fixing the two endpoints: pair 0 stays completely unchanged
+                and the slowest pair gets exact <MathFormula tex="1/s" /> interpolation. Yet as the callout highlights,
+                the geometric curve leaves mid-low pairs like pair 46 rotating <MathFormula tex="2.1\times" /> past their
+                trained range. Neither rule checks each pair&apos;s wavelength against{' '}
+                <MathFormula tex="L_{\text{train}}" />—that is the exact gap YaRN closes next.
               </p>
             </>
           ),
@@ -863,7 +884,7 @@ export const iclInductionLongContextTopic: Topic = {
               <YarnBandsSvg />
               <Fragment index={1}>
                 <Derivation
-                  title="YaRN Frequency Map and Temperature (Peng et al., ICLR 2024)"
+                  title="YaRN (Yet another RoPE extensioN) Frequency Map and mscale Temperature (Peng et al., ICLR 2024)"
                   revealAllByDefault={false}
                   steps={[
                     {
@@ -877,13 +898,13 @@ export const iclInductionLongContextTopic: Topic = {
                       note: 'High-frequency pairs keep full local resolution; low-frequency pairs never leave the trained angular range.',
                     },
                     {
-                      label: '3. Attention Temperature',
-                      tex: '\\mathrm{softmax}\\!\\left(\\frac{q_m^\\top k_n}{t\\sqrt{d_h}}\\right), \\qquad \\sqrt{1/t} = 0.1 \\ln s + 1',
-                      note: 'Fitted empirically on LLaMA. Implemented by scaling both q and k by √(1/t), so it is free at inference and compatible with fused attention kernels.',
+                      label: '3. Attention Temperature (mscale)',
+                      tex: '\\mathrm{softmax}\\!\\left(\\frac{q_m^\\top k_n}{t\\sqrt{d_h}}\\right), \\qquad \\mathrm{mscale} = \\sqrt{1/t} = 0.1 \\ln s + 1',
+                      note: 'Fitted empirically on LLaMA. Implemented by scaling both q and k by mscale = √(1/t), so it is free at inference and compatible with fused attention kernels.',
                     },
                     {
                       label: '4. Hand Trace at s = 16 (4K → 64K)',
-                      tex: '\\sqrt{1/t} = 0.1 \\cdot 2.773 + 1 = 1.277, \\qquad 1/t = 1.631',
+                      tex: '\\mathrm{mscale} = \\sqrt{1/t} = 0.1 \\cdot 2.773 + 1 = 1.277, \\qquad 1/t = 1.631',
                       note: 'Logits are sharpened by 1.63× to offset the entropy growth from spreading the same attention over 16× more keys.',
                     },
                   ]}
@@ -903,14 +924,20 @@ export const iclInductionLongContextTopic: Topic = {
           notes: (
             <>
               <p>
-                YaRN is also the de facto standard in open models: DeepSeek-V3 and the Qwen2.5 series ship YaRN
-                configurations for 128K inference. Notice the design principle: it is a <em>physics-informed</em>{' '}
-                remapping. Each pair is treated according to whether its wavelength was fully observed in training,
-                not according to a uniform rule.
+                Read the three bands in the diagram from left to right. Every rotary pair is classified by{' '}
+                <MathFormula tex="r_i = L_{\text{train}} / \lambda_i" />, the number of full revolutions it completed
+                during pretraining. Pairs with more than <MathFormula tex="\beta = 32" /> cycles (green) have seen every
+                phase densely, so YaRN leaves <MathFormula tex="\theta_i" /> untouched and preserves sharp local syntax.
+                Pairs with fewer than <MathFormula tex="\alpha = 1" /> cycle (purple) are divided by{' '}
+                <MathFormula tex="s" /> so they stay in range, while the amber band ramps linearly so there is no
+                abrupt seam.
               </p>
               <p>
-                The temperature is the part people forget. Applying the frequency ramp without it typically leaves a
-                measurable perplexity gap at long lengths, because attention is systematically too flat.
+                The step people most often omit is the entropy temperature, known as <code>mscale</code> in HuggingFace
+                and vLLM configs. At <MathFormula tex="s = 16" />, multiplying both <MathFormula tex="q" /> and{' '}
+                <MathFormula tex="k" /> by <MathFormula tex="1.277" /> sharpens logits by{' '}
+                <MathFormula tex="1.631\times" /> to offset the extra <MathFormula tex="\ln 16 = 2.77" /> nats of
+                entropy. Open models like DeepSeek-V3 and Qwen2.5 ship this exact YaRN recipe for 128K context.
               </p>
             </>
           ),
@@ -950,21 +977,21 @@ export const iclInductionLongContextTopic: Topic = {
                     title: 'NTK-by-parts ramp',
                     lines: [10, 11, 12],
                     explanation:
-                      'gamma = 1 keeps the original frequency (r > β), gamma = 0 interpolates by 1/s (r < α), and values in between blend linearly. Use float64 to avoid precision loss in base**(-i/d).',
+                      'gamma = 1 keeps the original frequency (r > β), gamma = 0 interpolates by 1/s (r < α), and values in between blend linearly. Return theta_new in float64 so angle multiplication does not lose precision.',
                     tag: 'YaRN',
                   },
                   {
-                    title: 'Attention temperature',
+                    title: 'Attention temperature (mscale)',
                     lines: [14, 15, 16],
                     explanation:
-                      'sqrt(1/t) = 0.1·ln s + 1 multiplies both q and k, so the logits scale by 1/t with no change to the attention kernel. With s = 16 the factor is 1.277.',
+                      'mscale = sqrt(1/t) = 0.1·ln s + 1 multiplies both q and k, so logits scale by 1/t with no change to the attention kernel. With s = 16 the factor is 1.277.',
                     tag: 'Entropy',
                   },
                   {
-                    title: 'Apply rotation and fold in the scale',
-                    lines: [18, 19, 20, 21, 22, 23],
+                    title: 'Apply rotation and fold in mscale',
+                    lines: [18, 19, 20, 21, 22, 23, 24],
                     explanation:
-                      'Interleaved-pair convention. Positions above 2^24 lose integer precision in float32, which is why angles are computed in float64 before cos/sin.',
+                      'Interleaved-pair convention. Pass s (or an explicit mscale override) rather than hardcoding s = 16. Computing angles in float64 before cos/sin and casting back to x.dtype avoids precision loss past 2^24 positions.',
                     tag: 'Numerics',
                   },
                 ]}
@@ -993,10 +1020,18 @@ export const iclInductionLongContextTopic: Topic = {
           notes: (
             <>
               <p>
-                A staff-level gotcha: frequency rescaling interacts with the KV cache. Cached keys already carry the
-                rotation in effect when they were written. If you switch to dynamic scaling partway through a sequence,
-                for example Dynamic NTK as the length grows, old keys are rotated with stale frequencies. Production
-                stacks either fix the scaling for the whole request or recompute the cache.
+                Notice two subtle engineering details in <code>yarn_rope.py</code>. First,{' '}
+                <code>yarn_inv_freq</code> keeps <code>theta_new</code> in <code>float64</code> instead of casting to{' '}
+                <code>float32</code> before returning—if you cast early, multiplying by <code>pos.double()</code> in{' '}
+                <code>apply_rope</code> still inherits rounded frequencies. Second, <code>apply_rope</code> takes{' '}
+                <code>s</code> and an optional <code>mscale</code> explicitly, so the temperature always matches your
+                target extension factor instead of silently hardcoding 16.
+              </p>
+              <p>
+                Compare the two production cards below the code: Llama 3.1 uses a hand-tuned band rule (no temperature
+                term), while LongRoPE searches per-dimension factors evolutionarily. Finally, watch the KV cache: keys
+                already store the rotation active when written, so switching dynamic scaling mid-request leaves stale
+                frequencies unless you fix scaling per request or recompute the cache.
               </p>
             </>
           ),
@@ -1050,6 +1085,7 @@ export const iclInductionLongContextTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
+                    The Key-Value (KV) cache stores past keys and values so decoding avoids recomputing them.
                     Window-only attention collapses as soon as the initial tokens are evicted. Keeping 4 sink tokens
                     gives stable perplexity up to 4M tokens, with up to 22.2× speedup over sliding-window
                     recomputation. Positions are assigned <em>within the cache</em>, not from original text indices.
@@ -1199,13 +1235,14 @@ export const iclInductionLongContextTopic: Topic = {
                 footnote="Values approximate the shape Liu et al. report for GPT-3.5-Turbo on 20-document NaturalQuestions QA; read the trend, not exact points."
               />
               <Fragment index={1}>
-                <Callout kind="pitfall" title="A Hand-Traceable Mental Model">
-                  Suppose 20 documents compete for attention and the gold document&apos;s logit exceeds each
-                  distractor&apos;s by a margin <MathFormula tex="\Delta" />. Its attention share is{' '}
+                <Callout kind="pitfall" title="A Hand-Traceable Mental Model: Attention Dilution">
+                  <strong>Attention dilution</strong> happens when many distractor tokens compete for the fixed sum-to-1
+                  softmax probability mass. Suppose 20 documents compete and the gold document&apos;s logit exceeds each
+                  distractor&apos;s by margin <MathFormula tex="\Delta" />. Its attention share is{' '}
                   <MathFormula tex="e^\Delta / (e^\Delta + 19)" />. With <MathFormula tex="\Delta = 3" /> that gives
-                  0.51; at 200 documents it gives 0.092. Position-dependent biases (recency from RoPE decay, primacy
-                  from sinks and instruction proximity) shift <MathFormula tex="\Delta" /> by ±1, enough to produce the
-                  U-shape.
+                  0.51; at 200 documents it gives 0.092. Position biases (recency from RoPE decay, primacy from sinks
+                  and instruction proximity) shift <MathFormula tex="\Delta" /> by ±1, creating the U-shape.
+                  (<em>Closed-book</em> means answering from weights alone with no documents provided.)
                 </Callout>
               </Fragment>
             </div>
@@ -1213,14 +1250,16 @@ export const iclInductionLongContextTopic: Topic = {
           notes: (
             <>
               <p>
-                Liu et al. evaluated multi-document question answering and key-value retrieval. Models, including ones
-                marketed for long context, did best when the information was at the beginning or end and worst in the
-                middle. Extended-context variants did not necessarily use their context better than their shorter
-                counterparts.
+                Trace the bar chart from top to bottom. With the exact same gold document placed inside 20 candidates,
+                accuracy starts strong at Position 1 (roughly 75%, <em>primacy</em>), sags into the valley at Position
+                10 (around 54%—actually <em>worse</em> than the 56% closed-book baseline with no documents at all!),
+                and recovers at Position 20 (around 64%, <em>recency</em>).
               </p>
               <p>
-                Production translation: put instructions and the most important evidence at the <em>end</em> of the
-                prompt (closest to generation), and keep retrieval top-k small rather than stuffing in 100 chunks.
+                The logit-margin model in the callout explains why this happens so easily: a small ±1 positional shift
+                in <MathFormula tex="\Delta" /> moves huge chunks of softmax mass when dozens of distractors compete.
+                In production, place critical instructions and top-ranked evidence at the very <em>end</em> of the
+                prompt (closest to generation), and keep retrieval top-k focused rather than stuffing in 100 chunks.
               </p>
             </>
           ),
@@ -1281,11 +1320,19 @@ export const iclInductionLongContextTopic: Topic = {
           notes: (
             <>
               <p>
-                Plug in numbers: with <MathFormula tex="\delta = 0.1" />, keeping 90% of the mass on one needle among
-                1,000 tokens needs <MathFormula tex="\Delta \ge \ln 999 + \ln 9 = 6.91 + 2.20 = 9.1" /> nats. At 128K
-                tokens the requirement rises to <MathFormula tex="11.8 + 2.2 = 14.0" />. Logit margins that large are
-                hard to produce reliably when the needle is semantically similar to the distractors, which is exactly
-                what NoLiMa tests.
+                Follow the four steps from signal-to-noise to multi-hop collapse. Step 1 writes the needle&apos;s
+                attention share <MathFormula tex="a_\star" /> against <MathFormula tex="n-1" /> distractors trailing by
+                margin <MathFormula tex="\Delta" />. Rearranging in Step 2 gives a sharp logarithmic floor: keeping
+                90% of the mass (<MathFormula tex="\delta = 0.1" />) takes{' '}
+                <MathFormula tex="\Delta \ge \ln 999 + \ln 9 = 9.1" /> nats among 1,000 tokens, rising to{' '}
+                <MathFormula tex="14.0" /> nats at 128K.
+              </p>
+              <p>
+                Bounded query/key norms cannot stretch <MathFormula tex="\Delta" /> forever, so attention inevitably
+                flattens unless logits scale with <MathFormula tex="\ln n" /> (Scalable-Softmax, Step 3—the dynamic
+                version of YaRN&apos;s temperature). Step 4 then compounds that mild per-hop dip:{' '}
+                <MathFormula tex="0.9^4 = 0.656" /> means four hops turn &quot;nearly solved&quot; into a third of
+                queries failing.
               </p>
             </>
           ),
@@ -1327,9 +1374,10 @@ export const iclInductionLongContextTopic: Topic = {
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>BABILong (Kuratov et al., NeurIPS 2024)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
-                    Hides bAbI reasoning facts (multi-fact chains, counting, induction) inside PG-19 book text at
-                    arbitrary lengths. LLMs effectively use about 10–20% of their context, and performance drops as
-                    reasoning complexity rises. Fine-tuned recurrent-memory models scale to far longer inputs.
+                    Hides bAbI (synthetic multi-fact QA) reasoning facts—multi-fact chains, counting, induction—inside
+                    PG-19 long public-domain book text at arbitrary lengths. LLMs effectively use about 10–20% of their
+                    context, and performance drops as reasoning complexity rises. Fine-tuned recurrent-memory models
+                    scale to far longer inputs.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
@@ -1352,11 +1400,12 @@ export const iclInductionLongContextTopic: Topic = {
                 </div>
               </div>
               <Fragment index={1}>
-                <Callout kind="research" title="Why Vanilla Needle-in-a-Haystack Saturated">
-                  The original test plants a sentence that lexically matches the question inside unrelated filler.
-                  Induction-style copy heads solve it with one large-margin match, the easy case of the dilution bound.
-                  Harder benchmarks add semantic distractors, multiple hops, aggregation over many positions, or remove
-                  lexical overlap, which pushes the needed margin beyond what attention reliably produces.
+                <Callout kind="research" title="Why Vanilla Needle-in-a-Haystack (NIAH) Saturated">
+                  The original <strong>NIAH</strong> test plants a sentence that lexically matches the question inside
+                  unrelated filler. Induction-style copy heads solve it with one large-margin match, the easy case of
+                  the dilution bound. Harder benchmarks add semantic distractors, multiple hops, aggregation over many
+                  positions, or remove lexical overlap, which pushes the needed margin beyond what attention reliably
+                  produces.
                 </Callout>
               </Fragment>
             </div>
@@ -1364,9 +1413,17 @@ export const iclInductionLongContextTopic: Topic = {
           notes: (
             <>
               <p>
-                The trend from 2024 to 2025 is consistent. Every time a benchmark removes a shortcut (literal match,
-                single hop, unique needle), measured effective context shrinks. Treat a vendor&apos;s claimed context
-                length as an upper bound on what fits, and measure effective length on your own task distribution.
+                Walk across the four cards to see a single pattern: every benchmark strips away a different shortcut
+                that made vanilla Needle-in-a-Haystack look solved. <strong>RULER</strong> replaces a single literal
+                needle with multi-key lookups, variable tracking, and aggregation, exposing models that fall short of
+                their advertised 32K+ windows. <strong>BABILong</strong> embeds multi-step bAbI logic inside real PG-19
+                novels, leaving most LLMs able to use only 10–20% of their window.
+              </p>
+              <p>
+                <strong>NoLiMa</strong> removes lexical overlap altogether—without shared keywords, attention loses
+                its high-margin copy shortcut and collapses by 32K. Finally, <strong>Context Rot</strong> holds task
+                difficulty fixed and watches accuracy decay as distracting context grows. Treat a model card&apos;s
+                context length as what <em>fits</em>, never as what the model reliably <em>uses</em>.
               </p>
             </>
           ),
@@ -1412,7 +1469,7 @@ export const iclInductionLongContextTopic: Topic = {
                 actors={[
                   { id: 'ppl', label: 'Perplexity Sweep', sublabel: 'PG-19 / code' },
                   { id: 'grid', label: 'Depth × Length', sublabel: 'NIAH / RULER' },
-                  { id: 'hop', label: 'Multi-Hop', sublabel: 'BABILong / VT' },
+                  { id: 'hop', label: 'Multi-Hop', sublabel: 'BABILong / VT (var track)' },
                   { id: 'fix', label: 'Remediation', sublabel: 'scale / layout' },
                 ]}
                 steps={[
@@ -1459,11 +1516,17 @@ export const iclInductionLongContextTopic: Topic = {
           notes: (
             <>
               <p>
-                In interviews, separate the three failure classes clearly. (1) <em>Positional OOD</em>: catastrophic,
-                appears abruptly past <MathFormula tex="L_{\text{train}}" />, fixed by frequency rescaling. (2){' '}
-                <em>Dilution / lost-in-the-middle</em>: gradual, depth-dependent, mitigated by layout and retrieval. (3){' '}
-                <em>Compositional</em>: multi-hop collapse, which is a reasoning problem and connects directly to
-                Topic 12.2.
+                Follow the four-step diagnostic loop from left to right whenever a long-context model underperforms in
+                production. Step 1 plots per-position perplexity up to twice your target length: a sudden cliff right
+                after <MathFormula tex="L_{\text{train}}" /> points directly to unseen RoPE phases (missing scaling or
+                missing <code>mscale</code> temperature), while a smooth upward drift rules out positional OOD.
+              </p>
+              <p>
+                Steps 2 and 3 then separate two remaining failure classes. Mapping the 11×6 depth-by-length grid with
+                paraphrased needles exposes the lost-in-the-middle U-curve, and comparing 1-, 2-, and 4-hop accuracy
+                checks whether errors multiply independently as <MathFormula tex="a(n)^h" />. Step 4 chooses the right
+                fix—move key evidence to the end, tighten retrieval top-k with RAG, or let the model emit serial
+                intermediate steps, which leads directly into Topic 12.2.
               </p>
             </>
           ),

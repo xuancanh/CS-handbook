@@ -51,42 +51,76 @@ function SecretaryVsProphetSvg() {
         strokeWidth="1.5"
       />
       <text x="26" y="31" fontSize="11.5" fontWeight="700" fill="var(--text)">
-        Optimal Online Stopping: Random-Order Ranks (1/e) vs. Known Distributions (1/2)
+        Optimal Online Stopping: Observe-Then-Select (1/e) vs. Prophet Threshold (1/2)
       </text>
 
       {/* Left: Secretary */}
-      <rect x="24" y="46" width="388" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.5" />
+      <rect
+        x="24"
+        y="46"
+        width="388"
+        height="150"
+        rx="8"
+        fill="var(--accent-soft)"
+        stroke="var(--accent-border)"
+        strokeWidth="1.5"
+      />
       <text x="40" y="68" fontSize="11" fontWeight="700" fill="var(--accent)">
         Secretary Problem (Dynkin 1963 — 1/e ≈ 36.8%)
       </text>
       <rect x="40" y="80" width="356" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-      <text x="218" y="96" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text
+        x="218"
+        y="96"
+        textAnchor="middle"
+        fontSize="8.8"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--accent)"
+      >
         [ Skip r = floor(n/e) ]  --&gt;  [ Hire 1st &gt; M_sample ]
       </text>
-      <text x="40" y="123" fontSize="9.8" fill="var(--text-secondary)">
+      <text x="40" y="123" fontSize="9.6" fill="var(--text-secondary)">
         No value priors; candidates arrive in uniform random order.
       </text>
-      <text x="40" y="142" fontSize="9.8" fill="var(--text-secondary)">
-        Observation phase calibrates benchmark M_sample without hiring.
+      <text x="40" y="142" fontSize="9.6" fill="var(--text-secondary)">
+        Example (n = 10): interview &amp; reject 3 to set benchmark M.
       </text>
       <text x="40" y="164" fontSize="8.6" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--accent)">
         Pr[Best Selected] = (r/n) * sum_{'{i=r+1}'}^n 1/(i-1) -&gt; 1/e
       </text>
 
       {/* Right: Prophet */}
-      <rect x="428" y="46" width="388" height="150" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <rect
+        x="428"
+        y="46"
+        width="388"
+        height="150"
+        rx="8"
+        fill="var(--ok-soft)"
+        stroke="var(--ok-border)"
+        strokeWidth="1.5"
+      />
       <text x="444" y="68" fontSize="11" fontWeight="700" fill="var(--ok)">
         Prophet Inequality (Known X_i — 1/2 = 50%)
       </text>
       <rect x="444" y="80" width="356" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="622" y="96" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text
+        x="622"
+        y="96"
+        textAnchor="middle"
+        fontSize="8.8"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--ok)"
+      >
         Static Threshold T: Accept 1st X_i &gt;= T
       </text>
-      <text x="444" y="123" fontSize="9.8" fill="var(--text-secondary)">
-        Independent distributions X_1..X_n known upfront (even adversarial order).
+      <text x="444" y="123" fontSize="9.6" fill="var(--text-secondary)">
+        Independent distributions X_1..X_n known (any arrival order).
       </text>
-      <text x="444" y="142" fontSize="9.8" fill="var(--text-secondary)">
-        Choose T = 0.5 * E[max X_i] (Samuel-Cahn) or median Pr[max &gt;= T] = 1/2.
+      <text x="444" y="142" fontSize="9.6" fill="var(--text-secondary)">
+        Set cutoff T = 0.5 * E[max X_i] or median Pr[max &gt;= T] = 1/2.
       </text>
       <text x="444" y="164" fontSize="8.6" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
         E[ALG] &gt;= 0.50 * E[max_i X_i] (Tight against 2-item trap!)
@@ -118,39 +152,89 @@ function LearningAugmentedParetoSvg() {
       </text>
 
       {/* Left: Three operating points */}
-      <rect x="24" y="46" width="446" height="150" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" strokeWidth="1.2" />
-      <text x="40" y="68" fontSize="10.5" fontWeight="700" fill="var(--text)">
-        Ski Rental with Untrusted ML Prediction T_hat (Trust lambda in (0, 1])
+      <rect
+        x="24"
+        y="46"
+        width="446"
+        height="150"
+        rx="8"
+        fill="var(--bg-subtle)"
+        stroke="var(--border)"
+        strokeWidth="1.2"
+      />
+      <text x="40" y="68" fontSize="10.4" fontWeight="700" fill="var(--text)">
+        Ski Rental with Untrusted ML Forecast T_hat (Trust lambda in (0, 1])
       </text>
       <rect x="40" y="80" width="414" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="247" y="98" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text
+        x="247"
+        y="98"
+        textAnchor="middle"
+        fontSize="8.3"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--danger)"
+      >
         Blind Trust (lambda -&gt; 0): Cons = 1.00 | Rob = B (catastrophic!)
       </text>
       <rect x="40" y="116" width="414" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="247" y="134" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Tuned lambda = 0.4: Cons &lt;= 1 + lambda = 1.40 | Rob &lt;= 1 + 1/lambda = 3.50
+      <text
+        x="247"
+        y="134"
+        textAnchor="middle"
+        fontSize="8.2"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--ok)"
+      >
+        Tuned lambda = 0.4: Cons &lt;= 1.40 | Rob &lt;= 3.50 (Pareto balanced)
       </text>
       <rect x="40" y="152" width="414" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="247" y="170" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text
+        x="247"
+        y="170"
+        textAnchor="middle"
+        fontSize="8.3"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--accent)"
+      >
         Ignore ML (lambda = 1): Cons = 2.00 | Rob = 2.00 (Det worst-case)
       </text>
 
       {/* Right: Smoothness & Caching */}
-      <rect x="486" y="46" width="330" height="150" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.5" />
-      <text x="502" y="68" fontSize="10.5" fontWeight="700" fill="var(--purple)">
-        Beyond Ski Rental: Caching &amp; Switching
+      <rect
+        x="486"
+        y="46"
+        width="330"
+        height="150"
+        rx="8"
+        fill="var(--purple-soft)"
+        stroke="var(--purple-border)"
+        strokeWidth="1.5"
+      />
+      <text x="502" y="68" fontSize="10.4" fontWeight="700" fill="var(--purple)">
+        Three ML-Advice Guarantees (Plain Terms)
       </text>
-      <text x="502" y="94" fontSize="9.4" fill="var(--text-secondary)">
-        1. Consistency: ratio when prediction error eta = 0.
+      <text x="502" y="94" fontSize="9.3" fill="var(--text-secondary)">
+        1. Consistency: ratio when ML is right (error eta = 0).
       </text>
-      <text x="502" y="114" fontSize="9.4" fill="var(--text-secondary)">
-        2. Robustness: worst-case ratio as eta -&gt; infinity.
+      <text x="502" y="114" fontSize="9.3" fill="var(--text-secondary)">
+        2. Robustness: worst-case ratio if ML lies (eta -&gt; inf).
       </text>
-      <text x="502" y="134" fontSize="9.4" fill="var(--text-secondary)">
-        3. Smoothness: continuous degradation in eta.
+      <text x="502" y="134" fontSize="9.3" fill="var(--text-secondary)">
+        3. Smoothness: gradual drop as error eta increases.
       </text>
       <rect x="502" y="148" width="298" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="651" y="169" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text
+        x="651"
+        y="169"
+        textAnchor="middle"
+        fontSize="8.1"
+        fontWeight="700"
+        fontFamily="var(--font-mono)"
+        fill="var(--purple)"
+      >
         LMarker / Rohatgi: O(1)-Cons &amp; O(log k)-Rob!
       </text>
     </svg>
@@ -177,11 +261,11 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
         'Chapter 7 (algo-06-network-flows: Bipartite matching and Max-Flow/Min-Cut duality)',
       ],
       terms: [
-        'Secretary Problem (1/e)',
-        'Prophet Inequality (1/2)',
+        '1/e Observe-Then-Select Rule',
+        'Prophet Threshold (1/2)',
         'KVV RANKING (1 − 1/e)',
         'Online Primal-Dual',
-        'MSVV AdWords Exponential Pricing',
+        'AdWords Bid-Shading (1 − e^{f−1})',
       ],
       slides: [
         {
@@ -221,17 +305,23 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
                   />
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Why Secretary Hits <MathFormula tex="1/e \approx 0.3679" />
+                      Plain-English Intuition: Why <MathFormula tex="1/e \approx 36.8\%" />?
                     </div>
+                    <p style={{ margin: '0 0 0.4rem 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      In the <strong>observe-then-select</strong> rule, rejecting the first <MathFormula tex="r" />{' '}
+                      candidates sets a benchmark without committing. Candidate <MathFormula tex="i > r" /> is both the
+                      global best (prob <MathFormula tex="1/n" />) AND hired iff the best of{' '}
+                      <MathFormula tex="\{1, \dots, i-1\}" /> fell inside the sample (prob{' '}
+                      <MathFormula tex="r/(i-1)" />).
+                    </p>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      When rejecting the first <MathFormula tex="r" /> candidates, candidate <MathFormula tex="i > r" />{' '}
-                      is both the global maximum (prob <MathFormula tex="1/n" />) AND hired iff the best of{' '}
-                      <MathFormula tex="\{1, \dots, i-1\}" /> fell inside the sample <MathFormula tex="\{1, \dots, r\}" />{' '}
-                      (prob <MathFormula tex="r/(i-1)" />). Summing{' '}
-                      <MathFormula tex="\frac{r}{n}\sum_{i=r+1}^n \frac{1}{i-1} \approx \frac{r}{n}\ln\frac{n}{r}" />{' '}
-                      is maximized at <MathFormula tex="r/n = 1/e" />, giving exact limit <MathFormula tex="1/e" />!
+                      Summing <MathFormula tex="\frac{r}{n}\sum_{i=r+1}^n \frac{1}{i-1} \approx \frac{r}{n}\ln\frac{n}{r}" />{' '}
+                      peaks at <MathFormula tex="r/n = 1/e" />, giving exact limit <MathFormula tex="1/e" />! (On{' '}
+                      <MathFormula tex="n = 2" /> with <MathFormula tex="X_1 = \$1" /> sure vs.{' '}
+                      <MathFormula tex="X_2 = \$100" /> w.p. <MathFormula tex="1\%" />, a prophet threshold of{' '}
+                      <MathFormula tex="T = \$1" /> illustrates the <MathFormula tex="1/2" /> gap!)
                     </p>
                   </div>
                 </Fragment>
@@ -239,11 +329,30 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Prophet Inequalities sit at the heart of modern algorithmic mechanism design (posted-price auctions):
-              sequential take-it-or-leave-it item prices extract at least <MathFormula tex="50\%" /> of the optimal
-              offline social welfare without any collusion-prone bidding rounds!
-            </p>
+            <>
+              <p>
+                So far we have tried to minimize <em>cost</em>; now we flip the objective to maximize <em>reward</em>{' '}
+                when you get exactly one irrevocable &ldquo;yes.&rdquo; Suppose you are hiring one engineer or selling
+                one house to buyers who walk through the door sequentially and vanish forever the moment you say no.
+                The diagram above contrasts two classic information worlds.
+              </p>
+              <p>
+                When you know nothing about future offer magnitudes—only who is better than whom among people seen so
+                far—you face the <strong>Secretary Problem</strong>. Rejecting too few candidates leaves you with a weak
+                benchmark and hires an early decoy; rejecting too many risks watching the true superstar pass during
+                your warm-up phase. The <strong>observe-then-select</strong> sweet spot skips the first{' '}
+                <MathFormula tex="\lfloor n/e \rfloor \approx 37\%" /> purely to calibrate the bar, then grabs the
+                very first candidate who clears it—winning the single best applicant{' '}
+                <MathFormula tex="1/e \approx 36.8\%" /> of the time.
+              </p>
+              <p>
+                When you <em>do</em> know each offer&apos;s probability distribution upfront, you jump to the{' '}
+                <strong>Prophet Inequality</strong>. As Samuel-Cahn&apos;s 3-line proof shows, a single static{' '}
+                <strong>prophet threshold</strong> <MathFormula tex="T" /> guarantees at least half of what a
+                clairvoyant prophet expects to earn. That exact threshold idea powers posted-price auctions across
+                modern e-commerce and cloud capacity markets!
+              </p>
+            </>
           ),
           references: [
             {
@@ -258,13 +367,28 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
           id: 'online-matching-primal-dual-adwords',
           title: 'Online Bipartite Matching & Online Primal-Dual AdWords (1 − 1/e)',
           subtitle:
-            'Karp–Vazirani–Vazirani RANKING and Mehta–Saberi–Vazirani–Vazirani (MSVV) exponential dual shadow pricing',
+            'Karp–Vazirani–Vazirani RANKING and MSVV bid-shading (1 − e^{f−1}) via exponential dual shadow pricing',
           tag: 'Mechanism · Online Primal-Dual',
           fragments: 2,
           takeaway:
-            'Deterministic greedy matching stalls at 1/2, but randomizing offline node priorities (KVV RANKING) or scaling AdWords bids by 1 − ψ(f_u) lifts the worst-case competitive ratio to 1 − 1/e ≈ 0.632.',
+            'Deterministic greedy matching stalls at 1/2, but randomizing offline node priorities (KVV RANKING) or shading AdWords bids by 1 − e^{f_u − 1} lifts the worst-case competitive ratio to 1 − 1/e ≈ 0.632.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.48rem 0.72rem', borderColor: 'var(--ok-border)', background: 'var(--bg-subtle)' }}
+              >
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong style={{ color: 'var(--ok)' }}>Plain-English Bid-Shading Factor (<MathFormula tex="1 - e^{f-1}" />):</strong>{' '}
+                  Let <MathFormula tex="f = \text{spent}/\text{budget} \in [0, 1]" />. Fresh budget (
+                  <MathFormula tex="f = 0" />) keeps <MathFormula tex="1 - e^{-1} \approx 63.2\%" /> of raw bid;
+                  half-spent (<MathFormula tex="f = 0.5" />) drops to <MathFormula tex="39.3\%" />; empty (
+                  <MathFormula tex="f = 1" />) drops to{' '}
+                  <MathFormula tex="0\%" />. Algebraically,{' '}
+                  <MathFormula tex="1 - e^{f-1} = (1 - \tfrac{1}{e})\bigl(1 - \tfrac{e^f - 1}{e - 1}\bigr)" />, so it
+                  picks the <em>exact same winner</em> as MSVV&apos;s code below!
+                </span>
+              </div>
               <CodeWalkthrough
                 title="Mehta–Saberi–Vazirani–Vazirani (MSVV) Online AdWords via Exponential Dual Price"
                 filename="online_adwords_msvv.py"
@@ -272,28 +396,31 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
                 code={ADWORDS_PRIMAL_DUAL_CODE}
                 steps={[
                   {
-                    title: 'Compute spent budget fraction f_u in [0, 1]',
-                    lines: [10, 11],
-                    explanation: 'Tracks how close advertiser u is to exhausting budget B_u under small-bid assumption b_{u,v} << B_u.',
+                    title: 'Check budget headroom and compute spent fraction f_u in [0, 1]',
+                    lines: [9, 10, 11],
+                    explanation:
+                      'Tracks how close advertiser u is to exhausting budget B_u under small-bid assumption b_{u,v} << B_u.',
                     tag: 'BUDGET FRAC',
                   },
                   {
                     title: 'Apply convex exponential penalty ψ(f_u) = (e^{f_u} − 1)/(e − 1)',
                     lines: [12, 13, 14],
-                    explanation: 'Smoothly increases dual shadow price from 0 (empty budget) to 1 (exhausted budget), shading saturated bidders.',
+                    explanation:
+                      'Smoothly increases dual shadow price from 0 (empty budget) to 1 (exhausted budget), shading saturated bidders.',
                     tag: 'DUAL PRICE',
                   },
                   {
                     title: 'Assign query to highest reduced bid b_{u,v}(1 − ψ(f_u))',
                     lines: [15, 16, 17, 18, 19],
-                    explanation: 'Maintains primal-dual invariant ΔP >= (1 − 1/e) ΔD at every step, proving 1 − 1/e competitive revenue!',
+                    explanation:
+                      'Maintains primal-dual invariant ΔP >= (1 − 1/e) ΔD at every step, proving 1 − 1/e competitive revenue!',
                     tag: '1 − 1/e OPT',
                   },
                 ]}
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       1. Why Deterministic Greedy Matching Stops at 1/2
                     </div>
@@ -307,7 +434,7 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. KVV RANKING &amp; Buchbinder–Naor Primal-Dual Bridge
                     </div>
@@ -324,11 +451,30 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the small-bid assumption <MathFormula tex="\max b_{u,v} / B_u \to 0" /> in AdWords: when a single
-              bid can consume 100% of a budget, deterministic/randomized integral matching reverts to KVV{' '}
-              <MathFormula tex="1 - 1/e" /> (or worse under arbitrary edge weights without free disposal).
-            </p>
+            <>
+              <p>
+                Search-engine ad auctions turn online matching into a billion-dollar resource allocation problem: queries
+                arrive one at a time, each advertiser carries a fixed daily budget <MathFormula tex="B_u" />, and you
+                cannot claw back an impression once served. Pure greedy assignment—always awarding the query to the
+                highest raw bid—gets stuck at <MathFormula tex="50\%" /> of optimal revenue because an adversary can
+                drain Advertiser A early on contested queries and then send late exclusive queries that only A wanted.
+              </p>
+              <p>
+                The green banner above introduces the elegant fix: <strong>bid-shading</strong> by{' '}
+                <MathFormula tex="1 - e^{f_u - 1}" />, where <MathFormula tex="f_u" /> is the fraction of advertiser{' '}
+                <MathFormula tex="u" />&apos;s budget already spent. As <MathFormula tex="u" /> runs low on cash, the
+                exponential discount steadily lowers its effective score, gently redirecting contested queries toward
+                unspent competitors so everyone stays funded for late exclusive demand.
+              </p>
+              <p>
+                Walk through lines 9–19 of <code>online_adwords_msvv.py</code> to see how this exact scaling acts as an
+                online dual shadow price: because <MathFormula tex="1 - \psi(f_u)" /> equals{' '}
+                <MathFormula tex="1 - e^{f_u - 1}" /> up to the positive constant <MathFormula tex="e/(e-1)" />, both
+                expressions pick the exact same winner and lock in the celebrated{' '}
+                <MathFormula tex="1 - 1/e \approx 63.2\%" /> bound (assuming individual bids are tiny relative to
+                budgets).
+              </p>
+            </>
           ),
           references: [
             {
@@ -385,8 +531,9 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              Look closely at how dual variables act as <strong>congestion shadow prices</strong>: this same exponential
-              potential reappears in load shedding and WAN traffic engineering!
+              Compare what happens to Advertiser A&apos;s effective score after serving just a handful of morning
+              queries against Advertiser B&apos;s untouched budget. Notice why preserving slack on constrained bidders
+              beats chasing a tiny one-cent immediate gain.
             </p>
           ),
         },
@@ -404,8 +551,8 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
         'Adaptive-Online Collapse',
         'Correlated Burst Thrashing',
         'Learning-Augmented Algorithm',
-        'Consistency vs. Robustness',
-        'Smoothness (Prediction Error η)',
+        'Consistency (ML Right)',
+        'Robustness (ML Adversarial)',
       ],
       slides: [
         {
@@ -458,7 +605,7 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Adaptive Adversary Side-Channel Reality
                     </div>
@@ -471,7 +618,7 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. Competitive-Ratio Blindness Under Correlated Bursts
                     </div>
@@ -479,8 +626,8 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
                       Even without an attacker, worst-case competitive analysis treats <strong>LRU and FIFO identically</strong>{' '}
                       (both are <MathFormula tex="k" />-competitive!). Yet under real Zipfian traffic mixed with{' '}
                       <em>correlated one-hit-wonder scans</em> (e.g., nightly database backups), naive LRU flushes the
-                      entire hot working set, motivating scan-resistant caches (`ARC`, `S3-FIFO`, `TinyLFU`) and
-                      ML-guided eviction!
+                      entire hot working set, motivating scan-resistant caches (<code>ARC</code>, <code>S3-FIFO</code>,{' '}
+                      <code>TinyLFU</code>) and ML-guided eviction!
                     </p>
                   </div>
                 </Fragment>
@@ -488,13 +635,29 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Wait—notice the classic <strong>Resource Augmentation</strong> escape hatch (Sleator &amp; Tarjan 1985):
-              if online LRU gets a cache of size <MathFormula tex="k" /> while offline <MathFormula tex="\mathrm{OPT}" />{' '}
-              only gets size <MathFormula tex="h &lt; k" />, LRU achieves competitive ratio{' '}
-              <MathFormula tex="\frac{k}{k - h + 1}" />—which drops to <MathFormula tex="2" /> when given{' '}
-              <MathFormula tex="2\times" /> RAM (<MathFormula tex="k = 2h" />)!
-            </p>
+            <>
+              <p>
+                Before celebrating our <MathFormula tex="O(\log k)" /> Randomized Marking bound, let&apos;s break it on
+                purpose. Step through the sequence diagram above: at <MathFormula tex="t = 1" />, Marking flips a fair
+                coin and randomly evicts page <code>B</code>. Against an oblivious adversary that coin flip stayed
+                secret—but if a tenant can <em>observe</em> the eviction (for example, by timing hit versus miss latency
+                on a shared cache), it simply requests <code>B</code> next!
+              </p>
+              <p>
+                Every single round repeats the exact same trap, driving Marking to a 100% miss rate while an offline
+                optimal cache faults only once per <MathFormula tex="k" /> steps. Overnight, our glossy logarithmic
+                guarantee snaps straight back to <MathFormula tex="\ge k" />.
+              </p>
+              <p>
+                And notice the second failure mode on the right: even on benign traffic, classic competitive ratios are
+                too pessimistic to distinguish between LRU, FIFO, and scan-resistant caches during a nightly backup
+                sweep. One practical classic escape hatch is <strong>resource augmentation</strong> (Sleator &amp; Tarjan
+                1985): giving online LRU a cache of size <MathFormula tex="k" /> against an offline{' '}
+                <MathFormula tex="\mathrm{OPT}" /> restricted to size <MathFormula tex="h &lt; k" /> cuts the ratio to{' '}
+                <MathFormula tex="\frac{k}{k - h + 1}" />—just <MathFormula tex="2\times" /> at double RAM. Next,
+                we&apos;ll see the modern escape hatch: adding untrusted ML predictions!
+              </p>
+            </>
           ),
           references: [
             {
@@ -515,7 +678,7 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
           takeaway:
             'Learning-Augmented Algorithms break worst-case pessimism by exploiting ML predictions when accurate (Consistency -> 1 + ε) while strictly guaranteeing bounded worst-case ratios even under adversarial ML error (Robustness <= O(1) or O(log k)).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <LearningAugmentedParetoSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -530,31 +693,30 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
                       },
                       {
                         label: 'Consistency (when ML prediction holds: T = T_hat)',
-                        tex: '\\frac{\\mathrm{ALG}}{\\mathrm{OPT}} \\le 1 + \\lambda \\quad (\\text{e.g. } 1.25\\times \\text{ at } \\lambda = 0.25)',
-                        note: 'If T >= B, ALG pays (λB - 1) + B <= (1 + λ)B. If T < B, ALG purely rents T = OPT -> ratio 1.00!',
+                        tex: '\\frac{\\mathrm{ALG}}{\\mathrm{OPT}} \\le 1 + \\lambda \\quad (\\text{e.g. } 1.40\\times \\text{ at } \\lambda = 0.4)',
+                        note: 'For B = $100, $10/day, λ = 0.4: buy day 4 pays $30 + $100 = $130 vs OPT $100 = 1.30x <= 1.40x!',
                       },
                       {
                         label: 'Robustness (when ML error η -> infinity)',
-                        tex: '\\frac{\\mathrm{ALG}}{\\mathrm{OPT}} \\le 1 + \\frac{1}{\\lambda} \\quad (\\text{e.g. } 5.0\\times \\text{ at } \\lambda = 0.25)',
-                        note: 'Even if ML predicts T_hat = 1000 and season ends at λB, cost ((λB - 1) + B) / (λB) <= 1 + 1/λ.',
+                        tex: '\\frac{\\mathrm{ALG}}{\\mathrm{OPT}} \\le 1 + \\frac{1}{\\lambda} \\quad (\\text{e.g. } 3.50\\times \\text{ at } \\lambda = 0.4)',
+                        note: 'If ML lied and winter ended at day 4 (OPT = $40), cost is $130 / $40 = 3.25x <= 3.50x (beats $100/$10 = 10x!).',
                       },
                     ]}
                   />
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Learning-Augmented Caching &amp; 2024–2026 Multi-Hint SOTA
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       <strong>Lykouris &amp; Vassilvitskii (ICML 2018 / JACM 2021)</strong> introduced{' '}
                       <strong>Predictive Marker</strong>, and <strong>Rohatgi (SODA 2020)</strong> /{' '}
-                      <strong>Wei (FOCS 2020)</strong> proved optimal{' '}
-                      <MathFormula tex="O(1)" />-consistent and <MathFormula tex="O(\log k)" />-robust randomized caching
-                      using predicted next-arrival times <MathFormula tex="\hat{t}(p)" />. Recent 2024–2026 SOTA
-                      (`ICML`/`NeurIPS`/`SODA`) extends this to <strong>multi-predictor portfolio switching</strong> and
-                      <strong>learned eviction (`S3-FIFO` / `GL-Cache`)</strong> with regret-bounded switching between
-                      ML oracles and classic worst-case fallbacks!
+                      <strong>Wei (FOCS 2020)</strong> proved optimal <MathFormula tex="O(1)" />-consistent and{' '}
+                      <MathFormula tex="O(\log k)" />-robust randomized caching using predicted next-arrival times{' '}
+                      <MathFormula tex="\hat{t}(p)" />. Recent 2024–2026 SOTA (ICML / NeurIPS / SODA) extends this to{' '}
+                      <strong>multi-predictor portfolio switching</strong> and learned eviction (<code>S3-FIFO</code> /{' '}
+                      <code>GL-Cache</code>) with regret-bounded fallbacks!
                     </p>
                   </div>
                 </Fragment>
@@ -563,6 +725,28 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Classical competitive analysis is notoriously paranoid: it designs every algorithm as if the universe
+                is actively trying to sabotage you, even when historical traffic predicts tomorrow&apos;s workload 95%
+                of the time. <strong>Learning-augmented algorithms</strong>—also called algorithms with predictions—give
+                you a clean, mathematically sound way to trust a machine learning forecast without betting the company on
+                it.
+              </p>
+              <p>
+                Two plain-English metrics govern the Pareto frontier shown at the top.{' '}
+                <strong>Consistency</strong> asks: how close to optimal <MathFormula tex="\mathrm{OPT}" /> are we when
+                the ML prediction is accurate (<MathFormula tex="\eta = 0" />)? <strong>Robustness</strong> asks: how
+                badly can we blow up if the ML model hallucinates under a sudden distribution shift (
+                <MathFormula tex="\eta \to \infty" />)? Notice the trust dial <MathFormula tex="\lambda \in (0, 1]" />{' '}
+                in Ski Rental: at <MathFormula tex="\lambda = 0.4" /> on our <MathFormula tex="\$100" /> ski trip, we
+                buy on Day 4 instead of Day 1, dropping our cost to <MathFormula tex="1.30\times" /> when right while
+                capping catastrophe at <MathFormula tex="3.25\times" /> (instead of <MathFormula tex="10\times" />) if
+                the snow melts immediately.
+              </p>
+              <p>
+                The exact same philosophy powers modern caching research, pairing ML next-access predictions with
+                phase-marking safety nets so worst-case thrashing stays locked at <MathFormula tex="O(\log k)" />.
+              </p>
               <Callout kind="research" title="Why Never Deploy Raw ML Without a Robustness Guard">
                 A pure ML policy (&ldquo;Belady-Oracle: always evict page with largest predicted next-use{' '}
                 <MathFormula tex="\hat{t}(p)" />&rdquo;) achieves <MathFormula tex="1" />-consistency when accurate,
@@ -633,8 +817,8 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              Think of Consistency–Robustness as the exact formalization of &ldquo;ML fast-path + algorithmic
-              safety net&rdquo; for production infrastructure!
+              Separate the two regimes carefully: how did the LSTM-guided cache behave when traffic matched history,
+              versus during the surprise viral spike? Match that failure mode to the exact Learning-Augmented property.
             </p>
           ),
         },
@@ -674,7 +858,7 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
                 items={[
                   {
                     label: 'Short Burst (1,500 hrs, OPT = $6k On-Demand)',
-                    sublabel: 'Det Ski ($24k+$24k) = $6k | ML (λ=0.4) waits -> $6k | Blind Reserve = $24k (4.0×!)',
+                    sublabel: 'Det Ski stays On-Demand ($6k) | ML (λ=0.4) waits -> $6k | Blind Reserve = $24k (4.0×!)',
                     value: 6,
                     displayValue: '$6k (1.0× OPT)',
                     tone: 'ok',
@@ -705,7 +889,7 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Adaptive Load Shedding via Dual Shadow Pricing
                     </div>
@@ -720,15 +904,15 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. CDN Cache Eviction: Scan Resistance &amp; Bounds
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Because pure LRU fails under full-catalog scans and pure LFU is non-competitive under workload
-                      shifts, modern CDNs and systems (`S3-FIFO`, `W-TinyLFU`) filter one-hit wonders through a small
-                      probation FIFO queue (10% RAM) backed by a frequency sketch or ghost queue before admitting to the
-                      90% main cache—combining scan immunity with bounded recency fallback.
+                      shifts, modern CDNs and systems (<code>S3-FIFO</code>, <code>W-TinyLFU</code>) filter one-hit
+                      wonders through a small probation FIFO queue (10% RAM) backed by a frequency sketch or ghost queue
+                      before admitting to the 90% main cache—combining scan immunity with bounded recency fallback.
                     </p>
                   </div>
                 </Fragment>
@@ -737,6 +921,27 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Every mechanism you just studied runs silently inside modern cloud infrastructure—often disguised under
+                operations jargon. Look at the GPU spending chart above: deciding when to upgrade an elastic training
+                cluster from <MathFormula tex="\$4" />/hr On-Demand to a <MathFormula tex="\$24\text{k}" /> 1-year
+                Reserved Instance is literally Ski Rental with a break-even horizon of{' '}
+                <MathFormula tex="B = 6{,}000" /> hours (~8.3 months). Blindly committing on day 1 wastes{' '}
+                <MathFormula tex="4\times" /> on short experiments, while trusting an ML duration forecast with{' '}
+                <MathFormula tex="\lambda = 0.4" /> commits at 2,400 hours for just{' '}
+                <MathFormula tex="1.40\times" /> when accurate and stays bounded if canceled early.
+              </p>
+              <p>
+                The same bridge connects our other two ideas directly to production reliability. Under overload, an
+                ingress proxy behaves like an AdWords auctioneer: raising an exponential rejection price{' '}
+                <MathFormula tex="\psi(u) = (e^u - 1)/(e - 1)" /> as queue occupancy <MathFormula tex="u" /> climbs sheds
+                low-priority batch retries while saving capacity for high-value checkout requests.
+              </p>
+              <p>
+                And at the CDN edge, <code>S3-FIFO</code> and <code>W-TinyLFU</code> pair lightweight probation queues
+                with frequency filters so one-hit scans never flush hot working sets—blending practical hit rates with
+                bounded worst-case behavior.
+              </p>
               <Callout kind="production" title="Observability Signals for Online Policies">
                 In production, track <strong>post-hoc regret</strong> (comparing live spend/evictions against an offline
                 daily replay of Belady MIN or clairvoyant Reserved sizing) alongside <strong>ML calibration drift</strong>{' '}
@@ -766,10 +971,13 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
           visual: <OnlineCompetitiveLab />,
           notes: (
             <p>
-              Commit a prediction at <strong>Step 0 (Predict)</strong> for each preset before inspecting{' '}
-              <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. Toggle between{' '}
-              <strong>Mode A (Classic Online &amp; Adversaries)</strong> and{' '}
-              <strong>Mode B (Matching, AdWords &amp; ML Pareto)</strong>.
+              Start in <strong>Mode A</strong> and work through all three presets (Ski Rental, Marking Paging, and
+              Adaptive Trap): pick a prediction at <strong>Step 0 (Predict)</strong> before stepping into{' '}
+              <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. (Note that the Ski
+              Rental trace normalizes <MathFormula tex="\$10/\text{day vs. } \$100" /> to{' '}
+              <MathFormula tex="\$1/\text{day vs. } \$10" /> with the same <MathFormula tex="B = 10" /> days.) Then
+              switch to <strong>Mode B</strong> to test Secretary vs. Prophet, AdWords dual pricing, and{' '}
+              <MathFormula tex="\lambda" />-trusted ML Ski Rental.
             </p>
           ),
         },
@@ -813,8 +1021,10 @@ export const onlineMatchingLearningAugmentedAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              This concludes Chapter 10 (Online Algorithms &amp; Competitive Analysis). Next, Chapter 11 examines
-              External-Memory <MathFormula tex="(M, B)" /> and Cache-Oblivious data structures.
+              Compute the break-even hours <MathFormula tex="B" /> first, then plug <MathFormula tex="\lambda = 0.5" />{' '}
+              into both the commit threshold <MathFormula tex="\lambda B" /> and the two guarantee formulas{' '}
+              <MathFormula tex="1 + \lambda" /> and <MathFormula tex="1 + 1/\lambda" />. Compare the early-cancel
+              penalty against buying immediately at hour 0 before selecting your final answer.
             </p>
           ),
         },

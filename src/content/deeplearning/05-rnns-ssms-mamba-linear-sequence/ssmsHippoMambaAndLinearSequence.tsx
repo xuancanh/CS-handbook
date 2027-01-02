@@ -262,7 +262,7 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
         'How linear continuous-time ODEs discretized via Zero-Order Hold unlock a recurrent–convolutional duality, why HiPPO Legendre projection cures forgetting, and how S4/S4D diagonalizes A.',
       prerequisites: [
         'Section 5.1.3 (Recurrence–Attention Paradox)',
-        'Linear Algebra Ch 5 (Matrix Exponentials & Complex Diagonalization) — self-contained warmup below',
+        'Self-contained warmup on matrix exponentials and complex diagonalization included below',
       ],
       terms: [
         'Linear Time-Invariant (LTI) SSM',
@@ -283,6 +283,23 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <SsmDualViewSvg />
+              <div className="panel-box" style={{ borderColor: 'var(--purple-border)', padding: '0.55rem 0.85rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  Self-Contained Warmup: Matrix Exponentials &amp; Complex Diagonalization
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  An <strong>LTI (Linear Time-Invariant)</strong> state space model has <em>no</em> nonlinearity inside
+                  the time loop (linear) and uses the <em>same</em> matrices <MathFormula tex="(A, B, C)" /> at every
+                  step (time-invariant). The <strong>matrix exponential</strong> is defined by its power series{' '}
+                  <MathFormula tex="\exp(M) := \sum_{k=0}^{\infty} M^k / k!" />. When <MathFormula tex="A" /> admits a{' '}
+                  <strong>complex diagonalization</strong> <MathFormula tex="A = V \Lambda V^{-1}" /> with{' '}
+                  <MathFormula tex="\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_N) \in \mathbb{C}^{N \times N}" />,
+                  all powers satisfy <MathFormula tex="A^k = V \Lambda^k V^{-1}" />, so{' '}
+                  <MathFormula tex="\exp(\Delta A) = V \operatorname{diag}(e^{\Delta \lambda_1}, \dots, e^{\Delta \lambda_N}) V^{-1}" />
+                  —and by Euler’s formula,{' '}
+                  <MathFormula tex="e^{\Delta(\sigma + i\omega)} = e^{\Delta \sigma}(\cos\Delta\omega + i\sin\Delta\omega)" />.
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
@@ -294,17 +311,16 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
                       display
                     />
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Assuming input <MathFormula tex="u(t)" /> stays piecewise constant over step{' '}
-                      <MathFormula tex="\Delta > 0" />, integrating the ODE analytically yields exact discrete matrices{' '}
-                      <MathFormula tex="(\bar{A}, \bar{B})" />, where the matrix exponential{' '}
-                      <MathFormula tex="\exp(M) := \sum_{k \ge 0} M^k / k!" /> reduces to scalar{' '}
-                      <MathFormula tex="e^{\Delta \lambda_n}" /> on each eigenvalue under diagonalization.
+                      <strong>ZOH</strong> treats the continuous input <MathFormula tex="u(t)" /> as piecewise constant
+                      across each step interval <MathFormula tex="[k\Delta, (k+1)\Delta)" /> of width{' '}
+                      <MathFormula tex="\Delta > 0" />, letting us integrate the ODE analytically into exact discrete
+                      matrices <MathFormula tex="(\bar{A}, \bar{B})" />.
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       Hand-Traceable 1D Example (A = −1, B = 1, C = 1, Δ = ln 2)
                     </div>
                     <div className="kv-list mono" style={{ fontSize: '0.77rem' }}>
@@ -329,11 +345,22 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why this is such a big breakthrough over LSTMs: in an LSTM, <MathFormula tex="h_t" /> passes
-                through nonlinear <MathFormula tex="\sigma" /> and <MathFormula tex="\tanh" /> gates at every step,
-                preventing unrolling into a convolution. In a linear SSM, removing the recurrent nonlinearity inside
-                the time loop (putting nonlinearities like GELU/SiLU <em>between</em> SSM layers instead!) yields an exact
-                associative linear operator.
+                Start at the top box of the diagram: the continuous-time ODE{' '}
+                <MathFormula tex="\dot{x}(t) = Ax(t) + Bu(t), \; y(t) = Cx(t)" /> has no sigmoid or{' '}
+                <MathFormula tex="\tanh" /> inside the time loop (we put nonlinearities <em>between</em> SSM layers
+                instead). If matrix exponentials or complex diagonalization feel rusty, read the purple warmup strip
+                right below the diagram—it gives the complete definition in three lines: expanding{' '}
+                <MathFormula tex="e^M = \sum M^k / k!" /> turns diagonalized matrices into independent scalar
+                exponentials <MathFormula tex="e^{\Delta \lambda_n}" />.
+              </p>
+              <p>
+                Now follow both branches leaving the top box. Discretizing with ZOH (holding input constant over each
+                step <MathFormula tex="\Delta" />) gives Panel A, the recurrent view used at inference time—just{' '}
+                <MathFormula tex="O(1)" /> compute per new token! Unrolling that exact same linear recurrence gives
+                Panel B, a fixed causal convolution kernel <MathFormula tex="\bar{K}" /> applied via FFT in{' '}
+                <MathFormula tex="O(L \log L)" /> parallel time during training. Verify the green 1D example by hand:{' '}
+                <MathFormula tex="0.5\cdot 1 = 0.5" />, <MathFormula tex="0.5\cdot 0.5 + 0.5\cdot 2 = 1.25" />, and{' '}
+                <MathFormula tex="0.5\cdot 1.25 = 0.625" />—matching <MathFormula tex="\bar{K} * u" /> identically.
               </p>
             </>
           ),
@@ -388,9 +415,21 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why HiPPO solved the Long-Range Arena (LRA) Path-X benchmark where Transformers and Vanilla RNNs
-                scored near random chance (50%): Path-X has 16,384-pixel sequences! With <MathFormula tex="N = 64" />{' '}
-                HiPPO modes initialized properly, S4 captured dependencies across all 16k steps seamlessly.
+                Work through the four derivation steps to see how random transition matrices were replaced by structured
+                math. In Step 1, <strong>HiPPO (High-Order Polynomial Projection Operator)</strong> asks a principled
+                question: if a finite vector <MathFormula tex="c(t) \in \mathbb{R}^N" /> must remember a continuous input
+                curve <MathFormula tex="u(s)" /> over <MathFormula tex="[0, t]" />, store the coefficients of the
+                best-fitting orthogonal <strong>Legendre polynomial</strong> approximation! Step 2 writes the exact
+                lower-triangular ODE that keeps those coefficients updated as new inputs arrive.
+              </p>
+              <p>
+                Step 3 introduces <strong>S4 (Structured State Space)</strong>: because the HiPPO matrix is non-normal,
+                S4 writes it as <strong>NPLR (Normal Plus Low-Rank)</strong> so kernel computation remains numerically
+                stable. Step 4 shows the surprising simplification in <strong>S4D (Diagonal S4)</strong>: dropping the
+                low-rank term and spacing complex eigenvalues along <MathFormula tex="\operatorname{Re}(\lambda) = -\tfrac{1}{2}" />{' '}
+                matches full S4 with simple elementwise math! Note the green callout: keeping{' '}
+                <MathFormula tex="\operatorname{Re}(\lambda_n) < 0" /> via <MathFormula tex="-\exp(a_{\text{log}})" />{' '}
+                guarantees every discrete pole sits strictly inside the unit circle (<MathFormula tex="|\bar{a}_n| < 1" />).
               </p>
             </>
           ),
@@ -450,14 +489,14 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
                     lines: [15, 16],
                     tag: 'Kernel',
                     explanation:
-                      'Powers a_bar^0 … a_bar^(L-1) form an (N, L) Vandermonde matrix; summing weighted by c * b_bar yields the length-L impulse kernel K_bar.',
+                      'Powers a_bar^0 … a_bar^(L-1) form an (N, L) Vandermonde matrix (columns of geometric progressions); summing weighted by c * b_bar yields the length-L impulse kernel K_bar.',
                   },
                   {
                     title: 'Zero-Padded Circular FFT Convolution',
                     lines: [17],
                     tag: 'Training',
                     explanation:
-                      'Padding to 2*L converts linear causal convolution K_bar * u into O(L log L) pointwise multiplication in frequency space, matching y_rec identically.',
+                      'FFT (Fast Fourier Transform) converts convolution into frequency-domain pointwise multiplication. Padding to 2*L prevents wrap-around aliasing so linear causal convolution K_bar * u matches y_rec identically.',
                   },
                 ]}
               />
@@ -479,9 +518,19 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why padding the FFT to length <MathFormula tex="2L" /> (line 17) is mandatory: an unpadded
-                length-<MathFormula tex="L" /> DFT performs <em>circular</em> convolution, leaking future/tail energy
-                from <MathFormula tex="t = L-1" /> back into <MathFormula tex="t = 0" /> and breaking causality!
+                Read the Python function from top to bottom and verify that both modes compute the exact same output
+                vector. Lines 4–5 run ZOH discretization elementwise across the <MathFormula tex="N" /> complex diagonal
+                poles <code>lam</code>—no matrix inverse or matrix exponential kernel needed! Lines 8–12 run the
+                recurrent inference loop, maintaining a single complex state vector <code>x</code> of length{' '}
+                <MathFormula tex="N" /> and taking the real part of the readout <code>c * x</code>.
+              </p>
+              <p>
+                Lines 15–17 run the parallel training dual. First, we form the <MathFormula tex="(N, L)" /> geometric
+                progression (Vandermonde matrix) of powers <MathFormula tex="\bar{a}^0, \dots, \bar{a}^{L-1}" /> and
+                collapse across the <MathFormula tex="N" /> modes to get the length-<MathFormula tex="L" /> impulse
+                kernel <code>K_bar</code>. Notice the crucial detail on line 17: we zero-pad the FFT to length{' '}
+                <code>2*L</code>! Without that padding, a discrete Fourier transform wraps around circularly, leaking
+                late tokens from <MathFormula tex="t = L-1" /> into <MathFormula tex="t = 0" /> and breaking causality.
               </p>
             </>
           ),
@@ -529,9 +578,20 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Gu &amp; Dao (2023) crystallized this exact diagnosis: continuous signals (audio, ECG, PDEs) live on
-                uniformly sampled physical grids where LTI filters shine, whereas discrete language has irregular
-                information density (stop-words vs. rare entities), demanding <em>input-dependent</em> state selection.
+                Contrast Panel A (S4) and Panel B (Mamba) in the diagram above. In Panel A, the discrete matrices{' '}
+                <MathFormula tex="(\bar{A}, \bar{B}, C)" /> never change from token to token: filler words like
+                “um” and rare entity tokens receive the exact same decay and write strength. Look at the two failure
+                cards underneath: in <strong>Selective Copying</strong>, variable-length gaps of filler noise smear the
+                signal because the filter only knows distance <MathFormula tex="t - s" />; in{' '}
+                <strong>Induction Heads</strong>, repeating the value after a repeated trigger token requires
+                content-based key matching.
+              </p>
+              <p>
+                Now look at Panel B, which previews our next section (Mamba): making{' '}
+                <MathFormula tex="(\Delta_t, B_t, C_t)" /> depend linearly on the current token{' '}
+                <MathFormula tex="\mathbf{x}_t" /> breaks the fixed convolution assumption—so we lose FFT—but unlocks
+                content-aware gating! Large <MathFormula tex="\Delta_t" /> resets memory to write an important token;
+                tiny <MathFormula tex="\Delta_t \to 0" /> freezes the state completely while filler noise passes by.
               </p>
             </>
           ),
@@ -577,10 +637,9 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Euler’s formula separates oscillation frequency from decay rate:{' '}
-                <MathFormula tex="e^{\Delta(\sigma + i\omega)} = e^{\Delta \sigma}(\cos(\Delta\omega) + i\sin(\Delta\omega))" />.
-                The imaginary part <MathFormula tex="\omega" /> rotates the state in <MathFormula tex="\mathbb{C}" />{' '}
-                (preserving norm!), while <MathFormula tex="\sigma < 0" /> ensures contraction.
+                Use Euler’s formula to separate magnitude from rotation: only the real part{' '}
+                <MathFormula tex="\operatorname{Re}(\lambda_1)" /> determines <MathFormula tex="|\bar{a}_1|" />, while
+                time-invariance explains what fails on variable-length filler gaps.
               </p>
             </>
           ),
@@ -624,7 +683,9 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
                       display
                     />
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Notice <MathFormula tex="A \in \mathbb{R}_{<0}^{D \times N}" /> stays input-independent (parameterized as{' '}
+                      Here <MathFormula tex="\operatorname{softplus}(z) := \ln(1 + e^z) > 0" /> is a smooth positive
+                      activation ensuring <MathFormula tex="\Delta_t > 0" />. Matrix{' '}
+                      <MathFormula tex="A \in \mathbb{R}_{<0}^{D \times N}" /> stays input-independent (parameterized as{' '}
                       <MathFormula tex="-\exp(A_{\log})" />), while <MathFormula tex="\Delta_t" /> acts like a continuous
                       learnable forget/write gate across all <MathFormula tex="N" /> modes!
                     </div>
@@ -650,23 +711,32 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
                 </Fragment>
               </div>
               <Callout kind="invariant" title="Hardware-Friendly Gating Without Materializing 4D Tensor (B, L, D, N)">
-                Mamba’s state tensor has total size <MathFormula tex="(B, L, D, N)" /> if materialized naively in HBM.
-                Keeping <MathFormula tex="(\bar{A}_t, \bar{B}_t)" /> fused inside the associative scan reduces HBM
-                traffic to <MathFormula tex="O(B L D)" /> while holding the <MathFormula tex="N" />-dimensional state
-                inside fast on-chip SRAM.
+                Mamba’s state tensor has total size <MathFormula tex="(B, L, D, N)" /> if materialized naively in{' '}
+                <strong>HBM</strong> (large off-chip GPU High-Bandwidth Memory). Keeping{' '}
+                <MathFormula tex="(\bar{A}_t, \bar{B}_t)" /> fused inside the associative scan reduces HBM traffic to{' '}
+                <MathFormula tex="O(B L D)" /> while holding the <MathFormula tex="N" />-dimensional state inside fast
+                on-chip <strong>SRAM</strong>.
               </Callout>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice the exact mathematical role of <MathFormula tex="\Delta_t" /> compared to LSTM gates: taking the
-                Euler limit <MathFormula tex="\Delta_t \to 0" /> gives{' '}
-                <MathFormula tex="\bar{A}_t = e^{\Delta_t A} \approx 1 + \Delta_t A \to 1" /> (retain) and{' '}
-                <MathFormula tex="\bar{B}_t \approx \Delta_t B_t \to 0" /> (ignore input), while large{' '}
-                <MathFormula tex="\Delta_t" /> shrinks <MathFormula tex="\bar{A}_t \to 0" /> (forget history) and boosts{' '}
-                <MathFormula tex="\bar{B}_t" /> (write new token). Thus <MathFormula tex="1 - e^{\Delta_t A}" /> is a
-                continuous-time generalization of the GRU/LSTM forget–input coupling!
+                Read the left card first: Mamba-1 projects the token <MathFormula tex="\mathbf{x}_t" /> into three
+                input-dependent signals—write map <MathFormula tex="B_t" />, read map <MathFormula tex="C_t" />, and
+                positive step size <MathFormula tex="\Delta_t" /> (using <MathFormula tex="\operatorname{softplus}" />{' '}
+                so <MathFormula tex="\Delta_t > 0" />). Notice the exact analogy to LSTM/GRU gating: when{' '}
+                <MathFormula tex="\Delta_t \to 0" />, <MathFormula tex="\bar{A}_t = e^{\Delta_t A} \to 1" /> (retain)
+                and <MathFormula tex="\bar{B}_t \to 0" /> (ignore). When <MathFormula tex="\Delta_t" /> is large, old
+                memory decays rapidly and the new token writes strongly.
+              </p>
+              <p>
+                Even though time-varying <MathFormula tex="\bar{A}_t" /> breaks FFT convolution, the right card shows
+                how Mamba stays fast during training: composing two affine transitions{' '}
+                <MathFormula tex="(\bar{A}_2, \mathbf{b}_2) \bullet (\bar{A}_1, \mathbf{b}_1)" /> is strictly
+                associative, so a parallel prefix scan (Blelloch scan) computes all <MathFormula tex="T" /> hidden states
+                in <MathFormula tex="O(T)" /> work and <MathFormula tex="O(\log T)" /> parallel depth. Fusing the scan
+                in fast on-chip SRAM avoids writing the massive 4D <MathFormula tex="(B, L, D, N)" /> tensor out to HBM.
               </p>
             </>
           ),
@@ -706,7 +776,7 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
                   {
                     label: 'Dual Semiseparable Matrix Factorization',
                     tex: 'Y = M X = \\left( L \\odot (C B^T) \\right) X, \\qquad L_{ji} = \\begin{cases} \\prod_{k=i+1}^{j} a_k & j > i \\\\ 1 & j = i \\\\ 0 & j < i \\end{cases}',
-                    note: 'L is a causal 1-semiseparable matrix! Setting a_k ≡ 1 recovers Causal Linear Attention (L_causal ⊙ QKᵀ)V with Q=C, K=B, V=X.',
+                    note: 'L is a causal 1-semiseparable matrix—meaning every lower-triangular entry factors as a cumulative scalar product ∏ a_k (so off-diagonal blocks have rank 1!). Setting a_k ≡ 1 recovers Causal Linear Attention (L_causal ⊙ QKᵀ)V with Q=C, K=B, V=X.',
                   },
                   {
                     label: 'Chunked Block-Matrix Algorithm (Tensor-Core Acceleration)',
@@ -729,11 +799,20 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the exact structural correspondence Dao &amp; Gu (ICML 2024) established between Transformers and
-                SSMs: in standard attention, <MathFormula tex="Y = \operatorname{softmax}(L_{\text{causal}} \odot Q K^T) V" />{' '}
-                applies a 0/1 mask <MathFormula tex="L_{\text{causal}}" /> and softmax; in SSD,{' '}
-                <MathFormula tex="Y = (L_{\text{decay}} \odot C B^T) X" /> drops softmax and replaces the binary mask
-                with a smooth, data-dependent exponential decay mask <MathFormula tex="L_{ji} = \prod_{k=i+1}^j a_k" />!
+                Step through this landmark derivation from Dao &amp; Gu (ICML 2024)—it is one of the cleanest unifying
+                results in modern deep learning. Step 1 makes one tiny restriction compared to Mamba-1: instead of a
+                different decay rate for every channel–mode pair, each head shares one scalar decay{' '}
+                <MathFormula tex="a_t \in (0, 1]" /> times the identity matrix. Step 2 unrolls the recurrence and shows
+                why that simplification is magic: the scalar product <MathFormula tex="\prod_{k=i+1}^j a_k" /> pulls
+                completely outside the dot product <MathFormula tex="C_j^T B_i" />!
+              </p>
+              <p>
+                Step 3 rewrites the entire sequence output as one masked matrix multiply{' '}
+                <MathFormula tex="Y = (L \odot CB^T) X" />, where <MathFormula tex="L" /> is a causal{' '}
+                <em>1-semiseparable</em> matrix (every entry below the diagonal is a cumulative product of{' '}
+                <MathFormula tex="a_k" />). That looks just like causal attention without softmax, replacing the 0/1
+                mask with a smooth decay mask! Step 4 splits long sequences into chunks of 64–256 tokens so ~90% of
+                training FLOPs run as blazing-fast Tensor-Core matmuls (2–8× faster than Mamba-1’s elementwise scans).
               </p>
             </>
           ),
@@ -813,10 +892,22 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why chunkwise training in Mamba-2 is numerically cleaner than naive cumulative products:{' '}
-                computing <MathFormula tex="L_{ji} = \prod_{k=i+1}^j a_k" /> via{' '}
-                <MathFormula tex="\exp(\sum_{k=i+1}^j \log a_k)" /> in log-space within small blocks of length{' '}
-                <MathFormula tex="Q = 64" /> avoids floating-point underflow across 100k-token contexts!
+                Verify the algebra yourself by stepping through the three rows of the <code>StateTrace</code>. Row 1
+                lists four scalar inputs <MathFormula tex="x = [1, 2, 1, 1]" />, three decay gates{' '}
+                <MathFormula tex="a_1 = 0.5, a_2 = 0.5, a_3 = 0.8" />, and 2D write/read vectors{' '}
+                <MathFormula tex="B_t, C_t" />. Row 2 runs the recurrent loop token by token:{' '}
+                <MathFormula tex="h_0 = [1, 0]" />, <MathFormula tex="h_1 = [0.5, 2]" />,{' '}
+                <MathFormula tex="h_2 = [1.25, 2]" />, and finally <MathFormula tex="h_3 = [2.0, 1.6]" />, whose inner
+                product with <MathFormula tex="C_3 = [1, 1]" /> yields <MathFormula tex="y_3 = 3.60" />.
+              </p>
+              <p>
+                Now jump to Row 3 (the dual SSD matrix view). Row 3 of the decay mask <MathFormula tex="L" /> multiplies
+                future decays backward from <MathFormula tex="t = 3" />: <MathFormula tex="0.5\cdot 0.5\cdot 0.8 = 0.20" />,{' '}
+                <MathFormula tex="0.5\cdot 0.8 = 0.40" />, <MathFormula tex="0.80" />, and <MathFormula tex="1.00" />.
+                Pointwise multiplying by <MathFormula tex="C_3^T B_i = [1, 1, 2, 1]" /> gives{' '}
+                <MathFormula tex="M_3 = [0.20, 0.40, 1.60, 1.00]" />, and dotting with <MathFormula tex="x" /> produces
+                the exact same <MathFormula tex="3.60" />! In production, chunking into length-64 blocks and summing
+                logs in log-space prevents floating-point underflow on long contexts.
               </p>
             </>
           ),
@@ -857,8 +948,9 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                       <div>
-                        Interleaving mostly linear-time SSM/Mamba-2 layers with a small fraction of GQA/Softmax
-                        Attention layers (e.g., <strong>Jamba</strong> 7:1, <strong>Bamba</strong> /{' '}
+                        Interleaving mostly linear-time SSM/Mamba-2 layers with a small fraction of{' '}
+                        <strong>GQA (Grouped-Query Attention)</strong> softmax layers (sharing fewer K/V heads across
+                        multiple query heads, e.g., <strong>Jamba</strong> 7:1, <strong>Bamba</strong> /{' '}
                         <strong>Nemotron-H</strong> / <strong>Zamba</strong>) shrinks KV-cache memory by{' '}
                         <MathFormula tex="4\text{–}8\times" /> while restoring 100% exact associative recall!
                       </div>
@@ -881,11 +973,19 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Jelassi, Brandfonbrener, Kakade &amp; Malach (ICML 2024, "Repeat After Me: Transformers Are Better Than
-                State Space Models at Copying") proved formally that Transformers copy strings of exponential length in
-                parameter count whereas SSMs require state size linear in the copied span. That theoretical separation
-                directly explains why hybrid models (mostly SSM + sparse attention) became the dominant production
-                architecture for ultra-long contexts.
+                Pause on the left amber panel: even with selective gating and larger states, a pure SSM still compresses
+                the entire past into a fixed budget of <MathFormula tex="O(H \cdot N \cdot P)" /> floats. Jelassi et al.
+                (ICML 2024) proved that if you ask a model to copy an arbitrary random string verbatim, the SSM needs
+                state size proportional to the string length—whereas a Transformer with attention copies exponentially
+                long strings using its growing KV cache.
+              </p>
+              <p>
+                The green right panel explains how 2024–2026 frontier teams resolved this trade-off in practice: build a{' '}
+                <strong>hybrid stack</strong>! Keep roughly 75–88% of layers as fast, constant-memory Mamba-2 blocks
+                and interleave 12–25% GQA softmax attention layers (such as 7:1 in Jamba or 3:1 in other long-context
+                hybrids). Those sparse attention layers act as exact lookup bridges whenever verbatim recall is needed,
+                while slashing total KV-cache memory by <MathFormula tex="4\text{–}8\times" />—and Mamba’s built-in
+                causal ordering often removes the need for explicit positional encodings (NoPE).
               </p>
             </>
           ),
@@ -945,10 +1045,8 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the tensor sizes explain Mamba-2’s efficiency: with chunk size <MathFormula tex="Q = 64" />{' '}
-                and state size <MathFormula tex="N = 128" />, intra-chunk <MathFormula tex="C_{[c]} B_{[c]}^T" /> is a
-                tiny <MathFormula tex="64 \times 64" /> block GEMM in SRAM, totally independent of global context length{' '}
-                <MathFormula tex="T" />!
+                Check two hallmarks of Mamba-2 SSD before choosing: does the matrix formulation include a softmax
+                denominator, and does the autoregressive inference cache grow with sequence length <MathFormula tex="T" />?
               </p>
             </>
           ),
@@ -990,9 +1088,10 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                       <div>
-                        <strong>Token Shift + WKV Time-Mixing:</strong> Linearly interpolates{' '}
-                        <MathFormula tex="\mu x_t + (1-\mu)x_{t-1}" /> into Receptance (<MathFormula tex="R" />), Key (
-                        <MathFormula tex="K" />), Value (<MathFormula tex="V" />), and decay (<MathFormula tex="w_t" />).
+                        <strong>RWKV (Receptance Weighted Key Value) — Token Shift + WKV:</strong> Linearly
+                        interpolates <MathFormula tex="\mu x_t + (1-\mu)x_{t-1}" /> into Receptance (<MathFormula tex="R" />,
+                        a sigmoid output gate), Key (<MathFormula tex="K" />), Value (<MathFormula tex="V" />), and
+                        decay (<MathFormula tex="w_t" />).
                       </div>
                       <div>
                         <strong>RWKV-6 (Finch) → RWKV-7 (Goose, 2025):</strong> Upgraded from fixed/data-dependent
@@ -1023,10 +1122,20 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the capacity ceiling of additive linear attention (Schlag et al., ICML 2021): in{' '}
-                <MathFormula tex="d" /> dimensions, at most <MathFormula tex="d" /> vectors can be mutually orthogonal.
-                Adding more than <MathFormula tex="d" /> associations via <MathFormula tex="S_t = S_{t-1} + v_t k_t^T" />{' '}
-                without an orthogonalization or error-correction step causes catastrophic recall collapse!
+                Read the three cards in the diagram from left to right as a direct evolutionary progression. Card 1
+                (Linear Attention, 2020) stores associations by pure addition,{' '}
+                <MathFormula tex="S_t = S_{t-1} + v_t k_t^T" />. Because at most <MathFormula tex="d" /> vectors can be
+                mutually orthogonal in <MathFormula tex="\mathbb{R}^d" />, storing more than <MathFormula tex="d" />{' '}
+                pairs creates crosstalk and collisions—updating an old key simply adds the new value on top of the stale
+                one!
+              </p>
+              <p>
+                Card 2 (Mamba-2 / GLA / RWKV-6) adds a forgetting gate <MathFormula tex="\alpha_t \in (0, 1]" /> to keep
+                norms bounded, yet shrinking <MathFormula tex="\alpha_t" /> erases <em>every</em> stored key uniformly,
+                not just the stale one. Card 3 (Gated DeltaNet, RWKV-7, TTT-Linear) solves key collisions surgically:
+                before writing <MathFormula tex="v_t k_t^T" />, it multiplies by{' '}
+                <MathFormula tex="(I - \beta_t k_t k_t^T)" /> to erase only the component aligned with{' '}
+                <MathFormula tex="k_t" />—leaving orthogonal keys completely untouched!
               </p>
             </>
           ),
@@ -1096,11 +1205,23 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Yang et al. (ICLR 2025, "Gated Delta Networks") solved the training speed problem for
-                Householder-like transitions <MathFormula tex="(I - \beta_t k_t k_t^T)" />: using the classic{' '}
-                <em>WY representation</em> from numerical linear algebra, a product of <MathFormula tex="Q" /> rank-1
-                Householder updates inside a chunk reduces to a small <MathFormula tex="Q \times Q" /> triangular solve
-                plus dense Tensor-Core matmuls!
+                Follow the four derivation steps to see how three seemingly separate research lines collapse into one
+                equation. Step 1 frames the hidden matrix <MathFormula tex="S" /> itself as a tiny linear model being
+                trained online to map key <MathFormula tex="\mathbf{k}_t" /> to value <MathFormula tex="\mathbf{v}_t" />{' '}
+                under squared error <MathFormula tex="\tfrac{1}{2}\|S\mathbf{k}_t - \mathbf{v}_t\|_2^2" />. Step 2
+                takes one step of online gradient descent with learning rate <MathFormula tex="\beta_t" />—recovering
+                both the classic <strong>Delta Rule</strong> and <strong>TTT-Linear (Test-Time Training)</strong>!
+                Check what happens when <MathFormula tex="\|\mathbf{k}_t\|_2 = 1" /> and <MathFormula tex="\beta_t = 1" />:
+                the rank-1 operator <MathFormula tex="(I - \mathbf{k}_t \mathbf{k}_t^T)" /> wipes out the old prediction
+                for <MathFormula tex="\mathbf{k}_t" /> completely before writing <MathFormula tex="\mathbf{v}_t" />.
+              </p>
+              <p>
+                Step 3 multiplies in Mamba-2’s global decay <MathFormula tex="\alpha_t" /> to yield{' '}
+                <strong>Gated DeltaNet</strong> (trained fast on GPUs using the classic <strong>WY representation</strong>,
+                which packs a chunk of rank-1 Householder-like updates into a tiny triangular solve plus Tensor-Core
+                matmuls). Step 4 replaces the linear matrix with a 2-layer MLP inner model (<strong>TTT-MLP</strong>).
+                Notice the green stability callout: normalized keys and <MathFormula tex="\beta_t \in (0, 2)" /> keep
+                every eigenvalue bounded by 1 so memory never diverges.
               </p>
             </>
           ),
@@ -1189,11 +1310,20 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the sweet spot between the extremes: a 4096-dim LSTM vector (<MathFormula tex="8\text{ KB}" />/layer)
-                is <em>too small</em> to store thousands of key-value bindings, whereas Full MHA (<MathFormula tex="2\text{ GB}" />/layer
-                at 128K) explodes HBM capacity. Matrix-valued linear models like Gated DeltaNet and Mamba-2 sit at{' '}
-                <MathFormula tex="1\text{–}2\text{ MB}" />/layer—250× larger state than LSTM, yet 250–1000× smaller
-                than 128K KV caches!
+                Look down the log-scale bars of the <code>MetricChart</code> to understand the exact hardware economics
+                of long-context LLM serving at <MathFormula tex="T = 128\text{K}" /> tokens (single layer, batch size
+                1, <strong>BF16</strong> = 2 bytes per element). At the top, Full Multi-Head Attention demands{' '}
+                <strong>2,048 MB per layer</strong>—just one sequence consumes over 65 GB across 32 layers! GQA-8 cuts
+                that by 4× to <strong>512 MB/layer</strong>, but still grows linearly with context length{' '}
+                <MathFormula tex="T" />.
+              </p>
+              <p>
+                Now compare the bottom three bars, all <em>constant</em> <MathFormula tex="O(1)" /> in sequence length.
+                A classic LSTM vector is tiny (<strong>0.008 MB = 8 KB</strong>) but holds too little associative
+                detail. Matrix-state linear models—Mamba-2 (<strong>2.0 MB</strong>) and Gated DeltaNet / RWKV-7 (
+                <strong>1.0 MB</strong>)—sit in the sweet spot: 125–250× richer memory than an LSTM, yet 256–1000×
+                smaller than a 128K KV cache! Read the teal panel underneath to see why modern 3:1 hybrid stacks pair
+                these layers with periodic GQA attention.
               </p>
             </>
           ),
@@ -1270,10 +1400,20 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                That BF16 state-stalling bug is a classic production pitfall when deploying Mamba-2, RWKV, or Gated
-                DeltaNet on GPUs: projection GEMMs (<MathFormula tex="W_B, W_C, W_Q, W_K, W_V" />) run in BF16/FP8 for
-                Tensor-Core speed, while the small <MathFormula tex="1\text{–}2\text{ MB}" /> state accumulator stays in
-                FP32!
+                Treat these two panels as your production deployment checklist for recurrent and hybrid sequence models.
+                In Panel 1 (diagnostics), watch three failure modes: first, track state norm{' '}
+                <MathFormula tex="\|S_t\|_F" /> at 4× training context length to catch length-extrapolation drift early.
+                Second, always L2-normalize keys <MathFormula tex="\mathbf{k}_t" /> in Gated DeltaNet before applying{' '}
+                <MathFormula tex="(I - \beta_t \mathbf{k}_t \mathbf{k}_t^T)" /> so the spectral bound{' '}
+                <MathFormula tex="\beta_t \in (0, 2)" /> actually holds. Third—as highlighted in the red pitfall
+                callout—never accumulate states in <strong>BF16 (Brain Float 16)</strong>: with only 7 mantissa bits,
+                tiny updates vanish against a state of magnitude 1.0! Run projections in BF16/FP8 for speed, but keep the
+                small 1–2 MB state tensor in FP32.
+              </p>
+              <p>
+                Use Panel 2 to choose architectures cleanly by workload: pure GQA Transformers under 32K contexts,
+                3:1/7:1 hybrids (Mamba-2 or Gated DeltaNet + GQA) at 128K–1M+, and pure SSM/RWKV stacks on
+                memory-constrained edge or infinite-stream telemetry devices.
               </p>
             </>
           ),
@@ -1290,28 +1430,30 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all four presets in <code className="mono">SsmMambaRecurrenceLab</code>:
+                Spend a few minutes actively experimenting with all four presets inside{' '}
+                <code>SsmMambaRecurrenceLab</code>—make your prediction before clicking Step 1 on each preset!
               </p>
               <ol>
                 <li>
-                  <strong>BPTT Eigenvalues vs. LSTM CEC:</strong> Drag <MathFormula tex="\rho(W_{hh})" /> across{' '}
-                  <MathFormula tex="1.0" /> to observe the exponential cliff vs. LSTM’s additive{' '}
-                  <MathFormula tex="f_t" /> highway.
+                  <strong>BPTT Eigenvalues vs. LSTM CEC:</strong> Drag <MathFormula tex="\rho(W_{hh})" /> from{' '}
+                  <MathFormula tex="0.75" /> across <MathFormula tex="1.0" /> to <MathFormula tex="1.15" /> to watch
+                  the exponential cliff compared to the steady green LSTM forget-gate curve.
                 </li>
                 <li>
-                  <strong>S4 ZOH Discretization &amp; Stability:</strong> Push <MathFormula tex="\operatorname{Re}(\lambda)" />{' '}
-                  positive to watch <MathFormula tex="|\bar{a}| > 1" /> blow up the impulse kernel{' '}
-                  <MathFormula tex="\bar{K}_k" />.
+                  <strong>S4 ZOH Discretization &amp; Stability:</strong> Drag <MathFormula tex="\operatorname{Re}(\lambda)" />{' '}
+                  past <MathFormula tex="0" /> to watch the pole cross outside the dashed unit circle and the impulse
+                  bars blow up; then sweep <MathFormula tex="\operatorname{Im}(\lambda)" /> to verify it only rotates
+                  oscillation frequency.
                 </li>
                 <li>
-                  <strong>Mamba Selection vs. LTI S4:</strong> Compare fixed-<MathFormula tex="\Delta" /> decay across
-                  filler tokens against Mamba’s <MathFormula tex="\Delta_t = 0.02" /> gate freezing.
+                  <strong>Mamba Selection vs. LTI S4:</strong> Toggle between fixed <MathFormula tex="\Delta" /> and
+                  selective <MathFormula tex="\Delta_t" /> to see why freezing at <MathFormula tex="\Delta_t = 0.02" />{' '}
+                  preserves signal A across filler tokens.
                 </li>
                 <li>
-                  <strong>Mamba-2 SSD &amp; Gated DeltaNet:</strong> Observe exact equivalence of the{' '}
-                  <MathFormula tex="4 \times 4" /> semiseparable mask <MathFormula tex="L" /> and watch DeltaNet’s{' '}
-                  <MathFormula tex="\beta_t" /> erase the stale <MathFormula tex="k_1 \to 1.0" /> value before writing{' '}
-                  <MathFormula tex="4.0" />.
+                  <strong>Mamba-2 SSD &amp; Gated DeltaNet:</strong> Vary <MathFormula tex="\alpha_t" /> and{' '}
+                  <MathFormula tex="\beta_t" /> to watch the causal decay mask <MathFormula tex="L" /> and verify that{' '}
+                  <MathFormula tex="\beta_t = 1.0" /> zeroes the overwrite error on key <MathFormula tex="k_1" />.
                 </li>
               </ol>
             </>
@@ -1358,11 +1500,9 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also the geometric interpretation when <MathFormula tex="\beta_t = 2.0" />: the matrix{' '}
-                <MathFormula tex="I - 2 \mathbf{k}_t \mathbf{k}_t^T" /> is literally an orthogonal{' '}
-                <em>Householder reflection</em>! Allowing <MathFormula tex="\beta_t \in (0, 2)" /> gives Gated DeltaNet
-                richer negative-eigenvalue state transitions (helpful for parity/state-tracking tasks where purely
-                positive <MathFormula tex="a_t \in (0, 1]" /> Mamba-2 struggles!).
+                Test the matrix action <MathFormula tex="(I - \beta_t \mathbf{k}_1 \mathbf{k}_1^T)\mathbf{k}_1" /> for
+                unit-norm <MathFormula tex="\mathbf{k}_1" /> at <MathFormula tex="\beta_t = 0, 1, 2" />—remembering that{' '}
+                <MathFormula tex="\beta_t = 2" /> reflects rather than erases!
               </p>
             </>
           ),

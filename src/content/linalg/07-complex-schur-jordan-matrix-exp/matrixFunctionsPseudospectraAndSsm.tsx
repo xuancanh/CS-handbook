@@ -287,7 +287,7 @@ E_schur = U @ expm(T) @ U.T       # Safe! Never inverts skewed S`;
 export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
   id: 'matrix-functions-pseudospectra-ssm',
   number: '5.2',
-  title: 'Matrix Functions (e^{At}), Non-Normal Pseudospectra, SSMs & Production Systems',
+  title: 'Matrix Functions (e^(At)), Non-Normal Pseudospectra, SSMs & Production Systems',
   summary:
     'Compute matrix exponentials e^{At}, square roots A^{1/2}, and Polar Decomposition A = UP via Scaling-and-Squaring Padé and LAPACK dgees/dgeev Francis QR, diagnose non-normal transient growth via ε-pseudospectra, connect to 2024–2026 S4/HiPPO/Mamba and RoPE, and explore SchurMatrixExpLab.',
   status: 'ready',
@@ -313,7 +313,7 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           id: 'matrix-sqrt-and-polar-decomposition',
           title: 'Matrix Square Root A¹/² & Polar Decomposition A = UP',
           subtitle:
-            'Factor every square matrix into a pure unitary rotation U and a pure Hermitian Positive Semidefinite (PSD) stretch P = (A*A)¹/²—just like z = e^{iθ}r',
+            'Factor every square matrix into a pure unitary rotation U and a pure Hermitian Positive Semidefinite (PSD) stretch P = (A*A)¹/²—just like z = e^(iθ)r',
           tag: 'Mechanism · Section 5.2.1',
           fragments: 3,
           takeaway:
@@ -368,13 +368,35 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how fast <strong>Newton’s Polar Iteration</strong> finds the unitary factor{' '}
-                <MathFormula tex="U" /> without SVD: starting from <MathFormula tex="X_0 = A" />,{' '}
-                <MathFormula tex="X_{k+1} = \frac{1}{2}(X_k + X_k^{-*})" /> converges quadratically to{' '}
-                <MathFormula tex="U" /> (and <strong>Newton–Schulz</strong>{' '}
-                <MathFormula tex="X_{k+1} = \frac{1}{2} X_k (3I - X_k^* X_k)" /> avoids matrix inversion completely once{' '}
-                <MathFormula tex="\|X_0\|_2 &lt; \sqrt{3}" />, running on GPU Tensor Cores!).
+                Follow the three panels of the Polar Decomposition diagram from left to right using the exact scalar
+                analogy <MathFormula tex="z = r e^{i\theta}" /> (where <MathFormula tex="r = |z| = \sqrt{\bar{z}z} \ge 0" />{' '}
+                is the pure stretch and <MathFormula tex="e^{i\theta}" /> is the pure rotation on the unit circle):
               </p>
+              <ul>
+                <li>
+                  <strong>Concrete <MathFormula tex="2\times 2" /> check:</strong> Take{' '}
+                  <MathFormula tex="A = [[0, -3], [1, 0]]" /> (a <MathFormula tex="90^\circ" /> rotation combined with a{' '}
+                  <MathFormula tex="3\times" /> horizontal stretch). First form{' '}
+                  <MathFormula tex="A^* A = \operatorname{diag}(1, 9)" />. Its unique Positive Semidefinite (PSD)
+                  square root is <MathFormula tex="P = \operatorname{diag}(1, 3)" /> (Panel 2), and dividing out gives
+                  the unitary factor <MathFormula tex="U = A P^{-1} = [[0, -1], [1, 0]]" /> (Panel 3). Multiply back:{' '}
+                  <MathFormula tex="UP = [[0,-1],[1,0]][[1,0],[0,3]] = A" /> ✓!
+                </li>
+                <li>
+                  <strong>Principal square root <MathFormula tex="A^{1/2}" /> vs. Polar <MathFormula tex="P = (A^*A)^{1/2}" />:</strong>{' '}
+                  The matrix <MathFormula tex="P" /> is always Hermitian PSD (real non-negative eigenvalues), while{' '}
+                  <MathFormula tex="A^{1/2}" /> applies to general non-Hermitian matrices with no eigenvalues on the
+                  negative real axis <MathFormula tex="(-\infty, 0]" />.
+                </li>
+                <li>
+                  <strong>Fast iterative computation (no SVD needed):</strong> Starting from{' '}
+                  <MathFormula tex="X_0 = A" />, <strong>Newton’s Polar Iteration</strong>{' '}
+                  <MathFormula tex="X_{k+1} = \frac{1}{2}(X_k + X_k^{-*})" /> converges quadratically to{' '}
+                  <MathFormula tex="U" />. To avoid matrix inversion on GPUs, <strong>Newton–Schulz</strong>{' '}
+                  <MathFormula tex="X_{k+1} = \frac{1}{2} X_k (3I - X_k^* X_k)" /> uses only matrix multiplications once{' '}
+                  <MathFormula tex="\|X_0\|_2 &lt; \sqrt{3}" />—the exact kernel inside Muon optimizers on Tensor Cores!
+                </li>
+              </ul>
             </>
           ),
           terms: ['Matrix Square Root', 'Polar Decomposition', 'Orthogonal Procrustes'],
@@ -389,9 +411,9 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
         },
         {
           id: 'scaling-and-squaring-pade',
-          title: 'Scaling-and-Squaring Padé(13,13) for Matrix Exponential e^{At}',
+          title: 'Scaling-and-Squaring Padé(13,13) for Matrix Exponential e^(At)',
           subtitle:
-            'Why Taylor series and S e^{Λt} S⁻¹ fail numerically—and how Higham’s Scaling-and-Squaring Padé algorithm achieves ~10⁻¹⁶ backward accuracy in ~6–10 matmuls',
+            'Why Taylor series and S e^(Λt) S⁻¹ fail numerically—and how Higham’s Scaling-and-Squaring Padé algorithm achieves ~10⁻¹⁶ backward accuracy in ~6–10 matmuls',
           tag: 'Internals · Matrix Exponential',
           fragments: 0,
           takeaway:
@@ -436,6 +458,38 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through the four highlighted steps of <code>expm_pade13_sketch</code> above to see why every piece
+                is necessary:
+              </p>
+              <ol>
+                <li>
+                  <strong>Scaling (lines 6–9):</strong> Dividing <MathFormula tex="A" /> by a power of two{' '}
+                  <MathFormula tex="2^s" /> is exact in IEEE binary floating point (it only subtracts{' '}
+                  <MathFormula tex="s" /> from the exponent bits—zero mantissa rounding!). Choosing{' '}
+                  <MathFormula tex="\|B\|_1 \le \theta_{13} \approx 5.372" /> brings the matrix into the sweet spot where
+                  rational approximation error drops below machine epsilon (<MathFormula tex="1.1 \times 10^{-16}" />).
+                </li>
+                <li>
+                  <strong>Padé(13,13) rational approximant (lines 11–14):</strong> Instead of truncating a raw polynomial
+                  Taylor series, a diagonal Padé approximant forms a ratio of two degree-13 polynomials{' '}
+                  <MathFormula tex="r_{13}(B) = q_{13}(-B)^{-1} q_{13}(B)" /> that matches the true Taylor expansion
+                  through degree 26! Using Paterson–Stockmeyer grouping, evaluating both numerator and denominator needs
+                  only 6 matrix multiplications plus 1 LU solve.
+                </li>
+                <li>
+                  <strong>Repeated squaring (lines 16–19):</strong> By the exponent law{' '}
+                  <MathFormula tex="\exp(2B) = \exp(B)\exp(B)" />, squaring <MathFormula tex="s" /> times undoes the
+                  division by <MathFormula tex="2^s" /> in only <MathFormula tex="O(\log \|A\|_1)" /> matmuls.
+                </li>
+                <li>
+                  <strong>Schur safety (lines 21–24):</strong> When eigenvalues sit dangerously close (like{' '}
+                  <MathFormula tex="-0.2" /> and <MathFormula tex="-0.200001" />), factoring{' '}
+                  <MathFormula tex="A = UTU^T" /> keeps orthogonal <MathFormula tex="U" /> at{' '}
+                  <MathFormula tex="\kappa_2(U) = 1" /> instead of inverting a near-singular eigenvector matrix{' '}
+                  <MathFormula tex="S" />.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Why Taylor Series e^A ≈ ∑ Aᵏ/k! Fails on Negative Large Norms">
                 Try computing <MathFormula tex="e^{-40}" /> via Taylor series in <code>float64</code>: the intermediate
                 term <MathFormula tex="(-40)^{40}/40! \approx +10^{16}" /> and <MathFormula tex="(-40)^{39}/39! \approx -10^{16}" />{' '}
@@ -521,6 +575,35 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through the three stages of the LAPACK pipeline diagram from left to right to see how{' '}
+                <code>np.linalg.eig</code> and <code>scipy.linalg.schur</code> actually run in C/Fortran:
+              </p>
+              <ul>
+                <li>
+                  <strong>Stage 1 (Hessenberg reduction, <code>dgehrd</code>):</strong> A single orthogonal similarity
+                  cannot zero the first subdiagonal in one pass, so LAPACK zeroes everything <em>below</em> the first
+                  subdiagonal via Householder reflections in <MathFormula tex="\frac{10}{3}n^3" /> FLOPs. That upfront
+                  investment shrinks every later QR iteration from <MathFormula tex="O(n^3)" /> down to{' '}
+                  <MathFormula tex="O(n^2)" />!
+                </li>
+                <li>
+                  <strong>Stage 2 (Francis implicit double-shift QR, <code>dgees</code>):</strong> Think of a “bulge”
+                  as a tiny <MathFormula tex="2\times 1" /> nonzero triangle temporarily introduced below the subdiagonal
+                  at the top-left corner using the trailing <MathFormula tex="2\times 2" /> block’s eigenvalues as an
+                  implicit shift. A sequence of <MathFormula tex="3\times 3" /> Householder reflections chases that
+                  bulge off the bottom-right corner—restoring Hessenberg form while keeping all arithmetic strictly real!
+                  When a subdiagonal entry shrinks below machine epsilon, it deflates to zero, revealing either a{' '}
+                  <MathFormula tex="1\times 1" /> real eigenvalue or a <MathFormula tex="2\times 2" /> complex-conjugate
+                  block.
+                </li>
+                <li>
+                  <strong>Stage 3 (Optional eigenvectors, <code>dtrevc</code> / <code>dgeev</code>):</strong> Only
+                  run if you explicitly ask for eigenvectors <MathFormula tex="S" />. For matrix functions like{' '}
+                  <MathFormula tex="e^{At}" />, stopping at Stage 2 (<code>dgees</code>) avoids any risk of{' '}
+                  <MathFormula tex="\kappa_2(S) \gg 1" />.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Abel–Ruffini Impossibility Theorem & Iterative Eigensolvers">
                 Remember why <strong>every</strong> eigensolver for <MathFormula tex="n \ge 5" /> MUST be iterative (like
                 Francis QR): by the Abel–Ruffini Theorem, no finite radical formula exists for roots of degree{' '}
@@ -582,10 +665,23 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <MathFormula tex="U = W V^*" /> (NOT <MathFormula tex="U = W" />) in Polar Decomposition:
-                <MathFormula tex="A = W \Sigma V^* = (W V^*)(V \Sigma V^*)" /> puts <MathFormula tex="P = V \Sigma V^*" />{' '}
-                into Hermitian symmetric form so <MathFormula tex="P^* = P" />!
+                Verify both parts of <strong>Option C</strong> step by step:
               </p>
+              <ul>
+                <li>
+                  <strong>Scaling-and-Squaring:</strong> With <MathFormula tex="\|A\|_1 = 640" />, dividing by{' '}
+                  <MathFormula tex="2^7 = 128" /> brings the norm down to <MathFormula tex="5.0 \le \theta_{13} \approx 5.372" />,
+                  where Padé(13,13) hits full IEEE float64 accuracy. Squaring the result 7 times recovers{' '}
+                  <MathFormula tex="(\exp(A/128))^{128} = \exp(A)" /> without catastrophic Taylor cancellation!
+                </li>
+                <li>
+                  <strong>Why <MathFormula tex="U = W V^*" /> (not <MathFormula tex="W" />):</strong> Inserting{' '}
+                  <MathFormula tex="V^* V = I" /> into the SVD gives{' '}
+                  <MathFormula tex="A = W \Sigma V^* = (W V^*)(V \Sigma V^*)" />. That makes{' '}
+                  <MathFormula tex="U = W V^*" /> unitary and <MathFormula tex="P = V \Sigma V^*" /> genuinely Hermitian
+                  PSD (<MathFormula tex="P^* = P \succeq 0" />)!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -623,7 +719,7 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       1. What Is <MathFormula tex="\Lambda_\varepsilon(A)" />?
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -668,15 +764,24 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Think intuitively about why skewed eigenvectors produce transient growth even when every mode decays: if{' '}
-                <MathFormula tex="v_1" /> and <MathFormula tex="v_2" /> are nearly parallel (<MathFormula tex="0.7^\circ" />{' '}
-                apart as in Preset 3 of our lab!), then writing unit vector <MathFormula tex="x(0) = [0, 1]^T" /> as a
-                combination of <MathFormula tex="v_1" /> and <MathFormula tex="v_2" /> requires{' '}
-                <MathFormula tex="x(0) = 80 v_1 - 80 v_2" />! At <MathFormula tex="t = 0" />, the two{' '}
-                <MathFormula tex="80" />-unit vectors cancel cleanly. Once <MathFormula tex="v_2" /> decays slightly faster (
-                <MathFormula tex="e^{-0.3t}" />) than <MathFormula tex="v_1" /> (<MathFormula tex="e^{-0.2t}" />), the
-                cancellation breaks and <MathFormula tex="\|x(t)\|_2" /> surges to <MathFormula tex="11.85" /> before
-                both eventually decay!
+                Compare the left and right panels of the pseudospectra diagram: on the left, Normal matrices have
+                orthogonal eigenvectors, so perturbing <MathFormula tex="A" /> by <MathFormula tex="\|E\|_2 \le \varepsilon" />{' '}
+                can only move each eigenvalue inside a tight circle of radius <MathFormula tex="\varepsilon" />—nothing
+                crosses the imaginary axis <MathFormula tex="\operatorname{Re}(z) = 0" />, so{' '}
+                <MathFormula tex="\|e^{At}\|_2" /> decays smoothly with zero surge.
+              </p>
+              <p>
+                On the right, think intuitively about why skewed eigenvectors produce transient growth even when every
+                mode decays: if <MathFormula tex="v_1" /> and <MathFormula tex="v_2" /> are nearly parallel (
+                <MathFormula tex="0.7^\circ" /> apart as in Preset 3 of our lab!), then writing unit vector{' '}
+                <MathFormula tex="x(0) = [0, 1]^T" /> as a combination of <MathFormula tex="v_1" /> and{' '}
+                <MathFormula tex="v_2" /> requires <MathFormula tex="x(0) = 80 v_1 - 80 v_2" />! At{' '}
+                <MathFormula tex="t = 0" />, the two <MathFormula tex="80" />-unit vectors cancel cleanly. Once{' '}
+                <MathFormula tex="v_2" /> decays slightly faster (<MathFormula tex="e^{-0.3t}" />) than{' '}
+                <MathFormula tex="v_1" /> (<MathFormula tex="e^{-0.2t}" />), the cancellation breaks and{' '}
+                <MathFormula tex="\|x(t)\|_2" /> surges to <MathFormula tex="11.85" /> before both eventually decay!
+                In the complex plane, that exact sensitivity appears as the dashed red bulge crossing{' '}
+                <MathFormula tex="\operatorname{Re}(z) = 0" />.
               </p>
             </>
           ),
@@ -692,9 +797,9 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
         },
         {
           id: 'naive-diag-blowup-vs-schur-safety',
-          title: 'Trade-Off: Naive Diagonalization S e^{Λt} S⁻¹ Blowup vs. Schur Safety',
+          title: 'Trade-Off: Naive Diagonalization S e^(Λt) S⁻¹ Blowup vs. Schur Safety',
           subtitle:
-            'Why Moler & Van Loan warn against S e^{Λt} S⁻¹ in floating-point systems—and how Schur-Parlett keeps condition number κ₂(U) = 1',
+            'Why Moler & Van Loan warn against S e^(Λt) S⁻¹ in floating-point systems—and how Schur-Parlett keeps condition number κ₂(U) = 1',
           tag: 'Trade-Off · Numerical Stability',
           fragments: 0,
           takeaway:
@@ -739,13 +844,37 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the exact algebraic source of the blowup in <MathFormula tex="S e^{\Lambda t} S^{-1}" />: for{' '}
-                <MathFormula tex="A = \begin{bmatrix} -1 & 10 \\ 0 & -1 + \delta \end{bmatrix}" />, the upper-right
-                entry of <MathFormula tex="e^{A}" /> is <MathFormula tex="10 \frac{e^{-1+\delta} - e^{-1}}{\delta}" />.
-                Naive diagonalization computes <MathFormula tex="(e^{-1+\delta} - e^{-1})/\delta" /> directly by
-                subtracting two nearly equal floats! By contrast, <strong>Parlett’s Schur recurrence</strong> and{' '}
-                <strong>Padé Scaling-and-Squaring</strong> use <MathFormula tex="\operatorname{sinhc}(\delta/2)" /> or
-                block Padé powers on <MathFormula tex="T" />, preserving all 16 digits even at{' '}
+                Read the log-scale chart from top to bottom as the eigenvalue gap <MathFormula tex="\delta" /> shrinks
+                toward zero (making the two eigenvectors nearly parallel):
+              </p>
+              <ul>
+                <li>
+                  <strong>Top bar (Schur + Padé at <MathFormula tex="\delta = 10^{-12}" />):</strong> Holds steady at{' '}
+                  <MathFormula tex="2.2 \times 10^{-16}" /> (full IEEE 754 float64 precision) because orthogonal{' '}
+                  <MathFormula tex="U" /> always satisfies <MathFormula tex="\kappa_2(U) = 1" />.
+                </li>
+                <li>
+                  <strong>Bottom three bars (naive <MathFormula tex="S e^{\Lambda t} S^{-1}" />):</strong> Every four
+                  orders of magnitude that <MathFormula tex="\delta" /> shrinks inflates{' '}
+                  <MathFormula tex="\kappa_2(S) \approx 20/\delta" /> by <MathFormula tex="10^4" />—steadily eating 5,
+                  then 9, then 13+ decimal digits!
+                </li>
+              </ul>
+              <p>
+                The exact algebraic culprit sits inside the upper-right entry of <MathFormula tex="e^{A}" /> for{' '}
+                <MathFormula tex="A = \begin{bmatrix} -1 & 10 \\ 0 & -1 + \delta \end{bmatrix}" />:
+              </p>
+              <MathFormula
+                tex="(e^A)_{12} = 10\,\frac{e^{-1+\delta} - e^{-1}}{\delta} = 10\, e^{-1 + \delta/2}\,\frac{\sinh(\delta/2)}{\delta/2}."
+                display
+              />
+              <p>
+                Naive diagonalization evaluates the left-hand fraction by subtracting two nearly identical floats and
+                dividing by tiny <MathFormula tex="\delta" /> (catastrophic cancellation). By contrast,{' '}
+                <strong>Parlett’s Schur recurrence</strong> uses the right-hand <MathFormula tex="\operatorname{sinhc}(\delta/2)" />{' '}
+                identity (which smoothly approaches <MathFormula tex="1" /> as <MathFormula tex="\delta \to 0" />), and{' '}
+                <strong>Padé Scaling-and-Squaring</strong> operates directly on matrix powers without ever dividing by{' '}
+                <MathFormula tex="\delta" />—preserving all 16 digits even at the defective limit{' '}
                 <MathFormula tex="\delta = 0" />!
               </p>
             </>
@@ -867,13 +996,34 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Observe the profound unity across 2024–2026 architectures: <strong>RoPE</strong> is literally the{' '}
-                <MathFormula tex="2\times 2" /> Real Schur matrix exponential <MathFormula tex="\exp(m\Omega)" /> of a
-                skew-symmetric generator <MathFormula tex="\Omega" />, while <strong>Mamba / S4</strong> is{' '}
-                <MathFormula tex="\exp(\Delta_t A)" /> of a dissipative (<MathFormula tex="\operatorname{Re}(\lambda) &lt; 0" />)
-                continuous-time state operator! Both rely on Chapter 5’s complex/Schur exponential geometry to remain
-                norm-stable over 128K+ token contexts.
+                Trace the progression across all four rows of the <code>StateTrace</code> above—every modern long-context
+                model relies on Chapter 5’s complex/Schur exponential geometry to stay numerically stable over 128K+
+                tokens:
               </p>
+              <ul>
+                <li>
+                  <strong>HiPPO / S4 (Row 1):</strong> Decomposes a non-normal continuous memory matrix into Diagonal Plus
+                  Low Rank over <MathFormula tex="\mathbb{C}" />, letting the solver evaluate the matrix exponential and
+                  resolvent in <MathFormula tex="O(N \log N)" /> time via FFTs instead of dense{' '}
+                  <MathFormula tex="O(N^3)" /> Padé.
+                </li>
+                <li>
+                  <strong>Mamba &amp; Mamba-2 (Rows 2–3):</strong> Mamba swaps dense matrices for diagonal{' '}
+                  <MathFormula tex="\bar{A}_t = \exp(\Delta_t A)" /> inside a parallel GPU scan; because{' '}
+                  <MathFormula tex="\exp" /> maps the entire left half-plane <MathFormula tex="\operatorname{Re}(\lambda) &lt; 0" />{' '}
+                  strictly inside the unit disk <MathFormula tex="|z| &lt; 1" />, large learned step sizes{' '}
+                  <MathFormula tex="\Delta_t" /> reset memory smoothly without exploding like Forward Euler. Mamba-2
+                  simplifies <MathFormula tex="A_t" /> further to a scalar-times-identity decay factor so the recurrence
+                  runs directly on Tensor Cores.
+                </li>
+                <li>
+                  <strong>RoPE (Row 4):</strong> Rotary Position Embeddings are literally the{' '}
+                  <MathFormula tex="2\times 2" /> Real Schur matrix exponential <MathFormula tex="\exp(m\Omega)" /> of a
+                  skew-symmetric generator <MathFormula tex="\Omega^T = -\Omega" />. Because{' '}
+                  <MathFormula tex="R_m^T R_n = R_{n-m}" />, attention dot products depend only on relative token offset{' '}
+                  <MathFormula tex="n - m" /> while keeping query/key norms unchanged!
+                </li>
+              </ul>
             </>
           ),
           terms: ['State-Space Model (SSM)', 'Zero-Order Hold (ZOH)', 'Rotary Position Embedding (RoPE)'],
@@ -939,12 +1089,26 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why this single check captures both Stage 4 and Stage 5: eigenvalues alone only tell you the{' '}
-                <em>asymptotic</em> limit <MathFormula tex="t \to \infty" />—never finite-time non-normal amplification—and
-                exact <MathFormula tex="\exp(\Delta A)" /> is the geometric bridge keeping continuous stability{' '}
-                <MathFormula tex="\operatorname{Re}(\lambda) &lt; 0" /> intact under arbitrary discrete steps{' '}
-                <MathFormula tex="\Delta &gt; 0" />.
+                Verify both parts of <strong>Option D</strong> by quick hand calculation:
               </p>
+              <ul>
+                <li>
+                  <strong>Non-normal transient growth:</strong> Although eigenvalues <MathFormula tex="-0.2" /> and{' '}
+                  <MathFormula tex="-0.3" /> are both negative, the second eigenvector satisfies{' '}
+                  <MathFormula tex="(-0.2 + 0.3)x_1 + 8x_2 = 0 \implies [80, -1]^T" />—sitting only{' '}
+                  <MathFormula tex="\arctan(1/80) \approx 0.72^\circ" /> from <MathFormula tex="[1, 0]^T" />! That{' '}
+                  <MathFormula tex="\kappa_2(S) \approx 160" /> skew causes initial cancellation to unravel into an{' '}
+                  <MathFormula tex="11.85\times" /> transient surge.
+                </li>
+                <li>
+                  <strong>SSM ZOH vs. Forward Euler at <MathFormula tex="\Delta = 0.8" />:</strong> On{' '}
+                  <MathFormula tex="\lambda = -0.5 + 2i" />, ZOH takes magnitude{' '}
+                  <MathFormula tex="|e^{0.8(-0.5+2i)}| = |e^{-0.4} \cdot e^{1.6i}| = e^{-0.4} \approx 0.670 &lt; 1" />{' '}
+                  (strictly decaying!). Forward Euler takes{' '}
+                  <MathFormula tex="|1 + 0.8(-0.5 + 2i)| = |0.6 + 1.6i| = \sqrt{0.36 + 2.56} = \sqrt{2.92} \approx 1.709 &gt; 1" />{' '}
+                  (exponential blowup!).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -968,7 +1132,7 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
       slides: [
         {
           id: 'staff-ctmc-control-dft-vandermonde',
-          title: 'Staff Production Systems: CTMC P(t) = e^{Qt}, Linear Control & Unitary DFT Kernels',
+          title: 'Staff Production Systems: CTMC P(t) = e^(Qt), Linear Control & Unitary DFT Kernels',
           subtitle:
             'How continuous-time Markov reliability, feedback control stability, and O(n log n) FFT convolutions all reduce to complex eigenvalues and matrix exponentials',
           tag: 'Production · Section 5.2.3',
@@ -984,29 +1148,29 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
                   {
                     label: '1. Continuous-Time Markov (CTMC)',
                     summary:
-                      'Queueing SLAs, microservice failover, and reliability availability models evolve via dp/dt = p(t)Q where off-diagonals qᵢⱼ ≥ 0 (i≠j) and rows sum to 0 (qᵢᵢ = −∑_{j≠i} qᵢⱼ).',
+                      'Models random state jumps in continuous time (queueing SLAs, microservice failover, reliability). Evolves via dp/dt = p(t)Q where off-diagonal jump rates qᵢⱼ ≥ 0 (i≠j) and diagonal exit rates satisfy qᵢᵢ = −∑_{j≠i} qᵢⱼ (so every row sums to 0).',
                     status: 'ok',
                     state: {
-                      'Chapman–Kolmogorov': 'P(t) = exp(Q t)  (every entry ≥ 0, rows sum to 1!)',
+                      'Transition Matrix P(t)': 'P(t) = exp(Q t)  (Pᵢⱼ(t) = Pr(X(t)=j | X(0)=i) ≥ 0, rows sum to 1)',
                       'Spectrum of Q': 'λ₁ = 0 (steady state πQ = 0); all other Re(λᵢ) < 0',
-                      'Prod Sizing / Fix': 'Use Scaling-and-Squaring or Uniformization (Jensen) e^{-γt}∑(γt)ᵏPᵏ/k! so no negative probabilities appear from rounding!',
+                      'Prod Sizing / Fix': 'Use Scaling-and-Squaring or Uniformization (Jensen) e^{-γt}∑(γt)ᵏPᵏ/k! so rounding never yields negative probabilities!',
                     },
                   },
                   {
                     label: '2. Linear Control (Hurwitz / LQR)',
                     summary:
-                      'Aerospace, robotics, and datacenter thermal cooling loops evolve as x′ = (A − BK)x + Gw. Asymptotic stability requires Hurwitz spectrum Re(λᵢ) < 0 (discrete: |zᵢ| < 1).',
+                      'Aerospace, robotics, and datacenter cooling loops evolve as x′ = (A − BK)x + Gw (LQR = Linear-Quadratic Regulator optimal feedback). Asymptotic decay requires Hurwitz spectrum Re(λᵢ) < 0 (discrete: |zᵢ| < 1).',
                     status: 'normal',
                     state: {
                       'Stability Margin': 'Abscissa α(A) = max Re(λᵢ) < 0 (decay time ~ 1/|α|)',
                       'Non-Normal Trap': 'Check Λ_ε(A) & Kreiss K(A) — large transient overshoot saturates actuators!',
-                      'Prod Tooling': 'scipy.linalg.expm / control.ss / Schur CARE Lyapunov solvers',
+                      'Prod Tooling': 'scipy.linalg.expm / control.ss / Schur Riccati (CARE) solvers',
                     },
                   },
                   {
                     label: '3. Unitary DFT Vandermonde Kernels',
                     summary:
-                      'The n×n unitary Discrete Fourier Transform F_{jk} = (1/√n) ω^{jk} (ω = e^{-2πi/n}) is a Vandermonde matrix at roots of unity! F*F = I and F diagonalizes every circulant matrix C.',
+                      'The n×n unitary Discrete Fourier Transform F_{jk} = (1/√n) ω^{jk} (ω = e^{-2πi/n}) places Vandermonde nodes on the complex unit circle. F*F = I and F diagonalizes every circulant matrix C (shifted rows = cyclic convolution).',
                     status: 'ok',
                     state: {
                       'Unitary Parseval': 'F* F = I_n ⇒ κ₂(F) = 1, ‖Fx‖₂ = ‖x‖₂',
@@ -1063,6 +1227,31 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through the three rows of the production table to see how Chapter 5’s tools show up in real
+                engineering systems without any hidden prerequisites:
+              </p>
+              <ul>
+                <li>
+                  <strong>CTMC (Continuous-Time Markov Chain):</strong> Unlike Chapter 4’s discrete-step matrix{' '}
+                  <MathFormula tex="P" /> (whose rows sum to 1 and top eigenvalue is <MathFormula tex="1" />), a
+                  continuous generator <MathFormula tex="Q" /> stores jump <em>rates</em> (whose rows sum to 0 and top
+                  eigenvalue is <MathFormula tex="0" />). Exponentiating <MathFormula tex="P(t) = e^{Qt}" /> maps{' '}
+                  <MathFormula tex="0 \mapsto e^0 = 1" /> and keeps every row a valid probability distribution; for huge
+                  sparse models, uniformization avoids Padé subtraction so no tiny negative probabilities appear.
+                </li>
+                <li>
+                  <strong>Linear Control (Hurwitz &amp; LQR):</strong> Having every eigenvalue in the left half-plane (
+                  <MathFormula tex="\operatorname{Re}(\lambda_i) &lt; 0" />) only guarantees decay as{' '}
+                  <MathFormula tex="t \to \infty" />. Checking <MathFormula tex="\|e^{At}\|_2" /> via Schur form{' '}
+                  <code>dgees</code> catches non-normal transient overshoot before it saturates physical motors or valves.
+                </li>
+                <li>
+                  <strong>Unitary DFT &amp; Circulant Convolution:</strong> A circulant matrix shifts its first column
+                  cyclically to represent wrap-around convolution. Evaluating a Vandermonde matrix at the complex roots
+                  of unity gives an orthonormal eigenbasis for <em>every</em> circulant matrix simultaneously!
+                </li>
+              </ul>
               <Callout kind="production" title="Why DFT Beats Real Polynomials (κ₂ = 1 vs. 2ⁿ)">
                 Notice why Chapter 5’s move to <MathFormula tex="\mathbb{C}^n" /> unlocks fast signal processing and
                 long-context convolutions: on the real line, polynomial Vandermonde matrices become unusable past degree
@@ -1096,7 +1285,7 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
         },
         {
           id: 'schur-matrix-exp-lab',
-          title: 'Interactive Lab: Complex Spectrum, Schur Form, ε-Pseudospectra & e^{At}',
+          title: 'Interactive Lab: Complex Spectrum, Schur Form, ε-Pseudospectra & e^(At)',
           subtitle:
             'Run Predict–Observe–Explain (POE) at Step 0 to forecast unitary rotations, defective Jordan bumps, non-normal surges, and Mamba ZOH exp(ΔA) stability',
           tag: 'Interactive Lab · Section 5.2.3',
@@ -1138,7 +1327,7 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
         },
         {
           id: 'check-ctmc-dft-control-synthesis',
-          title: 'Diagnostic Check: CTMC e^{Qt}, Control Stability & Unitary DFT Kernels',
+          title: 'Diagnostic Check: CTMC e^(Qt), Control Stability & Unitary DFT Kernels',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 5.2.3',
           fragments: 0,
@@ -1177,11 +1366,23 @@ export const matrixFunctionsPseudospectraAndSsmTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare discrete Markov chains from Chapter 4 (<MathFormula tex="\lambda_1 = 1" />,{' '}
-                <MathFormula tex="P^k" />) with Continuous-Time Markov Chains here (<MathFormula tex="\lambda_1 = 0" />,{' '}
-                <MathFormula tex="P(t) = e^{Qt}" />): mapping <MathFormula tex="\lambda_{\text{cont}} \mapsto e^{\lambda_{\text{cont}} t}" />{' '}
-                sends <MathFormula tex="0 \mapsto e^0 = 1" /> and <MathFormula tex="-5 \mapsto e^{-5t} \to 0" />!
+                Connect all three subsystems in <strong>Option A</strong> back to the theorems of Chapters 4 and 5:
               </p>
+              <ul>
+                <li>
+                  <strong>CTMC vs. Discrete Markov:</strong> In Chapter 4, discrete <MathFormula tex="P^k" /> had{' '}
+                  <MathFormula tex="\lambda_1 = 1" />. Here the continuous generator <MathFormula tex="Q" /> has rows
+                  summing to 0, so <MathFormula tex="\lambda_1 = 0" /> and <MathFormula tex="\lambda_2 = \operatorname{tr}(Q) = -5" />.
+                  Taking <MathFormula tex="e^{Qt}" /> maps <MathFormula tex="0 \mapsto e^0 = 1" /> and{' '}
+                  <MathFormula tex="-5 \mapsto e^{-5t} \to 0" />, converging to <MathFormula tex="\pi = [0.6, 0.4]" />!
+                </li>
+                <li>
+                  <strong>Control &amp; DFT:</strong> Hurwitz eigenvalues (<MathFormula tex="\operatorname{Re}(\lambda) &lt; 0" />)
+                  do not prevent non-normal transient overshoot (always inspect <MathFormula tex="\|e^{At}\|_2" /> via
+                  Schur form). Meanwhile the normalized DFT matrix <MathFormula tex="F" /> satisfies{' '}
+                  <MathFormula tex="F^* F = I" />, giving perfect conditioning <MathFormula tex="\kappa_2(F) = 1" />.
+                </li>
+              </ul>
             </>
           ),
         },

@@ -84,8 +84,8 @@ function SparseFillInVsKrylovSvg() {
       </text>
 
       <rect x="584" y="64" width="208" height="76" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="688" y="86" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        K_k(A, r₀) = span&#123;r₀, Ar₀, …&#125;
+      <text x="688" y="86" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Kₖ(A,r₀) = span&#123;r₀, Ar₀, …&#125;
       </text>
       <text x="688" y="106" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         1 SpMV / iter = O(nnz) FLOPs
@@ -120,8 +120,8 @@ function KrylovPolynomialSvg() {
       <text x="28" y="32" fontSize="11.2" fontWeight="700" fill="var(--accent)">
         1. Krylov Subspace Expansion (1 SpMV per Dimension)
       </text>
-      <text x="28" y="48" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        r₀ = b − Ax₀ ⇒ K_k(A, r₀) = span&#123;r₀, Ar₀, …, Aᵏ⁻¹r₀&#125;
+      <text x="28" y="48" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        r₀=b−Ax₀ ⇒ K_k = span&#123;r₀, Ar₀, …, Aᵏ⁻¹r₀&#125;
       </text>
 
       <rect x="28" y="64" width="98" height="48" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
@@ -153,8 +153,8 @@ function KrylovPolynomialSvg() {
       </text>
 
       <rect x="28" y="126" width="356" height="46" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="206" y="146" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        x_k = x₀ + p_(k−1)(A) r₀  ⇒  e_k = (I − A p_(k−1)(A)) e₀ = q_k(A) e₀
+      <text x="206" y="146" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        xₖ = x₀ + pₖ₋₁(A)r₀ ⇒ eₖ = (I − A pₖ₋₁(A))e₀ = qₖ(A)e₀
       </text>
       <text x="206" y="162" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--accent)">
         Constraint: deg(q_k) ≤ k and q_k(0) = 1
@@ -162,11 +162,11 @@ function KrylovPolynomialSvg() {
 
       {/* Right: Spectrum Polynomial Damping */}
       <rect x="414" y="10" width="394" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="430" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
-        2. Spectral View: Minimax Polynomial q_k(λ) on [λ_min, λ_max]
+      <text x="430" y="32" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        2. Spectral View: Minimax qₖ(λ) on [λₘᵢₙ, λₘₐₓ]
       </text>
-      <text x="430" y="48" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        e_k = Σ c_i q_k(λ_i) v_i — make |q_k(λ)| tiny across all λ_i!
+      <text x="430" y="48" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        e_k = Σ c_i q_k(λ_i) v_i — shrink |q_k(λ)| on all λ_i!
       </text>
 
       {/* Axes */}
@@ -211,11 +211,11 @@ function CgVsGmresSvg() {
     >
       {/* Left: CG */}
       <rect x="12" y="10" width="390" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="28" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
-        1. Conjugate Gradient (CG): Symmetric Positive Definite (SPD)
+      <text x="28" y="32" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+        1. Conjugate Gradient (CG): SPD Matrices
       </text>
-      <text x="28" y="48" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Requirement: A = Aᵀ ≻ 0 · Minimizes A-energy norm ‖x − x*‖_A
+      <text x="28" y="48" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        A = Aᵀ ≻ 0 · Minimizes A-energy norm ‖x − x*‖_A
       </text>
 
       <rect x="28" y="62" width="358" height="58" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
@@ -242,16 +242,15 @@ function CgVsGmresSvg() {
       <text x="434" y="32" fontSize="11.2" fontWeight="700" fill="var(--purple)">
         2. GMRES: General Non-Symmetric Invertible A
       </text>
-      <text x="434" y="48" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Advection CFD / PageRank · Minimizes 2-norm residual ‖b − Ax_k‖₂
+      <text x="434" y="48" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        CFD / PageRank · Minimizes residual ‖b − Ax_k‖₂
       </text>
-
       <rect x="434" y="62" width="358" height="58" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="448" y="82" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="448" y="82" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Arnoldi Factorization: A Q_k = Q_(k+1) H̃_k
       </text>
-      <text x="448" y="100" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
-        Solve tiny (k+1)×k least-squares min ‖β e₁ − H̃_k y‖₂ via Givens
+      <text x="448" y="100" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Solve (k+1)×k min ‖β e₁ − H̃_k y‖₂ via Givens
       </text>
 
       <rect x="434" y="128" width="358" height="60" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
@@ -287,8 +286,8 @@ function PreconditioningClusteringSvg() {
       <text x="28" y="32" fontSize="11.2" fontWeight="700" fill="var(--accent)">
         1. Spectral Clustering: A vs. Preconditioned M⁻¹A
       </text>
-      <text x="28" y="48" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Solve M⁻¹ A x = M⁻¹ b (Left) or M⁻¹/² A M⁻¹/² y = M⁻¹/² b (Symm)
+      <text x="28" y="48" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Solve M⁻¹Ax = M⁻¹b (Left) or M⁻¹/²AM⁻¹/²y = M⁻¹/²b
       </text>
 
       {/* Raw spectrum */}
@@ -322,8 +321,8 @@ function PreconditioningClusteringSvg() {
       <text x="434" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         2. Algebraic Multigrid (AMG) V-Cycle: O(nnz) Scaling
       </text>
-      <text x="434" y="48" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Kills high-frequency error locally + low-frequency error on coarse grids
+      <text x="434" y="48" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Smooth high-freq locally + coarse-solve low-freq error
       </text>
 
       {/* V-cycle nodes */}
@@ -446,10 +445,27 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the phrase <strong>matrix-free</strong>: in finite-difference CFD or Pearlmutter HVP optimization,
-                you do not even need to store a CSR matrix—any function computing <MathFormula tex="y = \mathcal{A}(v)" />{' '}
-                drives the Krylov solver!
+                Read the three SVG panels from left to right—together they explain why large scientific and graph
+                systems abandon textbook Gaussian elimination:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (What <code>nnz</code> and <code>CSR</code> mean):</strong> <code>nnz</code> counts
+                  non-zero entries in <MathFormula tex="A" />. <strong>Compressed Sparse Row (CSR)</strong> stores only
+                  those values plus their column indices and row start offsets—taking ~840 MB instead of 800 TB dense
+                  for a 10M-node 3D mesh!
+                </li>
+                <li>
+                  <strong>Panel 2 (Fill-in Wall):</strong> Eliminating node <MathFormula tex="i" /> in{' '}
+                  <code>LU</code>/Cholesky links all its neighbors into a dense clique, turning zeros into non-zeros
+                  (fill-in) until RAM runs out.
+                </li>
+                <li>
+                  <strong>Panel 3 (Matrix-Free):</strong> Any black-box function computing{' '}
+                  <MathFormula tex="v \mapsto Av" /> (CSR SpMV, finite-difference CFD, or Pearlmutter HVP) drives a
+                  Krylov solver with zero factorization and <MathFormula tex="O(n)" /> scratch memory!
+                </li>
+              </ul>
               <Callout kind="production" title="When Direct Solvers Still Win">
                 If <MathFormula tex="n \le 50{,}000" /> (or 2D banded meshes with small separator width) and you must
                 solve for thousands of right-hand sides <MathFormula tex="b_1, b_2, \dots" />, a single sparse Cholesky
@@ -475,7 +491,7 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
         },
         {
           id: 'krylov-subspace-polynomial-view',
-          title: 'Krylov Subspaces & Polynomial Approximation: x_k = x_0 + p_{k-1}(A) r_0',
+          title: 'Krylov Subspaces & Polynomial Approximation: xₖ = x₀ + pₖ₋₁(A) r₀',
           subtitle:
             'Why iterative Krylov methods like Conjugate Gradient (CG) on Symmetric Positive Definite (SPD) matrices act as optimal minimax polynomials across all eigenvalues simultaneously',
           tag: 'Formal Theory · Krylov Polynomials',
@@ -485,6 +501,17 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <KrylovPolynomialSvg />
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.75rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>Symbol Glossary:</strong>{' '}
+                  <MathFormula tex="r_0 = b - A x_0" /> = initial <strong>residual</strong> (how far guess{' '}
+                  <MathFormula tex="x_0" /> is from solving <MathFormula tex="Ax = b" />);{' '}
+                  <MathFormula tex="\mathcal{K}_k(A, r_0)" /> = <MathFormula tex="k" />-dimensional subspace built by
+                  multiplying <MathFormula tex="r_0" /> by <MathFormula tex="A" /> <MathFormula tex="k-1" /> times;{' '}
+                  <MathFormula tex="q_k(\lambda)" /> = degree-<MathFormula tex="k" /> error-damping polynomial evaluated
+                  at each eigenvalue <MathFormula tex="\lambda_i" /> with constraint <MathFormula tex="q_k(0)=1" />.
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
@@ -518,11 +545,28 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an awesome consequence of the polynomial view: if <MathFormula tex="A" /> has only{' '}
-                <MathFormula tex="m \ll n" /> distinct eigenvalues (or <MathFormula tex="m" /> tight eigenvalue clusters),
-                then a degree-<MathFormula tex="m" /> polynomial can place a root at every cluster—so Conjugate Gradient
-                terminates in at most <MathFormula tex="m" /> steps even if <MathFormula tex="n = 10^7" />!
+                Connect the two halves of the SVG directly to see why Krylov methods crush Steepest Descent:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Building <MathFormula tex="\mathcal{K}_k" />):</strong> Start with initial residual{' '}
+                  <MathFormula tex="r_0 = b - Ax_0" />. Each matrix–vector multiply adds one higher power{' '}
+                  <MathFormula tex="A^{k-1} r_0" />, so any vector in <MathFormula tex="x_0 + \mathcal{K}_k(A, r_0)" />{' '}
+                  equals <MathFormula tex="x_0 + p_{k-1}(A) r_0" /> for a polynomial <MathFormula tex="p_{k-1}" />.
+                </li>
+                <li>
+                  <strong>Right Panel (Damping the Spectrum):</strong> Expanding the initial error{' '}
+                  <MathFormula tex="e_0 = x^* - x_0" /> in eigenvectors gives{' '}
+                  <MathFormula tex="e_k = \sum_i c_i q_k(\lambda_i) v_i" />. CG implicitly picks the optimal polynomial{' '}
+                  <MathFormula tex="q_k" /> pinned at <MathFormula tex="q_k(0)=1" /> that drives{' '}
+                  <MathFormula tex="|q_k(\lambda)|" /> tiny everywhere on <MathFormula tex="[\lambda_{\min}, \lambda_{\max}]" />!
+                </li>
+                <li>
+                  <strong>Clustered Eigenvalue Bonus:</strong> If <MathFormula tex="A" /> has only{' '}
+                  <MathFormula tex="m \ll n" /> tight eigenvalue clusters, placing one root per cluster kills the
+                  residual in roughly <MathFormula tex="m" /> steps even when <MathFormula tex="n = 10^7" />!
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -533,6 +577,177 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
               year: 1997,
             },
           ],
+        },
+        {
+          id: 'krylov-cg-2x2-worked-example',
+          title: 'Worked 2×2 Conjugate Gradient Trace: Exact Solution in 2 Steps!',
+          subtitle: 'Hand-verify every vector, dot product, residual orthogonality, and A-conjugacy by eye',
+          tag: 'Worked Example · Section 8.2.1',
+          fragments: 2,
+          takeaway:
+            'On a 2×2 SPD system A = [[3,1],[1,3]], b = [2,0], CG builds two A-orthogonal directions p₀, p₁ (p₀ᵀ A p₁ = 0) and lands on the exact answer x* = [3/4, −1/4]ᵀ in exactly 2 steps.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ minWidth: 0 }}>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  Setup: <MathFormula tex="A = \begin{bmatrix}3 &amp; 1\\ 1 &amp; 3\end{bmatrix}" /> (SPD,{' '}
+                  <MathFormula tex="\lambda = 2, 4" />), <MathFormula tex="b = \begin{bmatrix}2\\ 0\end{bmatrix}" />,{' '}
+                  <MathFormula tex="x_0 = \begin{bmatrix}0\\ 0\end{bmatrix}" />
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  Initial residual: <MathFormula tex="r_0 = b - A x_0 = [2, 0]^T" />. Set first search direction{' '}
+                  <MathFormula tex="p_0 = r_0 = [2, 0]^T" />. (True solution:{' '}
+                  <MathFormula tex="x^* = [3/4, -1/4]^T" />.)
+                </div>
+              </div>
+
+              <Fragment index={1}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                      Iteration k = 0 (Along p₀)
+                    </div>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <div><MathFormula tex="A p_0 = [6, 2]^T" /></div>
+                      <div>
+                        <MathFormula tex="\alpha_0 = \dfrac{r_0^T r_0}{p_0^T A p_0} = \dfrac{4}{12} = \dfrac{1}{3}" />
+                      </div>
+                      <div>
+                        <MathFormula tex="x_1 = x_0 + \tfrac{1}{3} p_0 = \left[\tfrac{2}{3},\; 0\right]^T" />
+                      </div>
+                      <div>
+                        <MathFormula tex="r_1 = r_0 - \tfrac{1}{3} A p_0 = \left[0,\; -\tfrac{2}{3}\right]^T" />{' '}
+                        (note: <MathFormula tex="r_0^T r_1 = 0" />!)
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
+                      Iteration k = 1 (A-Conjugate p₁)
+                    </div>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <div>
+                        <MathFormula tex="\beta_0 = \dfrac{r_1^T r_1}{r_0^T r_0} = \dfrac{4/9}{4} = \dfrac{1}{9}" />
+                      </div>
+                      <div>
+                        <MathFormula tex="p_1 = r_1 + \tfrac{1}{9} p_0 = \left[\tfrac{2}{9},\; -\tfrac{2}{3}\right]^T" />
+                      </div>
+                      <div>
+                        <MathFormula tex="A p_1 = \left[0,\; -\tfrac{16}{9}\right]^T" />{' '}
+                        (<MathFormula tex="p_0^T A p_1 = 0" />!)
+                      </div>
+                      <div>
+                        <MathFormula tex="\alpha_1 = \dfrac{4/9}{32/27} = \dfrac{3}{8} \implies x_2 = \left[\tfrac{3}{4},\; -\tfrac{1}{4}\right]^T = x^*" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
+                <Callout kind="invariant" title="Notice What Happened at Step 1">
+                  Because <MathFormula tex="p_0 = [2, 0]^T" /> and <MathFormula tex="A p_1 = [0, -16/9]^T" />, their
+                  dot product <MathFormula tex="p_0^T A p_1 = 0" /> is visibly zero! Moving along{' '}
+                  <MathFormula tex="p_1" /> finishes the <MathFormula tex="x_2" /> error <em>without undoing</em> any
+                  progress already made along <MathFormula tex="p_0" />—hitting exact residual{' '}
+                  <MathFormula tex="r_2 = [0, 0]^T" />!
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Nothing cements Krylov and Conjugate Gradient intuition like watching one tiny{' '}
+                <MathFormula tex="2 \times 2" /> numerical trace land on the exact solution with zero black boxes:
+              </p>
+              <ul>
+                <li>
+                  <strong>Iteration 0 (Left card):</strong> Starting from guess <MathFormula tex="x_0 = [0, 0]^T" />,
+                  our first direction equals the initial residual <MathFormula tex="p_0 = r_0 = [2, 0]^T" />. The line
+                  search length <MathFormula tex="\alpha_0 = 4/12 = 1/3" /> minimizes error along <MathFormula tex="p_0" />,
+                  leaving a new residual <MathFormula tex="r_1 = [0, -2/3]^T" /> strictly perpendicular to{' '}
+                  <MathFormula tex="r_0" />.
+                </li>
+                <li>
+                  <strong>Iteration 1 (Right card):</strong> Instead of chasing <MathFormula tex="r_1" /> blindly like
+                  Steepest Descent (which zig-zags across the tilted ellipse), CG blends in{' '}
+                  <MathFormula tex="\beta_0 p_0 = \frac{1}{9} p_0" /> so that <MathFormula tex="A p_1 = [0, -16/9]^T" />{' '}
+                  becomes exactly perpendicular to <MathFormula tex="p_0" /> (<MathFormula tex="p_0^T A p_1 = 0" />).
+                </li>
+                <li>
+                  <strong>Exact Hit:</strong> Updating <MathFormula tex="x_2 = x_1 + \frac{3}{8} p_1" /> yields{' '}
+                  <MathFormula tex="[3/4, -1/4]^T" />. Check directly:{' '}
+                  <MathFormula tex="3(\frac{3}{4}) + (-\frac{1}{4}) = 2" /> and{' '}
+                  <MathFormula tex="\frac{3}{4} + 3(-\frac{1}{4}) = 0" />—exact zero residual!
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'check-krylov-fill-in',
+          title: 'Diagnostic Check: Sparse Fill-In vs. SpMV & Krylov Polynomial View',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 8.2.1',
+          fragments: 0,
+          takeaway:
+            'Each Krylov step costs only O(nnz) via SpMV (avoiding LU fill-in), and CG terminates in at most m steps when A has only m distinct eigenvalues.',
+          visual: (
+            <CheckQuestion
+              scenario="You must solve Ax = b for a 10M-unknown SPD 3D mesh matrix stored in CSR format (nnz ≈ 70M). Remarkably, a preconditioner clusters all 10M eigenvalues into just 5 tiny tight clusters."
+              prompt="Why does matrix-free Krylov (CG) crush direct Cholesky here, and roughly how many iterations are needed?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Direct Cholesky uses O(nnz) RAM with zero fill-in, while CG needs ~10⁷ steps regardless of eigenvalues',
+                  detail: 'Inverts both facts: Cholesky suffers severe fill-in, while Krylov ignores matrix dimension n once eigenvalues cluster!',
+                },
+                {
+                  id: 'b',
+                  label: 'CG stores zero filled factors (O(nnz) per SpMV) and converges in ~5–10 steps because a degree-5 polynomial q₅(λ) can place one root near each eigenvalue cluster',
+                  detail: 'Zero fill-in saves terabytes of RAM, and Krylov polynomial optimality annihilates clustered spectra almost immediately.',
+                },
+                {
+                  id: 'c',
+                  label: 'CSR matrices cannot support matrix–vector products Av without converting back to dense n×n first',
+                  detail: 'CSR is explicitly designed for fast O(nnz) SpMV without densifying.',
+                },
+                {
+                  id: 'd',
+                  label: 'CG must run full Gram–Schmidt against all prior vectors, costing O(n²) RAM per step',
+                  detail: 'Confuses symmetric CG (3-term O(n) recurrence) with non-symmetric GMRES.',
+                },
+              ]}
+              correctId="b"
+              explanation="Direct Cholesky fills in O(n⁵/³) non-zeros on a 3D mesh (terabytes of RAM!), whereas CG only calls v ↦ Av on CSR data in O(nnz) FLOPs with zero fill-in and O(n) extra RAM. By the Krylov polynomial view e_k = q_k(A)e₀ (q_k(0)=1), 5 tight eigenvalue clusters can be damped near zero by a degree-5 polynomial placing one root inside each cluster—converging in ~5–10 iterations even at n = 10M!"
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Notice how cleanly this question ties together all three ideas from Section 8.2.1:
+              </p>
+              <ul>
+                <li>
+                  <strong>Memory (Option B vs. A/C):</strong> <code>CSR</code> exists specifically for{' '}
+                  <MathFormula tex="O(\text{nnz})" /> matrix–vector products—never densify and never run 3D sparse
+                  Cholesky once fill-in explodes past RAM!
+                </li>
+                <li>
+                  <strong>Iterations (Polynomial Root Intuition):</strong> Because{' '}
+                  <MathFormula tex="e_k = q_k(A) e_0" /> acts on each eigenvalue via <MathFormula tex="q_k(\lambda_i)" />,
+                  five clusters need only a degree-5 polynomial to put one root on every cluster—explaining why{' '}
+                  <em>spectral clustering</em> (Section 8.2.3 preconditioning) beats brute force by 100×–1,000×.
+                </li>
+                <li>
+                  <strong>Why D fails:</strong> Symmetry lets CG keep just three vectors (<MathFormula tex="x_k, r_k, p_k" />),
+                  not a growing Arnoldi matrix.
+                </li>
+              </ul>
+            </>
+          ),
         },
       ],
     },
@@ -593,12 +808,28 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle floating-point caveat in production: in exact arithmetic, residuals{' '}
-                <MathFormula tex="r_k" /> are strictly orthogonal and CG terminates in at most <MathFormula tex="n" />{' '}
-                steps. In 64-bit Floating-Point (FP64), rounding error gradually erodes global orthogonality—so CG acts as
-                an <em>iterative</em> solver whose real iteration count is governed by the Chebyshev{' '}
-                <MathFormula tex="\sqrt{\kappa(A)}" /> bound (and eigenvalue clustering), not <MathFormula tex="n" />!
+                Walk through the four steps of the derivation and tie them straight back to the{' '}
+                <MathFormula tex="2 \times 2" /> worked trace from Section 8.2.1:
               </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (Short Recurrence):</strong> Symmetry <MathFormula tex="A = A^T" /> collapses the
+                  orthogonalization matrix into a symmetric tridiagonal matrix—so <MathFormula tex="p_{k+1}" /> is
+                  automatically <MathFormula tex="A" />-orthogonal to <em>every</em> earlier direction while storing only
+                  three vectors (<MathFormula tex="x_k, r_k, p_k" />).
+                </li>
+                <li>
+                  <strong>Steps 3–4 (Chebyshev <MathFormula tex="\sqrt{\kappa}" /> Speedup):</strong> Replacing the
+                  unknown optimal polynomial with the shifted Chebyshev polynomial proves the error shrinks by{' '}
+                  <MathFormula tex="(\sqrt{\kappa}-1)/(\sqrt{\kappa}+1)" /> every step—cutting{' '}
+                  <MathFormula tex="\kappa = 10{,}000" /> from ~46,000 Steepest Descent steps down to ~460 CG steps!
+                </li>
+                <li>
+                  <strong>FP64 Caveat:</strong> Rounding error gradually degrades exact orthogonality, so in finite
+                  precision CG behaves as an iterative solver governed by <MathFormula tex="\sqrt{\kappa(A)}" /> and
+                  eigenvalue clustering rather than stopping sharply at <MathFormula tex="n" />.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="Never Run CG on Asymmetric or Indefinite Matrices">
                 If <MathFormula tex="A \neq A^T" /> or <MathFormula tex="A" /> has negative eigenvalues,{' '}
                 <MathFormula tex="p_k^T A p_k" /> can hit zero or turn negative, dividing by zero or maximizing error
@@ -682,12 +913,28 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                In practice, when <MathFormula tex="n = 10^7" />, storing <MathFormula tex="k = 200" /> Arnoldi vectors
-                in FP64 consumes <MathFormula tex="200 \times 10^7 \times 8\text{ B} = 16\text{ GB}" /> just for the Krylov
-                basis! That is why production CFD and graph solvers either pair small-restart{' '}
-                <code>GMRES(20–50)</code> with a strong preconditioner <MathFormula tex="M^{-1}" /> or use{' '}
-                <code>BiCGSTAB</code> when memory is tight and residual monotonicity is not required.
+                Compare the green left box (CG) and purple right box (GMRES) in the SVG—this memory asymmetry drives
+                real-world solver architecture:
               </p>
+              <ul>
+                <li>
+                  <strong>Why GMRES must store <MathFormula tex="Q_k" />:</strong> Without symmetry, the Faber–Manteuffel
+                  theorem rules out short optimal recurrences. Arnoldi explicitly orthogonalizes every new direction
+                  against all prior vectors, turning residual minimization into a tiny{' '}
+                  <MathFormula tex="(k+1)\times k" /> Givens least-squares solve.
+                </li>
+                <li>
+                  <strong>The Real RAM Bill:</strong> At <MathFormula tex="n = 10^7" />, keeping{' '}
+                  <MathFormula tex="k = 200" /> Arnoldi vectors in FP64 eats{' '}
+                  <MathFormula tex="200 \times 10^7 \times 8\text{ B} = 16\text{ GB}" /> just for the Krylov basis—and
+                  orthogonalization FLOPs grow quadratically as <MathFormula tex="O(k^2 n)" />!
+                </li>
+                <li>
+                  <strong>Production Playbook:</strong> Pair small-restart <code>GMRES(20–50)</code> with a strong
+                  preconditioner <MathFormula tex="M^{-1}" /> so it converges before restarting, or switch to{' '}
+                  <code>BiCGSTAB</code> when memory is severely constrained.
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -829,12 +1076,27 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Important invariant for <strong>Preconditioned Conjugate Gradient (PCG)</strong>: because{' '}
-                <MathFormula tex="M^{-1}A" /> is generally NOT symmetric even when <MathFormula tex="M" /> and{' '}
-                <MathFormula tex="A" /> are both SPD, PCG requires <MathFormula tex="M" /> itself to be Symmetric
-                Positive Definite (SPD) and effectively runs CG in the <MathFormula tex="M" />-inner product (via{' '}
-                <MathFormula tex="z_k = M^{-1}r_k" />, <MathFormula tex="\alpha_k = r_k^T z_k / p_k^T A p_k" />).
+                Look at the two halves of the SVG together—preconditioning attacks the Krylov polynomial bound from
+                inside the operator:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Spectral Clustering):</strong> Raw <MathFormula tex="A" /> spreads eigenvalues
+                  across 6 orders of magnitude (<MathFormula tex="\kappa = 10^6" />). A good preconditioner{' '}
+                  <MathFormula tex="M \approx A" /> clusters <MathFormula tex="M^{-1} A" /> tightly around{' '}
+                  <MathFormula tex="\lambda = 1" />, crashing CG iterations from ~3,200 down to ~14!
+                </li>
+                <li>
+                  <strong>Right Panel (Why AMG Beats Jacobi &amp; ILU):</strong> Local smoothers (Jacobi / Gauss–Seidel)
+                  erase jagged high-frequency error fast, while smooth low-frequency waves stall. Projecting down the
+                  V-cycle makes low-frequency waves look jagged on the coarse grid—fixing both scales in{' '}
+                  <MathFormula tex="O(\text{nnz})" /> work!
+                </li>
+                <li>
+                  <strong>PCG Invariant:</strong> Always choose <MathFormula tex="M" /> itself to be SPD so Preconditioned
+                  CG stays valid in the <MathFormula tex="M" />-inner product (<MathFormula tex="z_k = M^{-1} r_k" />).
+                </li>
+              </ul>
               <Callout kind="research" title="2024–2026 GPU Krylov Stacks">
                 Modern GPU solver libraries (NVIDIA AmgX, PETSc+Kokkos, Hypre) replace sequential{' '}
                 <code>ILU</code> triangular sweeps inside AMG smoothers with matrix-free <strong>Chebyshev polynomial</strong>{' '}
@@ -979,12 +1241,12 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
               <p>
                 Step through all four presets from Step 0 (<strong>Inspect &amp; Predict</strong> →{' '}
                 <strong>Step 1 / Factor</strong> → <strong>Trajectory / Apply</strong> →{' '}
-                <strong>Verdict &amp; Witness</strong>):
+                <strong>Verdict &amp; Witness</strong>) and compare each prediction against the live trajectory:
               </p>
               <ol>
                 <li>
                   <strong>Well-Cond CG (<MathFormula tex="\kappa = 2" />):</strong> Verify <MathFormula tex="p_0^T A p_1 = 0" />{' '}
-                  so CG hits <MathFormula tex="x^* = [1, 2]^T" /> in 2 steps while Steepest Descent zig-zags.
+                  so CG hits <MathFormula tex="x^* = [1, 2]^T" /> in exactly 2 steps while Steepest Descent zig-zags.
                 </li>
                 <li>
                   <strong>Canyon Valley (<MathFormula tex="\kappa = 50" />):</strong> Observe Steepest Descent stalling
@@ -993,7 +1255,7 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
                 <li>
                   <strong>Preconditioned CG (<MathFormula tex="\kappa: 10^4 \to 4" />):</strong> Watch{' '}
                   <MathFormula tex="\sqrt{\kappa}" /> drop from <MathFormula tex="100" /> to <MathFormula tex="2" />,
-                  collapsing ~460 iterations to ~15.
+                  collapsing ~460 iterations down to ~15.
                 </li>
                 <li>
                   <strong>Kronecker K-FAC (<MathFormula tex="d = 1024" />):</strong> Confirm 4.4 TB → 8.4 MB storage
@@ -1001,6 +1263,10 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
                   <MathFormula tex="G^{-1}(\nabla_W \mathcal{L})A^{-1}" /> evaluation.
                 </li>
               </ol>
+              <p>
+                Notice how the lab brings both topics of Chapter 8 together in one interactive mental model: fast
+                matrix–vector actions plus spectral preconditioning!
+              </p>
             </>
           ),
           terms: [
@@ -1051,11 +1317,29 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the two topics of Chapter 8 unite in Hessian-Free optimization: Pearlmutter{' '}
-                <code>HVP</code> provides the <MathFormula tex="O(n)" /> matrix–vector oracle, and{' '}
-                <code>PCG</code> / <code>K-FAC</code> / <code>SOAP</code> provide the curvature preconditioner so
-                iterations stay small without ever building <MathFormula tex="n \times n" /> matrices!
+                Double-check the exact scaling laws when 3D grid resolution doubles along every axis (spacing{' '}
+                <MathFormula tex="h \to h/2" />):
               </p>
+              <ul>
+                <li>
+                  <strong>Unknowns &amp; Conditioning:</strong> Grid nodes grow by{' '}
+                  <MathFormula tex="2^3 = 8\times" /> while the elliptic Poisson condition number{' '}
+                  <MathFormula tex="\kappa(A) \propto h^{-2}" /> quadruples (<MathFormula tex="4\times" />).
+                </li>
+                <li>
+                  <strong>Why Option D wins:</strong> Direct 3D Cholesky fill-in explodes by{' '}
+                  <MathFormula tex="8^{5/3} = 32\times" /> in memory; Jacobi-PCG fixes only local diagonal scaling, so
+                  its iteration count follows <MathFormula tex="\sqrt{4\kappa} = 2\sqrt{\kappa}" /> (doubling). Only{' '}
+                  <strong>AMG-PCG</strong> resolves both high-frequency local error and low-frequency global waves,
+                  keeping <MathFormula tex="\kappa(M^{-1}A) = O(1)" /> and memory <MathFormula tex="O(\text{nnz})" />.
+                </li>
+                <li>
+                  <strong>Chapter 8 Synthesis:</strong> In Hessian-Free deep optimization, Pearlmutter <code>HVP</code>{' '}
+                  provides the fast matrix–vector oracle while <code>PCG</code>, <code>K-FAC</code>, and{' '}
+                  <code>SOAP</code> cluster the curvature spectrum without allocating any <MathFormula tex="n\times n" />{' '}
+                  matrices!
+                </li>
+              </ul>
             </>
           ),
         },

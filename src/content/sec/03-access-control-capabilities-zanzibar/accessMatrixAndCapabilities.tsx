@@ -50,8 +50,8 @@ pub fn process_job(workspace_cap: &Dir, input_rel: &str) -> std::io::Result<()> 
 function AclVsCapabilitySvg() {
   return (
     <svg
-      viewBox="0 0 840 340"
-      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      viewBox="0 0 860 344"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 860, margin: '0 auto' }}
       role="img"
       aria-label="Comparison showing how ambient path-based Access Control Lists allow Confused Deputy attacks when a caller passes a privileged path, whereas unforgeable Object Capabilities bundle reference and authority to prevent deputy confusion"
     >
@@ -68,114 +68,114 @@ function AclVsCapabilitySvg() {
       </defs>
 
       {/* Top Panel: Ambient ACL */}
-      <rect x="12" y="10" width="816" height="152" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.5" />
-      <text x="28" y="32" fontSize="11.8" fontWeight="700" fill="var(--danger)">
+      <rect x="12" y="10" width="836" height="154" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <text x="28" y="32" fontSize="11.6" fontWeight="700" fill="var(--danger)">
         A. Ambient Access Control List (ACL): Designation Separated from Authority (Confused Deputy)
       </text>
 
-      <rect x="28" y="48" width="166" height="72" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
-      <text x="111" y="71" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--text)">
+      <rect x="28" y="48" width="160" height="72" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="108" y="71" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--text)">
         Untrusted Caller
       </text>
-      <text x="111" y="88" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="108" y="88" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--warn)">
         No ACL on SYSX/BILL
       </text>
-      <text x="111" y="105" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="108" y="105" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Passes bare string path
       </text>
 
-      <line x1="194" y1="84" x2="262" y2="84" stroke="var(--warn)" strokeWidth="1.9" markerEnd="url(#ac-arr-warn)" />
-      <rect x="198" y="59" width="62" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="229" y="71" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <line x1="188" y1="84" x2="280" y2="84" stroke="var(--warn)" strokeWidth="1.9" markerEnd="url(#ac-arr-warn)" />
+      <rect x="196" y="57" width="80" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="236" y="69" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--warn)">
         &quot;SYSX/BILL&quot;
       </text>
 
-      <rect x="266" y="48" width="210" height="72" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
-      <text x="371" y="71" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--text)">
+      <rect x="284" y="48" width="206" height="72" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
+      <text x="387" y="71" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--text)">
         Privileged Deputy (Compiler)
       </text>
-      <text x="371" y="88" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Ambient UID/ACL = SYSLOG
+      <text x="387" y="88" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Ambient UID (User ID) = SYSLOG
       </text>
-      <text x="371" y="105" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="387" y="105" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         calls open(caller_path)
       </text>
 
-      <line x1="476" y1="84" x2="554" y2="84" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#ac-arr-danger)" />
-      <rect x="480" y="59" width="70" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="515" y="71" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <line x1="490" y1="84" x2="594" y2="84" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#ac-arr-danger)" />
+      <rect x="502" y="57" width="84" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="544" y="69" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--danger)">
         UID=SYSLOG
       </text>
 
-      <rect x="558" y="48" width="252" height="72" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.4" />
-      <text x="684" y="71" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+      <rect x="598" y="48" width="234" height="72" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.4" />
+      <text x="715" y="71" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--danger)">
         Protected File (SYSX/BILL)
       </text>
-      <text x="684" y="88" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="715" y="88" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         ACL checks caller = SYSLOG -&gt; ALLOW
       </text>
-      <text x="684" y="105" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="715" y="105" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Billing file overwritten!
       </text>
 
-      <rect x="28" y="128" width="782" height="24" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="419" y="144" textAnchor="middle" fontSize="9.6" fontWeight="650" fill="var(--danger)">
+      <rect x="28" y="129" width="804" height="24" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="430" y="145" textAnchor="middle" fontSize="9.5" fontWeight="650" fill="var(--danger)">
         ACL Trap: The operating system checks WHO opened the path (ambient deputy identity), not WHO named it.
       </text>
 
       {/* Bottom Panel: Object Capabilities */}
-      <rect x="12" y="176" width="816" height="154" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="28" y="198" fontSize="11.8" fontWeight="700" fill="var(--ok)">
+      <rect x="12" y="178" width="836" height="156" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="28" y="200" fontSize="11.6" fontWeight="700" fill="var(--ok)">
         B. Object Capability (O-cap): Reference + Authority Bundled in One Unforgeable Handle
       </text>
 
-      <rect x="28" y="214" width="166" height="72" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="111" y="237" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--text)">
+      <rect x="28" y="216" width="160" height="72" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="108" y="239" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--text)">
         Untrusted Caller
       </text>
-      <text x="111" y="254" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="108" y="256" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--ok)">
         Holds cap_out (W-only FD)
       </text>
-      <text x="111" y="271" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="108" y="273" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Cannot forge cap to BILL
       </text>
 
-      <line x1="194" y1="250" x2="262" y2="250" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ac-arr-ok)" />
-      <rect x="198" y="225" width="62" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="229" y="237" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="188" y1="252" x2="280" y2="252" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ac-arr-ok)" />
+      <rect x="202" y="225" width="68" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="236" y="237" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
         fd_out
       </text>
 
-      <rect x="266" y="214" width="210" height="72" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="371" y="237" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--text)">
+      <rect x="284" y="216" width="206" height="72" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="387" y="239" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--text)">
         Capability-Mode Deputy
       </text>
-      <text x="371" y="254" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="387" y="256" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--accent)">
         cap_enter() = NO ambient open
       </text>
-      <text x="371" y="271" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="387" y="273" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         writes strictly to passed fd_out
       </text>
 
-      <line x1="476" y1="250" x2="554" y2="250" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ac-arr-ok)" />
-      <rect x="480" y="225" width="70" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="515" y="237" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="490" y1="252" x2="594" y2="252" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ac-arr-ok)" />
+      <rect x="498" y="225" width="92" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="544" y="237" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
         write(fd_out)
       </text>
 
-      <rect x="558" y="214" width="252" height="72" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="684" y="237" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+      <rect x="598" y="216" width="234" height="72" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="715" y="239" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--ok)">
         Caller&apos;s Own Output File
       </text>
-      <text x="684" y="254" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="715" y="256" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Compiler&apos;s cap_bill stays private
       </text>
-      <text x="684" y="271" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--ok)">
+      <text x="715" y="273" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--ok)">
         SYSX/BILL untouched!
       </text>
 
-      <rect x="28" y="294" width="782" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="419" y="310" textAnchor="middle" fontSize="9.6" fontWeight="650" fill="var(--ok)">
+      <rect x="28" y="297" width="804" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="430" y="313" textAnchor="middle" fontSize="9.5" fontWeight="650" fill="var(--ok)">
         O-cap Invariant: Authority travels ONLY inside the passed handle; there is zero ambient namespace to confuse.
       </text>
     </svg>
@@ -210,27 +210,120 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
         {
           id: 'lampson-access-matrix-duality',
           title: 'Lampson’s Access Matrix (1971): The Row/Column Duality',
-          subtitle: 'Every authorization system is a sparse projection of Subjects × Objects → Rights',
+          subtitle: 'Start with Alice, Bob, and a Report Printer—then see how ACLs and Capabilities slice the same table',
           tag: 'Concept · Authorization Geometry',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'Slicing Lampson’s matrix by column stores Access Control Lists (ACLs) on objects; slicing by row gives Subjects unforgeable Capability handles.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                    <div className="panel-box-title" style={{ marginBottom: '0.35rem' }}>
+                      Everyday Scenario: Alice, Bob &amp; the Report Printer
+                    </div>
+                    <p style={{ margin: '0 0 0.5rem', fontSize: '0.84rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                      Suppose a small office shares two files—<code>budget.csv</code> and <code>report.pdf</code>—plus a
+                      helper program called <strong>Report Printer</strong> that formats summaries. Every security
+                      system starts by answering one simple question: <em>who is allowed to do what to which file?</em>
+                    </p>
+                    <div style={{ overflowX: 'auto' }}>
+                      <table
+                        style={{
+                          width: '100%',
+                          borderCollapse: 'collapse',
+                          fontSize: '0.79rem',
+                          fontFamily: 'var(--font-mono)',
+                        }}
+                      >
+                        <thead>
+                          <tr style={{ background: 'var(--bg-subtle)' }}>
+                            <th style={{ textAlign: 'left', padding: '0.35rem 0.55rem', border: '1px solid var(--border)' }}>
+                              Subject (row) ↓ &nbsp; / &nbsp; Object (col) →
+                            </th>
+                            <th style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--accent)' }}>
+                              budget.csv
+                            </th>
+                            <th style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--accent)' }}>
+                              report.pdf
+                            </th>
+                            <th style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--accent)' }}>
+                              printer_queue
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td style={{ padding: '0.35rem 0.55rem', border: '1px solid var(--border)', fontWeight: 700 }}>Alice</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--ok)' }}>read, write</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--ok)' }}>read, write</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>—</td>
+                          </tr>
+                          <tr>
+                            <td style={{ padding: '0.35rem 0.55rem', border: '1px solid var(--border)', fontWeight: 700 }}>Bob</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>—</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--accent)' }}>read</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--text-muted)' }}>—</td>
+                          </tr>
+                          <tr>
+                            <td style={{ padding: '0.35rem 0.55rem', border: '1px solid var(--border)', fontWeight: 700 }}>Report Printer</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--accent)' }}>read</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--ok)' }}>read, write</td>
+                            <td style={{ textAlign: 'center', padding: '0.35rem 0.55rem', border: '1px solid var(--border)', color: 'var(--warn)' }}>append</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.55rem',
+                    }}
+                  >
+                    <div className="panel-box" style={{ padding: '0.55rem 0.75rem', minWidth: 0 }}>
+                      <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--text-secondary)' }}>
+                        <strong style={{ color: 'var(--text)' }}>Subject:</strong> An active actor (user or program) that requests an action—here, Alice, Bob, or Report Printer.
+                      </div>
+                      <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
+                        <strong style={{ color: 'var(--text)' }}>Object:</strong> A passive resource being protected—like <code>budget.csv</code>, <code>report.pdf</code>, or a network socket.
+                      </div>
+                      <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
+                        <strong style={{ color: 'var(--text)' }}>Rights:</strong> Allowed operations inside a cell, such as <code>read</code>, <code>write</code>, <code>execute</code>, or <code>append</code>.
+                      </div>
+                    </div>
+                    <div className="panel-box" style={{ padding: '0.55rem 0.75rem', minWidth: 0 }}>
+                      <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--text-secondary)' }}>
+                        <strong style={{ color: 'var(--text)' }}>Access Control Matrix:</strong> The full grid of every Subject × Object pair showing its Rights. Most real cells are empty.
+                      </div>
+                      <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
+                        <strong style={{ color: 'var(--accent)' }}>Access Control List (ACL):</strong> One <em>column</em> pinned to a file—e.g., <code>report.pdf</code> lists <code>Alice: rw, Bob: r</code>.
+                      </div>
+                      <div style={{ fontSize: '0.8rem', lineHeight: 1.45, color: 'var(--text-secondary)', marginTop: '0.3rem' }}>
+                        <strong style={{ color: 'var(--ok)' }}>Object Capability (O-cap):</strong> One <em>row</em> held as unforgeable key-like handles—e.g., Bob holds only a read-only handle to <code>report.pdf</code>.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={1}>
                 <Derivation
-                  title="From Lampson's Matrix M[S, O] to ACLs vs. Capabilities"
+                  title="Formalizing the Table: Lampson’s Matrix M[S, O] → ACLs vs. Capabilities"
                   revealAllByDefault={false}
                   steps={[
                     {
                       label: '1. Global Access Matrix M[S, O]',
                       tex: 'M \\subseteq S \\times O \\times \\mathcal{P}(R), \\quad M[s, o] = \\text{rights of subject } s \\text{ on object } o',
-                      note: 'Butler Lampson (1971) models protection as a table: rows are subjects (users/processes), columns are objects (files/sockets), and cells hold rights {read, write, exec}.',
+                      note: 'Butler Lampson (1971) writes the table compactly: S is the set of subjects (rows), O is objects (columns), and cell M[s, o] holds the subset of rights {read, write, exec}.',
                     },
                     {
                       label: '2. Column Projection → Access Control List (ACL)',
                       tex: '\\text{ACL}(o) = \\{\\, (s, r) \\mid r \\in M[s, o] \\land r \\neq \\emptyset \\,\\}',
-                      note: 'Store each non-empty column directly on the object (e.g., POSIX file modes, NTFS ACLs, AWS S3 bucket policies). Fast revocation on o; easy to audit who can touch o.',
+                      note: 'Store each non-empty column directly on the object (e.g., Portable Operating System Interface (POSIX) file modes, NTFS ACLs, AWS S3 bucket policies). Fast revocation on o; easy to audit who can touch o.',
                     },
                     {
                       label: '3. Row Projection → Capability List (C-List)',
@@ -241,11 +334,14 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
                 />
               </Fragment>
 
-              <Fragment index={1}>
-                <Callout kind="invariant" title="Why Sparse Projections Diverge in Security">
-                  While mathematically dual for a static snapshot, columns (<strong>Access Control Lists</strong>) encourage{' '}
-                  <em>ambient path lookups</em> keyed by caller identity, whereas rows (<strong>Capabilities</strong>) bind
-                  designation and permission into an unforgeable reference.
+              <Fragment index={2}>
+                <Callout kind="invariant" title="Sparse Projections, DAC & MAC">
+                  While mathematically dual for a static snapshot, columns (<strong>ACLs</strong>) encourage{' '}
+                  <em>ambient path lookups</em> keyed by caller identity, whereas rows (<strong>O-caps</strong>) bind
+                  designation and permission into an unforgeable handle. Notice also who edits the matrix:{' '}
+                  <strong>Discretionary Access Control (DAC)</strong> lets resource owners grant rights (like UNIX file
+                  permissions), while <strong>Mandatory Access Control (MAC)</strong> lets the system enforce fixed
+                  classification lattices that even owners cannot override.
                 </Callout>
               </Fragment>
             </div>
@@ -253,20 +349,23 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the operational trade-off: with an <strong>ACL</strong>, answering &ldquo;who can read{' '}
-                <code>payroll.db</code>?&rdquo; is an $O(1)$ inspection of one column, and revoking Alice takes one edit.
-                With pure <strong>Capabilities</strong>, answering &ldquo;what can this worker process touch?&rdquo; is
-                trivial (inspect its row / FD table), while revoking a handed-out capability requires either indirection
-                (revoker proxies) or kernel table invalidation.
+                Start with the table in Step 1 before touching the symbols below it. Read down a row to see everything
+                one actor can do—for example, Bob has only a <code>read</code> entry on <code>report.pdf</code> and
+                dashes everywhere else. Now read down a column to see everyone who can touch one file: on{' '}
+                <code>budget.csv</code>, Alice can read and write, Report Printer can read, and Bob cannot access it at
+                all.
               </p>
               <p>
-                <strong>Decidability &amp; Mandatory Lattices:</strong> Harrison, Ruzzo, and Ullman (<em>CACM</em>{' '}
-                1976) proved that deciding whether an arbitrary dynamic Access Matrix can ever leak a right is{' '}
-                <strong>undecidable</strong> in general—which is why modern policy languages like AWS Cedar and
-                Zanzibar&apos;s fixed rewrite algebra restrict expressiveness to remain tractable. Separately, classical
-                Mandatory Access Control (MAC) lattices enforce information flow over the matrix: the{' '}
-                <strong>Bell&ndash;LaPadula</strong> model protects confidentiality (<em>no read up, no write down</em>),
-                whereas its dual, the <strong>Biba</strong> model, protects integrity (<em>no read down, no write up</em>).
+                Because real systems have millions of users and files, storing the entire grid would waste memory on
+                empty cells. Step 2 formalizes the two ways engineers compress it: slice by column to attach an{' '}
+                <strong>ACL</strong> directly to each object, or slice by row to hand each subject a compact list of
+                unforgeable <strong>O-cap</strong> handles.
+              </p>
+              <p>
+                Keep the security consequence in mind: skipping clear ownership rules blurs <strong>DAC</strong>{' '}
+                (owners deciding who accesses their files) with <strong>MAC</strong> (system-wide confidentiality or
+                integrity lattices such as Bell–LaPadula and Biba), and Harrison–Ruzzo–Ullman (1976) proved that predicting
+                leaks in unrestricted dynamic matrices is undecidable.
               </p>
             </>
           ),
@@ -314,10 +413,19 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Revisit Norm Hardy’s 1988 Fortran compiler from Chapter 1: the compiler held two separate things—a string
-                filename from the caller and ambient write access to <code>SYSX/BILL</code>. In an O-cap system, the
-                caller must hand the compiler an already-opened write handle to the output file; the compiler writes to
-                that handle and keeps its billing handle private.
+                Read the diagram as a before-and-after comparison from left to right. In <strong>Panel A</strong>, the
+                untrusted caller has no ACL entry on <code>SYSX/BILL</code>, so it could never open that file directly.
+                Instead, it sends the bare string path <code>&quot;SYSX/BILL&quot;</code> to a privileged compiler
+                running with ambient User Identifier (UID) <code>SYSLOG</code>. When the compiler calls{' '}
+                <code>open(caller_path)</code>, the operating system checks only who made the syscall (<code>SYSLOG</code>),
+                not who picked the filename—so the billing file gets silently overwritten.
+              </p>
+              <p>
+                Now trace <strong>Panel B</strong>. The caller can pass only an already-opened, write-only File
+                Descriptor (<code>fd_out</code>) pointing to its own output file. Because the deputy entered capability
+                mode, it has no global path lookup at all; it writes strictly to <code>fd_out</code>, while its private{' '}
+                <code>cap_bill</code> handle stays unreachable. If you skip bundling reference and authority, every new
+                caller-controlled path parameter risks resurrecting the Confused Deputy.
               </p>
             </>
           ),
@@ -392,10 +500,19 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Capsicum bridges UNIX and pure O-caps: instead of inventing a brand-new OS from scratch, it
-                treats the existing UNIX File Descriptor (FD) table as a Capability List and introduces{' '}
-                <code>cap_enter()</code> plus <code>openat(dirfd, ...)</code> so directory descriptors act as
-                attenuated subtree capabilities.
+                Step through the highlighted code lines from top to bottom to see how FreeBSD turns ordinary UNIX File
+                Descriptors (FDs) into kernel-enforced capabilities without rewriting the operating system. Lines 6–7
+                open <code>in_fd</code> and <code>out_fd</code> while the process still has normal startup access. Lines
+                10–15 then call <code>cap_rights_limit()</code> to permanently strip each descriptor down to its exact
+                minimum rights—read plus metadata on input, write plus metadata on output. Notice that kernel rights can
+                only shrink, never widen again.
+              </p>
+              <p>
+                Line 18 is the one-way gate: <code>cap_enter()</code> disables global namespaces for this process and any
+                future children. From line 20 onward, ambient calls like <code>open(&quot;/etc/passwd&quot;)</code> fail
+                immediately with <code>ECAPMODE</code>. If you skip either step, the sandbox leaks—omitting{' '}
+                <code>cap_enter()</code> leaves global paths open, while omitting <code>cap_rights_limit()</code> lets a
+                compromised worker abuse a writable or seekable FD beyond its job.
               </p>
             </>
           ),
@@ -444,7 +561,7 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
                       lines: [12, 13],
                       tag: 'Subtree Confinement',
                       explanation:
-                        'cap-std and WASI runtimes resolve paths component-by-component with O_NOFOLLOW (or Linux openat2 RESOLVE_BENEATH), blocking "../" escapes and symlink pivots out of the tenant root.',
+                        'cap-std and WASI runtimes resolve paths component-by-component with O_NOFOLLOW (or Linux openat2 RESOLVE_BENEATH), blocking "../" escapes, symlink pivots, and Time-of-Check to Time-of-Use (TOCTOU) races.',
                     },
                   ]}
                 />
@@ -462,11 +579,19 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Why is WASI&apos;s preopened directory model strictly stronger than naive <code>chroot()</code> or string
-                path sanitization? String checks suffer from Time-of-Check to Time-of-Use (TOCTOU) races when a
-                malicious worker swaps a subdirectory for a symlink between validation and <code>open()</code>. Resolving
-                via a kernel-enforced directory descriptor with <code>RESOLVE_BENEATH</code> /{' '}
-                <code>O_NOFOLLOW</code> closes the race in the Virtual File System (VFS).
+                Follow the three walkthrough steps to see how the WebAssembly System Interface (WASI) brings the same
+                capability model to portable serverless sandboxes. On lines 4–5, the host does not mount a root
+                filesystem; it injects one preopened directory handle (<code>workspace_cap</code>) pointing solely at{' '}
+                <code>/srv/tenant-a</code>. On lines 6–8, there is no global <code>open(&quot;/etc/passwd&quot;)</code>{' '}
+                because no ambient root exists inside the guest runtime at all.
+              </p>
+              <p>
+                Pay special attention to lines 12–13. Many teams try to confine tenants by checking whether a path string
+                contains <code>..</code> before calling <code>open()</code>. That string check breaks under a{' '}
+                <strong>Time-of-Check to Time-of-Use (TOCTOU)</strong> race: an attacker swaps a harmless subdirectory for
+                a symlink pointing outside the tenant folder right between validation and opening. Resolving directly
+                against the preopened FD with <code>O_NOFOLLOW</code> / <code>RESOLVE_BENEATH</code> closes that race
+                inside the Virtual File System (VFS) kernel layer.
               </p>
             </>
           ),
@@ -505,15 +630,23 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="The vulnerability exists because the renderer holds ambient authority (uid=renderer can open /var/keys/signing.pem) while letting an untrusted tenant supply a bare path string. Switching to capability mode (FreeBSD Capsicum cap_enter() or a WASI preopened directory handle) removes ambient path resolution so the worker can only touch the explicit tenant-authorized File Descriptor. Option A fails against symlinks/encoding bypasses, Option C still checks the renderer’s own ambient UID (and adds a TOCTOU race), and Option D leaves the exact same ambient-role Confused Deputy in cloud IAM."
+              explanation="The vulnerability exists because the renderer holds ambient authority (uid=renderer can open /var/keys/signing.pem) while letting an untrusted tenant supply a bare path string. Switching to capability mode (FreeBSD Capsicum cap_enter() or a WASI preopened directory handle) removes ambient path resolution so the worker can only touch the explicit tenant-authorized File Descriptor. Option A fails against symlinks/encoding bypasses, Option C still checks the renderer’s own ambient UID (and adds a Time-of-Check to Time-of-Use (TOCTOU) race), and Option D leaves the exact same ambient-role Confused Deputy in cloud Identity and Access Management (IAM)."
             />
           ),
           notes: (
             <>
               <p>
-                Notice how Option D merely moves Norm Hardy&apos;s 1988 Confused Deputy from local POSIX UIDs to cloud
-                IAM roles: if the renderer service role can read the S3 key object and accepts a tenant-supplied S3 URI,
-                the renderer is still confused!
+                Before picking an option, ask one diagnostic question: <em>after this fix, can the renderer still name and
+                open an arbitrary file using its own ambient identity?</em> Walk through the distractors with that lens.
+                Option A relies on string blocklists, which attackers bypass with symlinks, relative segments, or URL
+                encoding. Option C calls <code>access()</code> as <code>uid=renderer</code>—the exact same privileged
+                identity that already has permission—while introducing a classic TOCTOU gap before <code>open()</code>.
+              </p>
+              <p>
+                Option D is the sneakiest trap because moving to cloud storage sounds modern, yet it simply relocates
+                Norm Hardy&apos;s 1988 Confused Deputy from a local POSIX UID to a cloud IAM service role. Only Option B
+                removes ambient path resolution altogether so the tenant can never steer the renderer onto files outside
+                its own handed-in handle.
               </p>
             </>
           ),

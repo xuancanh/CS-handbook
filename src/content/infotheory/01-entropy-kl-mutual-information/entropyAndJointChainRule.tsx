@@ -27,9 +27,9 @@ function SurprisalAxiomsSvg() {
 
       {[
         { label: 'Certain (p = 1.0)', bits: '0.00 bits', w: 6, tone: 'var(--ok)', soft: 'var(--ok-soft)', y: 66 },
-        { label: 'Fair coin (p = 0.5)', bits: '1.00 bit', w: 68, tone: 'var(--accent)', soft: 'var(--accent-soft)', y: 98 },
-        { label: '1-of-8 roll (p = 0.125)', bits: '3.00 bits', w: 146, tone: 'var(--teal)', soft: 'var(--teal-soft)', y: 130 },
-        { label: '1-of-1024 (p = 2⁻¹⁰)', bits: '10.00 bits', w: 238, tone: 'var(--purple)', soft: 'var(--purple-soft)', y: 162 },
+        { label: 'Fair coin (p = 0.5)', bits: '1.00 bit', w: 52, tone: 'var(--accent)', soft: 'var(--accent-soft)', y: 98 },
+        { label: '1-of-8 roll (p = 0.125)', bits: '3.00 bits', w: 108, tone: 'var(--teal)', soft: 'var(--teal-soft)', y: 130 },
+        { label: '1-of-1024 (p = 2⁻¹⁰)', bits: '10.00 bits', w: 172, tone: 'var(--purple)', soft: 'var(--purple-soft)', y: 162 },
       ].map((row) => (
         <g key={row.label}>
           <text x="30" y={row.y + 16} fontSize="10.2" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -131,8 +131,8 @@ function BinaryEntropyCurveSvg() {
 
       {/* Peak marker */}
       <circle cx="225" cy="60" r="4.5" fill="var(--ok)" />
-      <rect x="236" y="45" width="154" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="313" y="61" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="234" y="45" width="166" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="317" y="61" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Max H₂(0.5) = 1.00 bit
       </text>
 
@@ -213,8 +213,8 @@ function BinaryGuessingTreeSvg() {
       <text x="226" y="54" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
         Yes (0.50)
       </text>
-      <rect x="280" y="42" width="174" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="367" y="60" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="280" y="42" width="196" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="378" y="60" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Symbol A · 1 bit (code: 0)
       </text>
 
@@ -233,8 +233,8 @@ function BinaryGuessingTreeSvg() {
       <text x="405" y="95" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
         Yes (0.25)
       </text>
-      <rect x="458" y="82" width="186" height="28" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="551" y="100" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <rect x="458" y="82" width="212" height="28" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="564" y="100" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         Symbol B · 2 bits (code: 10)
       </text>
 
@@ -448,15 +448,26 @@ export const entropyAndJointChainRuleTopic: Topic = {
           notes: (
             <>
               <p>
-                Claude Shannon’s 1948 insight starts by separating <strong>meaning</strong> from{' '}
-                <strong>uncertainty</strong>: engineering a communication channel or compressor depends only on the
-                probability distribution of symbols, not their semantic content.
+                Claude Shannon’s 1948 insight begins with a deliberate simplification: if you want to measure how much
+                data a wire must carry or how tightly a file can be compressed, you do not need to know what a message{' '}
+                <em>means</em>. You only need to know how <strong>surprising</strong> it is to see each symbol, given
+                its probability <MathFormula tex="p(x) \in [0, 1]" /> (where probabilities across all possible outcomes
+                sum to <MathFormula tex="1" />).
               </p>
               <p>
-                Notice why base 2 is standard in computer science: a fair coin flip has{' '}
-                <MathFormula tex="p = 1/2" />, giving <MathFormula tex="-\log_2(1/2) = 1\text{ bit}" />. In calculus and
-                Machine Learning (ML) optimization, using the natural logarithm <MathFormula tex="\ln" /> measures
-                information in <strong>nats</strong> (<MathFormula tex="1\text{ nat} = 1 / \ln 2 \approx 1.4427\text{ bits}" />).
+                Panel A shows why surprise must decrease as probability increases: a guaranteed event (
+                <MathFormula tex="p = 1" />) carries <MathFormula tex="0\text{ bits}" />, whereas a 1-in-1024 event
+                carries <MathFormula tex="10\text{ bits}" />. Panel B shows why the logarithm is the unique smooth
+                formula that works: independent events multiply in probability (
+                <MathFormula tex="1/2 \times 1/8 = 1/16" />), yet we want their information to <strong>add</strong> (
+                <MathFormula tex="1 + 3 = 4\text{ bits}" />).
+              </p>
+              <p>
+                Choosing base 2 sets a fair coin flip (<MathFormula tex="p = 1/2" />) to exactly{' '}
+                <MathFormula tex="1\text{ bit}" />. In calculus and Machine Learning (ML) training, engineers often
+                switch to the natural logarithm <MathFormula tex="\ln" />, which measures the same quantity in{' '}
+                <strong>nats</strong> (<MathFormula tex="1\text{ nat} = 1 / \ln 2 \approx 1.4427\text{ bits}" />). Next,
+                we average this per-event surprisal across an entire distribution to define Shannon entropy.
               </p>
               <Callout kind="invariant" title="Units Conversion Invariant">
                 Switching logarithm bases only rescales information by a positive constant:{' '}
@@ -517,18 +528,28 @@ export const entropyAndJointChainRuleTopic: Topic = {
           notes: (
             <>
               <p>
-                A subtle notation point: <MathFormula tex="H(X)" /> depends ONLY on the distribution{' '}
-                <MathFormula tex="P_X" />, not on the numerical values or labels of <MathFormula tex="X" />.
-                Relabeling <MathFormula tex="\{A, B, C, D\}" /> as <MathFormula tex="\{1, 2, 100, -5\}" /> leaves{' '}
-                <MathFormula tex="H(X)" /> completely unchanged—unlike variance <MathFormula tex="\text{Var}(X)" />!
+                Once you know the surprisal <MathFormula tex="-\log_2 p(x)" /> of each single outcome, the natural next
+                question is: how many bits of surprise does a source produce <em>on average</em> per symbol? Taking the
+                probability-weighted average (expectation) over a discrete Probability Mass Function (PMF) defines{' '}
+                <strong>Shannon entropy</strong> <MathFormula tex="H(X)" />. Notice that <MathFormula tex="H(X)" />{' '}
+                depends only on the probabilities, never on the symbol names—relabeling{' '}
+                <MathFormula tex="\{A, B, C, D\}" /> as <MathFormula tex="\{1, 2, 100, -5\}" /> leaves{' '}
+                <MathFormula tex="H(X)" /> untouched, unlike variance.
               </p>
               <p>
-                For a Bernoulli(<MathFormula tex="p" />) coin flip, the binary entropy function{' '}
-                <MathFormula tex="H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)" /> is symmetric around{' '}
-                <MathFormula tex="p = 0.5" /> and has infinite slope at <MathFormula tex="p \to 0^+" /> and{' '}
-                <MathFormula tex="p \to 1^-" />: moving a coin from deterministic (<MathFormula tex="p=0" />) to a
-                1-in-1000 rare defect (<MathFormula tex="p=0.001" />) already injects{' '}
+                Walk through Panel A for a two-outcome coin with probability <MathFormula tex="p" />: the binary entropy
+                curve <MathFormula tex="H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)" /> is symmetric around{' '}
+                <MathFormula tex="p = 0.5" />, where it hits its peak of <MathFormula tex="1.00\text{ bit}" />. Because
+                the curve bends steeply upward near <MathFormula tex="p = 0" />, even a 1-in-1000 rare event (
+                <MathFormula tex="p = 0.001" />) already contributes{' '}
                 <MathFormula tex="H_2(0.001) \approx 0.0114\text{ bits}" />.
+              </p>
+              <p>
+                Panel B compares two 4-symbol distributions directly: the skewed source{' '}
+                <MathFormula tex="[0.50, 0.25, 0.125, 0.125]" /> averages <MathFormula tex="1.75\text{ bits/symbol}" />,
+                whereas the flat uniform distribution <MathFormula tex="[0.25, 0.25, 0.25, 0.25]" /> hits the ceiling of{' '}
+                <MathFormula tex="\log_2 4 = 2.00\text{ bits}" />. Next, we turn that abstract number into a physical
+                bound using optimal yes/no guessing trees.
               </p>
               <Callout kind="pitfall" title="Entropy Is Not Variance">
                 A random variable taking values <MathFormula tex="\{-1000, +1000\}" /> with probability{' '}
@@ -575,7 +596,7 @@ export const entropyAndJointChainRuleTopic: Topic = {
                   {
                     label: "Apply Jensen's Inequality to Strictly Concave log₂(·)",
                     tex: '\\sum_{x} p(x) \\log_2 \\frac{1}{|\\mathcal{X}| \\, p(x)} \\le \\log_2 \\left( \\sum_{x:\\, p(x)>0} p(x) \\frac{1}{|\\mathcal{X}| \\, p(x)} \\right) \\le \\log_2(1) = 0',
-                    note: 'Because log₂ is strictly concave, E[log₂ Z] ≤ log₂ E[Z], with equality iff Z = 1/(|𝒳|p(x)) is constant—i.e., p(x) = 1/|𝒳| uniform!',
+                    note: 'Concavity reminder: because log₂ bends downward, the average of logs never exceeds the log of the average (E[log₂ Z] ≤ log₂ E[Z]). Equality holds iff Z = 1/(|𝒳|p(x)) is constant—i.e., p(x) = 1/|𝒳| uniform!',
                   },
                 ]}
               />
@@ -584,16 +605,25 @@ export const entropyAndJointChainRuleTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the binary guessing tree above previews <strong>Chapter 4 (Source Coding)</strong>: for our
-                dyadic source <MathFormula tex="P = [1/2, 1/4, 1/8, 1/8]" />, asking "Is it A?" first resolves 50% of
-                trials in 1 question, "Is it B?" resolves 25% in 2 questions, and "Is it C?" resolves the last 25% in 3
-                questions—averaging exactly <MathFormula tex="1.75 = H(X)" /> questions!
+                Up to now, entropy might look like a purely mathematical weighted average. The binary guessing tree
+                above gives it an unmistakable physical meaning: each yes/no question emits one bit (
+                <code>0</code> for Yes, <code>1</code> for No), so average question count equals average codeword length.
+                For the skewed source <MathFormula tex="P = [0.50, 0.25, 0.125, 0.125]" />, asking about{' '}
+                <MathFormula tex="A" /> first resolves half of all outcomes in 1 bit, <MathFormula tex="B" /> resolves a
+                quarter in 2 bits, and <MathFormula tex="C" /> or <MathFormula tex="D" /> take 3 bits—averaging exactly{' '}
+                <MathFormula tex="0.50(1) + 0.25(2) + 0.25(3) = 1.75\text{ bits} = H(X)" />.
               </p>
               <p>
-                In real text storage, 8-bit American Standard Code for Information Interchange (ASCII) spends 8 bits per
-                character even though English prose has an entropy rate near{' '}
-                <MathFormula tex="1.0\text{–}1.5\text{ bits/char}" />—which is why lossless compressors (gzip, zstd)
-                shrink logs and source code by 4× to 6×.
+                Below the tree, the three-step proof guarantees that no discrete distribution can drop below{' '}
+                <MathFormula tex="0\text{ bits}" /> or rise above <MathFormula tex="\log_2 |\mathcal{X}|" />. Because{' '}
+                <MathFormula tex="\log_2" /> is strictly concave (any straight chord between two points on its curve
+                sits underneath the curve), Jensen’s inequality forces equality if and only if every probability is equal.
+              </p>
+              <p>
+                In practice, fixed-width 8-bit ASCII spends 8 bits on every character even though English prose sits near{' '}
+                <MathFormula tex="1.0\text{–}1.5\text{ bits/char}" />—which is why compressors like gzip and zstd
+                routinely shrink logs by 4× to 6×. Before we compare two distributions, let us test your intuition on a
+                quick diagnostic check and then extend entropy to pairs of variables.
               </p>
             </>
           ),
@@ -646,9 +676,17 @@ export const entropyAndJointChainRuleTopic: Topic = {
           notes: (
             <>
               <p>
-                Watch out for the distraction in Option D: <MathFormula tex="0.125 \times 3 = 0.375\text{ bits}" /> is
-                FAIL’s <em>weighted contribution</em> to expected entropy <MathFormula tex="H(X)" />, NOT the
-                surprisal of observing FAIL itself (<MathFormula tex="3.00\text{ bits}" />)!
+                Take a moment to compute each symbol’s surprisal <em>before</em> multiplying by its probability. Observing{' '}
+                <code>FAIL</code> happens with probability <MathFormula tex="0.125 = 1/8 = 2^{-3}" />, so its pointwise
+                surprisal is <MathFormula tex="I(\text{FAIL}) = -\log_2(1/8) = 3.00\text{ bits}" />. Only when you take
+                the expectation across all four outcomes do you multiply by <MathFormula tex="0.125" />.
+              </p>
+              <p>
+                That distinction exposes the trap in Option D: <MathFormula tex="0.125 \times 3 = 0.375\text{ bits}" />{' '}
+                is merely <code>FAIL</code>’s weighted contribution to the total average{' '}
+                <MathFormula tex="H(X) = 1.75\text{ bits/symbol}" />, not its own surprise. Once single-variable
+                entropy is solid, Section 2.1.2 extends the same idea to correlated pairs{' '}
+                <MathFormula tex="(X, Y)" />.
               </p>
             </>
           ),
@@ -704,13 +742,30 @@ export const entropyAndJointChainRuleTopic: Topic = {
           notes: (
             <>
               <p>
-                Observe the critical symmetry vs. asymmetry: <strong>Joint Entropy</strong> is symmetric (
-                <MathFormula tex="H(X, Y) = H(Y, X)" />), whereas <strong>Conditional Entropy</strong> is generally NOT
-                symmetric (<MathFormula tex="H(Y \mid X) \neq H(X \mid Y)" />). For example, if{' '}
-                <MathFormula tex="Y = X^2" /> for <MathFormula tex="X \in \{-1, +1\}" />, knowing{' '}
-                <MathFormula tex="X" /> determines <MathFormula tex="Y" /> completely (<MathFormula tex="H(Y \mid X) = 0" />
-                ), whereas knowing <MathFormula tex="Y = 1" /> still leaves 1 bit of ambiguity in the sign of{' '}
-                <MathFormula tex="X" /> (<MathFormula tex="H(X \mid Y) = 1\text{ bit}" />)!
+                Real systems rarely deal with one isolated variable: packet headers correlate with payloads, and
+                consecutive words in text strongly constrain one another. To measure the uncertainty of a pair{' '}
+                <MathFormula tex="(X, Y)" />, we treat the pair as a single compound symbol and compute{' '}
+                <strong>joint entropy</strong> <MathFormula tex="H(X, Y)" /> over all cells in the joint probability
+                table. To measure how much uncertainty remains in <MathFormula tex="Y" /> <em>after</em> observing{' '}
+                <MathFormula tex="X" />, we average each row’s conditional entropy <MathFormula tex="H(Y \mid X=x)" />{' '}
+                weighted by how often that row occurs (<MathFormula tex="p(x)" />).
+              </p>
+              <p>
+                Compare the two 2×2 tables directly above. In Panel A, <MathFormula tex="X" /> and{' '}
+                <MathFormula tex="Y" /> are independent fair coins, so every row still has{' '}
+                <MathFormula tex="H(Y \mid X=x) = 1.00\text{ bit}" /> and joint entropy simply adds to{' '}
+                <MathFormula tex="2.00\text{ bits}" />. In Panel B, <MathFormula tex="Y = X" /> deterministically: once
+                you see <MathFormula tex="X" />, <MathFormula tex="Y" /> is completely known (
+                <MathFormula tex="H(Y \mid X) = 0.00\text{ bits}" />), cutting total joint uncertainty in half to{' '}
+                <MathFormula tex="1.00\text{ bit}" />.
+              </p>
+              <p>
+                Keep symmetry straight as we head into the Chain Rule next: joint entropy is always symmetric (
+                <MathFormula tex="H(X, Y) = H(Y, X)" />), but conditional entropy usually is not. For example, if{' '}
+                <MathFormula tex="Y = X^2" /> with <MathFormula tex="X \in \{-1, +1\}" />, knowing{' '}
+                <MathFormula tex="X" /> determines <MathFormula tex="Y" /> (<MathFormula tex="H(Y \mid X) = 0" />),
+                whereas knowing <MathFormula tex="Y = 1" /> still leaves 1 bit of doubt about the sign of{' '}
+                <MathFormula tex="X" /> (<MathFormula tex="H(X \mid Y) = 1\text{ bit}" />).
               </p>
             </>
           ),
@@ -753,21 +808,37 @@ export const entropyAndJointChainRuleTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                The Entropy Chain Rule tells you that observing a pair <MathFormula tex="(X, Y)" /> yields the exact
+                same expected surprise as observing <MathFormula tex="X" /> first and then observing{' '}
+                <MathFormula tex="Y" /> given <MathFormula tex="X" />. Because the logarithm turns the product rule{' '}
+                <MathFormula tex="p(x, y) = p(x)p(y \mid x)" /> into a sum of surprisals, taking expectations immediately
+                gives <MathFormula tex="H(X, Y) = H(X) + H(Y \mid X)" />. Repeating that step by induction produces the
+                autoregressive factorization in Step 3—the exact identity modern Large Language Models (LLMs) use to
+                score whole token sequences one next-token prediction at a time.
+              </p>
+              <p>
+                Step 4 states one of the most memorable laws in information theory: <em>conditioning reduces entropy</em>{' '}
+                (<MathFormula tex="H(Y \mid X) \le H(Y)" />). On average, seeing an extra clue{' '}
+                <MathFormula tex="X" /> can never make you <em>more</em> uncertain about <MathFormula tex="Y" />. You
+                will see the cleanest three-line proof in Topic 2.2, where the gap{' '}
+                <MathFormula tex="H(Y) - H(Y \mid X)" /> turns out to be a non-negative Kullback–Leibler (KL) divergence
+                called Mutual Information.
+              </p>
               <Callout kind="pitfall" title="Pointwise Conditioning CAN Increase Entropy!">
                 While <em>expected</em> conditional entropy always satisfies{' '}
                 <MathFormula tex="H(Y \mid X) \le H(Y)" />, for a <strong>specific</strong> realization{' '}
                 <MathFormula tex="X = x_0" />, <MathFormula tex="H(Y \mid X = x_0)" /> can strictly exceed{' '}
-                <MathFormula tex="H(Y)" />! Example: suppose <MathFormula tex="X = 0" /> 99% of the time and implies{' '}
-                <MathFormula tex="Y = 0" /> deterministically (<MathFormula tex="H(Y \mid X=0)=0" />), so{' '}
-                <MathFormula tex="H(Y) \approx 0.08\text{ bits}" />; yet in the rare 1% case{' '}
-                <MathFormula tex="X = 1" />, <MathFormula tex="Y" /> becomes a fair coin flip with{' '}
-                <MathFormula tex="H(Y \mid X=1) = 1.00\text{ bit} \gg H(Y)" />!
+                <MathFormula tex="H(Y)" />! Check the arithmetic carefully: suppose <MathFormula tex="X = 0" /> 99% of
+                the time and forces <MathFormula tex="Y = 0" /> (<MathFormula tex="H(Y \mid X=0) = 0" />), while in the
+                rare 1% case <MathFormula tex="X = 1" />, <MathFormula tex="Y" /> is a fair coin flip (
+                <MathFormula tex="H(Y \mid X=1) = 1.00\text{ bit}" />). Then{' '}
+                <MathFormula tex="P(Y=1) = 0.01 \times 0.5 = 0.005" />, so{' '}
+                <MathFormula tex="H(Y) = H_2(0.005) \approx 0.045\text{ bits}" />: the rare slice{' '}
+                <MathFormula tex="1.00\text{ bit}" /> is far higher than <MathFormula tex="H(Y)" />, yet the weighted
+                average <MathFormula tex="H(Y \mid X) = 0.99(0) + 0.01(1) = 0.01\text{ bits}" /> is still strictly below{' '}
+                <MathFormula tex="0.045\text{ bits}" />!
               </Callout>
-              <p>
-                Wait until Topic 2.2 to see the cleanest proof of <MathFormula tex="H(Y \mid X) \le H(Y)" />: their
-                difference <MathFormula tex="H(Y) - H(Y \mid X)" /> equals the Mutual Information{' '}
-                <MathFormula tex="I(X; Y) = D_{KL}(P_{XY} \| P_X \otimes P_Y) \ge 0" /> by Gibbs’ Inequality!
-              </p>
             </>
           ),
           terms: ['Entropy Chain Rule'],
@@ -854,12 +925,26 @@ def verify_chain_rule(pairs: list[tuple[str, str]]) -> dict[str, float]:
           notes: (
             <>
               <p>
-                Notice a subtle statistical trap when estimating entropy from small finite samples: the naive "plug-in"
-                estimator <MathFormula tex="\hat{H}_{\text{MLE}}" /> has a systematic <strong>downward bias</strong>{' '}
-                (known as the Miller–Madow bias, <MathFormula tex="-\frac{|\mathcal{X}| - 1}{2N \ln 2}" /> bits)
-                because unseen rare symbols appear to have count 0. When vocabulary size{' '}
-                <MathFormula tex="|\mathcal{X}|" /> approaches sample size <MathFormula tex="N" />, use bias-corrected
-                estimators (Miller–Madow or NSB).
+                Whenever you implement information-theoretic metrics on real datasets, turning the Chain Rule into an
+                executable assertion catches bugs immediately. In <code>entropy()</code>, filtering{' '}
+                <code>if c &gt; 0</code> skips empty bins safely so Python never raises a <code>ValueError</code> on{' '}
+                <code>math.log2(0)</code>, matching the analytical convention <MathFormula tex="0 \log_2 0 = 0" />.
+              </p>
+              <p>
+                In <code>verify_chain_rule()</code>, one linear pass builds empirical count tables for{' '}
+                <MathFormula tex="X" />, <MathFormula tex="Y" />, the joint pair <MathFormula tex="(X, Y)" />, and each
+                conditional slice <MathFormula tex="P(Y \mid X=x)" />. Notice the weighted sum on line 23: every slice
+                entropy is scaled by <MathFormula tex="p(x) = \text{px}[x] / n" /> before asserting both{' '}
+                <MathFormula tex="H(X, Y) = H(X) + H(Y \mid X)" /> and <MathFormula tex="H(Y \mid X) \le H(Y)" /> within
+                floating-point tolerance <code>1e-12</code>.
+              </p>
+              <p>
+                Keep one statistical caveat in mind when running this on small samples: the naive plug-in estimator{' '}
+                <MathFormula tex="\hat{H}_{\mathrm{MLE}}" /> systematically <strong>underestimates</strong> true entropy
+                because rare unseen symbols get count 0 (known as the Miller–Madow bias, roughly{' '}
+                <MathFormula tex="-\frac{|\mathcal{X}| - 1}{2N \ln 2}" /> bits for sample size <MathFormula tex="N" />).
+                When your alphabet size is comparable to <MathFormula tex="N" />, apply Miller–Madow or Bayesian
+                entropy correction before drawing conclusions.
               </p>
             </>
           ),
@@ -904,9 +989,18 @@ def verify_chain_rule(pairs: list[tuple[str, str]]) -> dict[str, float]:
           notes: (
             <>
               <p>
-                Notice how cleanly the Chain Rule also computes the reverse direction here:{' '}
-                <MathFormula tex="H(X \mid Y) = H(X, Y) - H(Y) = 2.75 - 1.50 = 1.25\text{ bits}" />, directly illustrating
-                that <MathFormula tex="H(X \mid Y) \neq H(Y \mid X)" /> whenever <MathFormula tex="H(X) \neq H(Y)" />!
+                Apply the Chain Rule directly to eliminate the wrong choices first: subtracting{' '}
+                <MathFormula tex="H(X) = 2.00" /> from <MathFormula tex="H(X, Y) = 2.75" /> immediately yields{' '}
+                <MathFormula tex="H(Y \mid X) = 0.75\text{ bits}" />. Because{' '}
+                <MathFormula tex="0.75 &lt; H(Y) = 1.50" />, observing <MathFormula tex="X" /> eliminates{' '}
+                <MathFormula tex="0.75\text{ bits}" /> of uncertainty about <MathFormula tex="Y" />, proving dependence.
+              </p>
+              <p>
+                Checking the reverse direction reinforces asymmetry: <MathFormula tex="H(X \mid Y) = H(X, Y) - H(Y) = 2.75 - 1.50 = 1.25\text{ bits}" />,
+                which differs from <MathFormula tex="H(Y \mid X) = 0.75\text{ bits}" />. And Option B fails because the
+                inequality <MathFormula tex="H(Y \mid X) \le H(Y)" /> holds only <em>on average</em>, not for every
+                individual outcome <MathFormula tex="X = x" />. Next, Topic 2.2 introduces KL divergence to measure how
+                badly a wrong model <MathFormula tex="Q" /> approximates a true distribution <MathFormula tex="P" />.
               </p>
             </>
           ),

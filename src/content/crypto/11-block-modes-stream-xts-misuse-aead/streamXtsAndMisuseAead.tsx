@@ -52,7 +52,7 @@ function AesXtsSvg() {
         Sector LBA (i)
       </text>
       <text x="98" y="92" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
-        128-bit little-endian
+        Logical Block Addr
       </text>
 
       <line x1="166" y1="80" x2="210" y2="80" stroke="var(--teal)" strokeWidth="1.8" markerEnd="url(#xts-arr-t)" />
@@ -178,12 +178,13 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
                       Why XTS Uses Two Keys (K₁ ≠ K₂) &amp; xts-plain64
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      A <code>aes-256-xts</code> configuration actually takes a <strong>512-bit key</strong>:{' '}
+                      An <code>aes-256-xts</code> configuration actually takes a <strong>512-bit key</strong>:{' '}
                       256 bits for data encryption (<MathFormula tex="K_1" />) and 256 bits for tweak derivation (
-                      <MathFormula tex="K_2" />). Standards forbid <MathFormula tex="K_1 = K_2" /> because an adversary
-                      could confuse tweak generation with block decryption. Each step <MathFormula tex="j \to j+1" />{' '}
-                      shifts <MathFormula tex="T_j" /> left by 1 bit and XORs <code>0x87</code> on carry—costing ~2 CPU
-                      cycles instead of an extra AES call!
+                      <MathFormula tex="K_2" />). <strong>LBA</strong> = <em>Logical Block Address</em> (disk sector
+                      index); <strong>XEX</strong> = <em>XOR-Encrypt-XOR</em> wrapping. Standards forbid{' '}
+                      <MathFormula tex="K_1 = K_2" /> so tweak generation can&apos;t confuse block decryption. Each step{' '}
+                      <MathFormula tex="j \to j+1" /> shifts <MathFormula tex="T_j" /> left by 1 bit and XORs{' '}
+                      <code>0x87</code> on carry—costing ~2 CPU cycles instead of an extra AES call!
                     </div>
                   </div>
                   <Fragment index={2}>
@@ -207,10 +208,19 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why disk encryption cannot easily store a 16-byte GCM tag inside a 4,096-byte NVMe sector: physical
-                flash blocks and OS page caches expect exact 4,096-byte logical blocks (LBA alignment). Adding a tag either
-                wastes 50% capacity or forces non-atomic metadata writes unless the drive supports 4096+64 byte DIF/DIX
-                metadata sectors or the OS layers <code>dm-integrity</code> underneath.
+                <strong>Walk through the AES-XTS diagram top-to-bottom:</strong> First follow the teal top row—the disk
+                sector&apos;s <strong>LBA</strong> (<em>Logical Block Address</em>, <code>i</code>) is encrypted under
+                a <em>second</em> independent key <MathFormula tex="K_2" /> to create a sector base tweak, then
+                multiplied by <MathFormula tex="\alpha^j" /> inside the finite field <MathFormula tex="\text{GF}(2^{128})" />{' '}
+                to give each 16-byte block offset <code>j</code> its own unique tweak <code>T_j</code>.
+              </p>
+              <p>
+                Now trace the middle data path: <strong>XEX</strong> (<em>XOR-Encrypt-XOR</em>) XORs <code>T_j</code>{' '}
+                into plaintext block <code>P_{'{i,j}'}</code>, runs <code>AES_{'{K_1}'}</code>, and XORs{' '}
+                <code>T_j</code> back out—emitting an exact 16-byte ciphertext block with <strong>zero extra bytes</strong>.
+                Why no 16-byte authentication tag? Because physical flash blocks and OS page caches expect exact
+                4,096-byte logical sectors. Adding a tag either wastes capacity or breaks atomic writes unless the drive
+                supports metadata bytes or the OS layers <code>dm-integrity</code> underneath.
               </p>
             </>
           ),
@@ -316,7 +326,7 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
                     value: '128b Hash',
                     widthWeight: 28,
                     tone: 'teal',
-                    description: 'Fast little-endian GF(2¹²⁸) universal hash (matching PCLMULQDQ native byte order without bit-reversal!).',
+                    description: 'Fast little-endian GF(2¹²⁸) universal hash over AAD (Associated Authenticated Data) + P, matching native PCLMULQDQ byte order without bit-reversal!',
                     hardwareEffect: 'Runs at ~1 cycle/byte on Intel CLMUL / ARMv8 PMULL.',
                   },
                   {
@@ -377,10 +387,20 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did RFC 8452 invent <code>POLYVAL</code> instead of reusing GCM&apos;s <code>GHASH</code>? Because
-                GHASH uses awkward big-endian bit-reflection inside <MathFormula tex="\mathbb{F}_{2^{128}}" />, forcing
-                CPUs to byte-swap every 128-bit block. POLYVAL operates in native little-endian order for x86{' '}
-                <code>pclmulqdq</code> and ARM <code>pmull</code>, cutting polynomial MAC overhead.
+                <strong>Walk through the 4-segment BitField left to right:</strong> First, <strong>Step 1</strong> derives
+                single-use subkeys (<code>K_auth</code> and <code>K_enc</code>) from the master key and 96-bit nonce.
+                Next, <strong>Pass 1</strong> hashes both the <strong>AAD</strong> (<em>Associated Authenticated Data</em>,
+                unencrypted headers like version/tenant IDs) and the full plaintext <code>P</code> using{' '}
+                <code>POLYVAL</code>—a native little-endian <MathFormula tex="\text{GF}(2^{128})" /> universal hash
+                designed to run at ~1 cycle/byte on x86 <code>pclmulqdq</code> and ARM <code>pmull</code> without
+                GCM&apos;s bit-reversal overhead!
+              </p>
+              <p>
+                <strong>Tag / SIV</strong> clears bit 127 and encrypts the masked hash to produce both the 16-byte auth
+                tag and a <em>synthetic</em> IV. Finally, <strong>Pass 2</strong> sets bit 127 to <code>1</code> (so
+                CTR blocks never collide with the tag block) and runs AES-CTR. If a VM rollback repeats the nonce on a
+                different message, Pass 1 emits a completely different synthetic IV—preventing both keystream reuse and
+                tag-key recovery!
               </p>
             </>
           ),
@@ -469,8 +489,9 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
                       Winner of the NIST Lightweight Cryptography competition: uses a <strong>320-bit</strong>{' '}
                       permutation (5 × 64-bit words) with a lightweight 5-bit S-box computed via bitwise{' '}
                       <code>AND/XOR/ROT</code> (zero lookup tables—naturally immune to cache timing and compact for
-                      masking against DPA power analysis). Provides both AEAD and XOF/Hash (Ascon-Hash256) in one tiny
-                      footprint.
+                      masking against <strong>DPA</strong>, <em>Differential Power Analysis</em>). Provides both AEAD and{' '}
+                      <strong>XOF</strong> (<em>Extendable-Output Function</em>) / Hash (Ascon-Hash256) in under{' '}
+                      <strong>3 kGE</strong> (<em>kilo Gate Equivalents</em> of chip area).
                     </div>
                   </div>
                 </div>
@@ -480,11 +501,20 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
           notes: (
             <>
               <p>
-                Also note an increasingly important AEAD property in 2024–2026: <strong>key commitment</strong>{' '}
-                (CMT-4). Standard AES-GCM and ChaCha20-Poly1305 are <em>not</em> key-committing (a single ciphertext can
-                validly decrypt under two different keys <MathFormula tex="K_1, K_2" />—an attack on Shadowsocks,
-                subscribe-with-Google, and key-rotation moderation). AEGIS-256 / 256-bit-tag variants and explicit
-                hash-commitment wrappers close this multi-key ambiguity.
+                <strong>Walk through the throughput chart top to bottom:</strong> Notice why <code>AEGIS-128L</code>{' '}
+                doubles <code>AES-256-GCM</code> on modern servers: instead of paying for a separate polynomial MAC (
+                <code>GHASH</code>) plus 10 sequential AES rounds per block, AEGIS feeds 8 parallel hardware AES rounds
+                across a 1024-bit state. Moving down the chart, <code>AES-256-GCM-SIV</code> runs at roughly half of
+                GCM because it touches every plaintext byte twice (POLYVAL pass, then CTR pass). At the bottom,{' '}
+                <code>Ascon-AEAD128</code> trades raw server GB/s for tiny chip area and side-channel masking on IoT
+                microcontrollers.
+              </p>
+              <p>
+                Also note an increasingly important AEAD property in 2024–2026: <strong>key commitment</strong> (
+                <code>CMT-4</code>). Standard AES-GCM and ChaCha20-Poly1305 are <em>not</em> key-committing (a single
+                ciphertext can validly decrypt under two different keys <MathFormula tex="K_1, K_2" />—an attack on
+                multi-key messaging and moderation systems). AEGIS-256 / 256-bit-tag variants and explicit
+                hash-commitment wrappers close this ambiguity.
               </p>
             </>
           ),
@@ -594,7 +624,7 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
           tag: 'Stage 6 · Principal Engineering',
           fragments: 2,
           takeaway:
-            'Never draw more than 2³² random 96-bit nonces under one AES-GCM key (1 in 2³² collision chance); rotate DEKs automatically or switch to 192-bit XChaCha20 / AES-GCM-SIV / monotonic counters.',
+            'Never draw more than 2³² random 96-bit nonces under one AES-GCM key (1 in 2³² collision chance); rotate DEKs (Data Encryption Keys) via KMS (Key Management Service) or switch to 192-bit XChaCha20 / AES-GCM-SIV / monotonic counters.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <CodeWalkthrough
@@ -658,11 +688,19 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
           notes: (
             <>
               <p>
-                Staff-engineer rule of thumb: if multiple stateless microservices share a single KMS Data Encryption Key
-                (DEK) and pick random 96-bit nonces, enforce a hard rotation cap well below{' '}
-                <MathFormula tex="2^{32}" /> encryptions (e.g. rotate every <MathFormula tex="10^8" /> calls or daily) OR
-                use <strong>XChaCha20-Poly1305</strong> (192-bit nonce → <MathFormula tex="2^{64}" /> random-nonce
-                threshold) OR <strong>AES-GCM-SIV</strong>!
+                <strong>Walk through the three CLI audit blocks and sizing limits above:</strong> Block 1 inspects{' '}
+                <strong>LUKS2</strong> (<em>Linux Unified Key Setup v2</em>) to confirm a 4,096-byte sector matches
+                physical NVMe blocks and a 512-bit key provides independent 256-bit <code>K_1</code> and{' '}
+                <code>K_2</code>. Block 2 benchmarks actual CPU throughput so you verify AES-NI/PMULL hardware paths are
+                enabled. Block 3 checks whether <code>fscrypt</code> uses wide-block <code>HCTR2</code> for encrypted
+                filenames.
+              </p>
+              <p>
+                Staff-engineer rule of thumb for <strong>DEK</strong> (<em>Data Encryption Key</em>) rotation: if
+                multiple stateless microservices share one <strong>KMS</strong> (<em>Key Management Service</em>) DEK and
+                pick random 96-bit nonces, enforce a hard rotation cap well below <MathFormula tex="2^{32}" />{' '}
+                encryptions (at 50k req/s, you hit that birthday wall in under 24 hours!)—or switch to{' '}
+                <strong>XChaCha20-Poly1305</strong> (192-bit nonce) or <strong>AES-GCM-SIV</strong>!
               </p>
             </>
           ),
@@ -718,9 +756,16 @@ export const streamXtsAndMisuseAeadTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why (d) is a classic trap: HCTR2 stops narrow 16-byte sub-block splicing by diffusing any bit edit
-                across the full sector, but without external metadata/MAC tags, replaying an entire old valid sector at
-                its original LBA still decrypts cleanly!
+                <strong>How to read this retrieval check:</strong> Test both halves of the scenario independently.
+                First, for stateless VMs that may snapshot-rollback and reuse a 96-bit nonce, standard AES-GCM suffers
+                both keystream reuse and universal <code>GHASH</code> forgery (key length 256 does <em>not</em> protect{' '}
+                <code>H</code>!); <strong>AES-GCM-SIV</strong> (or 192-bit XChaCha20) contains the blast radius.
+              </p>
+              <p>
+                Second, remember why option (d) is a classic storage trap: <code>HCTR2</code> stops narrow 16-byte
+                sub-block splicing by diffusing any bit edit across the full 4 KB sector, yet without an external
+                authentication tag or Merkle tree (<code>dm-integrity</code> / <code>dm-verity</code>), replaying an
+                entire old valid sector at its original LBA still decrypts cleanly!
               </p>
             </>
           ),

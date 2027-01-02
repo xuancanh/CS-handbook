@@ -175,7 +175,7 @@ function PolytopeBfsCorrespondenceSvg() {
       <text x="446" y="154" fontSize="9.8" fontWeight="700" fill="var(--text)">
         Fundamental Equivalence Theorem:
       </text>
-      <text x="446" y="172" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="446" y="172" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         x is an extreme point of P  ⇔  x is a BFS of Ax = b, x ≥ 0
       </text>
       <text x="446" y="185" fontSize="8.8" fill="var(--text-muted)">
@@ -188,13 +188,13 @@ function PolytopeBfsCorrespondenceSvg() {
 function FundamentalTheoremOutcomesSvg() {
   return (
     <svg
-      viewBox="0 0 820 202"
+      viewBox="0 0 820 212"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Three exact outcomes of a Linear Program: Infeasible, Unbounded Below, or Optimal Vertex"
     >
       {/* Box 1: Infeasible */}
-      <rect x="14" y="10" width="252" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
+      <rect x="14" y="10" width="252" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
       <text x="140" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         1. Infeasible (P = ∅)
       </text>
@@ -208,12 +208,15 @@ function FundamentalTheoremOutcomesSvg() {
       <text x="140" y="148" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--accent)">
         x₁ + x₂ ≤ 2
       </text>
-      <text x="140" y="178" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
-        Contradictory halfspaces; no x satisfies Ax = b, x ≥ 0
+      <text x="140" y="177" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
+        Contradictory halfspaces;
+      </text>
+      <text x="140" y="191" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
+        no x satisfies Ax = b, x ≥ 0
       </text>
 
       {/* Box 2: Unbounded */}
-      <rect x="284" y="10" width="252" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
+      <rect x="284" y="10" width="252" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
       <text x="410" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--warn)">
         2. Unbounded (cᵀx → −∞)
       </text>
@@ -224,12 +227,15 @@ function FundamentalTheoremOutcomesSvg() {
       <text x="430" y="96" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Recession ray d ≥ 0
       </text>
-      <text x="410" y="178" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
-        Ad = 0, d ≥ 0, and cᵀd &lt; 0 drives objective to −∞
+      <text x="410" y="177" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
+        Ad = 0, d ≥ 0, and cᵀd &lt; 0
+      </text>
+      <text x="410" y="191" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
+        drives objective to −∞ forever
       </text>
 
       {/* Box 3: Optimal Vertex */}
-      <rect x="554" y="10" width="252" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <rect x="554" y="10" width="252" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
       <text x="680" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         3. Bounded Optimal Vertex
       </text>
@@ -239,8 +245,11 @@ function FundamentalTheoremOutcomesSvg() {
       <text x="720" y="60" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         x* (BFS)
       </text>
-      <text x="680" y="178" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
-        At least one extreme point achieves optimal z*
+      <text x="680" y="177" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
+        At least one extreme point
+      </text>
+      <text x="680" y="191" textAnchor="middle" fontSize="8.9" fill="var(--text-muted)">
+        achieves optimal z*
       </text>
     </svg>
   );
@@ -280,7 +289,7 @@ function SimplexStepGeometrySvg() {
       {/* Overshoot blocked point */}
       <line x1="292" y1="162" x2="386" y2="163" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="4 3" />
       <line x1="340" y1="62" x2="274" y2="184" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="336" y="76" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="316" y="76" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Blocking row r
       </text>
       <text x="178" y="148" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -356,7 +365,7 @@ function InteriorPointCentralPathSvg() {
       <text x="326" y="74" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         x* (t → ∞)
       </text>
-      <text x="242" y="150" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="212" y="185" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--teal)">
         Log-barrier walls repel iterates from boundary
       </text>
 
@@ -425,7 +434,28 @@ export const linearProgrammingAndSolversTopic: Topic = {
           takeaway:
             'Every Linear Programming (LP) problem reduces losslessly to Standard Form min cᵀx s.t. Ax = b, x ≥ 0 by flipping objectives, adding slack/surplus variables, and splitting free variables.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--accent-soft)',
+                  padding: '0.6rem 0.85rem',
+                }}
+              >
+                <div style={{ fontSize: '0.83rem', color: 'var(--text)', lineHeight: 1.48 }}>
+                  <strong>Start with a concrete job-scheduling puzzle:</strong> Suppose you run{' '}
+                  <MathFormula tex="x_1" /> small jobs ($3 profit each) and <MathFormula tex="x_2" /> large jobs ($2
+                  profit each) using at most <strong>4 CPU slots</strong> (<MathFormula tex="x_1 + x_2 \le 4" />) and{' '}
+                  <strong>6 GB RAM</strong> (<MathFormula tex="2x_1 + x_2 \le 6" />), with{' '}
+                  <MathFormula tex="x_1, x_2 \ge 0" />. You want to maximize <strong>objective</strong>{' '}
+                  <MathFormula tex="3x_1 + 2x_2" /> subject to <strong>linear inequalities</strong> (straight-line
+                  budget limits). Unused budget becomes a <strong>slack variable</strong> (e.g.,{' '}
+                  <MathFormula tex="x_1 + x_2 + s_1 = 4" />). Geometrically, the allowed{' '}
+                  <MathFormula tex="(x_1, x_2)" /> pairs form a flat-sided region called a <strong>polytope</strong>,
+                  and the best answer always sits at one of its sharp corners (<strong>vertex / extreme point</strong>).
+                </div>
+              </div>
               <StandardFormConversionSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
@@ -473,10 +503,20 @@ export const linearProgrammingAndSolversTopic: Topic = {
           notes: (
             <>
               <p>
+                Think of our concrete compute-job puzzle as you read the diagram above: each row starts as a
+                human-friendly budget cap (<MathFormula tex="x_1 + x_2 \le 4" /> CPU slots,{' '}
+                <MathFormula tex="2x_1 + x_2 \le 6" /> GB RAM). Adding nonnegative <strong>slack variables</strong>{' '}
+                <MathFormula tex="s_1, s_2 \ge 0" /> simply names the <em>leftover</em> capacity so every budget becomes
+                an exact equality (<MathFormula tex="x_1 + x_2 + s_1 = 4" />,{' '}
+                <MathFormula tex="2x_1 + x_2 + s_2 = 6" />). Flipping the objective to{' '}
+                <MathFormula tex="\min (-3x_1 - 2x_2)" /> keeps the optimal job mix identical—only the sign of the
+                score changes!
+              </p>
+              <p>
                 Why do Simplex and Interior-Point solvers insist on <strong>Standard Form</strong>{' '}
-                <MathFormula tex="\min \{c^T x : Ax = b,\, x \ge 0\}" />? Because partitioning equality constraints{' '}
-                <MathFormula tex="Ax = b" /> with a single uniform bound <MathFormula tex="x \ge 0" /> eliminates
-                case-by-case inequality branching in linear algebra kernels.
+                <MathFormula tex="\min \{c^T x : Ax = b,\, x \ge 0\}" />? Because putting every model into one uniform
+                matrix equation <MathFormula tex="Ax = b" /> with a single nonnegativity rule{' '}
+                <MathFormula tex="x \ge 0" /> eliminates case-by-case inequality branching in linear algebra kernels.
               </p>
               <Callout kind="pitfall" title="Avoid Splitting Variables Inside Dense Models When Bounded">
                 In practice, if a variable has a finite lower bound <MathFormula tex="x_j \ge \ell_j" />, simply shift{' '}
@@ -522,8 +562,10 @@ export const linearProgrammingAndSolversTopic: Topic = {
                     </div>
                     <MathFormula tex="P = \{x \in \mathbb{R}^n : Ax \le b\}" display />
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      A <strong>polyhedron</strong> is a finite intersection of closed halfspaces—always closed and
-                      convex (Chapter 2). A <strong>polytope</strong> is a bounded polyhedron.
+                      A <strong>polyhedron</strong> is a finite intersection of closed halfspaces (regions on one side
+                      of a flat line/plane, <MathFormula tex="a^T x \le b" />)—always closed and <strong>convex</strong>{' '}
+                      (contains every straight line segment between any two of its points). A <strong>polytope</strong>{' '}
+                      is a bounded polyhedron.
                     </p>
                   </div>
                 </Fragment>
@@ -624,7 +666,7 @@ export const linearProgrammingAndSolversTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       3. Why Brute Force Fails: C(n, m)
                     </div>
                     <MathFormula tex="\binom{n}{m} \text{ bases} \xrightarrow{n=100,\, m=50} \approx 1.0 \times 10^{29}" display />
@@ -705,11 +747,35 @@ export const linearProgrammingAndSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the standard form exposes unboundedness here: setting{' '}
-                <MathFormula tex="x_1 = 0,\, x_2^+ = 0,\, s_1 = 5 + x_2^-" /> satisfies{' '}
-                <MathFormula tex="x_1 + x_2^+ - x_2^- + s_1 = 5" /> for arbitrarily large{' '}
-                <MathFormula tex="x_2^- \to +\infty" />, driving <MathFormula tex="-4x_1 + x_2^+ - x_2^- \to -\infty" />{' '}
-                (equivalently <MathFormula tex="\max 4x_1 - x_2 \to +\infty" /> as <MathFormula tex="x_2 \to -\infty" />)!
+                Walk through the three conversions one piece at a time so nothing trips you up:
+              </p>
+              <ol>
+                <li>
+                  <strong>Objective flip:</strong> Maximizing <MathFormula tex="4x_1 - x_2" /> equals minimizing its
+                  negative, <MathFormula tex="-4x_1 + x_2" /> (remember to negate <em>both</em> terms!).
+                </li>
+                <li>
+                  <strong>Free variable split:</strong> Because <MathFormula tex="x_2 \in \mathbb{R}" /> is allowed to
+                  be negative, replace it with <MathFormula tex="x_2^+ - x_2^-" /> where both parts are{' '}
+                  <MathFormula tex="\ge 0" />. That gives <MathFormula tex="x_2^+ - x_2^-" /> in the constraint and{' '}
+                  <MathFormula tex="+x_2^+ - x_2^-" /> in the negated objective.
+                </li>
+                <li>
+                  <strong>Slack &amp; matrix dimensions:</strong> Adding slack <MathFormula tex="s_1 \ge 0" /> turns{' '}
+                  <MathFormula tex="x_1 + x_2 \le 5" /> into <MathFormula tex="m = 1" /> equality row across{' '}
+                  <MathFormula tex="n = 4" /> nonnegative columns <MathFormula tex="(x_1, x_2^+, x_2^-, s_1)" />. Each
+                  Basic Feasible Solution (BFS) keeps only <MathFormula tex="m = 1" /> column basic and clamps the
+                  other <MathFormula tex="n - m = 3" /> non-basic variables to zero, so at most <strong>1</strong>{' '}
+                  variable can be strictly positive.
+                </li>
+              </ol>
+              <p>
+                Notice why Options A, C, and D miss: A forgets to split free <MathFormula tex="x_2" />, C wrongly counts
+                the nonnegativity rule <MathFormula tex="x_1 \ge 0" /> as an extra equality row, and D swaps{' '}
+                <MathFormula tex="m" /> with <MathFormula tex="n - m" />. As a bonus sanity check, setting{' '}
+                <MathFormula tex="x_1 = x_2^+ = 0" /> and <MathFormula tex="s_1 = 5 + x_2^-" /> keeps the equation
+                satisfied for arbitrarily huge <MathFormula tex="x_2^- \to +\infty" />, driving{' '}
+                <MathFormula tex="-4x_1 + x_2^+ - x_2^- \to -\infty" />—proving this LP is <strong>unbounded</strong>!
               </p>
             </>
           ),
@@ -744,7 +810,23 @@ export const linearProgrammingAndSolversTopic: Topic = {
           takeaway:
             'Each Simplex pivot selects an entering variable with negative reduced cost (for min), steps along d_B = A_B⁻¹ A_j until the min-ratio variable hits zero, and uses Bland’s rule to prevent degenerate cycling.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.42,
+                }}
+              >
+                <strong>Acronym decoder:</strong> <strong>LP</strong> = Linear Program (linear objective &amp; linear
+                constraints) · <strong>BFS</strong> = Basic Feasible Solution (a corner vertex of the feasible
+                polytope) · <strong>IPM</strong> = Interior-Point Method (solver gliding strictly inside{' '}
+                <MathFormula tex="x &gt; 0" />) · <strong>BTRAN / FTRAN</strong> = Backward / Forward triangular basis
+                solves used inside each Revised Simplex step.
+              </div>
               <SimplexStepGeometrySvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
@@ -905,11 +987,56 @@ export const linearProgrammingAndSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <MathFormula tex="\lambda = [-1, -1]^T" /> at optimality doubles as the{' '}
-                <strong>dual optimal solution</strong> (shadow prices)! Increasing the RHS of constraint 1 (
-                <MathFormula tex="b_1 = 4 \to 5" />) increases <MathFormula tex="\max z" /> by{' '}
-                <MathFormula tex="+1" />, which is why <MathFormula tex="\bar{c}_{s_1} = +1" />! We will prove this deep
-                duality theorem in Chapter 4.
+                Read the trace above from top to bottom like a guided walk across the corners of our compute-job
+                polytope (<MathFormula tex="\min -3x_1 - 2x_2" />, which is identical to{' '}
+                <MathFormula tex="\max 3x_1 + 2x_2" />):
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 — Init BFS (0, 0):</strong> Both decision variables start at zero, so the slack basis{' '}
+                  <MathFormula tex="B = \{s_1, s_2\}" /> holds all remaining budget (<MathFormula tex="s_1 = 4, s_2 = 6" />)
+                  and the basis matrix is just <MathFormula tex="A_B = I_2" />. Because{' '}
+                  <MathFormula tex="\lambda = [0, 0]^T" />, the reduced costs are just the raw costs{' '}
+                  <MathFormula tex="\bar{c}_1 = -3, \bar{c}_2 = -2" /> (both negative, meaning increasing either
+                  improves the minimization objective).
+                </li>
+                <li>
+                  <strong>Step 2 — Price x₁ &amp; Ratio Test:</strong> Pick the most negative reduced cost (
+                  <MathFormula tex="x_1" />). Each unit of <MathFormula tex="x_1" /> consumes{' '}
+                  <MathFormula tex="1" /> unit of <MathFormula tex="s_1" /> and <MathFormula tex="2" /> units of{' '}
+                  <MathFormula tex="s_2" />, so <MathFormula tex="d = [1, 2]^T" />. Row 1 allows{' '}
+                  <MathFormula tex="4/1 = 4" /> units and Row 2 allows <MathFormula tex="6/2 = 3" /> units—so Row 2
+                  blocks first at <MathFormula tex="\theta^* = 3" />, swapping <MathFormula tex="s_2" /> out for{' '}
+                  <MathFormula tex="x_1" /> and improving <MathFormula tex="\min (-z)" /> from{' '}
+                  <MathFormula tex="0 \to -9" />.
+                </li>
+                <li>
+                  <strong>Step 3 — Pivot 1 BFS (3, 0):</strong> With <MathFormula tex="B = \{x_1, s_1\}" />,{' '}
+                  <MathFormula tex="A_B = \begin{bmatrix} 1 &amp; 1 \\ 2 &amp; 0 \end{bmatrix}" /> (columns for{' '}
+                  <MathFormula tex="x_1" /> and <MathFormula tex="s_1" />) and <MathFormula tex="c_B = [-3, 0]^T" />.
+                  Solving <MathFormula tex="A_B^T \lambda = c_B" /> gives <MathFormula tex="\lambda_1 = 0" /> (from the{' '}
+                  <MathFormula tex="s_1" /> equation) and <MathFormula tex="\lambda_1 + 2\lambda_2 = -3 \Rightarrow \lambda_2 = -1.5" />{' '}
+                  (from the <MathFormula tex="x_1" /> equation). Pricing <MathFormula tex="x_2" /> (column{' '}
+                  <MathFormula tex="[1, 1]^T" />) yields{' '}
+                  <MathFormula tex="\bar{c}_2 = -2 - (0\cdot 1 + (-1.5)\cdot 1) = -0.5 &lt; 0" />. Solving{' '}
+                  <MathFormula tex="A_B d = A_2" /> gives <MathFormula tex="d = [0.5, 0.5]^T" />, so{' '}
+                  <MathFormula tex="x_1 = 3 - 0.5\theta" /> and <MathFormula tex="s_1 = 1 - 0.5\theta" />—thus{' '}
+                  <MathFormula tex="s_1" /> hits zero first at <MathFormula tex="\theta^* = \min(3/0.5, 1/0.5) = 2" />!
+                </li>
+                <li>
+                  <strong>Step 4 — Optimal BFS (2, 2):</strong> At <MathFormula tex="B = \{x_1, x_2\}" />, solving{' '}
+                  <MathFormula tex="A_B^T \lambda = [-3, -2]^T" /> yields <MathFormula tex="\lambda = [-1, -1]^T" />.
+                  Both non-basic slacks now have positive reduced costs (<MathFormula tex="\bar{c}_{s_1} = 0 - (-1) = +1" />,{' '}
+                  <MathFormula tex="\bar{c}_{s_2} = 0 - (-1) = +1" />), proving NO move can lower{' '}
+                  <MathFormula tex="-z" /> below <MathFormula tex="-10" />.
+                </li>
+              </ol>
+              <p>
+                Bonus intuition on <strong>shadow prices</strong>: <MathFormula tex="\lambda = [-1, -1]^T" /> tells you
+                the exact marginal value of each resource! Adding 1 extra CPU slot (<MathFormula tex="b_1: 4 \to 5" />)
+                or 1 extra GB RAM (<MathFormula tex="b_2: 6 \to 7" />) raises max profit <MathFormula tex="z^*" /> by{' '}
+                <strong>+$1</strong>—which is exactly why the reduced costs of unused slack are <MathFormula tex="+1" />.
+                (We formalize this duality theorem in Chapter 4.)
               </p>
             </>
           ),
@@ -956,7 +1083,7 @@ export const linearProgrammingAndSolversTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       3. Polynomial O(√n log(1/ε)) Bound
                     </div>
                     <MathFormula tex="\text{Duality Gap } c^T x^*(t) - b^T \lambda^*(t) = \frac{n}{t} = n\mu" display />
@@ -1143,9 +1270,40 @@ export const linearProgrammingAndSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what would happen if we mistakenly picked <MathFormula tex="\theta = 4" />: row 1 would become{' '}
-                <MathFormula tex="6 - 2(4) = -2 &lt; 0" />, violating primal feasibility! Always restrict the minimum
-                ratio test strictly to indices with <MathFormula tex="d_i &gt; 0" />.
+                Check every single row of <MathFormula tex="x_B(\theta) = x_B - \theta d" /> explicitly—this eliminates
+                almost every ratio-test mistake:
+              </p>
+              <ul>
+                <li>
+                  <strong>Row 1 (<MathFormula tex="x_1" />):</strong>{' '}
+                  <MathFormula tex="6 - 2\theta \ge 0 \implies \theta \le 6/2 = 3" /> (tightest limit!).
+                </li>
+                <li>
+                  <strong>Row 2 (<MathFormula tex="x_2" />):</strong>{' '}
+                  <MathFormula tex="4 - (-1)\theta = 4 + \theta \ge 0" />. Because <MathFormula tex="d_2 = -1 &lt; 0" />,
+                  increasing <MathFormula tex="\theta" /> makes <MathFormula tex="x_2" /> <em>grow</em>—it never hits
+                  zero and must be skipped in the ratio test!
+                </li>
+                <li>
+                  <strong>Row 3 (<MathFormula tex="s_1" />):</strong>{' '}
+                  <MathFormula tex="2 - 0.5\theta \ge 0 \implies \theta \le 2/0.5 = 4" />.
+                </li>
+              </ul>
+              <p>
+                Taking the minimum over positive <MathFormula tex="d_i" /> only gives{' '}
+                <MathFormula tex="\theta^* = \min(3, 4) = 3" />, so <strong><MathFormula tex="x_1" /> leaves the basis</strong>{' '}
+                and the updated basic values become <MathFormula tex="[6-6,\, 4+3,\, 2-1.5]^T = [0,\, 7,\, 0.5]^T" />{' '}
+                with <MathFormula tex="x_3 = 3" />. If you mistakenly chose <MathFormula tex="\theta = 4" /> (as in
+                Options A or B), row 1 would turn negative (<MathFormula tex="6 - 8 = -2 &lt; 0" />), breaking primal
+                feasibility!
+              </p>
+              <p>
+                As for the solver trade-off (Option D vs. C): when Branch-and-Bound adds a single cut like{' '}
+                <MathFormula tex="x_k \le \lfloor f \rfloor" />, the old primal corner violates that new bound, yet its
+                dual multipliers (<MathFormula tex="\bar{c} \ge 0" />) remain completely valid.{' '}
+                <strong>Dual Simplex</strong> starts from that valid basis and restores primal feasibility in just a
+                handful of cheap pivots, whereas an <strong>Interior-Point Method (IPM)</strong> loses its strict
+                interior (<MathFormula tex="x &gt; 0" />) and must pay for a much heavier cold restart.
               </p>
             </>
           ),

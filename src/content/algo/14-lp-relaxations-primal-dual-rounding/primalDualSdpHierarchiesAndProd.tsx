@@ -212,7 +212,19 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
           takeaway:
             'Growing feasible duals until primal constraints tighten and freezing covered duals certifies primal cost <= f * OPT in combinatorial time; adding reverse-delete pruning gives a 2-approximation for Steiner Forest.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.72rem', background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                  <strong style={{ color: 'var(--accent)' }}>Plain-English Rule (Primal-Dual Ascent):</strong> Skip the
+                  LP solver completely! Start with nothing bought and all dual &ldquo;prices&rdquo; at 0. Slowly{' '}
+                  <strong>grow dual prices</strong> on uncovered needs until some set or edge constraint{' '}
+                  <strong>goes tight</strong> (sum of bids = cost), buy that item, freeze everything it covers, and
+                  repeat.
+                </p>
+              </div>
               <StateTrace
                 title="Worked Trace: Primal-Dual Set Cover (U = {e₁, e₂, e₃}, Sets S₁={e₁,e₂} c=4, S₂={e₂,e₃} c=3)"
                 columns={['Step', 'Dual Vector y = [y₁, y₂, y₃]', 'Primal Cover & Tight Slack']}
@@ -281,11 +293,24 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              The Primal-Dual schema is the workhorse of combinatorial approximation because it bypasses dense LP
-              matrix inversions completely—running in near-linear graph time while using the dual purely as a
-              charging certificate!
-            </p>
+            <>
+              <p>
+                The primal-dual schema avoids calling Simplex or an Interior-Point solver entirely. Instead, it grows a
+                valid dual price vector y alongside an empty cover, using dual tightness to decide what to buy next in
+                pure combinatorial time.
+              </p>
+              <p>
+                Walk through the trace: starting from y = [0, 0, 0], raising y&#8322; hits S&#8322;&rsquo;s cost 3
+                first, so we add S&#8322; and freeze e&#8322;, e&#8323;. Raising y&#8321; then hits S&#8321;&rsquo;s
+                cost 4 at y&#8321; = 1 (since y&#8322; = 3 already covers most of S&#8321;). Final dual sum 4 certifies
+                OPT &ge; 4, while cover cost 7 &le; 2 &times; 4.
+              </p>
+              <p>
+                Each dual variable is charged at most f times (its max set frequency), yielding an f-approximation.
+                Growing dual &ldquo;moats&rdquo; plus reverse-delete pruning applies the exact same idea to Steiner
+                Forest for factor 2.
+              </p>
+            </>
           ),
           references: [
             {
@@ -306,7 +331,20 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
           takeaway:
             'Because linear relaxations of MAX-CUT suffer a 2x integrality gap, lifting spins s_i in {-1, +1} to unit vectors v_i on S^{n-1} via SDP and rounding with sign(r · v_i) achieves 0.87856—tight under UGC.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.72rem', background: 'var(--bg-subtle)', borderColor: 'var(--purple-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                  <strong style={{ color: 'var(--purple)' }}>Plain-English Geometry:</strong> Instead of restricting each
+                  node to a scalar <MathFormula tex="\{-1, +1\}" />, an <strong>SDP vector relaxation</strong> lets each
+                  node pick a unit arrow <MathFormula tex="v_i \in S^{n-1}" /> on the unit sphere. Then a{' '}
+                  <strong>random hyperplane cut</strong> slices the sphere through the origin: two arrows land on
+                  opposite sides with probability <MathFormula tex="\arccos(v_i \cdot v_j) / \pi" />, locking ratio{' '}
+                  <strong>&ge; 0.878</strong>!
+                </p>
+              </div>
               <GwHyperplaneSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -352,11 +390,23 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Goemans–Williamson (1995) was a watershed moment in theoretical computer science: it proved that
-              Semidefinite Programming—solving convex matrix cones via Interior-Point Methods—unlocks strictly tighter
-              combinatorial constants (<MathFormula tex="0.878" />) than linear programming can ever reach!
-            </p>
+            <>
+              <p>
+                MAX-CUT splits vertices into +1 and &minus;1 to maximize cut weight. Fair coin flips hit 0.50, and
+                standard linear relaxations also stall near 0.50 because linear inequalities struggle to rule out
+                impossible geometry around odd cycles.
+              </p>
+              <p>
+                Goemans and Williamson relaxed &plusmn;1 numbers into unit arrows on an n-dimensional sphere. That
+                Semidefinite Program stays convex and polynomial-time, yet geometry automatically stops three triangle
+                nodes from sitting 180&deg; apart—they max out at 120&deg;.
+              </p>
+              <p>
+                Slice the sphere with a random hyperplane through the origin and assign +1 or &minus;1 by side. Any pair
+                at angle &theta; is cut with probability &theta;/&pi;, and dividing by the SDP credit (1 &minus; cos
+                &theta;)/2 bottoms out at 0.87856 near 133.6&deg;—tight under the Unique Games Conjecture.
+              </p>
+            </>
           ),
           references: [
             {
@@ -407,9 +457,10 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how clean that calculation is: every single edge independently satisfies{' '}
-              <MathFormula tex="\mathbb{E}[\text{cut}_{ij}] \ge 0.87856 \cdot \mathrm{SDP}_{ij}" />, so linearity of
-              expectation sums the bound across the whole graph automatically!
+              Compute the two pieces separately before comparing them: plug cos(120&deg;) = &minus;0.5 into the SDP
+              edge contribution formula 0.5(1 &minus; v&#7524; &middot; v&#7525;), then compute the hyperplane cut
+              probability &theta;/&pi; in radians. Dividing expected cut weight by SDP contribution gives the edge
+              ratio.
             </p>
           ),
         },
@@ -443,7 +494,19 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
           takeaway:
             'Level-t Sherali–Adams (LP) and Sum-of-Squares (SDP) enforce consistency over all t-tuples in n^{O(t)} time; SoS strictly dominates Sherali–Adams (capturing GW at level 2) yet still hits Ω(n)-level gaps on random 3-XOR/k-SAT.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.72rem', background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                  <strong style={{ color: 'var(--accent)' }}>Plain-English Intuition (Lift-and-Project):</strong> A basic
+                  LP only checks one variable at a time, so it misses contradictions involving groups of choices.{' '}
+                  <strong>Lift-and-project hierarchies</strong> add extra variables for pairs, triples, or{' '}
+                  <MathFormula tex="t" />-tuples so the relaxation must act consistent on every small subset—trading
+                  tighter bounds for <MathFormula tex="n^{O(t)}" /> runtime!
+                </p>
+              </div>
               <HierarchyLadderSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -457,7 +520,7 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
                       <MathFormula tex="t" />, enforcing locally consistent probability distributions on every{' '}
                       <MathFormula tex="t" />-subset—yet still allows <MathFormula tex="2 - \varepsilon" /> MAX-CUT
                       gaps at <MathFormula tex="o(n)" /> levels (Charikar–Makarychev–Makarychev)!{' '}
-                      <strong>Sum-of-Squares (`SoS`)</strong> adds PSD moment constraints{' '}
+                      <strong>Sum-of-Squares (SoS)</strong> adds PSD moment constraints{' '}
                       <MathFormula tex="\tilde{\mathbb{E}}[p(x)^2] \ge 0" />, immediately capturing Goemans–Williamson
                       at <MathFormula tex="t = 2" />!
                     </p>
@@ -481,12 +544,22 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Think of SoS pseudo-expectation <MathFormula tex="\tilde{\mathbb{E}}" /> as an adversary pretending to hold
-              a distribution over valid solutions: at level <MathFormula tex="t" />, any polynomial proof of degree{' '}
-              <MathFormula tex="\le t" /> that uses squares <MathFormula tex="\sum p_i^2 \ge 0" /> automatically forces
-              your SDP relaxation to respect that bound!
-            </p>
+            <>
+              <p>
+                Lift-and-project hierarchies tighten weak relaxations systematically by adding variables for products of
+                up to t decisions, trading runtime n^O(t) for smaller integrality gaps.
+              </p>
+              <p>
+                Moving right along the ladder, Sherali&ndash;Adams keeps constraints linear by enforcing valid local
+                probability tables on every t-subset. Sum-of-Squares (Lasserre) adds PSD squared-polynomial bounds
+                &tilde;E[p(x)&sup2;] &ge; 0, which immediately captures Goemans&ndash;Williamson at level t = 2.
+              </p>
+              <p>
+                Still, hierarchies have firm limits. On random 3-XOR equations, every small neighborhood looks locally
+                satisfiable despite global contradiction—fooling SoS all the way up to &Omega;(n) levels. Next, we
+                examine recent breakthroughs in Metric TSP and fast flows.
+              </p>
+            </>
           ),
           references: [
             {
@@ -569,14 +642,27 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <Callout kind="research" title="Why Max-Entropy + Negative Dependence Matters">
+                Independent edge rounding breaks spanning-tree connectivity, whereas <strong>Strongly Rayleigh</strong>{' '}
+                sampling preserves exact tree connectivity <em>and</em> keeps cross-cut edge counts tightly concentrated!
+              </Callout>
             </div>
           ),
           notes: (
-            <Callout kind="research" title="Why Max-Entropy + Negative Dependence Matters">
-              Independent rounding of edges breaks spanning-tree connectivity, whereas <strong>Strongly Rayleigh</strong>{' '}
-              (max-entropy) sampling preserves exact tree connectivity <em>and</em> keeps cross-cut edge counts tightly
-              concentrated—the exact recipe behind modern Metric TSP and Thin-Tree rounding!
-            </Callout>
+            <>
+              <p>
+                Recent work advanced both rounding quality and solver speed. On quality, Christofides&rsquo; 1.5
+                Metric TSP bound stood for 45 years: MST plus minimum-weight odd-vertex matching. Karlin, Klein, and
+                Oveis Gharan broke 1.5 by sampling a random max-entropy spanning tree from the Held&ndash;Karp LP.
+                Unlike independent edge flips, max-entropy trees stay connected and negatively dependent across cuts,
+                trimming matching cost below 0.5 OPT.
+              </p>
+              <p>
+                On speed, the chart compares classic dense interior-point solvers (n^2.37 or m^1.5) with modern
+                almost-linear min-cost flow and dynamic IPM methods running in m^(1+o(1)) time—bringing LP-guided
+                algorithms within reach of massive graphs.
+              </p>
+            </>
           ),
           references: [
             {
@@ -633,8 +719,9 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              With hierarchies and 2024–2026 breakthroughs covered, let’s turn to Stage 6: how Configuration LPs,
-              dependent rounding, and multi-commodity primal-dual run inside hyperscale cloud schedulers and WANs!
+              Think about two things you lose when you flip an independent coin for each graph edge separately: global
+              connectivity across the whole vertex set, and correlation control across cuts. Ask which global random
+              object fixes both simultaneously without raising the LP hierarchy level.
             </p>
           ),
         },
@@ -725,16 +812,31 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <Callout kind="production" title="Column Generation Guardrails in Production">
+                Never run unbounded integer column generation on the synchronous scheduling hot path: solve the
+                Configuration LP asynchronously on a 30–60s control-plane cadence to publish target{' '}
+                <strong>pattern quotas</strong>, and let fast <MathFormula tex="O(1)" /> workers match incoming VMs
+                into pre-computed templates!
+              </Callout>
             </div>
           ),
           notes: (
             <>
-              <Callout kind="production" title="Column Generation Guardrails in Production">
-                In production fleet schedulers, never run unbounded integer column generation on the synchronous
-                scheduling hot path: solve the Configuration LP asynchronously on a 30–60s control-plane cadence to
-                publish target <strong>pattern quotas</strong>, and let fast <MathFormula tex="O(1)" /> workers match
-                incoming VMs into pre-computed templates!
-              </Callout>
+              <p>
+                Packing CPU-heavy and RAM-heavy VMs onto identical servers causes severe stranding under single-metric
+                greedy sorting. The Gilmore&ndash;Gomory Configuration LP fixes that by letting each column represent a
+                complete, valid mix of VMs on one host.
+              </p>
+              <p>
+                Rather than listing every mix upfront, the code alternates between solving a compact master LP—getting
+                dual prices for each VM flavor—and pricing a new complementary mix via knapsack. Rounding down whole
+                pattern counts and packing the small remainder wastes only O(log&sup2; OPT) hosts.
+              </p>
+              <p>
+                Alongside it, dependent (pipage) rounding shifts fractional rack pairs in lockstep to enforce exact
+                anti-affinity caps, while Garg&ndash;K&ouml;nemann primal-dual routes WAN flows within Chernoff
+                congestion bounds.
+              </p>
             </>
           ),
           references: [
@@ -764,10 +866,11 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
           visual: <LpRoundingApproxLab />,
           notes: (
             <p>
-              Commit your prediction at <strong>Step 0 (Predict)</strong> for each preset before advancing to{' '}
-              <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. Switch between{' '}
-              <strong>Mode A (LP, Chernoff &amp; Primal-Dual)</strong> and{' '}
-              <strong>Mode B (MAX-SAT, GW SDP &amp; Cloud Packing)</strong>.
+              For each preset, follow the Predict &rarr; Observe &rarr; Explain cycle: lock in your Step 0 answer
+              before clicking Next to inspect the trace. In <strong>Mode A</strong>, compare how K&#8323;&rsquo;s
+              half-integral vertex differs from bipartite TUM graphs, see why 2 ln(n) rounds tame Set Cover failures,
+              and trace dual prices going tight. In <strong>Mode B</strong>, compare GW hybrid MAX-SAT, random
+              hyperplane cuts at 133.6&deg;, and exact VM pattern pairing (50 vs. 100 hosts).
             </p>
           ),
         },
@@ -781,7 +884,7 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
             'Configuration LP column generation eliminates multi-dimensional CPU/RAM/GPU stranding, while dependent rounding preserves exact per-node/rack hard constraints.',
           visual: (
             <CheckQuestion
-              scenario="A Kubernetes/VM cluster scheduler must pack thousands of CPU-heavy VMs (32 vCPU, 16 GiB RAM) and RAM-heavy VMs (4 vCPU, 128 GiB RAM) onto identical (64 vCPU, 256 GiB RAM) hosts, plus enforce strict anti-affinity (at most 1 replica per fault domain)."
+              scenario="A Kubernetes/VM cluster scheduler must pack thousands of CPU-heavy VMs (28 vCPU, 16 GiB RAM) and RAM-heavy VMs (4 vCPU, 112 GiB RAM) onto identical (64 vCPU, 256 GiB RAM) hosts, plus enforce strict anti-affinity (at most 1 replica per fault domain)."
               prompt="Which two Chapter 13 techniques best minimize total physical hosts while strictly preserving anti-affinity without fractional splits?"
               options={[
                 {
@@ -811,9 +914,9 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              This concludes Chapter 13 (LP Relaxations, Primal-Dual &amp; Randomized Rounding). Next, Chapter 14 explores
-              Parameterized Complexity (FPT), Kernelization, Treewidth &amp; Combinatorial Games (Sprague–Grundy), before Chapter 15 dives
-              into formal Complexity Theory: Hierarchies, Space Bounds, PH, IP = PSPACE, PCP, and Fine-Grained ETH/SETH!
+              Split the scenario into its two distinct requirements. First, notice how 2 CPU-heavy plus 2 RAM-heavy
+              VMs add up to exactly (64 vCPU, 256 GiB RAM)—ask which formulation discovers that mixed packing
+              automatically. Second, ask which rounding method strictly preserves a hard &le; 1 replica-per-domain cap.
             </p>
           ),
         },

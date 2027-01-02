@@ -60,8 +60,8 @@ function TensorProductHilbertSvg() {
       <text x="438" y="34" fontSize="12" fontWeight="700" fill="var(--purple)">
         B. Entangled State in ℂ² ⊗ ℂ² = ℂ⁴
       </text>
-      <text x="438" y="51" fontSize="10.2" fill="var(--text-muted)">
-        n qubits span 2ⁿ complex amplitudes — non-factorizable correlations
+      <text x="614" y="51" textAnchor="middle" fontSize="9.6" fill="var(--text-muted)">
+        2ⁿ complex amplitudes — non-factorizable
       </text>
 
       <rect x="438" y="68" width="352" height="58" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
@@ -144,8 +144,8 @@ function TeleportationVsSuperdenseSvg() {
       <text x="438" y="34" fontSize="12" fontWeight="700" fill="var(--purple)">
         2. Superdense Coding (1 EPR + 1 qubit → 2 cbits)
       </text>
-      <text x="438" y="51" fontSize="10" fill="var(--text-muted)">
-        Dual protocol: 1 physical qubit carries 2 classical bits via Bell pair
+      <text x="438" y="51" fontSize="9.4" fill="var(--text-muted)">
+        Dual: 1 qubit + 1 Bell pair carries 2 classical bits
       </text>
 
       <rect x="438" y="72" width="116" height="58" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
@@ -174,8 +174,8 @@ function TeleportationVsSuperdenseSvg() {
       <text x="614" y="167" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--teal)">
         Holevo Bound Bypassed Only via Pre-Shared Entanglement
       </text>
-      <text x="614" y="183" textAnchor="middle" fontSize="9.6" fill="var(--text-secondary)">
-        1 unentangled qubit carries ≤ 1 bit; with Bell pair A+B, 4 orthogonal states exist
+      <text x="614" y="183" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        1 unentangled qubit ≤ 1 bit; Bell pair adds 4 ortho states
       </text>
     </svg>
   );
@@ -634,7 +634,13 @@ export const entanglementAndTeleportationTopic: Topic = {
           notes: (
             <>
               <p>
-                In quantum information theory, Teleportation and Superdense Coding form a tight resource trade-off:
+                Notice how cleanly the two protocols balance quantum resources in the diagram above.{' '}
+                <strong>Quantum Teleportation</strong> (left card) spends 1 shared Einstein–Podolsky–Rosen (EPR) Bell
+                pair and 2 classical bits <MathFormula tex="(m_0, m_1)" /> to transmit 1 unknown qubit{' '}
+                <MathFormula tex="|\psi\rangle" /> across space. <strong>Superdense Coding</strong> (right card) runs
+                the exact mirror operation: Alice applies one of four local Pauli gates (<MathFormula tex="I, X, Z, ZX" />)
+                to her half of the Bell pair to encode 2 classical bits <MathFormula tex="(b_0, b_1)" />, then sends just
+                1 physical qubit to Bob, who runs a Bell-basis measurement to decode both bits.
               </p>
               <ul>
                 <li>
@@ -645,8 +651,10 @@ export const entanglementAndTeleportationTopic: Topic = {
                 </li>
               </ul>
               <p>
-                Note that Superdense Coding does <em>not</em> violate causality either—Alice still has to physically send
-                her qubit <MathFormula tex="A" /> to Bob at speed <MathFormula tex="\le c" />!
+                Neither protocol violates causality: Alice still sends her classical bits (or her single physical qubit{' '}
+                <MathFormula tex="A" />) at speed <MathFormula tex="\le c" />. Without pre-shared entanglement, Holevo’s
+                bound (Chapter 8) limits 1 qubit to at most 1 classical bit; the Bell pair adds the 4 orthogonal joint
+                Bell states that unlock 2 bits.
               </p>
             </>
           ),
@@ -755,11 +763,22 @@ export const entanglementAndTeleportationTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note also how No-Cloning is respected: Alice’s Bell-basis measurement permanently collapses her original
-              copy of <MathFormula tex="|\psi\rangle" /> into classical bits <MathFormula tex="(m_0, m_1)" /> before
-              Bob reconstructs <MathFormula tex="|\psi\rangle" /> on qubit <code>B</code>.
-            </p>
+            <>
+              <p>
+                Notice both physical laws working together here. First, <strong>No-Signaling</strong> holds because
+                Bob’s pre-correction density matrix averages equally over <MathFormula tex="|\psi\rangle" />,{' '}
+                <MathFormula tex="X|\psi\rangle" />, <MathFormula tex="Z|\psi\rangle" />, and{' '}
+                <MathFormula tex="ZX|\psi\rangle" />, cancelling <MathFormula tex="\alpha" /> and{' '}
+                <MathFormula tex="\beta" /> identically into <MathFormula tex="\rho_B = I/2" /> until Alice’s classical
+                bits <MathFormula tex="(m_0, m_1)" /> arrive at speed <MathFormula tex="\le c" />.
+              </p>
+              <p>
+                Second, <strong>No-Cloning</strong> is strictly respected: Alice’s Bell-basis measurement permanently
+                destroys her original qubit <MathFormula tex="|\psi\rangle" /> when collapsing it into two classical
+                bits, so only Bob’s reconstructed copy exists once the Pauli recovery{' '}
+                <MathFormula tex="Z^{m_0} X^{m_1}" /> finishes.
+              </p>
+            </>
           ),
         },
       ],

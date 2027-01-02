@@ -217,8 +217,30 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
           takeaway:
             'Every classic JWT signature bypass stems from honoring attacker-controlled header fields (alg, kid, jku) before verifying trust.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Fragment index={0}>
+                <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.65rem 0.9rem' }}>
+                  <div className="panel-box-title">Wire Format &amp; Concrete RS256 → HS256 Key-Confusion Trace</div>
+                  <p style={{ margin: '0 0 0.4rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    A JWT is three Base64URL strings separated by dots:{' '}
+                    <code>header.payload.signature</code> — header &amp; payload are <strong>signed, NOT encrypted</strong>{' '}
+                    (anyone can read and edit them). Trace how an attacker forges <code>role: &quot;admin&quot;</code>:
+                  </p>
+                  <div className="kv-list" style={{ fontSize: '0.76rem' }}>
+                    <div className="kv-row">
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>1. Public Key (PEM)</span>
+                      <span className="mono">Server publishes RSA public key <code>PUB_PEM</code> in <strong>JWKS</strong> (JSON Web Key Set)</span>
+                    </div>
+                    <div className="kv-row">
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>2. Attacker Forges</span>
+                      <span className="mono" style={{ color: 'var(--danger)' }}>{'{"alg":"HS256"} . {"sub":"alice","role":"admin"} . HMAC-SHA256(PUB_PEM, h.p)'}</span>
+                    </div>
+                    <div className="kv-row">
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>3. Buggy Verifier</span>
+                      <span className="mono" style={{ color: 'var(--danger)' }}>Reads header.alg=&quot;HS256&quot; → checks HMAC with PUB_PEM → matches → Admin!</span>
+                    </div>
+                  </div>
+                </div>
                 <StateTrace
                   title="Four Classic JSON Web Token (JWT) Verification Vulnerabilities"
                   columns={['Attack Class', 'Malicious Header / Payload', 'Why Broken Verifiers Accept']}
@@ -235,7 +257,7 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                     },
                     {
                       label: 'RS256 -> HS256 Key Confusion',
-                      summary: 'Attacker signs token with HMAC-SHA256 using the server’s PUBLIC RSA PEM key!',
+                      summary: 'Attacker signs token with HMAC-SHA256 using the server’s PUBLIC RSA PEM (text key format) bytes!',
                       status: 'fault',
                       state: {
                         'Header alg': '{"alg": "HS256"} (server expected RS256)',
@@ -244,8 +266,8 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                       },
                     },
                     {
-                      label: 'kid Path Traversal / SQL Injection (SQLi)',
-                      summary: 'Attacker injects filesystem paths or SQL Injection (SQLi) queries into the Key ID (kid) header.',
+                      label: 'kid Path Traversal / SQLi (SQL Injection)',
+                      summary: 'Attacker sneaks file paths or database commands (SQL Injection / SQLi) into the Key ID (kid) header.',
                       status: 'fault',
                       state: {
                         'Header kid': '"../../dev/null" or "\' UNION SELECT \'k\'--"',
@@ -254,8 +276,8 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                       },
                     },
                     {
-                      label: 'jku / x5u SSRF',
-                      summary: 'Attacker points JSON Web Key Set URL (jku) at their own server.',
+                      label: 'jku / x5u SSRF (Server-Side Request Forgery)',
+                      summary: 'Attacker tricks the server into fetching an attacker-chosen JWKS URL (SSRF).',
                       status: 'fault',
                       state: {
                         'Header jku': '"https://attacker.evil/jwks.json"',
@@ -279,10 +301,20 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
           notes: (
             <>
               <p>
-                Request for Comments (RFC) 8725 (<em>JSON Web Token Best Current Practices</em>) establishes the golden
-                rule: the verifier—never the token header—dictates the cryptographic algorithm and trusted key store.
-                Always prefer asymmetric <strong>EdDSA</strong> (Ed25519) or <strong>ES256</strong> (Elliptic Curve
-                Digital Signature Algorithm over P-256) with distinct key objects rather than raw byte buffers.
+                Start with the top trace box before reading the four attack rows. A JWT has three dot-separated
+                segments—<code>header.payload.signature</code>—and neither the header nor payload is encrypted. An
+                attacker can freely change <code>role</code> to <code>&quot;admin&quot;</code>; the only defense is the
+                signature. Every single bug in the table happens when a verifier reads untrusted instructions from{' '}
+                <code>header</code> <em>before</em> verifying that signature.
+              </p>
+              <p>
+                Walk down the four rows to see how each failure breaks verification: <code>alg: &quot;none&quot;</code>{' '}
+                disables signing altogether. <code>RS256 → HS256</code> swaps asymmetric signing for symmetric HMAC and
+                uses the server’s publicly downloadable RSA PEM key bytes as the shared secret—so anyone can mint valid
+                admin signatures! Unsanitized <code>kid</code> (Key ID) values let attackers slip in file paths like{' '}
+                <code>../../dev/null</code> or SQL Injection payloads to return an attacker-known key. Finally, fetching
+                a header-supplied <code>jku</code> URL triggers Server-Side Request Forgery (SSRF) and lets the attacker
+                supply their own public key.
               </p>
             </>
           ),
@@ -317,7 +349,7 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                       lines: [5],
                       tag: 'RFC 8725',
                       explanation:
-                        'Explicitly allow only asymmetric algorithms (EdDSA / ES256). Rejecting HS256 and "none" eliminates both alg:none downgrades and public-key confusion.',
+                        'Explicitly allow only asymmetric algorithms: EdDSA (Edwards-curve Digital Signature Algorithm, e.g., Ed25519) or ES256 (ECDSA on curve P-256). Rejecting HS256 and "none" eliminates both alg:none downgrades and public-key confusion.',
                     },
                     {
                       title: 'Strict Type + Whitelist Lookup on kid',
@@ -338,7 +370,7 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                       lines: [20, 21, 22, 23, 24, 25, 26, 27, 28],
                       tag: 'Claims Gate',
                       explanation:
-                        'Validate issuer (iss), audience (aud), and mandatory presence of exp/iat/sub with bounded clock leeway so tokens from another app or expired sessions fail.',
+                        'Validate issuer (iss), audience (aud), and mandatory presence of exp (expiry), iat (issued-at), and sub (subject) with a 15s leeway grace window for clock skew so tokens from another app or expired sessions fail.',
                     },
                   ]}
                 />
@@ -356,11 +388,21 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
           notes: (
             <>
               <p>
-                Mapping <code>kid -&gt; (expected_alg, public_key)</code> prevents an attacker from pairing an{' '}
-                <code>EdDSA</code> key ID with <code>ES256</code> or vice versa, while modern PyJWT (&ge; 2.x) also
-                refuses RSA public keys when symmetric algorithms are passed. In production, pair unknown-<code>kid</code>{' '}
-                misses with rate-limited background JWKS refreshes so planned key rotations succeed without turning
-                forged <code>kid</code> floods into a Denial-of-Service vector against the Identity Provider.
+                Walk through the Python function from top to bottom as a strict security funnel. Line 5 locks{' '}
+                <code>PINNED_ALGS</code> to asymmetric EdDSA and ES256—never <code>HS256</code> or{' '}
+                <code>&quot;none&quot;</code>. Lines 9–12 are the <em>only</em> place we touch the unverified token
+                header, and we treat <code>kid</code> strictly as a dictionary lookup key after confirming it is a
+                string. Because <code>jwks_by_kid</code> lives in memory (refreshed out-of-band from the known HTTPS
+                JWKS endpoint), path traversal, SQL injection, and <code>jku</code> SSRF cannot even occur.
+              </p>
+              <p>
+                Lines 15–17 prevent another subtle trick: binding each <code>kid</code> to its exact{' '}
+                <code>expected_alg</code> stops an attacker from mixing one key type with another algorithm. Finally,
+                lines 20–28 pass <code>algorithms=[expected_alg]</code> and enforce every required claim. Skip{' '}
+                <code>aud</code> and a valid token meant for a harmless sister service becomes accepted by{' '}
+                <code>payments-api</code>; skip <code>exp</code> and a leaked token stays valid forever. In production,
+                rate-limit background JWKS refreshes on unknown <code>kid</code> misses so forged floods cannot
+                overload your Identity Provider.
               </p>
             </>
           ),
@@ -404,13 +446,14 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                     </p>
                   </div>
                   <div className="panel-box">
-                    <div className="panel-box-title">SPIFFE ID Uniform Resource Identifier (URI)</div>
+                    <div className="panel-box-title">SPIFFE ID &amp; SVID (Verifiable Identity Document)</div>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       <strong>Secure Production Identity Framework for Everyone (SPIFFE)</strong> assigns every service
-                      a structured URI independent of IP address, attested by the{' '}
-                      <strong>SPIFFE Runtime Environment (SPIRE)</strong>:{' '}
+                      a structured Uniform Resource Identifier (URI):{' '}
                       <code>spiffe://&lt;trust-domain&gt;/&lt;workload-path&gt;</code>, e.g.{' '}
-                      <code>spiffe://prod.corp/ns/payments/sa/checkout</code>.
+                      <code>spiffe://prod.corp/ns/payments/sa/checkout</code>. The{' '}
+                      <strong>SPIFFE Runtime Environment (SPIRE)</strong> mints a short-lived signed certificate or
+                      token—a <strong>SPIFFE Verifiable Identity Document (SVID)</strong>—proving that URI.
                     </p>
                   </div>
                 </div>
@@ -419,8 +462,9 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
               <Fragment index={1}>
                 <Callout kind="invariant" title="Identity Independent of IP Address">
                   In autoscaling clouds and Kubernetes clusters, Internet Protocol (IP) addresses recycle every minute.
-                  Encoding workload identity as a cryptographically signed Subject Alternative Name (SAN) URI inside a
-                  short-lived certificate decouples authentication from fragile network firewall rules.
+                  Encoding workload identity as a cryptographically signed Subject Alternative Name (SAN—the certificate
+                  field holding identities like DNS names or URIs) decouples authentication from fragile network
+                  firewall rules.
                 </Callout>
               </Fragment>
             </div>
@@ -428,9 +472,17 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the connection back to Chapter 1’s Zero Trust model (BeyondCorp): just as WebAuthn gives human
-                users hardware-attested asymmetric identity, SPIFFE gives non-human workloads platform-attested
-                asymmetric identity.
+                Up to now, this chapter solved <em>human</em> identity (passkeys) and <em>delegated app</em> identity
+                (OAuth / OIDC / JWT). This section asks the matching question for backend software: how should the{' '}
+                <code>checkout</code> microservice prove its identity to the <code>ledger</code> microservice?
+              </p>
+              <p>
+                Look at the left panel to see why static <code>.env</code> secrets fail: they behave like long-lived
+                shared passwords copied across hundreds of containers, where a single leak or crash dump compromises
+                everything. The right panel applies Zero Trust (&ldquo;never trust a request just because it comes from
+                inside the private network&rdquo;): just as WebAuthn gives humans device-attested public keys, SPIFFE
+                gives each service a stable URI identity independent of its constantly changing IP address, paired with
+                a short-lived cryptographic SVID issued automatically by SPIRE.
               </p>
             </>
           ),
@@ -447,6 +499,12 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <SpiffeArchitectureSvg />
+                <p style={{ margin: '0.35rem 0 0', fontSize: '0.76rem', color: 'var(--text-muted)', lineHeight: 1.45, textAlign: 'center' }}>
+                  <strong>CSR</strong> = Certificate Signing Request (signed message asking the CA for a cert) ·{' '}
+                  <strong>UDS</strong> = Unix Domain Socket (local-only OS socket, no network port) ·{' '}
+                  <strong>SO_PEERCRED</strong> = Linux kernel check returning caller PID/UID ·{' '}
+                  <strong>cgroup</strong> = container group ID.
+                </p>
               </Fragment>
 
               <Fragment index={1}>
@@ -455,8 +513,8 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                     <div className="panel-box-title">X.509-SVID (mTLS Transport Identity)</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       A short-lived X.509 certificate (~1 hour TTL) carrying the SPIFFE ID in the Subject Alternative
-                      Name (SAN) URI extension. Enables automatic <strong>mutual TLS (mTLS)</strong> where keys rotate
-                      silently in memory with zero bearer tokens on the wire.
+                      Name (SAN) URI extension. Enables automatic <strong>mutual TLS (mTLS)</strong>—where both client
+                      and server present certs—rotating keys silently in memory with zero bearer tokens on the wire.
                     </p>
                   </div>
                   <div className="panel-box">
@@ -474,11 +532,20 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
           notes: (
             <>
               <p>
-                Why doesn’t the workload need a secret to talk to the <strong>SPIFFE Runtime Environment (SPIRE)</strong>{' '}
-                Agent? On Linux, the Agent uses <code>SO_PEERCRED</code> on the Unix Domain Socket to ask the kernel
-                for the caller’s exact Process ID (PID) and User ID (UID), then inspects <code>/proc/&lt;pid&gt;/cgroup</code>{' '}
-                and queries the local kubelet to confirm the pod’s ServiceAccount and container image—solving &ldquo;secret
-                zero&rdquo; without embedding tokens in <code>.env</code>.
+                Follow the arrows in the architecture diagram from left to right. On the left, the SPIRE Server acts as
+                the cluster’s Certificate Authority (CA) and policy store, mapping Kubernetes ServiceAccounts like{' '}
+                <code>k8s_sa=checkout</code> to SPIFFE IDs. It mints short-lived SVIDs whenever the host’s SPIRE Agent
+                sends a Certificate Signing Request (<code>CSR</code>) after proving the node’s identity (via a TPM chip
+                or cloud metadata document).
+              </p>
+              <p>
+                Now focus on the middle box to see how &ldquo;secret zero&rdquo; disappears: when the Checkout pod
+                connects to the local Unix Domain Socket (<code>UDS</code>), the SPIRE Agent does <em>not</em> ask for a
+                password. Instead, it asks the Linux kernel directly via <code>SO_PEERCRED</code> for the caller’s exact
+                Process ID (PID), User ID (UID), and container <code>cgroup</code>, then double-checks with the local
+                kubelet before handing back an X.509-SVID in memory. Checkout and Ledger then authenticate each other
+                with automatic mutual TLS—and when traffic must cross an HTTP proxy that terminates TLS, switch to the
+                short-lived <code>JWT-SVID</code> described in the bottom-right card.
               </p>
             </>
           ),
@@ -530,9 +597,17 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Options A, B, and C all introduce catastrophic flaws: publishing an HMAC secret in JWKS lets
-                anyone forge tokens, and trusting dynamic <code>jku</code> headers introduces Server-Side Request
-                Forgery (SSRF) plus arbitrary key injection.
+                Spot the fatal flaw in each distractor before committing to D. Option A encodes a secret with Base64
+                (which is trivially reversible, not encryption) and still trusts attacker-controlled header fields.
+                Option B publishes a symmetric HMAC secret inside a public JWKS file—literally handing every visitor on
+                the internet the signing key! Option C introduces SSRF and arbitrary attacker-key injection by fetching
+                untrusted <code>jku</code> URLs, and hashing a static secret does not make it asymmetric.
+              </p>
+              <p>
+                Option D fixes both halves cleanly: pinning asymmetric <code>EdDSA</code> or <code>ES256</code> with a
+                pre-fetched in-memory JWKS <code>kid</code> whitelist closes every JWT header footgun, while SPIRE
+                X.509-SVIDs replace static <code>.env</code> secrets with kernel-attested, auto-rotating mTLS
+                certificates.
               </p>
             </>
           ),

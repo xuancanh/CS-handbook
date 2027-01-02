@@ -53,7 +53,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Adjust KL temperature β and proxy-exploitation strength γ. Predict how probability mass shifts across the 4 candidate completions.',
       'Closed-form RLHF optimum π*_β(y|x) = π_ref(y|x)·exp(r_proxy/β)/Z(x) exponentially amplifies responses with high proxy score.',
-      'Following Gao et al. (2023), R_proxy(d) scales linearly with d = √KL, while R_gold(d) = d·(α − γ·ln d) peaks at d* = exp(α/γ − 1) and turns negative beyond it.',
+      'Following Gao et al. (2023), R_proxy(d) scales linearly with d = √KL, while R_gold(d) follows d·(α − γ·ln d) (plotted smoothly as d·(α − γ·ln(1+d)) so R_gold(0)=0, where γ plays the role of β_RL). It peaks at d* (exp(α/γ − 1) for ln d) and later crosses below zero.',
       'Too small a β lets a verbose/sycophantic exploit capture >90% probability mass. Tuning β anchors π_θ inside the reward model trust region.',
     ],
     verdictSummary:
@@ -74,13 +74,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
     ],
     truth: 'margin-only',
     stepSummaries: [
-      'Select an alignment loss (DPO, IPO, SimPO, or KTO), temperature β, and implicit margin Δr̂. Predict what drives likelihood displacement.',
-      'DPO gradient is −β·σ(−βΔr̂)·[∇log π(y_w) − ∇log π(y_l)]: when y_w and y_l share high-probability tokens, pushing y_l down can pull y_w down too while still widening Δr̂.',
-      'IPO replaces unbounded −log σ(βΔr̂) with (Δr̂ − 1/(2β))² so gradients reverse if Δr̂ overshoots; SimPO drops π_ref via length-normalized (β/|y|)·log π(y) − γ.',
+      'Select an alignment loss (DPO, IPO, SimPO, or KTO), temperature β, and raw log-ratio margin Δlogρ (or length-norm Δlogπ for SimPO). Predict what drives likelihood displacement.',
+      'DPO gradient is −β·σ(−β·Δlogρ)·[∇log π(y_w) − ∇log π(y_l)]: when y_w and y_l share high-probability tokens, pushing y_l down can pull y_w down too while still widening Δlogρ.',
+      'IPO replaces unbounded −log σ(β·Δlogρ) with (Δlogρ − 1/(2β))² so gradients reverse if Δlogρ overshoots; SimPO drops π_ref via length-normalized (β/|y|)·log π(y) − γ.',
       'KTO operates on unpaired binary signals (desirable vs. undesirable) using Kahneman–Tversky asymmetric loss aversion, avoiding pairwise data collection.',
     ],
     verdictSummary:
-      'DPO only constrains the relative margin Δr̂, allowing likelihood displacement; IPO bounds the target margin at 1/(2β) while SimPO removes π_ref via length normalization.',
+      'DPO only constrains the relative margin Δr̂ = β·Δlogρ, allowing likelihood displacement; IPO bounds the target log-ratio margin at 1/(2β) while SimPO removes π_ref via length normalization.',
     isOkVerdict: true,
   },
   'grpo-rlvr': {
@@ -586,7 +586,7 @@ export function DpoGrpoAlignmentLab() {
                 ))}
               </div>
               <label className="mono" style={labelSm}>
-                <span>Margin Δr̂ = {prefMargin.toFixed(1)}:</span>
+                <span>{prefMethod === 'simpo' ? 'Avg Δlogπ' : 'Log-ratio Δlogρ'} = {prefMargin.toFixed(1)}:</span>
                 <input
                   type="range"
                   min={-3}
@@ -766,13 +766,13 @@ export function DpoGrpoAlignmentLab() {
               <>
                 <rect x="14" y="10" width="490" height="244" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
                 <text x="28" y="30" fontSize="9.5" fontWeight="700" fill="var(--text)">
-                  {prefMethod.toUpperCase()} Loss L(Δr̂) & Gradient Weight vs. Margin Δr̂
+                  {prefMethod.toUpperCase()} Loss & Gradient Weight vs. {prefMethod === 'simpo' ? 'Avg Δlogπ' : 'Raw Log-Ratio Δlogρ'}
                 </text>
                 <line x1="54" y1="210" x2="484" y2="210" stroke="var(--border-strong)" />
                 <line x1="226" y1="46" x2="226" y2="210" stroke="var(--border-strong)" strokeDasharray="3 3" />
                 <text x="28" y="54" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">high</text>
                 <text x="28" y="212" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">0</text>
-                <text x="54" y="226" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">Δr̂ = −4</text>
+                <text x="54" y="226" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">Δ = −4</text>
                 <text x="218" y="226" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">0</text>
                 <text x="454" y="226" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">+6</text>
                 <polyline
@@ -818,7 +818,7 @@ export function DpoGrpoAlignmentLab() {
                     ? 'Margin γ = 0.50 (1/|y| avg log π)'
                     : prefMethod === 'kto'
                     ? 'Loss aversion λ_L=1.33 > λ_W=1.0'
-                    : 'Unbounded margin → Δr̂ → +∞'}
+                    : 'Unbounded margin → Δlogρ → +∞'}
                 </text>
                 <rect
                   x="532"

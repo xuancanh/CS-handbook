@@ -36,7 +36,7 @@ function StacklessVsStackfulSvg() {
       </text>
 
       <rect x="28" y="62" width="356" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="40" y="80" fontSize="9.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="40" y="80" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         enum TaskFsm &#123; Start(Args), WaitA(Buf, FutA), Done &#125;
       </text>
       <text x="40" y="96" fontSize="9" fill="var(--text-secondary)">
@@ -81,7 +81,7 @@ function StacklessVsStackfulSvg() {
       </text>
 
       <rect x="436" y="62" width="356" height="58" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="448" y="80" fontSize="9.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="448" y="80" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         G &#123; stack: [2 KiB..1 GiB], sched: &#123;SP, PC, BP&#125; &#125;
       </text>
       <text x="448" y="96" fontSize="9" fill="var(--text-secondary)">
@@ -281,17 +281,17 @@ export const stacklessCoroutinesAndResourceSafetyTopic: Topic = {
         },
         {
           id: 'rust-async-pin-desugaring',
-          title: 'Inside Rust `async fn`: `Pin<&mut T>`, Self-Referential Structs & `Poll`',
+          title: 'Inside Rust async fn: Pin<&mut T>, Self-Referential Structs & Poll',
           subtitle:
-            'Why local borrows held across an .await turn generated state machines into self-referential `!Unpin` structs',
+            'Why local borrows held across an .await turn generated state machines into self-referential !Unpin structs',
           tag: 'Internals · Rust Future Desugaring',
           fragments: 1,
           takeaway:
-            'When a Rust `async fn` borrows a local variable across an `.await`, the desugared Finite-State Machine enum holds an internal pointer into its own struct fields; `Pin<&mut F>` guarantees its memory address never moves after the first `poll`.',
+            'When a Rust async fn borrows a local variable across an .await, the desugared Finite-State Machine enum holds an internal pointer into its own struct fields; Pin<&mut F> guarantees its memory address never moves after the first poll.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <CodeWalkthrough
-                title="How rustc Desugars `async fn` Into a Pinned Finite-State Machine"
+                title="How rustc Desugars async fn Into a Pinned Finite-State Machine"
                 filename="async_pin_fsm.rs"
                 language="rust"
                 code={`// User code: local array borrowed across .await!
@@ -320,7 +320,7 @@ enum ReadHeaderFsm<'a> {
                       'Because `buf` is used on line 5 after `.await`, `buf` cannot live on the temporary worker OS thread stack—it becomes a field inside `ReadHeaderFsm::WaitRead`.',
                   },
                   {
-                    title: 'Borrow Across `.await` Creates Self-Reference',
+                    title: 'Borrow Across .await Creates Self-Reference',
                     lines: [4, 11, 12, 13, 14],
                     tag: '!Unpin',
                     explanation:
@@ -445,6 +445,12 @@ enum ReadHeaderFsm<'a> {
                 I/O; <strong>JEP 491 (JDK 24, 2025)</strong> eliminated monitor pinning so virtual threads unmount
                 cleanly even inside <code>synchronized</code> blocks!
               </p>
+              <p>
+                Read the log-scale chart top-to-bottom as a memory-density rule of thumb: moving from Linux kernel
+                threads (~64 KiB+ reserved/committed pages) to Go goroutines (2 KiB minimum stack) saves ~25× RAM, and
+                moving to Rust stackless FSMs (~192 B for a shallow task) saves another ~12×—letting a single 4 GiB
+                node park a million idle connections comfortably.
+              </p>
             </>
           ),
           terms: ['Foreign Function Interface (FFI)', 'cgo Stack Switch', 'Executor Starvation'],
@@ -557,6 +563,12 @@ enum ReadHeaderFsm<'a> {
           notes: (
             <>
               <p>
+                Walk left-to-right across the diagram above: on the left, unstructured fire-and-forget spawning lets a
+                child task outlive its parent lexical block, so an early error or return leaks sockets, locks, and
+                memory silently. On the right, a structured nursery/scope acts like a concurrency barrier—control cannot
+                exit the closing brace until every child finishes or is cancelled.
+              </p>
+              <p>
                 Notice why Rust&apos;s standard <code>tokio::spawn</code> is still <em>unstructured</em> (returning a
                 detached <code>JoinHandle</code> that keeps running even if dropped!)—which is why production Rust teams
                 wrap spawned tasks in <code>tokio::task::JoinSet</code> or cancellation-guarded scopes so dropping a
@@ -582,17 +594,17 @@ enum ReadHeaderFsm<'a> {
         },
         {
           id: 'async-drop-and-cancellation-safety',
-          title: 'The Affine Escape Hatch: `AsyncDrop` Leaks & Cancellation Safety',
+          title: 'The Affine Escape Hatch: AsyncDrop Leaks & Cancellation Safety',
           subtitle:
-            'Why synchronous `Drop::drop` + `std::mem::forget` break async cleanup—and how Python `finally`, Go `defer`, and `io_uring` compare',
+            'Why synchronous Drop::drop + std::mem::forget break async cleanup—and how Python finally, Go defer, and io_uring compare',
           tag: 'Internals & SOTA · Resource Safety',
           fragments: 1,
           takeaway:
-            'Because Rust is Affine (<= 1 use, allowing `mem::forget`) and `Drop::drop` is synchronous, cancelling an async future via `select!` cannot await async cleanup (e.g. DB rollback or TLS close)—creating real production leaks and buffer-lifetime bugs.',
+            'Because Rust is Affine (<= 1 use, allowing mem::forget) and Drop::drop is synchronous, cancelling an async future via select! cannot await async cleanup (e.g. DB rollback or TLS close)—creating real production leaks and buffer-lifetime bugs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <CodeWalkthrough
-                title="Production Cancellation Trap: Synchronous `Drop` & Affine `mem::forget` in Async Rust"
+                title="Production Cancellation Trap: Synchronous Drop & Affine mem::forget in Async Rust"
                 filename="async_drop_pitfall.rs"
                 language="rust"
                 code={`async fn transfer(db: &Pool, cancel_rx: Receiver<()>) {
@@ -622,7 +634,7 @@ enum ReadHeaderFsm<'a> {
                       'When `cancel_rx` wins `tokio::select!`, the losing `tx.commit()` future is dropped immediately. Because Rust’s `Drop::drop(&mut self)` is synchronous, it cannot `.await` a clean `ROLLBACK`—forcing either a detached background task (breaking backpressure!) or leaking the lock until timeout.',
                   },
                   {
-                    title: 'Affine (<= 1) Permits `std::mem::forget` Safely',
+                    title: 'Affine (<= 1) Permits std::mem::forget Safely',
                     lines: [10],
                     tag: 'no strict linear',
                     explanation:

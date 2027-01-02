@@ -36,8 +36,8 @@ function WeakInductionDominoSvg() {
       </defs>
 
       <rect x="14" y="10" width="792" height="174" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="30" y="33" fontSize="12" fontWeight="700" fill="var(--text)">
-        Weak Mathematical Induction: Base Anchor P(b) + Universal Step ∀k ≥ b, (P(k) ⇒ P(k + 1))
+      <text x="30" y="33" fontSize="11.6" fontWeight="700" fill="var(--text)">
+        Weak Induction: Base Case P(n₀) + Universal Step ∀k ≥ n₀, (P(k) ⇒ P(k + 1))  [here b = n₀]
       </text>
 
       {dominos.map((d, idx) => {
@@ -99,25 +99,25 @@ function WeakVsStrongSvg() {
 
       {/* Left: Weak Induction */}
       <rect x="14" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="30" y="33" fontSize="11.8" fontWeight="700" fill="var(--accent)">
-        A. Weak Induction: Single-Step Lookback (k → k + 1)
+      <text x="30" y="33" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        A. Weak Induction: Single-Step (k → k + 1)
       </text>
       <text x="30" y="50" fontSize="9.8" fill="var(--text-muted)">
         IH gives ONLY P(k) to prove P(k + 1)
       </text>
 
       {[
-        { lbl: 'P(b)', x: 34, active: false },
-        { lbl: '...', x: 108, active: false },
-        { lbl: 'P(k−1)', x: 176, active: false },
-        { lbl: 'P(k)', x: 254, active: true },
-        { lbl: 'P(k+1)', x: 326, active: true },
+        { lbl: 'P(b)', x: 26, w: 62, active: false },
+        { lbl: '···', x: 99, w: 50, active: false },
+        { lbl: 'P(k−1)', x: 160, w: 72, active: false },
+        { lbl: 'P(k)', x: 243, w: 62, active: true },
+        { lbl: 'P(k+1)', x: 316, w: 72, active: true },
       ].map((n) => (
         <g key={`w-${n.lbl}`}>
           <rect
             x={n.x}
             y="84"
-            width="58"
+            width={n.w}
             height="36"
             rx="6"
             fill={n.active ? 'var(--accent-soft)' : 'var(--bg-subtle)'}
@@ -125,10 +125,10 @@ function WeakVsStrongSvg() {
             strokeWidth="1.4"
           />
           <text
-            x={n.x + 29}
+            x={n.x + n.w / 2}
             y="106"
             textAnchor="middle"
-            fontSize="10"
+            fontSize="9.6"
             fontWeight="700"
             fontFamily="var(--font-mono)"
             fill="var(--text)"
@@ -137,7 +137,7 @@ function WeakVsStrongSvg() {
           </text>
         </g>
       ))}
-      <path d="M 283 84 C 283 62, 355 62, 355 81" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ws-arr-accent)" />
+      <path d="M 274 84 C 274 62, 352 62, 352 81" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ws-arr-accent)" />
       <text x="207" y="156" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Great for sums ∑, products, 2ⁿ &gt; n², +1 increments
       </text>
@@ -152,17 +152,17 @@ function WeakVsStrongSvg() {
       </text>
 
       {[
-        { lbl: 'P(b)', x: 438 },
-        { lbl: 'P(⌊k/2⌋)', x: 510 },
-        { lbl: 'P(k−3)', x: 590 },
-        { lbl: 'P(k)', x: 662 },
-        { lbl: 'P(k+1)', x: 734 },
+        { lbl: 'P(b)', x: 432, w: 58 },
+        { lbl: 'P(⌊k/2⌋)', x: 500, w: 80 },
+        { lbl: 'P(k−3)', x: 590, w: 68 },
+        { lbl: 'P(k)', x: 668, w: 54 },
+        { lbl: 'P(k+1)', x: 732, w: 64 },
       ].map((n, idx) => (
         <g key={`s-${n.lbl}`}>
           <rect
             x={n.x}
             y="84"
-            width="62"
+            width={n.w}
             height="36"
             rx="6"
             fill={idx === 4 ? 'var(--ok-soft)' : 'var(--teal-soft)'}
@@ -170,10 +170,10 @@ function WeakVsStrongSvg() {
             strokeWidth="1.4"
           />
           <text
-            x={n.x + 31}
+            x={n.x + n.w / 2}
             y="106"
             textAnchor="middle"
-            fontSize="9.5"
+            fontSize="9.3"
             fontWeight="700"
             fontFamily="var(--font-mono)"
             fill="var(--text)"
@@ -182,8 +182,8 @@ function WeakVsStrongSvg() {
           </text>
         </g>
       ))}
-      <path d="M 541 84 C 570 55, 730 55, 765 81" fill="none" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#ws-arr-ok)" />
-      <path d="M 621 84 C 650 64, 730 64, 765 81" fill="none" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#ws-arr-ok)" />
+      <path d="M 540 84 C 570 55, 728 55, 764 81" fill="none" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#ws-arr-ok)" />
+      <path d="M 624 84 C 654 64, 728 64, 764 81" fill="none" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#ws-arr-ok)" />
       <text x="613" y="156" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Essential for MergeSort T(n/2), prime factoring, postage
       </text>
@@ -252,7 +252,7 @@ function StructuralInductionTreeSvg() {
       </text>
 
       <rect x="636" y="142" width="154" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="713" y="164" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="713" y="164" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Base: Lit(n), Var(x)
       </text>
       <text x="713" y="180" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
@@ -306,28 +306,88 @@ export const inductionAndStructuralProofsTopic: Topic = {
           takeaway:
             'Weak Induction proves P(n) for every integer n ≥ b by anchoring one Base Case P(b) and proving the universal implication ∀k ≥ b, P(k) ⇒ P(k + 1) without circularity.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              {/* Zero-Jargon Induction Terms + Concrete Trace */}
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  padding: '0.58rem 0.78rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.4rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ marginBottom: 0, color: 'var(--accent)' }}>
+                  Core Terms &amp; Concrete Trace: 1 + 2 + ··· + n = n(n + 1)/2
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: '0.35rem 0.7rem',
+                    fontSize: '0.76rem',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Base Case <span className="mono">P(n₀)</span>:</strong> prove the claim directly at the
+                    smallest starting integer <span className="mono">n₀</span> (knocks down domino 1).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Inductive Hypothesis (IH):</strong> temporarily assume <span className="mono">P(k)</span>{' '}
+                    holds for one fixed <span className="mono">k ≥ n₀</span>.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Inductive Step <span className="mono">P(k) ⇒ P(k+1)</span>:</strong> use IH to deduce the
+                    next domino <span className="mono">k + 1</span> falls too.
+                  </div>
+                </div>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: '0.75rem',
+                    color: 'var(--text)',
+                    borderTop: '1px solid var(--border)',
+                    paddingTop: '0.32rem',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '0.4rem 1rem',
+                  }}
+                >
+                  <span>
+                    <strong>n = 1 (base):</strong> 1 = 1·2/2 = 1 ✓
+                  </span>
+                  <span>
+                    <strong>n = 2:</strong> (1) + 2 = 3 = 2·3/2 ✓
+                  </span>
+                  <span>
+                    <strong>n = 3:</strong> (1 + 2) + 3 = 6 = 3·4/2 ✓
+                  </span>
+                </div>
+              </div>
+
               <WeakInductionDominoSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">1. Why Assuming the Inductive Hypothesis (IH) Is Not Circular</div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Why Assuming the IH Is Not Circular</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       You are <em>not</em> assuming <MathFormula tex="\forall n, P(n)" />! In the Inductive Step,{' '}
-                      <MathFormula tex="k \ge b" /> is one arbitrary fixed integer, and you prove the{' '}
-                      <strong>implication</strong> <MathFormula tex="P(k) \Rightarrow P(k + 1)" /> directly: assume{' '}
-                      <MathFormula tex="P(k)" /> holds for that <MathFormula tex="k" />, then deduce{' '}
+                      <MathFormula tex="k \ge n_0" /> is one arbitrary fixed integer, and you prove the{' '}
+                      <strong>implication</strong> <MathFormula tex="P(k) \Rightarrow P(k + 1)" />: assume{' '}
+                      <MathFormula tex="P(k)" /> holds for that single <MathFormula tex="k" />, then deduce{' '}
                       <MathFormula tex="P(k + 1)" />.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Worked Template: Sum of First n Integers
+                      2. General Step: Sum of First n Integers
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Let <MathFormula tex="P(n): \sum_{i=1}^{n} i = \frac{n(n+1)}{2}" />. <strong>Base (<MathFormula tex="n=1" />):</strong>{' '}
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Let <MathFormula tex="P(n): \sum_{i=1}^{n} i = \frac{n(n+1)}{2}" />. <strong>Base (<MathFormula tex="n_0=1" />):</strong>{' '}
                       <MathFormula tex="1 = \frac{1\cdot 2}{2}" /> ✓. <strong>Step:</strong>{' '}
                       <MathFormula tex="\sum_{i=1}^{k+1} i = \left(\sum_{i=1}^k i\right) + (k+1) \stackrel{\text{IH}}{=} \frac{k(k+1)}{2} + (k+1) = \frac{(k+1)(k+2)}{2}" /> ✓.
                     </p>
@@ -339,14 +399,25 @@ export const inductionAndStructuralProofsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the Base Case does not need to be <MathFormula tex="n = 0" /> or{' '}
-                <MathFormula tex="n = 1" />: to prove <MathFormula tex="2^n &gt; n^2" /> for all{' '}
-                <MathFormula tex="n \ge 5" />, the Base Case is <MathFormula tex="n = 5" /> (<MathFormula tex="32 &gt; 25" />),
-                and the Inductive Step runs for <MathFormula tex="k \ge 5" />.
+                Induction feels magical the first time because it proves infinitely many statements in just two finite
+                steps—like lining up an endless row of dominoes. The <strong>Base Case</strong>{' '}
+                <MathFormula tex="P(n_0)" /> physically pushes over the first domino. The <strong>Inductive Step</strong>{' '}
+                <MathFormula tex="\forall k \ge n_0,\, P(k) \Rightarrow P(k + 1)" /> checks that every domino stands close
+                enough to knock down the very next one. Once both are true, <MathFormula tex="P(n_0)" /> triggers{' '}
+                <MathFormula tex="P(n_0+1)" />, which triggers <MathFormula tex="P(n_0+2)" />, forever!
+              </p>
+              <p>
+                Look at the concrete trace above for <MathFormula tex="n = 1, 2, 3" />: notice we did not recompute{' '}
+                <span className="mono">1 + 2</span> from scratch at <span className="mono">n = 3</span>—we reused the
+                previous row’s verified answer <span className="mono">3</span> and added <span className="mono">3</span>.
+                That reuse is literally the <strong>Inductive Hypothesis (IH)</strong> in action! Also note that the
+                starting point <MathFormula tex="n_0" /> need not be 0 or 1: to prove{' '}
+                <MathFormula tex="2^n &gt; n^2" /> for all <MathFormula tex="n \ge 5" />, simply set{' '}
+                <MathFormula tex="n_0 = 5" /> (<MathFormula tex="32 &gt; 25" />).
               </p>
               <Callout kind="invariant" title="Proving Loop Invariants = Weak Induction on Iteration Count">
-                Every loop-invariant proof in algorithms (Ch. 1 of Algorithms) is literally Weak Mathematical Induction on
-                the iteration counter <MathFormula tex="t = 0, 1, 2, \dots" />: <em>Initialization</em> is the Base Case{' '}
+                Every loop-invariant proof in algorithms is literally Weak Mathematical Induction on the iteration
+                counter <MathFormula tex="t = 0, 1, 2, \dots" />: <em>Initialization</em> is the Base Case{' '}
                 <MathFormula tex="P(0)" />, and <em>Maintenance</em> is the Inductive Step{' '}
                 <MathFormula tex="P(t) \Rightarrow P(t + 1)" />!
               </Callout>
@@ -378,34 +449,36 @@ export const inductionAndStructuralProofsTopic: Topic = {
             'An inductive proof fails if either (1) the Base Case is false/skipped, or (2) the Inductive Step silently breaks at a boundary like k = 1 ⇒ k + 1 = 2.',
           visual: (
             <div className="lab-grid-2" style={{ alignItems: 'start' }}>
-              <Derivation
-                title="Dissecting Pólya’s Horse Fallacy: Where P(k) ⇒ P(k + 1) Breaks"
-                revealAllByDefault={false}
-                steps={[
-                  {
-                    label: 'Base Case P(1): True!',
-                    tex: '|H| = 1 \\implies \\text{all horses in } H \\text{ share 1 color } \\checkmark',
-                    note: 'A singleton set {h₁} trivially contains only one color. No bug yet.',
-                  },
-                  {
-                    label: 'Claimed Inductive Step P(k) ⇒ P(k + 1)',
-                    tex: 'A = \\{h_1, \\dots, h_k\\}, \\; B = \\{h_2, \\dots, h_{k+1}\\} \\implies |A|=|B|=k',
-                    note: 'By IH on k, all horses in A have one color, and all horses in B have one color.',
-                  },
-                  {
-                    label: 'Hidden Assumption: Overlap A ∩ B ≠ ∅',
-                    tex: 'A \\cap B = \\{h_2, \\dots, h_k\\} \\;\\text{links } h_1 \\text{ and } h_{k+1} \\; (\\text{ONLY if } k \\ge 2!)',
-                    note: 'For k ≥ 2, A ∩ B has size k − 1 ≥ 1, so the middle horses glue A and B to the same color.',
-                  },
-                  {
-                    label: 'Failure at k = 1 ⇒ k + 1 = 2 (⊥)',
-                    tex: 'k = 1 \\implies A = \\{h_1\\},\\; B = \\{h_2\\} \\implies A \\cap B = \\emptyset!',
-                    note: 'The chain snaps right after P(1)! Because P(1) does NOT imply P(2), P(2), P(3), … are never proven.',
-                  },
-                ]}
-              />
+              <div style={{ minWidth: 0 }}>
+                <Derivation
+                  title="Dissecting Pólya’s Horse Fallacy: Where P(k) ⇒ P(k + 1) Breaks"
+                  revealAllByDefault={false}
+                  steps={[
+                    {
+                      label: 'Base Case P(1): True!',
+                      tex: '|H| = 1 \\implies \\text{all horses in } H \\text{ share 1 color } \\checkmark',
+                      note: 'A singleton set {h₁} trivially contains only one color. No bug yet.',
+                    },
+                    {
+                      label: 'Claimed Inductive Step P(k) ⇒ P(k + 1)',
+                      tex: 'A = \\{h_1, \\dots, h_k\\}, \\; B = \\{h_2, \\dots, h_{k+1}\\} \\implies |A|=|B|=k',
+                      note: 'By IH on k, all horses in A have one color, and all horses in B have one color.',
+                    },
+                    {
+                      label: 'Hidden Assumption: Overlap A ∩ B ≠ ∅',
+                      tex: 'A \\cap B = \\{h_2, \\dots, h_k\\} \\;\\text{links } h_1 \\text{ and } h_{k+1} \\; (\\text{ONLY if } k \\ge 2!)',
+                      note: 'For k ≥ 2, A ∩ B has size k − 1 ≥ 1, so the middle horses glue A and B to the same color.',
+                    },
+                    {
+                      label: 'Failure at k = 1 ⇒ k + 1 = 2 (⊥)',
+                      tex: 'k = 1 \\implies A = \\{h_1\\},\\; B = \\{h_2\\} \\implies A \\cap B = \\emptyset!',
+                      note: 'The chain snaps right after P(1)! Because P(1) does NOT imply P(2), P(2), P(3), … are never proven.',
+                    },
+                  ]}
+                />
+              </div>
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Two Classic Software/Math Induction Bugs
                   </div>
@@ -434,10 +507,18 @@ export const inductionAndStructuralProofsTopic: Topic = {
           notes: (
             <>
               <p>
-                George Pólya’s "All Horses Are the Same Color" paradox is the single best litmus test for induction rigor:
-                every line of the step looks airtight for "generic <MathFormula tex="k" />", yet fails when{' '}
-                <MathFormula tex="k" /> equals the base value <MathFormula tex="1" />! Always verify explicitly that your
-                inductive step covers the <em>very first</em> transition out of your base cases.
+                George Pólya’s “All Horses Are the Same Color” paradox is the single best stress test for your proof
+                instincts. Read lines 1 through 3 quickly and everything sounds airtight—because our brains naturally
+                picture <MathFormula tex="k = 5" /> or <MathFormula tex="k = 10" /> horses where two overlapping subsets
+                obviously share middle horses. The trap springs at the tiny boundary <MathFormula tex="k = 1" />,
+                where <MathFormula tex="A = \{h_1\}" /> and <MathFormula tex="B = \{h_2\}" /> are completely disjoint!
+              </p>
+              <p>
+                Develop one lifelong debugging habit for every induction proof you read or write: plug your smallest
+                base value <MathFormula tex="n_0" /> directly into the inductive step and literally trace the very first
+                transition <MathFormula tex="P(n_0) \Rightarrow P(n_0 + 1)" />. If a division by zero, an empty overlap,
+                or a missing element sneaks in at that seam, you will catch it immediately—long before it turns into an
+                off-by-one bug in production code!
               </p>
             </>
           ),
@@ -456,29 +537,30 @@ export const inductionAndStructuralProofsTopic: Topic = {
               <WeakVsStrongSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Prime Factorization Existence (n ≥ 2)</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       <strong>Base:</strong> <MathFormula tex="n = 2" /> is prime ✓. <strong>Step:</strong> Assume all{' '}
                       <MathFormula tex="2 \le j \le k" /> factor into primes. For <MathFormula tex="k + 1" />, either it
                       is prime (done) or <MathFormula tex="k + 1 = a \cdot b" /> with{' '}
-                      <MathFormula tex="2 \le a, b \le k" />. Since <MathFormula tex="a, b" /> are <em>far smaller</em>{' '}
-                      than <MathFormula tex="k" />, Strong IH factors both <MathFormula tex="a" /> and{' '}
+                      <MathFormula tex="2 \le a, b \le k" />. Since <MathFormula tex="a, b" /> are strictly smaller than{' '}
+                      <MathFormula tex="k + 1" />, Strong IH factors both <MathFormula tex="a" /> and{' '}
                       <MathFormula tex="b" />, so their product factors <MathFormula tex="k + 1" />!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. MergeSort Recurrence &amp; Multi-Base Postage
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Divide-and-conquer recurrences like MergeSort{' '}
-                      <MathFormula tex="T(n) = T(\lfloor n/2 \rfloor) + T(\lceil n/2 \rceil) + cn" /> jump back to{' '}
-                      <MathFormula tex="\approx n/2" />, not <MathFormula tex="n - 1" />! Similarly, proving{' '}
-                      <MathFormula tex="n \ge 12" /> cents from 4¢ and 5¢ stamps jumps back by 4 (<MathFormula tex="P(k-3) \Rightarrow P(k+1)" />),
-                      requiring <strong>4 base cases</strong> (<MathFormula tex="12, 13, 14, 15" />).
+                      MergeSort{' '}
+                      <MathFormula tex="T(n) = T(\lfloor n/2 \rfloor) + T(\lceil n/2 \rceil) + cn" /> jumps back to{' '}
+                      <MathFormula tex="\approx n/2" />, not <MathFormula tex="n - 1" />! Similarly, forming{' '}
+                      <MathFormula tex="n \ge 12" /> cents from 4¢ and 5¢ stamps jumps back by 4 (
+                      <MathFormula tex="P(k-3) \Rightarrow P(k+1)" />), requiring <strong>4 base cases</strong>:{' '}
+                      <span className="mono">12=4+4+4, 13=4+4+5, 14=4+5+5, 15=5+5+5</span>.
                     </p>
                   </div>
                 </Fragment>
@@ -488,16 +570,21 @@ export const inductionAndStructuralProofsTopic: Topic = {
           notes: (
             <>
               <p>
-                A frequent question: <em>"Is Strong Induction a stronger axiom than Weak Induction?"</em> No! Defining{' '}
-                <MathFormula tex="Q(k) \equiv \forall j \in [b..k],\, P(j)" /> turns any Strong Induction proof of{' '}
-                <MathFormula tex="P" /> into a Weak Induction proof of <MathFormula tex="Q" />. "Strong" refers purely to
-                the richer Inductive Hypothesis available inside the step.
+                A very common question when learning Strong Induction is: <em>“Wait—isn’t Strong Induction cheating by
+                assuming way more inside the step?”</em> Not at all! Think of dominoes again: by the time you are
+                checking whether domino <MathFormula tex="k + 1" /> falls, <em>every</em> earlier domino from{' '}
+                <MathFormula tex="n_0" /> through <MathFormula tex="k" /> has already toppled—not just domino{' '}
+                <MathFormula tex="k" />. Mathematically, defining{' '}
+                <MathFormula tex="Q(k) \equiv \forall j \in [n_0..k],\, P(j)" /> converts any Strong Induction proof of{' '}
+                <MathFormula tex="P" /> into an ordinary Weak Induction proof of <MathFormula tex="Q" />.
               </p>
               <p>
-                Remember the <strong>Lookback Rule</strong> for Strong Induction: if your inductive step reaches back{' '}
-                <MathFormula tex="d" /> steps (e.g., Fibonacci <MathFormula tex="F(k+1) = F(k) + F(k-1)" /> reaches back{' '}
-                <MathFormula tex="d=2" />, or 4¢ stamps reach back <MathFormula tex="d=4" />), you MUST verify{' '}
-                <MathFormula tex="d" /> consecutive base cases so the lookback never lands below the domain floor!
+                Also remember the <strong>Lookback Rule</strong>: whenever your step jumps backward by{' '}
+                <MathFormula tex="d" /> positions (like Fibonacci jumping back <MathFormula tex="d = 2" />, or 4¢ stamps
+                jumping back <MathFormula tex="d = 4" />), you must verify <MathFormula tex="d" /> consecutive base
+                cases so your lookback never reaches below the starting threshold <MathFormula tex="n_0" />. Note that
+                Step 3 of Euclid’s prime proof (Section 2.1.2) is now completely justified too: every{' '}
+                <MathFormula tex="N &gt; 1" /> factors into primes, so it has at least one prime divisor!
               </p>
             </>
           ),
@@ -520,7 +607,22 @@ export const inductionAndStructuralProofsTopic: Topic = {
           takeaway:
             'The Well-Ordering Principle (WOP) states every nonempty subset of ℕ has a minimum element; it is logically equivalent to Induction and proves loop termination via a strictly decreasing variant in ℕ.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  padding: '0.52rem 0.78rem',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Definitions:</strong>{' '}
+                <strong>Well-Ordering Principle (WOP)</strong> = every nonempty subset of the natural numbers{' '}
+                <span className="mono">ℕ = {'{0, 1, 2, …}'}</span> has a single smallest element.{' '}
+                <strong>Loop Variant</strong> = a non-negative integer expression computed from loop variables that{' '}
+                <em>strictly decreases</em> on every iteration—proving the loop must stop.
+              </div>
               <StateTrace
                 title="Proving Euclidean Algorithm gcd(42, 18) Terminates via a Well-Ordered Variant V = b ∈ ℕ"
                 columns={['Variable / Variant', 'State', 'WOP Transition']}
@@ -559,21 +661,28 @@ export const inductionAndStructuralProofsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the <strong>Well-Ordering Principle (`WOP`)</strong> also reframes the irrationality of{' '}
-                <MathFormula tex="\sqrt{2}" /> without ever mentioning <MathFormula tex="\gcd" />: suppose{' '}
-                <MathFormula tex="\sqrt{2} \in \mathbb{Q}" />, and let{' '}
+                The Well-Ordering Principle (WOP) sounds almost painfully obvious: pick any nonempty bag of natural
+                numbers <MathFormula tex="\{0, 1, 2, \dots\}" />, and there must be a smallest number in that bag. Yet
+                that tiny fact is logically equivalent to both Weak and Strong Induction—and gives you an effortless way
+                to prove both impossibility theorems and <code>while</code>-loop termination!
+              </p>
+              <p>
+                For example, here is a second proof that <MathFormula tex="\sqrt{2} \notin \mathbb{Q}" /> without even
+                mentioning <MathFormula tex="\gcd" />: suppose <MathFormula tex="\sqrt{2} \in \mathbb{Q}" />, and put
+                every valid positive denominator into{' '}
                 <MathFormula tex="S = \{b \in \mathbb{Z}^+ \mid \exists a \in \mathbb{Z}^+,\, a^2 = 2b^2\}" />. Since{' '}
-                <MathFormula tex="S \neq \emptyset" />, by `WOP` choose the <em>smallest</em> denominator{' '}
+                <MathFormula tex="S \neq \emptyset" />, WOP picks the <em>smallest</em> denominator{' '}
                 <MathFormula tex="b_0 \in S" /> (with partner <MathFormula tex="a_0" />). Because <MathFormula tex="a_0" />{' '}
-                is even (<MathFormula tex="a_0 = 2k" />), <MathFormula tex="b_0^2 = 2k^2" /> so <MathFormula tex="b_0" />{' '}
-                is also even (<MathFormula tex="b_0 = 2m" />), yielding <MathFormula tex="k^2 = 2m^2" />—meaning{' '}
-                <MathFormula tex="m = b_0 / 2 \in S" /> with <MathFormula tex="m &lt; b_0" />, contradicting minimality!
+                is even (<MathFormula tex="a_0 = 2k" />), <MathFormula tex="b_0^2 = 2k^2" /> forces{' '}
+                <MathFormula tex="b_0 = 2m" />, giving <MathFormula tex="k^2 = 2m^2" />—so{' '}
+                <MathFormula tex="m = b_0 / 2 \in S" /> is strictly smaller than <MathFormula tex="b_0" />, contradicting
+                minimality!
               </p>
               <Callout kind="pitfall" title="Floating-Point Termination Bug">
                 Using a floating-point variable <code>x &gt; 0</code> updated by <code>x *= 0.5</code> is{' '}
                 <em>not</em> well-ordered in mathematical <MathFormula tex="\mathbb{R}^+" /> (and in IEEE 754 can stall
-                on subnormals or precision rounding if adding/subtracting small deltas). Always prove termination with a
-                bounded integer or lexicographic <MathFormula tex="\mathbb{N}^k" /> variant!
+                when adding/subtracting small deltas loses precision). Always prove termination using an integer or
+                lexicographic <MathFormula tex="\mathbb{N}^k" /> loop variant!
               </Callout>
             </>
           ),
@@ -619,10 +728,12 @@ export const inductionAndStructuralProofsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice Option B’s trap: if you only prove <MathFormula tex="n = 8" />, then at{' '}
-                <MathFormula tex="k + 1 = 9" /> your lookback asks for <MathFormula tex="P(6)" />—which is false! Option
-                C fails at <MathFormula tex="n = 4" /> and <MathFormula tex="n = 7" />, and Option D over-proves (you could
-                also use 5 base cases with +5¢ steps, or 3 base cases with +3¢ steps—3 is minimal for +3¢).
+                Use the Lookback Rule to sanity-check every option! Because adding a 3¢ coin jumps forward by 3, the
+                inductive step reaches back to <MathFormula tex="k - 2 = (k + 1) - 3" />. Option B (only{' '}
+                <MathFormula tex="n = 8" />) leaves the domain floor uncovered: at <MathFormula tex="n = 9" /> it reaches
+                outside <MathFormula tex="n \ge 8" /> to <MathFormula tex="P(6)" />, and at <MathFormula tex="n = 10" />{' '}
+                it asks for <MathFormula tex="P(7)" />, which genuinely cannot be made from 3¢ and 5¢ coins! Proving the
+                three consecutive base cases 8, 9, and 10 cleanly seals the 3-step lookback window.
               </p>
             </>
           ),
@@ -655,11 +766,27 @@ export const inductionAndStructuralProofsTopic: Topic = {
           takeaway:
             'Structural Induction proves a property P across an inductively defined set (lists, binary trees, ASTs, grammars) by proving P on every base constructor and showing every recursive constructor preserves P given the IH on its immediate children.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  padding: '0.52rem 0.78rem',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Definitions:</strong>{' '}
+                <strong>ADT (Algebraic Data Type)</strong> = a data type defined by a closed list of constructors—some
+                atomic base cases and some recursive combinations (like a Rust <code>enum</code> or TypeScript union).{' '}
+                <strong>AST (Abstract Syntax Tree)</strong> = the tree built by a parser for code/math expressions: leaves
+                are literals/variables (<span className="mono">3, x</span>) and internal nodes are operators (
+                <span className="mono">Add, Mul</span>).
+              </div>
               <StructuralInductionTreeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Connection to Strong Induction on AST Depth</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Why is Structural Induction sound? Every finite <strong>AST</strong> node has strictly greater
@@ -670,15 +797,14 @@ export const inductionAndStructuralProofsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       2. Where Computer Science Uses Structural Induction Daily
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Compilers prove optimizer passes preserve program semantics across every expression{' '}
-                      <code>Expr</code>; programming-language designers prove Type Safety (Progress + Preservation) by
-                      induction on typing derivations; parsers prove balanced-bracket invariants on context-free
-                      grammars.
+                      Compilers prove optimizer passes preserve program behavior across every expression{' '}
+                      <code>Expr</code>; language designers prove Type Safety (no undefined crashes at runtime) by
+                      induction on typing rules; parsers prove balanced-bracket invariants on context-free grammars.
                     </p>
                   </div>
                 </Fragment>
@@ -688,13 +814,23 @@ export const inductionAndStructuralProofsTopic: Topic = {
           notes: (
             <>
               <p>
-                Rod Burstall (1969) popularized Structural Induction in computer science specifically to reason about
-                recursive functions over Lisp lists and expression trees without translating every tree into a clumsy
-                integer encoding first.
+                Up to now, every induction proof marched along the number line <MathFormula tex="0, 1, 2, \dots" />.
+                Real programs, however, are full of branching structures: linked lists, JSON documents, binary search
+                trees, and parsed expressions. You <em>could</em> translate every tree into its integer height and run
+                Strong Induction on height, but that forces clumsy bookkeeping (“let <MathFormula tex="T_L" /> have
+                height <MathFormula tex="h_1 \le h - 1" />”).
+              </p>
+              <p>
+                <strong>Structural Induction</strong>—popularized by Rod Burstall in 1969—lets you mirror the shape of
+                the data type directly! Write one base case for each non-recursive constructor (like{' '}
+                <code>Lit(n)</code> or <code>Var(x)</code>) and one inductive case for each recursive constructor (like{' '}
+                <code>Add(e₁, e₂)</code>), where you get the Inductive Hypothesis on each immediate child for free. Think
+                of it as the proof twin of recursive pattern matching: the exact same <code>match</code> arms you write
+                to compute over a tree become the proof cases showing your function is correct!
               </p>
               <Callout kind="invariant" title="Well-Foundedness Requirement: Finite Trees Only">
-                Structural Induction applies to <em>inductive</em> (finite, well-founded) data structures built bottom-up
-                from base constructors. Infinite streams or cyclic pointer graphs lack base leaves and require{' '}
+                Structural Induction works on <em>inductive</em> (finite, acyclic) data structures built bottom-up from
+                base constructors. Infinite streams or cyclic pointer graphs have no bottom leaves and require{' '}
                 <em>coinduction</em> (bisimulation) instead!
               </Callout>
             </>
@@ -790,16 +926,21 @@ export const inductionAndStructuralProofsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <MathFormula tex="L(T) = I(T) + 1" /> matters in systems and algorithms: in a binary expression
-                tree or Huffman tree with <MathFormula tex="n" /> leaves (symbols), there are always{' '}
-                <MathFormula tex="n - 1" /> internal operators and <MathFormula tex="2n - 1" /> total nodes—fixing the
-                exact memory allocation budget up front!
+                Test the full-binary-tree theorem on two tiny trees right now so it sticks in your memory. A single leaf
+                has 1 leaf and 0 internal nodes (<span className="mono">1 = 0 + 1</span>). Join two leaves under one
+                root and you get 2 leaves and 1 internal node (<span className="mono">2 = 1 + 1</span>). Attach another
+                leaf under a new root and you get 3 leaves and 2 internal nodes (<span className="mono">3 = 2 + 1</span>).
+                In systems code—such as Huffman coding trees or AST arena allocators—knowing a full tree with{' '}
+                <MathFormula tex="n" /> leaves always contains exactly <MathFormula tex="n - 1" /> internal nodes and{' '}
+                <MathFormula tex="2n - 1" /> total nodes lets you pre-allocate a single flat array with zero dynamic
+                re-allocations!
               </p>
               <p>
-                In real compilers, constant folding (plus algebraic identities like <code>Mul(e, Lit(0)) -&gt; Lit(0)</code>)
-                is proven sound by this exact structural induction pattern—just remember in languages with side effects
-                or division-by-zero, <code>Mul(div_by_zero(), Lit(0))</code> is <em>not</em> sound to fold away unless
-                expressions are pure!
+                Now look at <code>const_fold</code> right below it: notice how the proof mirrors the Python{' '}
+                <code>match</code> statement line for line! Base cases return unchanged; recursive cases apply the IH
+                to both subtrees, then verify the combined node produces the exact same value. In real compilers, watch
+                out for impure expressions or division by zero: folding <code>Mul(div_by_zero(), Lit(0))</code> into{' '}
+                <code>Lit(0)</code> silently hides a crash unless the sub-expression is pure!
               </p>
             </>
           ),
@@ -850,7 +991,7 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. The Generalization Paradox</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Strengthening an invariant adds proof work in the Base Case, <strong>but gives you a much
@@ -862,7 +1003,7 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       2. Recursive Tree Broadcast / Aggregate Protocols
                     </div>
@@ -880,10 +1021,20 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
           notes: (
             <>
               <p>
-                Strengthening the Inductive Hypothesis is the #1 skill separating routine textbook exercises from real
-                systems verification. Whenever your Inductive Step gets stuck with an expression like{' '}
-                <MathFormula tex="f(x, y)" /> where your `IH` only covers <MathFormula tex="f(x, 0)" />, quantify over{' '}
-                <MathFormula tex="\forall y" />!
+                Strengthening the Inductive Hypothesis feels totally backwards at first: if you are already stuck
+                proving a statement, why on earth would proving an even <em>bigger</em> statement make life easier? The
+                secret is that the statement appears on <strong>both sides</strong> of the implication{' '}
+                <MathFormula tex="P(k) \Rightarrow P(k + 1)" />. Tightening <MathFormula tex="P" /> makes the right side
+                slightly harder to prove, yes—but it simultaneously hands you a much stronger assumption on the left!
+              </p>
+              <p>
+                Trace <code>rev_acc([1, 2], [])</code> by hand to see the mismatch immediately: step 1 calls{' '}
+                <code>rev_acc([2], [1])</code>, and step 2 calls <code>rev_acc([], [2, 1])</code>. The accumulator
+                changes from <code>[]</code> to <code>[1]</code> to <code>[2, 1]</code>! If your theorem only mentions{' '}
+                <code>acc = []</code>, your IH goes completely silent on the very first recursive call. Adding{' '}
+                <MathFormula tex="\forall \text{acc}" /> lets the IH match <em>every</em> call seamlessly, and you
+                simply plug in <code>acc = []</code> as the final one-line corollary. That same trick is the #1 skill
+                behind real compiler, algorithm, and distributed-protocol verification!
               </p>
             </>
           ),
@@ -929,8 +1080,13 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
           notes: (
             <>
               <p>
-                Notice how cleanly the algebra locks together once <MathFormula tex="\forall \text{acc}" /> is in the
-                hypothesis—literally one substitution per recursive call!
+                Notice how cleanly the algebra locks together once <MathFormula tex="\forall \text{acc}" /> sits inside
+                your Inductive Hypothesis! Start with the inner call: by IH on <MathFormula tex="T_L" /> with
+                accumulator <span className="mono">acc + 1</span>, you get{' '}
+                <span className="mono">size(T_L) + acc + 1</span>. Feed that directly into the outer call: by IH on{' '}
+                <MathFormula tex="T_R" />, you get{' '}
+                <span className="mono">size(T_R) + size(T_L) + acc + 1 = size(Node(T_L, T_R)) + acc</span>—literally one
+                substitution per recursive call!
               </p>
             </>
           ),
@@ -963,16 +1119,19 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
           takeaway:
             'Modern formal verification automates and kernel-checks Chapter 2 induction: Lean 4/Rocq enforce structural recursion on ASTs, Dafny checks WOP termination metrics via SMT, and TLA+ scales IH strengthening to distributed protocols.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.55rem 0.75rem', fontSize: '0.82rem' }}>
-                <strong>From Paper Proofs to Machine-Checked Kernels:</strong> Every modern verifier enforces the same
-                two laws from this chapter—a valid <strong>Inductive Hypothesis (IH)</strong> on smaller structures
-                and a <strong>Well-Ordering Principle (WOP)</strong> termination argument so no circular proof can slip
-                through.
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.55rem 0.78rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                <strong style={{ color: 'var(--text)' }}>Plain-English Tool Primer:</strong>{' '}
+                <strong>Lean 4 &amp; Rocq</strong> (formerly Coq) are <em>proof assistants</em>—programming languages
+                with a tiny trusted math kernel that rejects even a one-symbol slip. <strong>Dafny</strong> is a{' '}
+                <em>verification-aware coding language</em> whose built-in <strong>SMT solver</strong> (Z3, an automated
+                logic engine) checks invariants and loop termination behind the scenes. <strong>TLA+</strong> is a
+                specification language for modeling distributed systems and checking safety invariants across every
+                possible message interleaving.
               </div>
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Lean 4 &amp; Rocq (Coq): AST Proofs</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Dependent type theories check structural induction on <code>inductive</code> types directly in a
@@ -983,20 +1142,20 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Dafny &amp; SMT Solvers (Z3)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Verification-aware languages like <strong>Dafny</strong> compile Weak/Strong Induction
-                      conditions and <code>decreases</code> termination measures (WOP on{' '}
-                      <MathFormula tex="\mathbb{N}^k" />) into logic formulas discharged automatically by{' '}
+                      In <strong>Dafny</strong>, programmers write normal code plus <code>invariant</code> and{' '}
+                      <code>decreases</code> clauses (WOP loop variants on <MathFormula tex="\mathbb{N}^k" />). Those
+                      conditions compile into logic formulas discharged automatically by{' '}
                       <strong>Satisfiability Modulo Theories (SMT)</strong> solvers such as Z3.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       3. TLA+ Inductive Invariants
                     </div>
@@ -1015,20 +1174,27 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
           notes: (
             <>
               <p>
-                Notice how every real-world verification stack directly implements the concepts in Chapter 2:
+                Every technique you just learned on paper—base cases, inductive steps, Well-Ordering variants, structural
+                recursion on ASTs, and IH strengthening—powers the industrial verification tools protecting real cloud
+                services, compilers, and cryptographic libraries today.
               </p>
               <ul>
                 <li>
-                  <strong>Structural Termination Checking:</strong> Lean 4 and Rocq reject recursive functions unless
-                  every recursive call operates on a structurally smaller subterm (or an explicit{' '}
-                  <code>termination_by</code> measure in <MathFormula tex="\mathbb{N}" />), preventing non-terminating
-                  "proofs" of <code>False</code> (Curry–Howard correspondence!).
+                  <strong>Structural Termination Checking (Lean 4 / Rocq):</strong> Proof assistants reject recursive
+                  functions unless every recursive call operates on a structurally smaller subterm (or provides an
+                  explicit decreasing measure in <MathFormula tex="\mathbb{N}" />). Without that rule, you could write{' '}
+                  <code>def loop() = loop()</code> as a fake infinite “proof” of <code>False</code>!
                 </li>
                 <li>
-                  <strong>Why TLA+ Requires IH Strengthening:</strong> A raw safety spec like "two nodes never hold the
-                  leader lease simultaneously" is almost never inductive on its own (<MathFormula tex="Inv \land Next \Rightarrow Inv'" />{' '}
-                  fails from unreachable states); engineers strengthen <MathFormula tex="Inv" /> with quorum and term
-                  constraints until the single-step induction closes!
+                  <strong>Automated Proof Checking (Dafny / SMT):</strong> Instead of manually proving every algebra
+                  line, Dafny checks that your loop invariant holds at entry (Base) and after one body step (Step), and
+                  hands the arithmetic to Z3.
+                </li>
+                <li>
+                  <strong>Distributed Systems (TLA+):</strong> A raw safety goal like “never two leaders at once” is
+                  rarely inductive alone (<MathFormula tex="Inv \land Next \Rightarrow Inv'" /> fails from weird
+                  synthetic states). Engineers strengthen <MathFormula tex="Inv" /> with quorum and term rules until the
+                  single-step induction closes!
                 </li>
               </ul>
             </>
@@ -1071,7 +1237,7 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
             <>
               <p>
                 Work through all four presets in <strong>Predict–Observe–Explain (POE)</strong> order: commit to a
-                prediction at Step 0 before advancing through Base Cases, Step Edges, and the Final Verdict!
+                prediction at Step 0 before stepping through Base Cases, Step Edges, and the Final Verdict!
               </p>
               <ul>
                 <li>
@@ -1080,14 +1246,15 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
                 </li>
                 <li>
                   <strong>Preset 2 (2ⁿ &gt; n² for n ≥ 5):</strong> Observe why starting at <MathFormula tex="n = 5" />{' '}
-                  lets Weak Induction (<MathFormula tex="k \to k + 1" />) work cleanly.
+                  puts you strictly past the crossover point (<span className="mono">n=4</span> has{' '}
+                  <span className="mono">16 = 16</span>), letting Weak Induction work cleanly.
                 </li>
                 <li>
                   <strong>Preset 3 (All Horses Same Color):</strong> Observe the exact moment the chain breaks at{' '}
                   <MathFormula tex="k = 1 \to 2" /> where <MathFormula tex="A \cap B = \emptyset" />.
                 </li>
                 <li>
-                  <strong>Preset 4 (Full Binary Tree / AST):</strong> Observe how Structural Induction maps directly to{' '}
+                  <strong>Preset 4 (Full Binary Tree / AST):</strong> Observe how Structural Induction maps 1-to-1 to{' '}
                   <code>Leaf</code> and <code>Node(T_L, T_R)</code> constructors.
                 </li>
               </ul>
@@ -1134,10 +1301,12 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 2! With Direct, Contrapositive, Contradiction, Weak/Strong
-                Induction, Well-Ordering, and Structural Induction in hand, you have every proof engine used in
-                Chapter 3 (Cantor uncountability &amp; posets/lattices), Chapter 4 (combinatorial identities), and
-                Chapter 9 (Master Theorem &amp; recurrence proofs).
+                Notice how cleanly the same Chapter 2 pattern shows up in production cloud protocols and tiny textbook
+                loops alike! When <MathFormula tex="S \land Next \Rightarrow S'" /> fails because of a bogus stale
+                ballot, conjoining an auxiliary invariant <MathFormula tex="B" /> (forming{' '}
+                <MathFormula tex="Inv = S \land B" />) rules out that unreachable state without weakening your safety
+                promise. With Direct, Contrapositive, Contradiction, Weak/Strong Induction, Well-Ordering, and
+                Structural Induction now in your toolkit, you are ready for every proof in Chapters 3, 4, and 9!
               </p>
             </>
           ),

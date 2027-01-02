@@ -45,40 +45,40 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'HTTP/1.1 CL.TE Request Smuggling Across Proxy & Origin Pool',
     protocolTag: 'Frontend: Content-Length | Backend: Transfer-Encoding',
     truth: 'desync-poison',
-    wireSummary: 'Both CL: 44 and TE: chunked forwarded on shared keep-alive TCP socket',
-    parserRule: 'Proxy reads 44B; Origin stops at 0\\r\\n\\r\\n and buffers remainder',
-    impactLabel: 'Desync — Next Victim Request Prefixed',
+    wireSummary: 'CL: 32 + TE: chunked -> 0\\r\\n\\r\\n (5B) + GET /admin HTTP/1.1\\r\\nX-A: 1 (27B)',
+    parserRule: 'Proxy reads all 32B; Origin stops at 5B (0\\r\\n\\r\\n) and buffers 27B',
+    impactLabel: 'Desync — 27B Prefix Added to Next Victim Request',
     nodes: [
       {
         title: 'Client / Attacker',
         subtitle: 'Ambiguous HTTP/1.1',
-        detail: 'Sends CL + TE headers',
+        detail: 'Sends CL:32 + TE:chunked',
         tone: 'danger',
       },
       {
         title: 'Reverse Proxy',
         subtitle: 'Parses Content-Length',
-        detail: 'Forwards full 44B frame',
+        detail: 'Forwards full 32B body',
         tone: 'warn',
       },
       {
         title: 'Origin Keep-Alive',
         subtitle: 'Parses Chunked TE',
-        detail: 'Ends at 0-chunk early',
+        detail: 'Ends at 5B 0-chunk',
         tone: 'danger',
       },
       {
         title: 'Victim Connection',
         subtitle: 'Shared Backend Socket',
-        detail: 'Leftover prefix poisons next',
+        detail: '27B prefixes next req',
         tone: 'danger',
       },
     ],
     stepSummaries: [
-      'Inspect the framing mismatch: the frontend reverse proxy honors Content-Length, while the backend origin prioritizes Transfer-Encoding: chunked over a shared keep-alive pool. Predict the outcome.',
-      'Request ingress: a single HTTP/1.1 message carrying both Content-Length and Transfer-Encoding: chunked enters the reverse proxy, which forwards all bytes verbatim.',
-      'Parser boundary split: the backend consumes only up to the terminating zero-length chunk, leaving the trailing bytes queued in the shared TCP socket buffer.',
-      'Verdict — Socket Desync: when the next victim request arrives on that pooled connection, the backend prepends the leftover attacker bytes onto the victim request.',
+      'Inspect the HTTP/1.1 framing mismatch: the frontend reverse proxy honors Content-Length (CL), while the backend origin prioritizes Transfer-Encoding: chunked (TE) over a shared keep-alive TCP socket. Predict the outcome.',
+      'Request ingress: a single 32-byte HTTP/1.1 message carrying both Content-Length: 32 and Transfer-Encoding: chunked enters the reverse proxy, which forwards all 32 bytes verbatim.',
+      'Parser boundary split: the backend consumes only the first 5 bytes (0\\r\\n\\r\\n), leaving 27 bytes (GET /admin HTTP/1.1\\r\\nX-A: 1) queued unread in the shared TCP socket buffer.',
+      'Verdict — Socket Desync: when the next victim sends GET /home on that pooled connection, the backend glues it onto X-A: 1 and processes the smuggled GET /admin with the victim’s cookie.',
     ],
     verdictDetail:
       'RFC 9112 requires proxies and origins to reject requests containing both Content-Length and Transfer-Encoding (400 Bad Request), or to use end-to-end HTTP/2 without H2-to-H1.1 downgrade.',
@@ -119,10 +119,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
     ],
     stepSummaries: [
-      'Inspect the Cross-Origin Resource Sharing (CORS) policy: an evil tab issues a credentialed fetch() to api.bank.example, which blindly reflects any Origin header with Access-Control-Allow-Credentials: true. Predict the outcome.',
+      'Inspect the Cross-Origin Resource Sharing (CORS) policy: an evil tab issues a credentialed fetch() to api.bank.example, which blindly reflects any Origin header with Access-Control-Allow-Credentials (ACAC): true. Predict the outcome.',
       'Credentialed cross-origin request: the browser automatically attaches the user session cookie (when SameSite permits) and tags the request with Origin: https://evil.example.',
-      'Server header mistake: instead of checking an exact allowlist of trusted origins, the API echoes https://evil.example into Access-Control-Allow-Origin alongside Allow-Credentials: true.',
-      'Verdict — Cross-Origin Data Leak: the browser sees an exact Origin match and permits the untrusted script to read the authenticated API response.',
+      'Server header mistake: instead of checking an exact allowlist of trusted origins, the API echoes https://evil.example into Access-Control-Allow-Origin (ACAO) alongside ACAC: true.',
+      'Verdict — Same-Origin Policy (SOP) Bypass: the browser sees an exact Origin match in ACAO and lets the untrusted script read the authenticated API response.',
     ],
     verdictDetail:
       'While browsers block wildcard "*" combined with Allow-Credentials: true, reflecting an unvalidated Origin header (or weak suffix checks) reproduces the same Same-Origin Policy bypass.',
@@ -152,7 +152,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       {
         title: 'AWS IMDSv1',
         subtitle: 'Link-Local Endpoint',
-        detail: 'Accepts unauthenticated GET',
+        detail: 'Allows tokenless GET',
         tone: 'danger',
       },
       {
@@ -163,10 +163,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
     ],
     stepSummaries: [
-      'Inspect the 2019 Capital One architecture: a public-facing proxy accepts a URL parameter and runs on an EC2 host where AWS Instance Metadata Service v1 (IMDSv1) accepts plain GET requests. Predict the outcome.',
+      'Inspect the 2019 Capital One architecture: a public-facing Web Application Firewall (WAF) proxy accepts a URL parameter on an EC2 host where AWS Instance Metadata Service v1 (IMDSv1) accepts plain GET requests. Predict the outcome.',
       'Server-Side Request Forgery (SSRF) probe: the caller supplies the link-local metadata address 169.254.169.254 as the fetch target to the WAF/proxy.',
-      'Confused Deputy fetch: running inside the VPC host, the proxy sends a plain GET request to IMDSv1, which assumes any local HTTP GET is an authorized host process.',
-      'Verdict — Credential Exfiltration: IMDSv1 returns temporary IAM AccessKeyId, SecretAccessKey, and SessionToken, which the proxy reflects back to the caller.',
+      'Confused Deputy fetch: running inside the Virtual Private Cloud (VPC) host, the proxy sends a plain GET request to IMDSv1, which assumes any local HTTP GET is an authorized host process.',
+      'Verdict — Credential Exfiltration: IMDSv1 returns temporary Identity and Access Management (IAM) keys (AccessKeyId, SecretAccessKey, SessionToken), which the proxy reflects back to the caller.',
     ],
     verdictDetail:
       'IMDSv1 lacked request-origin proof. Any SSRF flaw capable of issuing a plain GET and reading the response acted as a Confused Deputy for host IAM credentials.',
@@ -207,10 +207,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       },
     ],
     stepSummaries: [
-      'Inspect the hardened IMDSv2 configuration: IMDSv1 is disabled, every metadata read requires a PUT-minted session token in X-aws-ec2-metadata-token, and IP hop limit is 1. Predict the outcome.',
-      'SSRF probe: an attacker triggers the same URL-fetch proxy flaw targeting http://169.254.169.254/latest/meta-data/iam/.',
+      'Inspect the hardened Instance Metadata Service v2 (IMDSv2) configuration: IMDSv1 is disabled, every metadata read requires a PUT-minted session token in X-aws-ec2-metadata-token, and IP Time-To-Live (TTL) hop limit is 1. Predict the outcome.',
+      'Server-Side Request Forgery (SSRF) probe: an attacker triggers the same URL-fetch proxy flaw targeting http://169.254.169.254/latest/meta-data/iam/.',
       'Metadata boundary check: the proxy issues a plain GET without a PUT-acquired X-aws-ec2-metadata-token header (and any routed proxy packet drops at IP TTL hop limit 1).',
-      'Verdict — Blocked at Boundary (401): IMDSv2 rejects the tokenless GET request, preventing host IAM credential leakage even if a GET-only SSRF exists.',
+      'Verdict — Blocked at Boundary (401 Unauthorized): IMDSv2 rejects the tokenless GET request, preventing host Identity and Access Management (IAM) credential leakage even if a GET-only SSRF exists.',
     ],
     verdictDetail:
       'IMDSv2 turns metadata access into a session-bound two-step protocol (PUT token with X-aws-ec2-metadata-token-ttl-seconds, followed by GET with X-aws-ec2-metadata-token), defeating open-GET SSRF proxies.',
@@ -225,8 +225,8 @@ const STEP_LABELS = [
 ] as const;
 
 const PREDICTION_OPTIONS: { id: PredictionChoice; label: string }[] = [
-  { id: 'bypass-leak', label: 'SOP / Data Leak' },
-  { id: 'desync-poison', label: 'Queue Desync Poison' },
+  { id: 'bypass-leak', label: 'Origin / Data Leak' },
+  { id: 'desync-poison', label: 'Socket Desync Poison' },
   { id: 'blocked', label: 'Blocked at Boundary' },
 ];
 
@@ -292,7 +292,7 @@ export function WebOriginAndInjectionLab() {
   return (
     <CustomLab
       title="Web Trust-Boundary, CORS, SSRF & HTTP Desync Simulator"
-      badge="Web Security · POE"
+      badge="Predict · Observe · Explain"
       actions={
         <>
           <button

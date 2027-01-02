@@ -289,10 +289,13 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why switching to linear scale makes X25519 and Ed25519 look almost invisible next to{' '}
-                <strong>ML-DSA-65</strong> and <strong>SLH-DSA</strong>! And remember that an X.509 certificate chain
-                carries multiple public keys and signatures (leaf + intermediate(s) + <code>CertificateVerify</code>),
-                multiplying the ML-DSA-65 cost 2×–3× on every non-resumed TLS connection.
+                <strong>Walk through the 5 log-scale bars top to bottom:</strong> Classical <code>X25519</code> (64 B)
+                and <code>Ed25519</code> (96 B) are tiny—barely visible if you flip the chart to Linear scale! Moving to
+                lattice-based <strong>ML-KEM-768</strong> jumps 35× to 2,272 B; lattice signatures (
+                <strong>ML-DSA-65</strong>) jump 55× to 5,261 B; and hash-based <strong>SLH-DSA-128s</strong> jumps 82×
+                to 7,888 B (with the fast variant <code>128f</code> hitting 17.1 KB). Remember that an X.509 certificate
+                chain carries multiple keys and signatures (leaf + intermediate + <code>CertificateVerify</code>),
+                multiplying the ML-DSA-65 cost 2×–3× on every fresh TLS connection!
               </p>
             </>
           ),
@@ -333,9 +336,11 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
                   </div>
 
                   <Callout kind="production" title="Why Certificates Don’t Use ML-DSA-65 Everywhere Yet">
-                    A 2-packet <code>ClientHello</code> (~1,524 B) rarely adds latency on modern networks (only broken
-                    DPI middleboxes choke on split ClientHellos). By contrast, overflowing TCP <strong>IW10</strong>{' '}
-                    (14,600 B) on the server flight stalls handshake completion by an entire <strong>+1 RTT</strong>!
+                    A 2-packet <code>ClientHello</code> (~1,524 B, crossing the 1,460 B <strong>MSS</strong>,{' '}
+                    <em>Maximum Segment Size</em>, derived from 1,500 B Ethernet <strong>MTU</strong>) rarely adds
+                    latency—only buggy <strong>DPI</strong> (<em>Deep Packet Inspection</em>) middleboxes choke on split
+                    ClientHellos. By contrast, overflowing TCP <strong>IW10</strong> (14,600 B) on the server flight
+                    stalls handshake completion by an entire <strong>+1 RTT</strong>!
                   </Callout>
                 </div>
               </Fragment>
@@ -344,11 +349,19 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
           notes: (
             <>
               <p>
-                Real-world Chrome/Cloudflare telemetry showed that <code>X25519MLKEM768</code> (and its earlier draft{' '}
-                <code>X25519Kyber768Draft00</code>) adds negligible median TLS latency across the global internet,
-                while uncovering a handful of middleboxes that assumed a TLS <code>ClientHello</code> always arrives in a
-                single TCP packet. For signatures, IETF drafts such as <strong>Merkle Tree Certificates (MTC)</strong>{' '}
-                and compressed/cached intermediates aim to keep PQ authentication inside IW10.
+                <strong>Walk through the two horizontal budget bars in the diagram:</strong> In <strong>Panel A</strong>{' '}
+                (top), compare the classic 340 B <code>ClientHello</code> (fits cleanly inside 1 packet of 1,460 B MSS)
+                with hybrid <code>X25519MLKEM768</code> (1,524 B—spilling just 64 bytes into a 2nd TCP segment). In{' '}
+                <strong>Panel B</strong> (bottom), compare the server&apos;s first flight against the RFC 6928{' '}
+                <strong>IW10</strong> ceiling (14,600 B sent before waiting for a client ACK): hybrid KEM + ECDSA sits
+                comfortably at ~3.5 KB (24% of IW10, 0 extra RTTs!), while full <code>ML-DSA-65</code> certificate chains
+                blow past 14,600 B to ~17.2 KB, stalling for an extra <strong>+1 RTT</strong>.
+              </p>
+              <p>
+                Real-world Chrome/Cloudflare telemetry showed that <code>X25519MLKEM768</code> adds negligible median
+                TLS latency globally, while uncovering a handful of middleboxes that assumed <code>ClientHello</code>{' '}
+                always fits in 1 packet. IETF drafts such as <strong>Merkle Tree Certificates (MTC)</strong> aim to keep
+                future PQ authentication inside IW10.
               </p>
             </>
           ),
@@ -439,9 +452,12 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
           notes: (
             <>
               <p>
-                Every distractor flips a verified fact: Option A reverses both size and speed (hybrid ClientHello{' '}
-                <em>exceeds</em> 1,460 B MSS, and SLH-DSA signing is slower than ML-DSA); Option B confuses stateless
-                SLH-DSA with stateful XMSS/LMS; Option D invents false facts about ML-DSA and SLH-DSA signature sizes.
+                <strong>How to read this retrieval check:</strong> Check every distractor against the exact wire and
+                algorithmic facts: Option A flips both size and speed (hybrid <code>ClientHello</code> exceeds 1,460 B
+                MSS, and SLH-DSA signing is slower than ML-DSA); Option B confuses stateless SLH-DSA with stateful
+                XMSS/LMS leaf counters; Option D mixes up RSA factoring and 64-byte signatures. Option C accurately
+                pairs the two production realities: hybrid KEM kills HNDL inside IW10 without adding an RTT, and
+                stateless SLH-DSA gives long-lived root CAs a pure hash-based safety net.
               </p>
             </>
           ),

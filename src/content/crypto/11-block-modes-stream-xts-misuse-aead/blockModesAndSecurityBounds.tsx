@@ -140,9 +140,9 @@ function EcbVsCbcCtrSvg() {
       <line x1="759" y1="178" x2="759" y2="210" stroke="var(--ok)" strokeWidth="1.6" markerEnd="url(#cm-arr-ok)" />
 
       <rect x="586" y="214" width="98" height="34" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="635" y="235" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">C₁ (SIMD)</text>
+      <text x="635" y="235" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">C₁ (parallel)</text>
       <rect x="710" y="214" width="98" height="34" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="759" y="235" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">C₂ (SIMD)</text>
+      <text x="759" y="235" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">C₂ (parallel)</text>
 
       <text x="697" y="272" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         Never needs E_K⁻¹ · Random seek · Fatal if N repeats
@@ -224,9 +224,11 @@ export const blockModesAndSecurityBoundsTopic: Topic = {
               <Fragment index={2}>
                 <Callout kind="invariant" title="Modes of Operation Separate Local Block Security from Global IND-CPA">
                   A <strong>mode of operation</strong> wraps a fixed-width PRP <MathFormula tex="E_K" /> with an{' '}
-                  <strong>Initialization Vector (IV)</strong> or <strong>nonce</strong> and chaining/counter logic to
-                  turn a deterministic bijection into a randomized (or nonce-based) IND-CPA scheme—and, when paired with a
-                  MAC or SIV pass, an authenticated AEAD.
+                  <strong>Initialization Vector (IV)</strong> or <strong>nonce</strong> (<em>number used once</em>) and
+                  chaining/counter logic to turn a deterministic bijection into a randomized (or nonce-based) IND-CPA
+                  scheme—and, when paired with a <strong>MAC</strong> (<em>Message Authentication Code</em>) or{' '}
+                  <strong>SIV</strong> (<em>Synthetic Initialization Vector</em>) pass, an authenticated{' '}
+                  <strong>AEAD</strong> (<em>Authenticated Encryption with Associated Data</em>).
                 </Callout>
               </Fragment>
             </div>
@@ -234,10 +236,18 @@ export const blockModesAndSecurityBoundsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that even if the underlying block cipher <MathFormula tex="E_K" /> is an ideal random permutation,
-                ECB fails IND-CPA on a single 2-block query. This is famously visualized by the &ldquo;ECB penguin,&rdquo;
-                where identical 16-byte runs of background pixels map to identical ciphertext blocks, preserving the
-                entire silhouette.
+                <strong>Walk through the two panels and the bottom callout:</strong> Left panel shows what AES-128
+                actually gives you—a deterministic 16-byte permutation—so encrypting <code>ROLE|USER</code> twice in
+                ECB produces the exact same ciphertext pair both times. Now trace the right panel&apos;s 4-byte toy
+                block example: because <code>E_K(&quot;USER&quot;) = 0x9F1A</code> every time, an IND-CPA challenger
+                who returns <code>0x9F1A | 0x9F1A</code> vs. <code>0x9F1A | 0x3C08</code> hands the adversary a 100%
+                win without ever breaking AES itself!
+              </p>
+              <p>
+                This is famously visualized by the &ldquo;ECB penguin,&rdquo; where identical 16-byte runs of
+                background pixels map to identical ciphertext blocks, preserving the entire silhouette. Wrapping{' '}
+                <MathFormula tex="E_K" /> inside a randomized mode (CBC with random IV, CTR with unique nonce, or an
+                AEAD) ensures repeated plaintext blocks produce unlinkable ciphertext blocks.
               </p>
             </>
           ),
@@ -457,8 +467,13 @@ export const blockModesAndSecurityBoundsTopic: Topic = {
           notes: (
             <>
               <p>
-                Key length protects against brute-force key search (<MathFormula tex="2^{112}" /> effective security for
-                3-key 3DES), whereas <strong>block width</strong> governs mode-level birthday collisions (<MathFormula tex="2^{n/2}" />).
+                <strong>How to read this retrieval check:</strong> Distinguish <em>key width</em> from{' '}
+                <em>block width</em>. 3DES uses three 56-bit DES keys (168 bits total, ~112 bits effective security
+                against meet-in-the-middle), so nobody brute-forces the key. Yet its block size is only{' '}
+                <MathFormula tex="n = 64" /> bits (8 bytes). Once you encrypt{' '}
+                <MathFormula tex="q \approx 2^{64/2} = 2^{32}" /> blocks (32 GiB), the birthday paradox forces repeated
+                ciphertext blocks <MathFormula tex="C_i = C_j" />—which cancels <MathFormula tex="E_K" /> and leaks{' '}
+                <MathFormula tex="P_i \oplus P_j = C_{i-1} \oplus C_{j-1}" /> directly (the Sweet32 attack).
               </p>
             </>
           ),
@@ -542,11 +557,27 @@ export const blockModesAndSecurityBoundsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle architectural win of CTR mode: decryption computes{' '}
-                <MathFormula tex="P_i = C_i \oplus E_K(\text{Nonce} \| i)" />, using the <em>forward</em> cipher{' '}
-                <MathFormula tex="E_K" /> only. Hardware or firmware implementations never even need the inverse{' '}
-                <MathFormula tex="E_K^{-1}" /> key schedule or inverse S-box!
+                <strong>Walk through the three vertical columns of the diagram from left to right:</strong>
               </p>
+              <ol>
+                <li>
+                  <strong>ECB (left, red):</strong> Both blocks carry <code>&quot;USER&quot;</code> and go straight into{' '}
+                  <code>E_K</code> independently, producing identical outputs <code>0x9F1A</code> and{' '}
+                  <code>0x9F1A</code>—an instant IND-CPA failure.
+                </li>
+                <li>
+                  <strong>CBC (middle, blue):</strong> Notice the dashed diagonal arrow from <code>C_1</code> feeding
+                  back into <code>P_2 ⊕ C_1</code>. That chaining hides repeated blocks, yet forces encryption to wait
+                  for each previous block (strictly serial!) while decryption can run in parallel.
+                </li>
+                <li>
+                  <strong>CTR (right, green):</strong> Instead of encrypting plaintext directly, CTR encrypts{' '}
+                  <code>Nonce || counter</code> to generate a keystream block and XORs it with plaintext. Both
+                  encryption and decryption are fully parallel (ideal for SIMD vector lanes—<em>Single Instruction,
+                  Multiple Data</em>), support random-access seeking, need zero padding, and never even need the inverse
+                  cipher circuit <MathFormula tex="E_K^{-1}" />!
+                </li>
+              </ol>
             </>
           ),
         },
@@ -625,10 +656,19 @@ export const blockModesAndSecurityBoundsTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify how the algebra works in Step 3: <MathFormula tex="P'_2[15] = D_K(C_2)[15] \oplus g = \texttt{0x01}" />,
-                so <MathFormula tex="D_K(C_2)[15] = g \oplus \texttt{0x01}" />. Since the true plaintext byte was{' '}
-                <MathFormula tex="P_2[15] = D_K(C_2)[15] \oplus C_1[15]" />, the attacker recovers{' '}
-                <MathFormula tex="P_2[15] = g \oplus \texttt{0x01} \oplus C_1[15]" /> without knowing the key!
+                <strong>Walk through the 4-step trace above:</strong> Remember that in CBC decryption,{' '}
+                <MathFormula tex="P_2 = D_K(C_2) \oplus C_1" />. Because we hold the previous ciphertext block{' '}
+                <code>C_1</code> (original last byte <code>0xA4</code>), changing <code>C_1[15]</code> to our guess{' '}
+                <code>g</code> flips the last decrypted byte linearly without touching <code>D_K(C_2)</code>!
+              </p>
+              <p>
+                In <strong>Step 2</strong>, probing <code>g = 0x42</code> yields <code>0xE5 ⊕ 0x42 = 0xA7</code>—invalid
+                PKCS#7 padding, so the server replies <code>400 Invalid Padding</code>. In <strong>Step 3</strong>,
+                when we hit <code>g = 0xE4</code>, the server computes <code>0xE5 ⊕ 0xE4 = 0x01</code> (valid 1-byte
+                padding!) and replies with a <em>different</em> error (<code>401 Bad MAC</code>). That 1-bit oracle
+                solves the secret plaintext byte immediately: <code>P_2[15] = 0x01 ⊕ 0xE4 ⊕ 0xA4 = 0x41 (&quot;A&quot;)</code>.
+                In <strong>Step 4</strong>, we pin byte 15 to decrypt to <code>0x02</code> and repeat leftwards—at most
+                256 guesses per byte!
               </p>
             </>
           ),
@@ -648,7 +688,7 @@ export const blockModesAndSecurityBoundsTopic: Topic = {
           tag: 'Stage 3 · Stream vs. Block SPN',
           fragments: 2,
           takeaway:
-            'AES is a byte-oriented Substitution-Permutation Network (SPN) requiring hardware AES-NI for constant-time speed, whereas ChaCha20 uses pure 32-bit Add-Rotate-XOR (ARX) arithmetic that is natively constant-time and vectorizes on any CPU.',
+            'AES is a byte-oriented SPN (Substitution-Permutation Network) requiring hardware AES-NI for constant-time speed, whereas ChaCha20 uses pure 32-bit ARX (Add-Rotate-XOR) arithmetic that is natively constant-time and vectorizes (SIMD) on any CPU.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <CodeWalkthrough
@@ -712,10 +752,20 @@ export const blockModesAndSecurityBoundsTopic: Topic = {
           notes: (
             <>
               <p>
-                On x86-64 servers with AES-NI + VAES, AES-256-GCM exceeds 10–40 GB/s per core, beating ChaCha20 (~2–4
-                GB/s on AVX2). Yet on low-power ARMv7/RISC-V IoT devices without crypto extensions, ChaCha20 is 3–5×
-                faster than constant-time bit-sliced AES and eliminates all S-box cache-timing risks (which we audit in
-                depth in Chapter 12).
+                <strong>Walk through the code and 4×4 matrix side-by-side:</strong> In <code>chacha_qr</code> (lines
+                4–9), every step uses only 32-bit modular addition (<code>+</code>), XOR (<code>^</code>), and fixed
+                rotations (<code>16, 12, 8, 7</code>)—the <strong>ARX</strong> (<em>Add-Rotate-XOR</em>) recipe. Because
+                there are zero array lookups indexed by secrets and zero secret-dependent branches, execution time is
+                constant on almost any CPU.
+              </p>
+              <p>
+                Compare that with <code>aes128_ctr_block</code> (lines 12–17), an <strong>SPN</strong> (
+                <em>Substitution-Permutation Network</em>) that relies on dedicated <strong>AES-NI</strong> silicon
+                instructions (<code>_mm_aesenc_si128</code>) to run fast and constant-time. On x86-64 servers with
+                AES-NI and <strong>VAES</strong> (vectorized AES-512), AES-256-GCM exceeds 10–40 GB/s per core, beating
+                ChaCha20 (~2–4 GB/s on AVX2). Yet on low-power ARMv7/RISC-V IoT devices without crypto extensions,
+                ChaCha20 is 3–5× faster than constant-time bit-sliced AES and eliminates all S-box cache-timing risks
+                (audited in Chapter 12).
               </p>
             </>
           ),
@@ -761,9 +811,13 @@ export const blockModesAndSecurityBoundsTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep clear: ChaCha20 is an ARX stream cipher (like CTR mode in security behavior regarding nonce
-                uniqueness), not a misuse-resistant AEAD. For random nonces at massive scale, use XChaCha20 or an MRAE
-                construction covered next in Topic 2.2.
+                <strong>How to read this retrieval check:</strong> Eliminate the three classic misconceptions first:
+                ChaCha20 is a <em>stream cipher</em> (not CBC), it runs 20 rounds (not 4), and like CTR mode, reusing a
+                96-bit nonce immediately cancels the keystream and leaks <MathFormula tex="P_1 \oplus P_2" />! Its real
+                advantage on CPUs without AES-NI / ARMv8 Crypto extensions is that pure 32-bit <strong>ARX</strong>{' '}
+                (Add-Rotate-XOR) arithmetic runs fast in general ALU/SIMD registers with zero secret-indexed S-box
+                lookups. For random nonces at massive scale, use 192-bit <strong>XChaCha20</strong> or a
+                misuse-resistant AEAD (covered next in Topic 2.2).
               </p>
             </>
           ),

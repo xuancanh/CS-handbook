@@ -12,7 +12,7 @@ import { DinicMaxFlowLab } from './labs/DinicMaxFlowLab';
 function PushRelabelElevationSvg() {
   return (
     <svg
-      viewBox="0 0 840 242"
+      viewBox="0 0 840 244"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Push-Relabel height elevation diagram showing source s at height V, downhill push along admissible edges h[u] = h[v] + 1, and local relabel when trapped"
@@ -26,53 +26,53 @@ function PushRelabelElevationSvg() {
         </marker>
       </defs>
 
-      <rect x="10" y="8" width="820" height="226" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="10" y="8" width="820" height="228" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
         Push–Relabel Gravity Model: Preflow Excess e(u) &gt; 0 Flows Downhill Only on h(u) = h(v) + 1
       </text>
 
       {/* Elevation Guide Lines */}
       {[
-        { h: 'h = V (Source)', y: 66 },
+        { h: 'h = V (src)', y: 66 },
         { h: 'h = 2', y: 112 },
         { h: 'h = 1', y: 156 },
-        { h: 'h = 0 (Sink)', y: 200 },
+        { h: 'h = 0 (sink)', y: 200 },
       ].map((lvl) => (
         <g key={lvl.h}>
-          <line x1="28" y1={lvl.y} x2="548" y2={lvl.y} stroke="var(--border)" strokeDasharray="4 4" strokeWidth="1" />
-          <text x="28" y={lvl.y - 5} fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+          <line x1="26" y1={lvl.y} x2="554" y2={lvl.y} stroke="var(--border)" strokeDasharray="4 4" strokeWidth="1" />
+          <text x="26" y={lvl.y - 5} fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
             {lvl.h}
           </text>
         </g>
       ))}
 
       {/* Edges */}
-      <line x1="176" y1="78" x2="292" y2="106" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-pr-down)" />
-      <line x1="336" y1="126" x2="394" y2="148" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-pr-down)" />
-      <line x1="444" y1="168" x2="486" y2="188" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-pr-down)" />
+      <line x1="214" y1="80" x2="294" y2="100" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-pr-down)" />
+      <line x1="358" y1="128" x2="394" y2="142" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-pr-down)" />
+      <line x1="458" y1="172" x2="480" y2="184" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-pr-down)" />
 
       {/* Relabel Lift Arrow */}
-      <line x1="308" y1="154" x2="308" y2="128" stroke="var(--warn)" strokeWidth="2" strokeDasharray="3 2" markerEnd="url(#algo06-pr-up)" />
+      <line x1="316" y1="154" x2="316" y2="132" stroke="var(--warn)" strokeWidth="2" strokeDasharray="3 2" markerEnd="url(#algo06-pr-up)" />
 
-      {/* Nodes */}
+      {/* Nodes (w=112 so text has >= 14px padding on each side) */}
       {[
-        { id: 's (h=V)', x: 140, y: 66, tone: 'accent' },
-        { id: 'u (e>0, h=2)', x: 308, y: 112, tone: 'warn' },
-        { id: 'v (h=1)', x: 420, y: 156, tone: 'purple' },
-        { id: 't (h=0)', x: 506, y: 200, tone: 'ok' },
+        { id: 's (h=V)', x: 162, y: 66, w: 102, tone: 'accent' },
+        { id: 'u (e>0, h=2)', x: 316, y: 112, w: 112, tone: 'warn' },
+        { id: 'v (h=1)', x: 422, y: 156, w: 92, tone: 'purple' },
+        { id: 't (h=0)', x: 500, y: 200, w: 92, tone: 'ok' },
       ].map((n) => (
         <g key={n.id}>
           <rect
-            x={n.x - 48}
-            y={n.y - 16}
-            width="96"
-            height="32"
+            x={n.x - n.w / 2}
+            y={n.y - 17}
+            width={n.w}
+            height="34"
             rx="7"
             fill={`var(--${n.tone}-soft)`}
             stroke={`var(--${n.tone})`}
             strokeWidth="1.7"
           />
-          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="9.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {n.id}
           </text>
         </g>
@@ -111,7 +111,7 @@ function PushRelabelElevationSvg() {
 function BipartiteMatchingReductionSvg() {
   return (
     <svg
-      viewBox="0 0 840 230"
+      viewBox="0 0 840 248"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Reduction from Bipartite Matching to unit-capacity s-t flow showing super-source s, left partition L, right partition R, super-sink t, and an augmenting path"
@@ -128,7 +128,7 @@ function BipartiteMatchingReductionSvg() {
         </marker>
       </defs>
 
-      <rect x="10" y="8" width="820" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="10" y="8" width="820" height="232" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
         Bipartite Matching as a Simple Unit-Capacity Flow Network (All Capacities c(e) = 1)
       </text>
@@ -137,7 +137,7 @@ function BipartiteMatchingReductionSvg() {
       {[72, 124, 176].map((y, idx) => (
         <g key={`st-${idx}`}>
           <line
-            x1="126"
+            x1="130"
             y1="124"
             x2="254"
             y2={y}
@@ -148,7 +148,7 @@ function BipartiteMatchingReductionSvg() {
           <line
             x1="546"
             y1={y}
-            x2="674"
+            x2="670"
             y2="124"
             stroke={idx === 1 ? 'var(--ok)' : 'var(--border-strong)'}
             strokeWidth={idx === 1 ? 2.1 : 1.5}
@@ -164,26 +164,26 @@ function BipartiteMatchingReductionSvg() {
       <line x1="334" y1="72" x2="466" y2="124" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-bm-ok)" />
       <line x1="334" y1="176" x2="466" y2="176" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#algo06-bm-arr)" />
 
-      {/* Pill for augmenting path */}
-      <rect x="342" y="188" width="236" height="19" rx="5" fill="var(--bg-subtle)" stroke="var(--ok)" />
-      <text x="460" y="201" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      {/* Pill for augmenting path (w=300 centered at x=400, below L:u2/R:v2) */}
+      <rect x="250" y="206" width="300" height="22" rx="5" fill="var(--bg-subtle)" stroke="var(--ok)" strokeWidth="1.2" />
+      <text x="400" y="220" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Augmenting path flips unmatched &lt;-&gt; matched
       </text>
 
       {/* Nodes */}
-      <rect x="50" y="102" width="76" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
+      <rect x="46" y="102" width="84" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
       <text x="88" y="122" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         s
       </text>
-      <text x="88" y="138" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="88" y="138" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         cap=1 out
       </text>
 
-      <rect x="678" y="102" width="76" height="44" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="716" y="122" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="670" y="102" width="84" height="44" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="712" y="122" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         t
       </text>
-      <text x="716" y="138" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="712" y="138" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         cap=1 in
       </text>
 
@@ -203,6 +203,98 @@ function BipartiteMatchingReductionSvg() {
           </text>
         </g>
       ))}
+    </svg>
+  );
+}
+
+function McmfIntuitionSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 230"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Min-Cost Max-Flow 4-node example showing pipe capacity and dollar cost per unit, cheapest path s to u to v to t, and negative-cost refund undo edge v to u"
+    >
+      <defs>
+        <marker id="algo06-mc-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+        <marker id="algo06-mc-norm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)" />
+        </marker>
+        <marker id="algo06-mc-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+        Successive Shortest Paths: Send Each Unit Down the Cheapest Pipe First (cap, $cost)
+      </text>
+
+      {/* Edges */}
+      <line x1="126" y1="106" x2="254" y2="76" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo06-mc-ok)" />
+      <line x1="126" y1="128" x2="254" y2="162" stroke="var(--border-strong)" strokeWidth="1.8" markerEnd="url(#algo06-mc-norm)" />
+      <line x1="292" y1="96" x2="292" y2="142" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo06-mc-ok)" />
+      <line x1="308" y1="142" x2="308" y2="96" stroke="var(--warn)" strokeWidth="1.9" strokeDasharray="4 3" markerEnd="url(#algo06-mc-warn)" />
+      <line x1="336" y1="76" x2="466" y2="106" stroke="var(--border-strong)" strokeWidth="1.8" markerEnd="url(#algo06-mc-norm)" />
+      <line x1="336" y1="162" x2="466" y2="128" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo06-mc-ok)" />
+
+      {/* Edge Pills */}
+      {[
+        { x: 184, y: 74, txt: 'cap 1, $1', w: 78, tone: 'ok' },
+        { x: 184, y: 164, txt: 'cap 1, $5', w: 78, tone: 'accent' },
+        { x: 244, y: 120, txt: '1, $1', w: 54, tone: 'ok' },
+        { x: 364, y: 120, txt: 'undo -$1', w: 76, tone: 'warn' },
+        { x: 408, y: 74, txt: 'cap 1, $5', w: 78, tone: 'accent' },
+        { x: 408, y: 164, txt: 'cap 1, $1', w: 78, tone: 'ok' },
+      ].map((p) => (
+        <g key={`${p.x}-${p.y}`}>
+          <rect x={p.x - p.w / 2} y={p.y - 10} width={p.w} height="19" rx="5" fill="var(--bg-subtle)" stroke={`var(--${p.tone})`} strokeWidth="1.1" />
+          <text x={p.x} y={p.y + 3} textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${p.tone})`}>
+            {p.txt}
+          </text>
+        </g>
+      ))}
+
+      {/* Nodes */}
+      {[
+        { id: 's', x: 92, y: 118, tone: 'accent' },
+        { id: 'u', x: 298, y: 74, tone: 'purple' },
+        { id: 'v', x: 298, y: 164, tone: 'purple' },
+        { id: 't', x: 504, y: 118, tone: 'ok' },
+      ].map((n) => (
+        <g key={n.id}>
+          <rect x={n.x - 32} y={n.y - 19} width="64" height="38" rx="8" fill={`var(--${n.tone}-soft)`} stroke={`var(--${n.tone})`} strokeWidth="1.7" />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.id}
+          </text>
+        </g>
+      ))}
+
+      {/* Right Step Card */}
+      <rect x="558" y="48" width="256" height="156" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="574" y="70" fontSize="11" fontWeight="700" fill="var(--text)">
+        Two Rounds Reach Optimal $12
+      </text>
+      <text x="574" y="96" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+        1. s-&gt;u-&gt;v-&gt;t: $1+$1+$1 = $3
+      </text>
+      <text x="574" y="114" fontSize="9" fill="var(--text-secondary)">
+        Unlocks undo edge v-&gt;u with cost -$1.
+      </text>
+      <text x="574" y="140" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--warn)">
+        2. s-&gt;v-&gt;u-&gt;t: $5+(-$1)+$5 = $9
+      </text>
+      <text x="574" y="158" fontSize="9" fill="var(--text-secondary)">
+        Cancels u-&gt;v to unlock flow 2!
+      </text>
+      <text x="574" y="184" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Total: flow 2, cost $3 + $9 = $12
+      </text>
+      <text x="574" y="197" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Splits into s-&gt;u-&gt;t ($6) + s-&gt;v-&gt;t ($6)
+      </text>
     </svg>
   );
 }
@@ -338,7 +430,7 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
         {
           id: 'push-relabel-preflow-heights',
           title: 'Push–Relabel (Preflow–Push): Local Excess & Height Labels',
-          subtitle: 'Relax conservation temporarily so nodes push excess downhill without global s–t searches',
+          subtitle: 'Plain-English gravity model: preflow, excess e(u), height h(u), push, and relabel',
           tag: 'Mechanism · Preflow–Push',
           fragments: 2,
           takeaway:
@@ -349,26 +441,30 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Preflow Excess &amp; Downhill Pushes</div>
+                    <div className="panel-box-title">1. Preflow, Excess e(u) &amp; Downhill Push</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Init saturates every edge leaving <MathFormula tex="s" /> with <MathFormula tex="h(s) = V" />{' '}
-                      and <MathFormula tex="h(v) = 0" /> elsewhere. An active vertex (<MathFormula tex="e(u) &gt; 0" />)
-                      pushes <MathFormula tex="\min(e(u), c_f(u,v))" /> across any residual edge satisfying{' '}
-                      <MathFormula tex="h(u) = h(v) + 1" />.
+                      A <strong>preflow</strong> temporarily lets more water enter a node than leaves it; that pooled
+                      surplus is its <strong>excess</strong> <MathFormula tex="e(u) = \text{in}(u) - \text{out}(u)" />.
+                      We start with <strong>height</strong> <MathFormula tex="h(s) = V" /> and{' '}
+                      <MathFormula tex="h(v) = 0" /> elsewhere, flooding edges out of <MathFormula tex="s" />. A{' '}
+                      <strong>push</strong> sends <MathFormula tex="\min(e(u), c_f(u,v))" /> strictly one step
+                      downhill (<MathFormula tex="h(u) = h(v) + 1" />)—for example, if <MathFormula tex="e(u)=8" /> and
+                      pipe slack is 3, push 3 and keep 5.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      2. Why Valid Heights Imply Optimality
+                      2. Relabel &amp; Why Valid Heights Mean Optimal
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Whenever no vertex in <MathFormula tex="V \setminus \{s, t\}" /> holds excess, the preflow is
-                      a true flow. Because <MathFormula tex="h(u) \le h(v) + 1" /> along any{' '}
-                      <MathFormula tex="k" />-edge residual path gives <MathFormula tex="h(s) - h(t) \le k" />,{' '}
-                      <MathFormula tex="h(s) = V" /> makes any simple <MathFormula tex="s\text{--}t" /> path in{' '}
-                      <MathFormula tex="G_f" /> impossible!
+                      If <MathFormula tex="e(u) &gt; 0" /> but no residual neighbor sits strictly lower,{' '}
+                      <strong>relabel(u)</strong> lifts <MathFormula tex="u" /> just above its lowest reachable neighbor:{' '}
+                      <MathFormula tex="h(u) = 1 + \min h(v)" />. When all excess drains to <MathFormula tex="t" /> or
+                      back to <MathFormula tex="s" />, <MathFormula tex="h(u) \le h(v) + 1" /> with{' '}
+                      <MathFormula tex="h(s) = V, h(t) = 0" /> makes any simple <MathFormula tex="s\text{--}t" /> path
+                      in <MathFormula tex="G_f" /> impossible!
                     </p>
                   </div>
                 </Fragment>
@@ -378,10 +474,25 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the height bound: a vertex <MathFormula tex="u" /> only relabels when{' '}
-                <MathFormula tex="e(u) &gt; 0" />, which implies <MathFormula tex="u" /> still has a residual path back
-                to <MathFormula tex="s" />! Thus <MathFormula tex="h(u) \le 2V - 1" /> holds forever, bounding total
-                relabels to <MathFormula tex="O(V^2)" /> and saturating pushes to <MathFormula tex="O(VE)" />.
+                Every algorithm in Section 7.1 worked from the outside in, scanning the whole graph to find complete{' '}
+                <MathFormula tex="s \to t" /> paths. Push–Relabel (Goldberg &amp; Tarjan, 1988) flips that mindset
+                completely upside down. Imagine placing source <MathFormula tex="s" /> on top of a tall hill of height{' '}
+                <MathFormula tex="V" />, putting sink <MathFormula tex="t" /> at sea level (height 0), and letting water
+                cascade locally from node to node.
+              </p>
+              <p>
+                Because water only obeys gravity, a node may temporarily hold more water than its outgoing pipes have
+                drained—that surplus is called <strong>excess</strong> <MathFormula tex="e(u)" />, and a flow allowing
+                positive excess is a <strong>preflow</strong>. Whenever a node gets stuck holding excess with no
+                downhill pipe left, we simply raise its platform (<strong>relabel</strong>) just one notch higher than
+                its lowest neighbor with spare capacity. That local bump either sends water downhill toward{' '}
+                <MathFormula tex="t" /> or, if the sink is cut off, lifts it high enough to spill back toward{' '}
+                <MathFormula tex="s" />.
+              </p>
+              <p>
+                Once every middle node has zero excess, conservation holds again and the valid-height invariant certifies
+                no residual path reaches <MathFormula tex="t" />. Next, let&rsquo;s see how choosing <em>which</em>{' '}
+                excess node to drain first turns this simple idea into one of the fastest dense-graph solvers known.
               </p>
             </>
           ),
@@ -478,9 +589,24 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Without the Gap Heuristic and periodic Global Relabeling, Push–Relabel wastes millions of steps slowly
-                bouncing stranded excess up one height unit at a time until <MathFormula tex="h(u) \ge V" />.
-                Cherkassky &amp; Goldberg (1997) showed both heuristics together give orders-of-magnitude speedups.
+                Generic Push–Relabel lets you pick <em>any</em> active node with excess, which can waste time sloshing
+                water back and forth between low nodes before higher nodes finish draining. Look at the logarithmic
+                chart above: replacing random choice with a simple First-In, First-Out (FIFO) queue drops the worst case
+                from <MathFormula tex="O(V^2 E)" /> to <MathFormula tex="O(V^3)" />. Going one step further—always
+                draining the <em>highest</em> active node via <strong>Highest-Label Preflow-Push (HLPP)</strong>—trims
+                the bound to <MathFormula tex="O(V^2 \sqrt{E})" />.
+              </p>
+              <p>
+                Two engineering heuristics make HLPP fly in practice (Cherkassky &amp; Goldberg, 1997). When a node
+                relabeled away from height <MathFormula tex="k" /> leaves height <MathFormula tex="k" /> completely
+                empty, the <strong>Gap Heuristic</strong> immediately recognizes that everything sitting above{' '}
+                <MathFormula tex="k" /> is cut off from the sink and shoots those nodes up to height{' '}
+                <MathFormula tex="V + 1" />. Periodic <strong>Global Relabeling</strong> runs a reverse BFS from{' '}
+                <MathFormula tex="t" /> to snap stale heights straight to exact residual distances.
+              </p>
+              <p>
+                Next, let&rsquo;s see how max-flow solves a problem that doesn&rsquo;t look like water pipes at all:
+                pairing workers with jobs in bipartite matching.
               </p>
             </>
           ),
@@ -508,26 +634,27 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Unit-Flow Reduction &amp; König’s Theorem</div>
+                    <div className="panel-box-title">1. The s -&gt; L -&gt; R -&gt; t Reduction</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Add super-source <MathFormula tex="s \to L" />, directed bipartite edges{' '}
-                      <MathFormula tex="L \to R" />, and <MathFormula tex="R \to t" /> all with capacity{' '}
-                      <MathFormula tex="1" />. By the Integrality Theorem, max flow equals maximum matching size{' '}
-                      <MathFormula tex="|M^*|" />, and the min <MathFormula tex="s\text{--}t" /> cut yields König’s
-                      minimum vertex cover!
+                      To pair workers <MathFormula tex="L" /> with compatible jobs <MathFormula tex="R" /> (at most
+                      one job per worker), wire super-source <MathFormula tex="s \to L" />, allowed pairs{' '}
+                      <MathFormula tex="L \to R" />, and <MathFormula tex="R \to t" />—every edge gets capacity{' '}
+                      <strong>1</strong>. By the Integrality Theorem, every flow unit assigns one whole worker to one
+                      whole job, so max flow equals max matching <MathFormula tex="|M^*|" />.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Hopcroft–Karp Phase Equivalence
+                      2. Hopcroft–Karp = Unit Dinic
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      In each phase, <strong>Hopcroft–Karp</strong> runs Breadth-First Search (BFS) to layer
-                      alternating unmatched/matched edges and Depth-First Search (DFS) to extract a maximal set of
-                      vertex-disjoint shortest augmenting paths—identical to Dinic’s blocking flow in{' '}
-                      <MathFormula tex="O(E \sqrt{V})" />.
+                      <strong>Hopcroft–Karp</strong> repeatedly uses BFS to find the shortest alternating path that
+                      starts at a free worker in <MathFormula tex="L" />, hops across unmatched/matched edges, and
+                      ends at a free job in <MathFormula tex="R" />. Pushing a maximal batch of vertex-disjoint
+                      shortest paths is literally Dinic&rsquo;s blocking flow—running in{' '}
+                      <MathFormula tex="O(E \sqrt{V})" />!
                     </p>
                   </div>
                 </Fragment>
@@ -537,10 +664,24 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why every vertex in <MathFormula tex="L" /> has in-degree 1 (only from <MathFormula tex="s" />)
-                and every vertex in <MathFormula tex="R" /> has out-degree 1 (only to <MathFormula tex="t" />): that
-                makes the bipartite flow network a <strong>simple</strong> unit-capacity graph, directly triggering
-                Even–Tarjan’s <MathFormula tex="O(E \sqrt{V})" /> bound!
+                Suppose you have three workers on the left (<MathFormula tex="L" />) and three jobs on the right (
+                <MathFormula tex="R" />), and you want as many valid pairings as possible. By adding one imaginary
+                source <MathFormula tex="s" /> feeding each worker with capacity 1, connecting each worker to their
+                eligible jobs with capacity 1, and draining each job into sink <MathFormula tex="t" /> with capacity 1,
+                bipartite matching becomes a plain maximum-flow problem.
+              </p>
+              <p>
+                Follow the dashed amber arrow in the diagram to see what a residual back-edge means here. Suppose
+                worker <code>u0</code> was initially matched to job <code>v0</code>, leaving <code>u1</code> and{' '}
+                <code>v1</code> unpaired. The path <code>s → u1 → v0 → u0 → v1 → t</code> cancels the old pair{' '}
+                <code>(u0, v0)</code> and activates <em>two</em> new pairs, <code>(u1, v0)</code> and{' '}
+                <code>(u0, v1)</code>, increasing matching size from 1 to 2.
+              </p>
+              <p>
+                Because every node in <MathFormula tex="L" /> has in-degree 1 and every node in <MathFormula tex="R" />{' '}
+                has out-degree 1, this graph is a <em>simple</em> unit-capacity network—so Dinic automatically hits the
+                exact Even–Tarjan <MathFormula tex="O(E \sqrt{V})" /> bound of Hopcroft–Karp (1973). Next, we add dollar
+                costs onto the pipes to solve Min-Cost Max-Flow.
               </p>
             </>
           ),
@@ -553,6 +694,71 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
               year: 1973,
             },
           ],
+        },
+        {
+          id: 'mcmf-plain-english-intuition',
+          title: 'Min-Cost Max-Flow: Routing Along the Cheapest Pipes First',
+          subtitle: 'Why successive shortest paths work, why undo edges have negative cost, and how price-tag shifts keep Dijkstra valid',
+          tag: 'Primer · MCMF Intuition',
+          fragments: 2,
+          takeaway:
+            'Min-Cost Max-Flow pushes flow down the cheapest residual path each round; node potentials pi(v) shift every edge cost safely above zero so fast Dijkstra works.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <McmfIntuitionSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Successive Shortest Paths</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Now every pipe charges a shipping fee per unit of flow. In{' '}
+                      <strong>successive shortest paths</strong>, each round finds the <em>cheapest</em> route from{' '}
+                      <MathFormula tex="s" /> to <MathFormula tex="t" /> in the residual graph and pushes as much as
+                      that path allows. Cancelling a pipe that cost <code>+$1</code> gives you a <code>-$1</code>{' '}
+                      refund—creating a negative edge weight!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      2. Why Potentials pi(v) Rescue Dijkstra
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Negative refund edges break naive Dijkstra. Borrow Chapter 6&rsquo;s <strong>node potential</strong>{' '}
+                      <MathFormula tex="\pi(v)" />—a per-node price offset shifting every edge cost to{' '}
+                      <code>w + pi[u] - pi[v] &gt;= 0</code>. Along any full <MathFormula tex="s \to t" /> path,
+                      interior offsets cancel out, so the cheapest path stays identical while Dijkstra runs safely.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Real routing problems rarely ask only &ldquo;how much can we ship?&rdquo;—they ask &ldquo;how do we
+                ship the maximum amount for the lowest total dollar cost?&rdquo; Look at the four-node network above.
+                In Round 1, the greedy cheapest route is <MathFormula tex="s \to u \to v \to t" />, costing{' '}
+                <MathFormula tex="\$1 + \$1 + \$1 = \$3" />. Pushing 1 unit along that route unlocks the dashed amber
+                undo edge <MathFormula tex="v \to u" /> with cost <MathFormula tex="-\$1" /> because cancelling that
+                middle shipment refunds its fee.
+              </p>
+              <p>
+                In Round 2, the cheapest remaining route uses that refund edge:{' '}
+                <MathFormula tex="s \to v \to u \to t" /> costs <MathFormula tex="\$5 + (-\$1) + \$5 = \$9" />, sending
+                a second unit for a combined total of $12 (and splitting cleanly into the two outer paths). Because we
+                always pick the globally cheapest residual route, we never introduce a negative-cost cycle.
+              </p>
+              <p>
+                The only engineering catch is speed: those negative refund edges break Dijkstra unless we reweight them
+                with Chapter 6&rsquo;s Johnson potentials <MathFormula tex="\pi(v)" />. Let&rsquo;s walk through the
+                clean Python implementation next.
+              </p>
+            </>
+          ),
+          terms: ['Min-Cost Max-Flow', 'Johnson Potentials'],
         },
         {
           id: 'min-cost-max-flow-johnson',
@@ -602,9 +808,23 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 6’s Johnson reweighting potentials reappear verbatim inside Min-Cost Max-Flow! Each
-                augmentation preserves the invariant that <MathFormula tex="G_f" /> contains no negative-cost cycles,
-                guaranteeing optimality of the current flow value at every intermediate step.
+                Follow the four numbered steps in <code>mcmf_johnson.py</code> carefully. Before the loop begins,
+                Bellman–Ford computes initial node potentials <code>pi[v]</code> (if every starting edge already has
+                non-negative cost, you can skip straight to all zeros). Inside the loop, Dijkstra relaxes each residual
+                edge using its reduced cost <code>rc = e.cost + pi[u] - pi[e.to]</code>, which is guaranteed never to be
+                negative.
+              </p>
+              <p>
+                Lines 22–23 are the magic trick: after Dijkstra finishes, adding <code>dist[v]</code> to every reachable{' '}
+                <code>pi[v]</code> resets the reduced cost of every edge along the shortest-path tree to exactly zero—so
+                even the brand-new backward refund edges we are about to unlock have reduced cost <code>0 &gt;= 0</code>.
+                Because interior potential offsets cancel pairwise along any <MathFormula tex="s \to t" /> route, line 31
+                bills each unit of flow its exact true price <code>pi[t] - pi[s]</code>.
+              </p>
+              <p>
+                That brings our runtime down from <MathFormula tex="O(|f^*| \cdot V E)" /> with repeated Bellman–Ford
+                to <MathFormula tex="O(|f^*| \cdot E \log V)" />. Check your understanding of that reverse-edge reduced
+                cost on the next slide.
               </p>
               <Callout kind="invariant" title="No Negative-Cycle Invariant">
                 By complementary slackness, a flow <MathFormula tex="f" /> is minimum-cost for its value{' '}
@@ -663,8 +883,10 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Zero reduced cost on the reverse edge means Dijkstra can safely explore flow cancellation paths in
-                subsequent iterations without ever encountering negative weights or breaking its greedy priority queue.
+                Write down the shortest-path tightness condition for <MathFormula tex="(u \to v)" /> under the old
+                potentials: <code>dist[v] - dist[u] = w(u,v) + pi[u] - pi[v]</code>. Now plug the updated potentials{' '}
+                <code>pi&apos; = pi + dist</code> into the reverse formula <code>-w(u,v) + pi&apos;[v] - pi&apos;[u]</code>{' '}
+                and watch the terms cancel.
               </p>
             </>
           ),
@@ -723,10 +945,22 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Why don’t standard libraries like OR-Tools or Boost Graph swap Dinic for <MathFormula tex="O(E^{1+o(1)})" />{' '}
-                IPMs? The <MathFormula tex="E^{o(1)}" /> sub-polynomial factor hides massive constant overhead from
-                dynamic tree decompositions and <MathFormula tex="\ell_1" />-oblivious routing—making Dinic and HLPP
-                faster on practical graphs with millions of edges.
+                Stepping back across the whole chapter, the three cards above capture how network-flow algorithms evolved
+                across more than sixty years. Dinic and HLPP remain purely combinatorial: they move discrete units of
+                flow along edges using simple arrays and queues. By contrast, the landmark 2022 breakthrough by Chen et
+                al. solved both max-flow and min-cost flow in <MathFormula tex="O(E^{1+o(1)})" /> almost-linear time by
+                blending continuous optimization (an Interior-Point Method) with dynamic graph data structures.
+              </p>
+              <p>
+                Why, then, do production libraries like Google OR-Tools and Boost Graph still rely on Dinic and HLPP?
+                Because that tiny-looking <MathFormula tex="E^{o(1)}" /> factor hides heavy constant overhead from
+                dynamic tree decompositions and oblivious routing. On practical networks up to tens of millions of edges,
+                cache-friendly blocking flows and preflow-push with Gap and Global heuristics finish orders of magnitude
+                faster.
+              </p>
+              <p>
+                Next, put every mechanism from this chapter into motion inside the interactive Step-0 Predict–Observe–Explain
+                lab before finishing with a real-world dispatch selection check.
               </p>
               <Callout kind="production" title="Project Selection / Maximum Closure Reduction">
                 To maximize profit over tasks with prerequisites (<MathFormula tex="u" /> requires{' '}
@@ -764,25 +998,23 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all four presets starting from Step 0 (Predict first, then step forward):
+                Explore all four presets—lock in your Step 0 prediction before advancing to Step 3:
               </p>
               <ol>
                 <li>
-                  <strong>Ford–Fulkerson Trap:</strong> Watch adversarial Depth-First Search (DFS) ping-pong across the
-                  unit bridge <code>u -&gt; v</code> 200 times while Breadth-First Search (BFS) solves it in 2 passes.
+                  <strong>Ford–Fulkerson Trap:</strong> Compare DFS ping-pong across <code>u -&gt; v</code> vs. 2-pass
+                  BFS.
                 </li>
                 <li>
-                  <strong>Dinic Blocking Flow:</strong> See same-level edge <code>d -&gt; c</code> stay excluded during
-                  Phase 1 (<code>L[t]=3</code>, +14), then unlock Phase 2 (<code>L[t]=4</code>, +5) to reach 19.
+                  <strong>Dinic Blocking Flow:</strong> Watch <code>d -&gt; c</code> wait for Phase 2 (<code>L[t]=4</code>).
                 </li>
                 <li>
-                  <strong>Current-Arc Pruning:</strong> Observe <code>ptr[u]</code> advancing from 0 to 1 once on the
-                  dead-end edge <code>u -&gt; x</code> so later arrivals at <code>u</code> skip it in{' '}
-                  <MathFormula tex="O(1)" />.
+                  <strong>Current-Arc Pruning:</strong> Track <code>ptr[u]</code> skipping dead edge{' '}
+                  <code>u -&gt; x</code> in <MathFormula tex="O(1)" />.
                 </li>
                 <li>
-                  <strong>Push–Relabel Preflow:</strong> Trace local relabeling lifting <code>h[u]</code> to 1 and
-                  returning stranded excess at <code>v</code> back to source <code>s</code>.
+                  <strong>Push–Relabel Preflow:</strong> Trace relabeling and stranded excess returning to{' '}
+                  <code>s</code>.
                 </li>
               </ol>
             </>
@@ -828,10 +1060,9 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option A is false: even on unit graphs, arbitrary Depth-First Search (DFS) augmenting paths
-                can take <MathFormula tex="\Theta(V \cdot E)" /> time without Breadth-First Search (BFS) layering.
-                With Chapter 7 complete, you can model cuts, matchings, circulations, and minimum-cost routing across
-                both combinatorial and optimization frameworks.
+                Plug <MathFormula tex="V = 30{,}000" /> and <MathFormula tex="E = 120{,}000" /> into each option&rsquo;s
+                asymptotic bound and remember two clues: all edges here are unweighted, and every driver or rider can
+                participate in at most one match inside a 2-second dispatch budget.
               </p>
             </>
           ),

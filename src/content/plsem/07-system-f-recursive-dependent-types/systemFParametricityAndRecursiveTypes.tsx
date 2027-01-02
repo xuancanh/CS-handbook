@@ -209,6 +209,23 @@ export const systemFParametricityAndRecursiveTypesTopic: Topic = {
             'Hindley–Milner keeps inference decidable by confining ∀ to top-level let-schemes, forbidding cyclic types (occurs check), and lacking existential hiding—blocking higher-rank callbacks, structural recursion, and heterogeneous Vec<Box<dyn Trait>>.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Start Here · Vocabulary Primer (Three Quantifiers Beyond HM)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  Chapter 4’s Hindley–Milner (HM) infers types like <code>∀α. α → α</code> automatically by restricting
+                  where quantifiers appear. To go further, read three symbols like English:{' '}
+                  <strong>∀α. τ</strong> = <em>&ldquo;for every type α (caller picks)&rdquo;</em>;{' '}
+                  <strong>μα. τ</strong> = <em>&ldquo;a recursive type α that contains itself&rdquo;</em> (like a linked
+                  list); <strong>∃α. τ</strong> = <em>&ldquo;there exists a secret type α (implementer picks)&rdquo;</em>{' '}
+                  (like Rust’s <code>dyn Trait</code>). <strong>Higher-rank</strong> means a <code>∀</code> sits{' '}
+                  <em>inside</em> a function parameter’s type!
+                </p>
+              </div>
               <HmThreeWallsSvg />
 
               <div className="lab-grid-2">
@@ -245,10 +262,26 @@ export const systemFParametricityAndRecursiveTypesTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 4, we celebrated Hindley–Milner (Algorithm W) for inferring principal types with zero user
-                annotations. This chapter explores the three exact places where HM’s intentional restrictions break down
-                in real compilers and libraries—and the type-theoretic machinery built to cross those walls safely.
+                Walk left-to-right across the three walls in the diagram above to see where Chapter 4’s Hindley–Milner
+                (Algorithm W) intentionally stops so type inference stays decidable:
               </p>
+              <ol>
+                <li>
+                  <strong>Wall 1 — Higher-Rank Polymorphism (∀ inside parameters):</strong> HM only allows{' '}
+                  <code>∀</code> at the very outside of a <code>let</code>-binding. A callback parameter like{' '}
+                  <code>(∀α. α → α) → (Int × Bool)</code> requires System F.
+                </li>
+                <li>
+                  <strong>Wall 2 — Recursive Types (μα. τ):</strong> HM’s occurs check rejects cyclic equations like{' '}
+                  <code>α ~ α → β</code>, so self-referential structures need explicit <code>μα. τ</code> types (with{' '}
+                  <code>fold</code>/<code>unfold</code> or nominal <code>struct</code> wrappers).
+                </li>
+                <li>
+                  <strong>Wall 3 — Existential Hiding (∃α. τ):</strong> Storing mixed concrete types inside a single
+                  collection (like <code>Vec&lt;Box&lt;dyn Draw&gt;&gt;</code>) requires hiding each item’s private type
+                  behind an existential package <code>∃α. (state : α, draw : α → ())</code>.
+                </li>
+              </ol>
             </>
           ),
           terms: ['System F (Polymorphic λ-Calculus)', 'Impredicative Polymorphism'],
@@ -365,8 +398,8 @@ export const systemFParametricityAndRecursiveTypesTopic: Topic = {
 
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">Example 1: f : ∀α. α → α ⇒ f = id</div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>Example 1: f : ∀α. α → α ⇒ f = id</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Pick any concrete value <MathFormula tex="x \in A" /> and choose the singleton relation{' '}
                       <MathFormula tex="R = \{(x, x)\}" />. By the Fundamental Theorem,{' '}
@@ -644,7 +677,7 @@ export const systemFParametricityAndRecursiveTypesTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Because `unpack` allocates on the heap and cannot return primitive integers',
+                  label: 'Because unpack allocates on the heap and cannot return primitive integers',
                   detail: 'Only boxed pointers can cross unpack boundaries.',
                 },
                 {
@@ -654,7 +687,7 @@ export const systemFParametricityAndRecursiveTypesTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'Because α ∈ ftv(α) violates T-Unpack’s α ∉ ftv(τ_body) guard—leaking `state` outside lets callers mix incompatible concrete witnesses from two different packages',
+                  label: 'Because α ∈ ftv(α) violates T-Unpack’s α ∉ ftv(τ_body) guard—leaking state outside lets callers mix incompatible concrete witnesses from two different packages',
                   detail: 'If pkg₁ packs Int and pkg₂ packs String, escaping α would let code pass Int into String’s step function (unsound!).',
                 },
               ]}

@@ -116,7 +116,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Chiral Tetrahedron Under 3D Rotation R ∈ SO(3), Translation t & Mirror Reflection P',
     subtitle: 'Comparing Raw MLP vs. EGNN (E(3) invariant distances) vs. Signed Triple-Product (SE(3))',
     predictionPrompt:
-      'When you toggle Mirror Reflection P: x ↦ −x on a chiral carbon center, which model preserves invariance under proper rotation R ∈ SO(3) while still distinguishing L- from D-enantiomers?',
+      'When you toggle Mirror Reflection P: (x,y,z) ↦ (−x,y,z) on a chiral carbon center, which model preserves invariance under proper rotation R ∈ SO(3) while still distinguishing L- from D-enantiomers?',
     options: [
       { id: 'mlp', label: 'Raw coordinate MLP, because linear layers memorize every rotation' },
       { id: 'egnn', label: 'Distance-only EGNN (E(3)), because ||xᵢ − xⱼ||² flips sign under reflection' },
@@ -814,7 +814,7 @@ export function GnnMessagePassingLab() {
                 }}
                 onClick={() => setUseReflect((b) => !b)}
               >
-                Mirror P (x↦−x): {useReflect ? 'ON (D-isomer)' : 'OFF (L-isomer)'}
+                Mirror P (x,y,z↦−x,y,z): {useReflect ? 'ON (D-isomer)' : 'OFF (L-isomer)'}
               </button>
             </>
           )}

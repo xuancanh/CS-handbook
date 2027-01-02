@@ -78,10 +78,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Choose a method and a scale factor s = L_target / L_train. Each bar shows log₂(θ′_i / θ_i) for one of 64 rotary pairs, high frequency on the left.',
       'Plain extrapolation leaves low-frequency pairs (wavelength λ_i > L_train) rotating into phases never seen in training → red OOD bars. PI divides everything by s → zero OOD but every high-frequency pair is compressed (amber).',
       'NTK-aware rescales the base b′ = b·s^{d/(d−2)} so θ′_i = θ_i·s^{−2i/(d−2)}: pair 0 is untouched and the lowest pair is scaled exactly 1/s, but the smooth geometric spread both compresses mid-high pairs AND under-interpolates low-mid pairs (they still overshoot their trained phase range).',
-      'YaRN (NTK-by-parts) uses r_i = L_train/λ_i: r_i > β → untouched, r_i < α → divided by s, linear ramp in between; then multiplies logits by 1/t with √(1/t) = 0.1·ln s + 1 to restore attention entropy.',
+      'YaRN (NTK-by-parts) uses r_i = L_train/λ_i: r_i > β → untouched, r_i < α → divided by s, linear ramp in between; then multiplies logits by 1/t with mscale = √(1/t) = 0.1·ln s + 1 to restore attention entropy.',
     ],
     verdictSummary:
-      'Only YaRN simultaneously has 0 OOD pairs and 0 compressed high-frequency pairs; its temperature √(1/t) = 0.1·ln s + 1 compensates the entropy increase from attending over s× more keys.',
+      'Only YaRN simultaneously has 0 OOD pairs and 0 compressed high-frequency pairs; its mscale = √(1/t) = 0.1·ln s + 1 compensates the entropy increase from attending over s× more keys.',
     isOkVerdict: true,
   },
   'context-rot': {
@@ -123,8 +123,8 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Set per-sample accuracy p and a selection method. The chart sweeps N = 1…256 samples for all four methods; your selected method is highlighted.',
       'Oracle pass@N = 1 − (1 − p)^N is an upper bound (coverage). Majority vote plateaus — and fails entirely when the dominant wrong answer is more frequent than the correct one.',
-      'ORM best-of-N scores whole solutions with separation d′ = 1.0 and a 4% exploit rate: as N grows the max-score sample is increasingly a reward hack, so accuracy peaks then declines (Goodhart).',
-      'A PRM scores every step (separation d′ = 2.0, 1% exploit rate) and degrades far later. BoN KL from the base policy grows only as ln N − (N−1)/N, so the gains are a cheap re-ranking of the same policy.',
+      'ORM best-of-N scores whole solutions with separation d′ = 1.0 SD (correct vs. wrong score gap) and a 4% exploit rate: as N grows the max-score sample is increasingly a reward hack, so accuracy peaks then declines (Goodhart).',
+      'A PRM scores every step (separation d′ = 2.0 SD, 1% exploit rate) and degrades far later. BoN KL from the base policy grows only as ln N − (N−1)/N, so the gains are a cheap re-ranking of the same policy.',
     ],
     verdictSummary:
       'Coverage grows smoothly with N, but realized accuracy is capped by the verifier: majority vote saturates, an exploitable ORM over-optimizes, and a PRM keeps converting samples into accuracy longer.',
@@ -839,7 +839,7 @@ export function LongContextTestTimeLab() {
                   Pairs with λᵢ ≤ 4K: {rope.fullCycle}
                 </text>
                 <text x="584" y="142" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--purple)">
-                  √(1/t) = {rope.sqrtInvT.toFixed(3)} · 1/t = {rope.invT.toFixed(3)}
+                  mscale √(1/t) = {rope.sqrtInvT.toFixed(3)} · 1/t = {rope.invT.toFixed(3)}
                 </text>
                 <text x="584" y="164" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   {ropeMethod === 'ntk'

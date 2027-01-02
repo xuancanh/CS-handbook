@@ -400,40 +400,67 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
         {
           id: 'oversmoothing-dirichlet-energy-collapse',
           title: 'Over-Smoothing: Exponential Collapse of Dirichlet Energy',
-          subtitle: 'Why stacking 16+ vanilla GCN layers erases node identity (Oono & Suzuki, ICLR 2020)',
-          tag: 'Stage 2 · Proof',
-          fragments: 1,
+          subtitle: '3-node averaging warmup → Oono & Suzuki (ICLR 2020) exponential decay proof',
+          tag: 'Stage 1–2 · Warmup & Proof',
+          fragments: 2,
           takeaway:
-            'Repeated normalized-Laplacian propagation converges exponentially to the rank-1 subspace ker(L̃) spanned by √d̃ — driving node contrast to 0.',
+            'Repeated neighborhood averaging erases node differences exponentially — collapsing Dirichlet energy to 0 onto the rank-1 subspace span(√d̃).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-              <Derivation
-                title="Exponential Over-Smoothing Rate (Oono & Suzuki, ICLR 2020)"
-                revealAllByDefault={false}
-                steps={[
-                  {
-                    label: '1. Dirichlet Energy (Sharpness Across Edges)',
-                    tex: '\\mathcal{E}(H) = \\frac{1}{2} \\sum_{(u,v) \\in E} \\left\\| \\frac{h_u}{\\sqrt{\\tilde{d}_u}} - \\frac{h_v}{\\sqrt{\\tilde{d}_v}} \\right\\|_2^2 = \\mathrm{tr}\\!\\left(H^\\top \\tilde{\\mathcal{L}} H\\right)',
-                    note: 'Measures feature variation between connected nodes. E(H) = 0 iff every node in a connected component collapses to the same degree-scaled vector.',
-                  },
-                  {
-                    label: '2. Stationary Subspace of Ã = D̃⁻¹/²ÂD̃⁻¹/²',
-                    tex: '\\tilde{A} v_0 = 1 \\cdot v_0, \\qquad v_0 = \\frac{\\tilde{d}^{1/2}}{\\|\\tilde{d}^{1/2}\\|_2}, \\qquad \\lambda := \\max_{i \\ge 1} |\\lambda_i(\\tilde{A})| < 1',
-                    note: 'On any connected non-bipartite graph, the spectral gap (1 − λ) is strictly positive (guaranteed by self-loops eliminating −1 eigenvalues!).',
-                  },
-                  {
-                    label: '3. Contraction Across L Layers with Weights W⁽ˡ⁾',
-                    tex: 'd_{\\mathcal{M}}(H^{(L)}) \\le (s \\cdot \\lambda)^L \\, d_{\\mathcal{M}}(H^{(0)}), \\qquad s = \\sup_l \\|W^{(l)}\\|_2',
-                    note: 'Distance to the invariant subspace M = ker(L̃) decays exponentially whenever spectral norm s < 1/λ — wiping out classification boundaries!',
-                  },
-                  {
-                    label: '4. Practical Fixes (Break the Contraction)',
-                    tex: '\\text{GCNII: } H^{(l+1)} = \\sigma\\!\\left(((1-\\alpha)\\tilde{A}H^{(l)} + \\alpha H^{(0)})((1-\\beta_l)I + \\beta_l W^{(l)})\\right)',
-                    note: 'Initial residuals (α > 0), identity mapping (β_l = λ/l), PairNorm rescaling, or Jumping Knowledge (concat all layers) keep E(H) bounded away from 0.',
-                  },
-                ]}
-              />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent)', marginBottom: '0.25rem' }}>
+                  Warmup Intuition: 3-Node Path (0 — 1 — 2) Under Self-Loop Mean Averaging
+                </div>
+                <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
+                  Start with sharp signals <code>h⁽⁰⁾ = [+1.00, 0.00, −1.00]</code>. Each layer replaces every node by the mean of itself and its neighbors: <code>h₀′ = (h₀+h₁)/2</code>, <code>h₁′ = (h₀+h₁+h₂)/3</code>, <code>h₂′ = (h₁+h₂)/2</code>.
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '0.35rem', fontSize: '0.73rem', fontFamily: 'var(--font-mono)' }}>
+                  <div style={{ padding: '0.3rem 0.45rem', background: 'var(--bg-elevated)', borderRadius: 5, border: '1px solid var(--border-strong)' }}>
+                    <strong>L = 0</strong><br />[+1.00, 0, −1.00]<br /><span style={{ color: 'var(--accent)' }}>gap = 2.00 · E = 2.00</span>
+                  </div>
+                  <div style={{ padding: '0.3rem 0.45rem', background: 'var(--bg-elevated)', borderRadius: 5, border: '1px solid var(--border-strong)' }}>
+                    <strong>L = 1</strong><br />[+0.50, 0, −0.50]<br /><span style={{ color: 'var(--teal)' }}>gap = 1.00 · E = 0.50</span>
+                  </div>
+                  <div style={{ padding: '0.3rem 0.45rem', background: 'var(--bg-elevated)', borderRadius: 5, border: '1px solid var(--border-strong)' }}>
+                    <strong>L = 2</strong><br />[+0.25, 0, −0.25]<br /><span style={{ color: 'var(--warn)' }}>gap = 0.50 · E = 0.125</span>
+                  </div>
+                  <div style={{ padding: '0.3rem 0.45rem', background: 'var(--bg-elevated)', borderRadius: 5, border: '1px solid var(--border-strong)' }}>
+                    <strong>L = 8</strong><br />[+0.004, 0, −0.004]<br /><span style={{ color: 'var(--danger)' }}>gap = 0.008 · E = 3e-5</span>
+                  </div>
+                </div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.28rem' }}>
+                  <strong>Over-smoothing:</strong> distinct nodes become identical as <code>L</code> grows. Here the gap halves every layer (<code>2·(1/2)ᴸ</code>), and the <strong>Dirichlet energy</strong> <code>E = Σ (h_u − h_v)²</code> collapses as <code>(1/4)ᴸ</code>!
+                </div>
+              </div>
               <Fragment index={1}>
+                <Derivation
+                  title="General Spectral Proof: Exponential Over-Smoothing Rate (Oono & Suzuki, ICLR 2020)"
+                  revealAllByDefault={false}
+                  steps={[
+                    {
+                      label: '1. Normalized Dirichlet Energy (Sharpness Across Edges)',
+                      tex: '\\mathcal{E}(H) = \\frac{1}{2} \\sum_{(u,v) \\in E} \\left\\| \\frac{h_u}{\\sqrt{\\tilde{d}_u}} - \\frac{h_v}{\\sqrt{\\tilde{d}_v}} \\right\\|_2^2 = \\mathrm{tr}\\!\\left(H^\\top \\tilde{\\mathcal{L}} H\\right)',
+                      note: 'Generalizes Σ(h_u − h_v)² to arbitrary degrees. E(H) = 0 iff every node in a connected component collapses to the same degree-scaled vector.',
+                    },
+                    {
+                      label: '2. Stationary Subspace of Ã = D̃⁻¹/²ÂD̃⁻¹/²',
+                      tex: '\\tilde{A} v_0 = 1 \\cdot v_0, \\qquad v_0 = \\frac{\\tilde{d}^{1/2}}{\\|\\tilde{d}^{1/2}\\|_2}, \\qquad \\lambda := \\max_{i \\ge 1} |\\lambda_i(\\tilde{A})| < 1',
+                      note: 'On any connected non-bipartite graph, the spectral gap (1 − λ) is strictly positive (guaranteed by self-loops eliminating −1 eigenvalues!).',
+                    },
+                    {
+                      label: '3. Contraction Across L Layers with Weights W⁽ˡ⁾',
+                      tex: 'd_{\\mathcal{M}}(H^{(L)}) \\le (s \\cdot \\lambda)^L \\, d_{\\mathcal{M}}(H^{(0)}), \\qquad s = \\sup_l \\|W^{(l)}\\|_2',
+                      note: 'Distance to the invariant subspace M = ker(L̃) decays exponentially whenever spectral norm s < 1/λ — wiping out classification boundaries!',
+                    },
+                    {
+                      label: '4. Practical Fixes (Break the Contraction)',
+                      tex: '\\text{GCNII: } H^{(l+1)} = \\sigma\\!\\left(((1-\\alpha)\\tilde{A}H^{(l)} + \\alpha H^{(0)})((1-\\beta_l)I + \\beta_l W^{(l)})\\right)',
+                      note: 'Initial residuals (α > 0), identity mapping (β_l = λ/l), PairNorm rescaling, or Jumping Knowledge (concat all layers) keep E(H) bounded away from 0.',
+                    },
+                  ]}
+                />
+              </Fragment>
+              <Fragment index={2}>
                 <Callout kind="pitfall" title="Distinguish Over-Smoothing from Vanishing Gradients">
                   Even with perfect LayerNorm and residual scales from Chapter 2, <em>pure</em> message averaging destroys distinct signals between connected nodes because the graph operator itself is a contraction onto <code>span(√d̃)</code>!
                 </Callout>
@@ -443,10 +470,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Li, Han, and Wu (AAAI 2018) first observed that GCN is Laplacian smoothing, and Oono &amp; Suzuki (ICLR 2020) proved the formal exponential convergence bound for nonlinear multi-layer GCNs (with ReLU, which cannot increase distance to the non-negative invariant subspace M).
+                Always start with the tiny 3-node path warmup at the top! Nodes 0, 1, and 2 begin sharply separated at <code>[+1, 0, −1]</code>. One round of self-loop averaging pulls node 0 to <code>(+1 + 0)/2 = +0.5</code> and node 2 to <code>−0.5</code>, while middle node 1 stays at <code>0</code> because the two neighbors cancel. After just 8 layers, the gap between the endpoints has shrunk from <code>2.00</code> to <code>0.008</code>, and the raw Dirichlet energy <code>Σ(h_u − h_v)²</code> has plunged by 65,000×!
               </p>
               <p>
-                Remember the intuition: heat diffusion on a metal rod equilibrates temperature across the whole bar. Running 32 layers of GCN turns distinct class labels into identical lukewarm gray.
+                That exact intuition scales straight to the Oono &amp; Suzuki (ICLR 2020) derivation below: Li, Han, and Wu (AAAI 2018) recognized GCN as Laplacian smoothing, and Oono &amp; Suzuki proved that even with ReLU and learned weights, repeated propagation contracts features exponentially toward the constant degree-scaled mode <code>v₀ ∝ √d̃</code>. Think of heat diffusion on a metal rod — without initial residuals (GCNII) or PairNorm, deep layers turn every label into identical lukewarm gray.
               </p>
             </div>
           ),
@@ -474,7 +501,7 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
                     </div>
                     <MathFormula tex="\left\|\frac{\partial h_i^{(r+1)}}{\partial x_s^{(0)}}\right\| \le (\alpha \beta)^{r+1} \left(\hat{A}^{r+1}\right)_{is}" display />
                     <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      Strongly negative <strong>Balanced Forman / Ollivier–Ricci curvature</strong> forces <code>(Âʳ⁺¹)_is → 0</code>: distant node <code>s</code> becomes exponentially invisible to node <code>i</code>!
+                      <strong>Over-squashing:</strong> squeezing <code>O(d<sup>r</sup>)</code> distant nodes’ messages into one fixed vector kills Jacobian flow <code>(Âʳ⁺¹)_is → 0</code>. Globally, bottleneck severity is measured by the <strong>Cheeger constant</strong> <code>h(G) = min<sub>|S|≤N/2</sub> |∂S|/|S|</code> (cut edges per node).
                     </div>
                   </div>
                   <div className="panel-box">
@@ -483,7 +510,7 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
                     </div>
                     <MathFormula tex="\mathrm{Ric}(i,j) = \frac{2}{d_i} + \frac{2}{d_j} - 2 + \frac{2|\sharp_\Delta|}{\max} + \frac{|\sharp_\Delta|}{\min} + \frac{|\sharp_\Box^i| + |\sharp_\Box^j|}{\gamma_{\max}\max}" display />
                     <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      Same sign geometry as Ollivier–Ricci <code>κ = 1 − W₁(μ_i, μ_j)</code>: <code>&lt; 0</code> bottleneck, <code>0</code> flat grid, <code>&gt; 0</code> clique.
+                      <code>|♯_△|</code> = shared triangles; <code>|♯_□|</code> = 4-cycles without triangle shortcuts; <code>max/min = max/min(d_i, d_j)</code>; <code>γ_max</code> = max 4-cycles sharing one node. <strong>Leaf guard:</strong> <code>min(d_i, d_j) = 1 ⇒ Ric = 0</code>. Matches Ollivier–Ricci <code>κ = 1 − W₁(μ_i, μ_j)</code> (1-hop neighbor earth-mover distance).
                     </div>
                   </div>
                 </div>
@@ -498,12 +525,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Students frequently confuse over-smoothing and over-squashing. Keep them crystal clear:
-                <strong>Over-smoothing</strong> = representations across neighboring nodes become too <em>similar</em> (high-frequency loss inside positively curved cliques, Ric &gt; 0).
-                <strong>Over-squashing</strong> = information from <em>distant</em> nodes fails to reach a target node (exponentially crushed Jacobian sensitivity across negatively curved bridge edges, Ric &lt; 0).
+                Walk across the three curvature panels above to keep over-smoothing and over-squashing permanently distinct. <strong>Left panel (Ric &lt; 0, red):</strong> a narrow bridge joining two hubs — exponential neighborhoods must squeeze through one edge, causing <strong>over-squashing</strong> (distant signals vanish across the cut). <strong>Middle panel (Ric = 0, amber):</strong> a flat 2D grid where neighborhoods grow polynomially as <code>O(L²)</code>. <strong>Right panel (Ric &gt; 0, green):</strong> a dense clique full of shared triangles — fast mixing causes <strong>over-smoothing</strong> (neighbor features collapse together).
               </p>
               <p>
-                Notice how a single dumbbell bridge (3, 4) joining two K₄ cliques has d₃ = d₄ = 4 and zero triangles/squares, giving Ric(3, 4) = 2/4 + 2/4 − 2 = −1.00 — textbook negative curvature!
+                Check the Balanced Forman formula on a dumbbell bridge between two <code>K₄</code> cliques: <code>d₃ = d₄ = 4</code> with zero triangles or 4-cycles, giving <code>Ric(3,4) = 2/4 + 2/4 − 2 = −1.00</code>. Always remember the degenerate leaf guard in code: if either endpoint has degree 1 (<code>min(d_i, d_j) = 1</code>), define <code>Ric(i, j) = 0</code> instead of dividing by zero or flagging a harmless pendant leaf as a bottleneck!
               </p>
             </div>
           ),
@@ -527,7 +552,7 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
                 defaultScale="linear"
                 items={[
                   { label: 'Dumbbell K₄–K₄ bridge', sublabel: 'Severe bottleneck (d=4, 0 △/□)', value: 0.2, displayValue: 'Ric = −1.00 (critical)', tone: 'danger' },
-                  { label: 'Bridge + 1 SDRF shortcut', sublabel: 'Adds triangle (0–3–4)', value: 1.0, displayValue: 'Ric = −0.45 (+0.55 jump)', tone: 'warn' },
+                  { label: 'Bridge + 1 SDRF shortcut', sublabel: 'Triangle (0–3–4); 4-cycle gives −0.50', value: 1.0, displayValue: 'Ric = −0.45 (+0.55 jump)', tone: 'warn' },
                   { label: 'Infinite 2D grid ℤ²', sublabel: 'Flat Euclidean lattice', value: 1.6, displayValue: 'Ric = 0.00 (neutral)', tone: 'teal' },
                   { label: 'Complete clique K₄ edge', sublabel: 'd=3, 2 shared triangles', value: 3.1, displayValue: 'Ric = +1.33 (smoothing risk)', tone: 'ok' },
                 ]}
@@ -560,7 +585,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice the unified insight of Nguyen et al. (ICML 2023, BORF): too few bridges causes over-squashing (negative Ollivier–Ricci curvature), while adding edges blindly worsens over-smoothing (creating overly positive curvature cliques). Careful rewiring — either curvature-driven (SDRF, BORF) or spectral-gap-driven (FoSR) — preserves original node topology while opening highways across choke points.
+                Read the horizontal curvature chart from top to bottom. On an unrewired dumbbell bridge between two <code>K₄</code> cliques, <code>Ric(3,4) = −1.00</code> (deep red bottleneck). Adding just one triangle-closing shortcut edge <code>(0,4)</code> jumps <code>Ric(3,4)</code> by <code>+0.55</code> to <code>−0.45</code> (while adding a 4-cycle shortcut across the cut, as you will test in the lab, lifts it to <code>−0.50</code>). Above that sit the flat 2D grid (<code>Ric = 0.00</code>) and a dense clique edge (<code>Ric = +1.33</code>), where mixing becomes so fast that over-smoothing takes over.
+              </p>
+              <p>
+                The three rewiring methods underneath attack this balance differently: <strong>SDRF</strong> heals the single most negative edge one shortcut at a time; <strong>FoSR</strong> maximizes the global spectral gap <code>λ₂</code> (which bounds the Cheeger constant via Cheeger’s inequality <code>λ₂/2 ≤ h(G) ≤ √(2λ₂)</code>); and <strong>BORF</strong> operates in batches to both add edges at negative bottlenecks (<code>κ &lt; 0</code>) <em>and</em> prune redundant edges in overly positive cliques (<code>κ &gt; 0</code>).
               </p>
             </div>
           ),
@@ -625,6 +653,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <WlCounterexampleSvg />
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', padding: '0.45rem 0.7rem', borderRadius: 6, border: '1px solid var(--border-strong)', textAlign: 'center' }}>
+                <strong>1-WL (Weisfeiler–Leman) Color Refinement:</strong> Start with node labels <code>c_v⁽⁰⁾</code> (all equal if unlabeled). At each round <code>k</code>, update{' '}
+                <code>c_v⁽ᵏ⁾ = HASH(c_v⁽ᵏ⁻¹⁾, {'{'}{'{'}c_u⁽ᵏ⁻¹⁾ : u ∈ 𝒩(v){'}'}{'}'})</code> where <code>{'{'}{'{'}…{'}'}{'}'}</code> is a multiset. If color histograms differ, <code>G₁ ≇ G₂</code> — but matching histograms do <em>not</em> prove isomorphism!
+              </div>
               <Fragment index={1}>
                 <Callout kind="invariant" title="Why Chemistry Models Care About C₆ vs. 2×C₃">
                   A 6-membered benzene/cyclohexane ring behaves completely differently from two strained 3-membered cyclopropane rings — yet a pure MPNN with identical atom types cannot tell them apart, nor count rings of length 3, 4, or 5!
@@ -635,10 +667,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                The 1-Weisfeiler–Lehman (1-WL) graph isomorphism heuristic starts by assigning every vertex a label (e.g., atom type, or uniform <code>c₀</code> if unlabeled). At each round <code>k</code>, it updates <code>c_v^(k) = HASH(c_v^(k-1), {'{{'}c_u^(k-1) : u ∈ N(v){'}}'})</code>. If the resulting color histograms of G₁ and G₂ differ, G₁ and G₂ are guaranteed non-isomorphic.
+                Walk across the three panels of the diagram. On the left is a single connected 6-cycle <code>C₆</code> with zero triangles; on the right are two disconnected triangles <code>C₃ ⊔ C₃</code>. Both graphs have 6 vertices, and every vertex has degree 2. The <strong>1-Weisfeiler–Leman (1-WL)</strong> color refinement test iteratively hashes each node’s current color together with the <em>multiset</em> of its neighbors’ colors.
               </p>
               <p>
-                The converse fails: <code>C₆</code> (connected, zero triangles) and <code>C₃ ⊔ C₃</code> (disconnected, two triangles) are both 2-regular — every node has degree 2, so every node generates the exact same infinite rooted computation tree!
+                Follow the center verdict box: because every vertex in both graphs has the exact same color pair <code>(cₖ, {'{'}{'{'}cₖ, cₖ{'}'}{'}'})</code> at every single round <code>k</code>, both graphs unroll into the exact same infinite 2-regular rooted tree. Their color histograms match forever — proving 1-WL (and therefore every standard MPNN!) is strictly blind to ring size and triangle count on regular graphs.
               </p>
             </div>
           ),
@@ -653,6 +685,9 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
             'No standard MPNN can distinguish graphs that 1-WL conflates — and an MPNN reaches the 1-WL ceiling if and only if AGG, COMBINE, and READOUT are injective over multisets.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', padding: '0.42rem 0.7rem', borderRadius: 6, border: '1px solid var(--border-strong)' }}>
+                <strong>Multiset Injectivity &amp; GIN:</strong> A function is <em>injective</em> over multisets iff distinct neighbor collections (including duplicate counts) always produce distinct vectors — zero collisions. <strong>GIN</strong> (Graph Isomorphism Network) pairs raw sum aggregation with a learnable <code>ε⁽ᵏ⁾ ∈ ℝ</code> and a 2-layer MLP over <code>h_v⁽ᵏ⁾ ∈ ℝ<sup>d</sup></code>.
+              </div>
               <Derivation
                 title="Characterization of MPNN Expressivity (Xu et al., ICLR 2019; Morris et al., AAAI 2019)"
                 revealAllByDefault={false}
@@ -689,10 +724,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice the unifying thread connecting Chapters 1 and 7: GIN relies on Chapter 1’s Universal Approximation Theorem to represent the injective multiset hash φ(·) with a 2-layer MLP. Removing the MLP or swapping SUM for MEAN/MAX drops the model strictly <em>below</em> 1-WL!
+                Follow the four steps of Xu et al.’s (ICLR 2019) landmark theorem. Step 1 proves by induction on depth <code>k</code> that no standard MPNN can ever distinguish two nodes given the same color by 1-WL. Step 2 recalls the DeepSets injectivity lemma: on countable feature spaces, summing transformed features <code>∑ f(x)</code> uniquely encodes every multiset (including duplicates), whereas MEAN and MAX suffer collisions.
               </p>
               <p>
-                Interestingly, in practice a learnable <code>ε</code> initialized to 0 (or fixed <code>ε = 0</code>) often matches irrational <code>ε</code> empirically, because learned continuous hidden embeddings break accidental integer collisions almost surely.
+                Step 3 keeps the center node distinguishable from its neighbors by weighting it with an irrational scalar <code>(1 + ε)</code>, and Step 4 folds <code>f</code> into a universal 2-layer MLP to produce <strong>GIN</strong> (Graph Isomorphism Network). Notice the direct tie to Chapter 1: dropping the MLP down to a single linear map + ReLU breaks universal approximation and drops the model strictly below 1-WL!
               </p>
             </div>
           ),
@@ -760,7 +795,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Real engineering requires nuance: GIN is <em>more expressive</em> on structural isomorphism tests, which is why molecular property tasks love GIN/GINE. Yet on noisy social graphs with extreme power-law degree variance (1 to 50,000), unnormalized SUM causes massive variance spikes across nodes — so GraphSAGE-mean or PNA (Principal Neighbourhood Aggregation, concatenating multiple aggregators + degree scalers) often generalizes better!
+                Step through all three rows of the trace above using one-hot neighbor colors Blue (<code>[1,0]</code>) and Red (<code>[0,1]</code>). In Step 1 (<strong>Identical Proportions</strong>), <code>{'{'}B,B,R,R{'}'}</code> and <code>{'{'}B,R{'}'}</code> have the exact same 50/50 ratio, so <em>both</em> MEAN and MAX collide identically — only SUM separates degree 4 (<code>[2,2]</code>) from degree 2 (<code>[1,1]</code>). In Step 2 (<strong>Extra Duplicate Neighbor</strong>), MEAN finally detects the 67/33 skew, yet MAX still collapses both neighborhoods to the support set <code>[1,1]</code>.
+              </p>
+              <p>
+                Step 3 adds the crucial production caveat: on noisy power-law social graphs where hub degrees jump to 5,000, unnormalized SUM explodes activation norms by 500×. That is why chemical/structural tasks prefer <strong>GIN/GINE</strong> (encoding bond types via <code>e_uv</code>), whereas noisy citation or social graphs often prefer <strong>GraphSAGE-mean</strong> or <strong>PNA</strong> (concatenating SUM, MEAN, MAX, STD with degree scalers).
               </p>
             </div>
           ),
@@ -819,10 +857,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Memorize that deletion trick for Subgraph GNNs — it is pure elegance: delete 1 vertex from <code>C₆</code> and you get a single 5-node path; delete 1 vertex from <code>C₃ ⊔ C₃</code> and you get a 2-node edge plus an intact triangle. A 1-WL GNN distinguishes those two immediately!
+                Compare the four cards above as a Pareto frontier between expressivity and compute cost. Card 1 (<strong>k-WL / PPGN</strong>) colors <em>k</em>-tuples of nodes instead of single vertices — powerful enough to count cycles, but <code>O(Nᵏ)</code> memory kills it past ~200 nodes. Card 2 (<strong>CW / Simplicial Networks</strong>) lifts induced rings into explicit 2-cells so atoms talk directly to ring membranes, separating benzene from two cyclopropanes while staying sparse.
               </p>
               <p>
-                Also note: Bodnar et al. (ICML 2021) formalized Cellular Weisfeiler–Lehman (CWL) — proving CW Networks are strictly more expressive than 1-WL (and 2-WL in many molecular classes) while keeping message passing sparse over rings.
+                Card 3 (<strong>Subgraph GNNs</strong>) uses an extraordinarily clean trick: delete one vertex from <code>C₆</code> and you get a single path <code>P₅</code>; delete one vertex from <code>C₃ ⊔ C₃</code> and you get an isolated edge plus an intact triangle — separated immediately by 1-WL! Finally, Card 4 (<strong>RWSE / cycle counts</strong>) is the cheapest production fix, injecting precomputed triangle/ring counts directly into node features without modifying the GNN loop.
               </p>
             </div>
           ),
@@ -899,7 +937,7 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
                       Euclidean Group E(3) = T(3) ⋊ O(3)
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-                      Translations + proper rotations (<code>det R = +1</code>) + <strong>mirror reflections</strong> (<code>det P = −1</code>). Exact symmetry of isolated quantum-mechanical vacuum energy (parity-conserving physics!).
+                      All rigid motions <code>x ↦ Qx + t</code> with translation <code>t ∈ ℝ³</code> and orthogonal <code>Q ∈ O(3)</code>: proper rotations (<code>det Q = +1</code>) <strong>plus mirror reflections</strong> (<code>det Q = −1</code>). Exact symmetry of vacuum quantum energy (parity-conserving physics).
                     </div>
                   </div>
                   <div className="panel-box">
@@ -907,7 +945,7 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
                       Special Euclidean Group SE(3) = T(3) ⋊ SO(3)
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-                      Translations + proper rotations only (<code>det R = +1</code>). <strong>Required for biology/pharma:</strong> proteins consist of L-amino acids; mirror-image drugs can be inert or toxic (e.g., thalidomide enantiomers).
+                      Proper rotations (<code>det R = +1</code>) + translations only — <strong>no reflections</strong>. Preserves <strong>chirality</strong> (handedness): mirror-image <em>enantiomers</em> (L- vs. D-molecules) cannot be superposed, which is vital in drugs and biology (e.g., thalidomide).
                     </div>
                   </div>
                 </div>
@@ -917,10 +955,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Every pairwise distance <code>||x_i − x_j||</code> stays unchanged under translation, rotation, <em>and</em> reflection. That means any pure distance-based GNN (like SchNet or standard EGNN) is <strong>E(3)-invariant</strong> — it physically cannot tell an L-amino acid from its D-mirror image!
+                Trace the mirror diagram above carefully. The left panel shows a chiral carbon atom bonded to four distinct ligands (<code>H, F, Cl, Br</code>) — its signed volume determinant <code>det([v_F, v_Cl, v_Br]) = v_F · (v_Cl × v_Br)</code> is <strong>positive</strong>. Reflecting across the dashed red mirror plane <code>P</code> produces the D-enantiomer on the right: no 3D rotation can ever align it back on top of the L-enantiomer (just like your left and right hands!), and its signed volume flips <strong>negative</strong>.
               </p>
               <p>
-                To sense handedness (SE(3)), a model must incorporate orientation-odd quantities: a scalar triple product <code>det([v₁, v₂, v₃]) = v₁ · (v₂ × v₃)</code> or odd-parity spherical harmonics (<code>p = −1</code>) coupled via Clebsch–Gordan products.
+                Because every pairwise distance <code>||x_i − x_j||</code> stays identical after reflection, pure distance-based GNNs (SchNet, standard EGNN) are strictly <strong>E(3)-invariant</strong> and completely blind to chirality. Capturing handedness under <strong>SE(3)</strong> requires orientation-odd terms such as signed triple products or odd-parity spherical harmonics (<code>p = −1</code>).
               </p>
             </div>
           ),
@@ -935,6 +973,9 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
             'EGNN achieves exact E(n)-equivariance using only pairwise squared distances and radial coordinate updates — fast and simple, yet blind to chirality and higher-order body angles.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', padding: '0.42rem 0.7rem', borderRadius: 6, border: '1px solid var(--border-strong)' }}>
+                <strong>EGNN (E(n)-Equivariant GNN) Shapes:</strong> Node feature <code>h_i⁽ˡ⁾ ∈ ℝ<sup>d</sup></code>, coordinate <code>x_i⁽ˡ⁾ ∈ ℝ<sup>n</sup></code>, optional edge feature <code>a_ij</code>, scale constant <code>C = 1/(M−1)</code>, and learned MLPs <code>φ_e</code> (message), <code>φ_x → ℝ</code> (scalar step), and <code>φ_h</code> (node update).
+              </div>
               <Derivation
                 title="Exact E(n)-Equivariance Proof for EGNN (Satorras et al., ICML 2021)"
                 revealAllByDefault={false}
@@ -971,7 +1012,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                EGNN is the cleanest "first equivariant baseline" to implement in ~40 lines of PyTorch: it generalizes effortlessly to arbitrary dimension n, avoids expensive Clebsch–Gordan products, and powers popular 3D molecular diffusion models. Remember its geometric limit though: predicting non-zero force components orthogonal to a planar arrangement or separating enantiomers requires moving beyond pairwise distances.
+                Walk through the four lines of the EGNN proof — it is one of the cleanest proofs in all of geometric deep learning. Step 1 computes edge messages <code>m_ij</code> using only invariant node features and <em>squared</em> pairwise distances, so both translations <code>t</code> and orthogonal matrices <code>Q ∈ O(n)</code> cancel completely. Step 2 moves each atom along relative displacement vectors <code>(x_i − x_j)</code> scaled by an invariant scalar <code>φ_x(m_ij)</code>.
+              </p>
+              <p>
+                Step 3 plugs in <code>Qx + t</code> and factors <code>Q</code> cleanly outside the sum, proving exact <strong>E(n)-equivariance</strong> in ~40 lines of PyTorch with zero spherical harmonics! Step 4 updates node embeddings invariantly. Just remember the two geometric blind spots in the callout: coplanar atoms can never push out of their plane, and mirror-image enantiomers remain indistinguishable.
               </p>
             </div>
           ),
@@ -990,6 +1034,9 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <SphericalHarmonicsSvg />
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', padding: '0.4rem 0.68rem', borderRadius: 6, border: '1px solid var(--border-strong)' }}>
+                <strong>Spherical Harmonics <code>Y_m⁽ℓ⁾(r̂_ij)</code>:</strong> 3D angular basis functions on the unit sphere (like sines/cosines on a circle) of degree <code>ℓ = 0,1,2,…</code> and dimension <code>2ℓ+1</code>. Under rotation <code>R</code>, each block rotates via its <strong>Wigner-D matrix</strong> <code>D⁽ℓ⁾(R)</code>; fixed <strong>Clebsch–Gordan constants</strong> <code>C</code> combine pairs of blocks without breaking symmetry.
+              </div>
               <Fragment index={1}>
                 <div className="panel-grid-2">
                   <div className="panel-box">
@@ -1017,10 +1064,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                By Peter–Weyl / representation theory of SO(3), every finite-dimensional linear rotation representation decomposes into irreducible blocks (<strong>irreps</strong>) indexed by angular frequency ℓ = 0, 1, 2, … of dimension (2ℓ + 1), transforming under Wigner-D matrices <code>D⁽ˡ⁾(R)</code>. Adding inversion parity <code>p ∈ {'{e (+1), o (-1)}'}</code> handles full O(3) (e.g., polar vectors like force are <code>1o</code>; axial vectors like angular momentum / cross product <code>v₁ × v₂</code> are <code>1e</code>!).
+                Walk across the four panels of the diagram above. Under 3D rotations, every equivariant feature splits into irreducible blocks (<strong>irreps</strong>) labeled by angular degree <code>ℓ</code>: Panel 1 (<code>ℓ = 0</code>, dim 1) holds invariant scalars like energy or charge; Panel 2 (<code>ℓ = 1</code>, dim 3) holds 3D dipole or force vectors rotating directly via <code>3×3</code> matrix <code>R</code>; Panel 3 (<code>ℓ = 2</code>, dim 5) holds symmetric traceless quadrupole/stress tensors rotating via a <code>5×5</code> Wigner-D matrix. Panel 4 shows how Clebsch–Gordan tensor products multiply two irreps safely — for instance, coupling two polar vectors (<code>1o ⊗ 1o</code>) produces a dot-product scalar (<code>0e</code>), a cross-product axial vector (<code>1e</code>), and a quadrupole (<code>2e</code>)!
               </p>
               <p>
-                Notice why NequIP (Batzner et al., <em>Nature Communications</em> 2022) stunned computational chemistry: by passing directional tensors instead of throwing away angles at every hop, it matched previous invariant MLIP accuracy using up to <strong>1,000× fewer DFT quantum-chemistry labels</strong>!
+                Because NequIP (Batzner et al., <em>Nature Communications</em> 2022) keeps full directional tensors inside every layer — and predicts forces by taking autograd <code>F_i = −∇<sub>r_i</sub> E</code> of scalar energy — it guarantees exact energy conservation and matched earlier potentials with up to <strong>1,000× fewer</strong> quantum-chemistry (DFT) labels!
               </p>
             </div>
           ),
@@ -1038,6 +1085,9 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
             'While materials foundation models push smooth conservative equivariance (MACE → EquiformerV2 → eSEN → UMA), biomolecular generation (AlphaFold 3) trades strict equivariance for data-augmented diffusion speed.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', padding: '0.38rem 0.65rem', borderRadius: 6, border: '1px solid var(--border-strong)' }}>
+                <strong>Acronym Key:</strong> <strong>ACE</strong> = Atomic Cluster Expansion · <strong>DFT</strong> = Density Functional Theory (expensive QM labels) · <strong>MD</strong> = Molecular Dynamics · <strong>eSEN</strong> = equivariant Smooth Energy Network (trained on <strong>OMat24</strong>, Open Materials 2024) · <strong>UMA</strong> = Universal Models for Atoms (Meta FAIR; <strong>MoLE</strong> = Mixture of Linear Experts).
+              </div>
               <StateTrace
                 title="Evolution of 3D Geometric & Atomistic Foundation Architectures (2022–2025)"
                 columns={['Model (Venue, Year)', 'Key Architectural Breakthrough', 'Scale / Design Trade-Off']}
@@ -1094,10 +1144,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Verify every milestone here: MACE (Batatia et al., NeurIPS 2022) brings ACE many-body physics into 2 layers; EquiformerV2 (Liao et al., ICLR 2024) unlocks L_max = 6 by rotating into the edge-aligned frame where SO(3) reduces to sparse SO(2) multiplication; eSEN (Fu et al., ICML 2025) proves empirically that evaluating MD energy conservation fixes the disconnect between static test MAE and real materials properties; UMA (Wood et al., NeurIPS 2025) scales to half a billion structures using Mixture of Linear Experts (MoLE) — 1.4B total parameters with only ~50M active per structure!
+                Walk across all four steps of the timeline. <strong>MACE</strong> (NeurIPS 2022) computes many-body Atomic Cluster Expansion correlations inside just 2 layers — cutting depth sharply versus NequIP. <strong>EquiformerV2</strong> (ICLR 2024) aligns each edge to the z-axis so expensive <code>O(L⁶)</code> SO(3) tensor products simplify to sparse <code>O(L³)</code> SO(2) multiplications, unlocking high angular degree <code>L_max = 6</code>.
               </p>
               <p>
-                Contrast that with AlphaFold 3 (Abramson et al., <em>Nature</em> 2024), which intentionally dropped hard SE(3) equivariance in its diffusion module in favor of a simple Pairformer + Diffusion Transformer trained with random SO(3) augmentations.
+                In materials science, <strong>eSEN</strong> (equivariant Smooth Energy Network, ICML 2025) proved that static force MAE misses critical physics — smooth, conservative energy surfaces (<code>F = −∇E</code>) are required for accurate molecular dynamics (MD) rollouts — and <strong>UMA</strong> (Universal Models for Atoms, NeurIPS 2025) scaled that approach via a Mixture of Linear Experts (1.4B total / ~50M active params) over 500M 3D structures. Contrast this with <strong>AlphaFold 3</strong> (<em>Nature</em> 2024), which dropped hard SE(3) equivariance in its diffusion head in favor of random SO(3) data augmentations for simpler, faster all-atom biomolecular modeling.
               </p>
             </div>
           ),
@@ -1195,10 +1245,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           notes: (
             <div>
               <p>
-                Memorize that CI unit test tip: always check equivariance error in <strong>FP64</strong> (<code>double</code>) rather than BF16/TF32, because rounding drift in BF16 (~1e-2) masks real symmetry bugs (e.g., forgetting to center coordinates or accidentally injecting raw x-coordinates into a radial MLP).
+                Trace the five arrows of the decision diagram from left to right. First, for <strong>large social or fraud graphs</strong> (10M+ heterophilous edges), skip vanilla GCN smoothing and jump directly to inductive GraphSAGE (separate ego/neighbor channels) or GATv2 with fixed fanout sampling and degree-clamped <code>scatter_add_</code>. Second, for <strong>2D molecular or long-range graphs</strong> where 1-WL misses rings, inject bond attributes (GINE) plus sign-invariant <code>RWSE</code>, then pair local MPNN with GraphGPS (small <code>N</code>) or Exphormer/Graph-Mamba (large <code>N</code>). Third, for <strong>3D physics/MD potentials</strong>, demand conservative forces <code>F = −∇E</code> (eSEN/MACE/UMA); for unified bio-generation at massive scale, AF3-style diffusion + augmentation competes well.
               </p>
               <p>
-                And for any 3D potential deployed in molecular dynamics, static MAE on held-out frames is necessary but nowhere near sufficient: track energy drift in constant-energy (NVE) rollouts!
+                Then inspect the two diagnostic cards below: always run your equivariance unit test <code>||f(Rx) − Rf(x)|| &lt; 1e-5</code> in <strong>FP64</strong> (BF16 rounding masks real symmetry bugs!), add <code>eps=1e-8</code> inside Euclidean square roots, monitor Dirichlet energy ratio across depth, and run constant-energy (<strong>NVE</strong>) MD rollouts to catch non-conservative drift.
               </p>
             </div>
           ),

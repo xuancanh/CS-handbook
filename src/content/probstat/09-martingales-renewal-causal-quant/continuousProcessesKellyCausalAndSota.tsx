@@ -409,7 +409,21 @@ export const continuousProcessesKellyCausalAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the clean distinction: <strong>random <MathFormula tex="p" />-splitting</strong> preserves
+                Walk through both panels above with a small concrete packet example. Suppose requests arrive as
+                Poisson(<MathFormula tex="\lambda = 4\text{/s}" />) and each request carries a random batch of{' '}
+                <MathFormula tex="X_i" /> records with mean <MathFormula tex="\mathbb{E}[X] = 3" /> and variance{' '}
+                <MathFormula tex="\mathrm{Var}(X) = 1" /> (so <MathFormula tex="\mathbb{E}[X^2] = 1 + 3^2 = 10" />).
+                Over <MathFormula tex="t = 1\text{ s}" />, the Compound Poisson total volume{' '}
+                <MathFormula tex="S(1) = \sum_{i=1}^{N(1)} X_i" /> averages{' '}
+                <MathFormula tex="\lambda t \mathbb{E}[X] = 4 \times 3 = 12" /> records, with variance{' '}
+                <MathFormula tex="\lambda t \mathbb{E}[X^2] = 4 \times 10 = 40" />!
+              </p>
+              <p>
+                Why does <MathFormula tex="\mathbb{E}[X^2]" /> appear? Inline reminder of <strong>Eve’s Law (Law of
+                Total Variance)</strong>: <MathFormula tex="\mathrm{Var}(S) = \mathbb{E}[\mathrm{Var}(S\mid N)] + \mathrm{Var}(\mathbb{E}[S\mid N])" />.
+                The first term is within-batch size noise (<MathFormula tex="\lambda t\,\mathrm{Var}(X)" />), and the
+                second term is arrival-count noise (<MathFormula tex="(\mathbb{E}[X])^2 \mathrm{Var}(N) = \lambda t (\mathbb{E}[X])^2" />).
+                Also notice the routing distinction: <strong>random <MathFormula tex="p" />-splitting</strong> preserves
                 Poisson memorylessness (<MathFormula tex="C_v^2 = 1" />), whereas <strong>deterministic round-robin</strong>{' '}
                 across <MathFormula tex="k" /> servers smooths inter-arrivals into <MathFormula tex="\text{Gamma}(k,\lambda)" />{' '}
                 with <MathFormula tex="C_v^2 = 1/k" />, cutting downstream queue wait!
@@ -471,11 +485,26 @@ export const continuousProcessesKellyCausalAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does the Kalman filter appear everywhere from rocket guidance to real-time latency anomaly detection
-                and dynamic capacity autoscaling? Because in a linear-Gaussian state-space model, the posterior{' '}
-                <MathFormula tex="p(x_t \mid y_{1:t})" /> stays <strong>exactly Gaussian</strong> at every time step,
-                requiring only <MathFormula tex="O(d^3)" /> matrix updates for mean <MathFormula tex="\hat{x}_t" /> and
-                covariance <MathFormula tex="P_t" /> instead of expensive particle simulations!
+                Read the two panels of the diagram above from left to right. On the <strong>left (Brownian Motion{' '}
+                <MathFormula tex="W_t" />)</strong>, every tiny step <MathFormula tex="dW_t" /> is drawn from{' '}
+                <MathFormula tex="\mathcal{N}(0, dt)" />, so its typical size scales like{' '}
+                <MathFormula tex="\sqrt{dt}" /> rather than <MathFormula tex="dt" />. Squaring it gives{' '}
+                <MathFormula tex="(dW_t)^2 \approx dt" />, which accumulates into deterministic{' '}
+                <strong>quadratic variation</strong> <MathFormula tex="[W, W]_t = t" />. That nonzero second-order
+                term is why ordinary calculus fails and <strong>Itô’s Lemma</strong> adds{' '}
+                <MathFormula tex="+\frac{1}{2}\sigma^2 f''(S_t)\,dt" />—producing the famous{' '}
+                <MathFormula tex="-\frac{1}{2}\sigma^2" /> volatility drag on log-returns!
+              </p>
+              <p>
+                On the <strong>right (Kalman Filter)</strong>, think of tracking a moving latency baseline with state
+                estimate <MathFormula tex="\hat{x}_t" /> and uncertainty variance <MathFormula tex="P_t" />. Each cycle
+                alternates two steps: (1) <em>Predict</em> adds process noise <MathFormula tex="Q" /> (your uncertainty
+                grows as time passes without a reading), and (2) <em>Update</em> blends the new noisy measurement{' '}
+                <MathFormula tex="y_t" /> (measurement noise variance <MathFormula tex="R" />) using the{' '}
+                <strong>Kalman gain</strong> <MathFormula tex="K_t = P_{t|t-1}/(P_{t|t-1} + R) \in [0, 1]" />. Because a
+                linear-Gaussian system keeps the posterior <MathFormula tex="p(x_t \mid y_{1:t})" />{' '}
+                <strong>exactly Gaussian</strong> at every step, it needs only <MathFormula tex="O(d^3)" /> matrix
+                updates instead of expensive particle simulations!
               </p>
             </>
           ),
@@ -629,11 +658,22 @@ export const continuousProcessesKellyCausalAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
+                Plug concrete numbers into the 3-step derivation above to make Kelly sizing visceral. Suppose an edge
+                yields excess annual return <MathFormula tex="\mu = 8\%" /> above cash (<MathFormula tex="r = 0" />)
+                with volatility <MathFormula tex="\sigma = 20\%" /> (<MathFormula tex="\sigma^2 = 0.04" />). Full Kelly
+                fraction is <MathFormula tex="f^* = 0.08 / 0.04 = 2.0" /> (2× leverage), giving max log-growth{' '}
+                <MathFormula tex="g(2.0) = 2(0.08) - \frac{1}{2}(4)(0.04) = +8\%\text{/yr}" />. Now try{' '}
+                <strong>Half-Kelly</strong> (<MathFormula tex="f = 1.0" />):{' '}
+                <MathFormula tex="g(1.0) = 0.08 - 0.02 = +6\%\text{/yr}" />—keeping <strong>75%</strong> of peak growth
+                with <strong>4× lower variance</strong>! Yet overbetting to <MathFormula tex="2f^* = 4.0" /> gives{' '}
+                <MathFormula tex="g(4.0) = 0.32 - 0.32 = 0\%\text{/yr}" />.
+              </p>
+              <p>
                 Kelly sizing isn’t just for quantitative finance (Ed Thorp, Claude Shannon): the exact same math governs
-                dynamic ad-bid pacing, multi-armed bandit exploration budgets, and sequential allocation. Any time
+                dynamic ad-bid pacing, multi-armed bandit exploration budgets, and sequential allocation. Whenever
                 outcomes compound multiplicatively rather than additively, optimizing expected arithmetic return{' '}
                 <MathFormula tex="\mathbb{E}[W_T]" /> pushes <MathFormula tex="f \to \infty" /> and guarantees eventual
-                ruin; optimizing <MathFormula tex="\mathbb{E}[\ln W_T]" /> naturally enforces risk-adjusted sizing!
+                ruin; optimizing <MathFormula tex="\mathbb{E}[\ln W_T]" /> naturally enforces risk-adjusted survival!
               </p>
             </>
           ),
@@ -701,13 +741,23 @@ export const continuousProcessesKellyCausalAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <strong>Doubly Robust AIPW</strong> bridges parametric regression (Chapter 7) and
-                observational causal inference (Chapter 9 DiD/DML): using cross-fitted ML models for{' '}
-                <MathFormula tex="\hat{\mu}_t(X)" /> and <MathFormula tex="\hat{e}(X)" /> turns AIPW directly into
-                Neyman-orthogonal Double Machine Learning (DML)! Meanwhile, when you launch a CDN PoP or tax change in a
-                single country (<MathFormula tex="N_{\text{treated}} = 1" />), <strong>Synthetic Control</strong> solves a
-                constrained quadratic program over untreated donor regions so the weighted donor matches pre-treatment
-                metrics without extrapolating outside the convex hull.
+                Define the symbols on-canvas before reading the diagram: for each unit <MathFormula tex="i" />,{' '}
+                <MathFormula tex="T_i \in \{0, 1\}" /> is the treatment indicator (1 = got feature, 0 = control),{' '}
+                <MathFormula tex="X_i" /> are pre-treatment features (e.g., region, tenure),{' '}
+                <MathFormula tex="e(x) = \mathbb{P}(T_i = 1 \mid X_i = x)" /> is the <strong>propensity score</strong>{' '}
+                (probability of receiving treatment), and <MathFormula tex="\hat{\mu}_t(x)" /> predicts the expected
+                outcome <MathFormula tex="\mathbb{E}[Y \mid T=t, X=x]" />.
+              </p>
+              <p>
+                Walk through the two mechanisms in the diagram above: pure <strong>Inverse Probability Weighting
+                (IPW)</strong> upweights rare treated units by <MathFormula tex="1/\hat{e}(x)" /> to mimic a randomized
+                trial, which explodes in variance if <MathFormula tex="\hat{e}(x) \approx 0.01" /> (a 100× weight!).
+                <strong>Doubly Robust AIPW</strong> adds an outcome-model baseline <MathFormula tex="\hat{\mu}_t(X_i)" />{' '}
+                and weights only its prediction <em>residuals</em>—staying unbiased if <em>either</em> the outcome model{' '}
+                <MathFormula tex="\hat{\mu}" /> <em>or</em> the propensity model <MathFormula tex="\hat{e}" /> is
+                correct! And when a single city or region rolls out (<MathFormula tex="N_{\text{treated}} = 1" />),{' '}
+                <strong>Synthetic Control</strong> builds a weighted convex blend of untreated donor regions matching
+                pre-treatment history without extrapolating.
               </p>
             </>
           ),
@@ -896,12 +946,17 @@ export const continuousProcessesKellyCausalAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how deeply SOTA 2024–2026 experimentation (used inside modern sequential experimentation engines
-                and LLM eval harnesses) unifies this entire chapter: an <strong>e-process</strong> is a nonnegative
-                martingale whose sequential test statistic grows at the <strong>Kelly log-optimal rate</strong> under{' '}
-                <MathFormula tex="H_1" />, while remaining guaranteed <MathFormula tex="\le \alpha" /> under{' '}
-                <MathFormula tex="H_0" /> by <strong>Ville’s inequality</strong> at any stopping time{' '}
-                <MathFormula tex="\tau" />!
+                Walk through the three cards above left to right to see how modern 2024–2026 experimentation engines
+                connect every idea in this chapter: (1) an <strong>e-value</strong> satisfies{' '}
+                <MathFormula tex="\mathbb{E}_{H_0}[E] \le 1" /> and measures evidence like a fair-game wealth multiplier—so
+                unlike p-values, independent e-values multiply cleanly without inflating false alarms; (2) inverting an
+                e-process yields an anytime <strong>Confidence Sequence</strong> guaranteed to trap the true parameter{' '}
+                <MathFormula tex="\theta" /> across <em>every</em> timestamp simultaneously; and (3) in marketplaces
+                (rideshare, delivery), one user’s treatment alters driver supply for neighboring users, violating{' '}
+                <strong>SUTVA</strong> (<em>Stable Unit Treatment Value Assumption</em>: no interference between units).
+                <strong>Switchback designs</strong> alternate the whole city between treatment and control across time
+                blocks of length <MathFormula tex="\Theta(m)" /> (matching carryover lag <MathFormula tex="m" />) to
+                isolate the true net effect!
               </p>
             </>
           ),
@@ -1009,6 +1064,15 @@ export const continuousProcessesKellyCausalAndSotaTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Compare the four bars in the chart above in two pairs. In the <strong>top pair (peeking error)</strong>,
+                peeking at an unadjusted fixed-horizon <MathFormula tex="z" />-test 20 times inflates the false-alarm
+                rate (FPR) over <strong>5×</strong> from the promised 5% to <strong>26.4%</strong>; switching to an
+                e-process keeps FPR strictly at or below <strong>4.8%</strong> even with unlimited peeking! In the{' '}
+                <strong>bottom pair (Kelly volatility)</strong>, cutting leverage from Full Kelly (<MathFormula tex="1.0f^*" />)
+                to Half-Kelly (<MathFormula tex="0.5f^*" />) cuts annualized volatility in half (40% → 20%, i.e., 4×
+                lower variance) while keeping 75% of optimal log-growth.
+              </p>
               <p>
                 Every single failure mode in this chapter—naive <MathFormula tex="\mathbb{E}[S]/2" /> capacity assumptions
                 ignoring Inspection Paradox variance, early A/B stopping without e-processes, retry amplification without

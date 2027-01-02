@@ -233,7 +233,8 @@ export const quantumThreatAndMlKemTopic: Topic = {
                   <div className="panel-box-title">Affected Classical Primitives</div>
                   <div className="kv-list" style={{ fontSize: '0.8rem' }}>
                     <div>
-                      <strong>Broken by Shor:</strong> RSA-OAEP, RSA-PSS, FFDHE, ECDH / X25519, ECDSA, Ed25519, BLS.
+                      <strong>Broken by Shor:</strong> RSA-OAEP, RSA-PSS, <strong>FFDHE</strong> (finite-field DH),
+                      ECDH / X25519, ECDSA, Ed25519, <strong>BLS</strong> (pairing-based signatures).
                     </div>
                     <div>
                       <strong>Immune to Shor:</strong> Symmetric ciphers, MACs, and cryptographic hashes lack hidden
@@ -277,12 +278,18 @@ export const quantumThreatAndMlKemTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how NIST’s post-quantum security categories explicitly calibrate against Grover and quantum
+                <strong>Walk through the left (red) vs. right (green) panels:</strong> Left shows <strong>Shor&apos;s
+                algorithm</strong>—it destroys every public-key cipher built on factoring or discrete logarithms in
+                polynomial time because all of them share hidden periodic structure that the Quantum Fourier Transform
+                amplifies. Right shows <strong>Grover&apos;s algorithm</strong>—it speeds up brute-force search over
+                unstructured symmetric keys only by a square root (<MathFormula tex="2^k \to 2^{k/2}" />), leaving
+                256-bit AES and SHA-256/384 safely out of reach.
+              </p>
+              <p>
+                Notice how NIST&apos;s post-quantum security categories explicitly calibrate against Grover and quantum
                 collision bounds: <strong>Category 1</strong> matches AES-128 key-search effort,{' '}
                 <strong>Category 3</strong> matches AES-192 (targeted by ML-KEM-768 and ML-DSA-65), and{' '}
-                <strong>Category 5</strong> matches AES-256. Even under Grover, sequential circuit-depth limits
-                (<code>MAXDEPTH</code>) make breaking AES-128 dramatically harder in practice than breaking RSA-2048
-                via Shor.
+                <strong>Category 5</strong> matches AES-256.
               </p>
             </>
           ),
@@ -353,7 +360,8 @@ export const quantumThreatAndMlKemTopic: Topic = {
                       </div>
                       <div>
                         <strong>SVP &amp; CVP:</strong> Finding the shortest non-zero lattice vector (
-                        <strong>SVP</strong>) or nearest lattice point to a noisy target (<strong>CVP</strong>) in{' '}
+                        <strong>SVP</strong>, <em>Shortest Vector Problem</em>) or nearest lattice point to a noisy
+                        target (<strong>CVP</strong>, <em>Closest Vector Problem</em>) in{' '}
                         <MathFormula tex="n \ge 500" /> dimensions requires exponential time even for known quantum
                         algorithms—and enjoys <strong>worst-case to average-case</strong> hardness reductions (Ajtai 1996,
                         Regev 2005).
@@ -431,9 +439,13 @@ export const quantumThreatAndMlKemTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice Option C gets the causality backward: an attacker with a future CRQC cannot retroactively break a
-                TLS handshake authentication check that already succeeded in the past; they can only decrypt{' '}
-                <em>confidentiality</em> payloads recorded in transit today.
+                <strong>How to read this retrieval check:</strong> Walk backward from the attacker&apos;s timeline. A
+                passive eavesdropper recording today&apos;s encrypted traffic can save it for 15 years and apply
+                Shor&apos;s algorithm to break the recorded <code>X25519</code> key exchange retroactively—that is{' '}
+                <strong>HNDL</strong> (<em>Harvest Now, Decrypt Later</em>). By contrast, Option C reverses causality: a
+                quantum computer built in 2038 cannot retroactively spoof an authentication check that your browser
+                already verified live in 2026. And AES-256/SHA-384 remain quantum-safe against Grover, making hybrid{' '}
+                <code>X25519MLKEM768</code> the undisputed first priority.
               </p>
             </>
           ),
@@ -496,11 +508,18 @@ export const quantumThreatAndMlKemTopic: Topic = {
           notes: (
             <>
               <p>
-                Why choose <strong>Module-LWE</strong> (<MathFormula tex="k=3" />) instead of single-polynomial{' '}
-                <strong>Ring-LWE</strong> (<MathFormula tex="k=1" />)? Ring-LWE ties all algebraic structure into one large
-                number field, which drew concern over potential specialized ideal-lattice attacks. Module-LWE interpolates
-                cleanly between unstructured LWE and Ring-LWE by working over small fixed-degree blocks (<MathFormula tex="n=256" />)
-                coupled in a <MathFormula tex="k \times k" /> matrix.
+                <strong>Walk through both panels of the LWE lattice diagram:</strong> In <strong>Panel A</strong> (left),
+                follow the teal basis vectors <code>b₁, b₂</code> to an exact lattice point <code>A·s</code>. Without
+                noise (<code>e = 0</code>), Gaussian elimination recovers <code>s</code> in milliseconds. Adding a small
+                orange error vector <code>e</code> inside the dashed radius pushes the public sample to the red dot{' '}
+                <code>b = A·s + e</code>—turning linear algebra into a hard Closest Vector Problem!
+              </p>
+              <p>
+                In <strong>Panel B</strong> (right), see how <strong>FIPS 203 ML-KEM-768</strong> shrinks keys from
+                megabytes down to ~1.2 KB: instead of scalar entries, each matrix slot holds a degree-255 polynomial in{' '}
+                <MathFormula tex="\mathbb{Z}_{3329}[X]/(X^{256}+1)" />. Using rank <MathFormula tex="k = 3" /> (
+                <strong>Module-LWE</strong>) instead of <MathFormula tex="k = 1" /> (Ring-LWE) interpolates cleanly
+                between unstructured LWE safety and Ring-LWE compactness.
               </p>
             </>
           ),
@@ -596,11 +615,18 @@ export const quantumThreatAndMlKemTopic: Topic = {
           notes: (
             <>
               <p>
-                In FIPS 203, <MathFormula tex="G" /> is instantiated with <code>SHA3-512</code>, <MathFormula tex="H" />{' '}
-                with <code>SHA3-256</code>, and <MathFormula tex="J" /> (implicit rejection KDF) with{' '}
-                <code>SHAKE256</code>, while matrix <MathFormula tex="\hat{A}" /> is expanded via <code>SHAKE128</code>{' '}
-                rejection sampling. Also note a neat FIPS 203 hardening rule: encapsulation keys undergo an explicit{' '}
-                <strong>modulus check</strong> (each 12-bit coefficient must satisfy <MathFormula tex="&lt; 3329" />).
+                <strong>Walk through the 4-step FO Transform Derivation on the left:</strong> Step 1 shows raw{' '}
+                <code>K-PKE</code> (noisy Regev encryption), which is only <em>IND-CPA</em> because tampering with{' '}
+                <code>(u, v)</code> probes decryption failures to leak secret <code>s</code>. Step 2 forces{' '}
+                <code>Encaps</code> to derive coins <code>r</code> deterministically from <code>G(m || H(ek))</code>.
+                Steps 3–4 are the heart of <strong>IND-CCA2</strong>: during decapsulation, the receiver re-encrypts
+                the recovered <code>m′</code> into <code>c′</code>; if <code>c ≠ c′</code>, it never raises an error—it
+                silently returns a pseudorandom key <MathFormula tex="\bar{K} = J(z \parallel c)" />!
+              </p>
+              <p>
+                In FIPS 203, <MathFormula tex="G" /> = <code>SHA3-512</code>, <MathFormula tex="H" /> ={' '}
+                <code>SHA3-256</code>, <MathFormula tex="J" /> = <code>SHAKE256</code>, and matrix{' '}
+                <MathFormula tex="\hat{A}" /> expands via <code>SHAKE128</code> rejection sampling.
               </p>
             </>
           ),
@@ -739,10 +765,13 @@ export const quantumThreatAndMlKemTopic: Topic = {
           notes: (
             <>
               <p>
-                In an IND-CCA2 KEM, even a timing difference between returning <MathFormula tex="K'" /> and returning{' '}
-                <MathFormula tex="\bar{K}" /> leaks the validation bit! Both paths must execute the exact same memory
-                accesses and use a constant-time conditional select (<code>cmov</code>) on the comparison mask{' '}
-                <MathFormula tex="c == c'" />.
+                <strong>How to read this retrieval check:</strong> Both findings leak a 1-bit oracle directly tied to
+                the secret vector <code>s</code>! First, in an IND-CCA2 KEM, even throwing an error or taking a
+                different code path when re-encryption fails (<code>c ≠ c′</code>) exposes a validation oracle—so both
+                branches must execute identically and pick <MathFormula tex="K'" /> vs. <MathFormula tex="\bar{K}" />{' '}
+                via constant-time conditional select (<code>cmov</code>). Second, dividing by constant{' '}
+                <code>3329</code> can still emit a variable-latency hardware <code>DIV</code> instruction (KyberSlash),
+                which must be replaced by fixed-cycle Barrett multiply-shift.
               </p>
             </>
           ),

@@ -44,7 +44,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Loop Termination on Infinite-Height Interval Lattice: Join vs. ∇ vs. Δ',
     badgeText: 'Intervals · [l, u]',
     predictionQuestion:
-      'For `int i = 0; while (i < 10) { i = i + 1; }`, standard Kleene iteration climbs `[0,0] -> [0,1] -> [0,2] -> ...`. After widening produces `[0, +∞)`, what does a single Narrowing (Δ) pass using the loop condition recover?',
+      'For int i = 0; while (i < 10) { i = i + 1; }, standard Kleene iteration climbs [0,0] -> [0,1] -> [0,2] -> ... After widening produces [0, +∞), what does a single Narrowing (Δ) pass using the loop condition recover?',
     options: [
       { id: 'a', label: 'Narrowing Δ intersects [0, +∞) with guard i < 10 and body to recover [0, 10]' },
       { id: 'b', label: 'Widening alone already stops cleanly at [0, 10] without +∞' },
@@ -60,10 +60,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Narrow (Δ): [0, +∞) Δ (([0, +∞) ⊓ [-∞, 9]) + 1 ⊔ [0, 0]) = [0, 10]!',
     ],
     stepSummaries: [
-      'Inspect `i = 0; while (i < 10) i++` on the Interval domain. Predict how Widening (∇) and Narrowing (Δ) interact to prove `0 <= i <= 10` in constant iterations.',
-      'Without widening, Kleene fixed-point iteration steps `[0,0] -> [0,1] -> ... -> [0,10]` (or diverges to infinity on `while (true)`). The Interval lattice has infinite ascending chains!',
-      'Widening (`∇`) detects that the upper bound increased (`1 > 0`) and immediately jumps to `[0, +∞)`, reaching a post-fixed point in O(1) iterations—at the cost of losing the upper bound `10`.',
-      'Narrowing (`Δ`) runs one descending iteration from `[0, +∞)` filtered by the loop guard `i < 10` (`[-∞, 9] + 1 = [-∞, 10]`), recovering the exact sound invariant `i ∈ [0, 10]`!',
+      'Inspect i = 0; while (i < 10) i++ on the Interval domain. Predict how Widening (∇) and Narrowing (Δ) interact to prove 0 <= i <= 10 in constant iterations.',
+      'Without widening, Kleene fixed-point iteration steps [0,0] -> [0,1] -> ... -> [0,10] (or diverges to infinity on while (true)). The Interval lattice has infinite ascending chains!',
+      'Widening (∇) detects that the upper bound increased (1 > 0) and immediately jumps to [0, +∞), reaching a post-fixed point in O(1) iterations—at the cost of losing the upper bound 10.',
+      'Narrowing (Δ) runs one descending iteration from [0, +∞) filtered by the loop guard i < 10 ([-∞, 9] + 1 = [-∞, 10]), recovering the exact sound invariant i ∈ [0, 10]!',
     ],
     witnessDetail: 'Sound Post-Fixpoint: [0, 10] ⊆ [0, +∞) and exit filter (i ≥ 10) yields exact exit value i ∈ [10, 10]',
   },
@@ -73,7 +73,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Precision Collapse in Non-Relational Intervals vs. Relational Octagons',
     badgeText: 'Domains · ±x ± y ≤ c',
     predictionQuestion:
-      'Loop initializes `i = 0; j = 0;` and executes `while (i < n) { assert(j < n); i++; j++; }` with `n = 64`. Why does the Interval domain issue a FALSE POSITIVE on `assert(j < n)` while Octagons prove it safe?',
+      'Loop initializes i = 0; j = 0; and executes while (i < n) { assert(j < n); i++; j++; } with n = 64. Why does the Interval domain issue a FALSE POSITIVE on assert(j < n) while Octagons prove it safe?',
     options: [
       { id: 'a', label: 'Intervals track i and j independently ([0, 64] × [0, 64]), losing i == j' },
       { id: 'b', label: 'Octagons drop the loop invariant i < n during join' },
@@ -89,10 +89,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Guard Fit:  (i ≤ 63) ∧ (j − i ≤ 0)  ⇒  j ≤ 63 < 64  (PROVEN SAFE!)',
     ],
     stepSummaries: [
-      'Compare a non-relational Interval box `[l_i, u_i] × [l_j, u_j]` against a relational Octagon DBM on coupled counters `i` and `j`. Predict why Intervals warn.',
-      'After 1st iteration & widening/narrowing, Intervals know `i ∈ [0, 64]` and `j ∈ [0, 64]`. Entering the loop body applies `i < 64` to shrink `i ∈ [0, 63]`, leaving `j ∈ [0, 64]` untouched!',
-      'Because Intervals store a Cartesian axis-aligned box, `i < 64` cannot constrain `j`: the abstract state allows the impossible corner `(i = 0, j = 64)` and flags a false alarm.',
-      'Octagons store `j - i ≤ 0` and `i - j ≤ 0`. Floyd–Warshall closure combines `j - i ≤ 0` with `i ≤ 63` to deduce `j ≤ 63` in O(n³)—eliminating the false positive!',
+      'Compare a non-relational Interval box [l_i, u_i] × [l_j, u_j] against a relational Octagon DBM on coupled counters i and j. Predict why Intervals warn.',
+      'After 1st iteration & widening/narrowing, Intervals know i ∈ [0, 64] and j ∈ [0, 64]. Entering the loop body applies i < 64 to shrink i ∈ [0, 63], leaving j ∈ [0, 64] untouched!',
+      'Because Intervals store a Cartesian axis-aligned box, i < 64 cannot constrain j: the abstract state allows the impossible corner (i = 0, j = 64) and flags a false alarm.',
+      'Octagons store j - i ≤ 0 and i - j ≤ 0. Floyd–Warshall closure combines j - i ≤ 0 with i ≤ 63 to deduce j ≤ 63 in O(n³)—eliminating the false positive!',
     ],
     witnessDetail: 'Complexity Trade-off: Intervals O(n) fast but loses relational ties; Octagons O(n³) preserves ±x ± y ≤ c',
   },
@@ -102,7 +102,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Counterexample-Guided Abstraction Refinement (SLAM / CPAchecker)',
     badgeText: 'CEGAR · Predicate Abstraction',
     predictionQuestion:
-      'Initial predicate set `P = {}` abstracts `flag = 1; if (flag == 0) error();` into nondeterministic `if (*) error();`. The model checker reports an abstract path to `error()`. What happens next in CEGAR?',
+      'Initial predicate set P = {} abstracts flag = 1; if (flag == 0) error(); into nondeterministic if (*) error();. The model checker reports an abstract path to error(). What happens next in CEGAR?',
     options: [
       { id: 'a', label: 'CEGAR immediately reports a confirmed kernel panic bug to the user' },
       { id: 'b', label: 'SMT/WP feasibility check finds path UNSAT (spurious) and adds predicate (flag != 0)' },
@@ -112,16 +112,16 @@ const PRESETS: Record<PresetId, LabPreset> = {
     verdictTone: 'ok',
     verdictLabel: 'Spurious Counterexample Eliminated via Craig Interpolation: P′ = {flag != 0}',
     traceLines: [
-      'Predicates P₀ = ∅:      Abstraction turns `if (flag == 0)` into `if (*)`',
+      'Predicates P₀ = ∅:      Abstraction turns if (flag == 0) into if (*)',
       'Abstract Trace π̂:      flag = 1 → assume(*) → error()   [REACHABLE in abstract model!]',
       'SMT Feasibility Check:  (flag₁ = 1) ∧ (flag₁ = 0)  ⇒  UNSAT (SPURIOUS!)',
       'Refinement (Interpolant): Learn p₁ ≡ (flag ≠ 0); re-check under P₁ = {p₁} → UNREACHABLE!',
     ],
     stepSummaries: [
-      'Start with an empty predicate set `P₀ = ∅`. The Boolean abstraction collapses branches into nondeterministic `*`. Predict how CEGAR distinguishes a real bug from an abstraction artifact.',
-      'Step 1 (Model Check): The finite Boolean model checker easily reaches `error()` along the abstract trace `π̂`, because `*` allows taking the `flag == 0` branch.',
-      'Step 2 (Concrete Simulation): CEGAR encodes the exact path formula `(flag₁ = 1) ∧ (flag₁ = 0)` to an SMT solver. It returns `UNSAT`—proving `π̂` cannot execute on real hardware!',
-      'Step 3 (Refine & Re-check): Craig interpolation extracts `flag ≠ 0` between prefix and suffix. Adding `p₁ = (flag ≠ 0)` splits the abstract state space so `error()` is now unreachable!',
+      'Start with an empty predicate set P₀ = ∅. The Boolean abstraction collapses branches into nondeterministic *. Predict how CEGAR distinguishes a real bug from an abstraction artifact.',
+      'Step 1 (Model Check): The finite Boolean model checker easily reaches error() along the abstract trace π̂, because * allows taking the flag == 0 branch.',
+      'Step 2 (Concrete Simulation): CEGAR encodes the exact path formula (flag₁ = 1) ∧ (flag₁ = 0) to an SMT solver. It returns UNSAT—proving π̂ cannot execute on real hardware!',
+      'Step 3 (Refine & Re-check): Craig interpolation extracts flag ≠ 0 between prefix and suffix. Adding p₁ = (flag ≠ 0) splits the abstract state space so error() is now unreachable!',
     ],
     witnessDetail: 'CEGAR Invariant: Real bugs give SAT traces immediately; UNSAT traces strictly refine P until proof or timeout',
   },
@@ -131,7 +131,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Linux Kernel eBPF Verifier: Tristate Numbers (tnum) & Interval Reduced Product',
     badgeText: 'eBPF Verifier · Reduced Product',
     predictionQuestion:
-      'Register `R2` holds an unknown packet offset masked by `R2 &= 0x3F` (`0b0011_1111`), then checked with `if (R2 < 0x20)`. After both steps, what do `tnum (value, mask)` and `[umin, umax]` conclude?',
+      'Register R2 holds an unknown packet offset masked by R2 &= 0x3F (0b0011_1111), then checked with if (R2 < 0x20). After both steps, what do tnum (value, mask) and [umin, umax] conclude?',
     options: [
       { id: 'a', label: 'tnum clears bits ≥ 64 (mask=0x3F) and branch refines umax=31, clearing bit 5 (mask=0x1F)' },
       { id: 'b', label: 'tnum only tracks alignment, so umax stays 2⁶⁴ − 1 and packet read is rejected' },
@@ -147,10 +147,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Reduced Sync: umax=31 < 32 ⇒ bit 5 MUST be 0! tnum tightens to mask = 0x001F!',
     ],
     stepSummaries: [
-      'Inspect `struct bpf_reg_state` for an untrusted packet offset register `R2` starting completely unknown (`mask = all 1s`). Predict how `tnum` and bounds synchronize.',
-      'Bitwise AND (`R2 &= 0x3F`): `tnum` clears every mask bit above bit 5 (`mask = 0x003F`, value = `0`), and `__update_reg_bounds` immediately derives `umax = 63`, `smin = 0`, `smax = 63`.',
-      'Branch Refinement (`if R2 < 32`): The true branch tightens the unsigned interval from `[0, 63]` to `[0, 31]`, proving `R2` cannot overflow a 32-byte packet header.',
-      'Reduced Product Feedback: Because `umax = 31 = 0b01_1111`, bit 5 cannot be `1`! `__reg_bound_offset` clears bit 5 in `tnum.mask` (`0x3F -> 0x1F`), tightening alignment & bounds together.',
+      'Inspect struct bpf_reg_state for an untrusted packet offset register R2 starting completely unknown (mask = all 1s). Predict how tnum and bounds synchronize.',
+      'Bitwise AND (R2 &= 0x3F): tnum clears every mask bit above bit 5 (mask = 0x003F, value = 0), and __update_reg_bounds immediately derives umax = 63, smin = 0, smax = 63.',
+      'Branch Refinement (if R2 < 32): The true branch tightens the unsigned interval from [0, 63] to [0, 31], proving R2 cannot overflow a 32-byte packet header.',
+      'Reduced Product Feedback: Because umax = 31 = 0b01_1111, bit 5 cannot be 1! __reg_bound_offset clears bit 5 in tnum.mask (0x3F -> 0x1F), tightening alignment & bounds together.',
     ],
     witnessDetail: 'Kernel Safety: Pkt pointer + R2 with umax=31 verified against (data + 32 <= data_end) in O(1) per insn',
   },

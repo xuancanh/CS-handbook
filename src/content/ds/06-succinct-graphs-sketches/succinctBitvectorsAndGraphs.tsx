@@ -236,7 +236,7 @@ export function CsrVsAdjListSvg() {
       </text>
 
       <rect x="448" y="202" width="364" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
-      <text x="630" y="218" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--ok)">
+      <text x="630" y="218" textAnchor="middle" fontSize="9.0" fontWeight="700" fill="var(--ok)">
         4(V+1) + 4E bytes · Sequential L1/L2 prefetching · ~3–5× faster BFS
       </text>
     </svg>
@@ -248,8 +248,8 @@ const RANK_CSR_CODE = `#include <stdint.h>
 
 typedef struct {
   const uint64_t *bits;    // raw n-bit bitvector
-  const uint32_t *r1;      // superblock: 1 entry per 512 bits
-  const uint16_t *r2;      // subblock: relative count per 64-bit word
+  const uint32_t *r1;      // superblock: absolute 1-count per 512 bits
+  const uint16_t *r2;      // subblock: relative 1-count before each 64-bit word in SB
 } RankIndex;
 
 static inline uint32_t rank1_incl(const RankIndex *idx, size_t i) {
@@ -309,14 +309,32 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
             'A succinct data structure stores an object from universe U in Z + o(Z) bits (where Z = log2 |U| is the information-theoretic floor) while still answering queries in O(1) or O(log n) time.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--warn-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  Why Pointers Blow Past DRAM
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  Picture a <strong>1-billion-edge web graph</strong> or a <strong>3-billion-base human genome</strong>.
+                  Giving every node two 64-bit (8-byte) pointers consumes tens of gigabytes before you store a single
+                  payload value. Succinct structures ask: what is the <em>fewest bits mathematically possible</em>—and
+                  how do we still navigate in place without decompressing?
+                </p>
+              </div>
               <Derivation
                 title="Deriving the Information-Theoretic Space Floor Z"
                 revealAllByDefault={false}
                 steps={[
                   {
                     label: 'Pigeonhole Lower Bound for Any Lossless Encoding',
-                    tex: 'L \\ge \\lceil \\log_2 |\\mathcal{U}| \\rceil = Z \\text{ bits}',
-                    note: 'To distinguish |U| valid combinatorial objects without collisions, at least log2 |U| bits are mandatory.',
+                    tex: 'L \\ge \\lceil \\log_2 |\\mathcal{C}| \\rceil = Z \\text{ bits}',
+                    note: 'For a combinatorial class C (also written U) of |C| valid objects, distinguishing every object without collisions demands at least log2 |C| bits.',
                   },
                   {
                     label: 'Uncompressed Bitvector vs. Sparse m-of-n Subset',
@@ -330,29 +348,52 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
                   },
                 ]}
               />
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--purple-border)',
+                  background: 'var(--bg-elevated)',
+                  padding: '0.5rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  Two Core Bit Primitives · 8-Bit Worked Example (B = 10110010, 0-indexed)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Indices <code>0 1 2 3 4 5 6 7</code> hold bits <code>1 0 1 1 0 0 1 0</code>.{' '}
+                  <strong><code>rank₁(B, i)</code></strong> counts how many <code>1</code>s appear in prefix{' '}
+                  <code>B[0..i]</code> inclusive: <strong><code>rank₁(B, 4) = 3</code></strong> (prefix{' '}
+                  <code>10110</code> has three <code>1</code>s at indices <code>0, 2, 3</code>).{' '}
+                  <strong><code>select₁(B, k)</code></strong> returns the 0-based index of the <code>k</code>-th{' '}
+                  <code>1</code>-bit: <strong><code>select₁(B, 3) = 3</code></strong> (the 1st, 2nd, and 3rd{' '}
+                  <code>1</code>s sit at indices <code>0, 2, 3</code>). On set bits they invert each other:{' '}
+                  <code>rank₁(B, select₁(B, k)) = k</code>.
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Implicit vs. Succinct vs. Compact
+                      Implicit vs. Succinct vs. Compact (What o(Z) Means)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Implicit:</strong> <code>Z + O(1)</code> bits (e.g., binary heap array).{' '}
-                      <strong>Succinct:</strong> <code>Z + o(Z)</code> bits—auxiliary metadata grows
-                      strictly slower than <code>Z</code>. <strong>Compact:</strong> <code>O(Z)</code>{' '}
-                      bits (constant-factor overhead like <code>2Z</code>).
+                      <strong>Succinct:</strong> <code>Z + o(Z)</code> bits—here little-o <code>o(Z)</code>{' '}
+                      means extra directory overhead grows strictly slower than <code>Z</code> (ratio{' '}
+                      <code>extra / Z → 0</code>, like <code>n / log n</code> on an <code>n</code>-bit vector).{' '}
+                      <strong>Compact:</strong> <code>O(Z)</code> bits (constant-factor overhead like <code>2Z</code>).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Why Succinct Beats Raw Compression on Queries
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <code>gzip</code>/<code>zstd</code> reach entropy <code>Z</code> but require
-                      sequential decompression. Succinct structures keep <code>Z + o(Z)</code> bits{' '}
-                      <em>directly queryable in RAM</em> via Rank/Select bit primitives.
+                      <code>gzip</code> and <code>zstd</code> approach entropy <code>Z</code> but force you to
+                      decompress sequentially before reading an element. Succinct layouts keep <code>Z + o(Z)</code>{' '}
+                      bits <em>directly queryable in RAM</em> using <code>rank₁</code> and <code>select₁</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -362,14 +403,27 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the massive gap between classical pointer structures and information theory: a
-                static ordered binary tree on <code>n</code> nodes has Catalan count{' '}
-                <code>C_n ≈ 4^n / (n^(3/2) √π)</code>, so <code>Z ≈ 2n</code> bits—just{' '}
-                <strong>2 bits per node</strong>! Yet a standard heap-allocated node with left/right
-                pointers burns <code>16–24 bytes</code> (128–192 bits) per node.
+                Whenever a dataset grows into billions of edges or DNA bases, 64-bit pointers become
+                the bottleneck long before the actual payload data does. Walk through the derivation
+                above: by counting every valid object in class <code>C</code> (often denoted{' '}
+                <code>U</code>), information theory sets a hard floor of{' '}
+                <code>Z = ⌈log₂|C|⌉</code> bits. For an ordered binary tree of <code>n</code> nodes,
+                that floor is roughly <code>2n</code> bits—just two bits per node—compared with
+                128 to 192 bits for two heap pointers and allocator overhead.
+              </p>
+              <p>
+                To keep structures navigable at <code>Z + o(Z)</code> bits, succinct algorithms
+                replace pointers with two tiny bit operations, shown on{' '}
+                <code>B = 10110010</code>. Counting ones through index <code>4</code> gives{' '}
+                <code>rank₁(B, 4) = 3</code> (indices <code>0, 2, 3</code>), while locating the
+                third one gives <code>select₁(B, 3) = 3</code>. Together, implicit{' '}
+                (<code>Z + O(1)</code>), succinct (<code>Z + o(Z)</code> where extra bits vanish
+                relative to <code>Z</code>), and compact (<code>O(Z)</code>) define the exact space
+                ladder separating live in-RAM indexes from offline compressors like{' '}
+                <code>gzip</code>.
               </p>
               <Callout kind="invariant" title="Succinctness Means Queryable Entropy">
-                Don&apos;t confuse succinctness with offline compression: a succinct layout supports
+                Don&apos;t confuse succinctness with offline compression: a succinct layout supports{' '}
                 <code>O(1)</code> or <code>O(log n)</code> navigation <em>in place</em> using only{' '}
                 <code>o(Z)</code> extra directory bits.
               </Callout>
@@ -433,17 +487,29 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
           notes: (
             <>
               <p>
-                In Jacobson&apos;s original 1989 theoretical construction, the final{' '}
-                <code>0.5 log2 n</code>-bit chunk was indexed by a shared <code>O(√n · polylog n)</code>{' '}
-                Four-Russians lookup table. On modern CPUs, hardware <code>POPCNT</code> (and AVX-512{' '}
-                <code>VPOPCNTDQ</code>) evaluates 64 bits in 1 cycle—making practical 1-level or
-                2-level word-aligned summaries both simpler and faster!
+                Read the diagram from top to bottom to see how <code>rank₁(i)</code> turns a
+                potentially billion-bit scan into three tiny steps. First, superblock array{' '}
+                <code>R1</code> leaps straight past every preceding chunk of{' '}
+                <code>s1 = (log₂ n)²</code> bits using an absolute prefix total. Second, subblock
+                array <code>R2</code> adds the smaller relative offset within that single superblock
+                (<code>O(log log n)</code> bits per entry, which is what keeps the whole directory
+                strictly <code>o(n)</code> bits).
+              </p>
+              <p>
+                Third, only the final 64-bit word remains. Instead of Jacobson&apos;s 1989
+                Four-Russians lookup table, modern CPUs execute the Ch 2 hardware{' '}
+                <code>POPCNT</code> instruction (or AVX-512 <code>VPOPCNTDQ</code>) in a single
+                cycle after masking off bits beyond <code>i</code>. For the inverse query{' '}
+                <code>select₁(k)</code>, locate the target word through <code>R1</code>/<code>R2</code>{' '}
+                (or sampled positions) and extract the exact set bit using x86{' '}
+                <code>PDEP</code> paired with Ch 2&apos;s <code>TZCNT</code>.
               </p>
               <Callout kind="production" title="Ranky / Poppy / SDSL Directory Sizing">
                 Using 64-bit cumulative L1 counts every 512 bits (<code>64 / 512 = 12.5%</code>) or
-                interleaved 256-bit cache-line headers drops Rank latency to 1–2 L1/L2 loads, whereas
-                <code>select_1(k)</code> avoids dense lookup tables via <code>_pdep_u64(1ULL &lt;&lt; rem, word)</code>{' '}
-                + <code>_tzcnt_u64</code> on Haswell+/Zen3+ silicon.
+                interleaved 256-bit cache-line headers drops Rank latency to 1–2 L1/L2 loads, whereas{' '}
+                <code>select_1(k)</code> avoids dense lookup tables via{' '}
+                <code>_pdep_u64(1ULL &lt;&lt; rem, word)</code> + <code>_tzcnt_u64</code> on
+                Haswell+/Zen3+ silicon.
               </Callout>
             </>
           ),
@@ -496,11 +562,18 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always distinguish <em>storage density</em> (<code>o(n)</code> bits) from{' '}
-              <em>query latency</em> (<code>O(1)</code> cache-line probes): the entire point of
-              2-level superblock/subblock indexing is hitting both simultaneously.
-            </p>
+            <>
+              <p>
+                Separate <em>query latency</em> from <em>auxiliary space</em>. Option (d) takes{' '}
+                <code>O(n)</code> scan time, Option (a) doubles memory with 64-bit prefix sums per
+                word, and Option (c) blows up space and latency with pointer nodes.
+              </p>
+              <p>
+                Option (b) hits both goals: sparse <code>R1</code> superblocks plus tiny relative{' '}
+                <code>R2</code> subblocks stay strictly <code>o(n)</code> bits, and hardware{' '}
+                <code>POPCNT</code> finishes the final word in constant time.
+              </p>
+            </>
           ),
         },
       ],
@@ -532,6 +605,32 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
             'A Wavelet Tree encodes a string of length n over alphabet Σ (σ = |Σ|) as log2 σ bitvector levels—supporting rank_c, select_c, and kth-smallest range quantiles in O(log σ) time.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Alphabet Σ &amp; Bit-Splitting on a Tiny String: T = &quot;banana&quot;
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  Suppose our text draws from alphabet <strong>Σ = {'{a, b, n}'}</strong> (size{' '}
+                  <strong>σ = |Σ| = 3</strong>). A Wavelet Tree recursively splits Σ in half at each
+                  level—writing <code>0</code> for the left half and <code>1</code> for the right half.
+                  For <code>T = &quot;banana&quot;</code>, Root <code>B₀</code> splits{' '}
+                  <code>{'{a}→0'}</code> vs. <code>{'{b,n}→1'}</code> to store{' '}
+                  <code>B₀ = 101010</code>; the right child keeps only the <code>1</code>-positions (
+                  <code>&quot;bnn&quot;</code>) and splits <code>{'{b}→0'}</code> vs.{' '}
+                  <code>{'{n}→1'}</code> as <code>B₁ = 011</code>. To lift binary <code>rank</code> to{' '}
+                  <strong><code>rank_n(&quot;banana&quot;, 5)</code></strong>: count{' '}
+                  <code>rank₁(B₀, 5) = 3</code> (three symbols went right), then query{' '}
+                  <code>rank₁(B₁, 3−1) = 2</code>—confirming two <code>n</code>s in{' '}
+                  <code>O(log σ)</code> binary rank calls!
+                </p>
+              </div>
               <StateTrace
                 title="Wavelet Tree Trace: range_quantile(l=1, r=5, k=3) on T = [C, T, A, G, C, A] over Σ={A,C,G,T}"
                 steps={[
@@ -578,7 +677,7 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Bitvector Space &amp; Range Quantiles
                     </div>
@@ -592,7 +691,7 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       FM-Index (Full-text Minute-space Index)
                     </div>
@@ -611,11 +710,22 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why genomics tools like <code>Bowtie2</code> and <code>BWA</code> fit a
-                3-billion-base human genome index in ~2–4 GB of RAM instead of 12–40 GB for a raw
-                Suffix Array or Suffix Tree: the BWT clusters identical context runs together, and a
-                Huffman-shaped Wavelet Tree compresses <code>L</code> near zero-order/high-order
-                entropy while preserving <code>O(log σ)</code> <code>occ(c, i)</code> queries!
+                Jacobson&apos;s Rank/Select only works on two symbols—<code>0</code> and{' '}
+                <code>1</code>. A Wavelet Tree lifts that superpower to any alphabet <code>Σ</code>{' '}
+                of size <code>σ</code> without paying <code>O(σ)</code> separate bitvectors. Start
+                with the tiny <code>&quot;banana&quot;</code> box above: by splitting{' '}
+                <code>Σ = {'{a, b, n}'}</code> in half at every depth, each character is identified
+                by a binary path of length <code>⌈log₂ σ⌉</code>, and each step simply feeds the
+                previous level&apos;s binary <code>rank</code> count into the child bitvector.
+              </p>
+              <p>
+                Now step through the DNA <code>range_quantile</code> trace below it: the exact same{' '}
+                <code>rank₀</code> narrowing counts how many symbols in <code>[1..5]</code> fall in
+                the lower half of <code>Σ</code>, discarding half the alphabet per level regardless
+                of how wide the query window is. When you build a Huffman-shaped Wavelet Tree over
+                the Burrows–Wheeler Transform (BWT), you get the FM-Index—letting tools like{' '}
+                <code>Bowtie2</code> and <code>BWA</code> index a 3-billion-base human genome in
+                roughly 2–4 GB of RAM instead of 12–40 GB for a raw Suffix Array.
               </p>
               <Callout kind="research" title="Wavelet Matrix Optimization (Claude et al., 2015)">
                 In practice, concatenating all Wavelet Tree nodes at depth <code>d</code> into one
@@ -688,11 +798,23 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
           notes: (
             <>
               <p>
-                On billion-edge graphs (e.g., Twitter-2010: 41.6M vertices, 1.47B edges), a naive{' '}
-                <code>std::vector&lt;std::vector&lt;uint32_t&gt;&gt;</code> wastes ~1.0–1.5 GB just
-                in 24-byte vector headers plus allocator fragmentation and triggers a DRAM miss for
-                every vertex&apos;s neighbor array. CSR packs the topology into{' '}
-                <code>4(V+1) + 4E ≈ 6.0 GB</code> (or even smaller with delta-varint compression).
+                Compare Panel A and Panel B directly through the lens of Ch 2&apos;s 64-byte cache
+                lines. In Panel A, a pointer-heavy{' '}
+                <code>std::vector&lt;std::vector&lt;uint32_t&gt;&gt;</code> scatters every
+                vertex&apos;s neighbor buffer across the heap—burning 24 bytes per vector header
+                plus allocator metadata and triggering a fresh DRAM miss on almost every Breadth-First
+                Search (BFS) hop. On Twitter-2010 (41.6M vertices, 1.47B edges), those headers alone
+                waste over 1 GB before touching an edge.
+              </p>
+              <p>
+                In Panel B, Compressed Sparse Row (CSR) collapses all pointers into just two flat
+                arrays: <code>offsets[V+1]</code> and <code>edges[E]</code>, totaling{' '}
+                <code>4(V+1) + 4E</code> bytes (~6.0 GB on Twitter-2010, even less with delta-varint
+                packing). Reading <code>offsets[u]</code> and <code>offsets[u+1]</code> yields a
+                single contiguous slice where 16 neighbor IDs pack into every 64-byte cache line for
+                hardware prefetching. Its only blind spot is mutations: shifting <code>edges[]</code>{' '}
+                costs <code>O(E)</code>, which is why dynamic engines turn to Packed CSR (PCSR) gaps
+                or Aspen&apos;s chunked C-trees.
               </p>
               <Callout kind="production" title="When CSR Needs Dynamic Escape Hatches">
                 Real-time fraud and social-graph engines (e.g., Neo4j in-memory projections, Aspen,
@@ -759,11 +881,27 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice line 13: <code>(~0ULL) &gt;&gt; (63 - (i &amp; 63))</code> avoids undefined
-              64-bit shift behavior because <code>63 - (i &amp; 63)</code> is always in{' '}
-              <code>[0, 63]</code>!
-            </p>
+            <>
+              <p>
+                Step through both C kernels line by line to see how theoretical succinct layouts
+                compile down to predictable machine instructions. In <code>RankIndex</code>, shifting{' '}
+                <code>i &gt;&gt; 9</code> selects a 512-bit superblock in <code>r1</code> (only 32
+                bits per 512 bits = 6.25% overhead), while <code>i &gt;&gt; 6</code> indexes the
+                64-bit word&apos;s relative prefix inside that superblock in <code>r2</code> (values
+                <code>0..512</code> fit easily inside <code>uint16_t</code>).
+              </p>
+              <p>
+                Look closely at line 13: <code>(~0ULL) &gt;&gt; (63 - (i &amp; 63))</code> builds a
+                branchless inclusive mask keeping bits <code>0..(i mod 64)</code> without risking
+                undefined 64-bit shift behavior, because the shift count always stays strictly in{' '}
+                <code>[0, 63]</code>. Then <code>__builtin_popcountll</code> lowers directly to Ch
+                2&apos;s single-cycle hardware <code>POPCNT</code>. Below it,{' '}
+                <code>sum_neighbor_weights</code> applies the same cache-friendly mindset to graphs:
+                two adjacent reads from <code>offsets[]</code> produce a tight unit-stride loop over{' '}
+                <code>edges[]</code> so the hardware prefetcher streams full 64-byte lines ahead of
+                the CPU.
+              </p>
+            </>
           ),
         },
         {
@@ -805,10 +943,18 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Wavelet Trees shine on sequence <code>rank_c</code>, <code>range_quantile</code>, and
-              FM-Index text search—not dynamic graph mutations.
-            </p>
+            <>
+              <p>
+                Option (a) pairs the right layout with each phase: static CSR packs 16 neighbors per
+                64-byte cache line for fast BFS, while Aspen C-trees keep data compressed under
+                streaming inserts and lock-free snapshots.
+              </p>
+              <p>
+                By contrast, linked adjacency lists waste cache lines, Wavelet Trees target sequence{' '}
+                <code>rank_c</code> and FM-Index search rather than BFS, and dense{' '}
+                <code>N × N</code> matrices explode on sparse web graphs.
+              </p>
+            </>
           ),
         },
       ],

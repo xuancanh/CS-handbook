@@ -49,39 +49,39 @@ function UnrolledRnnBpttSvg() {
       </defs>
 
       {/* Left: Folded Graph */}
-      <rect x="14" y="10" width="214" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="28" y="31" fontSize="10.2" fontWeight="700" fill="var(--accent)">
+      <rect x="14" y="10" width="218" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="26" y="31" fontSize="10.2" fontWeight="700" fill="var(--accent)">
         A. Folded Recurrent Cell
       </text>
 
-      <rect x="70" y="84" width="104" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="122" y="104" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        h_t = tanh(...)
+      <rect x="52" y="84" width="128" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="116" y="104" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        h<tspan baselineShift="sub" fontSize="5.8">t</tspan> = tanh(...)
       </text>
-      <text x="122" y="119" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        shared W_hh, W_xh
+      <text x="116" y="119" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        shared W<tspan baselineShift="sub" fontSize="5.4">hh</tspan>, W<tspan baselineShift="sub" fontSize="5.4">xh</tspan>
       </text>
 
       {/* Self loop */}
       <path
-        d="M 174 96 C 204 64, 204 148, 174 118"
+        d="M 180 96 C 208 64, 208 148, 180 118"
         fill="none"
         stroke="var(--accent)"
         strokeWidth="1.8"
         markerEnd="url(#dl05-arr-acc)"
       />
-      <text x="200" y="109" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        W_hh
+      <text x="201" y="109" fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        W<tspan baselineShift="sub" fontSize="5.4">hh</tspan>
       </text>
 
       {/* Input & output */}
-      <line x1="122" y1="164" x2="122" y2="132" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#dl05-arr-acc)" />
-      <text x="122" y="179" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_t ∈ ℝ^(d_x)
+      <line x1="116" y1="164" x2="116" y2="132" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#dl05-arr-acc)" />
+      <text x="116" y="179" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        x<tspan baselineShift="sub" fontSize="5.8">t</tspan> ∈ ℝ<tspan baselineShift="super" fontSize="5.6">d_x</tspan>
       </text>
-      <line x1="122" y1="84" x2="122" y2="54" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#dl05-arr-acc)" />
-      <text x="122" y="48" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        ŷ_t
+      <line x1="116" y1="84" x2="116" y2="54" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#dl05-arr-acc)" />
+      <text x="116" y="48" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        ŷ<tspan baselineShift="sub" fontSize="5.8">t</tspan>
       </text>
 
       {/* Right: Unrolled DAG */}
@@ -91,30 +91,30 @@ function UnrolledRnnBpttSvg() {
       </text>
 
       {[0, 1, 2].map((idx) => {
-        const bx = 324 + idx * 168;
+        const bx = 304 + idx * 170;
         const stepNum = idx + 1;
         return (
           <g key={idx}>
-            <rect x={bx} y="76" width="100" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.4" />
-            <text x={bx + 50} y="95" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-              h_{stepNum}
+            <rect x={bx} y="76" width="122" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.4" />
+            <text x={bx + 61} y="95" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              h<tspan baselineShift="sub" fontSize="5.8">{stepNum}</tspan>
             </text>
-            <text x={bx + 50} y="110" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-              D_{stepNum} = diag(1−h_{stepNum}²)
+            <text x={bx + 61} y="110" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              D<tspan baselineShift="sub" fontSize="5.4">{stepNum}</tspan> = diag(1−h<tspan baselineShift="sub" fontSize="5.4">{stepNum}</tspan>²)
             </text>
 
             {/* Input x_t */}
-            <line x1={bx + 50} y1="154" x2={bx + 50} y2="124" stroke="var(--border-strong)" strokeWidth="1.5" markerEnd="url(#dl05-arr-acc)" />
-            <text x={bx + 50} y="168" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-              x_{stepNum}
+            <line x1={bx + 61} y1="154" x2={bx + 61} y2="124" stroke="var(--border-strong)" strokeWidth="1.5" markerEnd="url(#dl05-arr-acc)" />
+            <text x={bx + 61} y="168" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              x<tspan baselineShift="sub" fontSize="5.6">{stepNum}</tspan>
             </text>
 
             {/* Loss L_T on last step */}
             {idx === 2 && (
               <>
-                <line x1={bx + 50} y1="76" x2={bx + 50} y2="54" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#dl05-arr-dan)" />
-                <text x={bx + 50} y="47" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-                  Loss ℒ_3
+                <line x1={bx + 61} y1="76" x2={bx + 61} y2="54" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#dl05-arr-dan)" />
+                <text x={bx + 61} y="47" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                  Loss ℒ<tspan baselineShift="sub" fontSize="5.8">3</tspan>
                 </text>
               </>
             )}
@@ -122,15 +122,15 @@ function UnrolledRnnBpttSvg() {
             {/* Forward arrow to next step */}
             {idx < 2 && (
               <>
-                <line x1={bx + 102} y1="90" x2={bx + 164} y2="90" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#dl05-arr-acc)" />
-                <text x={bx + 133} y="84" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--accent)">
-                  W_hh
+                <line x1={bx + 124} y1="90" x2={bx + 166} y2="90" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#dl05-arr-acc)" />
+                <text x={bx + 145} y="84" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--accent)">
+                  W<tspan baselineShift="sub" fontSize="5.2">hh</tspan>
                 </text>
 
                 {/* Backward BPTT arrow */}
-                <line x1={bx + 164} y1="112" x2={bx + 102} y2="112" stroke="var(--danger)" strokeWidth="1.7" strokeDasharray="4 2" markerEnd="url(#dl05-arr-dan)" />
-                <text x={bx + 133} y="128" textAnchor="middle" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-                  D_{stepNum + 1}W_hhᵀ
+                <line x1={bx + 166} y1="112" x2={bx + 124} y2="112" stroke="var(--danger)" strokeWidth="1.7" strokeDasharray="4 2" markerEnd="url(#dl05-arr-dan)" />
+                <text x={bx + 145} y="128" textAnchor="middle" fontSize="7.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                  D<tspan baselineShift="sub" fontSize="5.2">{stepNum + 1}</tspan>W<tspan baselineShift="sub" fontSize="5.2">hh</tspan>ᵀ
                 </text>
               </>
             )}
@@ -139,14 +139,14 @@ function UnrolledRnnBpttSvg() {
       })}
 
       {/* Initial h_0 */}
-      <text x="278" y="101" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="266" y="101" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         h₀=0
       </text>
-      <line x1="296" y1="98" x2="320" y2="98" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#dl05-arr-acc)" />
+      <line x1="282" y1="98" x2="300" y2="98" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#dl05-arr-acc)" />
 
       {/* Bottom summary bar */}
-      <text x="525" y="185" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        ∂h₃/∂h₁ = (D₃ W_hh)(D₂ W_hh)  ⇒  Product of T−t Jacobians vanishes or explodes exponentially!
+      <text x="525" y="185" textAnchor="middle" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        ∂h₃/∂h₁ = (D₃ W<tspan baselineShift="sub" fontSize="5.4">hh</tspan>)(D₂ W<tspan baselineShift="sub" fontSize="5.4">hh</tspan>)  ⇒  Product of T−t Jacobians vanishes or explodes exponentially!
       </text>
     </svg>
   );
@@ -185,33 +185,36 @@ function LstmVsGruHighwaySvg() {
       </text>
 
       {/* Multiply and Add nodes on highway */}
-      <circle cx="136" cy="68" r="13" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="136" y="72" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--ok)">×</text>
+      <circle cx="108" cy="68" r="13" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="108" y="72" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--ok)">×</text>
 
-      <circle cx="242" cy="68" r="13" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="242" y="72" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">+</text>
+      <circle cx="226" cy="68" r="13" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="226" y="72" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">+</text>
 
-      {/* Gate boxes */}
-      <rect x="106" y="104" width="60" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="136" y="122" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      {/* Gate boxes (generous >=12px padding/side) */}
+      <rect x="68" y="102" width="76" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="106" y="122" textAnchor="middle" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         f_t (σ)
       </text>
-      <line x1="136" y1="104" x2="136" y2="83" stroke="var(--ok)" strokeWidth="1.4" markerEnd="url(#dl05-arr-ok)" />
+      <line x1="108" y1="102" x2="108" y2="83" stroke="var(--ok)" strokeWidth="1.4" markerEnd="url(#dl05-arr-ok)" />
 
-      <rect x="184" y="104" width="52" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="210" y="122" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="152" y="102" width="68" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="186" y="122" textAnchor="middle" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         i_t (σ)
       </text>
 
-      <rect x="246" y="104" width="64" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="278" y="122" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="228" y="102" width="78" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="267" y="122" textAnchor="middle" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         g_t (tanh)
       </text>
-      <line x1="242" y1="104" x2="242" y2="83" stroke="var(--ok)" strokeWidth="1.4" markerEnd="url(#dl05-arr-ok)" />
+      <line x1="226" y1="102" x2="226" y2="83" stroke="var(--ok)" strokeWidth="1.4" markerEnd="url(#dl05-arr-ok)" />
 
-      <rect x="318" y="104" width="66" height="30" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="351" y="122" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        h_t=o_t⊙tanh
+      <rect x="312" y="102" width="80" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="352" y="116" textAnchor="middle" fontSize="7.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        h_t =
+      </text>
+      <text x="352" y="129" textAnchor="middle" fontSize="7.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        o_t⊙tanh(c_t)
       </text>
 
       <rect x="30" y="146" width="356" height="34" rx="7" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
@@ -233,28 +236,31 @@ function LstmVsGruHighwaySvg() {
         h_t = (1−z_t)⊙h_(t−1) + z_t⊙h̃_t
       </text>
 
-      <circle cx="548" cy="68" r="13" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="548" y="72" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--purple)">1−z</text>
+      <circle cx="544" cy="68" r="13" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="544" y="72" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--purple)">1−z</text>
 
-      <circle cx="672" cy="68" r="13" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="672" y="72" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--purple)">+</text>
+      <circle cx="716" cy="68" r="13" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="716" y="72" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--purple)">+</text>
 
-      <rect x="462" y="104" width="84" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="504" y="122" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="430" y="102" width="96" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="478" y="122" textAnchor="middle" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         r_t reset (σ)
       </text>
 
-      <rect x="556" y="104" width="84" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="598" y="122" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="534" y="102" width="102" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="585" y="122" textAnchor="middle" fontSize="7.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         z_t update (σ)
       </text>
-      <line x1="576" y1="104" x2="554" y2="82" stroke="var(--purple)" strokeWidth="1.3" />
+      <line x1="572" y1="102" x2="552" y2="81" stroke="var(--purple)" strokeWidth="1.3" />
 
-      <rect x="650" y="104" width="128" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="714" y="122" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        h̃_t = tanh(Wx + U(r⊙h))
+      <rect x="644" y="102" width="146" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="717" y="116" textAnchor="middle" fontSize="7.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        h̃_t = tanh(Wx +
       </text>
-      <line x1="672" y1="104" x2="672" y2="83" stroke="var(--purple)" strokeWidth="1.4" markerEnd="url(#dl05-arr-pur)" />
+      <text x="717" y="129" textAnchor="middle" fontSize="7.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        U(r_t ⊙ h_(t−1)))
+      </text>
+      <line x1="716" y1="102" x2="716" y2="83" stroke="var(--purple)" strokeWidth="1.4" markerEnd="url(#dl05-arr-pur)" />
 
       <rect x="434" y="146" width="356" height="34" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="612" y="167" textAnchor="middle" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
@@ -291,7 +297,7 @@ function Seq2SeqVsAttentionSvg() {
         <g key={i}>
           <rect x={32 + i * 54} y="68" width="42" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
           <text x={53 + i * 54} y="88" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
-            h_{i + 1}
+            h<tspan baselineShift="sub" fontSize="5.8">{i + 1}</tspan>
           </text>
           {i < 2 && <line x1={74 + i * 54} y1="84" x2={86 + i * 54} y2="84" stroke="var(--border-strong)" strokeWidth="1.4" />}
         </g>
@@ -300,7 +306,7 @@ function Seq2SeqVsAttentionSvg() {
       {/* Bottleneck vector */}
       <rect x="196" y="64" width="44" height="40" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
       <text x="218" y="83" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        h_T
+        h<tspan baselineShift="sub" fontSize="5.8">T</tspan>
       </text>
       <text x="218" y="96" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--danger)">
         O(d)
@@ -312,23 +318,23 @@ function Seq2SeqVsAttentionSvg() {
         <g key={i}>
           <rect x={258 + i * 56} y="68" width="44" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
           <text x={280 + i * 56} y="88" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
-            s_{i + 1}
+            s<tspan baselineShift="sub" fontSize="5.8">{i + 1}</tspan>
           </text>
         </g>
       ))}
 
       <rect x="30" y="128" width="336" height="48" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="198" y="148" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Single vector h_T ∈ ℝ^d must pack ALL T source tokens!
+        Single vector h<tspan baselineShift="sub" fontSize="5.6">T</tspan> ∈ ℝ<tspan baselineShift="super" fontSize="5.4">d</tspan> must pack ALL T source tokens!
       </text>
       <text x="198" y="164" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        BLEU degrades steeply once sentence length T &gt; 25–30.
+        Translation quality (BLEU) drops sharply past T &gt; 25–30.
       </text>
 
       {/* Right: Dynamic Attention */}
       <rect x="398" y="10" width="408" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
       <text x="412" y="31" fontSize="10.2" fontWeight="700" fill="var(--teal)">
-        B. Dynamic Context c_i = ∑_j α_(ij) h_j (Bahdanau / Luong ’15)
+        B. Dynamic Context cᵢ = ∑ⱼ αᵢⱼ hⱼ (Bahdanau / Luong ’15)
       </text>
 
       {[0, 1, 2].map((j) => {
@@ -338,7 +344,7 @@ function Seq2SeqVsAttentionSvg() {
           <g key={j}>
             <rect x={hx} y="128" width="56" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
             <text x={hx + 28} y="147" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
-              h_{j + 1}
+              h<tspan baselineShift="sub" fontSize="5.8">{j + 1}</tspan>
             </text>
             <line x1={hx + 28} y1="128" x2="548" y2="96" stroke="var(--teal)" strokeWidth={w} opacity={j === 1 ? 1 : 0.5} markerEnd="url(#dl05-arr-teal)" />
           </g>
@@ -417,15 +423,19 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
                       display
                     />
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Parameters <MathFormula tex="W_{hh} \in \mathbb{R}^{d \times d}" /> and{' '}
-                      <MathFormula tex="W_{xh} \in \mathbb{R}^{d \times d_x}" /> are shared across all{' '}
-                      <MathFormula tex="t = 1 \dots T" /> so state size stays <MathFormula tex="O(d)" /> regardless of sequence length.
+                      Hidden state <MathFormula tex="\mathbf{h}_t \in \mathbb{R}^d" /> summarizes the sequence so far;{' '}
+                      <strong>Backpropagation Through Time (BPTT)</strong> trains the model by unrolling the loop into a
+                      depth-<MathFormula tex="T" /> directed acyclic graph (DAG) and running reverse-mode chain rule
+                      backward. Weights <MathFormula tex="W_{hh} \in \mathbb{R}^{d \times d}" /> and{' '}
+                      <MathFormula tex="W_{xh} \in \mathbb{R}^{d \times d_x}" /> are shared across every step{' '}
+                      <MathFormula tex="t = 1 \dots T" />, keeping state size <MathFormula tex="O(d)" /> regardless of
+                      sequence length.
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       Hand-Traceable 1D Example (w_hh = 0.5, w_xh = 1.0, b = 0)
                     </div>
                     <div className="kv-list mono" style={{ fontSize: '0.78rem' }}>
@@ -454,10 +464,21 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what happens in that 3-step numerical trace even with zero new inputs at{' '}
-                <MathFormula tex="t=2,3" />: the memory of <MathFormula tex="x_1 = 1.0" /> halves every step (<MathFormula tex="0.762 \to 0.364 \to 0.180" />). Because the same matrix{' '}
-                <MathFormula tex="W_{hh}" /> multiplies the hidden state at every tick, unrolling over{' '}
-                <MathFormula tex="T" /> tokens behaves mathematically like a depth-<MathFormula tex="T" /> network with tied weights!
+                Start with Panel A on the left: the folded recurrent cell is just a compact shorthand for running the
+                exact same transformation at every tick, feeding the old state <MathFormula tex="\mathbf{h}_{t-1}" />{' '}
+                back through <MathFormula tex="W_{hh}" />. Now look across to Panel B, where we unroll that loop into a
+                3-step chain from <MathFormula tex="t = 1" /> to <MathFormula tex="t = 3" />. Forward solid arrows show
+                state information moving right; dashed red arrows show BPTT (Backpropagation Through Time) sending error
+                gradients backward from the loss <MathFormula tex="\mathcal{L}_3" /> through the local diagonal
+                derivative <MathFormula tex="D_k = \operatorname{diag}(1 - \mathbf{h}_k^2)" /> and{' '}
+                <MathFormula tex="W_{hh}^T" />.
+              </p>
+              <p>
+                Trace the 1D example in the green card to feel this decay firsthand: after injecting{' '}
+                <MathFormula tex="x_1 = 1.0" /> at <MathFormula tex="t = 1" />, we feed zeros at{' '}
+                <MathFormula tex="t = 2, 3" />, and the stored signal drops from{' '}
+                <MathFormula tex="0.762 \to 0.364 \to 0.180" />—roughly halving each step. Because every step multiplies
+                by tied weights, a long sequence behaves mathematically like a very deep feedforward stack.
               </p>
             </>
           ),
@@ -508,10 +529,14 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
               />
               <Fragment index={1}>
                 <Callout kind="invariant" title="Why Vanilla RNNs Sit on a Knife-Edge">
-                  Unlike feedforward ResNets where each layer has independent weights, a Vanilla RNN applies{' '}
-                  <em>powers</em> of the single matrix <MathFormula tex="W_{hh}^k" />. Pushing{' '}
-                  <MathFormula tex="\rho(W_{hh}) \ge 1" /> to remember across time immediately risks explosion on
-                  unsaturated steps, whereas <MathFormula tex="\rho(W_{hh}) < 1" /> guarantees exponential forgetting.
+                  Here the <strong>spectral radius</strong>{' '}
+                  <MathFormula tex="\rho(W_{hh}) := \max_i |\lambda_i(W_{hh})|" /> is the largest eigenvalue magnitude,
+                  while the <strong>spectral norm</strong> <MathFormula tex="\|W_{hh}\|_2 = \sigma_{\max}(W_{hh})" />{' '}
+                  is the largest singular value (maximum stretching factor on any vector). Unlike feedforward ResNets
+                  where each layer has independent weights, a Vanilla RNN applies <em>powers</em> of the single matrix{' '}
+                  <MathFormula tex="W_{hh}^k" />. Pushing <MathFormula tex="\rho(W_{hh}) \ge 1" /> to remember across
+                  time immediately risks explosion on unsaturated steps, whereas <MathFormula tex="\rho(W_{hh}) < 1" />{' '}
+                  guarantees exponential forgetting.
                 </Callout>
               </Fragment>
             </div>
@@ -519,11 +544,21 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the asymmetry between vanishing and exploding conditions established by Pascanu, Mikolov &amp;
-                Bengio (ICML 2013): <MathFormula tex="\|W_{hh}\|_2 < 1/\gamma" /> is <em>sufficient</em> for vanishing,
-                whereas <MathFormula tex="\rho(W_{hh}) > 1/\gamma" /> only triggers explosion when the hidden units
-                remain unsaturated (<MathFormula tex="1 - h_k^2 \approx 1" />). Once <MathFormula tex="|\mathbf{z}_k| \gg 2" />,
-                <MathFormula tex="\tanh'(\mathbf{z}_k) \to 0" /> clips the local derivative—killing gradients anyway!
+                Step through the four derivation lines one at a time. In Step 1, BPTT sums credit from every past step{' '}
+                <MathFormula tex="t" /> by pulling the final loss gradient backward through a product of transition
+                Jacobians <MathFormula tex="J_k = \partial \mathbf{h}_k / \partial \mathbf{h}_{k-1}" />. Step 2 expands
+                each Jacobian into <MathFormula tex="\operatorname{diag}(\phi'(\mathbf{z}_k)) W_{hh}" />. Notice how
+                the activation slope cap <MathFormula tex="\gamma = \sup|\phi'|" /> matters: for{' '}
+                <MathFormula tex="\tanh" />, <MathFormula tex="\gamma = 1" />, whereas for logistic sigmoid{' '}
+                <MathFormula tex="\gamma = 1/4" />, which shrinks gradients four times faster on every tick!
+              </p>
+              <p>
+                Now compare Steps 3 and 4 carefully—there is an important asymmetry proved by Pascanu, Mikolov &amp;
+                Bengio (2013). Having spectral norm <MathFormula tex="\|W_{hh}\|_2 < 1/\gamma" /> is{' '}
+                <em>sufficient</em> to guarantee exponential vanishing. By contrast,{' '}
+                <MathFormula tex="\rho(W_{hh}) > 1/\gamma" /> only triggers explosion when units stay near the linear
+                region (<MathFormula tex="1 - h_k^2 \approx 1" />). Once pre-activations saturate,{' '}
+                <MathFormula tex="\tanh'" /> collapses toward zero and chokes the gradient anyway.
               </p>
             </>
           ),
@@ -564,7 +599,7 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
                   {
                     label: '2. Critical Orthogonal (w = 1.00)',
                     status: 'ok',
-                    summary: 'Unitary/orthogonal W_hh (σ_i = 1) preserves norms exactly if tanh stays linear.',
+                    summary: 'Unitary/orthogonal W_hh (σ_i = 1) is isometric (norm-preserving) if tanh stays linear.',
                     state: {
                       'Spectral Radius ρ(W_hh)': '1.00 (unit circle)',
                       'After Δt = 5 steps': '1.00⁵ = 1.000',
@@ -627,11 +662,20 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why orthogonal initialization (<MathFormula tex="W_{hh}^T W_{hh} = I" />, Henaff et al. 2016 /
-                Arjovsky et al. 2016 uRNNs) alone is insufficient: as soon as <MathFormula tex="W_{hh}" /> updates
-                without strict manifold projection, its singular values drift away from 1, and pointwise{' '}
-                <MathFormula tex="\tanh" /> saturation still contracts <MathFormula tex="D_k = \operatorname{diag}(1-h_k^2)" />{' '}
-                below <MathFormula tex="1" />.
+                Walk through the three rows of the <code>StateTrace</code> table assuming unsaturated units (
+                <MathFormula tex="\tanh'(z_k) = 1.0" />). In Row 1 (<MathFormula tex="w = 0.70" />), sensitivity drops to{' '}
+                <MathFormula tex="0.168" /> after just 5 steps and collapses to <MathFormula tex="7.98 \times 10^{-4}" />{' '}
+                after 20 steps. In Row 3 (<MathFormula tex="w = 1.35" />), the exact same horizon explodes to{' '}
+                <MathFormula tex="404.3\times" />, creating violent loss spikes. Now look at the log-scale{' '}
+                <code>MetricChart</code> below: moving from <MathFormula tex="\rho = 0.50" /> to{' '}
+                <MathFormula tex="\rho = 1.35" /> spans nearly nine orders of magnitude!
+              </p>
+              <p>
+                Row 2 (<MathFormula tex="w = 1.00" />) looks ideal because an orthogonal matrix (
+                <MathFormula tex="W_{hh}^T W_{hh} = I" />) is <em>isometric</em>—it preserves vector norms. Yet in
+                practice, standard gradient updates drift singular values away from 1, and any{' '}
+                <MathFormula tex="\tanh" /> saturation still shrinks <MathFormula tex="D_k" /> below 1. That is why we
+                need architectural gating, not just careful initialization.
               </p>
             </>
           ),
@@ -669,9 +713,10 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                       <div>
-                        To bound activation memory at <MathFormula tex="O(K \cdot d)" /> instead of{' '}
-                        <MathFormula tex="O(T \cdot d)" />, TBPTT detaches <MathFormula tex="\mathbf{h}_{t-K}" /> from the
-                        autograd graph every <MathFormula tex="K" /> steps.
+                        <strong>Truncated BPTT (TBPTT)</strong> caps activation memory at{' '}
+                        <MathFormula tex="O(K \cdot d)" /> instead of <MathFormula tex="O(T \cdot d)" /> by stopping
+                        gradient flow (detaching <MathFormula tex="\mathbf{h}_{t-K}" /> from the autograd graph) every{' '}
+                        <MathFormula tex="K" /> steps.
                       </div>
                       <div>
                         <strong>Pathology:</strong> Any causal link separated by <MathFormula tex="\Delta t > K" /> gets
@@ -692,11 +737,18 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also the distinction between <em>global norm clipping</em> (clipping{' '}
-                <MathFormula tex="\|\mathbf{g}\|_2" /> across all parameter tensors together, preserving the true
-                gradient direction) and <em>elementwise value clipping</em> (which distorts gradient direction toward
-                the diagonal <MathFormula tex="[\pm 1, \dots, \pm 1]" />). Global norm clipping is universal in modern
-                sequence training.
+                Compare the two practical workarounds side by side. On the left, global gradient norm clipping computes
+                the Euclidean norm <MathFormula tex="\|\mathbf{g}\|_2" /> across all parameter tensors together; whenever
+                that norm exceeds threshold <MathFormula tex="\tau" />, it scales the vector down to length{' '}
+                <MathFormula tex="\tau" /> without changing its direction. (By contrast, elementwise value clipping bends
+                the gradient toward the diagonal corners and distorts steepest descent.)
+              </p>
+              <p>
+                On the right, Truncated BPTT keeps training memory manageable on very long streams by cutting the
+                backward graph every <MathFormula tex="K" /> steps. The hidden state still flows <em>forward</em>,
+                which can fool learners into thinking the model learns long-range rules—but backward credit across more
+                than <MathFormula tex="K" /> tokens is strictly zero. Together with the red callout, the lesson is
+                clear: clipping fixes explosion, TBPTT cuts memory, and neither cures vanishing gradients.
               </p>
             </>
           ),
@@ -742,9 +794,9 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep that bound handy: if an engineer switches from <MathFormula tex="\tanh" /> (<MathFormula tex="\gamma = 1" />)
-                to logistic <MathFormula tex="\sigma" /> (<MathFormula tex="\gamma = 1/4" />) in a Vanilla RNN, even
-                <MathFormula tex="\|W_{hh}\|_2 = 2" /> still vanishes because <MathFormula tex="\gamma \|W_{hh}\|_2 = 0.5 < 1" />!
+                Before answering, compute the single-step Jacobian norm cap{' '}
+                <MathFormula tex="\gamma \|W_{hh}\|_2" /> and raise it to the horizon <MathFormula tex="T = 40" />, then
+                ask whether <MathFormula tex="\|\mathbf{g}\|_2" /> would ever exceed <MathFormula tex="\tau = 1.0" />.
               </p>
             </>
           ),
@@ -784,6 +836,12 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Hand-Traceable Retention: 50 Steps Without Re-Writing
                     </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.35rem' }}>
+                      <strong>LSTM (Long Short-Term Memory)</strong> protects an additive{' '}
+                      <strong>Constant-Error Carousel (CEC)</strong> cell state <MathFormula tex="c_t" /> using sigmoid
+                      gates <MathFormula tex="\sigma(z) = 1/(1+e^{-z}) \in (0,1)" />; <strong>GRU (Gated Recurrent
+                      Unit)</strong> merges <MathFormula tex="c_t" /> and <MathFormula tex="h_t" /> with 3 gates.
+                    </div>
                     <div className="kv-list mono" style={{ fontSize: '0.78rem' }}>
                       <div className="kv-row">
                         <span>Init cell at t=0:</span>
@@ -802,7 +860,7 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       Why Decoupling c_t from h_t Matters
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -818,11 +876,22 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Hochreiter &amp; Schmidhuber (1997) introduced the Constant-Error Carousel (CEC) with{' '}
-                <MathFormula tex="c_t = c_{t-1} + i_t \odot g_t" /> (no forget gate initially—Gers, Schmidhuber &amp;
-                Cummins added <MathFormula tex="f_t" /> in 2000 so cells wouldn’t saturate infinitely on continuous
-                streams). Notice the deep conceptual parallel: ResNets (He et al., 2015) are literally Highway/LSTM
-                additive skip connections applied across spatial depth instead of time!
+                Follow the thick green horizontal line across the top of Panel A: that is the LSTM’s{' '}
+                <strong>Constant-Error Carousel (CEC)</strong>. Instead of passing memory through a dense matrix{' '}
+                <MathFormula tex="W_{hh}" /> and a squashing <MathFormula tex="\tanh" /> on every step, the cell state{' '}
+                <MathFormula tex="c_t" /> travels straight across with only an elementwise multiply (the forget gate{' '}
+                <MathFormula tex="f_t" />) and an addition (<MathFormula tex="i_t \odot g_t" />). Look at the 50-step
+                retention card: with <MathFormula tex="f_t = 0.99" />, over 60% of a stored value survives 50 ticks,
+                whereas a Vanilla RNN with <MathFormula tex="w = 0.50" /> loses everything down to{' '}
+                <MathFormula tex="10^{-16}" />.
+              </p>
+              <p>
+                Now compare Panel B (GRU): it keeps the same additive-highway intuition but drops the separate cell
+                vector, blending <MathFormula tex="h_{t-1}" /> and the candidate <MathFormula tex="\tilde{h}_t" /> with
+                coupled weights <MathFormula tex="(1 - z_t)" /> and <MathFormula tex="z_t" />. Historically, Hochreiter
+                &amp; Schmidhuber (1997) invented the CEC first, and Gers et al. (2000) added the forget gate{' '}
+                <MathFormula tex="f_t" /> so continuous streams could clear stale memories—the exact same skip-connection
+                idea ResNets later applied across spatial depth.
               </p>
             </>
           ),
@@ -890,11 +959,22 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an interesting expressivity difference between LSTM and GRU discovered by Weiss, Goldberg &amp;
-                Yahav (ACL 2018): because LSTM’s cell update <MathFormula tex="c_t = f_t \odot c_{t-1} + i_t \odot g_t" />{' '}
-                is unbounded (unlike GRU’s convex combination <MathFormula tex="(1-z_t) h_{t-1} + z_t \tilde{h}_t \in [-1, 1]" />),
-                LSTMs can implement unbounded counting (e.g., <MathFormula tex="a^n b^n" /> bracket matching) whereas
-                GRUs cannot!
+                Walk through the four derivation steps in order. Step 1 stacks all four LSTM gate projections—input{' '}
+                <MathFormula tex="i_t" />, forget <MathFormula tex="f_t" />, output <MathFormula tex="o_t" />, and
+                candidate <MathFormula tex="g_t" />—into one fused matrix multiply so GPUs can launch a single wide GEMM
+                (General Matrix Multiply). Step 2 shows why the cell highway stays stable: no dense matrix{' '}
+                <MathFormula tex="W_{hh}" /> multiplies <MathFormula tex="\mathbf{c}_{t-1}" />.
+              </p>
+              <p>
+                In Step 3, notice the direct diagonal term <MathFormula tex="\operatorname{diag}(\mathbf{f}_t)" /> in
+                the Jacobian <MathFormula tex="\partial \mathbf{c}_t / \partial \mathbf{c}_{t-1}" />. If you leave the
+                forget bias at <MathFormula tex="\mathbf{b}_f = \mathbf{0}" />, then{' '}
+                <MathFormula tex="f_t \approx \sigma(0) = 0.5" /> and gradients still halve per step at initialization!
+                As highlighted in the callout, Jozefowicz et al. (2015) showed that initializing{' '}
+                <MathFormula tex="\mathbf{b}_f \in [+1, +2]" /> starts <MathFormula tex="f_t" /> at{' '}
+                <MathFormula tex="0.73\text{–}0.88" />, immediately unlocking long-horizon learning. Finally, Step 4
+                contrasts the GRU’s convex blend, which trims 25% of parameters—though its bounded{' '}
+                <MathFormula tex="[-1, 1]" /> state cannot perform unbounded counting like an LSTM cell can.
               </p>
             </>
           ),
@@ -978,12 +1058,20 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Highlight that last point carefully: why can’t standard LSTMs use a parallel prefix scan across{' '}
-                <MathFormula tex="T" /> tokens during training? Because <MathFormula tex="f_t" /> and{' '}
-                <MathFormula tex="i_t" /> depend on <MathFormula tex="h_{t-1}" /> through nonlinear{' '}
-                <MathFormula tex="\sigma" /> and <MathFormula tex="\tanh" />, breaking matrix associativity! By contrast,
-                dropping the <MathFormula tex="h_{t-1}" /> feedback inside the gates (e.g., QRNN, MinGRU, or Mamba/SSMs)
-                restores parallel scan!
+                Trace the Python walkthrough alongside the shapes noted in line 2:{' '}
+                <code>x_t</code> has shape <code>(B, d_x)</code> while both states <code>h_prev</code> and{' '}
+                <code>c_prev</code> have shape <code>(B, d_h)</code>. In step 1 (lines 4–5), we concatenate all four gate
+                weights into a single projection producing <code>(B, 4*d_h)</code>, avoiding four tiny,
+                bandwidth-bound kernel launches, and then slice it with <code>np.split</code>. In step 2 (lines 6–9),
+                pay special attention to line 7: adding <code>+1.0</code> inside <code>sigmoid(f_t + 1.0)</code> sets
+                initial retention above <MathFormula tex="0.73" />.
+              </p>
+              <p>
+                Steps 3 and 4 show the clean algebraic heart of both cells: LSTM keeps <code>c_t</code> linear and reads
+                out <code>h_t = o_t * tanh(c_t)</code>, while GRU fuses the two states via convex interpolation. Pause on
+                the blue panel underneath: because those gates depend nonlinearly on <code>h_prev</code>, training over{' '}
+                <MathFormula tex="T = 4096" /> tokens still requires 4,096 sequential steps—we cannot parallelize time
+                until we remove hidden-state feedback inside the gates, which motivates Topic 5.2.
               </p>
             </>
           ),
@@ -1053,11 +1141,21 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Beck et al. (NeurIPS 2024, "xLSTM: Extended Long Short-Term Memory") explicitly bridged classic LSTM
-                gating with modern parallelizable matrix memory. Meanwhile, Feng et al. (2024) showed that stripping
-                hidden-state dependencies from LSTM/GRU gates (<code className="mono">minLSTM</code> /{' '}
-                <code className="mono">minGRU</code>) turns them into linear associative scans that train 100× faster
-                on long sequences.
+                Read the red panel on the left as a diagnosis of why classic LSTMs fell behind Transformers after 2017.
+                First, their sequential <MathFormula tex="\Omega(T)" /> loop leaves GPU tensor cores sitting idle during
+                training. Second, a single <MathFormula tex="d" />-dimensional vector <MathFormula tex="c_t" /> has far
+                less associative capacity than a key-value cache. Third, saturated sigmoid gates struggle to revise
+                earlier write decisions.
+              </p>
+              <p>
+                Now look at the teal panel on the right: <strong>xLSTM</strong> (Beck et al., NeurIPS 2024) fixes all
+                three constraints at once. Exponential gating replaces saturating sigmoids (using a running log-domain
+                stabilizer <MathFormula tex="m_t" /> to prevent overflow), while <strong>mLSTM</strong> upgrades the
+                vector cell to a <MathFormula tex="d \times d" /> covariance matrix{' '}
+                <MathFormula tex="C_t = f_t C_{t-1} + i_t \mathbf{v}_t \mathbf{k}_t^T" /> and drops{' '}
+                <MathFormula tex="\mathbf{h}_{t-1}" /> from the gates. As the bottom callout notes, that turns LSTM
+                into gated matrix linear attention—linking classic RNNs directly to Mamba-2 and Gated DeltaNet in
+                Topic 5.2.
               </p>
             </>
           ),
@@ -1111,9 +1209,9 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the 4-vs-3 ratio works in practice: whenever memory bandwidth or parameter budget is
-                tight on edge devices, GRUs give roughly 98–100% of LSTM accuracy on bounded sequences at 75% of the
-                recurrent weight budget.
+                Count the gate projections first—remember each gate multiplies both <MathFormula tex="d_x" /> and{' '}
+                <MathFormula tex="d_h" /> into <MathFormula tex="d_h" />—then evaluate{' '}
+                <MathFormula tex="\sigma(+1.5)" /> to see whether the forget gate starts open (retaining) or closed.
               </p>
             </>
           ),
@@ -1154,10 +1252,12 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
                       Information-Theoretic Capacity Wall
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      In Sutskever et al. (2014) and Cho et al. (2014), the decoder only sees{' '}
+                      In a <strong>Sequence-to-Sequence (Seq2Seq)</strong> encoder–decoder (Sutskever et al., 2014;
+                      Cho et al., 2014), the decoder only sees the single final vector{' '}
                       <MathFormula tex="\mathbf{h}_T \in \mathbb{R}^d" />. Even in FP16 with <MathFormula tex="d = 1024" />,
                       a fixed vector has bounded capacity while source information grows as <MathFormula tex="\Omega(T)" />,
-                      causing translation quality to collapse on long sentences.
+                      causing translation quality (measured by <strong>BLEU</strong> n-gram overlap) to collapse on long
+                      sentences.
                     </div>
                   </div>
                 </Fragment>
@@ -1181,10 +1281,20 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the conceptual leap: before Bahdanau et al. (ICLR 2015), sequence models tried to compress the
-                entire input history into a <em>constant-size</em> parametric state. Attention abandoned constant-size
-                memory in favor of keeping every token’s representation in memory—buying near-perfect recall at the cost
-                of <MathFormula tex="O(T)" /> memory and <MathFormula tex="O(T^2)" /> pairwise scoring.
+                Compare Panel A and Panel B in the diagram directly. In Panel A (vanilla Seq2Seq), the encoder reads
+                tokens <MathFormula tex="h_1, h_2, h_3, \dots" /> and throws away every intermediate vector, forcing the
+                entire source sentence to squeeze through the single red box <MathFormula tex="h_T" /> of size{' '}
+                <MathFormula tex="O(d)" />. Once a sentence passes 25–30 tokens, early words get overwritten and
+                translation quality drops sharply.
+              </p>
+              <p>
+                Panel B (Bahdanau &amp; Luong attention) changes the memory model fundamentally: instead of compressing
+                everything into one fixed-size vector, we keep <em>all</em> encoder states{' '}
+                <MathFormula tex="h_1, \dots, h_T" /> alive and let decoder step <MathFormula tex="i" /> build a custom
+                context vector <MathFormula tex="c_i = \sum_j \alpha_{ij} h_j" />. The thicker teal arrow pointing from{' '}
+                <MathFormula tex="h_2" /> represents a larger attention weight <MathFormula tex="\alpha_{i2}" />. That
+                single leap bought direct <MathFormula tex="O(1)" /> access to any source token, setting up the
+                Transformer era.
               </p>
             </>
           ),
@@ -1252,13 +1362,24 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Also note a subtle architectural difference in the original papers: Bahdanau feeds{' '}
-                <MathFormula tex="\mathbf{c}_i" /> into the RNN transition{' '}
-                <MathFormula tex="\mathbf{s}_i = f(\mathbf{s}_{i-1}, y_{i-1}, \mathbf{c}_i)" /> (using{' '}
-                <MathFormula tex="\mathbf{s}_{i-1}" /> as query), whereas Luong computes{' '}
-                <MathFormula tex="\mathbf{s}_i = f(\mathbf{s}_{i-1}, y_{i-1})" /> first, queries{' '}
-                <MathFormula tex="\mathbf{c}_i" /> with <MathFormula tex="\mathbf{s}_i" />, and concatenates{' '}
-                <MathFormula tex="\tilde{\mathbf{s}}_i = \tanh(W_c [\mathbf{c}_i; \mathbf{s}_i])" />.
+                Step through all four equations to trace the exact lineage from RNN attention to modern Transformers. In
+                Step 1, <strong>Bahdanau (additive) attention</strong> combines the previous decoder state{' '}
+                <MathFormula tex="\mathbf{s}_{i-1}" /> and each encoder state <MathFormula tex="\mathbf{h}_j" />{' '}
+                inside a tiny one-hidden-layer <MathFormula tex="\tanh" /> MLP to produce raw alignment score{' '}
+                <MathFormula tex="e_{ij}" />. Step 2 shows <strong>Luong (multiplicative) attention</strong>, which
+                switches to the current state <MathFormula tex="\mathbf{s}_i" /> and scores alignment with a simple
+                bilinear product <MathFormula tex="\mathbf{s}_i^T W_a \mathbf{h}_j" /> (or plain dot product when
+                dimensions match).
+              </p>
+              <p>
+                Step 3 converts raw scores into a probability distribution <MathFormula tex="\alpha_{ij}" /> via
+                softmax and computes the weighted average context <MathFormula tex="\mathbf{c}_i" />. Notice also the
+                wiring difference: Bahdanau feeds <MathFormula tex="\mathbf{c}_i" /> into the RNN cell to compute{' '}
+                <MathFormula tex="\mathbf{s}_i" />, while Luong computes <MathFormula tex="\mathbf{s}_i" /> first and
+                then combines it with <MathFormula tex="\mathbf{c}_i" />. Step 4 shows the final bridge: factoring{' '}
+                <MathFormula tex="W_a = W_Q^T W_K" /> and dividing by <MathFormula tex="\sqrt{d_k}" /> yields
+                Vaswani’s scaled dot-product attention, which runs cleanly as Tensor-Core matrix multiplies without the
+                huge 3D broadcast tensor Bahdanau requires.
               </p>
             </>
           ),
@@ -1355,11 +1476,21 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what happens if <MathFormula tex="d_k" /> becomes large (say <MathFormula tex="d_k = 128" />) without
-                the <MathFormula tex="1/\sqrt{d_k}" /> scaling factor: random unit-variance entries in{' '}
-                <MathFormula tex="\mathbf{q}" /> and <MathFormula tex="\mathbf{k}" /> produce dot products with standard
-                deviation <MathFormula tex="\sqrt{128} \approx 11.3" />, saturating softmax into a one-hot spike with
-                near-zero gradients!
+                Click through all four rows of the <code>StateTrace</code> to watch a soft dictionary lookup happen with
+                real numbers. Row 1 sets up three encoder vectors (<MathFormula tex="h_1, h_2, h_3" />) and a decoder
+                query <MathFormula tex="s_1 = [0.0, 1.5]^T" /> pointing strictly along the second coordinate. In Row 2,
+                taking the dot product <MathFormula tex="s_1^T h_j" /> scores <MathFormula tex="h_2 = [0, 2]" /> highest
+                at <MathFormula tex="+3.0" />, while <MathFormula tex="h_1" /> scores <MathFormula tex="0.0" /> and{' '}
+                <MathFormula tex="h_3" /> scores <MathFormula tex="+1.5" />.
+              </p>
+              <p>
+                Row 3 exponentiates those scores—<MathFormula tex="e^3 \approx 20.09" /> dominates the sum{' '}
+                <MathFormula tex="25.57" />—concentrating <MathFormula tex="78.6\%" /> of the weight on{' '}
+                <MathFormula tex="h_2" />. Row 4 blends the vectors to produce{' '}
+                <MathFormula tex="c_1 = [-0.136, 1.747]^T" />, closely tracking <MathFormula tex="h_2" /> regardless of
+                how far back in the sentence <MathFormula tex="h_2" /> sat. (Remember: when dimension{' '}
+                <MathFormula tex="d_k" /> grows large, unscaled dot products spike in variance and saturate softmax,
+                which is why Transformers divide by <MathFormula tex="\sqrt{d_k}" />.)
               </p>
             </>
           ),
@@ -1394,7 +1525,7 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                       <li><strong>Training Parallelism:</strong> Optimal — <MathFormula tex="O(1)" /> sequential depth across <MathFormula tex="T" />.</li>
-                      <li><strong>Inference per Token:</strong> Expensive — <MathFormula tex="O(T)" /> compute &amp; <MathFormula tex="O(T \cdot d)" /> KV cache.</li>
+                      <li><strong>Inference per Token:</strong> Expensive — <MathFormula tex="O(T)" /> compute &amp; <MathFormula tex="O(T \cdot d)" /> <strong>KV cache</strong> (stored past key/value vectors).</li>
                       <li><strong>Exact Associative Recall:</strong> Optimal — lossless access to all past keys/values.</li>
                     </ul>
                   </div>
@@ -1410,10 +1541,18 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                In long-context serving (100k–1M tokens), Attention’s KV cache grows linearly with context length{' '}
-                <MathFormula tex="T" /> and batch size <MathFormula tex="B" />, rapidly becoming memory-bandwidth bound.
-                Keeping this fundamental asymptotic trade-off in mind explains every design decision in modern State Space
-                Models and Linear-Time Sequence Models.
+                Take a moment to appreciate the exact mirror-image trade-off captured in those two cards. Recurrent models
+                (blue card) shine at autoregressive serving: generating each new token touches only a tiny fixed-size
+                state of size <MathFormula tex="O(d)" />, taking constant <MathFormula tex="O(1)" /> work. Their flaws
+                are slow sequential training (<MathFormula tex="\Omega(T)" /> depth) and limited recall capacity.
+              </p>
+              <p>
+                Self-Attention Transformers (purple card) flip every property upside down: training runs all tokens in
+                parallel (<MathFormula tex="O(1)" /> sequential depth across <MathFormula tex="T" />), and every query
+                reads past keys losslessly. Yet serving a 100k- or 1M-token context forces the GPU to store and re-read
+                an ever-growing <MathFormula tex="O(T \cdot d)" /> KV cache for every single generated token! Read the
+                bottom callout as the road map for Topic 5.2: HiPPO, S4, Mamba-2, RWKV, Gated DeltaNet, and TTT were all
+                built to capture the best of both columns simultaneously.
               </p>
             </>
           ),
@@ -1459,9 +1598,9 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the history connects: Seq2Seq → Bahdanau (2015) → Luong (2015) → Self-Attention
-                Transformers (2017) → Linear-Time SSMs &amp; DeltaNet (2020–2026). Every generation kept what worked
-                while fixing the previous architecture’s bottleneck!
+                Separate two independent facts before choosing: first, which formula distinguishes Luong
+                (multiplicative) from Bahdanau (additive); second, whether adding attention removes the underlying
+                encoder/decoder RNN loop.
               </p>
             </>
           ),

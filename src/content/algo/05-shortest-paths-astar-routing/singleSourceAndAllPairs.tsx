@@ -10,6 +10,106 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function FourIntersectionMapSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 218"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="A 4-intersection city map showing home s, park a, market b, and library t with travel times in minutes and a shorter detour s to b to t"
+    >
+      <defs>
+        <marker id="algo05-map-norm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)" />
+        </marker>
+        <marker id="algo05-map-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="202" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="11.8" fontWeight="700" fill="var(--text)">
+        Fastest Route on a 4-Intersection Map (Edge Weights = Travel Time in Minutes)
+      </text>
+      <text x="26" y="47" fontSize="9.8" fill="var(--text-muted)">
+        Fewer roads does not always mean faster: s -&gt; a -&gt; t takes 11 min, while s -&gt; b -&gt; t takes only 7 min
+      </text>
+
+      {/* Direct upper path s -> a -> t (11 min) */}
+      <line x1="150" y1="100" x2="342" y2="78" stroke="var(--border-strong)" strokeWidth="1.8" markerEnd="url(#algo05-map-norm)" />
+      <rect x="218" y="68" width="60" height="19" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="248" y="81" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        w = 6m
+      </text>
+
+      <line x1="482" y1="78" x2="674" y2="100" stroke="var(--border-strong)" strokeWidth="1.8" markerEnd="url(#algo05-map-norm)" />
+      <rect x="548" y="68" width="60" height="19" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="578" y="81" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        w = 5m
+      </text>
+
+      {/* Cross street b -> a (2 min) */}
+      <line x1="412" y1="126" x2="412" y2="102" stroke="var(--border-strong)" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#algo05-map-norm)" />
+      <rect x="424" y="105" width="56" height="18" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="452" y="117.5" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        w = 2m
+      </text>
+
+      {/* Faster lower path s -> b -> t (7 min) */}
+      <line x1="150" y1="124" x2="342" y2="146" stroke="var(--ok)" strokeWidth="2.3" markerEnd="url(#algo05-map-ok)" />
+      <rect x="218" y="138" width="60" height="19" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="248" y="151" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        w = 3m
+      </text>
+
+      <line x1="482" y1="146" x2="674" y2="124" stroke="var(--ok)" strokeWidth="2.3" markerEnd="url(#algo05-map-ok)" />
+      <rect x="548" y="138" width="60" height="19" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="578" y="151" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        w = 4m
+      </text>
+
+      {/* Nodes */}
+      <rect x="34" y="88" width="114" height="46" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.7" />
+      <text x="91" y="107" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        s · Home
+      </text>
+      <text x="91" y="123" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+        d=0, prev=none
+      </text>
+
+      <rect x="344" y="54" width="136" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="412" y="73" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        a · Park
+      </text>
+      <text x="412" y="89" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        d: 6 -&gt; 5, prev=b
+      </text>
+
+      <rect x="344" y="126" width="136" height="46" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="412" y="145" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        b · Market
+      </text>
+      <text x="412" y="161" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        d=3, prev=s
+      </text>
+
+      <rect x="676" y="88" width="130" height="46" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="741" y="107" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        t · Library
+      </text>
+      <text x="741" y="123" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        d=7, prev=b
+      </text>
+
+      {/* Bottom Summary */}
+      <rect x="26" y="178" width="788" height="24" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="420" y="194" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Relaxing edge (b, a): d[b] + w(b, a) = 3 + 2 = 5 &lt; d[a] = 6  =&gt;  update d[a] = 5, prev[a] = b
+      </text>
+    </svg>
+  );
+}
+
 function TriangleInequalityAndNegCycleSvg() {
   return (
     <svg
@@ -32,10 +132,10 @@ function TriangleInequalityAndNegCycleSvg() {
 
       {/* Left Panel: Triangle Inequality & Relaxation */}
       <rect x="10" y="8" width="402" height="212" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="26" y="30" fontSize="11.8" fontWeight="700" fill="var(--accent)">
+      <text x="26" y="30" fontSize="11.6" fontWeight="700" fill="var(--accent)">
         A. Triangle Inequality &amp; RELAX(u, v, w)
       </text>
-      <text x="26" y="47" fontSize="9.8" fill="var(--text-muted)">
+      <text x="26" y="47" fontSize="9.6" fill="var(--text-muted)">
         True shortest distances satisfy delta(s, v) &lt;= delta(s, u) + w(u, v)
       </text>
 
@@ -76,16 +176,16 @@ function TriangleInequalityAndNegCycleSvg() {
       </text>
 
       <rect x="26" y="172" width="370" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="211" y="194" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        If d[u] + w(u, v) &lt; d[v]: d[v] = 5 + 2 = 7, pred[v] = u
+      <text x="211" y="194" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        If d[u] + w(u, v) &lt; d[v]: d[v] = 5 + 2 = 7, prev[v] = u
       </text>
 
       {/* Right Panel: Negative Cycle Breaks Shortest Path */}
       <rect x="428" y="8" width="402" height="212" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="444" y="30" fontSize="11.8" fontWeight="700" fill="var(--danger)">
+      <text x="444" y="30" fontSize="11.6" fontWeight="700" fill="var(--danger)">
         B. Negative-Weight Cycle: delta(s, v) = -inf
       </text>
-      <text x="444" y="47" fontSize="9.8" fill="var(--text-muted)">
+      <text x="444" y="47" fontSize="9.6" fill="var(--text-muted)">
         Looping around a negative cycle reduces path cost without bound
       </text>
 
@@ -120,7 +220,7 @@ function TriangleInequalityAndNegCycleSvg() {
       </text>
 
       <rect x="444" y="172" width="370" height="36" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="629" y="194" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="629" y="194" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Each lap x-&gt;y-&gt;x drops total cost by -3 (no min exists!)
       </text>
     </svg>
@@ -146,10 +246,10 @@ function DijkstraGreedySettlingSvg() {
 
       {/* Left: Non-Negative Proof */}
       <rect x="10" y="8" width="402" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="26" y="30" fontSize="11.6" fontWeight="700" fill="var(--ok)">
+      <text x="26" y="30" fontSize="11.4" fontWeight="700" fill="var(--ok)">
         A. w(e) &gt;= 0: Why Min-Unsettled Pop Settles u
       </text>
-      <text x="26" y="47" fontSize="9.8" fill="var(--text-muted)">
+      <text x="26" y="47" fontSize="9.6" fill="var(--text-muted)">
         Any detour through frontier vertex y costs d[y] + rest &gt;= d[u]
       </text>
 
@@ -163,75 +263,75 @@ function DijkstraGreedySettlingSvg() {
       </text>
 
       <rect x="228" y="72" width="128" height="38" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.7" />
-      <text x="292" y="95" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="292" y="95" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         u (min d[u]=4)
       </text>
 
       <rect x="228" y="126" width="128" height="38" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="292" y="149" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="292" y="149" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         y (d[y]=5 &gt;= 4)
       </text>
 
       <line x1="100" y1="108" x2="226" y2="92" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#algo05-dij-ok)" />
       <line x1="100" y1="122" x2="226" y2="142" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#algo05-dij-ok)" />
       <line x1="292" y1="126" x2="292" y2="112" stroke="var(--ok)" strokeWidth="1.6" strokeDasharray="3 3" markerEnd="url(#algo05-dij-ok)" />
-      <text x="366" y="121" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="382" y="121" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         w &gt;= 0
       </text>
 
       <rect x="26" y="174" width="370" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="211" y="194" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="211" y="194" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         d[y] &gt;= d[u] and w &gt;= 0 =&gt; detour &gt;= d[u] (safe to lock u!)
       </text>
 
       {/* Right: Negative Edge Breaks Monotonicity */}
       <rect x="428" y="8" width="402" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="444" y="30" fontSize="11.6" fontWeight="700" fill="var(--danger)">
+      <text x="444" y="30" fontSize="11.4" fontWeight="700" fill="var(--danger)">
         B. Single Negative Edge Breaks Settling
       </text>
-      <text x="444" y="47" fontSize="9.8" fill="var(--text-muted)">
+      <text x="444" y="47" fontSize="9.6" fill="var(--text-muted)">
         y pops after u, yet negative edge y -&gt; u undercuts settled d[u]
       </text>
 
-      <rect x="446" y="96" width="60" height="38" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="476" y="119" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="446" y="96" width="58" height="38" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="475" y="119" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         s
       </text>
 
-      <rect x="582" y="66" width="116" height="38" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.7" />
-      <text x="640" y="89" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="576" y="66" width="120" height="38" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.7" />
+      <text x="636" y="89" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         A (frozen d=4)
       </text>
 
-      <rect x="582" y="130" width="116" height="38" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="640" y="153" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="576" y="130" width="120" height="38" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="636" y="153" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         B (popped d=5)
       </text>
 
-      <rect x="738" y="66" width="76" height="38" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="776" y="89" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="734" y="66" width="80" height="38" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="774" y="89" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         T: 6!=4
       </text>
 
-      <line x1="506" y1="106" x2="580" y2="86" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#algo05-dij-ok)" />
-      <text x="542" y="86" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <line x1="504" y1="106" x2="574" y2="86" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#algo05-dij-ok)" />
+      <text x="539" y="86" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         +4
       </text>
-      <line x1="506" y1="122" x2="580" y2="146" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#algo05-dij-ok)" />
-      <text x="542" y="148" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <line x1="504" y1="122" x2="574" y2="146" stroke="var(--border-strong)" strokeWidth="1.6" markerEnd="url(#algo05-dij-ok)" />
+      <text x="539" y="148" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         +5
       </text>
-      <line x1="640" y1="130" x2="640" y2="106" stroke="var(--danger)" strokeWidth="2.1" markerEnd="url(#algo05-dij-bad)" />
+      <line x1="636" y1="130" x2="636" y2="106" stroke="var(--danger)" strokeWidth="2.1" markerEnd="url(#algo05-dij-bad)" />
       <text x="676" y="121" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         w = -3
       </text>
-      <line x1="698" y1="85" x2="736" y2="85" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#algo05-dij-bad)" />
-      <text x="717" y="76" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <line x1="696" y1="85" x2="732" y2="85" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#algo05-dij-bad)" />
+      <text x="714" y="76" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">
         +2
       </text>
 
       <rect x="444" y="174" width="370" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="629" y="194" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="629" y="194" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         5 + (-3) = 2 &lt; 4, yet A is closed (re-open =&gt; exp. cost)
       </text>
     </svg>
@@ -241,7 +341,7 @@ function DijkstraGreedySettlingSvg() {
 function JohnsonPotentialReweightingSvg() {
   return (
     <svg
-      viewBox="0 0 840 232"
+      viewBox="0 0 840 236"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Johnson all-pairs shortest path potential reweighting using virtual source q, Bellman-Ford potentials h(v), and telescoping path sums"
@@ -250,91 +350,95 @@ function JohnsonPotentialReweightingSvg() {
         <marker id="algo05-jhn-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
         </marker>
-        <marker id="algo05-jhn-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
-        </marker>
         <marker id="algo05-jhn-pur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--purple)" />
         </marker>
+        <marker id="algo05-jhn-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+        </marker>
       </defs>
 
-      <rect x="10" y="8" width="820" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+      <rect x="10" y="8" width="820" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="11.8" fontWeight="700" fill="var(--text)">
         Johnson&apos;s All-Pairs Shortest Paths (APSP): Virtual Source Potentials + Non-Negative Reweighting
       </text>
 
-      {/* Step 1: Virtual Source q */}
-      <rect x="26" y="48" width="236" height="122" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="144" y="68" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+      {/* Step 1: Virtual Source q (width 228: x=24..252) */}
+      <rect x="24" y="48" width="228" height="126" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="138" y="68" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--purple)">
         1. Run Bellman-Ford From q
       </text>
-      <rect x="44" y="88" width="52" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="70" y="110" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="38" y="92" width="46" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="61" y="113" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         q
       </text>
-      <rect x="156" y="78" width="88" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="200" y="95" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        u: h(u)=0
+      <rect x="142" y="78" width="96" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="190" y="94" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        u: h(u) = 0
       </text>
-      <rect x="156" y="118" width="88" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="200" y="135" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        v: h(v)=-3
+      <rect x="142" y="122" width="96" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="190" y="138" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        v: h(v) = -3
       </text>
-      <line x1="96" y1="100" x2="154" y2="91" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#algo05-jhn-pur)" />
-      <line x1="96" y1="112" x2="154" y2="131" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#algo05-jhn-pur)" />
-      <text x="125" y="88" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <line x1="84" y1="103" x2="140" y2="90" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#algo05-jhn-pur)" />
+      <line x1="84" y1="115" x2="140" y2="133" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#algo05-jhn-pur)" />
+      <line x1="190" y1="102" x2="190" y2="120" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="3 2" markerEnd="url(#algo05-jhn-bad)" />
+      <text x="112" y="90" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--purple)">
         0
       </text>
-      <text x="125" y="133" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="112" y="135" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--purple)">
         0
       </text>
-      <text x="144" y="160" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="208" y="114" textAnchor="start" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        -3
+      </text>
+      <text x="138" y="164" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         h(v) = delta(q, v) in O(VE)
       </text>
 
-      {/* Step 2: Reweight edges */}
-      <rect x="282" y="48" width="268" height="122" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="416" y="68" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--accent)">
-        2. Reweight: w_hat(u,v) &gt;= 0
+      {/* Step 2: Reweight edges (width 244: x=268..512) */}
+      <rect x="268" y="48" width="244" height="126" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="390" y="68" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+        2. Reweight: w_hat(u, v) &gt;= 0
       </text>
-      <rect x="304" y="88" width="70" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="339" y="110" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="284" y="92" width="66" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="317" y="113" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         u (0)
       </text>
-      <rect x="458" y="88" width="70" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="493" y="110" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="430" y="92" width="66" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="463" y="113" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         v (-3)
       </text>
-      <line x1="374" y1="106" x2="456" y2="106" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo05-jhn-acc)" />
-      <text x="415" y="96" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <line x1="350" y1="109" x2="428" y2="109" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo05-jhn-acc)" />
+      <text x="389" y="99" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         w = -3
       </text>
-      <text x="415" y="124" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        w_hat = -3+0-(-3) = 0
+      <text x="389" y="141" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        w_hat = -3 + 0 - (-3) = 0
       </text>
-      <text x="416" y="156" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        h(v) &lt;= h(u) + w(u,v) =&gt; w_hat &gt;= 0
+      <text x="390" y="164" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        h(v) &lt;= h(u) + w =&gt; w_hat &gt;= 0
       </text>
 
-      {/* Step 3: V Dijkstras + Telescope */}
-      <rect x="570" y="48" width="244" height="122" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="692" y="68" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
-        3. V Dijkstras &amp; Recover
+      {/* Step 3: V Dijkstras + Telescope (width 288: x=528..816) */}
+      <rect x="528" y="48" width="288" height="126" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="672" y="68" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+        3. V Dijkstras &amp; Recover True Cost
       </text>
-      <text x="692" y="94" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="672" y="94" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         w_hat(P) = w(P) + h(s) - h(t)
       </text>
-      <text x="692" y="116" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        All intermediate h(x) cancel!
+      <text x="672" y="114" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        All intermediate h(x) terms cancel!
       </text>
-      <rect x="586" y="128" width="212" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="692" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="544" y="128" width="256" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="672" y="148" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         delta(s, t) = d_hat(s, t) - h(s) + h(t)
       </text>
 
       {/* Bottom Summary */}
-      <rect x="26" y="180" width="788" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="420" y="199" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="24" y="186" width="792" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="420" y="205" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Sparse APSP Runtime: O(V E + V^2 log V) — beats Floyd-Warshall O(V^3) whenever E = o(V^2 / log V)
       </text>
     </svg>
@@ -355,10 +459,75 @@ export const singleSourceAndAllPairsTopic: Topic = {
       title: 'Relaxation Invariants, Breadth-First Search (BFS) & 0–1 Deque BFS',
       depth: 'concept',
       summary:
-        'Derive shortest-path optimal substructure and the triangle inequality, then exploit unit or binary edge weights to achieve O(V + E) shortest paths without a heap.',
+        'Start from a 4-intersection map to define distance estimates and edge relaxation, derive the triangle inequality, then exploit unit or {0, 1} edge weights to achieve O(V + E) shortest paths without a heap.',
       prerequisites: ['Chapter 2 (Loop Invariants)', 'Chapter 1 (Adjacency-list graph traversal & BFS)'],
       terms: ['Edge Relaxation', 'Triangle Inequality', '0–1 BFS', 'Double-Ended Queue (Deque)'],
       slides: [
+        {
+          id: 'shortest-path-problem-and-vocabulary',
+          title: 'The Shortest-Path Problem: A 4-Intersection Map Primer',
+          subtitle: 'Plain-English vocabulary before proofs: edge weight w(u, v), best distance d[v], predecessor prev[v], and relaxation',
+          tag: 'Primer · Core Vocabulary',
+          takeaway:
+            'Every shortest-path algorithm maintains a best-known distance d[v] and predecessor prev[v] for each node, repeatedly testing whether a road (u, v) offers a faster route.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <FourIntersectionMapSvg />
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.6rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Edge Weight &amp; Distance Estimate</div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <strong>Edge weight</strong> <MathFormula tex="w(u, v)" /> is the cost of crossing directed road{' '}
+                    <MathFormula tex="u \to v" /> (minutes, dollars, or hops). <strong>Distance</strong>{' '}
+                    <MathFormula tex="d[v]" /> stores the shortest travel time discovered so far from start{' '}
+                    <MathFormula tex="s" /> to <MathFormula tex="v" /> (initialized to <MathFormula tex="\infty" />).
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Predecessor &amp; Relaxation Step</div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <strong>Predecessor</strong> <MathFormula tex="\text{prev}[v]" /> remembers the intersection right
+                    before <MathFormula tex="v" /> so you can reconstruct the winning route backward.{' '}
+                    <strong>Relaxation</strong> tests <MathFormula tex="d[u] + w(u, v) &lt; d[v]" />; if true, it
+                    tightens <MathFormula tex="d[v]" /> and sets <MathFormula tex="\text{prev}[v] = u" />.
+                  </p>
+                </div>
+              </div>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title">Double-Ended Queue (Deque) for 0–1 Weights</div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  When every edge costs either <strong>0</strong> (a free tunnel) or <strong>1</strong> (a regular road),
+                  a <strong>deque</strong>—a queue that supports <MathFormula tex="O(1)" /> pushes at both its front and
+                  its back—lets us keep cheaper nodes at the front without paying for a sorting heap.
+                </p>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                On the four-intersection map above, counting blocks makes both routes from home (
+                <MathFormula tex="s" />) to the library (<MathFormula tex="t" />) tie at two hops—yet the lower route
+                through the market saves four minutes because edge weights measure travel time, not hop count. Even
+                better, cutting north from the market reaches the park in 5 minutes, beating the direct 6-minute road.
+              </p>
+              <p>
+                Every algorithm in this chapter tracks two arrays: best-known distance <MathFormula tex="d[v]" /> and
+                predecessor breadcrumb <MathFormula tex="\text{prev}[v]" />. Checking{' '}
+                <MathFormula tex="d[u] + w(u, v) &lt; d[v]" /> is <strong>edge relaxation</strong>—tightening our best
+                estimate whenever a detour beats it. Add an <MathFormula tex="O(1)" /> deque for binary 0/1 weights, and
+                we have all the vocabulary needed to formalize the triangle inequality next.
+              </p>
+            </>
+          ),
+          terms: ['Edge Relaxation', 'Double-Ended Queue (Deque)'],
+        },
         {
           id: 'triangle-inequality-and-relaxation',
           title: 'Shortest-Path Optimal Substructure & Edge Relaxation',
@@ -400,10 +569,24 @@ export const singleSourceAndAllPairsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that shortest-path algorithms differ only in <em>which order</em> they pick edges to relax. When a
-                negative-weight cycle is reachable from <MathFormula tex="s" />, <MathFormula tex="\delta(s, v)" /> is{' '}
-                <MathFormula tex="-\infty" /> for vertices reachable from the cycle, so no finite shortest path exists
-                unless paths are restricted to be simple (which is Nondeterministic Polynomial-time hard, or NP-hard).
+                Panel A captures the single rule underlying every algorithm in this chapter: the{' '}
+                <strong>triangle inequality</strong>. Let <MathFormula tex="\delta(s, v)" /> denote the true shortest
+                distance from <MathFormula tex="s" /> to <MathFormula tex="v" />. Walking along a shortest path to{' '}
+                <MathFormula tex="u" /> and then taking edge <MathFormula tex="(u, v)" /> is one valid route to{' '}
+                <MathFormula tex="v" />, so the true optimum cannot possibly be worse than{' '}
+                <MathFormula tex="\delta(s, u) + w(u, v)" />. Because we start with <MathFormula tex="d[s] = 0" /> and
+                every other vertex at <MathFormula tex="+\infty" />, each relaxation only lowers an estimate to the
+                length of a real path, preserving the upper-bound invariant <MathFormula tex="d[v] \ge \delta(s, v)" />.
+              </p>
+              <p>
+                Panel B shows the one situation where no finite minimum exists at all. In the loop{' '}
+                <MathFormula tex="x \to y \to x" />, traveling forward costs <MathFormula tex="+2" /> and returning
+                costs <MathFormula tex="-5" />, so every lap subtracts 3 from the total cost. If a negative-weight cycle
+                is reachable from <MathFormula tex="s" />, walking around it repeatedly drives{' '}
+                <MathFormula tex="\delta(s, v)" /> to <MathFormula tex="-\infty" />. That is why every shortest-path
+                algorithm differs mainly in the <em>order</em> it picks edges to relax—and whether it expects negative
+                weights. When weights are restricted to <MathFormula tex="\{0, 1\}" />, a remarkably fast ordering
+                emerges without any heap.
               </p>
             </>
           ),
@@ -490,12 +673,21 @@ export const singleSourceAndAllPairsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle implementation detail in line 8: a node <code>v</code> may be pushed to the back (with
-                distance <MathFormula tex="k+1" />) and later relaxed via a 0-weight edge to distance{' '}
-                <MathFormula tex="k" /> and pushed to the front. Thus <code>v</code> can enter the deque up to twice
-                (if only pushed on strict improvement, or skip stale pops via{' '}
-                <code>if (popped_d &gt; dist[u]) continue;</code>), so allocate capacity at least <MathFormula tex="2|V|" />{' '}
-                or <MathFormula tex="|E|" /> for the ring buffer.
+                Think of why standard Breadth-First Search (BFS) works on unweighted graphs: when every edge costs 1,
+                popping a vertex at distance <MathFormula tex="k" /> only ever discovers neighbors at distance{' '}
+                <MathFormula tex="k + 1" />, so appending them to the back of a normal queue keeps the entire queue
+                sorted by distance automatically. Allowing weight-0 edges threatens that order only slightly—a neighbor
+                reached over a free edge stays at distance <MathFormula tex="k" />, not <MathFormula tex="k + 1" />.
+              </p>
+              <p>
+                Look at lines 13–14 in the C walkthrough: pushing <MathFormula tex="w = 0" /> relaxations to the{' '}
+                <em>front</em> and <MathFormula tex="w = 1" /> relaxations to the <em>back</em> restores sorted order in{' '}
+                <MathFormula tex="O(1)" /> time, so the deque holds at most two distance levels at any instant. One
+                practical detail to watch: a node <code>v</code> may be pushed to the back with distance{' '}
+                <MathFormula tex="k + 1" /> and later improved over a 0-weight edge to distance <MathFormula tex="k" />{' '}
+                and pushed to the front. Sizing the ring buffer to <MathFormula tex="2|V|" /> (or skipping stale pops)
+                keeps the algorithm strictly linear at <MathFormula tex="O(V + E)" />. Let us check your intuition with a
+                quick diagnostic question next.
               </p>
             </>
           ),
@@ -541,8 +733,9 @@ export const singleSourceAndAllPairsTopic: Topic = {
           notes: (
             <>
               <p>
-                Real-world example: minimum wall-breaking / grid maze problems and packet-forwarding graphs with free
-                local-loopback edges (<MathFormula tex="w=0" />) vs. metered Wide-Area Network (WAN) links (<MathFormula tex="w=1" />).
+                Pause and compare two ways of reaching the same vertex <code>v</code>: a single direct link with cost 1
+                versus a chain of free tunnel hops with total cost 0. Ask yourself which path a plain FIFO queue notices
+                first, and what goes wrong if <code>v</code> is locked on first sight.
               </p>
             </>
           ),
@@ -555,10 +748,98 @@ export const singleSourceAndAllPairsTopic: Topic = {
       title: "Dijkstra's Algorithm & Priority-Queue Trade-Offs",
       depth: 'mechanism',
       summary:
-        'Prove why non-negative weights justify greedy permanent settling, compare Binary, d-ary, and Fibonacci heaps, and implement lazy-deletion Dijkstra.',
+        'Build greedy settling intuition on a tiny weighted map, prove why non-negative weights justify permanent settling, compare Binary, d-ary, and Fibonacci heaps, and implement lazy-deletion Dijkstra.',
       prerequisites: ['Section 6.1.1 (Relaxation Invariants)', 'Chapter 2 (Potential Method)'],
       terms: ["Dijkstra's Algorithm", 'd-ary Heap', 'Fibonacci Heap', 'Lazy Deletion'],
       slides: [
+        {
+          id: 'dijkstra-greedy-intuition',
+          title: "Dijkstra's Core Idea: Expanding Ripples of Known-Best Distance",
+          subtitle: 'Popping the closest unsettled node, relaxing its outgoing edges, and tracking settled set S',
+          tag: 'Primer · Greedy Settling',
+          takeaway:
+            'When edge weights are arbitrary non-negative numbers, a priority queue replaces the 0–1 deque so we always settle the globally closest unvisited node next.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <StateTrace
+                title="Tiny 4-Node Trace (s->b: 3, s->a: 6, b->a: 2, b->t: 4, a->t: 1)"
+                columns={['Step', 'Popped u', 'State Snapshot']}
+                steps={[
+                  {
+                    label: '0. Initialize',
+                    summary: 'Start at s with d[s] = 0; every other node starts at infinity. Settled set S is empty.',
+                    state: {
+                      'Settled S': '{}',
+                      'Min-Heap PQ': '[(0, s)]',
+                      'd[s, b, a, t]': '[0, inf, inf, inf]',
+                    },
+                  },
+                  {
+                    label: '1. Pop s (d=0)',
+                    summary: 'Lock s in S. Relax s->b (3) and s->a (6) into the priority queue.',
+                    state: {
+                      'Settled S': '{s}',
+                      'Min-Heap PQ': '[(3, b), (6, a)]',
+                      'd[s, b, a, t]': '[0, 3, 6, inf]',
+                    },
+                  },
+                  {
+                    label: '2. Pop b (d=3)',
+                    summary: 'b is closest unsettled node, so lock b. Relax b->a (3+2=5 < 6!) and b->t (3+4=7).',
+                    status: 'ok',
+                    state: {
+                      'Settled S': '{s, b}',
+                      'Min-Heap PQ': '[(5, a), (7, t)]',
+                      'd[s, b, a, t]': '[0, 3, 5, 7]',
+                    },
+                  },
+                  {
+                    label: '3. Pop a (d=5)',
+                    summary: 'Lock a. Relax a->t (5+1=6 < 7!), shrinking t from 7 down to optimal 6.',
+                    status: 'ok',
+                    state: {
+                      'Settled S': '{s, b, a}',
+                      'Min-Heap PQ': '[(6, t)]',
+                      'd[s, b, a, t]': '[0, 3, 5, 6]',
+                    },
+                  },
+                ]}
+              />
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title">Why a Priority Queue Replaces the Deque</div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  With 0–1 weights, distances fell into at most two buckets so a deque stayed sorted in{' '}
+                  <MathFormula tex="O(1)" />. With general non-negative weights (like 1, 2, 3, 6 above), newly discovered
+                  distances can arrive in any order—so we store frontier pairs <MathFormula tex="(d[v], v)" /> in a{' '}
+                  <strong>min-priority queue (min-heap)</strong> that always hands back the smallest{' '}
+                  <MathFormula tex="d[u]" /> next.
+                </p>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the trace row by row before looking at any proof. At step 1, standing at{' '}
+                <MathFormula tex="s" />, we learn that <MathFormula tex="b" /> is 3 minutes away and{' '}
+                <MathFormula tex="a" /> is 6 minutes away. Notice that we do <em>not</em> lock{' '}
+                <MathFormula tex="a" /> yet—we only lock <MathFormula tex="b" />, the closest unsettled node on the
+                frontier. That patience pays off immediately at step 2: from <MathFormula tex="b" />, the shortcut{' '}
+                <MathFormula tex="b \to a" /> reaches <MathFormula tex="a" /> in <MathFormula tex="3 + 2 = 5" /> minutes,
+                beating the direct 6-minute road.
+              </p>
+              <p>
+                At step 3, <MathFormula tex="a" /> is now the smallest entry in the priority queue at 5, so we lock{' '}
+                <MathFormula tex="a" /> and discover <MathFormula tex="a \to t" /> for a total of 6 minutes—beating the
+                7-minute route through <MathFormula tex="b" />. Imagine water pouring out from <MathFormula tex="s" />{' '}
+                at constant speed: whichever intersection the rising ripple touches first is guaranteed to be reached by
+                the shortest path, as long as no road can teleport you backward in time. Next, let us prove that rule
+                rigorously—and see the exact counterexample when a negative weight sneaks in.
+              </p>
+            </>
+          ),
+          terms: ["Dijkstra's Algorithm"],
+        },
         {
           id: 'dijkstra-greedy-invariant-and-neg-trap',
           title: "Dijkstra's Greedy Settling Invariant & The Negative-Edge Trap",
@@ -600,9 +881,19 @@ export const singleSourceAndAllPairsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly this connects to Chapter 5 (Greedy Algorithms): Dijkstra is a greedy algorithm whose
-                irrevocable choice (&ldquo;lock <MathFormula tex="u" /> in <MathFormula tex="S" />&rdquo;) is valid
-                precisely because edge weights are non-negative.
+                Panel A turns our rising-water intuition into a proof by contradiction. Suppose every vertex in settled
+                set <MathFormula tex="S" /> holds its true shortest distance. When Dijkstra pops the minimum unsettled
+                vertex <MathFormula tex="u" />, any rival path must leave <MathFormula tex="S" /> at some frontier
+                vertex <MathFormula tex="y" /> with <MathFormula tex="d[y] \ge d[u]" />. Because all remaining edges are
+                non-negative, that detour can never beat <MathFormula tex="d[u]" />.
+              </p>
+              <p>
+                Panel B shows how a single negative edge breaks this guarantee: <code>A</code> locks at{' '}
+                <code>d = 4</code> before <code>B</code> pops at <code>d = 5</code> and reveals{' '}
+                <code>B -&gt; A (-3)</code> giving total cost <code>2</code>, leaving target <code>T</code> stuck at{' '}
+                <code>6</code> instead of <code>4</code>. Simply re-opening locked nodes risks exponential blowup on
+                adversarial chains. With non-negative weights, however, Dijkstra is airtight—so performance depends on
+                the priority queue we choose next.
               </p>
             </>
           ),
@@ -625,6 +916,37 @@ export const singleSourceAndAllPairsTopic: Topic = {
             'While Fibonacci heaps achieve O(E + V log V) asymptotically via amortized potential, cache-compact 4-ary heaps and lazy-deletion binary heaps dominate modern CPUs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: '0.55rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Binary Heap (d = 2)</div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    2 children per node in a flat array. Height <MathFormula tex="\log_2 V" />. Simple, compact, and
+                    runs in <MathFormula tex="O((V + E)\log V)" />.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    d-ary Heap (d = 4 or 8)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <MathFormula tex="d" /> contiguous children fit one 64-byte cache line. Shorter tree cuts{' '}
+                    <code>decrease-key</code> swaps by <MathFormula tex="\log_2 d" />; best speed in RAM.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Fibonacci Heap</div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    Linked pointer trees give <MathFormula tex="O(1)" /> amortized <code>decrease-key</code> and{' '}
+                    <MathFormula tex="O(E + V\log V)" /> theory—but heavy cache misses in practice.
+                  </p>
+                </div>
+              </div>
               <MetricChart
                 title="Representative Dijkstra Operation Cost on Sparse/Dense Graphs (V = 10^6, E = 8*10^6)"
                 defaultScale="linear"
@@ -673,11 +995,21 @@ export const singleSourceAndAllPairsTopic: Topic = {
           notes: (
             <>
               <p>
-                Optimal branching factor balances <MathFormula tex="E" /> sift-ups (cost{' '}
-                <MathFormula tex="\log_d V" /> each) against <MathFormula tex="V" /> pop-mins (cost{' '}
-                <MathFormula tex="d \log_d V" /> each): setting <MathFormula tex="d = \max(2, \lceil E / V \rceil)" />{' '}
-                yields <MathFormula tex="O(E \log_{2 + E/V} V)" /> total time—reaching <MathFormula tex="O(E)" /> when{' '}
-                <MathFormula tex="E = \Theta(V^{1+\varepsilon})" /> without any Fibonacci pointers!
+                During Dijkstra, the priority queue handles two very different workloads: up to <MathFormula tex="V" />{' '}
+                <code>pop-min</code> operations and up to <MathFormula tex="E" /> key reductions (whenever an edge
+                relaxation improves a neighbor already inside the frontier). Because real graphs usually have more edges
+                than vertices, optimizing key reductions pays off disproportionately. A textbook binary heap has height{' '}
+                <MathFormula tex="\log_2 V" />, whereas widening each parent to 4 contiguous children cuts the tree
+                height in half while keeping all 4 children inside a single 64-byte CPU cache line during sift-down.
+              </p>
+              <p>
+                That hardware symmetry explains the chart: even though a Fibonacci heap wins on paper at{' '}
+                <MathFormula tex="O(E + V \log V)" /> via Chapter 2&apos;s potential method, chasing four heap pointers
+                per node destroys cache locality and runs more than 3x slower on a million-node road graph. Balancing{' '}
+                <MathFormula tex="E" /> sift-ups (<MathFormula tex="\log_d V" />) against <MathFormula tex="V" />{' '}
+                pop-mins (<MathFormula tex="d \log_d V" />) gives the optimal branching factor{' '}
+                <MathFormula tex="d = \max(2, \lceil E/V \rceil)" />. Next, let us see how most engineers avoid writing
+                decrease-key handles altogether.
               </p>
             </>
           ),
@@ -761,10 +1093,19 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           notes: (
             <>
               <p>
-                Lazy deletion is the standard choice in Rust, C++ (<code>std::priority_queue</code>), and Go when graphs
-                are sparse (<MathFormula tex="|E| = O(|V|)" />). Only on very dense graphs or memory-tight embedded
-                targets where <MathFormula tex="|E| \gg |V|" /> does an indexed <MathFormula tex="d" />-ary heap pay for
-                its extra <code>pos[v]</code> array.
+                Standard libraries in Rust, C++, and Go do not expose an indexed <code>decrease-key</code> method
+                because updating a vertex&apos;s priority in place forces you to maintain a separate <code>pos[v]</code>{' '}
+                array synchronized on every heap swap. <strong>Lazy deletion</strong> sidesteps that bookkeeping
+                completely: whenever relaxation discovers a shorter path to <code>v</code>, you simply push the new
+                smaller pair <code>(cand, v)</code> and leave the older, larger copy sitting harmlessly inside the heap.
+              </p>
+              <p>
+                Line 11 is the entire trick that keeps correctness intact: because the min-heap hands back the smallest
+                copy of <code>u</code> first, every older copy popped later satisfies <code>d &gt; dist[u]</code> and
+                gets discarded immediately. On sparse graphs where <MathFormula tex="|E| = O(|V|)" />, the heap holds
+                only a small multiple of <MathFormula tex="|V|" /> elements and the code is both shorter and often
+                faster than an indexed binary heap. Only on ultra-dense graphs where duplicate pushes bloat memory does
+                an indexed <MathFormula tex="d" />-ary heap earn back its complexity.
               </p>
             </>
           ),
@@ -810,9 +1151,9 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           notes: (
             <>
               <p>
-                Note that on ultra-dense graphs with <MathFormula tex="E = \Theta(V^2)" />, even an unweighted{' '}
-                <MathFormula tex="O(V^2)" /> array-scan Dijkstra (scanning all <MathFormula tex="V" /> vertices to pick
-                the minimum unsettled one) avoids heap overhead entirely and runs in <MathFormula tex="O(V^2)" /> time!
+                Notice the extreme ratio <MathFormula tex="E/V = 2{,}000" />: key reductions vastly outnumber{' '}
+                <code>pop-min</code> calls, and CPU cache locality matters. Weigh both asymptotic height and memory
+                footprint before choosing among the four structures.
               </p>
             </>
           ),
@@ -825,7 +1166,7 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
       title: "Bellman–Ford, SPFA Pitfalls & Johnson's Potential Reweighting",
       depth: 'internals',
       summary:
-        'Handle negative edge weights and detect negative cycles via Bellman–Ford, dissect Shortest Path Faster Algorithm (SPFA) worst-case bottlenecks, and derive Johnson’s All-Pairs Shortest Paths (APSP) reweighting.',
+        'See how repeated full passes solve negative edges on a tiny graph, prove Bellman–Ford convergence and negative-cycle detection, dissect SPFA worst-case traps, and derive Johnson’s All-Pairs Shortest Paths (APSP) reweighting.',
       prerequisites: ['Section 6.1.1 (Triangle Inequality)', 'Section 6.1.2 (Dijkstra)'],
       terms: [
         'Bellman–Ford Algorithm',
@@ -834,6 +1175,101 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
         'All-Pairs Shortest Paths (APSP)',
       ],
       slides: [
+        {
+          id: 'bellman-ford-plain-english-and-cycle',
+          title: 'Handling Negative Edges: Why Repeated Full Passes Work',
+          subtitle: 'Plain-English preview of Bellman–Ford, negative-cycle detection, and Johnson’s vertex potential h(v)',
+          tag: 'Primer · Negative Weights',
+          takeaway:
+            'Because negative edges forbid locking any vertex early, Bellman–Ford relaxes every edge |V| - 1 times so even the longest possible simple path settles.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <StateTrace
+                title="Bellman–Ford on the Negative-Edge Trap (S->A: +4, S->B: +5, B->A: -3, A->T: +2)"
+                columns={['Pass', 'Edges Checked', 'Distances']}
+                steps={[
+                  {
+                    label: 'Pass 0 (Init)',
+                    summary: 'Only S is reachable in 0 edges; every other vertex starts at infinity.',
+                    state: {
+                      'd[S, A, B, T]': '[0, inf, inf, inf]',
+                      'changed?': 'initial',
+                    },
+                  },
+                  {
+                    label: 'Pass 1 (<= 1 edge)',
+                    summary: 'Relaxing all 4 edges in order S->A, S->B, B->A, A->T fixes A=2 right away (or by Pass 2 in worst order).',
+                    state: {
+                      'd[S, A, B, T]': '[0, 2, 5, 4]',
+                      'changed?': 'yes (A: 4->2, T: 4)',
+                    },
+                  },
+                  {
+                    label: 'Pass 2 (Worst order)',
+                    summary: 'Even if edges were ordered backward (A->T, B->A, S->B, S->A), pass 2 propagates S->B->A and pass 3 reaches T=4.',
+                    status: 'ok',
+                    state: {
+                      'd[S, A, B, T]': '[0, 2, 5, 4]',
+                      'changed?': 'no (early stop!)',
+                    },
+                  },
+                  {
+                    label: 'Pass |V| Check',
+                    summary: 'If any edge can STILL relax on pass |V| (= 4), a reachable negative cycle must exist!',
+                    status: 'ok',
+                    state: {
+                      'd[S, A, B, T]': '[0, 2, 5, 4]',
+                      'negative cycle?': 'none (valid)',
+                    },
+                  },
+                ]}
+              />
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.6rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Negative-Cycle Detection &amp; SPFA</div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    A <strong>negative-weight cycle</strong> lets you loop forever to shrink cost. Checking one extra pass
+                    catches it cleanly. <strong>SPFA</strong> speeds up Bellman–Ford on random graphs by queueing only
+                    vertices whose <MathFormula tex="d[v]" /> just improved.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Johnson&apos;s Vertex Potential h(v)</div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    To run fast Dijkstra on <em>all pairs</em> despite negative edges, Johnson assigns each vertex a
+                    height offset <MathFormula tex="h(v)" /> computed by one Bellman–Ford pass—shifting every edge
+                    weight to <MathFormula tex="\ge 0" /> while keeping the same winning paths.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Back in Section 6.1.2, Dijkstra failed on <code>S -&gt; B -&gt; A -&gt; T</code> because it locked{' '}
+                <code>A</code> at <code>4</code> before seeing the negative edge <code>B -&gt; A (-3)</code>.
+                Bellman–Ford fixes that problem with stubborn simplicity: it <em>never</em> locks any vertex early.
+                Instead, it sweeps through every edge in the graph and runs relaxation over and over.
+              </p>
+              <p>
+                Notice why edge order determines how fast information travels: if you happen to relax edges in forward
+                order, <code>S -&gt; B -&gt; A -&gt; T</code> settles in a single pass; in the worst reversed order, a
+                3-edge shortest path advances by just one edge per pass, needing 3 full passes. For a graph with{' '}
+                <MathFormula tex="|V|" /> vertices and no negative cycles, no shortest path needs more than{' '}
+                <MathFormula tex="|V| - 1" /> edges—so <MathFormula tex="|V| - 1" /> passes always finish the job. On the
+                next slide, let us turn that concrete observation into a tight inductive proof.
+              </p>
+            </>
+          ),
+          terms: ['Bellman–Ford Algorithm'],
+        },
         {
           id: 'bellman-ford-derivation',
           title: 'Bellman–Ford Convergence & Negative-Cycle Witness',
@@ -872,10 +1308,17 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           notes: (
             <>
               <p>
-                To recover the actual negative cycle rather than just a boolean flag: on pass <MathFormula tex="|V|" />,
-                grab any updated vertex <MathFormula tex="v" />, walk backward via <code>pred[]</code>{' '}
-                <MathFormula tex="|V|" /> times so you are guaranteed to land inside the cycle, and trace{' '}
-                <code>pred[]</code> until the vertex repeats.
+                This induction runs on <em>hop count</em> <MathFormula tex="k" />, not distance: after pass{' '}
+                <MathFormula tex="k" />, every shortest path using at most <MathFormula tex="k" /> edges is settled
+                regardless of edge order, because relaxing all edges extends every optimal <MathFormula tex="(k-1)" />
+                -edge prefix by one more hop.
+              </p>
+              <p>
+                Without negative cycles, no shortest path repeats a vertex, so <MathFormula tex="|V| - 1" /> passes
+                always finish. If any edge still relaxes on pass <MathFormula tex="|V|" />, a path gained lower cost by
+                revisiting a vertex—proving a reachable negative cycle. To extract that exact cycle, walk backward via{' '}
+                <code>prev[]</code> <MathFormula tex="|V|" /> times from the updated vertex and trace until a node
+                repeats. Next, we try skipping idle edges with a queue in SPFA.
               </p>
             </>
           ),
@@ -983,9 +1426,21 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           notes: (
             <>
               <p>
-                Notice why <code>in_queue[v]</code> is essential: without preventing duplicate entries in the queue,
-                redundant updates explode memory. Even with <code>in_queue[v]</code>, grid graphs cause cascading
-                wavefronts that re-enqueue downstream vertices <MathFormula tex="\Omega(V)" /> times.
+                Plain Bellman–Ford wastes effort relaxing edges whose starting vertex <code>u</code> did not change
+                since the previous pass. Moore&apos;s queue optimization—widely known as{' '}
+                <strong>Shortest Path Faster Algorithm (SPFA)</strong>—keeps a plain FIFO queue containing only vertices
+                whose distance just improved, guarded by an <code>in_queue[]</code> boolean array so no vertex sits in
+                the queue twice at once.
+              </p>
+              <p>
+                Watch the trace at step 3: vertex <code>1</code> was already popped at distance 4, then node{' '}
+                <code>2</code> arrived with edge <code>2 -&gt; 1 (-1)</code>, dropping <code>dist[1]</code> to 1 and
+                re-queueing node <code>1</code> so it can propagate the improvement to node <code>3</code>. On random
+                sparse graphs this feels blazingly fast, which tempts engineers to replace Dijkstra with SPFA. Do not
+                fall for that trap on untrusted inputs: carefully crafted grid graphs and backward chains cause waves
+                of re-queueing that degrade straight back to <MathFormula tex="\Theta(VE)" />. Counting relaxations per
+                node catches negative cycles via <code>relax_cnt[v] &gt;= V</code>, and when we need{' '}
+                <em>all-pairs</em> distances, Johnson&apos;s trick avoids running SPFA or Bellman–Ford more than once.
               </p>
             </>
           ),
@@ -1021,12 +1476,25 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           notes: (
             <>
               <p>
-                Notice how Johnson&apos;s algorithm echoes Chapter 2&apos;s Potential Method (<MathFormula tex="\Phi" />
-                ): adding a potential difference <MathFormula tex="h(u) - h(v)" /> shifts individual edge costs into a
-                non-negative regime while telescoping cleanly across whole paths. On sparse graphs with negative edges
-                (such as currency-arbitrage / difference-constraint systems), Johnson&apos;s{' '}
-                <MathFormula tex="O(VE + V^2 \log V)" /> beats Floyd–Warshall&apos;s <MathFormula tex="O(V^3)" />{' '}
-                handily.
+                Suppose you need shortest paths between <em>every</em> pair of vertices on a sparse graph with negative
+                edges (for example, arbitrage checks or difference constraints). Running Bellman–Ford{' '}
+                <MathFormula tex="V" /> times would cost <MathFormula tex="O(V^2 E)" />, and Floyd–Warshall takes{' '}
+                <MathFormula tex="O(V^3)" />. Johnson&apos;s insight is to pay for negative edges just{' '}
+                <strong>once</strong>: add a pretend source <MathFormula tex="q" /> with a zero-weight edge to every
+                node, then run Bellman–Ford from <MathFormula tex="q" /> to compute each node&apos;s potential{' '}
+                <MathFormula tex="h(v) = \delta(q, v)" />. In Step 1 of the diagram, the dashed edge{' '}
+                <code>u -&gt; v (-3)</code> is why <code>h(v)</code> drops to <code>-3</code> while{' '}
+                <code>h(u)</code> stays <code>0</code>.
+              </p>
+              <p>
+                Step 2 shifts every edge weight to <MathFormula tex="\hat{w}(u, v) = w(u, v) + h(u) - h(v)" />. Because
+                the triangle inequality guarantees <MathFormula tex="h(v) \le h(u) + w(u, v)" />, every reweighted edge
+                is guaranteed to be non-negative—for our example edge, <MathFormula tex="-3 + 0 - (-3) = 0" />. Even
+                better, along any path from <MathFormula tex="s" /> to <MathFormula tex="t" />, every intermediate{' '}
+                <MathFormula tex="-h(x) + h(x)" /> cancels out (telescopes), leaving only{' '}
+                <MathFormula tex="+h(s) - h(t)" />. We can therefore run fast Dijkstra from every source and subtract{' '}
+                <MathFormula tex="h(s) - h(t)" /> at the end to recover exact original distances in{' '}
+                <MathFormula tex="O(VE + V^2 \log V)" /> time.
               </p>
             </>
           ),
@@ -1080,10 +1548,9 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           notes: (
             <>
               <p>
-                Notice how Option A is a clever distractor: telescoping still works for <em>any</em> node potential with
-                opposite signs (<MathFormula tex="+h(v) - h(u)" /> telescopes to <MathFormula tex="h(t) - h(s)" />),
-                which is why checking the inequality direction <MathFormula tex="h(v) \le h(u) + w(u,v)" /> is the
-                crucial sanity check!
+                Check the two separate jobs of potential reweighting: (1) do intermediate terms cancel along a path, and
+                (2) does Bellman–Ford&apos;s triangle inequality guarantee every new edge weight is non-negative? Test
+                both properties with our example edge <code>u(0) -&gt; v(-3)</code>.
               </p>
             </>
           ),

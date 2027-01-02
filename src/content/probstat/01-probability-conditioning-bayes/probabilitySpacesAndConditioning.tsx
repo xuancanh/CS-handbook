@@ -63,8 +63,8 @@ function ProbabilityTripleSvg() {
       <text x="446" y="33" fontSize="11.8" fontWeight="700" fill="var(--ok)">
         B. Kolmogorov’s Three Axioms (1933)
       </text>
-      <text x="446" y="49" fontSize="9.8" fill="var(--text-muted)">
-        Every probability identity is a theorem derived from these three rules
+      <text x="446" y="49" fontSize="9.1" fill="var(--text-muted)">
+        Every probability law follows from these three axioms
       </text>
 
       {[
@@ -176,8 +176,8 @@ function ConditioningUniverseSvg() {
 
       {/* Proportional bar for B split into A∩B (60%) and B\A (40%) */}
       <rect x="462" y="72" width="196" height="58" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.7" />
-      <text x="560" y="98" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        P(A | B) = 0.15 / 0.25 = 0.60
+      <text x="560" y="98" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        P(A | B) = 0.15/0.25 = 0.60
       </text>
       <text x="560" y="116" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         60% of B lies in A
@@ -195,8 +195,8 @@ function ConditioningUniverseSvg() {
       <text x="625" y="165" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         P(· | B) is a valid probability measure on Ω!
       </text>
-      <text x="625" y="181" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
-        Satisfies all 3 Kolmogorov axioms inside the restricted world B
+      <text x="625" y="181" textAnchor="middle" fontSize="9.0" fill="var(--text-secondary)">
+        Satisfies all 3 Kolmogorov axioms inside world B
       </text>
     </svg>
   );
@@ -247,8 +247,8 @@ function TotalProbabilityPartitionSvg() {
       <text x="252" y="133" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         E ∩ H₂
       </text>
-      <text x="252" y="149" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
-        0.30 × 0.05 = 0.015
+      <text x="252" y="149" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        0.30×0.05=.015
       </text>
 
       <text x="346" y="133" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
@@ -258,8 +258,8 @@ function TotalProbabilityPartitionSvg() {
         0.020
       </text>
 
-      <text x="207" y="177" textAnchor="middle" fontSize="9.4" fontWeight="600" fill="var(--text-secondary)">
-        Slices E∩H₁, E∩H₂, E∩H₃ are disjoint → Axiom 3 sums them!
+      <text x="207" y="177" textAnchor="middle" fontSize="8.9" fontWeight="600" fill="var(--text-secondary)">
+        Slices E∩H₁, E∩H₂, E∩H₃ are disjoint → Axiom 3 sums them
       </text>
 
       {/* Right: Branch Summation */}
@@ -424,7 +424,9 @@ export const probabilitySpacesConditioningTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Sample Space (Ω) &amp; Outcomes (ω)</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Sample Space (Ω) &amp; Outcomes (ω)
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <MathFormula tex="\Omega" /> is the set of <strong>all</strong> mutually exclusive outcomes{' '}
                       <MathFormula tex="\omega" /> of an experiment (e.g., all <MathFormula tex="2^n" /> bitstrings or
@@ -434,7 +436,9 @@ export const probabilitySpacesConditioningTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">2. Event Sigma-Algebra (σ-algebra ℱ)</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      2. Event Sigma-Algebra (σ-algebra ℱ)
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       An <strong>event</strong> <MathFormula tex="A \in \mathcal{F}" /> is a subset of{' '}
                       <MathFormula tex="\Omega" />. <MathFormula tex="\mathcal{F}" /> is closed under complements and
@@ -462,17 +466,27 @@ export const probabilitySpacesConditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Before Andrei Kolmogorov’s 1933 monograph, probability was split between combinatorial counting tricks
-                ("favorable outcomes divided by equally likely cases") and continuous density paradoxes (such as
-                Bertrand’s chord paradox). Kolmogorov unified discrete and continuous probability as a single branch of{' '}
-                <strong>measure theory</strong> with total mass normalized to <MathFormula tex="1" />.
+                Notice how cleanly this builds on Chapter 1&rsquo;s coin-and-dice sample spaces: before Andrei
+                Kolmogorov&rsquo;s 1933 monograph, probability was split between combinatorial counting tricks
+                (&ldquo;favorable outcomes divided by equally likely cases&rdquo;) and continuous density paradoxes.
+                Read the right panel of the diagram above from top to bottom—every theorem in probability derives from
+                those three axioms:
               </p>
-              <p>
-                Why require <strong>countable</strong> additivity (over <MathFormula tex="i = 1, 2, \dots" />) instead of
-                only finite additivity? Because randomized algorithms—like geometric retry loops or random walks—can
-                run for an unbounded number of steps! Countable additivity guarantees limits like{' '}
-                <MathFormula tex="\sum_{k=1}^\infty 2^{-k} = 1" /> match the probability of eventual success.
-              </p>
+              <ul>
+                <li>
+                  <strong>Axiom 1 (Non-Negativity):</strong> No event can ever have negative probability mass.
+                </li>
+                <li>
+                  <strong>Axiom 2 (Unit Normalization):</strong> Total mass across the entire sample space{' '}
+                  <MathFormula tex="\Omega" /> equals exactly <MathFormula tex="1" />.
+                </li>
+                <li>
+                  <strong>Axiom 3 (Countable Additivity):</strong> For infinitely many pairwise disjoint events{' '}
+                  <MathFormula tex="A_1, A_2, \dots" />, the probability of their union equals the sum of their
+                  probabilities. This is crucial for randomized algorithms (like retry loops) that can run arbitrarily
+                  many steps, letting <MathFormula tex="\sum_{k=1}^\infty 2^{-k} = 1" /> work rigorously.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Probability Zero ≠ Impossible">
                 For a continuous uniform random float <MathFormula tex="X \in [0, 1]" />, every single exact point{' '}
                 <MathFormula tex="x_0" /> has <MathFormula tex="P(X = x_0) = 0" />, yet one of them still occurs! If

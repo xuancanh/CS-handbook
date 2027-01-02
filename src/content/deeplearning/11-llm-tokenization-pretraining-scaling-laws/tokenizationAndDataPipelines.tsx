@@ -27,7 +27,7 @@ function BpeMergeTraceSvg() {
     >
       <rect x="14" y="10" width="792" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="28" y="31" fontSize="10.2" fontWeight="700" fill="var(--text)">
-        Hand-Traced BPE on Corpus {'{'}low×5, lower×2, newest×6, widest×3{'}'} (79 characters)
+        Hand-Traced Byte-Pair Encoding (BPE): {'{'}low×5, lower×2, newest×6, widest×3{'}'} (79 chars)
       </text>
       <rect x="26" y="42" width="768" height="22" rx="4" fill="var(--bg-subtle)" />
       <text x="38" y="56" fontSize="7.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">Step</text>
@@ -48,6 +48,9 @@ function BpeMergeTraceSvg() {
           </g>
         );
       })}
+      <text x="28" y="191" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Tie-break at #1: (e, s) and (s, t) both occur 9× (newest×6 + widest×3); ties break lexicographically → (e, s) wins.
+      </text>
     </svg>
   );
 }
@@ -70,6 +73,9 @@ function FertilitySkewSvg() {
       <rect x="14" y="10" width="792" height="180" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="28" y="31" fontSize="10.2" fontWeight="700" fill="var(--text)">
         Where Fertility Skew Begins: UTF-8 Bytes per Code Point for “hello world”
+      </text>
+      <text x="790" y="31" fontSize="7.2" textAnchor="end" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        cp = Unicode code point · B = UTF-8 bytes
       </text>
       {rows.map((r, idx) => {
         const y = 46 + idx * 27;
@@ -108,7 +114,7 @@ function BltArchitectureSvg() {
       <rect x="28" y="46" width="170" height="118" rx="8" fill="var(--bg-subtle)" stroke="var(--accent-border)" />
       <text x="40" y="64" fontSize="8.2" fontWeight="700" fill="var(--accent)">1. Entropy Patcher</text>
       <text x="40" y="82" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">small byte LM computes</text>
-      <text x="40" y="96" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">H(x_i) per byte</text>
+      <text x="40" y="96" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">entropy H(x_i) per byte</text>
       <text x="40" y="114" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">new patch if H &gt; θ_g</text>
       <text x="40" y="132" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">“the cat sat” → few,</text>
       <text x="40" y="146" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">long patches</text>
@@ -159,7 +165,7 @@ function DataPipelineSvg() {
     >
       <rect x="14" y="8" width="792" height="94" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="28" y="27" fontSize="10" fontWeight="700" fill="var(--text)">
-        Web-Scale Pre-Training Data Pipeline (Common Crawl → Training Mixture)
+        Web-Scale Pre-Training Data Pipeline (Common Crawl WARC → Training Mixture)
       </text>
       {stages.map((s, idx) => {
         const x = 28 + idx * 110;
@@ -178,10 +184,10 @@ function DataPipelineSvg() {
 const BPE_TRAIN_CODE = `from collections import Counter
 
 def train_bpe(word_counts: dict[str, int], num_merges: int):
-    # 1. Byte-level base: every word becomes a tuple of UTF-8 bytes
+    # 1. Byte-level base: every word becomes a tuple of UTF-8 byte ints (0..255)
     corpus = {tuple(w.encode("utf-8")): c for w, c in word_counts.items()}
-    merges = []
-    for _ in range(num_merges):
+    merges = []  # ordered list of ((left_id, right_id), new_token_id)
+    for step in range(num_merges):
         # 2. Count adjacent pairs weighted by word frequency
         pairs = Counter()
         for sym, c in corpus.items():
@@ -191,14 +197,15 @@ def train_bpe(word_counts: dict[str, int], num_merges: int):
             break
         # 3. Greedy: most frequent pair; ties -> lexicographically smallest
         best = min(pairs, key=lambda p: (-pairs[p], p))
-        merges.append(best)
-        # 4. Rewrite every word with the new merged symbol
+        new_id = 256 + step  # fresh int ID keeps all symbols comparable
+        merges.append((best, new_id))
+        # 4. Rewrite every word with the new integer token ID
         new_corpus = {}
         for sym, c in corpus.items():
             out, i = [], 0
             while i < len(sym):
                 if i + 1 < len(sym) and (sym[i], sym[i + 1]) == best:
-                    out.append(best); i += 2
+                    out.append(new_id); i += 2
                 else:
                     out.append(sym[i]); i += 1
             new_corpus[tuple(out)] = c
@@ -253,8 +260,8 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
                     Characters alone (V ≈ 256 bytes) make T long and attention expensive; whole words make V
-                    unbounded and leave rare words out-of-vocabulary (OOV). Subwords sit in between: modern English
-                    BPE vocabularies reach roughly ρ ≈ 4 bytes per token.
+                    unbounded and leave rare words out-of-vocabulary (OOV — unseen at tokenizer training time).
+                    Subwords sit in between: modern English BPE vocabularies reach roughly ρ ≈ 4 bytes per token.
                   </p>
                 </div>
               </Fragment>
@@ -263,15 +270,20 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                Trace the first merge yourself. Adjacent pair counts weighted by word frequency: (e, s) appears in
-                newest (6) and widest (3) = 9; (s, t) also = 9; (w, e) appears in newest (6) and lower (2) = 8; (l, o) and
-                (o, w) = 7 each. The tie between (e, s) and (s, t) is broken deterministically (here lexicographically), so
-                (e, s) → es is learned first and removes 9 tokens (79 → 70).
+                Walk through the table row by row. Start with 79 individual character tokens across{' '}
+                <code>{'{'}low×5, lower×2, newest×6, widest×3{'}'}</code>. Count every adjacent pair weighted by word
+                frequency: <code>(e, s)</code> occurs in <em>newest</em> (6) and <em>widest</em> (3) for 9 total, and{' '}
+                <code>(s, t)</code> also occurs 9 times; <code>(w, e)</code> has 8; <code>(l, o)</code> and{' '}
+                <code>(o, w)</code> have 7 each. Breaking the tie lexicographically picks <code>(e, s) → es</code>,
+                removing 9 tokens (79 → 70). Merge #2 fuses <code>(es, t) → est</code> (70 → 61), and merges #3 and #4
+                build <code>low</code> (61 → 54 → 47).
               </p>
               <p>
-                BPE was a 1994 data-compression algorithm (Gage) repurposed for neural machine translation by Sennrich,
-                Haddow &amp; Birch (ACL 2016). The learned <em>ordered</em> merge list is the tokenizer: at encode time the
-                merges are replayed in rank order on new text.
+                BPE began as a 1994 compression algorithm (Gage) and was adapted for neural translation by Sennrich,
+                Haddow &amp; Birch (ACL 2016). Reveal the panel below to see the core trade-off: each merge shrinks
+                sequence length T (lowering quadratic attention cost) while growing vocabulary size V (raising the
+                2Vd embedding and output-projection budget). At encode time, new text simply replays the learned merge
+                list in rank order.
               </p>
             </>
           ),
@@ -306,12 +318,12 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   {
                     label: '2. Decode: Viterbi picks the most likely segmentation',
                     tex: '\\mathbf{x}^* = \\arg\\max_{\\mathbf{x} \\in \\mathcal{S}(X)} \\sum_{i} \\log p(x_i) \\quad \\text{(dynamic programming, } O(|X| \\cdot \\ell_{\\max}))',
-                    note: 'Example “unrelated”: [un, related] = 0.08 × 0.02 = 1.6e−3 beats [unrelat, ed] = 5e−4 × 0.1 = 5e−5 and [u, n, related] = 2e−6.',
+                    note: 'Viterbi = DP over the segmentation lattice (ℓ_max = max piece length). “unrelated”: [un, related] = 0.08 × 0.02 = 1.6e−3 beats [unrelat, ed] = 5e−4 × 0.1 = 5e−5 and [u, n, related] = 2e−6.',
                   },
                   {
-                    label: '3. Train: EM over the latent segmentation',
+                    label: '3. Train: EM (Expectation–Maximization) over latent segmentations',
                     tex: '\\mathcal{L} = \\sum_{s=1}^{|D|} \\log \\sum_{\\mathbf{x} \\in \\mathcal{S}(X^{(s)})} P(\\mathbf{x}), \\qquad p(v) \\leftarrow \\frac{\\mathbb{E}[\\text{count}(v)]}{\\sum_{u} \\mathbb{E}[\\text{count}(u)]}',
-                    note: 'E-step: expected piece counts via forward–backward over the segmentation lattice. M-step: renormalize.',
+                    note: 'E-step: expected piece counts via forward–backward over the lattice of valid splits. M-step: renormalize into new probabilities.',
                   },
                   {
                     label: '4. Prune: drop pieces whose removal hurts likelihood least',
@@ -321,27 +333,47 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                 ]}
               />
               <Fragment index={1}>
-                <Callout kind="invariant" title="Subword Regularization: a Free Data Augmentation">
-                  Because Unigram defines a full distribution over segmentations, training can <em>sample</em>{' '}
-                  <MathFormula tex="\mathbf{x} \sim P(\mathbf{x} \mid X)^{1/\tau}" /> instead of always using Viterbi —
-                  exposing the model to many segmentations of the same word. BPE-dropout (Provilkov et al., ACL 2020)
-                  later gave BPE the same property by randomly skipping merges.
-                </Callout>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <Callout kind="invariant" title="Subword Regularization: a Free Data Augmentation">
+                    Because Unigram defines a full distribution over segmentations, training can <em>sample</em>{' '}
+                    <MathFormula tex="\mathbf{x} \sim P(\mathbf{x} \mid X)^{1/\tau}" /> (temperature <MathFormula tex="\tau" />) instead of always using Viterbi —
+                    exposing the model to many segmentations of the same word. BPE-dropout (Provilkov et al., ACL 2020)
+                    later gave BPE the same property by randomly skipping merges.
+                  </Callout>
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      Comparing Different Tokenizers Fairly: Bits per Byte (BPB)
+                    </div>
+                    <MathFormula
+                      tex="\text{BPB} = \frac{T_{\text{tok}}}{T_{\text{bytes}}} \cdot \frac{\mathcal{L}_{\text{tok}}}{\ln 2}"
+                      display
+                    />
+                    <p style={{ fontSize: '0.8rem', margin: '0.25rem 0 0 0', lineHeight: 1.45 }}>
+                      Raw cross-entropy <MathFormula tex="\mathcal{L}_{\text{tok}}" /> (nats per token) changes whenever a
+                      tokenizer packs more or fewer bytes into each token. Dividing by <MathFormula tex="\ln 2" /> converts
+                      nats to bits, and multiplying by tokens-per-byte normalizes onto raw UTF-8 bytes so any two lossless
+                      tokenizers can be compared apples-to-apples.
+                    </p>
+                  </div>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                The key formal difference: BPE is deterministic and order-dependent (the merge rank list <em>is</em> the
-                model), while Unigram is probabilistic and order-free. Neither optimizes the downstream language-model
-                loss directly — both are proxies optimizing compression or unigram likelihood, which is why
-                tokenizer choice still has to be validated empirically on downstream perplexity per byte.
+                Notice how Unigram flips BPE’s direction. BPE starts tiny and greedily merges bottom-up, so its learned
+                <em>ordered</em> merge list <em>is</em> the tokenizer. Unigram starts huge and prunes top-down: Step 1
+                assumes independent pieces, Step 2 uses Viterbi dynamic programming to pick the highest-log-probability
+                split (making <code>[un, related]</code> beat awkward splits), Step 3 refines piece probabilities with
+                Expectation–Maximization, and Step 4 drops whichever pieces hurt corpus likelihood the least until only
+                V<sub>target</sub> remain.
               </p>
               <p>
-                Because tokenizers differ, compare models with <strong>bits per byte</strong>{' '}
-                <MathFormula tex="\text{BPB} = \frac{T_{\text{tok}}}{T_{\text{bytes}}} \cdot \frac{\mathcal{L}_{\text{tok}}}{\ln 2}" />, never raw
-                per-token loss.
+                Neither greedy compression nor unigram likelihood optimizes the downstream transformer loss directly,
+                which is why tokenizers must be compared empirically. Never compare raw per-token loss across different
+                vocabularies — always normalize to <strong>bits per byte (BPB)</strong> as shown in the teal box, so a
+                bigger vocabulary does not look worse simply because each token carries more information.
               </p>
             </>
           ),
@@ -369,56 +401,82 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           takeaway:
             'Byte-level BPE (GPT-2 onward) uses the 256 UTF-8 bytes as its base alphabet, guaranteeing zero OOV; a regex pre-tokenizer prevents merges across word/digit/punctuation boundaries, while SentencePiece treats whitespace as an ordinary symbol (▁) for lossless, language-agnostic detokenization.',
           visual: (
-            <CodeWalkthrough
-              title="Minimal Byte-Level BPE Trainer"
-              filename="train_bpe.py"
-              language="python"
-              code={BPE_TRAIN_CODE}
-              steps={[
-                {
-                  title: 'Byte-level base alphabet',
-                  lines: [4, 5],
-                  explanation:
-                    'Every string is first encoded as UTF-8 bytes, so the initial vocabulary is exactly 256 symbols. Any Unicode string — emoji, Thai, binary junk — is representable; there is no <unk> token.',
-                  tag: 'No OOV',
-                },
-                {
-                  title: 'Frequency-weighted pair statistics',
-                  lines: [8, 9, 10, 11, 12],
-                  explanation:
-                    'Words are counted once with multiplicity c (after regex pre-tokenization), so pair counting costs O(unique words × length) per merge instead of O(corpus bytes).',
-                  tag: 'Counting',
-                },
-                {
-                  title: 'Greedy merge selection',
-                  lines: [15, 16, 17],
-                  explanation:
-                    'The highest-count pair becomes merge rank r. Production trainers (HF tokenizers, tiktoken-style) update counts incrementally with a priority queue rather than recounting.',
-                  tag: 'Greedy',
-                },
-                {
-                  title: 'Corpus rewrite & final vocabulary',
-                  lines: [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29],
-                  explanation:
-                    'Each merge adds one symbol. A 128K vocabulary such as Llama 3 is ≈256 bytes + ~128K merges + special tokens. Encoding replays merges in rank order.',
-                  tag: 'Vocab',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <CodeWalkthrough
+                title="Minimal Byte-Level BPE Trainer"
+                filename="train_bpe.py"
+                language="python"
+                code={BPE_TRAIN_CODE}
+                steps={[
+                  {
+                    title: 'Byte-level base alphabet',
+                    lines: [4, 5, 6],
+                    explanation:
+                      'Every string is first encoded as UTF-8 bytes (ints 0..255), so the initial vocabulary is exactly 256 symbols. Any Unicode string — emoji, Thai, binary junk — is representable with zero <unk> tokens.',
+                    tag: 'No OOV',
+                  },
+                  {
+                    title: 'Frequency-weighted pair statistics',
+                    lines: [7, 8, 9, 10, 11, 12, 13, 14],
+                    explanation:
+                      'Words are counted once with multiplicity c (after regex pre-tokenization), so pair counting costs O(unique words × length) per merge instead of O(corpus bytes).',
+                    tag: 'Counting',
+                  },
+                  {
+                    title: 'Greedy merge selection & fresh ID',
+                    lines: [15, 16, 17, 18],
+                    explanation:
+                      'The highest-count pair gets a fresh integer ID (256 + step) instead of nesting tuples like ((101, 115), 116). Keeping every symbol an int avoids tuple-vs-int TypeError during lexicographic tie-breaking. Production trainers use a priority queue for incremental updates.',
+                    tag: 'Greedy',
+                  },
+                  {
+                    title: 'Corpus rewrite & final vocabulary',
+                    lines: [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
+                    explanation:
+                      'Each merge adds one integer symbol. A 128K vocabulary such as Llama 3 is ≈256 bytes + ~128K merges + special tokens. Encoding replays merges in rank order.',
+                    tag: 'Vocab',
+                  },
+                ]}
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Regex Pre-Tokenization
+                  </div>
+                  <p style={{ fontSize: '0.79rem', margin: 0, lineHeight: 1.45 }}>
+                    Before BPE runs, a regex splits text into coarse chunks (contractions, letters, digits, punctuation,
+                    spaces) so merges never cross chunk boundaries — keeping <code>“dog.”</code> and <code>“dog!”</code>{' '}
+                    on the same <code>“dog”</code> token. GPT-4/Llama 3-era regexes cap digit runs at 3 characters.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    SentencePiece &amp; Byte-Level Fallback
+                  </div>
+                  <p style={{ fontSize: '0.79rem', margin: 0, lineHeight: 1.45 }}>
+                    <strong>SentencePiece</strong> trains BPE or Unigram directly on raw Unicode streams, turning spaces
+                    into the meta-symbol <code>▁</code> for lossless detokenization (critical for Chinese, Japanese,
+                    Thai). With <code>byte_fallback</code> (<strong>byte-level fallback</strong>), unseen characters
+                    decompose into raw UTF-8 byte tokens (<code>&lt;0x00&gt;…&lt;0xFF&gt;</code>) instead of <code>&lt;unk&gt;</code>.
+                  </p>
+                </div>
+              </div>
+            </div>
           ),
           notes: (
             <>
               <p>
-                <strong>Pre-tokenization.</strong> GPT-2 split text with a regex (contractions, letter runs, digit runs,
-                punctuation, whitespace) before BPE so that “dog.” and “dog!” share the token “dog”. GPT-4-era regexes
-                additionally cap digit runs at 3 characters. Merges never cross pre-token boundaries.
+                Step through all four stages of <code>train_bpe</code>. Notice why assigning <code>new_id = 256 + step</code>{' '}
+                matters: if you appended the merged tuple <code>best</code> directly into <code>sym</code>, the very next
+                iteration would compare a tuple against an int inside <code>min(pairs, key=lambda p: (-pairs[p], p))</code>{' '}
+                and crash with a <code>TypeError</code>. Real libraries (like tiktoken and Hugging Face tokenizers) always
+                represent symbols as flat integers.
               </p>
               <p>
-                <strong>SentencePiece</strong> (Kudo &amp; Richardson, EMNLP 2018) trains BPE or Unigram directly on raw
-                Unicode streams, mapping spaces to the meta-symbol ▁ so that detokenization is a lossless{' '}
-                <code>replace('▁', ' ')</code> — essential for languages without whitespace (Chinese, Japanese, Thai). Its
-                <code> byte_fallback</code> option decomposes unknown characters into byte tokens, giving Llama 1/2-style
-                tokenizers byte-level coverage.
+                Compare the two production designs shown below the code: OpenAI’s byte-level BPE starts from the 256
+                UTF-8 bytes after regex pre-tokenization, while SentencePiece (used by Llama 1/2 and Gemma) works on raw
+                Unicode with <code>▁</code> for spaces and enables <code>byte_fallback</code> so rare scripts and emojis
+                decompose cleanly into byte tokens with zero information loss.
               </p>
             </>
           ),
@@ -454,9 +512,10 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   </div>
                   <MathFormula tex="P_{\text{emb}} = V \cdot d \;(\times 2 \text{ if untied}), \qquad \text{FLOPs}_{\text{logits}} = 2\,V d \text{ per token}" display />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Worked example: V = 128,256 and d = 4,096 give 525M parameters per matrix — over 1B untied, i.e.
-                    ~13% of an 8B model. For a 1B model with d = 2,048, the same vocabulary is ~25% of parameters,
-                    which is why small models often tie input and output embeddings.
+                    <em>Untied</em> means separate input-embedding and output-unembedding matrices. Worked example:
+                    V = 128,256 and d = 4,096 give 525M parameters per matrix — over 1B untied, i.e. ~13% of an 8B model.
+                    For a 1B model with d = 2,048, the same vocabulary is ~25% of parameters, which is why small models
+                    often tie input and output weights.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
@@ -465,9 +524,9 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   </div>
                   <MathFormula tex="V_{\text{opt}} \text{ grows sub-linearly with non-vocabulary params } N_{nv}" display />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Using three complementary methods (IsoFLOP fits, derivative estimates, parametric loss fits), they
-                    argue most LLMs use vocabularies that are too small — e.g., predicting a vocabulary of roughly
-                    216K would have been better for Llama 2 70B than its 32K.
+                    Using three complementary methods — IsoFLOP fits (equal-compute sweeps, derived in §11.2.1),
+                    derivative estimates, and parametric loss fits — they argue most LLMs use vocabularies that are too
+                    small, predicting roughly 216K would have suited Llama 2 70B better than its 32K.
                   </p>
                 </div>
               </div>
@@ -490,13 +549,17 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                There is a hidden statistical cost: token frequencies follow a Zipfian law, so rows of the embedding
-                matrix for rare tokens receive very few gradient updates. Doubling V mostly adds rare tokens. This is
-                the mechanism behind the glitch-token pathology in Section 11.1.2.
+                Read the bar chart from top to bottom to see how rapidly frontier vocabularies expanded: Llama 2 (32K)
+                and GPT-2 (50K) sat in the first generation; Llama 3 jumped to 128K (adding ~28K multilingual tokens),
+                Qwen2/2.5 reached ~152K, and Gemma 2/3 hit ~256K. Llama 3 reported that moving from Llama 2’s 32K to
+                its 128K vocabulary lifted English compression from 3.17 to 3.94 characters per token, letting the model
+                process substantially more text per training step.
               </p>
               <p>
-                Llama 3 reported that its 128K tokenizer improved English compression from 3.17 to 3.94 characters per
-                token versus Llama 2, meaning the model “sees” more text for the same training compute.
+                Watch the hidden statistical cost, though: natural-language token frequencies obey a{' '}
+                <strong>Zipfian distribution</strong> (a few tokens appear constantly, most appear rarely). Doubling V
+                mostly adds rare rows that receive very few gradient updates — the exact mechanism behind the
+                glitch-token pathology we dissect in Section 11.1.2.
               </p>
             </>
           ),
@@ -603,9 +666,10 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Petrov et al. (NeurIPS 2023) measured parity on parallel sentences and found some languages need up
-                    to ~15× more tokens than English for the same content on widely used tokenizers. Per-token API pricing,
-                    attention cost (∝ T²) and fixed context windows all scale with that ratio.
+                    <strong>Fertility</strong> measures tokens per word; <strong>parity</strong> measures the token-count
+                    ratio versus English on parallel text. UTF-8 uses 1–4 bytes per Unicode code point (character unit).
+                    Petrov et al. (NeurIPS 2023) found some languages need up to ~15× more tokens than English for the
+                    same meaning — multiplying per-token API price, attention cost (∝ T²), and context consumption.
                   </p>
                 </div>
               </Fragment>
@@ -614,15 +678,16 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                The table is exact UTF-8 arithmetic: ASCII is 1 byte per code point, Latin with diacritics (Vietnamese
-                “à”, “ế”) is 2–3 bytes, and Devanagari, Thai and CJK are 3 bytes. A byte-level BPE with no merges for
-                Hindi therefore emits ~3 tokens per code point; a well-trained multilingual vocabulary would merge them
-                into syllables or words.
+                Read the horizontal bars from top to bottom as a UTF-8 accounting check. The English phrase “hello world”
+                is 11 plain ASCII code points encoded in 11 bytes (1.00 B/cp). Vietnamese adds diacritics, bumping 17 code
+                points to 22 bytes (1.29 B/cp). Chinese, Hindi (Devanagari), and Thai all sit near 3 bytes per code
+                point (2.85–3.00 B/cp). Before BPE merges even start, non-Latin scripts already pay a 3× length tax.
               </p>
               <p>
-                The fix is in the tokenizer training mixture, not the model: Llama 3 added 28K tokens for non-English
-                languages; Gemma uses a 256K multilingual vocabulary. Rust et al. (ACL 2021) showed that monolingual
-                tokenizers with lower fertility directly improve downstream multilingual performance.
+                When tokenizer training data is overwhelmingly English, non-Latin pairs rarely win merges, so that raw
+                byte tax passes straight into the token sequence. The fix belongs in the tokenizer training mixture — not
+                the model weights — which is why Llama 3 reserved 28K multilingual tokens and Gemma adopted a 256K
+                vocabulary.
               </p>
             </>
           ),
@@ -664,9 +729,10 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                     Single-digit: [1][2][3][4][5] + [6][7][8]
                   </p>
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    With L2R, “345” is never a token here, so the units/tens/hundreds of the two operands live in tokens
-                    of different shapes. Llama 1/2 split numbers into individual digits; Singh &amp; Strouse (2024) showed
-                    that forcing right-to-left 3-digit chunking markedly improves frontier-model addition accuracy.
+                    With left-to-right (L2R) chunks, “345” is never a token here, so the units/tens/hundreds of the two
+                    operands live in tokens of different shapes. Llama 1/2 split numbers into single digits; Singh &amp;
+                    Strouse (2024) showed forcing right-to-left (R2L) 3-digit chunking markedly improves frontier-model
+                    addition accuracy.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
@@ -678,9 +744,11 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Tokens like “ SolidGoldMagikarp” (a Reddit username frequent in tokenizer-training data but nearly
-                    absent from model-training data) only receive weight decay. At inference their embeddings are
-                    out-of-distribution, producing evasive or bizarre completions.
+                    Here <MathFormula tex="E_v" /> is token <MathFormula tex="v" />’s embedding row,{' '}
+                    <MathFormula tex="\lambda" /> is weight decay, and <MathFormula tex="\eta_t" /> is the learning rate.
+                    Tokens like “ SolidGoldMagikarp” (frequent in tokenizer-training data but nearly absent from
+                    model-training data) only shrink under weight decay, leaving out-of-distribution embeddings that
+                    trigger bizarre completions.
                   </p>
                 </div>
               </div>
@@ -697,14 +765,18 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                Tokenization also causes <strong>spelling blindness</strong>: a model that sees “strawberry” as two or three
-                multi-character tokens never directly observes its letters, which is why character-counting questions
-                were historically error-prone. Byte-level models such as BLT remove this blind spot.
+                Compare the two failure modes side by side. On the left, greedy L2R chunking slices numbers from the
+                wrong end, breaking place-value alignment so the model must learn different addition rules for every
+                digit offset; R2L or single-digit splitting fixes the alignment. On the right, a glitch token never
+                receives a meaningful task gradient — only weight decay — so its embedding drifts silently toward zero
+                or stays near random initialization.
               </p>
               <p>
-                Another subtle pathology is <strong>token-boundary sensitivity</strong>: a prompt ending in a trailing space
-                forces the model to continue from an unusual token boundary (“ the” vs. “the”), which can sharply change
-                completions — a reason serving stacks implement token healing.
+                Two related side effects are worth knowing: <strong>spelling blindness</strong> (multi-character tokens
+                hide individual letters, making character-counting tasks like counting “r”s in “strawberry” harder) and{' '}
+                <strong>token-boundary sensitivity</strong> (a prompt ending in a trailing space forces an unusual split;
+                serving engines fix this with <em>token healing</em>, backing up one token to re-tokenize across the
+                prompt/generation seam).
               </p>
             </>
           ),
@@ -744,9 +816,12 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Predictable continuations (“…ation”) merge into long patches; the first byte of a new word is
-                    high-entropy and starts a new patch. Average patch size <MathFormula tex="\bar{p}" /> becomes a new
-                    scaling axis: at fixed inference budget, one can grow the model and the patch size together.
+                    <MathFormula tex="H(x_i)" /> is the Shannon entropy (next-byte uncertainty) of a small byte LM{' '}
+                    <MathFormula tex="p_\phi" />, <MathFormula tex="\theta_g" /> is the global split threshold,{' '}
+                    <MathFormula tex="T_{\text{bytes}}" /> is the byte length, and <MathFormula tex="\bar{p}" /> is the
+                    average patch length in bytes. Hash n-gram embeddings (lightweight lookup tables of byte n-grams,
+                    n = 3..8) restore lexical cues without a fixed vocabulary. Predictable tails (“…ation”) merge into
+                    long patches; surprising starts open a new patch.
                   </p>
                 </div>
               </Fragment>
@@ -755,15 +830,19 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                In FLOP-controlled scaling studies up to 8B parameters and 4T training bytes, BLT matched
-                tokenizer-based Llama 3-style models while allowing up to ~50% fewer inference FLOPs through larger
-                patches, and it was markedly more robust on noisy input, spelling and character-level tasks.
+                Follow the four boxes in the diagram from left to right. Stage 1 runs a tiny byte-level language model to
+                score each byte’s conditional entropy <MathFormula tex="H(x_i)" />; whenever uncertainty spikes past{' '}
+                <MathFormula tex="\theta_g" />, it starts a new patch. Stage 2 (Local Encoder) embeds raw bytes plus
+                hash n-gram embeddings and uses cross-attention to compress the <MathFormula tex="T_{\text{bytes}}" />{' '}
+                bytes into <MathFormula tex="P" /> patch vectors of width <MathFormula tex="d_g" />. Stage 3 runs the
+                expensive global causal Transformer over only those <MathFormula tex="P" /> patches. Stage 4 (Local
+                Decoder) cross-attends back to predict the next raw byte from a fixed 256-entry vocabulary — zero OOV,
+                zero glitch tokens.
               </p>
               <p>
-                Predecessors: ByT5 (Xue et al., TACL 2022) ran a plain byte-level encoder–decoder at high cost; MegaByte
-                (Yu et al., NeurIPS 2023) used <em>fixed</em>-size byte patches with a global + local model. BLT's
-                contribution is dynamic, entropy-driven patching plus hash n-gram embeddings that restore the lexical
-                priors a vocabulary used to provide.
+                Unlike ByT5 (plain byte-level, very slow) or MegaByte (fixed-size patches), BLT adapts compute to
+                information density. In FLOP-controlled runs up to 8B parameters and 4T bytes, it matched Llama 3-style
+                tokenized models with up to ~50% fewer inference FLOPs via larger patches.
               </p>
             </>
           ),
@@ -872,7 +951,7 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   {
                     label: '1. Shingle documents and define Jaccard similarity',
                     tex: 'J(A, B) = \\frac{|S_A \\cap S_B|}{|S_A \\cup S_B|}, \\qquad S_A = \\{a,b,c,d\\},\\; S_B = \\{b,c,d,e\\} \\Rightarrow J = \\tfrac{3}{5} = 0.6',
-                    note: 'S_X is the set of word n-grams (FineWeb uses 5-grams) of document X.',
+                    note: 'Shingling converts each document into its set S_X of overlapping word n-grams (FineWeb uses 5-grams). Jaccard similarity J ∈ [0, 1] measures overlap divided by union.',
                   },
                   {
                     label: '2. MinHash: minimum of a random permutation',
@@ -880,9 +959,9 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                     note: 'The minimum over the union lands in the intersection with probability |∩| / |∪|. k independent hashes estimate J with variance J(1−J)/k.',
                   },
                   {
-                    label: '3. Banding: b bands of r rows; candidate if any band matches fully',
+                    label: '3. LSH (Locality-Sensitive Hashing) banding (b, r)',
                     tex: '\\Pr[\\text{candidate} \\mid s] = 1 - (1 - s^{r})^{b}, \\qquad \\text{threshold} \\approx (1/b)^{1/r}',
-                    note: 'One band matches with probability s^r; all b bands miss with (1 − s^r)^b.',
+                    note: 'Split k = b·r MinHash values into b bands of r rows; two docs become candidates if ANY band matches on ALL r rows. One band matches w.p. s^r; all b miss w.p. (1 − s^r)^b.',
                   },
                   {
                     label: '4. FineWeb setting: k = 112 hashes, b = 14 bands × r = 8 rows',
@@ -903,9 +982,19 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                Hand-check step 4 at s = 0.75: s⁸ = 0.100, (1 − 0.100)¹⁴ = 0.228, so Pr ≈ 0.77. At s = 0.5: s⁸ = 0.0039,
-                (0.9961)¹⁴ = 0.947, so Pr ≈ 0.053. Cost: each document is hashed k times and inserted into b hash tables,
-                making the pipeline O(N·k) instead of the O(N²) pairwise comparisons — essential at billions of documents.
+                Walk through the four steps carefully — this is a classic Staff-level systems derivation. First, convert
+                each document into a set of word 5-grams (“shingles”) so similarity becomes set overlap (Jaccard
+                similarity). Second, compute <em>k</em> independent MinHash values; each hash collides between two
+                documents with probability equal to their Jaccard similarity <em>s</em>. Third, split those <em>k</em>{' '}
+                values into <em>b</em> bands of <em>r</em> rows: hashing each band into a bucket finds matching bands in
+                linear <em>O</em>(<em>N·k</em>) time instead of <em>O</em>(<em>N</em>²) all-pairs comparisons.
+              </p>
+              <p>
+                Check the FineWeb numbers by hand (<MathFormula tex="b=14,\; r=8" />): at{' '}
+                <MathFormula tex="s=0.75" />, <MathFormula tex="0.75^8 \approx 0.100" /> and{' '}
+                <MathFormula tex="1 - 0.900^{14} \approx 0.77" />; at <MathFormula tex="s=0.50" />,{' '}
+                <MathFormula tex="0.50^8 \approx 0.0039" /> and <MathFormula tex="1 - 0.9961^{14} \approx 0.053" />.
+                That steep jump around 0.72 is the LSH S-curve — catching near-duplicates while ignoring unrelated pages.
               </p>
             </>
           ),
@@ -941,7 +1030,7 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                 steps={[
                   {
                     label: 'Extract & language ID',
-                    summary: 'HTML boilerplate stripped (trafilatura-style); fastText language score 0.93 ≥ 0.65 → keep as English.',
+                    summary: 'HTML boilerplate stripped from raw WARC archive (trafilatura-style); fastText (lightweight n-gram linear classifier) scores 0.93 ≥ 0.65 → keep as English.',
                     status: 'normal',
                     state: { tokens: '2,310', lang_score: '0.93', decision: 'keep' },
                   },
@@ -959,13 +1048,13 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   },
                   {
                     label: 'Exact substring (suffix array)',
-                    summary: 'For kept documents, any ≥ 50-token span occurring elsewhere (license footers, cookie banners) is excised.',
+                    summary: 'A suffix array (sorted index of all corpus suffixes) finds any ≥ 50-token span repeated elsewhere (license footers, cookie banners) and trims it.',
                     status: 'normal',
                     state: { tokens: '1,980', spans_removed: '2', decision: 'trim' },
                   },
                   {
                     label: 'Quality classifier',
-                    summary: 'Educational-value regressor (trained on LLM annotations) scores 3.4 ≥ 3 threshold → kept in the high-quality subset.',
+                    summary: 'Educational-value regressor (trained on LLM annotations) scores 3.4 ≥ 3 threshold → kept in the high-quality subset; followed by decontamination (eval n-gram removal).',
                     status: 'ok',
                     state: { tokens: '1,980', edu_score: '3.4', decision: 'keep (HQ)' },
                   },
@@ -984,14 +1073,16 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                Lee et al. found a single 61-word English sentence repeated over 60,000 times in C4. Their
-                ExactSubstr method builds a suffix array over the concatenated corpus (O(n) construction) and removes
-                all repeated spans above a length threshold; NearDup uses MinHash. Deduplication also reduces
-                train–test overlap, which otherwise inflates benchmark scores.
+                Read the 7-stage pipeline diagram left to right: raw web archives (WARC) are parsed to plain text,
+                filtered by fastText language ID and cheap Gopher/C4 heuristics, deduplicated with MinHash LSH and
+                suffix-array exact-substring checks, scored by a learned quality classifier (FineWeb-Edu or DCLM),
+                decontaminated against benchmark n-grams, and finally combined according to domain weights.
               </p>
               <p>
-                Always run <strong>decontamination</strong> (n-gram overlap against evaluation sets) after filtering; quality
-                classifiers tend to favor exam-like text and can actively pull benchmark items into the mixture.
+                Why do we need exact-substring deduplication <em>after</em> MinHash? Because a unique article can still
+                embed a boilerplate footer repeated 60,000 times across the web (Lee et al. found a single 61-word
+                sentence repeated over 60,000 times in C4). Always run decontamination <em>after</em> quality filtering:
+                quality classifiers love exam-like prose and will otherwise pull test questions straight into training.
               </p>
             </>
           ),
@@ -1021,13 +1112,13 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Derivation
-                title="DoReMi: Domain Reweighting with Minimax Optimization (Xie et al., NeurIPS 2023)"
+                title="DoReMi: Group-DRO Domain Reweighting (Xie et al., NeurIPS 2023)"
                 revealAllByDefault={false}
                 steps={[
                   {
-                    label: '1. Minimax objective over domain weights α ∈ Δ^k',
+                    label: '1. Group-DRO minimax objective over domain weights α ∈ Δ^k',
                     tex: '\\min_{\\theta} \\max_{\\alpha \\in \\Delta^k} \\sum_{i=1}^{k} \\alpha_i \\Big[ \\mathcal{L}_i(\\theta) - \\mathcal{L}_i(\\theta_{\\text{ref}}) \\Big]',
-                    note: 'Excess loss over a reference model measures how much is still learnable in domain i (vs. irreducible noise).',
+                    note: 'Group DRO (Distributionally Robust Optimization) maximizes worst-case weighted excess loss over the probability simplex Δ^k (α_i ≥ 0, Σ α_i = 1). Subtracting a frozen reference model θ_ref removes irreducible noise.',
                   },
                   {
                     label: '2. Per-domain excess loss on the current batch',
@@ -1037,7 +1128,7 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   {
                     label: '3. Exponentiated-gradient update with uniform smoothing',
                     tex: '\\alpha_t^{\\prime} = \\alpha_{t-1} \\odot e^{\\eta \\lambda_t}, \\qquad \\alpha_t = (1 - c)\\,\\frac{\\alpha_t^{\\prime}}{\\sum_i \\alpha_{t,i}^{\\prime}} + c\\,\\mathbf{u}',
-                    note: 'Hand trace: α = (0.5, 0.5), λ = (0.4, 0.0), η = 1 → α′ ∝ (0.746, 0.5) → α ≈ (0.60, 0.40).',
+                    note: 'c·u mixes a uniform floor (u_i = 1/k) so no domain dies out. Hand trace (before smoothing, c = 0): α = (0.5, 0.5), λ = (0.4, 0.0), η = 1 → α′ = (0.746, 0.500) → α ≈ (0.60, 0.40).',
                   },
                   {
                     label: '4. Transfer: average α_t over training, retrain the large model',
@@ -1068,11 +1159,18 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                In practice frontier labs combine these ideas with <strong>curriculum / annealing</strong>: a broad web
-                mixture for most of training, then up-weighting high-quality math, code and curated text during the final
-                learning-rate decay (Llama 3 annealed on high-quality data at the end; OLMo 2 used a dedicated
-                mid-training mixture, “Dolmino”). The annealing phase also doubles as a cheap way to measure the value of
-                a candidate dataset.
+                Both methods solve the same chicken-and-egg problem: you cannot afford to grid-search domain weights on a
+                70B run, so you learn them with tiny proxy models instead. <strong>DoReMi</strong> uses a single minimax
+                run (Group DRO): why subtract a reference model <MathFormula tex="\theta_{\text{ref}}" />? Without it,
+                noisy domains (like raw web dumps) always have high loss and would hog all the weight. Excess loss
+                targets domains that are <em>still learnable</em>.
+              </p>
+              <p>
+                <strong>RegMix</strong> takes an even simpler route: train 512 tiny 1M-parameter models on random
+                mixtures, fit a surrogate regressor <MathFormula tex="\hat{f}(\alpha)" />, and optimize the mixture in
+                seconds. Frontier labs then layer <strong>curriculum / annealing</strong> on top — training on a broad
+                web mix for most steps and shifting toward high-quality math, code, and curated text during the final
+                learning-rate cooldown.
               </p>
             </>
           ),
@@ -1108,8 +1206,11 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   </div>
                   <MathFormula tex="D' = U_D + U_D R^*_D \left(1 - e^{-R_D / R^*_D}\right), \qquad R^*_D \approx 15.4" display />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    U_D unique tokens repeated R_D extra times act like D′ “effective” tokens. At R_D = 3 (4 epochs),
-                    D′ ≈ U_D(1 + 15.4 × 0.177) ≈ 3.7 U_D — almost the full 4×. Returns saturate as R_D grows.
+                    <MathFormula tex="U_D" /> unique tokens repeated <MathFormula tex="R_D" /> extra times act like{' '}
+                    <MathFormula tex="D'" /> “effective” fresh tokens (<MathFormula tex="R_D^* \approx 15.4" /> is the
+                    decay constant). At <MathFormula tex="R_D = 3" /> (4 epochs),{' '}
+                    <MathFormula tex="D' \approx U_D(1 + 15.4 \times 0.177) \approx 3.7\,U_D" /> — almost the full 4×.
+                    Returns saturate rapidly past ~4 epochs.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
@@ -1118,9 +1219,11 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                   </div>
                   <MathFormula tex="\hat{p}_{g+1} = \text{fit}\big(\text{samples} \sim \hat{p}_g\big) \;\Longrightarrow\; \text{tails of } p_0 \text{ vanish as } g \uparrow" display />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Each generation under-samples low-probability events, so recursive self-training loses rare facts
-                    and styles. Mitigations: keep real data in the mix (accumulate, don't replace), filter or verify
-                    synthetic samples, and seed generation with diverse real documents.
+                    Here <MathFormula tex="p_0" /> is the original real-data distribution and{' '}
+                    <MathFormula tex="\hat{p}_g" /> is the generation-<MathFormula tex="g" /> model trained on samples
+                    from <MathFormula tex="\hat{p}_{g-1}" />. Each cycle under-samples rare facts and styles, collapsing
+                    distribution tails. Mitigations: accumulate real data alongside synthetic, verify outputs, and seed
+                    generation from diverse real documents.
                   </p>
                 </div>
               </div>
@@ -1138,10 +1241,17 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
           notes: (
             <>
               <p>
-                Staff-level guidance: treat synthetic data as a targeted supplement (math, code, reasoning, low-resource
-                languages) rather than a wholesale replacement; measure each source with short annealing runs; and track
-                diversity metrics (n-gram entropy, embedding coverage) because synthetic corpora tend to be
-                stylistically narrow.
+                This slide answers what happens when frontier runs outgrow the supply of clean human text. On the left,
+                Muennighoff et al.’s formula shows that repetition is surprisingly forgiving early on: 4 epochs (3 extra
+                repeats) deliver roughly 3.7 epochs’ worth of fresh tokens. Only past ~16 epochs does additional
+                repetition flatten toward zero marginal value.
+              </p>
+              <p>
+                On the right, synthetic data looks like a tempting escape hatch — and works brilliantly when{' '}
+                <em>grounded</em> in real seed pages (like WRAP rephrasing) or <em>verified</em> by unit tests and math
+                checkers (like Phi-1/Phi-4). What fails is naive, recursive self-training that replaces real data with
+                unfiltered model outputs, causing rare tails to vanish (model collapse). Treat synthetic corpora as a
+                targeted supplement and monitor n-gram entropy and embedding diversity continuously.
               </p>
             </>
           ),
@@ -1207,7 +1317,7 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="Candidate probability is 1 − (1 − s^r)^b. With b = 28, r = 4: s^r = 0.6⁴ = 0.1296, (1 − 0.1296)²⁸ = e^{28 ln 0.8704} ≈ e^{−3.89} ≈ 0.021, so Pr ≈ 0.98. The original 14 × 8 gives 0.6⁸ = 0.0168 and 1 − 0.9832¹⁴ ≈ 0.21. The cost is more false-positive candidates, which are then verified with exact Jaccard."
+              explanation="Candidate probability is 1 − (1 − s^r)^b. With b = 28, r = 4: s^r = 0.6⁴ = 0.1296, (1 − 0.1296)²⁸ = exp(28 · ln 0.8704) ≈ exp(−3.89) ≈ 0.021, so Pr ≈ 0.98. The original 14 × 8 gives 0.6⁸ = 0.0168 and 1 − 0.9832¹⁴ ≈ 0.21. The cost is more false-positive candidates, which are then verified with exact Jaccard."
             />
           ),
           notes: (

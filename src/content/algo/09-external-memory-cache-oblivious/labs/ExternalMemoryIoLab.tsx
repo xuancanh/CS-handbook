@@ -839,7 +839,7 @@ export function ExternalMemoryIoLab() {
               {coPreset.kind === 'funnel' && (
                 <g className="algo9-lab-anim">
                   {/* Edge label pill clear above root */}
-                  <rect x="190" y="22" width="460" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+                  <rect x="120" y="22" width="600" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent-border)" />
                   <text x="420" y="38" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
                     k = 16 Funnel: √k = 4 Leaf Mergers → Buffers (size 2k^(3/2)) → Root 4-Merger
                   </text>
@@ -885,7 +885,7 @@ export function ExternalMemoryIoLab() {
                   </text>
 
                   {/* Root sqrt(k)-merger */}
-                  <rect x="300" y="64" width="240" height="54" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+                  <rect x="276" y="64" width="288" height="54" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
                   <text x="420" y="87" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                     Root √k-Merger (4-way)
                   </text>
@@ -1009,7 +1009,7 @@ export function ExternalMemoryIoLab() {
                     1. Breadth-First Search (BFS) Order:
                   </text>
                   <rect x="478" y="108" width="320" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-                  <text x="638" y="126" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+                  <text x="638" y="126" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
                     [0,1,2] | [3,4,5] | [6,7,8] | [9,10,11] | [12,13,14]
                   </text>
                   <text x="478" y="150" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--danger)">
@@ -1020,7 +1020,7 @@ export function ExternalMemoryIoLab() {
                     2. Static van Emde Boas (vEB) Order:
                   </text>
                   <rect x="478" y="186" width="320" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-                  <text x="638" y="204" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+                  <text x="638" y="204" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
                     [0,1,2] | [3,7,8] | [4,9,10] | [5,11,12] | [6,13,14]
                   </text>
                   <text x="478" y="228" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--ok)">

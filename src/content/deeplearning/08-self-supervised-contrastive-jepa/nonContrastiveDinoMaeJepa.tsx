@@ -16,8 +16,8 @@ const BARLOW_VICREG_CODE = `def barlow_twins_and_vicreg_losses(z1, z2, lambd=5e-
     B, D = z1.shape
 
     # --- A. Barlow Twins: push cross-correlation C -> I_D ---
-    z1_n = (z1 - z1.mean(dim=0)) / (z1.std(dim=0) + 1e-6)  # (B, D)
-    z2_n = (z2 - z2.mean(dim=0)) / (z2.std(dim=0) + 1e-6)  # (B, D)
+    z1_n = (z1 - z1.mean(dim=0)) / torch.sqrt(z1.var(dim=0, unbiased=False) + 1e-6)  # (B, D)
+    z2_n = (z2 - z2.mean(dim=0)) / torch.sqrt(z2.var(dim=0, unbiased=False) + 1e-6)  # (B, D)
     c = (z1_n.T @ z2_n) / B                                # (D, D) cross-corr
     on_diag = (torch.diagonal(c) - 1.0).pow(2).sum()      # invariance (C_ii -> 1)
     off_mask = ~torch.eye(D, dtype=torch.bool, device=z1.device)
@@ -379,20 +379,20 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Two completely distinct families eliminate negative pairs without collapsing:
+                Read the three SVG panels left to right as a spectrum of embedding health. In Panel 1 (<strong>complete
+                collapse</strong>), every input collapses onto one single vector <MathFormula tex="f(x) \equiv c" /> —
+                invariance loss hits zero instantly, covariance has only one nonzero eigenvalue{' '}
+                <MathFormula tex="[4, 0, 0, 0]" />, and effective rank drops to <MathFormula tex="1.0" />. In Panel 2
+                (<strong>dimensional collapse</strong>), embeddings spread along a line or flat pancake (<MathFormula tex="[2, 2, 0, 0]" />,{' '}
+                <MathFormula tex="\mathrm{erank} = 2.0" />), wasting half the capacity. Panel 3 shows the goal: isotropic
+                full-rank spread (<MathFormula tex="[1, 1, 1, 1]" />, <MathFormula tex="\mathrm{erank} = 4.0" />).
               </p>
-              <ol>
-                <li>
-                  <strong>Architectural symmetry breaking (BYOL, SimSiam, DINO):</strong> an asymmetric predictor{' '}
-                  <MathFormula tex="h_\psi" /> plus <code>stop_gradient</code> (and optionally an EMA target encoder)
-                  prevents both branches from sliding simultaneously to a constant point.
-                </li>
-                <li>
-                  <strong>Explicit spectral regularization (Barlow Twins, VICReg):</strong> adds variance/covariance
-                  penalties pushing the embedding covariance toward <MathFormula tex="I_D" /> — no stop-grad, no EMA, no
-                  negatives needed!
-                </li>
-              </ol>
+              <p>
+                The rest of Section 8.2.1 covers the two negative-free ways to stay in Panel 3: (1) architectural
+                symmetry breaking (<strong>BYOL, SimSiam, DINO</strong>) using an asymmetric predictor plus{' '}
+                <code>stop_gradient</code>, and (2) explicit spectral regularization (<strong>Barlow Twins, VICReg</strong>)
+                that pushes covariance straight toward the identity matrix <MathFormula tex="I_D" />.
+              </p>
             </>
           ),
         },
@@ -414,9 +414,12 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
                 />
                 <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                   where <MathFormula tex="\mathcal{D}(p, z) = -\frac{\langle p, z \rangle}{\|p\|_2 \|z\|_2}" /> is
-                  negative cosine similarity. In <strong>BYOL</strong> (NeurIPS 2020), the target branch uses a momentum
-                  EMA encoder <MathFormula tex="f_\xi" /> (<MathFormula tex="\xi \leftarrow \tau \xi + (1-\tau)\theta" />
-                  ); <strong>SimSiam</strong> (CVPR 2021) shares weights <MathFormula tex="\theta" /> directly!
+                  negative cosine similarity. In <strong>BYOL</strong> (Bootstrap Your Own Latent, NeurIPS 2020), the
+                  target branch uses a momentum EMA encoder <MathFormula tex="f_\xi" /> (
+                  <MathFormula tex="\xi \leftarrow \tau \xi + (1-\tau)\theta" />); <strong>SimSiam</strong> (Simple
+                  Siamese, CVPR 2021) shares weights <MathFormula tex="\theta" /> directly. Both add an{' '}
+                  <strong>asymmetric predictor MLP</strong> <MathFormula tex="h_\psi" /> solely on the online branch.
+                  (<strong>EM</strong> = Expectation-Maximization: alternatingly updating targets and representations.)
                 </div>
               </div>
               <Fragment index={1}>
@@ -476,11 +479,20 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Tian et al. (ICML 2021, <em>DirectPred</em>) formalized why SimSiam/BYOL avoid collapse without
-                negatives: when the predictor <MathFormula tex="W_p" /> is trained faster than the encoder,{' '}
-                <MathFormula tex="W_p" /> aligns its eigenvectors with the feature correlation matrix{' '}
-                <MathFormula tex="F" /> and its eigenvalues grow along high-variance semantic directions while suppressing
-                low-variance noise directions — amplifying existing feature spread instead of shrinking it to zero!
+                Step through all four rows of the <code>StateTrace</code> ablation — this is one of the cleanest
+                experimental proofs in modern SSL. Removing both stop-gradient and predictor (row 1) collapses straight
+                to <MathFormula tex="-1.000" /> cosine loss with zero variance. Keeping only stop-gradient (row 2) still
+                collapses because the network can simply map every input to the constant vector it was given last step.
+                Keeping only the predictor without stop-gradient (row 3) lets both branches chase each other to zero
+                variance.
+              </p>
+              <p>
+                Only row 4 (<strong>both</strong> <code>stop_gradient</code> and asymmetric predictor{' '}
+                <MathFormula tex="h_\psi" />) succeeds. Intuitively, freezing the target mimics alternating
+                Expectation-Maximization (EM). Tian et al. (ICML 2021, <em>DirectPred</em>) formalized the mechanism:
+                when <MathFormula tex="h_\psi" /> updates faster than the encoder, its linear eigenspace aligns with
+                high-variance directions of the feature correlation matrix, amplifying semantic spread instead of
+                shrinking features to a constant point.
               </p>
             </>
           ),
@@ -547,9 +559,11 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
                     display
                   />
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    With <MathFormula tex="s = \mathrm{MSE}(Z, Z')" />,{' '}
-                    <MathFormula tex="c(Z) = \frac{1}{D}\sum_{i\neq j} [\mathrm{Cov}(Z)]_{ij}^2" />, and defaults{' '}
-                    <MathFormula tex="\lambda = 25, \mu = 25, \nu = 1, \gamma = 1" />. Works even for{' '}
+                    <strong>Variance-Invariance-Covariance Regularization.</strong> With{' '}
+                    <MathFormula tex="s = \mathrm{MSE}(Z, Z')" />,{' '}
+                    <MathFormula tex="c(Z) = \frac{1}{D}\sum_{i\neq j} [\mathrm{Cov}(Z)]_{ij}^2" />, hinge target{' '}
+                    <MathFormula tex="\gamma = 1" />, stabilizer <MathFormula tex="\epsilon = 10^{-4}" />, and defaults{' '}
+                    <MathFormula tex="\lambda = 25, \mu = 25, \nu = 1" />. Works even for{' '}
                     <strong>non-shared heterogeneous backbones</strong> (e.g., multimodal)!
                   </div>
                 </div>
@@ -568,10 +582,20 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Barlow Twins and VICReg scale to small batches (e.g., B = 256) with zero negative
-                pairs, zero momentum encoder, and zero stop-gradient. Their main sensitivity is covariance estimation
-                variance when <MathFormula tex="D \gg B" /> (high-dimensional projector with small mini-batches produces
-                rank-deficient empirical <MathFormula tex="\mathcal{C}" />).
+                Compare the two cards side by side: both eliminate stop-gradient, EMA, and negative pairs by explicitly
+                regularizing batch feature statistics. On the left, <strong>Barlow Twins</strong> computes the{' '}
+                <MathFormula tex="D \times D" /> cross-correlation matrix <MathFormula tex="\mathcal{C}" /> between
+                normalized views <MathFormula tex="Z^A" /> and <MathFormula tex="Z^B" />: the diagonal term pulls each
+                feature to agree with itself across views (<MathFormula tex="\mathcal{C}_{ii} \to 1" />), while the
+                off-diagonal term pushes distinct features to stay uncorrelated (<MathFormula tex="\mathcal{C}_{ij} \to 0" />).
+              </p>
+              <p>
+                On the right, <strong>VICReg</strong> separates those jobs cleanly into three interpretable terms —
+                <strong>V</strong>ariance (hinge keeps std <MathFormula tex="\ge 1" /> so axes cannot die),{' '}
+                <strong>I</strong>nvariance (MSE pulls positive views together), and <strong>C</strong>ovariance
+                (decorrelates pairs of axes). Watch out for one practical limit: when projector width{' '}
+                <MathFormula tex="D \gg B" />, empirical covariance estimates become rank-deficient and noisy, so
+                small batches need smaller <MathFormula tex="D" /> or careful tuning.
               </p>
             </>
           ),
@@ -639,12 +663,21 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Settle the famous 2020 "BYOL works only because of BatchNorm" debate: Fetterman &amp; Albrecht (2020)
-                initially claimed removing BN made BYOL collapse, arguing BN injected implicit negatives via batch
-                mean/variance. Richemond et al. (2020, <em>BYOL Works Even Without Batch Statistics</em>) quickly
-                refuted that — showing BYOL achieves <strong>73.9% ImageNet top-1</strong> with{' '}
-                <strong>GroupNorm + Weight Standardization</strong> (zero cross-sample communication!) because proper
-                layer-scale initialization replaces BN's stabilizing rescaling effect.
+                Walk through the four highlighted steps carefully. First (lines 6–8), Barlow Twins transposes the
+                features to form a <MathFormula tex="(D, D)" /> cross-correlation matrix instead of SimCLR's{' '}
+                <MathFormula tex="(B, B)" /> sample matrix — and notice we use{' '}
+                <code>torch.sqrt(z.var(dim=0, unbiased=False) + 1e-6)</code> instead of raw <code>std()</code> so even
+                a dead constant feature cannot trigger an infinite gradient, while matching the <code>/ B</code> norm!
+                Lines 9–12 apply out-of-place <code>.pow(2)</code> (avoiding PyTorch autograd in-place version errors)
+                and weight off-diagonal terms by tiny <MathFormula tex="\lambda = 5\times 10^{-3}" /> because{' '}
+                <MathFormula tex="D(D-1)" /> swamps <MathFormula tex="D" />.
+              </p>
+              <p>
+                In VICReg (lines 18–25), the critical numerical guard is placing <code>1e-4</code> strictly{' '}
+                <em>inside</em> <code>torch.sqrt()</code> since <MathFormula tex="\frac{d}{dx}\sqrt{0} = \infty" />.
+                Finally, remember the famous 2020 BatchNorm debate: Richemond et al. refuted the claim that BYOL
+                needed BN's implicit negatives, hitting <strong>73.9% ImageNet top-1</strong> using{' '}
+                <strong>GroupNorm + Weight Standardization</strong> with zero cross-sample communication.
               </p>
             </>
           ),
@@ -718,6 +751,13 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
             'Centering prevents dominant single-prototype collapse; sharpening (τ_t < τ_s) prevents uniform collapse — and local-to-global multi-crop training forces ViT attention heads to emerge as object segmenters!',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>DINO</strong> (self-<strong>DI</strong>stillation with <strong>NO</strong> labels) trains a student
+                to match its own EMA teacher across <MathFormula tex="K = 65{,}536" /> softmax <strong>prototypes</strong>{' '}
+                (learned output dimensions). <strong>Centering</strong> subtracts the running batch mean logit{' '}
+                <MathFormula tex="c" />; <strong>sharpening</strong> divides teacher logits by a lower temperature{' '}
+                <MathFormula tex="\tau_t &lt; \tau_s" /> so outputs stay peaked.
+              </div>
               <DinoEquilibriumSvg />
               <Fragment index={1}>
                 <Callout kind="invariant" title="Why Local-to-Global Multi-Crop Produces Emergent Segmentation">
@@ -734,13 +774,20 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the exact 3-prototype arithmetic in Panel B: raw teacher logits{' '}
-                <MathFormula tex="[2.00, 1.00, 0.50]" /> divided by <MathFormula tex="\tau_t = 0.04" /> give{' '}
-                <MathFormula tex="[50, 25, 12.5]" /> — softmax collapses to <MathFormula tex="[1.000, 0.000, 0.000]" />!
-                Subtracting the EMA running mean center <MathFormula tex="c = [1.90, 0.92, 0.48]" /> gives{' '}
-                <MathFormula tex="[0.10, 0.08, 0.02]" />. At high <MathFormula tex="\tau_t = 0.25" /> that flattens to{' '}
-                <MathFormula tex="[0.378, 0.348, 0.274]" /> (uniform collapse); at sharp{' '}
-                <MathFormula tex="\tau_t = 0.04" /> it yields a crisp, informative multi-prototype target{' '}
+                Trace Panel A first: both student and EMA teacher share the same ViT architecture, yet see asymmetric
+                views. The teacher sees only two large global crops (the whole object); the student sees those global
+                crops <em>plus</em> six small local crops (ears, wheels, textures). Minimizing cross-entropy{' '}
+                <MathFormula tex="H(p_t, p_s)" /> teaches the student to infer the entire object from a tiny part —
+                which is why DINO's <code>[CLS]</code> attention maps spontaneously segment objects with zero masks!
+              </p>
+              <p>
+                Now check the 3-prototype numbers in Panel B starting from raw logits{' '}
+                <MathFormula tex="[2.00, 1.00, 0.50]" />. Row 1 (no centering, <MathFormula tex="\tau_t = 0.04" />):
+                dividing by 0.04 inflates logits to <MathFormula tex="[50, 25, 12.5]" />, collapsing softmax onto{' '}
+                <MathFormula tex="[1.000, 0.000, 0.000]" /> (dominant collapse). Row 2 (centering on, gentle{' '}
+                <MathFormula tex="\tau_t = 0.25" />): subtracting <MathFormula tex="c = [1.90, 0.92, 0.48]" /> gives{' '}
+                <MathFormula tex="[0.10, 0.08, 0.02]" />, flattening into near-uniform{' '}
+                <MathFormula tex="[0.377, 0.348, 0.274]" />. Row 3 balances both — crisp, informative probabilities{' '}
                 <MathFormula tex="[0.574, 0.348, 0.078]" />!
               </p>
             </>
@@ -771,9 +818,9 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                     <p><strong>Data:</strong> LVD-142M curated deduplicated image corpus (retrieval-balanced).</p>
-                    <p><strong>Dual Loss:</strong> Global <code>[CLS]</code> DINO + masked patch-level <strong>iBOT</strong> self-distillation (dual heads!).</p>
-                    <p><strong>Uniformity:</strong> <strong>KoLeo</strong> regularizer <MathFormula tex="-\frac{1}{n}\sum \log d_i" /> maximizes nearest-neighbor spacing on <MathFormula tex="\mathcal{S}^{d-1}" />.</p>
-                    <p><strong>Efficiency:</strong> Sinkhorn-Knopp centering replaces EMA mean for faster stability.</p>
+                    <p><strong>Dual Loss:</strong> Global <code>[CLS]</code> DINO + masked patch-level <strong>iBOT</strong> (image BERT-style patch self-distillation) with dual heads.</p>
+                    <p><strong>Uniformity:</strong> <strong>KoLeo</strong> (Kozachenko–Leonenko entropy) regularizer <MathFormula tex="-\frac{1}{n}\sum \log d_i" /> maximizes nearest-neighbor spacing on <MathFormula tex="\mathcal{S}^{d-1}" />.</p>
+                    <p><strong>Efficiency:</strong> <strong>Sinkhorn-Knopp</strong> (iterative row/col balancing) replaces EMA mean for faster stability.</p>
                   </div>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
@@ -811,11 +858,20 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Highlight the elegance of <strong>DINOv2 + Registers + DINOv3</strong> for Staff/Principal interviews:
-                almost every robotic manipulation, autonomous driving, medical imaging, and 3D reconstruction (depth /
-                correspondence) pipeline in 2025–2026 uses a <strong>frozen DINOv2 or DINOv3 backbone</strong> because
-                no pure contrastive (CLIP) or pixel-reconstruction (MAE) model produces comparably clean patch-level
-                semantic correspondence out of the box!
+                Walk through the three cards from left to right as one cohesive recipe solving successive scaling bugs.
+                <strong>DINOv2</strong> (left) added patch-level <strong>iBOT</strong> distillation and{' '}
+                <strong>KoLeo</strong> nearest-neighbor spreading so patch tokens carry sharp local geometry, plus
+                Sinkhorn-Knopp balancing for faster distributed convergence. <strong>ViT Registers</strong> (center)
+                fixed a bizarre artifact: large ViTs hijack low-information sky/wall patches as scratchpad memory for
+                global summaries, spiking their norms; four discardable register tokens cleanly absorb that job.
+              </p>
+              <p>
+                <strong>DINOv3</strong> (right, ViT-7B on 1.7B images) solved a subtler long-horizon bug: after enough
+                training steps, the global <code>[CLS]</code> loss leaks scene-wide averages into every patch token,
+                hurting dense benchmarks like ADE20K segmentation. <strong>Gram anchoring</strong> matches the
+                normalized pairwise patch similarity matrix <MathFormula tex="\hat{X}_S \hat{X}_S^\top" /> to an
+                earlier teacher snapshot — rotation-invariant, so semantics keep improving while local patch geometry
+                stays locked. That makes frozen DINOv2/v3 the default backbone for robotics, depth, and 3D pipelines.
               </p>
             </>
           ),
@@ -850,6 +906,13 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
             'Text is information-dense (15% mask); images are spatially redundant (75% mask) and videos even more so (90%). Dropping masked tokens cuts ViT self-attention FLOPs by (1 − m)² — 16× at m = 75%!',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>Acronyms:</strong> <strong>BERT MLM</strong> = Bidirectional Encoder Representations from
+                Transformers, Masked Language Modeling (predicting hidden discrete words). <strong>MAE</strong> = Masked
+                Autoencoder — <em>asymmetric</em> because a heavy encoder processes only 25% visible patches while a
+                tiny decoder reconstructs all 100% (then is discarded). A <strong>tubelet</strong> is a 3D video patch
+                spanning space and time (e.g., <MathFormula tex="2 \times 16 \times 16" />).
+              </div>
               <BertVsMaeSvg />
               <Fragment index={1}>
                 <div className="lab-grid-2" style={{ gap: '0.65rem' }}>
@@ -886,11 +949,19 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Check the total end-to-end wall-clock speedup vs. attention-only speedup: FFN layers scale linearly as{' '}
-                <MathFormula tex="(1 - m)" /> (4× faster at <MathFormula tex="m = 75\%" />), plus the lightweight
-                decoder processes all 100% of tokens at smaller width/depth (e.g., 8 layers, dim 512 vs. ViT-Large 24
-                layers, dim 1024) — yielding a net <strong>3×–4× total training speedup</strong> and dramatic VRAM
-                reduction!
+                Compare Panels A and B of the SVG to see why modality redundancy changes everything. Words in text are
+                compressed symbols, so hiding even 15% forces deep syntactic reasoning — and BERT still feeds every{' '}
+                <code>[MASK]</code> token through the full encoder, creating both 100% attention cost and a
+                pretrain/finetune mismatch. Natural images are heavily redundant spatially, so hiding only 15% lets a
+                model copy neighboring pixels trivially; MAE jumps all the way to <strong>75% masking</strong> and
+                physically <em>drops</em> those 147 masked tokens from the ViT encoder.
+              </p>
+              <p>
+                Check the <code>MetricChart</code> below: self-attention scales quadratically with visible sequence
+                length, so keeping 25% of patches cuts attention FLOPs to <MathFormula tex="0.25^2 = 6.25\%" /> (a 16×
+                drop), and VideoMAE's 90% tubelet masking hits 100×! Remember that MLP/FFN layers scale linearly as{' '}
+                <MathFormula tex="(1 - m)" /> (4× at 75%) and the small decoder still sees 100% of tokens — giving a
+                net <strong>3×–4× end-to-end training speedup</strong> plus substantial VRAM savings.
               </p>
             </>
           ),
@@ -969,9 +1040,18 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                This exact tradeoff motivates our final section: <strong>JEPA (Joint-Embedding Predictive
-                Architecture)</strong> keeps MAE's masking speed and augmentation-free generality, while switching the
-                prediction target from <em>raw RGB pixels</em> to <em>abstract EMA latent representations</em>!
+                Step through the three rows of the <code>StateTrace</code> table to diagnose the classic MAE paradox.
+                On row 1 (<strong>frozen k-NN</strong>), MAE lags badly around 40–55% while DINOv2/v3 surges past 82%.
+                On row 2 (<strong>frozen linear probe</strong>), MAE still trails because semantic object identity
+                remains entangled with low-level pixel texture features in late layers. Flip to row 3 (<strong>end-to-end
+                fine-tuning</strong>) and the story reverses: MAE rockets to ~85.9% on ViT-Large at a fraction of the
+                pre-training GPU cost!
+              </p>
+              <p>
+                The spectral callout explains why: Park et al. (ICLR 2023) showed contrastive and DINO objectives act
+                like <em>low-pass semantic filters</em> (global shape), while MAE acts as a <em>high-frequency local
+                texture builder</em>. That exact split sets up our finale: <strong>JEPA</strong> keeps MAE's fast
+                token-dropping encoder while swapping the prediction target from raw pixels to abstract EMA latents.
               </p>
             </>
           ),
@@ -1068,11 +1148,19 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle architectural link back to BYOL and DINO: because both context encoder{' '}
-                <MathFormula tex="f_\theta" /> and target encoder <MathFormula tex="f_{\bar{\theta}}" /> map into a
-                learned latent space, JEPA avoids constant collapse using an <strong>EMA target encoder + stop-gradient +
-                LayerNorm</strong> (similar to BYOL/data2vec), without needing massive batches of negative pairs or
-                pixel decoders.
+                Walk across the three columns of the SVG as the synthesis of all of Chapter 8. Column 1
+                (<strong>Generative pixel models</strong>) wastes capacity predicting high-frequency unpredictable
+                texture bits. Column 2 (<strong>Invariant joint-embedding SSL</strong> like SimCLR, BYOL, DINO) drops
+                pixels, yet demands hand-crafted augmentations — dangerous in domains like driving (flipping left/right
+                reverses steering!) or traffic lights (color jitter swaps red and green!).
+              </p>
+              <p>
+                Column 3 introduces <strong>JEPA (Joint-Embedding Predictive Architecture)</strong>. Instead of forcing
+                two distorted views to have identical embeddings, JEPA feeds context <MathFormula tex="x" /> plus a
+                latent conditioning variable <MathFormula tex="z" /> (either masked spatial coordinates or a robot
+                action <MathFormula tex="a_t" />) into a predictor that forecasts the abstract target embedding{' '}
+                <MathFormula tex="s_y" />. Constant collapse is prevented using the exact EMA target encoder +{' '}
+                <code>stop_gradient</code> + LayerNorm pattern you already learned in BYOL and DINO!
               </p>
             </>
           ),
@@ -1095,6 +1183,12 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
             'I-JEPA predicts 4 large semantic target blocks (15–20% area each) in EMA latent space from a single visible context block; V-JEPA extends this to 3D spatio-temporal video tubelets using L1 latent loss.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>Family Definitions:</strong> <strong>I-JEPA</strong> (Image-JEPA) predicts masked 2D semantic
+                image blocks in latent space. <strong>V-JEPA</strong> (Video-JEPA) extends this to 3D spatio-temporal
+                video tubelets. <strong>LN</strong> (LayerNorm) normalizes each teacher token across its channel
+                dimension, stabilizing target scale and preventing variance drift.
+              </div>
               <div className="panel-box">
                 <div className="panel-box-title">I-JEPA &amp; V-JEPA Forward Pass &amp; Objective</div>
                 <MathFormula
@@ -1140,11 +1234,21 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the narrow-predictor bottleneck: if the predictor <MathFormula tex="g_\phi" /> were as wide and
-                deep as the backbone, it could memorize shortcuts; keeping <MathFormula tex="g_\phi" /> thin (e.g.,
-                embed dim 384 vs. backbone dim 1024/1280) forces the <em>context encoder</em>{' '}
-                <MathFormula tex="f_\theta" /> to extract rich abstract semantic features so the lightweight predictor
-                can finish the job!
+                Trace the dataflow in the top equation piece by piece. The student context encoder{' '}
+                <MathFormula tex="f_\theta" /> reads only visible context patches <MathFormula tex="x_{\text{ctx}}" />{' '}
+                (fast, token-dropped!). A narrow predictor <MathFormula tex="g_\phi" /> takes those context latents
+                plus learned <code>[MASK]</code> tokens tagged with target block coordinates{' '}
+                <MathFormula tex="\mathrm{pos}_i" /> and forecasts each target patch's representation. Meanwhile, the
+                EMA teacher <MathFormula tex="f_{\bar{\theta}}" /> encodes the <em>entire unmasked</em> image or video
+                under <code>torch.no_grad()</code>, and we slice out indices <MathFormula tex="B_m" /> for the loss.
+              </p>
+              <p>
+                Two subtle design choices make this work (cards below). First, <strong>large contiguous multi-block
+                masking</strong> defeats local neighbor interpolation, forcing genuine object-level prediction;{' '}
+                <strong>V-JEPA</strong> also swaps L2 for L1 (<MathFormula tex="p = 1" />) to stay robust under noisy
+                motion. Second, keeping <MathFormula tex="g_\phi" /> narrow (dim 384 vs. backbone 1024/1280) prevents
+                the predictor from memorizing shortcuts — pushing abstract semantics straight into{' '}
+                <MathFormula tex="f_\theta" />.
               </p>
             </>
           ),
@@ -1173,6 +1277,12 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
             'V-JEPA 2 (2025) pre-trains on >1M hours of video and post-trains V-JEPA 2-AC for real-robot MPC planning; V-JEPA 2.1 (2026) adds dense visible+masked loss and deep hierarchical layer supervision.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45, padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-sm)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+                <strong>Planning Terms:</strong> A <strong>world model</strong> predicts how environment state evolves
+                under actions. <strong>MPC</strong> (Model-Predictive Control) plans ahead by scoring candidate action
+                sequences and executing the best first step, then re-planning. <strong>CEM</strong> (Cross-Entropy
+                Method) iteratively samples and refines candidate action sequences minimizing latent goal distance.
+              </div>
               <div className="lab-grid-2" style={{ gap: '0.65rem' }}>
                 <div className="panel-box" style={{ borderColor: 'var(--teal)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
@@ -1209,10 +1319,20 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify exact cited metrics from the V-JEPA 2.1 abstract (arXiv:2603.14482): 7.71 mAP on Ego4D short-term
-                object-interaction anticipation, 40.8 Recall@5 on EPIC-KITCHENS action anticipation, 5.687 ATE on
-                TartanDrive navigation, 0.307 RMSE on NYUv2 linear-probe depth, 77.7 on Something-Something-V2, and a
-                20-point real-robot grasping success improvement over V-JEPA 2-AC.
+                Read the left card as a clean two-stage pipeline. <strong>V-JEPA 2</strong> first trains action-free on
+                over a million hours of internet video, acquiring intuitive physics (gravity, occlusion, momentum) at
+                scale. Then <strong>V-JEPA 2-AC</strong> (Action-Conditioned) freezes that backbone and post-trains a
+                compact autoregressive predictor on a small robot dataset (like Droid). At test time, given a goal image,
+                MPC with CEM samples candidate action sequences and picks whichever minimizes L1 distance to{' '}
+                <MathFormula tex="E(x_{\text{goal}})" /> — planning entirely in latent space without rendering pixels!
+              </p>
+              <p>
+                The right card covers <strong>V-JEPA 2.1</strong> (arXiv:2603.14482, 2026), which closes the dense
+                feature gap via three upgrades: supervising both visible and masked tokens, adding deep hierarchical
+                self-supervision across intermediate layers, and unifying image+video tokenization. Cited benchmark gains
+                include 77.7 on Something-Something-V2, 0.307 RMSE NYUv2 linear-probe depth, 7.71 mAP Ego4D, 40.8
+                Recall@5 EPIC-KITCHENS, 5.687 ATE TartanDrive, and a <strong>+20-pt real-robot grasping gain</strong>{' '}
+                over V-JEPA 2-AC — complementing photorealistic video diffusion simulators in <strong>Chapter 15</strong>.
               </p>
             </>
           ),
@@ -1314,9 +1434,19 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                Memorize that critical <strong>monitoring lesson</strong> from DINOv3: never gate a multi-million-dollar
-                vision SSL run on a single scalar loss or ImageNet top-1 probe alone! Track effective rank, prototype
-                entropy, outlier patch norms, and dense patch similarity drift simultaneously.
+                Walk left to right across the <code>SequenceDiagram</code> as a practical pre-launch checklist. Start
+                from your <strong>task contract</strong>: choose <strong>SigLIP 2</strong> when you need open-vocabulary
+                text alignment or a VLM vision tower; choose <strong>DINOv2/v3 + Registers</strong> for unmatched frozen
+                dense segmentation, depth, or 3D correspondence; choose <strong>V-JEPA 2 / 2.1</strong> for physical
+                dynamics and robot control. (And check the bottom-right card: when you have tight GPU budgets and safe
+                full fine-tuning in specialized domains like X-rays or radar, <strong>MAE</strong> still shines!)
+              </p>
+              <p>
+                Finally, memorize the <strong>monitoring rule</strong> from the last two diagram arrows and the loss
+                forensics card: never gate a multi-million-dollar SSL run on a single scalar loss or ImageNet top-1
+                probe alone. Stream <MathFormula tex="\mathrm{erank}(\Sigma)" />, teacher/student entropy,{' '}
+                <MathFormula tex="1/\tau" /> logit max, outlier patch norms, and dense patch evals together — catching
+                DINOv3-style dense degradation long before launch.
               </p>
             </>
           ),
@@ -1398,10 +1528,10 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
           notes: (
             <>
               <p>
-                This completes Chapter 8 — bridging first-principles information theory, hypersphere contrastive
-                geometry, collapse diagnostics, DINOv2/v3 dense perception, MAE efficiency, and 2025–2026 JEPA world
-                models. Next up: generative modeling (VAEs, Flows, Diffusion &amp; Flow Matching) where we explicitly
-                want to sample multimodal data distributions!
+                That completes Chapter 8 — from Shannon entropy and InfoNCE bounds through DINOv3, MAE, and V-JEPA 2.1
+                world models. Next up, <strong>Chapters 9–10</strong> (Normalizing Flows, VAEs, GANs, Diffusion &amp;
+                Flow Matching) flip the goal from discarding nuisance bits to sampling full multimodal data
+                distributions!
               </p>
             </>
           ),

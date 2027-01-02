@@ -186,13 +186,42 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           takeaway:
             'HTTP/2 multiplexing lets attackers land 20–30 requests inside one TCP segment (<0.4 ms jitter), breaking in-pod mutexes and non-atomic SELECT-then-UPDATE handlers.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <Fragment index={0}>
-                <Http2SinglePacketRaceSvg />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.5rem',
+                    }}
+                  >
+                    <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem' }}>
+                      <strong style={{ fontSize: '0.76rem', color: 'var(--danger)' }}>
+                        Concrete 2-Request TOCTOU Interleaving ($100 Balance)
+                      </strong>
+                      <code className="mono" style={{ display: 'block', fontSize: '0.68rem', marginTop: '0.2rem', lineHeight: 1.45, color: 'var(--text)' }}>
+                        0.0 ms · Req A: CHECK balance → reads $100 (&gt;= $100 OK)<br />
+                        0.2 ms · Req B: CHECK balance → reads $100 (&gt;= $100 OK)<br />
+                        0.8 ms · Req A: USE balance = $0, pays out $100<br />
+                        0.9 ms · Req B: USE balance = $0, pays out $100 (Total: $200!)
+                      </code>
+                    </div>
+                    <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem' }}>
+                      <strong style={{ fontSize: '0.76rem', color: 'var(--ok)' }}>
+                        Key Terms · Plain English
+                      </strong>
+                      <div style={{ fontSize: '0.71rem', color: 'var(--text-secondary)', marginTop: '0.18rem', lineHeight: 1.38 }}>
+                        <strong>HTTP/2 multiplexing:</strong> sends many requests as separate streams inside one TCP connection. <strong>END_STREAM:</strong> flag marking the last byte of a request. <strong>READ COMMITTED:</strong> default SQL mode where concurrent reads miss uncommitted writes. <strong>Pod:</strong> one running replica copy of your API server.
+                      </div>
+                    </div>
+                  </div>
+                  <Http2SinglePacketRaceSvg />
+                </div>
               </Fragment>
               <Fragment index={1}>
                 <Callout kind="pitfall" title="Why In-Memory Mutexes & Redis SETNX Alone Can Fail">
-                  An in-memory <code>threading.Lock()</code> or <code>Mutex</code> only serializes goroutines inside <em>one</em> pod, failing across auto-scaled Kubernetes replicas. Even naive Redis locks suffer TTL expiry races under GC pauses. Put the invariant inside the transactional store that owns the state: <code>UPDATE coupons SET used=true WHERE code=$1 AND used=false</code> plus a SQL <code>CHECK (balance &gt;= 0)</code> constraint makes negative balances or double-redemptions mathematically impossible.
+                  An in-memory <code>threading.Lock()</code> or <code>Mutex</code> only serializes work inside <em>one</em> server pod, failing completely across auto-scaled replicas. Even naive Redis locks suffer TTL expiry races under GC pauses. Put the invariant inside the transactional store that owns the state: <code>UPDATE coupons SET used=true WHERE code=$1 AND used=false</code> plus a SQL <code>CHECK (balance &gt;= 0)</code> constraint makes negative balances or double-redemptions mathematically impossible.
                 </Callout>
               </Fragment>
             </div>
@@ -200,7 +229,13 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           notes: (
             <div>
               <p>
-                <strong>James Kettle (Black Hat USA / DEF CON 31, 2023):</strong> Previously, remote attackers relied on 20 parallel TCP connections whose arrival times smeared over 10–80 ms of internet jitter. By sending 20 HTTP/2 requests without the <code>END_STREAM</code> flag, letting the server buffer them, and then flushing all 20 tiny final <code>DATA</code> frames inside a single TCP segment (or Nagle-batched packet), every stream enters the server&apos;s request workers within microseconds—turning &ldquo;unreachable&rdquo; 2 ms check-then-act windows into reliable exploits.
+                Read the tiny 4-line timeline in the top-left box first—it captures <strong>TOCTOU</strong> (<em>Time-of-Check to Time-of-Use</em>) in its purest form. Alice has <strong>$100</strong>. Request A checks the balance at 0.0 ms and sees $100 (allowed!). Before Request A finishes deducting the money, Request B arrives at 0.2 ms and <em>also</em> reads $100 (allowed!). Then both deduct and pay out $100—stealing <strong>$200</strong> from a $100 account. The exact same bug lets someone redeem a single-use $50 coupon eight times for $400 of credit.
+              </p>
+              <p>
+                Why did this suddenly become much easier to exploit in 2023? As researcher <strong>James Kettle</strong> showed at Black Hat USA / DEF CON 31, older HTTP/1.1 attacks used 20 separate network connections whose arrival times smeared over 10–80 ms of internet jitter. Walk through Panel A of the diagram: with <strong>HTTP/2 multiplexing</strong>, the attacker sends 20 incomplete requests down one connection (holding back the tiny <code>END_STREAM</code> flag), lets the server buffer them, and then releases all 20 final 1-byte frames inside a <em>single</em> TCP packet. Every request lands inside 0.4 milliseconds—reliably hitting the gap under default SQL <strong>READ COMMITTED</strong> isolation where concurrent queries only see already-committed rows.
+              </p>
+              <p>
+                Reveal the Pitfall callout and study Panel B for the real fix. An in-memory lock only pauses threads inside one server <strong>pod</strong> (one running container copy); Kubernetes happily routes half the requests to other pods. Move the guard into the database itself: an atomic conditional <code>UPDATE ... WHERE code=$1 AND used=false</code> grabs a row-level lock so exactly one winner updates the row while the other 19 match zero rows and fail cleanly.
               </p>
             </div>
           ),
@@ -222,51 +257,56 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           takeaway:
             'Secure webhook consumers verify HMAC-SHA256 over timestamp + raw_body using constant-time comparison, enforce a tight clock skew window (<= 5 min), and insert event_id into a UNIQUE idempotency table.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <Fragment index={0}>
-                <StateTrace
-                  title="Webhook Verification Failure Modes vs. Hardened Stripe-Style Pipeline"
-                  columns={['Verification Step', 'Broken Webhook', 'Hardened Webhook']}
-                  steps={[
-                    {
-                      label: '1. Body Canonicalization',
-                      summary: 'Compute HMAC over the exact wire bytes before JSON re-serialization alters whitespace or key order.',
-                      status: 'fault',
-                      state: {
-                        'Payload Input': 'JSON.stringify(req.body) -> key-order mismatch or bypass',
-                        'Signature Compare': 'sig === expected (timing leak!)',
-                        'Timestamp Window': 'Not checked -> valid forever',
-                        'Idempotency DB': 'None -> duplicate deliveries double-credit',
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                    <strong style={{ color: 'var(--accent)' }}>Plain-English Terms:</strong> A <strong>webhook</strong> is an HTTP callback a partner (like Stripe) sends to your API when an event happens. An <strong>HMAC</strong> (Hash-based Message Authentication Code) is a secret-keyed signature proving the body is genuine. A <strong>replay attack</strong> resends an old genuine message. An <strong>idempotency key</strong> (<code>event_id</code>) ensures duplicates only apply once.
+                  </div>
+                  <StateTrace
+                    title="Webhook Verification Failure Modes vs. Hardened Stripe-Style Pipeline"
+                    columns={['Verification Step', 'Broken Webhook', 'Hardened Webhook']}
+                    steps={[
+                      {
+                        label: '1. Body Canonicalization',
+                        summary: 'Compute HMAC over the exact wire bytes before JSON re-serialization alters whitespace or key order.',
+                        status: 'fault',
+                        state: {
+                          'Payload Input': 'JSON.stringify(req.body) -> key-order mismatch or bypass',
+                          'Signature Compare': 'sig === expected (timing leak!)',
+                          'Timestamp Window': 'Not checked -> valid forever',
+                          'Idempotency DB': 'None -> duplicate deliveries double-credit',
+                        },
                       },
-                    },
-                    {
-                      label: '2. Constant-Time + Timestamp',
-                      summary: 'Bind t=<unix_ts> into the signed message ("t.raw_body") and compare with hmac.compare_digest.',
-                      status: 'normal',
-                      state: {
-                        'Payload Input': 'Raw UTF-8 bytes from stream buffer',
-                        'Signature Compare': 'hmac.compare_digest(computed, header_v1)',
-                        'Timestamp Window': 'Reject if |now - t| > 300s (prevents old replays)',
-                        'Idempotency DB': 'Pending event_id deduplication',
+                      {
+                        label: '2. Constant-Time + Timestamp',
+                        summary: 'Bind t=<unix_ts> into the signed message ("t.raw_body") and compare with hmac.compare_digest.',
+                        status: 'normal',
+                        state: {
+                          'Payload Input': 'Raw UTF-8 bytes from stream buffer',
+                          'Signature Compare': 'hmac.compare_digest(computed, header_v1)',
+                          'Timestamp Window': 'Reject if |now - t| > 300s (prevents old replays)',
+                          'Idempotency DB': 'Pending event_id deduplication',
+                        },
                       },
-                    },
-                    {
-                      label: '3. Atomic Idempotency Claim',
-                      summary: 'Insert (event_id) into a PostgreSQL UNIQUE primary key inside the same DB transaction as fulfillment.',
-                      status: 'ok',
-                      state: {
-                        'Payload Input': 'Verified raw bytes',
-                        'Signature Compare': 'Constant-time HMAC-SHA256 OK',
-                        'Timestamp Window': 'Fresh (t within 5 min window)',
-                        'Idempotency DB': 'INSERT ... ON CONFLICT DO NOTHING -> 1x fulfillment!',
+                      {
+                        label: '3. Atomic Idempotency Claim',
+                        summary: 'Insert (event_id) into a PostgreSQL UNIQUE primary key inside the same DB transaction as fulfillment.',
+                        status: 'ok',
+                        state: {
+                          'Payload Input': 'Verified raw bytes',
+                          'Signature Compare': 'Constant-time HMAC-SHA256 OK',
+                          'Timestamp Window': 'Fresh (t within 5 min window)',
+                          'Idempotency DB': 'INSERT ... ON CONFLICT DO NOTHING -> 1x fulfillment!',
+                        },
                       },
-                    },
-                  ]}
-                />
+                    ]}
+                  />
+                </div>
               </Fragment>
               <Fragment index={1}>
-                <Callout kind="production" title="Postmortem Lesson: Replaying a Valid Signed Invoice Event">
-                  In real webhook incidents, teams verified <code>HMAC(secret, body)</code> correctly—yet attackers captured one legitimate <code>invoice.paid</code> webhook and replayed it 50 times (or concurrently via HTTP/2) because the signature never covered a timestamp and <code>event_id</code> lacked a database <code>UNIQUE</code> constraint. Binding <code>t</code> inside the MAC and deduplicating <code>event_id</code> atomically inside the fulfillment transaction closes both replay and parallel double-delivery.
+                <Callout kind="production" title="Timing Leaks & Replaying a Valid Signed Invoice Event">
+                  Ordinary string comparison (<code>==</code>) stops at the <em>first</em> wrong character (e.g., comparing <code>&quot;a3f9...&quot;</code> vs <code>&quot;b1c2...&quot;</code> exits after byte 0), leaking timing clues byte-by-byte. Use <code>hmac.compare_digest</code> (Python) or <code>crypto.timingSafeEqual</code> (Node) to inspect all 32 bytes in constant time. And always bind a timestamp <code>t</code> inside the MAC plus deduplicate <code>event_id</code> with a database <code>UNIQUE</code> constraint so a captured <code>invoice.paid</code> webhook cannot be replayed 50 times in parallel.
                 </Callout>
               </Fragment>
             </div>
@@ -274,7 +314,13 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice also the <code>==</code> timing trap: byte-by-byte string equality short-circuits on the first differing byte. Always use <code>crypto.timingSafeEqual</code> (Node.js) or <code>hmac.compare_digest</code> (Python) over fixed-length digests. And never parse JSON and re-serialize before computing the HMAC—verify against the exact raw request body bytes.
+                Read the quick definitions at the top: when a payment provider like Stripe sends a <strong>webhook</strong> saying &ldquo;invoice #42 is paid,&rdquo; anyone on the internet could try sending a fake copy to your endpoint. To prove the message came from Stripe, both sides share a secret key and compute an <strong>HMAC</strong> tag over the message.
+              </p>
+              <p>
+                Now step through the three stages of the <code>StateTrace</code> to see why verifying an HMAC naïvely still breaks in real postmortems. At <strong>Step 1</strong>, four mistakes pile up: re-serializing parsed JSON changes whitespace and key order; comparing signatures with <code>==</code> creates a <strong>timing side-channel</strong> (fast failure when byte 0 mismatches, slightly slower when byte 0 matches); omitting a timestamp lets a captured webhook stay valid forever; and skipping deduplication lets duplicate retries credit the customer twice.
+              </p>
+              <p>
+                <strong>Step 2</strong> fixes the first three: hash the exact raw wire bytes, include the Unix timestamp inside the signed text (<code>&quot;t.raw_body&quot;</code>) and reject anything older than 5 minutes (300 s), and compare tags with constant-time <code>hmac.compare_digest</code> so every mismatch takes identical CPU time. <strong>Step 3</strong> closes the parallel replay race by inserting the unique <code>event_id</code> (the <strong>idempotency key</strong>) inside the same database transaction as the wallet credit using <code>INSERT ... ON CONFLICT DO NOTHING</code>.
               </p>
             </div>
           ),
@@ -288,46 +334,51 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           takeaway:
             'Interprocedural Semgrep (Pro) and CodeQL track taint across helper functions, DTOs, and sanitizers in CI, paired with OpenAPI 3.1 strict gateways and zero-code formats like safetensors.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <Fragment index={0}>
-                <CodeWalkthrough
-                  title="Enforcing Source-to-Sink Taint Rules in CI with Semgrep Taint Mode"
-                  filename=".semgrep/api-taint-gates.yaml"
-                  language="bash"
-                  code={SEMGREP_TAINT_CI_CODE}
-                  steps={[
-                    {
-                      title: 'Declare Untrusted Taint Sources',
-                      lines: [7, 8, 9, 10],
-                      tag: 'SOURCES (⊤)',
-                      explanation:
-                        'Marks HTTP query parameters, raw bodies, and JSON payloads as tainted (⊤) upon entering request handlers.',
-                    },
-                    {
-                      title: 'Model Sink-Specific Safe Sanitizers',
-                      lines: [11, 12, 13],
-                      tag: 'BARRIERS (⊤ -> ⊥)',
-                      explanation:
-                        'Only verified safe loaders (safetensors.torch.load_file) or strict schema validators discharge taint along a dataflow edge.',
-                    },
-                    {
-                      title: 'Block Dangerous Sinks in Pull Requests',
-                      lines: [14, 15, 16, 17, 18],
-                      tag: 'SINKS & SARIF',
-                      explanation:
-                        'If any interprocedural path flows from source to pickle.loads, yaml.load, or render_template_string without passing a sanitizer, Semgrep exits non-zero and uploads SARIF findings.',
-                    },
-                  ]}
-                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                    <strong style={{ color: 'var(--accent)' }}>Plain-English Terms:</strong> <strong>Intraprocedural</strong> analysis stays inside one function; <strong>interprocedural</strong> analysis follows tainted data across helper functions and files. <strong>SARIF</strong> is a standard JSON report format for CI security alerts. <strong>OpenAPI 3.1</strong> is a strict machine-readable API contract listing allowed routes and JSON fields.
+                  </div>
+                  <CodeWalkthrough
+                    title="Enforcing Source-to-Sink Taint Rules in CI with Semgrep Taint Mode"
+                    filename=".semgrep/api-taint-gates.yaml"
+                    language="bash"
+                    code={SEMGREP_TAINT_CI_CODE}
+                    steps={[
+                      {
+                        title: 'Declare Untrusted Taint Sources',
+                        lines: [8, 9, 10, 11],
+                        tag: 'SOURCES (⊤)',
+                        explanation:
+                          'Marks HTTP query parameters, raw bodies, and JSON payloads as tainted (⊤) upon entering request handlers.',
+                      },
+                      {
+                        title: 'Model Sink-Specific Safe Sanitizers',
+                        lines: [12, 13, 14],
+                        tag: 'BARRIERS (⊤ -> ⊥)',
+                        explanation:
+                          'Only verified safe loaders (safetensors.torch.load_file) or strict schema validators discharge taint along a dataflow edge.',
+                      },
+                      {
+                        title: 'Block Dangerous Sinks in Pull Requests',
+                        lines: [15, 16, 17, 18, 19],
+                        tag: 'SINKS & SARIF',
+                        explanation:
+                          'If any interprocedural path flows from source to pickle.loads, yaml.load, or render_template_string without passing a sanitizer, Semgrep exits non-zero and uploads SARIF findings.',
+                      },
+                    ]}
+                  />
+                </div>
               </Fragment>
               <Fragment index={1}>
                 <Callout kind="research" title="Semgrep vs. CodeQL & Modern API Gateway Controls">
                   <ul style={{ margin: 0, paddingLeft: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
                     <li>
-                      <strong>CodeQL Global DataFlow (<code>DataFlow::ConfigSig</code>):</strong> Builds a relational AST/CFG/points-to database of the entire codebase, resolving cross-file class hierarchies, callbacks, and Spring/FastAPI annotations with high precision—ideal for deep nightly/PR security gates.
+                      <strong>CodeQL Global DataFlow (<code>DataFlow::ConfigSig</code>):</strong> Builds a searchable database of the whole codebase&apos;s AST and call graph, tracking taint across classes, callbacks, and web frameworks—ideal for deep pull-request and nightly security gates.
                     </li>
                     <li>
-                      <strong>2024–2026 Schema Gateways &amp; Safe Formats:</strong> Envoy + OpenAPI 3.1 validation (rejecting undocumented routes/extra fields before hitting backend pods), GraphQL persisted operations, and replacing Python <code>pickle</code> ML weights with HuggingFace <code>safetensors</code>.
+                      <strong>Schema Gateways &amp; Safe Formats:</strong> Envoy + OpenAPI 3.1 validation (rejecting undocumented routes and extra fields before traffic reaches backend pods), GraphQL persisted operations, and replacing Python <code>pickle</code> ML weights with HuggingFace <strong>safetensors</strong> (a flat tensor format holding zero executable code).
                     </li>
                   </ul>
                 </Callout>
@@ -337,7 +388,13 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           notes: (
             <div>
               <p>
-                Traditional regex grep rules generate massive alert fatigue because they flag <code>pickle.loads(INTERNAL_CONSTANT)</code> identically to <code>pickle.loads(req.data)</code>. Taint analysis eliminates false positives on constants while catching multi-hop flows where <code>req.data</code> is passed through three helper wrappers before reaching a sink.
+                Every rule you learned in Section 7.1 (Sources, Sanitizers, Sinks) turns directly into automated pull-request protection in this YAML file. Traditional regex grep rules cry wolf all day long because they flag <code>pickle.loads(TRUSTED_CONSTANT)</code> identically to <code>pickle.loads(request.data)</code>. <strong>Taint mode</strong> ignores constants and catches real multi-hop bugs where untrusted input passes through three helper functions before hitting a dangerous sink.
+              </p>
+              <p>
+                Step through the three highlighted blocks in <code>.semgrep/api-taint-gates.yaml</code>. Lines 8–11 list the <strong>Sources</strong>—every HTTP entry point that introduces untrusted data (⊤). Lines 12–14 list the <strong>Sanitizers</strong> (barriers) that legitimately neutralize taint, such as loading ML weights with zero-code <code>safetensors</code> or validating JSON through a strict Pydantic model. Lines 15–19 list the forbidden <strong>Sinks</strong> and the CI command that emits a <strong>SARIF</strong> report (the standard JSON alert format understood by GitHub code scanning) and fails the pull request if any un-sanitized path exists.
+              </p>
+              <p>
+                Finally, read the Research callout comparing Semgrep with <strong>CodeQL</strong>. Semgrep runs fast on every pull request with readable YAML rules; CodeQL builds a deeper whole-program database for complex <strong>interprocedural</strong> flows across classes and files. Pair both static gates with runtime OpenAPI 3.1 schema gateways so undocumented routes and extra JSON fields are rejected at the door.
               </p>
             </div>
           ),
@@ -363,7 +420,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           takeaway:
             'A Staff-grade API audit verifies five invariants on every route: closed schema parsing, principal-bound AuthZ, zero unsafe deserializers, DB-enforced atomicity, and automated CI taint gates.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <StateTrace
                   title="Staff / Principal Engineer 5-Point API Security Audit Matrix"
@@ -424,7 +481,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
               </Fragment>
               <Fragment index={1}>
                 <Callout kind="production" title="Observability Signals for Live API Abuse">
-                  Alert on spikes in <code>403/404</code> cross-tenant object-ID scans (BOLA enumeration), duplicate <code>Idempotency-Key</code> collisions or SQL serialization failures (<code>40001</code>) from race probes, and GraphQL query-complexity rejections—routing high-confidence abuse telemetry directly into Chapter 11 SIEM/SOAR pipelines.
+                  Alert on spikes in <code>403/404</code> cross-tenant object-ID scans (BOLA enumeration), duplicate <code>Idempotency-Key</code> collisions or SQL serialization failures (error code <code>40001</code>, meaning the database aborted a conflicting concurrent transaction), and GraphQL query-complexity rejections—routing high-confidence abuse telemetry directly into centralized security logging and automated incident-response dashboards (<strong>SIEM/SOAR</strong>). Note: <strong>Zanzibar</strong> (relationship-based) and <strong>OPA</strong> (Open Policy Agent, policy-as-code) are centralized permission engines that keep AuthZ rules consistent across microservices.
                 </Callout>
               </Fragment>
             </div>
@@ -432,7 +489,13 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           notes: (
             <div>
               <p>
-                During design reviews, ask one piercing question for every new endpoint: &ldquo;If an authenticated attacker sends 20 identical requests in one TCP packet with arbitrary JSON keys and swapped object IDs, which exact line of database SQL or schema validation makes fraud impossible?&rdquo; If the answer is &ldquo;the frontend wouldn&apos;t send that&rdquo; or &ldquo;our WAF blocks it,&rdquo; you have found a P0 API vulnerability.
+                Think of this 5-point matrix as a reusable design-review checklist you can bring to any real engineering team. Step through each row and pay attention to all three fields: the <strong>Red Flag</strong> (what makes you stop and look closer), the <strong>Required Control</strong> (the structural invariant that closes the bug), and the <strong>Verification</strong> step (the automated test proving the control actually works).
+              </p>
+              <p>
+                During a real design review, keep one piercing question in your pocket for every new endpoint: <em>&ldquo;If a logged-in attacker fires 20 copies of this request inside one TCP packet, with swapped object IDs and extra JSON keys, which exact line of schema validation or SQL makes fraud impossible?&rdquo;</em> If the answer is &ldquo;our frontend never sends that&rdquo; or &ldquo;our regex WAF catches it,&rdquo; you have uncovered a critical API vulnerability before it ships.
+              </p>
+              <p>
+                Reveal the Production callout for the final layer: runtime observability. Even with strict controls, you want alerts firing when someone probes hundreds of sequential order IDs (<code>403/404</code> spikes), hammers an endpoint with duplicate idempotency keys or SQL <code>40001</code> race conflicts, or triggers GraphQL cost rejections—sending those signals straight to your centralized security monitoring dashboards (SIEM/SOAR).
               </p>
             </div>
           ),
@@ -448,7 +511,10 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           notes: (
             <div>
               <p>
-                Explore all five presets starting from Step 0: compare Python <code>pickle</code> / JS <code>__proto__</code> gadget execution against duplicate-key JSON WAF bypasses, BOLA + Mass Assignment, HTTP/2 Single-Packet coupon double-spends, and the hardened stack with atomic SQL + OpenAPI strict DTOs.
+                This interactive lab uses the <strong>Predict–Observe–Explain (POE)</strong> method so you actively test your intuition before seeing the answer. For each scenario, the lab starts at <strong>Step 1 (Boundary &amp; Input)</strong> with downstream stages hidden. First read the scenario title, taint/spec tag, and first stage box, then click your prediction button—either <strong>Exploited / Bypassed</strong> or <strong>Blocked by Structural Guard</strong>.
+              </p>
+              <p>
+                Use <strong>Next</strong> to walk stage by stage through Parse/Dispatch, Sink/State Check, and the final Verdict &amp; Audit bar, reading the live telemetry panel at the bottom of the diagram as each row unlocks. Start in <strong>Mode A (Deserialization &amp; Parsers)</strong> to compare Python <code>pickle</code> / JS <code>__proto__</code> gadget execution against a duplicate-key JSON parser differential that slips right past a WAF. Then switch to <strong>Mode B (BOLA &amp; H2 TOCTOU Races)</strong> to trace BOLA + Mass Assignment, an HTTP/2 single-packet coupon double-spend, and finally Preset 5 (Hardened API + Atomic DB) to verify how strict schemas, principal-bound SQL, and atomic conditional updates turn 20 racing requests into 1 success and 19 clean <code>409 Conflict</code> responses.
               </p>
             </div>
           ),
@@ -489,7 +555,10 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice how cleanly this connects back to database concurrency control: application-tier locks do not span distributed replicas, whereas row-level locks on an atomic conditional <code>UPDATE</code> or a <code>UNIQUE</code> idempotency index enforce linearizability at the source of truth.
+                Notice the two separate clues in the scenario: it is a <strong>multi-pod</strong> FastAPI service, and it relies on an in-process <code>asyncio.Lock</code>. An in-memory lock only pauses coroutines sharing that single Python process; it cannot stop Pod 2, Pod 3, and Pod 4 from all reading <code>used = false</code> at the exact same millisecond under an HTTP/2 Single-Packet Attack. Replacing the separate <code>SELECT</code>-then-<code>UPDATE</code> with a single atomic conditional <code>UPDATE promos SET used=true WHERE code=$1 AND used=false RETURNING id</code> forces PostgreSQL to lock the row and award the $50 promo to exactly one request. That makes <strong>Option D</strong> right.
+              </p>
+              <p>
+                Check the distractors: <strong>Option A</strong> is false—HTTP/2 validates every stream&apos;s headers identically and never skips JWT checks. <strong>Option B</strong> is false—an <code>asyncio.Lock</code> does not hang database connections or invent 504 credits. <strong>Option C</strong> mixes up two unrelated defenses—regex WAF rules for duplicate JSON keys have nothing to do with concurrent HTTP/2 frames hitting a database race.
               </p>
             </div>
           ),

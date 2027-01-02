@@ -80,7 +80,7 @@ const PRESETS: Record<PresetId, DistributionPreset> = {
     stepSummaries: [
       'Inspect bimodal P (peaks 0.45 at A and D) vs. unimodal Q (0.80 at A, only 0.05 at D). Both distributions have full positive support. Predict which KL direction is larger.',
       'Pointwise surprisal at D: P emits D 45% of the time (-log2 P(D) = 1.15 bits), whereas Q expects D only 5% of the time (-log2 Q(D) = 4.32 bits).',
-      'Forward KL D_KL(P || Q) weights D by P(D) = 0.45, adding 0.45 * 3.17 = +1.426 bits there to reach 1.003 bits total (H(P, Q) = 2.472 bits).',
+      'Forward KL D_KL(P || Q) weights D by P(D) = 0.45 (+1.426 bits), while A (-0.374) and B (-0.050) partially offset it to yield 1.003 bits total (H(P, Q) = 2.472 bits).',
       'Reverse KL D_KL(Q || P) weights D by Q(D) = 0.05, paying only 0.606 bits total! Thus D_KL(P || Q) = 1.003 > D_KL(Q || P) = 0.606 bits.',
     ],
     verdictDetail: 'Forward KL (1.003 bits) > Reverse KL (0.606 bits): forward KL forces mode covering; reverse KL tolerates dropped modes.',
@@ -320,7 +320,7 @@ export function EntropyKlDivergenceLab() {
               {preset.title}
             </strong>
             <span className="mono" style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>
-              Alphabet 𝒳 = &#123;A, B, C, D&#125; · Base-2 logarithm (bits/symbol)
+              {'Alphabet 𝒳 = {A, B, C, D} · Base-2 logarithm (bits/symbol)'}
             </span>
           </div>
 
@@ -359,7 +359,7 @@ export function EntropyKlDivergenceLab() {
             <line x1="34" y1={baselineY} x2="488" y2={baselineY} stroke="var(--border-strong)" strokeWidth="1.4" />
 
             {preset.symbols.map((sym, idx) => {
-              const groupCenter = 92 + idx * 110;
+              const groupCenter = 86 + idx * 112;
               const pVal = preset.p[idx];
               const qVal = preset.q[idx];
               const pBarH = Math.max(2, pVal * maxBarH);
@@ -436,9 +436,9 @@ export function EntropyKlDivergenceLab() {
                   {showSurprisal ? (
                     <g>
                       <rect
-                        x={groupCenter - 45}
+                        x={groupCenter - 49}
                         y={baselineY + 25}
-                        width="90"
+                        width="98"
                         height="34"
                         rx="5"
                         fill={isBlindSpot ? 'var(--danger-soft)' : 'var(--bg-subtle)'}

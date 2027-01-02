@@ -216,7 +216,8 @@ export const tls13AndNoiseTopic: Topic = {
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     If an endpoint&apos;s <strong>long-term private key</strong> leaks today,{' '}
                     <strong>past recorded ciphertexts stay undecryptable</strong> because session keys derived from
-                    erased ephemeral ECDHE secrets cannot be recomputed.
+                    erased ephemeral <strong>ECDHE</strong> (<em>Elliptic-Curve Diffie–Hellman Ephemeral</em>) secrets
+                    cannot be recomputed.
                   </div>
                 </div>
 
@@ -241,7 +242,8 @@ export const tls13AndNoiseTopic: Topic = {
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <li>
                         <strong>Zero Forward Secrecy:</strong> Client encrypted 48-byte <code>PremasterSecret</code>{' '}
-                        under server&apos;s static RSA key—one stolen cert key unlocks years of captured PCAPs.
+                        under server&apos;s static RSA key—one stolen cert key unlocks years of captured{' '}
+                        <strong>PCAPs</strong> (<em>packet captures</em>).
                       </li>
                       <li>
                         <strong>Bleichenbacher &amp; ROBOT:</strong> PKCS#1 v1.5 decryption error timing leaked secrets.
@@ -375,13 +377,17 @@ export const tls13AndNoiseTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the privacy improvement over TLS 1.2: because <code>ServerHello</code> carries the server&apos;s{' '}
-                <code>key_share</code>, both endpoints have the ECDHE shared secret right after flight 1. That lets the
-                server encrypt <code>Certificate</code> (hiding server/client identities from passive eavesdroppers) and{' '}
-                <code>EncryptedExtensions</code> (hiding ALPN like <code>h2</code>).
+                <strong>Walk through the 5-step TLS 1.3 sequence diagram top to bottom:</strong> Because the client
+                optimistically includes its <code>X25519</code> ephemeral public key (<code>key_share</code>) inside
+                <code>ClientHello</code>, both sides finish ECDHE after just <strong>1 RTT</strong> (<em>Round-Trip
+                Time</em>). Notice what gets encrypted inside square brackets on flight 2: <code>Certificate</code>,{' '}
+                <code>CertificateVerify</code>, and <code>EncryptedExtensions</code> (including <strong>ALPN</strong>,{' '}
+                <em>Application-Layer Protocol Negotiation</em>, such as <code>h2</code>).
               </p>
               <p>
-                Only SNI in plaintext <code>ClientHello</code> remains visible unless Encrypted Client Hello (ECH) is used.
+                Only <strong>SNI</strong> (<em>Server Name Indication</em>, the destination hostname) inside the
+                initial plaintext <code>ClientHello</code> remains visible to passive sniffers unless{' '}
+                <strong>ECH</strong> (<em>Encrypted Client Hello</em>) is enabled.
               </p>
             </>
           ),
@@ -398,8 +404,8 @@ export const tls13AndNoiseTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                 Each stage feeds an optional <strong>Pre-Shared Key (PSK)</strong>, ephemeral <code>ECDHE</code>, or
-                zero IKM into <code>HKDF-Extract</code>, keeping resumption keys, handshake encryption, and app traffic
-                strictly isolated.
+                zero <strong>IKM</strong> (<em>Input Keying Material</em>) into <code>HKDF-Extract</code>, keeping
+                resumption keys, handshake encryption, and app traffic strictly isolated.
               </div>
               <Tls13KeyScheduleSvg />
 
@@ -421,11 +427,13 @@ export const tls13AndNoiseTopic: Topic = {
           notes: (
             <>
               <p>
-                Why three stages instead of feeding <code>PSK || ECDHE</code> into a single HKDF call? Modularity!
-                Even when a connection uses no PSK (setting PSK to <code>0^HashLen</code>), the state machine runs the
-                exact same <code>Early -&gt; Handshake -&gt; Master</code> pipeline. When a PSK <em>is</em> present
-                (session resumption), <code>Early Secret</code> derives <code>binder_key</code> to authenticate the PSK
-                inside <code>ClientHello</code> before any ECDHE key arrives.
+                <strong>Walk through the 3-row key-schedule diagram from top to bottom:</strong> Read left-to-right on
+                each row (<em>IKM → HKDF-Extract → Traffic Secrets</em>). Row 1 (<strong>Early Secret</strong>, blue)
+                absorbs an optional resumed <code>PSK</code> (or all zeros) to derive <code>binder_key</code> and{' '}
+                <code>0-RTT</code> early-data keys. Row 2 (<strong>Handshake Secret</strong>, teal) mixes the fresh{' '}
+                <code>ECDHE</code> shared secret to encrypt certificates and handshake messages. Row 3 (
+                <strong>Master Secret</strong>, green) absorbs zero IKM solely to produce clean application traffic keys
+                (<code>c_ap_traffic</code> / <code>s_ap_traffic</code>) and resumption tickets.
               </p>
               <p>
                 Once <code>Master Secret</code> is derived, per-record traffic keys <code>(key, iv)</code> are expanded
@@ -572,9 +580,13 @@ export const tls13AndNoiseTopic: Topic = {
           notes: (
             <>
               <p>
-                Every production deployment enabling TLS 1.3 0-RTT must enforce strict HTTP-level idempotency (allowing
-                0-RTT only on safe <code>GET</code>/<code>HEAD</code> requests or responding with HTTP{' '}
-                <code>425 Too Early</code>).
+                <strong>How to read this retrieval check:</strong> Trace the timing of the first flight. Because{' '}
+                <strong>0-RTT</strong> (<em>Zero Round-Trip Time</em>) early data leaves the client <em>before</em> the
+                server ever answers with a fresh <code>ServerHello.key_share</code>, its traffic key{' '}
+                <code>c_e_traffic</code> depends only on the cached PSK and client data. Any{' '}
+                <strong>POP</strong> (<em>Point of Presence</em>) sharing the ticket encryption key (<code>STEK</code>)
+                will decrypt a replayed flight identically—so production deployments must allow 0-RTT strictly on safe,
+                idempotent <code>GET</code>/<code>HEAD</code> requests or answer with HTTP <code>425 Too Early</code>.
               </p>
             </>
           ),
@@ -739,10 +751,18 @@ export const tls13AndNoiseTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the simplicity compared to TLS 1.3: Noise has no ASN.1 parser, no X.509 certificate chains, no
-                cipher-suite negotiation tables, and no separate <code>Finished</code> HMAC message. The entire
-                cryptographic state fits in ~100 bytes of fixed memory (<code>ck</code>, <code>h</code>, <code>k</code>,{' '}
-                <code>n</code>).
+                <strong>Walk through the 5 SymmetricState transitions top to bottom:</strong> Step 1 hashes the exact
+                protocol name string into both <code>h_0</code> (transcript hash) and <code>ck_0</code> (chaining key)
+                so mismatched patterns never interoperate. Step 2 (<code>MixHash</code>) folds every cleartext byte into{' '}
+                <code>h</code>. Step 3 (<code>MixKey</code>) ratchets <code>ck</code> via HKDF on every DH token to
+                output a fresh AEAD key <code>k</code>. Step 4 (<code>EncryptAndHash</code>) passes <code>h_t</code>{' '}
+                as AEAD Associated Data—implicitly verifying the entire transcript without a separate{' '}
+                <code>Finished</code> message! Step 5 (<code>Split</code>) emits bidirectional transport keys and erases
+                handshake state.
+              </p>
+              <p>
+                Compare that simplicity to TLS 1.3: Noise needs no <code>ASN.1</code> parser, no X.509 certificate
+                chains, and no negotiation tables—its entire cryptographic state fits in ~100 bytes.
               </p>
             </>
           ),
@@ -897,9 +917,13 @@ export const tls13AndNoiseTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the symmetry between WireGuard&apos;s cookie mechanism and QUIC&apos;s Retry packet: both
-                convert an asymmetric CPU amplification attack into a cheap symmetric return-routability proof without
-                allocating server memory.
+                <strong>How to read this retrieval check:</strong> Trace the CPU cost asymmetry of UDP floods: running a
+                Curve25519 scalar multiplication per spoofed packet lets an attacker pin 100% of kernel CPU. WireGuard
+                flips the asymmetry in two cheap symmetric steps: first it checks <code>mac1</code> (keyed by the
+                responder&apos;s public key, dropping blind scanners silently); under load, it answers with a stateless
+                HMAC cookie derived from <code>(secret_2min, src_IP:port)</code>. Like QUIC&apos;s <code>Retry</code>{' '}
+                packet, this requires zero per-client memory allocation until the peer proves return-routability by
+                echoing <code>mac2</code>!
               </p>
             </>
           ),

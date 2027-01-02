@@ -65,15 +65,21 @@ function RocVsPrImbalanceSvg() {
       <rect x="470" y="60" width="144" height="120" fill="var(--bg-subtle)" stroke="var(--border)" />
       {/* Balanced 50% PR curve (top) */}
       <path d="M 470 62 Q 584 68, 614 122" fill="none" stroke="var(--ok)" strokeWidth="2.1" strokeDasharray="4 2" />
-      <text x="536" y="79" fontSize="8.8" fontWeight="700" fill="var(--ok)">
-        π = 50% (PR-AUC ~0.96)
+      <text x="540" y="90" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--ok)">
+        π = 50%
+      </text>
+      <text x="540" y="101" textAnchor="middle" fontSize="7.8" fontWeight="600" fill="var(--ok)">
+        (PR-AUC ≈ 0.96)
       </text>
 
       {/* Imbalanced 0.1% PR curve (crashes low) */}
       <path d="M 470 76 Q 486 156, 614 176" fill="none" stroke="var(--danger)" strokeWidth="2.6" />
       <circle cx="585" cy="173" r="5" fill="var(--warn)" stroke="#ffffff" strokeWidth="1.4" />
-      <text x="548" y="156" fontSize="8.8" fontWeight="700" fill="var(--danger)">
-        π = 0.1% (PR-AUC ~0.19)
+      <text x="550" y="143" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--danger)">
+        π = 0.1%
+      </text>
+      <text x="550" y="154" textAnchor="middle" fontSize="7.8" fontWeight="600" fill="var(--danger)">
+        (PR-AUC ≈ 0.19)
       </text>
 
       <text x="542" y="197" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
@@ -141,19 +147,19 @@ function FeatureStoreArchitectureSvg() {
       </text>
 
       {/* Arrows into Transform */}
-      <line x1="168" y1="64" x2="212" y2="96" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#fs-arr)" />
-      <line x1="168" y1="162" x2="212" y2="128" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#fs-arr)" />
+      <line x1="168" y1="64" x2="206" y2="96" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#fs-arr)" />
+      <line x1="168" y1="162" x2="206" y2="128" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#fs-arr)" />
 
       {/* Center: Shared Feature Registry & Transform */}
-      <rect x="218" y="42" width="176" height="144" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.7" />
+      <rect x="212" y="42" width="188" height="144" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.7" />
       <text x="306" y="68" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--purple)">
         Unified Feature Registry
       </text>
       <text x="306" y="86" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
         Single transform code path
       </text>
-      <rect x="234" y="98" width="144" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="306" y="115" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="222" y="98" width="168" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="306" y="115" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Flink / Spark / Shared Code
       </text>
       <text x="306" y="130" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
@@ -164,8 +170,8 @@ function FeatureStoreArchitectureSvg() {
       </text>
 
       {/* Dual write arrows */}
-      <line x1="394" y1="84" x2="442" y2="62" stroke="var(--accent)" strokeWidth="1.9" markerEnd="url(#fs-arr)" />
-      <line x1="394" y1="142" x2="442" y2="164" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#fs-arr-ok)" />
+      <line x1="400" y1="84" x2="442" y2="62" stroke="var(--accent)" strokeWidth="1.9" markerEnd="url(#fs-arr)" />
+      <line x1="400" y1="142" x2="442" y2="164" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#fs-arr-ok)" />
 
       {/* Top Right: Offline Store */}
       <rect x="448" y="18" width="184" height="88" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
@@ -187,7 +193,7 @@ function FeatureStoreArchitectureSvg() {
       <text x="540" y="142" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
         Online Store (Low-Latency)
       </text>
-      <text x="540" y="159" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="540" y="159" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
         Redis / DynamoDB (Time-to-Live)
       </text>
       <text x="540" y="176" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
@@ -395,7 +401,10 @@ export const productionEvaluationAndMlopsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Base Rate Multiplier (1 − π) / π</div>
+                    <div className="panel-box-title">
+                      1. Base Rate Multiplier (1 − <span style={{ textTransform: 'none' }}>π</span>) /{' '}
+                      <span style={{ textTransform: 'none' }}>π</span>
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       At positive prevalence <MathFormula tex="\pi = 0.001" />, negative instances outnumber positives by{' '}
                       <strong>999 : 1</strong>. A tiny <strong>2.0% False Positive Rate (FPR)</strong> on{' '}
@@ -535,7 +544,7 @@ export const productionEvaluationAndMlopsTopic: Topic = {
                   {
                     label: 'Partition Predictions Into M Confidence Bins B₁..B_M',
                     tex: '\\text{ECE} = \\sum_{m=1}^{M} \\frac{|B_m|}{n} \\left|\\, \\text{acc}(B_m) - \\text{conf}(B_m) \\,\\right|',
-                    note: 'Perfect calibration satisfies acc(B_m) = conf(B_m) on the y = x reliability diagonal. Deep Neural Networks (DNNs) without calibration are notoriously overconfident (Guo et al., ICML 2017).',
+                    note: 'Perfect calibration satisfies acc(B_m) = conf(B_m) on the y = x reliability diagonal. Deep Neural Networks (DNNs) without calibration are notoriously overconfident (Guo et al., ICML 2017). Check alongside Brier Score — mean squared probability error (p − y)².',
                   },
                   {
                     label: 'Parametric Fix: Platt Scaling (2 Params) & Temperature Scaling (1 Param)',
@@ -653,9 +662,29 @@ export const productionEvaluationAndMlopsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option A gets two facts backwards: monotonic scaling preserves rank order (ROC-AUC unchanged)
-                and the asymmetric cost matrix sets <MathFormula tex="\tau^* = 0.0291" />, not <MathFormula tex="0.50" />.
+                <strong>Option D is correct</strong> because dividing every logit by a positive constant{' '}
+                <MathFormula tex="T^* = 1.9 &gt; 0" /> and applying the sigmoid is a strictly increasing (monotonic)
+                transformation. If transaction A outscored transaction B before scaling, it still outscores B after
+                scaling—so rank-based metrics (ROC-AUC and PR-AUC) stay 100% identical. Meanwhile, softening
+                overconfident logits aligns predicted probabilities with true event rates, cutting ECE so the Bayes
+                cost threshold <MathFormula tex="\tau^* = 15 / (15 + 500) \approx 0.0291" /> triggers at the right
+                dollar-optimal point.
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A fails:</strong> It gets two core facts backwards: monotonic scaling never lowers
+                  ROC-AUC, and asymmetric costs (<MathFormula tex="\$500" /> vs. <MathFormula tex="\$15" />) make{' '}
+                  <MathFormula tex="\tau = 0.50" /> far too conservative.
+                </li>
+                <li>
+                  <strong>Why Option B fails:</strong> Post-hoc scaling cannot improve pairwise ordering (so ROC-AUC
+                  cannot jump to 0.99), and PR-AUC is unchanged because rank order is unchanged.
+                </li>
+                <li>
+                  <strong>Why Option C fails:</strong> Temperature scaling shifts <em>every</em> prediction toward 0.5
+                  (not just negatives) and directly reduces ECE when tuned on a held-out calibration split.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -711,8 +740,9 @@ export const productionEvaluationAndMlopsTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       (1) <strong>Code Divergence:</strong> offline Python/pandas pipeline vs. online Go/Java
                       reimplementation; (2) <strong>Semantic Drift:</strong> Coordinated Universal Time (UTC) vs.
-                      local midnight windows or missing-value imputation (`0` vs. `NaN`); (3) <strong>Leakage:</strong>{' '}
-                      backfilling training rows with future entity state!
+                      local midnight windows, missing-value imputation (<code>0</code> vs. <code>NaN</code>), or stale{' '}
+                      <strong>CDC</strong> (Change Data Capture — streaming database row updates) feeds; (3){' '}
+                      <strong>Leakage:</strong> backfilling training rows with future entity state!
                     </p>
                   </div>
                 </Fragment>
@@ -888,10 +918,32 @@ ORDER BY l.label_ts ASC;`}
           notes: (
             <>
               <p>
-                Serve-time feature logging has one operational caveat: you still need offline <code>ASOF</code>{' '}
-                backfills whenever you invent a <em>brand-new feature</em> that was not yet logged in production 6 months
-                ago—so mature ML platforms combine <strong>both</strong> unified offline/online feature views AND
-                serve-time feature logging for established features.
+                Walk through the two-step forensic <code>StateTrace</code> above for <code>tx_id = 98412</code> to see
+                how subtle infrastructure bugs masquerade as model degradation:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 — Healthy Baseline Match:</strong> Both the offline Spark/Iceberg job and the online
+                  Go + Redis serving path execute the same versioned feature view in UTC with <code>float64</code>{' '}
+                  precision. Every feature aligns bit-for-bit: <code>tx_count_24h = 4</code>,{' '}
+                  <code>avg_spend_30d = $142.50</code> (<MathFormula tex="\Delta = \$0.00" />), and{' '}
+                  <code>account_age_days = 184</code>.
+                </li>
+                <li>
+                  <strong>Step 2 — Skew Incident Detected:</strong> Two independent production bugs strike at once.
+                  First, a 40-minute CDC (Change Data Capture — streaming database row updates) lag leaves Redis
+                  reporting <code>tx_count_24h = 2</code> while the true offline count surged to <code>11</code> during
+                  a fraud burst. Second, the Go serving code casts <code>avg_spend_30d</code> to an integer and switches
+                  to local timezone midnight boundaries (<code>$142</code> vs. <code>$142.50</code>). Combined, the
+                  predicted fraud score collapses from <code>0.89</code> to <code>0.14</code>—missing live fraud without
+                  throwing a single HTTP 500 error!
+                </li>
+              </ol>
+              <p>
+                <strong>One operational caveat on Serve-Time Feature Logging:</strong> Logged served vectors eliminate
+                skew for every <em>existing</em> feature, yet you still need offline <code>ASOF</code> backfills
+                whenever you invent a brand-new feature that was not yet logged 6 months ago. Mature ML platforms keep{' '}
+                <strong>both</strong> unified feature views and serve-time feature logging.
               </p>
             </>
           ),
@@ -937,9 +989,32 @@ ORDER BY l.label_ts ASC;`}
           notes: (
             <>
               <p>
-                Every Staff ML engineer treats sudden, suspiciously high offline metrics (e.g. PR-AUC jumping from 0.72
-                to 0.97 after adding one new table join) as a <strong>future leakage red alert</strong> until verified
-                with <code>ASOF</code> timestamp invariants.
+                <strong>Option A is correct</strong> because joining strictly on <code>user_id</code> with no timestamp
+                condition attaches future rows—such as post-cancellation support tickets or zero logins from months
+                later—directly onto Jan–Jun training labels. The model learns to cheat using future outcomes that do not
+                exist at serving time. Enforcing <code>f.feature_ts &lt;= l.label_ts</code> via a SQL{' '}
+                <code>ASOF LEFT JOIN</code> guarantees causal point-in-time parity.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Option B fails:</strong> Redis stores only the latest online state with short TTLs for
+                  low-latency serving; running batch training directly on Redis would worsen future leakage and crush
+                  production serving latency.
+                </li>
+                <li>
+                  <strong>Why Option C fails:</strong> Table joins do not inflate a model’s VC dimension, and switching
+                  from PR-AUC to Accuracy only hides minority-class errors under imbalance.
+                </li>
+                <li>
+                  <strong>Why Option D fails:</strong> Temperature scaling only recalibrates output probabilities—it
+                  cannot fix corrupted, time-leaked input features (and <MathFormula tex="T = 0.1" /> would actually
+                  make logits 10× more overconfident!).
+                </li>
+              </ul>
+              <p>
+                As a Staff ML rule of thumb: treat any sudden, suspiciously huge offline PR-AUC jump (e.g., 0.72 → 0.97)
+                after adding a new table join as a <strong>future leakage red alert</strong> until <code>ASOF</code>{' '}
+                timestamp invariants pass.
               </p>
             </>
           ),
@@ -1105,7 +1180,7 @@ ks_stat, ks_pval = ks_2samp(train_sample, live_sample)
                   lines: [12, 13, 14],
                   tag: 'Staff Diagnostic',
                   explanation:
-                    'Kolmogorov–Smirnov (KS) statistic D measures max CDF gap sup|F_prod - F_base|. At n = 1,000,000 live requests, even a harmless 0.004 shift yields p < 10⁻¹², paging on-call constantly! Always threshold effect size (D >= 0.05 or PSI >= 0.25), not p-values.',
+                    'Kolmogorov–Smirnov (KS) statistic D measures max CDF gap sup|F_prod - F_base|. At n = 1,000,000 live requests, even a harmless 0.004 shift yields p < 10⁻¹², paging on-call constantly! Always threshold effect size (D >= 0.05 or PSI >= 0.25), not p-values. For high-dim embeddings, track Maximum Mean Discrepancy (MMD — distribution distance using kernel similarities).',
                 },
               ]}
             />
@@ -1170,9 +1245,10 @@ ks_stat, ks_pval = ks_2samp(train_sample, live_sample)
                       2. Champion / Challenger Bandits
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Instead of fixed 50/50 A/B splits wasting regret on weaker models, Thompson Sampling / Upper
-                      Confidence Bound contextual bandits shift live traffic dynamically toward the higher-reward
-                      Challenger while maintaining small holdout exploration for unbiased causal evals.
+                      Instead of fixed 50/50 A/B splits wasting regret on weaker models,{' '}
+                      <strong>Thompson Sampling / UCB</strong> (Upper Confidence Bound — explore–exploit bandits) shift
+                      live traffic dynamically toward the higher-reward Challenger while maintaining small holdout
+                      exploration for unbiased causal evals.
                     </p>
                   </div>
                 </Fragment>
@@ -1184,8 +1260,8 @@ ks_stat, ks_pval = ks_2samp(train_sample, live_sample)
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Never auto-deploy blind scheduled retrains! Pin{' '}
                       <code>(git_sha, iceberg_snapshot, feature_view_v)</code> in the Model Registry, require beating
-                      Champion on <strong>sliced PR-AUC, ECE &amp; business cost</strong>, and auto-revert if Canary
-                      guardrails breach!
+                      Champion on <strong>sliced PR-AUC, ECE &amp; business cost</strong>; gate streaming KPIs with{' '}
+                      <strong>SPRT</strong> (Sequential Probability Ratio Test) and auto-revert on Canary SLO breach!
                     </p>
                   </div>
                 </Fragment>
@@ -1302,6 +1378,33 @@ ks_stat, ks_pval = ks_2samp(train_sample, live_sample)
           ),
           notes: (
             <>
+              <p>
+                <strong>Option B is correct</strong> because it separates statistical noise at scale from true
+                distribution shift. At <MathFormula tex="n = 1.2\text{M}" /> requests/hour, even a trivial{' '}
+                <MathFormula tex="D = 0.005" /> CDF wobble pushes KS <MathFormula tex="p" />-values far below{' '}
+                <MathFormula tex="10^{-10}" />; checking effect size (<MathFormula tex="\text{PSI} = 0.012 \ll 0.25" />)
+                correctly dismisses Event (1) as benign noise. Event (2), however, breaks <MathFormula tex="P(Y|X)" />{' '}
+                while <MathFormula tex="P(X)" /> stays flat—classic adversarial <strong>Concept Drift</strong>. It
+                requires fresh labeled data (plus small exploration holdouts to break censoring/feedback loops) promoted
+                safely through Registry, Shadow, and Canary SLO rollback gates.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Option A fails:</strong> Treating tiny <MathFormula tex="p" />-values at million-row scale
+                  as emergencies guarantees constant false-alarm rollbacks, and Temperature Scaling cannot repair
+                  flipped <MathFormula tex="P(Y|X)" /> relationships.
+                </li>
+                <li>
+                  <strong>Why Option C fails:</strong> Swapping storage engines (Redis vs. Parquet) does not alter the
+                  underlying traffic distribution, and forcing <MathFormula tex="\tau^* = 0.50" /> throws away
+                  cost-optimal fraud thresholding.
+                </li>
+                <li>
+                  <strong>Why Option D fails:</strong> Shadow mode replays live traffic asynchronously with zero user
+                  impact, so it cannot observe counterfactual outcomes on blocked transactions or replace Canary SLO
+                  gates.
+                </li>
+              </ul>
               <p>
                 Congratulations on completing Chapter 2! You now connect formal generalization bounds (ERM, PAC, VC,
                 Rademacher, Double Descent) directly to the production reliability stack (PR-AUC, ECE calibration,

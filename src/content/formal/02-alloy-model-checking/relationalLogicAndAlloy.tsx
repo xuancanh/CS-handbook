@@ -76,32 +76,32 @@ function RelationalUniverseSvg() {
         Match inner column &amp; drop join atom: (U0) . (U0, Dev) = (Dev)
       </text>
 
-      <rect x="436" y="68" width="94" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="483" y="87" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="434" y="68" width="76" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="472" y="87" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         u
       </text>
-      <text x="483" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="472" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         {'{(U0)}'}
       </text>
 
-      <line x1="530" y1="90" x2="562" y2="90" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#rel-arr)" />
+      <line x1="510" y1="90" x2="534" y2="90" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#rel-arr)" />
 
-      <rect x="568" y="68" width="104" height="44" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="620" y="87" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="538" y="68" width="90" height="44" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="583" y="87" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         u.role
       </text>
-      <text x="620" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="583" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         {'{(Dev)}'}
       </text>
 
-      <line x1="672" y1="90" x2="704" y2="90" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#rel-arr-ok)" />
+      <line x1="628" y1="90" x2="652" y2="90" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#rel-arr-ok)" />
 
-      <rect x="710" y="68" width="82" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="751" y="87" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="656" y="68" width="136" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="724" y="87" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         u.role.grant
       </text>
-      <text x="751" y="102" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
-        (Read,RepoA)
+      <text x="724" y="102" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        {'(Read, RepoA)'}
       </text>
 
       <rect x="436" y="130" width="356" height="64" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
@@ -186,7 +186,7 @@ function SmallScopeBoundarySvg() {
         Unbounded Domain (N &gt; k)
       </text>
       <text x="526" y="90" fontSize="9.8" fill="var(--text-secondary)">
-        NOT checked by bounded Alloy `check`!
+        NOT checked by bounded Alloy check!
       </text>
 
       <rect x="526" y="104" width="248" height="68" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
@@ -221,14 +221,14 @@ function SymmetryBreakingSvg() {
       </text>
 
       {[
-        { title: 'N0 -&gt; N1', x: 30 },
-        { title: 'N1 -&gt; N0', x: 150 },
-        { title: 'N2 -&gt; N0', x: 270 },
+        { title: 'N0 -> N1', x: 30 },
+        { title: 'N1 -> N0', x: 150 },
+        { title: 'N2 -> N0', x: 270 },
       ].map((g, i) => (
         <g key={i}>
           <rect x={g.x} y="64" width="108" height="72" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
           <text x={g.x + 54} y="92" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-            {g.title.replace('&gt;', '>')}
+            {g.title}
           </text>
           <text x={g.x + 54} y="114" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
             Permutation #{i + 1}
@@ -268,6 +268,70 @@ function SymmetryBreakingSvg() {
         Equisatisfiable: never eliminates all counterexamples!
       </text>
     </svg>
+  );
+}
+
+function VocabularyPrimerGrid() {
+  const groups = [
+    {
+      heading: '1. Relational Data & Alloy Syntax',
+      color: 'var(--accent)',
+      border: 'var(--accent-border)',
+      items: [
+        ['Atom', 'An indivisible, immutable entity ID with no internal fields (e.g., U0, Dev).'],
+        ['Tuple', 'An ordered list of atoms, such as (U0) or (U0, Dev).'],
+        ['Relation', 'A mathematical set of same-length tuples; Alloy stores everything this way.'],
+        ['Arity', 'The number of columns per tuple (1 = set/scalar, 2 = field/edge, 3 = ternary table).'],
+        ['sig', 'Signature: declares a set of atoms and its relation fields (with one/lone/some/set).'],
+        ['fact', 'Axiom forced true in every valid instance; contradictory facts yield zero worlds.'],
+      ],
+    },
+    {
+      heading: '2. Queries & Bounded SAT Compilation',
+      color: 'var(--teal)',
+      border: 'var(--teal-border)',
+      items: [
+        ['pred', 'Predicate: named Boolean formula reused inside facts, assertions, or run queries.'],
+        ['assert', 'A claimed invariant tested against all facts to hunt for counterexamples.'],
+        ['run', 'Asks Alloy to find at least one valid instance satisfying a predicate (sanity check).'],
+        ['check', 'Asks Alloy to find a counterexample obeying all facts and violating an assert.'],
+        ['SAT', 'Boolean Satisfiability: finding True/False assignments making a formula true.'],
+        ['CNF', 'Conjunctive Normal Form: AND of OR-clauses, the input format of modern SAT solvers.'],
+      ],
+    },
+    {
+      heading: '3. Model-Checking Engines',
+      color: 'var(--ok)',
+      border: 'var(--ok-border)',
+      items: [
+        ['TLC', 'Explicit-state Breadth-First Search model checker for TLA+ state machines.'],
+        ['POR', 'Partial-Order Reduction: skips redundant orderings of independent thread steps.'],
+        ['OBDD', 'Ordered Binary Decision Diagram: compact canonical DAG representing Boolean sets.'],
+        ['IC3/PDR', 'Incremental 1-step SAT engine that learns inductive invariants for unbounded safety.'],
+      ],
+    },
+  ];
+
+  return (
+    <div className="lab-grid-3">
+      {groups.map((g) => (
+        <div key={g.heading} className="panel-box" style={{ minWidth: 0, borderColor: g.border }}>
+          <div className="panel-box-title" style={{ color: g.color }}>
+            {g.heading}
+          </div>
+          <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            {g.items.map(([term, def]) => (
+              <div key={term} style={{ fontSize: '0.78rem', lineHeight: 1.4 }}>
+                <dt className="mono" style={{ display: 'inline', fontWeight: 700, color: 'var(--text)' }}>
+                  {term}:{' '}
+                </dt>
+                <dd style={{ display: 'inline', margin: 0, color: 'var(--text-secondary)' }}>{def}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -333,11 +397,24 @@ export const relationalLogicAndAlloyTopic: Topic = {
           takeaway:
             'In Alloy, every signature, scalar, and field is a relation (a set of fixed-arity tuples over indivisible atoms), making relational join (.) total and null-free.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <RelationalUniverseSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.55rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.8rem', color: 'var(--text-secondary)' }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Tiny 3-atom concrete world:</strong> Imagine just{' '}
+                <code className="mono">U0</code> (a user), <code className="mono">Dev</code> (a role), and{' '}
+                <code className="mono">RepoA</code> (a resource). Even the single scalar <code className="mono">u</code> is
+                a 1-row, 1-column set <code className="mono">{'{(U0)}'}</code> (<strong>arity 1</strong>); the field{' '}
+                <code className="mono">role</code> is a set of pairs <code className="mono">{'{(U0, Dev)}'}</code> (<strong>arity 2</strong>);
+                and <code className="mono">grant</code> is a set of triples (<strong>arity 3</strong>). An{' '}
+                <strong>atom</strong> is an indivisible ID, a <strong>tuple</strong> is an ordered row of atoms, and a{' '}
+                <strong>relation</strong> is a set of same-arity tuples.
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Uniform Relational Semantics</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Unlike object-oriented classes or Structured Query Language (SQL) tables with <code>NULL</code>,
@@ -347,7 +424,7 @@ export const relationalLogicAndAlloyTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Why Join (.) Never Dereferences Null
                     </div>
@@ -364,15 +441,28 @@ export const relationalLogicAndAlloyTopic: Topic = {
           notes: (
             <>
               <p>
-                TLA+ (Chapter 2) excels at modeling dynamic state traces over time, whereas <strong>Alloy</strong>{' '}
-                shines at verifying rich <em>structural invariants</em>: network topologies, file-system trees,
-                distributed locks, and Role-Based Access Control (RBAC) graphs.
+                Suppose you want to model a small access-control system with just three concrete things: one user{' '}
+                <code>U0</code>, one role <code>Dev</code>, and one repository <code>RepoA</code>. In a normal
+                programming language, you would reach for structs, pointers, hash maps, and null checks. Alloy strips
+                all of those away into one mathematical structure: a <strong>relation</strong>, meaning a set of
+                fixed-length rows called tuples drawn from indivisible identities called atoms. Even a single scalar
+                variable like <code>u</code> is simply a 1-by-1 singleton set <code>{'{(U0)}'}</code>, while a field
+                like <code>role</code> is a 2-column set of pairs <code>{'{(U0, Dev)}'}</code>.
               </p>
               <p>
-                Because every Alloy expression denotes a relation, navigation is associative and set-valued:
-                if <code>u</code> is a single <code>User</code>, <code>u.assigned</code> returns all assigned{' '}
-                <code>Role</code>s; if <code>Users</code> is a set of users, <code>Users.assigned</code> returns the
-                union of all their roles in one expression.
+                Look at panel B of the diagram above to see how that uniform model pays off immediately. To ask what
+                permissions user <code>u</code> holds, you write <code>u.role.grant</code>. Each dot is relational
+                join: match the rightmost atom of the left tuple with the leftmost atom of the right tuple, then drop
+                the matched column. Thus <code>(U0) . (U0, Dev)</code> yields <code>(Dev)</code>, and joining again
+                with <code>grant</code> yields <code>(Read, RepoA)</code>. If a user has no role at all, the join
+                quietly produces the empty set instead of throwing a null-pointer exception.
+              </p>
+              <p>
+                Whereas TLA+ (which models systems as an initial state predicate, a next-state transition relation, and
+                sequences of states evolving over time) excels at dynamic protocol traces, Alloy excels at rich{' '}
+                <em>structural invariants</em> such as network topologies, file-system trees, and permission graphs.
+                Every expression evaluates to a set of tuples, so the exact same syntax works for one user or a
+                hundred users at once.
               </p>
               <Callout kind="invariant" title="Atoms Are Uninterpreted and Immutable">
                 Atoms in Alloy have no internal fields—they are pure identities (like <code>User$0</code>,{' '}
@@ -398,13 +488,54 @@ export const relationalLogicAndAlloyTopic: Topic = {
           ],
         },
         {
+          id: 'alloy-vocabulary-primer',
+          title: 'Vocabulary Primer: Alloy & Model-Checking Terms at a Glance',
+          subtitle: 'Sixteen core terms defined inline so you can read the entire chapter without external lookups',
+          tag: 'Primer · Key Terms',
+          fragments: 0,
+          takeaway:
+            'Every term in this chapter belongs to one of three layers: Alloy modeling (sig, fact, pred, assert), bounded SAT compilation (CNF, run, check), or verification engines (TLC, POR, OBDD, IC3/PDR).',
+          visual: <VocabularyPrimerGrid />,
+          notes: (
+            <>
+              <p>
+                Before reading real Alloy code and comparing verification engines, pause for thirty seconds to scan
+                these three columns. Column 1 gives you Alloy’s data vocabulary: indivisible <strong>atoms</strong>{' '}
+                combine into ordered <strong>tuples</strong>, which sit inside sets called <strong>relations</strong>{' '}
+                classified by their column count (<strong>arity</strong>). You declare them with <code>sig</code> and
+                constrain legal worlds with <code>fact</code>.
+              </p>
+              <p>
+                Column 2 introduces the analysis loop. You package reusable conditions inside <code>pred</code>, state
+                desired properties inside <code>assert</code>, confirm your model is non-empty with <code>run</code>,
+                and hunt for counterexamples with <code>check</code>. Under the hood, Alloy compiles bounded queries
+                into Conjunctive Normal Form (<strong>CNF</strong>) and hands them to a Boolean Satisfiability (
+                <strong>SAT</strong>) solver that either exhibits a satisfying bug or rules one out inside the chosen
+                scope.
+              </p>
+              <p>
+                Column 3 previews the second half of the chapter, where we shift from structural snapshots to temporal
+                state machines: <strong>TLC</strong> explores explicit states with Breadth-First Search,{' '}
+                <strong>POR</strong> prunes redundant thread interleavings, <strong>OBDDs</strong> compress huge sets
+                of states as canonical Boolean graphs, and <strong>IC3/PDR</strong> uses 1-step SAT queries to prove
+                safety across all execution depths without a scope limit.
+              </p>
+            </>
+          ),
+          terms: [
+            'Relational First-Order Logic (FOL)',
+            'Signature (sig)',
+            'Fact vs. Predicate vs. Assertion',
+          ],
+        },
+        {
           id: 'alloy-sig-fact-pred-assert',
           title: 'Alloy Building Blocks: sig, fact, pred, assert & check/run',
           subtitle: 'Modeling a Role-Based Access Control (RBAC) hierarchy and avoiding Unsatisfiable (UNSAT) vacuous specs',
           tag: 'Concept · Alloy Syntax',
           fragments: 0,
           takeaway:
-            'Signatures (sig) declare types and fields, facts restrict valid worlds, predicates (pred) name reusable formulas for `run`, and assertions (assert) test invariants via `check`.',
+            'Signatures (sig) declare types and fields, facts restrict valid worlds, predicates (pred) name reusable formulas for run, and assertions (assert) test invariants via check.',
           visual: (
             <CodeWalkthrough
               title="RBAC Hierarchy & Privilege Escalation Check in Alloy"
@@ -417,28 +548,28 @@ export const relationalLogicAndAlloyTopic: Topic = {
                   lines: [2, 3, 4, 5],
                   tag: 'Domains',
                   explanation:
-                    '`sig` introduces atom sets and binary relations (`inherits`, `grants`, `assigned`). Multiplicity keywords (`one`, `lone`, `some`, `set`) constrain tuple counts directly on field declarations.',
+                    'sig introduces atom sets and binary relations (inherits, grants, assigned). Multiplicity keywords (one, lone, some, set) constrain tuple counts directly on field declarations.',
                 },
                 {
                   title: 'Constrain Valid Worlds (fact)',
                   lines: [7, 8, 9, 10, 11],
                   tag: 'Axioms',
                   explanation:
-                    'A `fact` is ALWAYS assumed true across every instance. Here `no r: Role | r in r.^inherits` forbids inheritance cycles via transitive closure (`^`). Never put contradictory facts—they collapse valid worlds to zero!',
+                    'A fact is ALWAYS assumed true across every instance. Here "no r: Role | r in r.^inherits" forbids inheritance cycles via transitive closure (^). Never put contradictory facts—they collapse valid worlds to zero!',
                 },
                 {
                   title: 'Parameterize Reusable Logic (pred)',
                   lines: [13, 14, 15, 16],
                   tag: 'Predicate',
                   explanation:
-                    'A `pred` is a named Boolean formula that is NOT enforced globally; it only holds where invoked (in `run`, `fact`, or `assert`). Here `*inherits` includes 0 or more inheritance hops.',
+                    'A pred is a named Boolean formula that is NOT enforced globally; it only holds where invoked (in run, fact, or assert). Here *inherits includes 0 or more inheritance hops.',
                 },
                 {
                   title: 'Verify & Sanity-Check (assert / run / check)',
                   lines: [18, 19, 20, 21, 23, 24],
                   tag: 'Analysis',
                   explanation:
-                    'Always execute `run SanityWorld` FIRST to prove at least one non-trivial instance satisfies your `fact`s, then run `check GuestCannotUseAdminPerm for 4` to search for counterexamples.',
+                    'Always execute "run SanityWorld" FIRST to prove at least one non-trivial instance satisfies your facts, then run "check GuestCannotUseAdminPerm for 4" to search for counterexamples.',
                 },
               ]}
             />
@@ -446,26 +577,28 @@ export const relationalLogicAndAlloyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the crisp engineering distinction between the four core Alloy keywords:
+                Walk through the Role-Based Access Control (RBAC) specification above from top to bottom. Lines 2–5 use{' '}
+                <code>sig</code> to declare the vocabulary: <code>Role</code> atoms can inherit from any set of other
+                roles and grant any set of permissions, <code>Guest</code>, <code>Editor</code>, and <code>Admin</code>{' '}
+                are singleton sub-signatures (<code>one sig</code>), and each <code>User</code> is assigned at least
+                one role (<code>some Role</code>).
               </p>
-              <ul>
-                <li>
-                  <code>sig</code> defines the vocabulary (sets of atoms and relation arrows between them).
-                </li>
-                <li>
-                  <code>fact</code> defines the <em>environment assumptions</em> (every generated example or
-                  counterexample MUST obey all <code>fact</code>s).
-                </li>
-                <li>
-                  <code>pred</code> defines a reusable relation/formula template (used for operations, preconditions,
-                  or sanity witness queries).
-                </li>
-                <li>
-                  <code>assert</code> states a property you <em>claim</em> follows from your <code>sig</code> and{' '}
-                  <code>fact</code> definitions. When you run <code>check</code>, Alloy looks for an instance
-                  satisfying all <code>fact</code>s AND <code>not (assert)</code>.
-                </li>
-              </ul>
+              <p>
+                Next, lines 7–11 declare a <code>fact</code>, which acts as a hard environment axiom: every generated
+                example or counterexample must satisfy it. Forbidding <code>r in r.^inherits</code> rules out role
+                cycles such as Guest inheriting from Admin and Admin inheriting back from Guest. By contrast,{' '}
+                <code>pred CanUse</code> on lines 13–16 does <em>not</em> restrict all worlds globally; it simply
+                packages a reusable formula that computes every permission reachable from user <code>u</code> across
+                zero or more inheritance hops (<code>*inherits</code>).
+              </p>
+              <p>
+                Finally, lines 18–24 state what you want Alloy to test. An <code>assert</code> claims a safety
+                property follows from your <code>sig</code> and <code>fact</code> declarations. When you execute{' '}
+                <code>check GuestCannotUseAdminPerm for 4</code>, Alloy searches up to 4 atoms per signature for a
+                world that satisfies every <code>fact</code> <em>and</em> violates the assertion. Running{' '}
+                <code>run SanityWorld</code> first confirms that your facts actually permit realistic worlds instead
+                of collapsing to zero instances.
+              </p>
               <Callout kind="pitfall" title="The Vacuous Truth Trap">
                 If your <code>fact</code> blocks accidentally contradict each other (e.g., requiring a graph to be
                 both non-empty and acyclic with every node having out-degree 1 in a finite universe), zero instances
@@ -493,22 +626,22 @@ export const relationalLogicAndAlloyTopic: Topic = {
                 {
                   label: 'Transpose (~R) flips every pair (a, b) to (b, a)',
                   tex: '\\sim R = \\{(b, a) \\mid (a, b) \\in R\\}',
-                  note: 'Lets you navigate backwards: `u.~manager` finds all direct reports of `u`, and `parent = ~child` enforces bidirectional consistency in one line.',
+                  note: 'Lets you navigate backwards: u.~manager finds all direct reports of u, and parent = ~child enforces bidirectional consistency in one line.',
                 },
                 {
                   label: 'Transitive Closure (^R) sums all non-empty paths',
                   tex: '\\hat{}R = R \\cup (R . R) \\cup (R . R . R) \\cup \\dots',
-                  note: 'Reaches every node at distance >= 1. Standard pure First-Order Logic cannot express transitive closure, so Alloy includes `^` as a primitive operator.',
+                  note: 'Reaches every node at distance >= 1. Standard pure First-Order Logic cannot express transitive closure, so Alloy includes ^ as a primitive operator.',
                 },
                 {
                   label: 'Reflexive-Transitive Closure (*R) adds identity iden',
                   tex: '*R = \\text{iden} \\cup \\hat{}R, \\quad \\text{where } \\text{iden} = \\{(a, a) \\mid a \\in \\text{univ}\\}',
-                  note: 'Includes 0-hop self-reachability (`n in n.*next` is always true), ideal for expressing "all nodes reachable from root, including root itself."',
+                  note: 'univ is the set of all atoms in the model and iden pairs every atom with itself, so n in n.*next is always true—ideal for all nodes reachable from root, including root itself.',
                 },
                 {
                   label: 'Acyclicity & Connected Tree Invariant in 2 Lines',
                   tex: '(\\text{no } n : \\text{Node} \\mid n \\in n.\\hat{}\\text{next}) \\;\\land\\; (\\text{Node} \\subseteq \\text{Root}.*\\text{next})',
-                  note: 'First clause forbids any node from reaching itself in >=1 hops (Directed Acyclic Graph, DAG); second guarantees every node is reachable from Root (connected spanning graph).',
+                  note: 'First clause forbids any node from reaching itself in >= 1 hops (Directed Acyclic Graph, DAG); second guarantees every node is reachable from Root (connected spanning graph).',
                 },
               ]}
             />
@@ -517,11 +650,28 @@ export const relationalLogicAndAlloyTopic: Topic = {
             <>
               <p>
                 Why did Daniel Jackson build Alloy around Tarski’s <strong>relational calculus</strong> plus transitive
-                closure instead of classic predicate logic? Because writing graph reachability with explicit quantifiers
-                (<code>∃x₁, x₂, ...</code>) is verbose and error-prone, whereas <code>n in root.*edges</code> reads
-                like path navigation while remaining declarative.
+                closure instead of plain predicate logic? If you try to say &ldquo;node <code>b</code> is reachable from
+                node <code>a</code>&rdquo; with ordinary quantifiers alone, you end up writing awkward recursive helpers
+                or fixed-length chains of exists-variables. With relation operators, graph navigation becomes compact
+                and algebraic while remaining completely declarative.
               </p>
-              <Callout kind="invariant" title="Set Multiplicity Subtlety: `some` vs `one` vs `lone`">
+              <p>
+                Step through the derivation above one line at a time. Start with <strong>transpose</strong> (
+                <MathFormula tex="\sim R" />), which simply reverses every arrow so you can walk backward from a child
+                to its parent or from a manager to direct reports. Next, <strong>transitive closure</strong> (
+                <MathFormula tex="\hat{}R" />) unions 1-hop, 2-hop, 3-hop, and longer joins together to capture all
+                non-empty paths. Adding <code>iden</code> (the set of all self-pairs over <code>univ</code>, the
+                entire universe of atoms) produces <strong>reflexive-transitive closure</strong> (
+                <MathFormula tex="*R" />), which includes zero-hop self-reachability.
+              </p>
+              <p>
+                Notice how cleanly those two primitives express a connected Directed Acyclic Graph on the final line.
+                The left clause forbids any node from reaching itself in one or more hops, eliminating every cycle of
+                any length; the right clause says the set <code>Node</code> is a subset (
+                <MathFormula tex="\subseteq" />) of everything reachable from <code>Root</code> in zero or more hops.
+                Together they capture tree-like reachability without a single loop or recursive function.
+              </p>
+              <Callout kind="invariant" title="Set Multiplicity Subtlety: some vs one vs lone">
                 In Alloy, <code>one x</code> means cardinality <code>|x| = 1</code>, <code>lone x</code> means{' '}
                 <code>|x| &le; 1</code> (at most one), and <code>some x</code> means <code>|x| &ge; 1</code> (non-empty).
                 Forgetting <code>some</code> in <code>all n: Node | ...</code> can hide bugs when <code>Node</code> is
@@ -546,43 +696,51 @@ export const relationalLogicAndAlloyTopic: Topic = {
           tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
-            'Over-constrained `fact` blocks shrink the valid instance space to zero, causing `check` to pass vacuously; `run` sanity checks verify satisfiability.',
+            'Over-constrained fact blocks shrink the valid instance space to zero, causing check to pass vacuously; run sanity checks verify satisfiability.',
           visual: (
             <CheckQuestion
-              scenario="An engineer writes an Alloy model of a lock manager with `sig Lock { holder: lone Thread }`, adds two `fact` blocks that inadvertently contradict each other for non-empty `Lock`, and runs `check NoDeadlock for 5`. Alloy outputs: 'No counterexample found. Assertion may be valid.'"
-              prompt="Why is trusting `No counterexample found` dangerous here, and which Alloy command diagnoses this exact failure?"
+              scenario="An engineer writes an Alloy model of a lock manager with sig Lock { holder: lone Thread }, adds two fact blocks that inadvertently contradict each other for non-empty Lock, and runs 'check NoDeadlock for 5'. Alloy outputs: 'No counterexample found. Assertion may be valid.'"
+              prompt="Why is trusting 'No counterexample found' dangerous here, and which Alloy command diagnoses this exact failure?"
               options={[
                 {
                   id: 'a',
-                  label: 'Because `lone` allows 2 holders; switch to `one` and re-run `check`',
-                  detail: '`lone` means at most one (0 or 1), not two.',
+                  label: 'Because lone allows 2 holders; switch to one and re-run check',
+                  detail: 'lone means at most one (0 or 1), not two.',
                 },
                 {
                   id: 'b',
-                  label: 'The facts are unsatisfiable (0 valid worlds); run a non-trivial `run` witness',
-                  detail: 'Contradictory facts make `facts => assert` vacuously true; `run {}` exposes 0 instances.',
+                  label: 'The facts are unsatisfiable (0 valid worlds); run a non-trivial run witness',
+                  detail: 'Contradictory facts make facts => assert vacuously true; run {} exposes 0 instances.',
                 },
                 {
                   id: 'c',
-                  label: 'Alloy ignores `fact` blocks during `check` and only evaluates `pred`',
-                  detail: '`check` enforces all `fact` blocks when searching for counterexamples.',
+                  label: 'Alloy ignores fact blocks during check and only evaluates pred',
+                  detail: 'check enforces all fact blocks when searching for counterexamples.',
                 },
                 {
                   id: 'd',
-                  label: 'Transitive closure `^` only unfolds up to 2 hops unless `run` is given',
-                  detail: 'Transitive closure unfolds up to the full scope `k`, not 2 hops.',
+                  label: 'Transitive closure ^ only unfolds up to 2 hops unless run is given',
+                  detail: 'Transitive closure unfolds up to the full scope k, not 2 hops.',
                 },
               ]}
               correctId="b"
-              explanation="When `fact` blocks contradict each other, zero models satisfy the assumptions (`facts = False`). Searching for `facts && not(assert)` is trivially Unsatisfiable (UNSAT), making `check` report 'No counterexample found' vacuously. Running a sanity `run { some Lock }` immediately reveals 'No instance found', catching the bug."
+              explanation="When fact blocks contradict each other, zero models satisfy the assumptions (facts = False). Searching for facts && not(assert) is trivially Unsatisfiable (UNSAT), making check report 'No counterexample found' vacuously. Running a sanity 'run { some Lock }' immediately reveals 'No instance found', catching the bug."
             />
           ),
           notes: (
             <>
               <p>
-                Every practicing Alloy engineer adopts a two-step discipline: first run an existential{' '}
-                <code>run</code> predicate showing realistic scenarios exist (e.g., 2 threads competing for a lock),
-                and only then trust <code>check</code> on safety assertions.
+                This diagnostic highlights the single most common beginner trap in Alloy. Option <strong>b</strong> is
+                correct because <code>check</code> searches for a world satisfying both all <code>fact</code> blocks and
+                the negation of your assertion. If the facts contradict each other, no valid world exists at all, so the
+                search returns zero counterexamples vacuously.
+              </p>
+              <p>
+                The other options reflect common misconceptions: <code>lone</code> permits zero or one atom (never two),{' '}
+                <code>check</code> always enforces every <code>fact</code>, and transitive closure unfolds across the
+                entire finite scope rather than stopping at two hops. Adopt the two-step habit on every new model: run
+                an existential <code>run</code> witness showing realistic scenarios exist before trusting any{' '}
+                <code>check</code>.
               </p>
             </>
           ),
@@ -646,10 +804,27 @@ export const relationalLogicAndAlloyTopic: Topic = {
           notes: (
             <>
               <p>
-                Why doesn’t Alloy just prove assertions for unbounded <MathFormula tex="N" />? By Church–Turing /
-                Trakhtenbrot’s theorem, validity of arbitrary First-Order Logic with relational closure over finite
-                structures is <strong>undecidable</strong>. Fixing a finite scope <MathFormula tex="k" /> makes the
-                problem <strong>NP-complete (decidable)</strong> and reducible to propositional SAT!
+                Read the boundary diagram above from left to right. Inside the blue region, you pick a finite scope{' '}
+                <MathFormula tex="k" />—say 4 or 5 atoms per signature. Unlike random testing or fuzzing, which samples
+                a tiny fraction of possible inputs, Alloy checks <em>every</em> possible graph topology up to{' '}
+                <MathFormula tex="k" /> atoms. At <MathFormula tex="k = 2" /> or <MathFormula tex="3" />, self-loops
+                and short cycles appear immediately; by <MathFormula tex="k = 4" /> or <MathFormula tex="5" />,
+                split-ring partitions and two-hop access-control leaks fall out in milliseconds.
+              </p>
+              <p>
+                Why stop at <MathFormula tex="k" /> instead of proving assertions for unbounded{' '}
+                <MathFormula tex="N" /> directly? Because arbitrary First-Order Logic with relational closure over
+                finite structures is mathematically <strong>undecidable</strong>—no algorithm can answer every possible
+                query accurately for all sizes. Bounding the universe to <MathFormula tex="k" /> atoms transforms the
+                question into a finite, decidable Boolean Satisfiability problem (NP-complete) that modern solvers
+                handle routinely.
+              </p>
+              <p>
+                The dashed red line labeled <code>LIMIT</code> is the promise you must never forget. When{' '}
+                <code>check</code> returns SAT, the counterexample is 100% genuine. When it returns UNSAT, you have a
+                guarantee solely up to scope <MathFormula tex="k" />—a bug needing more atoms, such as a split ring
+                requiring 4 nodes when you only checked 3, sits invisible on the right side of the line until you raise
+                the scope or switch to an inductive prover.
               </p>
               <Callout kind="production" title="Choosing Scope k in Practice">
                 Start with small scopes (<code>for 3</code> or <code>for 4</code>) during rapid iteration so solver
@@ -685,22 +860,22 @@ export const relationalLogicAndAlloyTopic: Topic = {
                 {
                   label: 'Fix Atom Universe & Allocate Bit-Matrix Variables',
                   tex: '|A| = k \\implies R \\subseteq A \\times A \\text{ becomes } M_R \\in \\{0, 1\\}^{k \\times k} \\text{ with } x_{i,j} \\in \\text{Bool}',
-                  note: 'Variable x_{i,j} is TRUE iff tuple (A_i, A_j) belongs to relation R. Partial bounds (`lower <= R <= upper`) fix known 0s and 1s at compile time to eliminate variables!',
+                  note: 'Variable x_{i,j} is TRUE iff tuple (A_i, A_j) belongs to relation R. Partial bounds (lower <= R <= upper) fix known 0s and 1s at compile time to eliminate variables!',
                 },
                 {
                   label: 'Lower Relational Join (.) to Matrix Multiplication',
                   tex: '(M_R \\cdot M_S)[i, m] \\;=\\; \\bigvee_{j=0}^{k-1} \\left( x_{i,j} \\land y_{j,m} \\right)',
-                  note: 'Every relational operator maps cleanly to Boolean algebra: union is OR, intersection is AND, difference is AND-NOT, and join is Boolean matrix product.',
+                  note: 'Every relational operator maps cleanly to Boolean algebra: union is OR (∨), intersection is AND (∧), difference is AND-NOT, and join is Boolean matrix product.',
                 },
                 {
                   label: 'Unroll Transitive Closure (^R) via Iterative Squaring',
                   tex: 'M^{(1)} = M_R, \\quad M^{(2^{p+1})} = M^{(2^p)} \\lor \\left( M^{(2^p)} \\cdot M^{(2^p)} \\right), \\quad \\hat{}R = M^{(2^{\\lceil \\log_2 k \\rceil})}',
-                  note: 'Instead of k sequential multiplications, iterative squaring computes all paths up to length k in only O(log k) matrix-squaring stages!',
+                  note: 'Instead of k sequential multiplications, iterative squaring computes all paths up to length k in only O(log k) matrix-squaring stages (⌈log2 k⌉ rounds).',
                 },
                 {
                   label: 'Tseitin Gate Flattening to Linear-Size 3-CNF',
                   tex: 'g \\leftrightarrow (a \\land b) \\;\\equiv\\; (\\neg g \\lor a) \\land (\\neg g \\lor b) \\land (g \\lor \\neg a \\lor \\neg b)',
-                  note: 'Introducing one fresh auxiliary variable g per gate avoids exponential distributive blowup, handing clean 3-CNF clauses to a black-box SAT solver oracle (e.g., MiniSat, CaDiCaL—whose internal Conflict-Driven Clause Learning mechanics we unpack in Chapter 5).',
+                  note: 'Introducing one fresh wire variable g per gate (where ↔ means if-and-only-if and ¬ means NOT) avoids exponential blowup, handing clean 3-CNF clauses to a SAT solver (e.g., MiniSat or CaDiCaL) that searches for a True/False assignment or proves none exists.',
                 },
               ]}
             />
@@ -708,10 +883,28 @@ export const relationalLogicAndAlloyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>ternary or 4-ary relations</strong> are expensive in Alloy: a 4-ary relation at scope{' '}
-                <code>k = 10</code> allocates <MathFormula tex="10^4 = 10,000" /> Boolean variables before a single
-                formula is expanded! Factoring high-arity relations into chained binary relations (or tightening
-                signature scopes with <code>but</code>) keeps Kodkod matrices compact.
+                Walk through the four compilation steps above to see how high-level Alloy text turns into plain True/False
+                variables. In step 1, Kodkod fixes the universe size <MathFormula tex="|A| = k" /> and lays out every
+                binary relation <MathFormula tex="R" /> as a <MathFormula tex="k \times k" /> grid of Boolean bits{' '}
+                <MathFormula tex="x_{i,j}" />: bit 1 means the edge from atom <MathFormula tex="A_i" /> to{' '}
+                <MathFormula tex="A_j" /> exists, and bit 0 means it does not. Any edges already known from the spec
+                are folded away immediately before solving begins.
+              </p>
+              <p>
+                Steps 2 and 3 lower relational expressions into Boolean logic circuits. Joining two relations becomes
+                Boolean matrix multiplication, where big-OR (<MathFormula tex="\bigvee" />) asks whether any bridge
+                atom <MathFormula tex="j" /> connects <MathFormula tex="i" /> to <MathFormula tex="m" /> via AND (
+                <MathFormula tex="\land" />). Transitive closure uses repeated squaring so that paths of length up to{' '}
+                <MathFormula tex="k" /> need only <MathFormula tex="\lceil \log_2 k \rceil" /> squaring rounds instead
+                of <MathFormula tex="k" /> linear passes.
+              </p>
+              <p>
+                Step 4 introduces a fresh variable <MathFormula tex="g" /> for each internal logic gate so the circuit
+                flattens cleanly into 3-CNF clauses (ANDs of ORs of at most three literals) for a black-box SAT solver.
+                Keep one scaling cost in mind: an arity-<MathFormula tex="r" /> relation allocates{' '}
+                <MathFormula tex="k^r" /> variables upfront, so a 4-ary relation at scope 10 starts with{' '}
+                <MathFormula tex="10^4 = 10{,}000" /> bits. Factoring wide tuples into binary relations keeps Kodkod
+                blazingly fast.
               </p>
               <Callout kind="research" title="Why Tseitin Transformation Matters">
                 Naively distributing OR over AND to convert arbitrary Boolean circuits into Conjunctive Normal Form
@@ -772,11 +965,23 @@ export const relationalLogicAndAlloyTopic: Topic = {
           notes: (
             <>
               <p>
-                Suppose a 6-node distributed protocol fails with a 2-node partition. Without symmetry breaking, if the
-                solver backtracks or enumerates instances, there are <MathFormula tex="\binom{6}{2} \times 4! = 360" />{' '}
-                relabeled variants of the exact same bug. Even when proving UNSAT (no bug in scope 6), a SAT solver
-                without SBP can re-discover the same contradiction under thousands of atom permutations (we unpack
-                internal CDCL implication-graph and 1-UIP clause learning in Chapter 5).
+                Because Alloy atoms carry no internal data, renaming <code>N0</code> to <code>N1</code> and{' '}
+                <code>N1</code> to <code>N2</code> produces a completely identical problem. Panel A above shows how
+                wasteful ignoring that symmetry becomes: even with just 3 atoms, there are{' '}
+                <MathFormula tex="3! = 6" /> equivalent labelings of the exact same single-edge graph. By scope 8,
+                that redundancy explodes to <MathFormula tex="8! = 40{,}320" /> isomorphic copies!
+              </p>
+              <p>
+                Without symmetry breaking, proving UNSAT (showing no bug exists inside scope 6) forces the SAT solver
+                to rediscover the same dead end thousands of times under relabeled atom names—even modern solvers that
+                learn new conflict clauses from every dead end (Conflict-Driven Clause Learning, or CDCL) waste huge
+                effort repeating isomorphic deductions.
+              </p>
+              <p>
+                Panel B shows Kodkod’s remedy. It adds extra CNF constraints called <strong>Symmetry-Breaking
+                Predicates (SBP)</strong> that require the binary rows of the adjacency matrix to appear in sorted
+                lexicographic order. Only one canonical &ldquo;lex-leader&rdquo; representative survives per symmetry
+                class, while unit propagation eliminates the other copies right away.
               </p>
               <Callout kind="invariant" title="Soundness of SBP">
                 Symmetry-breaking predicates are added as <em>conjunctive constraints</em> to the SAT problem. Because
@@ -805,8 +1010,8 @@ export const relationalLogicAndAlloyTopic: Topic = {
             'Kodkod encodes each arity-r relation over scope k as k^r SAT variables and guarantees bounded completeness up to k, never unbounded soundness above k.',
           visual: (
             <CheckQuestion
-              scenario="You model a ternary routing relation `route: Router -> Dest -> NextHop` in Alloy and execute `check LoopFree for 6`. Kodkod reports UNSAT in 1.4 seconds."
-              prompt="How many Boolean variables does Kodkod allocate for `route` (before bounds folding), and what does the UNSAT result prove?"
+              scenario="You model a ternary routing relation route: Router -> Dest -> NextHop in Alloy and execute 'check LoopFree for 6'. Kodkod reports UNSAT in 1.4 seconds."
+              prompt="How many Boolean variables does Kodkod allocate for route (before bounds folding), and what does the UNSAT result prove?"
               options={[
                 {
                   id: 'a',
@@ -836,9 +1041,16 @@ export const relationalLogicAndAlloyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why high-arity relations scale as <MathFormula tex="k^r" />: keeping relations binary (
-                <MathFormula tex="k^2" />) or splitting large signatures via explicit <code>but</code> bounds dramatically
-                accelerates SAT solving.
+                Option <strong>d</strong> nails both halves of Kodkod’s contract. Because <code>route</code> has arity 3
+                and each signature gets 6 atoms, Kodkod builds a <MathFormula tex="6 \times 6 \times 6 = 216" /> bit
+                tensor before applying any partial-bounds folding. Options <strong>a</strong> and <strong>b</strong>{' '}
+                underestimate that cubic <MathFormula tex="k^3" /> growth, while options <strong>a</strong> and{' '}
+                <strong>c</strong> overclaim what bounded UNSAT proves.
+              </p>
+              <p>
+                In practice, whenever you see a ternary or 4-ary relation slowing down solver time, consider splitting
+                it into two binary relations (<MathFormula tex="k^2" />) or assigning tighter per-signature scopes with
+                <code>but</code>—for instance, checking 6 destinations with only 3 next hops.
               </p>
             </>
           ),

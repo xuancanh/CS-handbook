@@ -62,9 +62,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'lz78-trie',
     shortLabel: '2. LZ78 Parsing & Rate',
     title: 'LZ78 Distinct-Phrase Trie Parsing Without Prior Distribution P',
-    subtitle: 'Input sequence S = "ABABBABAB..." (n = 12 symbols) parsed into unique phrases',
+    subtitle: 'Input sequence S = "ABABBABABABB" (n = 12 symbols) parsed into unique phrases',
     questionStem:
-      'LZ78 parses "A B AB BA BAB..." greedily into the shortest unseen phrase (emitting parent index + next symbol) without knowing P. For any stationary ergodic source, what does the Ziv–Lempel theorem guarantee as n → ∞?',
+      'LZ78 parses "A | B | AB | BA | BAB | ABB" greedily into the shortest unseen phrase (emitting parent index + next symbol) without knowing P. For any stationary ergodic source, what does the Ziv–Lempel theorem guarantee as n → ∞?',
     options: [
       { id: 'converges-h', label: 'limsup L̄_n ≤ H(𝒳) universally, with c(n) ≤ O(n / log n) phrases' },
       { id: 'needs-p', label: 'Requires a 2-pass Huffman header of P before achieving H(X₁)' },
@@ -74,7 +74,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Trace the LZ78 trie starting with empty root ε (index 0). Predict how phrase count c(n) and bits/symbol behave on long ergodic sequences.',
       'Parse tokens 1..3: "A" → (0, A) [idx 1]; "B" → (0, B) [idx 2]; next unseen after "A" is "AB" → (1, B) [idx 3]. Every new phrase extends an existing trie leaf by 1 symbol!',
-      'Parse tokens 4..6: "BA" → (2, A) [idx 4]; "BAB" → (4, B) [idx 5]; "AB..." continues growing sublinearly. Because phrases are strictly distinct, c(n) ≤ n / log₂ n!',
+      'Parse tokens 4..6: "BA" → (2, A) [idx 4]; "BAB" → (4, B) [idx 5]; "ABB" → (3, B) [idx 6]. Because all phrases are strictly distinct, c(n) ≤ n / log₂ n!',
       'Ziv’s Inequality bounds c(n)·log₂ c(n) ≤ −log₂ P_k(X₁ⁿ) + O(n / log log n), proving LZ78 asymptotically matches H(𝒳) for EVERY ergodic source without knowing P!',
     ],
     verdictDetail:
@@ -85,9 +85,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'bwt-mtf',
     shortLabel: '3. BWT + MTF Clustering',
     title: 'Burrows–Wheeler Transform (BWT) + Move-to-Front (MTF) Context Grouping',
-    subtitle: 'Reversible block-sorting of "BANANA$" (7 cyclic rotations sorted lexicographically)',
+    subtitle: 'Reversible block-sorting of "BANANA$" (sentinel-last A < B < N < $)',
     questionStem:
-      'Sorting all cyclic rotations of "BANANA$" puts the last column L = "BNN$AAA" next to sorted prefixes. Why can the decoder invert L back to "BANANA$" without storing the permutation table, and why does MTF follow BWT?',
+      'Sorting all cyclic rotations of "BANANA$" (with EOF sentinel "$" sorting last: A < B < N < $) puts the last column L = "BNN$AAA" next to sorted prefixes. Why can the decoder invert L back to "BANANA$" without storing the permutation table, and why does MTF follow BWT?',
     options: [
       { id: 'lf-plus-mtf', label: 'LF-mapping preserves relative order of identical chars; MTF collapses runs to 0s' },
       { id: 'hash-bruteforce', label: 'Decoder brute-forces all n! permutations until CRC matches' },
@@ -95,13 +95,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
     ],
     truth: 'lf-plus-mtf',
     stepSummaries: [
-      'Inspect the 7 cyclic rotations of "BANANA$" ($ < A < B < N). Predict how BWT achieves lossless reversibility and prepares the stream for entropy coding.',
-      'Sort all 7 rotations lexicographically by their right-context prefix F (first column "$AAABNN") and read the last column L = "BNN$AAA" plus primary index 4.',
-      'Notice the clustering: all three "A"s that preceded "N" in "BANANA" now sit adjacently at the end of L ("AAA")! Applying Move-to-Front (MTF) turns runs into zeros: [1, 2, 0, 3, 3, 0, 0].',
-      'LF-Mapping Theorem: the k-th "A" in L is the EXACT same character occurrence as the k-th "A" in F! Walking F→L→F reconstructs "BANANA$" in O(n) time, while MTF+RLE0+ANS crushes the clustered zeros!',
+      'Inspect the 7 cyclic rotations of "BANANA$" under sentinel-last order (A < B < N < $). Predict how BWT achieves lossless reversibility and prepares the stream for entropy coding.',
+      'Sort all 7 rotations lexicographically by their right-context prefix F (first column "AAABNN$") and read the last column L = "BNN$AAA" plus primary index 3.',
+      'Notice the clustering: all three "A"s that preceded "N" or "$" now sit adjacently at the end of L ("AAA")! Applying Move-to-Front (MTF) from [A, B, N, $] turns runs into zeros: [1, 2, 0, 3, 3, 0, 0].',
+      'LF-Mapping Theorem: the k-th "A" in L is the EXACT same character occurrence as the k-th "A" in F! Walking from primary index 3 reconstructs "BANANA$" in O(n) time, while MTF+RLE0+ANS crushes the clustered zeros!',
     ],
     verdictDetail:
-      'BWT groups identical right-contexts into contiguous runs (L="BNN$AAA"), MTF converts runs into 0s, and LF-mapping inverts in O(n)!',
+      'BWT groups identical right-contexts into contiguous runs (L="BNN$AAA", idx=3), MTF converts runs into 0s ([1,2,0,3,3,0,0]), and LF-mapping inverts in O(n)!',
     isOkVerdict: true,
   },
   'short-vs-llm': {
@@ -147,14 +147,21 @@ const BWT_ROWS_UNSORTED = [
 ] as const;
 
 const BWT_ROWS_SORTED = [
-  { rot: '$BANANA', f: '$', l: 'A', origIdx: 6 },
-  { rot: 'A$BANAN', f: 'A', l: 'N', origIdx: 5 },
-  { rot: 'ANA$BAN', f: 'A', l: 'N', origIdx: 3 },
   { rot: 'ANANA$B', f: 'A', l: 'B', origIdx: 1 },
+  { rot: 'ANA$BAN', f: 'A', l: 'N', origIdx: 3 },
+  { rot: 'A$BANAN', f: 'A', l: 'N', origIdx: 5 },
   { rot: 'BANANA$', f: 'B', l: '$', origIdx: 0 },
-  { rot: 'NA$BANA', f: 'N', l: 'A', origIdx: 4 },
   { rot: 'NANA$BA', f: 'N', l: 'A', origIdx: 2 },
+  { rot: 'NA$BANA', f: 'N', l: 'A', origIdx: 4 },
+  { rot: '$BANANA', f: '$', l: 'A', origIdx: 6 },
 ] as const;
+
+function sampleStickyRun(pStay: number): string {
+  if (pStay >= 0.94) return '00000000000011111111111';
+  if (pStay >= 0.84) return '00000000011111111100000';
+  if (pStay >= 0.68) return '00011100001100011110011';
+  return '01001101011010010101101';
+}
 
 function binaryEntropy(p: number): number {
   if (p <= 0 || p >= 1) return 0;
@@ -430,7 +437,7 @@ export function EntropyRateUniversalLzLab() {
                 {/* Sample output strip */}
                 <rect x="26" y="190" width="352" height="50" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
                 <text x="40" y="209" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-                  Typical Run (p_stay={pStay.toFixed(2)}): 00000000011111111100000
+                  Typical Run (p_stay={pStay.toFixed(2)}): {sampleStickyRun(pStay)}
                 </text>
                 <text x="40" y="227" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   Marginal count: 50% zeros, 50% ones | Avg run: {(1 / pFlip).toFixed(1)} bits
@@ -479,11 +486,22 @@ export function EntropyRateUniversalLzLab() {
                   stroke="var(--ok)"
                   strokeWidth="1.6"
                 />
-                {showStep2 && (
-                  <text x="436" y="150" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                    {hMarkov.toFixed(3)} b/sym ({compressionRatio.toFixed(2)}× smaller!)
-                  </text>
-                )}
+                {showStep2 && (() => {
+                  const markovBarW = Math.max(12, hMarkov * 330);
+                  const labelInside = markovBarW >= 185;
+                  return (
+                    <text
+                      x={labelInside ? 436 : 432 + markovBarW}
+                      y="150"
+                      fontSize="8.4"
+                      fontWeight="700"
+                      fontFamily="var(--font-mono)"
+                      fill="var(--ok)"
+                    >
+                      {hMarkov.toFixed(3)} b/sym ({compressionRatio.toFixed(2)}× smaller!)
+                    </text>
+                  );
+                })()}
 
                 {/* Bottom summary */}
                 <rect x="424" y="176" width="368" height="64" rx="6" fill="var(--bg-elevated)" stroke={showVerdict ? 'var(--ok-border)' : 'var(--border)'} />
@@ -511,39 +529,40 @@ export function EntropyRateUniversalLzLab() {
                 {/* Left: Phrase Table */}
                 <rect x="12" y="10" width="414" height="244" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
                 <text x="26" y="30" fontSize="10.5" fontWeight="700" fill="var(--text)">
-                  LZ78 Greedy Distinct-Phrase Parsing: "ABABBABAB..."
+                  LZ78 Greedy Distinct-Phrase Parsing: &quot;ABABBABABABB&quot;
                 </text>
 
                 {[
-                  { id: 1, phrase: 'A', token: '(0, A)', bits: '1 + 1 = 2b', show: showStep1 },
+                  { id: 1, phrase: 'A', token: '(0, A)', bits: '0 + 1 = 1b', show: showStep1 },
                   { id: 2, phrase: 'B', token: '(0, B)', bits: '1 + 1 = 2b', show: showStep1 },
                   { id: 3, phrase: 'AB', token: '(1, B)', bits: '2 + 1 = 3b', show: showStep1 },
                   { id: 4, phrase: 'BA', token: '(2, A)', bits: '2 + 1 = 3b', show: showStep2 },
                   { id: 5, phrase: 'BAB', token: '(4, B)', bits: '3 + 1 = 4b', show: showStep2 },
+                  { id: 6, phrase: 'ABB', token: '(3, B)', bits: '3 + 1 = 4b', show: showStep2 },
                 ].map((row, i) => {
-                  const y = 46 + i * 38;
+                  const y = 44 + i * 33;
                   return (
                     <g key={row.id}>
                       <rect
                         x="26"
                         y={y}
                         width="386"
-                        height="30"
+                        height="27"
                         rx="5"
                         className={row.show ? 'lz-lab-anim' : undefined}
                         fill={row.show ? 'var(--bg-elevated)' : 'var(--bg-subtle)'}
                         stroke={row.show ? 'var(--accent-border)' : 'var(--border)'}
                       />
-                      <text x="38" y={y + 19} fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill={row.show ? 'var(--accent)' : 'var(--text-muted)'}>
+                      <text x="38" y={y + 17} fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill={row.show ? 'var(--accent)' : 'var(--text-muted)'}>
                         idx {row.id}:
                       </text>
-                      <text x="92" y={y + 19} fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill={row.show ? 'var(--text)' : 'var(--text-muted)'}>
+                      <text x="92" y={y + 17} fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill={row.show ? 'var(--text)' : 'var(--text-muted)'}>
                         {row.show ? `"${row.phrase}"` : '"?"'}
                       </text>
-                      <text x="180" y={y + 19} fontSize="8.4" fontFamily="var(--font-mono)" fill={row.show ? 'var(--ok)' : 'var(--text-muted)'}>
+                      <text x="180" y={y + 17} fontSize="8.3" fontFamily="var(--font-mono)" fill={row.show ? 'var(--ok)' : 'var(--text-muted)'}>
                         {row.show ? `emit ${row.token}` : 'emit (?, ?)'}
                       </text>
-                      <text x="296" y={y + 19} fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                      <text x="296" y={y + 17} fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                         {row.show ? row.bits : 'pending'}
                       </text>
                     </g>
@@ -584,6 +603,10 @@ export function EntropyRateUniversalLzLab() {
                     <line x1="708" y1="178" x2="708" y2="196" stroke="var(--purple)" strokeWidth="1.6" />
                     <rect x="666" y="196" width="84" height="24" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
                     <text x="708" y="212" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">5:BAB</text>
+
+                    <line x1="540" y1="178" x2="540" y2="196" stroke="var(--purple)" strokeWidth="1.6" />
+                    <rect x="498" y="196" width="84" height="24" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
+                    <text x="540" y="212" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">6:ABB</text>
                   </g>
                 )}
 
@@ -640,7 +663,7 @@ export function EntropyRateUniversalLzLab() {
                       <text x="194" y={y + 16} fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                         {isSorted
                           ? isOriginal
-                            ? '← primary idx = 4'
+                            ? '← primary idx = 3'
                             : `context "${rot.slice(0, 3)}..."`
                           : 'unsorted rotation'}
                       </text>
@@ -656,18 +679,18 @@ export function EntropyRateUniversalLzLab() {
 
                 <rect x="466" y="46" width="326" height="58" rx="6" fill="var(--bg-elevated)" stroke={showStep1 ? 'var(--ok-border)' : 'var(--border)'} />
                 <text x="480" y="65" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                  1. BWT Output L = {showStep1 ? '"BNN$AAA" (idx=4)' : 'pending sort...'}
+                  1. BWT Output L = {showStep1 ? '"BNN$AAA" (idx=3)' : 'pending sort...'}
                 </text>
                 <text x="480" y="83" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  All 3 "A"s before "NA" cluster into "AAA"!
+                  Sentinel-last order (A &lt; B &lt; N &lt; $) clusters &quot;AAA&quot;!
                 </text>
 
                 <rect x="466" y="114" width="326" height="60" rx="6" fill="var(--bg-elevated)" stroke={showStep2 ? 'var(--purple-border)' : 'var(--border)'} />
                 <text x="480" y="133" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-                  2. MTF List [$ A B N] → Indices:
+                  2. MTF List [A B N $] → Indices:
                 </text>
                 <text x="480" y="151" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-                  {showStep2 ? '[2, 3, 0, 3, 3, 0, 0]  (runs → 0s!)' : 'Wait for Step 3 MTF pass...'}
+                  {showStep2 ? '[1, 2, 0, 3, 3, 0, 0]  (runs → 0s!)' : 'Wait for Step 3 MTF pass...'}
                 </text>
 
                 <rect x="466" y="184" width="326" height="56" rx="6" fill="var(--bg-elevated)" stroke={showVerdict ? 'var(--accent)' : 'var(--border)'} />

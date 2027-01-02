@@ -9,6 +9,113 @@ import {
 } from '@/primitives';
 import { GraphColorMatchingLab } from './labs/GraphColorMatchingLab';
 
+function PlanarSubdivisionPrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 226"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English primer defining planar embedding, faces including the outer infinite face, and edge subdivision"
+    >
+      {/* Panel 1: Planar Embedding */}
+      <rect x="12" y="10" width="256" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="26" y="31" fontSize="11" fontWeight="700" fill="var(--ok)">
+        1. Planar Graph &amp; Embedding
+      </text>
+      <text x="26" y="46" fontSize="9.1" fill="var(--text-muted)">
+        Can be drawn flat with ZERO edge crossings
+      </text>
+      {/* Square with curved outer diagonal */}
+      <rect x="74" y="84" width="96" height="72" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
+      <line x1="74" y1="84" x2="170" y2="156" stroke="var(--ok)" strokeWidth="2" />
+      <path d="M 170 84 C 216 48 232 192 74 156" fill="none" stroke="var(--accent)" strokeWidth="2.1" />
+      {[
+        { x: 74, y: 84 },
+        { x: 170, y: 84 },
+        { x: 170, y: 156 },
+        { x: 74, y: 156 },
+      ].map((n, i) => (
+        <circle key={`pp-${i}`} cx={n.x} cy={n.y} r="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="2" />
+      ))}
+      <text x="140" y="191" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Re-routing the blue edge avoids
+      </text>
+      <text x="140" y="205" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        crossing — one valid embedding!
+      </text>
+
+      {/* Panel 2: Faces F (including outer!) */}
+      <rect x="282" y="10" width="256" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="296" y="31" fontSize="11" fontWeight="700" fill="var(--accent)">
+        2. Faces F (Regions Cut by Edges)
+      </text>
+      <text x="296" y="46" fontSize="9.1" fill="var(--text-muted)">
+        Count BOTH inner &amp; outer infinite region!
+      </text>
+      <polygon points="348,80 472,80 472,158 348,158" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
+      <line x1="348" y1="80" x2="472" y2="158" stroke="var(--accent)" strokeWidth="2" />
+      <text x="430" y="110" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        F₁
+      </text>
+      <text x="386" y="138" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        F₂
+      </text>
+      <rect x="304" y="166" width="96" height="20" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="352" y="179.5" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        F₃ = outer ∞
+      </text>
+      {[
+        { x: 348, y: 80 },
+        { x: 472, y: 80 },
+        { x: 472, y: 158 },
+        { x: 348, y: 158 },
+      ].map((n, i) => (
+        <circle key={`pf-${i}`} cx={n.x} cy={n.y} r="6.5" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
+      ))}
+      <text x="410" y="205" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        V = 4, E = 5, F = 3 → 4 − 5 + 3 = 2
+      </text>
+
+      {/* Panel 3: Subdivision */}
+      <rect x="552" y="10" width="256" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="566" y="31" fontSize="11" fontWeight="700" fill="var(--purple)">
+        3. Edge Subdivision
+      </text>
+      <text x="566" y="46" fontSize="9.1" fill="var(--text-muted)">
+        Insert degree-2 dot(s) along an edge
+      </text>
+      {/* Before */}
+      <text x="606" y="74" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text-muted)">
+        Before
+      </text>
+      <line x1="606" y1="90" x2="606" y2="152" stroke="var(--purple)" strokeWidth="2.4" />
+      <circle cx="606" cy="90" r="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <circle cx="606" cy="152" r="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      {/* Arrow */}
+      <text x="670" y="125" textAnchor="middle" fontSize="16" fontWeight="700" fill="var(--purple)">
+        →
+      </text>
+      {/* After */}
+      <text x="734" y="74" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text-muted)">
+        Subdivided
+      </text>
+      <line x1="734" y1="90" x2="734" y2="152" stroke="var(--purple)" strokeWidth="2.4" />
+      <circle cx="734" cy="90" r="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <circle cx="734" cy="121" r="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="2" />
+      <circle cx="734" cy="152" r="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <text x="760" y="125" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        deg 2
+      </text>
+      <text x="680" y="191" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Same wire shape — planarity
+      </text>
+      <text x="680" y="205" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        cannot change by adding bends!
+      </text>
+    </svg>
+  );
+}
+
 function PlanarK4FacesSvg() {
   return (
     <svg
@@ -52,31 +159,29 @@ function PlanarK4FacesSvg() {
         B. Planar Embedding of K₄: V = 4, E = 6, F = 4
       </text>
 
-      {/* Outer triangle */}
-      <polygon points="555,54 458,176 652,176" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2.2" />
-      <line x1="555" y1="54" x2="555" y2="136" stroke="var(--ok)" strokeWidth="2.2" />
-      <line x1="458" y1="176" x2="555" y2="136" stroke="var(--ok)" strokeWidth="2.2" />
-      <line x1="652" y1="176" x2="555" y2="136" stroke="var(--ok)" strokeWidth="2.2" />
+      <polygon points="550,54 452,176 648,176" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2.2" />
+      <line x1="550" y1="54" x2="550" y2="136" stroke="var(--ok)" strokeWidth="2.2" />
+      <line x1="452" y1="176" x2="550" y2="136" stroke="var(--ok)" strokeWidth="2.2" />
+      <line x1="648" y1="176" x2="550" y2="136" stroke="var(--ok)" strokeWidth="2.2" />
 
-      {/* Face labels */}
-      <text x="524" y="124" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="519" y="124" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         F₁
       </text>
-      <text x="586" y="124" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="581" y="124" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         F₂
       </text>
-      <text x="555" y="164" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="550" y="164" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         F₃
       </text>
-      <text x="652" y="64" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        F₄ (outer)
+      <text x="646" y="64" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        F₄ (outer ∞)
       </text>
 
       {[
-        { id: '1', x: 555, y: 54 },
-        { id: '2', x: 652, y: 176 },
-        { id: '3', x: 458, y: 176 },
-        { id: '4', x: 555, y: 136 },
+        { id: '1', x: 550, y: 54 },
+        { id: '2', x: 648, y: 176 },
+        { id: '3', x: 452, y: 176 },
+        { id: '4', x: 550, y: 136 },
       ].map((n) => (
         <g key={`p-${n.id}`}>
           <circle cx={n.x} cy={n.y} r="13" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="2" />
@@ -86,14 +191,14 @@ function PlanarK4FacesSvg() {
         </g>
       ))}
 
-      <rect x="688" y="84" width="106" height="66" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="741" y="106" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="680" y="84" width="116" height="66" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="738" y="106" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         V − E + F
       </text>
-      <text x="741" y="124" textAnchor="middle" fontSize="11" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="738" y="124" textAnchor="middle" fontSize="10.8" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
         4 − 6 + 4 = 2
       </text>
-      <text x="741" y="140" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+      <text x="738" y="140" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
         Outer face counts!
       </text>
     </svg>
@@ -101,7 +206,6 @@ function PlanarK4FacesSvg() {
 }
 
 function KuratowskiObstructionsSvg() {
-  // K5 pentagon
   const k5 = [
     { id: '1', x: 195, y: 58 },
     { id: '2', x: 280, y: 112 },
@@ -109,7 +213,6 @@ function KuratowskiObstructionsSvg() {
     { id: '4', x: 142, y: 190 },
     { id: '5', x: 110, y: 112 },
   ];
-  // K3,3 bipartite
   const left = [
     { id: 'a₁', x: 495, y: 74 },
     { id: 'a₂', x: 495, y: 126 },
@@ -193,13 +296,107 @@ function KuratowskiObstructionsSvg() {
   );
 }
 
+function ColoringPrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 218"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English primer showing proper vertex coloring and chromatic number chi(G) on C4 (2 colors), K3 (3 colors), and a conflict graph of three variables"
+    >
+      {/* Left: Proper Coloring Rule */}
+      <rect x="12" y="10" width="256" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="26" y="31" fontSize="11" fontWeight="700" fill="var(--ok)">
+        1. Proper Coloring &amp; χ(C₄) = 2
+      </text>
+      <text x="26" y="46" fontSize="9.1" fill="var(--text-muted)">
+        Rule: connected neighbors differ in color
+      </text>
+      <rect x="92" y="76" width="96" height="72" fill="none" stroke="var(--border-strong)" strokeWidth="2.2" />
+      {[
+        { id: 'C1', x: 92, y: 76, fill: 'var(--accent-soft)', stroke: 'var(--accent)', txt: 'var(--accent)' },
+        { id: 'C2', x: 188, y: 76, fill: 'var(--teal-soft)', stroke: 'var(--teal)', txt: 'var(--teal)' },
+        { id: 'C1', x: 188, y: 148, fill: 'var(--accent-soft)', stroke: 'var(--accent)', txt: 'var(--accent)' },
+        { id: 'C2', x: 92, y: 148, fill: 'var(--teal-soft)', stroke: 'var(--teal)', txt: 'var(--teal)' },
+      ].map((n, i) => (
+        <g key={`c4-${i}`}>
+          <circle cx={n.x} cy={n.y} r="15" fill={n.fill} stroke={n.stroke} strokeWidth="2" />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={n.txt}>
+            {n.id}
+          </text>
+        </g>
+      ))}
+      <text x="140" y="182" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Same-color group = independent set
+      </text>
+      <text x="140" y="196" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        χ(G) = minimum colors needed
+      </text>
+
+      {/* Middle: Clique Lower Bound */}
+      <rect x="282" y="10" width="256" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="296" y="31" fontSize="11" fontWeight="700" fill="var(--warn)">
+        2. Clique ω(G): χ(K₃) = 3
+      </text>
+      <text x="296" y="46" fontSize="9.1" fill="var(--text-muted)">
+        Clique = subset all wired to each other
+      </text>
+      <polygon points="410,72 356,152 464,152" fill="none" stroke="var(--border-strong)" strokeWidth="2.2" />
+      {[
+        { id: 'C1', x: 410, y: 72, fill: 'var(--accent-soft)', stroke: 'var(--accent)', txt: 'var(--accent)' },
+        { id: 'C2', x: 356, y: 152, fill: 'var(--teal-soft)', stroke: 'var(--teal)', txt: 'var(--teal)' },
+        { id: 'C3', x: 464, y: 152, fill: 'var(--warn-soft)', stroke: 'var(--warn)', txt: 'var(--warn)' },
+      ].map((n, i) => (
+        <g key={`k3c-${i}`}>
+          <circle cx={n.x} cy={n.y} r="15" fill={n.fill} stroke={n.stroke} strokeWidth="2" />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={n.txt}>
+            {n.id}
+          </text>
+        </g>
+      ))}
+      <text x="410" y="182" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        All 3 touch ⇒ need 3 distinct colors
+      </text>
+      <text x="410" y="196" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Always: χ(G) ≥ ω(G) (max clique)
+      </text>
+
+      {/* Right: Key Symbols & CS Meaning */}
+      <rect x="552" y="10" width="256" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="566" y="31" fontSize="11" fontWeight="700" fill="var(--accent)">
+        3. Symbol Cheat-Sheet (CS View)
+      </text>
+      <text x="566" y="46" fontSize="9.1" fill="var(--text-muted)">
+        Colors = CPU registers or exam time slots
+      </text>
+      {[
+        { y: 60, sym: 'χ(G)', desc: 'Chromatic #: fewest colors' },
+        { y: 95, sym: 'Δ(G)', desc: 'Max degree of any vertex' },
+        { y: 130, sym: 'ω(G)', desc: 'Largest clique size in G' },
+        { y: 165, sym: 'Edge', desc: 'Conflict (live at same time)' },
+      ].map((row) => (
+        <g key={row.sym}>
+          <rect x="566" y={row.y} width="228" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+          <rect x="573" y={row.y + 4} width="52" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+          <text x="599" y={row.y + 17.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+            {row.sym}
+          </text>
+          <text x="634" y={row.y + 17.5} fontSize="9.4" fill="var(--text-secondary)">
+            {row.desc}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 function KempeChainSvg() {
   const neighbors = [
-    { id: 'v₁', angle: -90, color: 'C1 (Blue)', fill: 'var(--accent-soft)', stroke: 'var(--accent)', txt: 'var(--accent)' },
-    { id: 'v₂', angle: -18, color: 'C2 (Teal)', fill: 'var(--teal-soft)', stroke: 'var(--teal)', txt: 'var(--teal)' },
-    { id: 'v₃', angle: 54, color: 'C3 (Amber)', fill: 'var(--warn-soft)', stroke: 'var(--warn)', txt: 'var(--warn)' },
-    { id: 'v₄', angle: 126, color: 'C4 (Purple)', fill: 'var(--purple-soft)', stroke: 'var(--purple)', txt: 'var(--purple)' },
-    { id: 'v₅', angle: 198, color: 'C5 (Red)', fill: 'var(--danger-soft)', stroke: 'var(--danger)', txt: 'var(--danger)' },
+    { id: 'v₁', angle: -90, fill: 'var(--accent-soft)', stroke: 'var(--accent)', txt: 'var(--accent)' },
+    { id: 'v₂', angle: -18, fill: 'var(--teal-soft)', stroke: 'var(--teal)', txt: 'var(--teal)' },
+    { id: 'v₃', angle: 54, fill: 'var(--warn-soft)', stroke: 'var(--warn)', txt: 'var(--warn)' },
+    { id: 'v₄', angle: 126, fill: 'var(--purple-soft)', stroke: 'var(--purple)', txt: 'var(--purple)' },
+    { id: 'v₅', angle: 198, fill: 'var(--danger-soft)', stroke: 'var(--danger)', txt: 'var(--danger)' },
   ];
   const cx = 152;
   const cy = 128;
@@ -233,13 +430,11 @@ function KempeChainSvg() {
         );
       })}
 
-      {/* Center uncolored vertex v */}
       <circle cx={cx} cy={cy} r="18" fill="var(--bg-subtle)" stroke="var(--text)" strokeWidth="2.2" strokeDasharray="4 2" />
       <text x={cx} y={cy + 4} textAnchor="middle" fontSize="11.5" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
         v (?)
       </text>
 
-      {/* Kempe chain indicator between v1 (C1) and v3 (C3) */}
       <path
         d="M 168 60 Q 294 114 205 174"
         fill="none"
@@ -247,11 +442,11 @@ function KempeChainSvg() {
         strokeWidth="2"
         strokeDasharray="5 3"
       />
-      <rect x="264" y="92" width="118" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="323" y="108" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        No C1–C3 path
+      <rect x="260" y="92" width="122" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="321" y="108" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        C1–C3 chain?
       </text>
-      <text x="323" y="121" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="321" y="121" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
         (Jordan Curve!)
       </text>
 
@@ -288,6 +483,156 @@ function KempeChainSvg() {
   );
 }
 
+function MatchingPrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 228"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English primer defining matching M, vertex cover C, Hall neighborhood N(S), and Berge augmenting path on small bipartite worker-task examples"
+    >
+      {/* Panel 1: Matching M & Vertex Cover C */}
+      <rect x="12" y="10" width="256" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="26" y="31" fontSize="11" fontWeight="700" fill="var(--teal)">
+        1. Matching M &amp; Vertex Cover C
+      </text>
+      <text x="26" y="46" fontSize="9.1" fill="var(--text-muted)">
+        M = disjoint edges · C = touches every edge
+      </text>
+      <line x1="78" y1="78" x2="198" y2="78" stroke="var(--teal)" strokeWidth="3.2" />
+      <line x1="78" y1="126" x2="198" y2="78" stroke="var(--border-strong)" strokeWidth="1.7" />
+      <line x1="78" y1="126" x2="198" y2="126" stroke="var(--teal)" strokeWidth="3.2" />
+      <line x1="78" y1="170" x2="198" y2="126" stroke="var(--border-strong)" strokeWidth="1.7" />
+      {[
+        { id: 'u₁', x: 78, y: 78, matched: true, cover: false },
+        { id: 'u₂', x: 78, y: 126, matched: true, cover: false },
+        { id: 'u₃', x: 78, y: 170, matched: false, cover: false },
+        { id: 'w₁', x: 198, y: 78, matched: true, cover: true },
+        { id: 'w₂', x: 198, y: 126, matched: true, cover: true },
+      ].map((n) => (
+        <g key={`mp-${n.id}`}>
+          <circle
+            cx={n.x}
+            cy={n.y}
+            r="13"
+            fill={n.cover ? 'var(--purple-soft)' : n.matched ? 'var(--teal-soft)' : 'var(--danger-soft)'}
+            stroke={n.cover ? 'var(--purple)' : n.matched ? 'var(--teal)' : 'var(--danger)'}
+            strokeWidth="2"
+          />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.id}
+          </text>
+        </g>
+      ))}
+      <text x="140" y="196" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Teal edges = M (size 2) · u₃ = exposed
+      </text>
+      <text x="140" y="210" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--purple)">
+        C = {'{w₁, w₂}'} covers all 4 edges (size 2)
+      </text>
+
+      {/* Panel 2: Hall's Neighborhood N(S) */}
+      <rect x="282" y="10" width="256" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="296" y="31" fontSize="11" fontWeight="700" fill="var(--danger)">
+        2. Hall’s Neighborhood N(S)
+      </text>
+      <text x="296" y="46" fontSize="9.1" fill="var(--text-muted)">
+        All nodes in R linked to a team S ⊆ L
+      </text>
+      <rect x="326" y="60" width="44" height="122" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="4 3" />
+      <rect x="448" y="64" width="44" height="84" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" strokeDasharray="4 3" />
+      <line x1="348" y1="78" x2="470" y2="84" stroke="var(--border-strong)" strokeWidth="1.7" />
+      <line x1="348" y1="122" x2="470" y2="84" stroke="var(--border-strong)" strokeWidth="1.7" />
+      <line x1="348" y1="164" x2="470" y2="128" stroke="var(--border-strong)" strokeWidth="1.7" />
+      <line x1="348" y1="122" x2="470" y2="128" stroke="var(--border-strong)" strokeWidth="1.7" />
+      {[
+        { id: 'u₁', x: 348, y: 78 },
+        { id: 'u₂', x: 348, y: 122 },
+        { id: 'u₃', x: 348, y: 164 },
+      ].map((n) => (
+        <g key={`hs-${n.id}`}>
+          <circle cx={n.x} cy={n.y} r="12" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.8" />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+            {n.id}
+          </text>
+        </g>
+      ))}
+      {[
+        { id: 'w₁', x: 470, y: 84 },
+        { id: 'w₂', x: 470, y: 128 },
+      ].map((n) => (
+        <g key={`hn-${n.id}`}>
+          <circle cx={n.x} cy={n.y} r="12" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.8" />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+            {n.id}
+          </text>
+        </g>
+      ))}
+      <text x="410" y="196" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">
+        S = {'{u₁,u₂,u₃}'} has |S| = 3
+      </text>
+      <text x="410" y="210" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--warn)">
+        N(S) = {'{w₁,w₂}'} has |N(S)| = 2 &lt; 3!
+      </text>
+
+      {/* Panel 3: Augmenting Path */}
+      <rect x="552" y="10" width="256" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="566" y="31" fontSize="11" fontWeight="700" fill="var(--accent)">
+        3. Berge Augmenting Path P
+      </text>
+      <text x="566" y="46" fontSize="9.1" fill="var(--text-muted)">
+        Alternates free / matched edges (free ends)
+      </text>
+      {/* Top: before flip */}
+      <text x="680" y="72" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--text-muted)">
+        Before (1 matched edge, 2 free ends)
+      </text>
+      <line x1="594" y1="98" x2="652" y2="98" stroke="var(--accent)" strokeWidth="2.4" strokeDasharray="5 3" />
+      <line x1="652" y1="98" x2="710" y2="98" stroke="var(--teal)" strokeWidth="3.4" />
+      <line x1="710" y1="98" x2="768" y2="98" stroke="var(--accent)" strokeWidth="2.4" strokeDasharray="5 3" />
+      {[
+        { id: 'u₂', x: 594, fill: 'var(--danger-soft)', stroke: 'var(--danger)' },
+        { id: 'w₁', x: 652, fill: 'var(--teal-soft)', stroke: 'var(--teal)' },
+        { id: 'u₁', x: 710, fill: 'var(--teal-soft)', stroke: 'var(--teal)' },
+        { id: 'w₂', x: 768, fill: 'var(--danger-soft)', stroke: 'var(--danger)' },
+      ].map((n) => (
+        <g key={`ap1-${n.id}`}>
+          <circle cx={n.x} cy="98" r="12" fill={n.fill} stroke={n.stroke} strokeWidth="1.8" />
+          <text x={n.x} y="102" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.id}
+          </text>
+        </g>
+      ))}
+      <text x="680" y="131" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        ↓ Flip M′ = M ⊕ P (gain +1!) ↓
+      </text>
+      {/* Bottom: after flip */}
+      <line x1="594" y1="158" x2="652" y2="158" stroke="var(--teal)" strokeWidth="3.4" />
+      <line x1="652" y1="158" x2="710" y2="158" stroke="var(--border)" strokeWidth="1.6" strokeDasharray="4 4" opacity="0.55" />
+      <line x1="710" y1="158" x2="768" y2="158" stroke="var(--teal)" strokeWidth="3.4" />
+      {[
+        { id: 'u₂', x: 594 },
+        { id: 'w₁', x: 652 },
+        { id: 'u₁', x: 710 },
+        { id: 'w₂', x: 768 },
+      ].map((n) => (
+        <g key={`ap2-${n.id}`}>
+          <circle cx={n.x} cy="158" r="12" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.8" />
+          <text x={n.x} y="162" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.id}
+          </text>
+        </g>
+      ))}
+      <text x="680" y="196" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--teal)">
+        ν(G) = max matching size (here 2)
+      </text>
+      <text x="680" y="210" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--purple)">
+        τ(G) = min vertex cover size
+      </text>
+    </svg>
+  );
+}
+
 const CHAITIN_CODE = `def chaitin_color(adj: dict[str, set[str]], k: int) -> dict[str, int]:
     stack: list[str] = []
     remaining = {u: set(nbrs) for u, nbrs in adj.items()}
@@ -312,7 +657,7 @@ export const planarityColoringMatchingTopic: Topic = {
   number: '7.2',
   title: 'Planarity, Graph Coloring & Bipartite Matchings',
   summary:
-    'Euler’s V − E + F = 2 planar invariant, Kuratowski K₅/K₃,₃ obstructions, Brooks’ & 4-Color Kempe-chain coloring, Chaitin register allocation, Hall’s Marriage Theorem, König duality, and GraphColorMatchingLab.',
+    'Plain-English primers for planarity, coloring, and matchings; Euler’s V − E + F = 2 planar invariant; Kuratowski K₅/K₃,₃ obstructions; Brooks’ & 4-Color Kempe-chain coloring; Chaitin register allocation; Hall’s Marriage Theorem; König duality; and GraphColorMatchingLab.',
   status: 'ready',
   sections: [
     {
@@ -321,15 +666,92 @@ export const planarityColoringMatchingTopic: Topic = {
       title: 'Planar Graphs, Euler’s Formula (V − E + F = 2) & Kuratowski Obstructions',
       depth: 'concept',
       summary:
-        'Prove Euler’s polyhedral formula V − E + F = 2 and its edge bounds E ≤ 3V − 6 (general) and E ≤ 2V − 4 (triangle-free) to certify K₅ and K₃,₃ non-planarity.',
+        'Define planar embeddings, faces (including the outer infinite face), and edge subdivisions; prove Euler’s polyhedral formula V − E + F = 2 and its edge bounds E ≤ 3V − 6 and E ≤ 2V − 4 to certify K₅ and K₃,₃ non-planarity.',
       terms: [
         'Planar Graph',
+        'Planar Embedding',
+        'Edge Subdivision',
         'Euler Polyhedral Formula',
         'Kuratowski Theorem',
         'Graph Minor',
-        'Printed Circuit Board (PCB)',
       ],
       slides: [
+        {
+          id: 'planar-vocabulary-primer',
+          title: 'Planarity Primer: Flat Drawings, Faces & Edge Subdivisions',
+          subtitle: 'Before counting V − E + F, learn what counts as a face—including the giant region outside the drawing',
+          tag: 'Foundations · Topic 7.2 Start',
+          fragments: 2,
+          takeaway:
+            'Planarity is a property of the graph, not a messy sketch: if you can re-route edges on a flat sheet with zero crossings, it is planar—and the infinite outer region always counts as one face.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <PlanarSubdivisionPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Three Big Questions in Topic 7.2</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <strong>Planarity (7.2.1):</strong> Can we lay wires flat without short-circuits?{' '}
+                      <strong>Coloring (7.2.2):</strong> How few registers or time slots avoid conflicts?{' '}
+                      <strong>Matching (7.2.3):</strong> How many workers can we pair with eligible tasks at once?
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      2. Why the Outer Infinite Region Counts
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Imagine drawing the graph on a balloon (a sphere) instead of a flat page. Every region—including
+                      the area “outside” the graph—is just an ordinary closed patch on the sphere! Punching a tiny hole
+                      inside any patch and stretching it flat turns that patch into the unbounded outer face.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                In this second half of Graph Theory, we answer three wildly practical engineering questions: laying
+                copper traces flat on a circuit board (<strong>planarity</strong>), assigning conflict-free resources
+                (<strong>graph coloring</strong>), and pairing workers with tasks (<strong>bipartite matching</strong>).
+                Before diving into theorems, let’s lock down the three exact words we need for planarity using the
+                visual strip above.
+              </p>
+              <p>
+                First, a graph is <strong>planar</strong> if <em>at least one</em> way of drawing it on a flat sheet
+                produces zero edge crossings (edges may curve around freely—only touching at their shared endpoint
+                vertices). That specific crossing-free drawing is called a <strong>planar embedding</strong>. Notice in
+                Card 1 that a square with both diagonals initially looks crossed, yet simply sweeping the blue diagonal
+                around the outside untangles it cleanly! Second, once a graph is drawn flat without crossings, its edges
+                slice the plane into connected empty regions called <strong>faces</strong> (<MathFormula tex="F" />).
+                In Card 2, the square with one diagonal slices the plane into two triangles (<MathFormula tex="F_1, F_2" />)
+                <em>plus</em> the giant unbounded region stretching out to infinity (<MathFormula tex="F_3" />). Never
+                skip that outer face—thinking of the graph drawn on a sphere makes it obvious that the “outside” is
+                just as real a face as any inside triangle.
+              </p>
+              <p>
+                Third, Card 3 defines an <strong>edge subdivision</strong>: simply dropping one or more extra degree-2
+                dots in the middle of an existing edge (like adding gentle waypoints along a single road). Subdividing
+                an edge changes vertex and edge counts (<MathFormula tex="V" /> and <MathFormula tex="E" /> both rise
+                by 1), yet it never changes whether the drawing can sit flat without crossings! That simple intuition
+                is the exact key to Kuratowski’s famous classification two slides from now.
+              </p>
+            </>
+          ),
+          references: [
+            {
+              label: 'Graph Theory (5th ed.) — Chapter 4: Planar Graphs',
+              authors: 'Diestel, R.',
+              venue: 'Springer Graduate Texts in Mathematics, Vol. 173',
+              year: 2017,
+            },
+          ],
+        },
         {
           id: 'planar-euler-formula',
           title: 'Planar Embeddings & Euler’s Formula (V − E + F = 2)',
@@ -368,9 +790,10 @@ export const planarityColoringMatchingTopic: Topic = {
 
               <Fragment index={2}>
                 <Callout kind="invariant" title="Linear Sparsity of Planar Networks">
-                  Because <MathFormula tex="E \le 3V - 6" />, planar graphs can never be dense (<MathFormula tex="\Theta(V^2)" />
-                  ): average degree <MathFormula tex="\frac{2E}{V} \le 6 - \frac{12}{V} &lt; 6" />! Every simple planar
-                  graph therefore contains at least one vertex of degree <MathFormula tex="\le 5" />.
+                  Because <MathFormula tex="E \le 3V - 6" />, planar graphs can never be dense (
+                  <MathFormula tex="\Theta(V^2)" />): average degree{' '}
+                  <MathFormula tex="\frac{2E}{V} \le 6 - \frac{12}{V} &lt; 6" />! Every simple planar graph therefore
+                  contains at least one vertex of degree <MathFormula tex="\le 5" />.
                 </Callout>
               </Fragment>
             </div>
@@ -378,9 +801,35 @@ export const planarityColoringMatchingTopic: Topic = {
           notes: (
             <>
               <p>
-                A common mistake is forgetting the <strong>unbounded outer face</strong> when counting{' '}
-                <MathFormula tex="F" />. Also note that if a planar graph has <MathFormula tex="k" /> connected
-                components, the outer face is shared, giving <MathFormula tex="V - E + F = k + 1" />.
+                Look at Panel A and Panel B above: both draw the exact same complete graph <MathFormula tex="K_4" />.
+                Panel A looks non-planar only because two straight diagonals happen to cross—remember, a single messy
+                drawing never proves non-planarity! Panel B pulls vertex <code>4</code> neatly inside the triangle{' '}
+                <code>1–2–3</code> with zero crossings, slicing the plane into three inner triangles plus one outer
+                unbounded face: <MathFormula tex="V = 4,\; E = 6,\; F = 4" />, and{' '}
+                <MathFormula tex="4 - 6 + 4 = 2" />.
+              </p>
+              <p>
+                Leonhard Euler discovered that <strong>every</strong> connected planar graph hits the exact same magic
+                constant <MathFormula tex="V - E + F = 2" />. Why? Start with a spanning tree of your graph: it has no
+                cycles, so there is only 1 giant face around it, and we already proved{' '}
+                <MathFormula tex="E = V - 1" />, giving <MathFormula tex="V - (V - 1) + 1 = 2" />. Now draw the
+                remaining edges one at a time. Each new edge joins two already-connected vertices, slicing an existing
+                face cleanly into two pieces: <MathFormula tex="E" /> goes up by 1, <MathFormula tex="F" /> goes up by
+                1, and <MathFormula tex="V - E + F" /> stays locked at 2! (Quick sanity note: if a planar graph has{' '}
+                <MathFormula tex="k" /> disconnected components sharing the outer face, the formula generalizes to{' '}
+                <MathFormula tex="V - E + F = k + 1" />.)
+              </p>
+              <p>
+                The derivation below unlocks Euler’s real superpower: proving graphs are <em>impossible</em> to draw
+                flat! Just like vertices handshaking with edges, every face walks around some number of boundary edges{' '}
+                <MathFormula tex="\text{len}(f)" />, and each edge sits between two faces (or borders the same face on
+                both sides if it is a bridge), so <MathFormula tex="\sum \text{len}(f) = 2E" />. In a simple graph with{' '}
+                <MathFormula tex="V \ge 3" />, every face uses at least <MathFormula tex="g = 3" /> edges—or at least{' '}
+                <MathFormula tex="g = 4" /> edges if the graph has no triangles (like every bipartite graph). Plugging{' '}
+                <MathFormula tex="F \le 2E/g" /> into Euler’s formula gives <MathFormula tex="E \le 3V - 6" /> in
+                general and <MathFormula tex="E \le 2V - 4" /> when triangle-free. That also forces the average degree
+                strictly below 6—meaning <em>every</em> simple planar graph has at least one vertex of degree{' '}
+                <MathFormula tex="\le 5" />!
               </p>
             </>
           ),
@@ -424,7 +873,8 @@ export const planarityColoringMatchingTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Equivalently, <MathFormula tex="G" /> is planar iff neither <MathFormula tex="K_5" /> nor{' '}
                       <MathFormula tex="K_{3,3}" /> can be obtained from <MathFormula tex="G" /> by deleting vertices,
-                      deleting edges, and contracting edges (e.g., Petersen graph contracts to <MathFormula tex="K_5" />!).
+                      deleting edges, and <strong>contracting edges</strong> (gluing an edge’s two endpoints into one
+                      node).
                     </p>
                   </div>
                 </div>
@@ -444,9 +894,33 @@ export const planarityColoringMatchingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <MathFormula tex="K_{3,3}" /> passes the naive bound <MathFormula tex="9 \le 3(6) - 6 = 12" />:
-                only by using the tighter <strong>triangle-free bound</strong>{' '}
-                <MathFormula tex="E \le 2V - 4 = 8 &lt; 9" /> does Euler’s formula refute <MathFormula tex="K_{3,3}" />!
+                Euler’s edge bounds catch graphs that are simply too crowded to lie flat—but what about a sparse graph
+                that still refuses to untangle? Look at the two iconic culprits above. On the left,{' '}
+                <MathFormula tex="K_5" /> (5 vertices, all <MathFormula tex="\binom{5}{2} = 10" /> edges) breaks the
+                general planar cap immediately: <MathFormula tex="10 &gt; 3(5) - 6 = 9" />. On the right sits the
+                famous “three houses, three utilities” puzzle, <MathFormula tex="K_{3,3}" /> (connect 3 houses to
+                water, gas, and electricity without crossing pipes). Notice a subtle trap! If you carelessly plug{' '}
+                <MathFormula tex="K_{3,3}" /> into the naive bound <MathFormula tex="3V - 6" />, you get{' '}
+                <MathFormula tex="9 \le 3(6) - 6 = 12" />, which looks fine! Only because <MathFormula tex="K_{3,3}" />{' '}
+                is bipartite—and therefore contains <strong>no triangles</strong> (girth <MathFormula tex="\ge 4" />
+                )—can you apply the tighter bound <MathFormula tex="E \le 2V - 4 = 2(6) - 4 = 8" />. Since{' '}
+                <MathFormula tex="9 &gt; 8" />, <MathFormula tex="K_{3,3}" /> is provably non-planar!
+              </p>
+              <p>
+                In 1930, Kazimierz Kuratowski proved something astonishing: <MathFormula tex="K_5" /> and{' '}
+                <MathFormula tex="K_{3,3}" /> aren’t merely two examples of non-planarity—they are the{' '}
+                <em>entire root cause</em> of all non-planarity in the universe! Every non-planar graph, no matter how
+                huge, secretly hides a subgraph shaped like a <strong>subdivision</strong> of <MathFormula tex="K_5" />{' '}
+                or <MathFormula tex="K_{3,3}" /> (meaning its edges may be stretched out with extra degree-2 dots).
+              </p>
+              <p>
+                Seven years later, Klaus Wagner restated the same characterization using{' '}
+                <strong>edge contraction</strong>—imagine shrinking an edge down to zero length and fusing its two
+                endpoints into a single combined vertex. A graph you can reach by deleting vertices, deleting edges, and
+                contracting edges is called a <strong>minor</strong>. For example, the 10-vertex Petersen graph
+                contains no tiny <MathFormula tex="K_5" /> directly, yet contracting its 5 spoke edges collapses it
+                straight into <MathFormula tex="K_5" />—proving instantly that it cannot be routed on a single circuit
+                board layer without vias!
               </p>
             </>
           ),
@@ -506,8 +980,11 @@ export const planarityColoringMatchingTopic: Topic = {
           notes: (
             <>
               <p>
-                Checking only <MathFormula tex="E \le 3V - 6" /> is a classic trap on bipartite/triangle-free graphs.
-                Always check girth <MathFormula tex="g" /> first!
+                Always ask two questions when running Euler’s edge test: first, is the graph <em>simple</em> with{' '}
+                <MathFormula tex="V \ge 3" />? Second, does it have any <em>triangles</em>? If it is bipartite or
+                otherwise triangle-free (girth <MathFormula tex="g \ge 4" />), immediately switch from{' '}
+                <MathFormula tex="3V - 6" /> to the sharper cap <MathFormula tex="2V - 4" />. Also remember that passing
+                the edge bound only means “maybe planar”—it is a necessary test, not a guarantee!
               </p>
             </>
           ),
@@ -520,8 +997,9 @@ export const planarityColoringMatchingTopic: Topic = {
       title: 'Graph Coloring, Chromatic Number & the 4-Color Theorem',
       depth: 'mechanism',
       summary:
-        'Bound chromatic numbers via cliques, Brooks’ Theorem, and Breadth-First Search (BFS) 2-coloring; implement Chaitin’s register allocation heuristic; trace Kempe chains up to the 4-Color Theorem.',
+        'Define proper colorings, chromatic number χ(G), clique size ω(G), and max degree Δ(G); bound chromatic numbers via Brooks’ Theorem and Breadth-First Search (BFS) 2-coloring; implement Chaitin’s register allocation heuristic; and trace Kempe chains up to the 4-Color Theorem.',
       terms: [
+        'Proper Coloring',
         'Chromatic Number χ(G)',
         'Brooks Theorem',
         'Register Allocation',
@@ -529,6 +1007,85 @@ export const planarityColoringMatchingTopic: Topic = {
         'Four-Color Theorem',
       ],
       slides: [
+        {
+          id: 'coloring-vocabulary-primer',
+          title: 'Graph Coloring Primer: Proper Colorings, χ(G) & Cliques',
+          subtitle: 'Every coloring problem boils down to separating conflicting items into as few buckets as possible',
+          tag: 'Foundations · Coloring Vocabulary',
+          fragments: 2,
+          takeaway:
+            'A proper vertex coloring gives adjacent vertices different colors; the chromatic number χ(G) is the smallest number of colors that works—always at least the largest clique size ω(G).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <ColoringPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Everyday Meaning of “Colors”</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Colors aren’t just paint on a map! In CS, vertices are <strong>variables</strong> and colors are{' '}
+                      <strong>CPU registers</strong> (an edge means two variables are alive simultaneously). In
+                      scheduling, vertices are <strong>final exams</strong> and colors are <strong>time slots</strong>{' '}
+                      (an edge means some student takes both exams).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Simple Sandwich Bound on χ(G)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Because a <strong>clique</strong> of size <MathFormula tex="\omega(G)" /> wires every vertex in
+                      that group together, no two can share a color, so <MathFormula tex="\chi(G) \ge \omega(G)" />.
+                      Going the other way, coloring greedily one vertex at a time never sees more than{' '}
+                      <MathFormula tex="\Delta(G)" /> already-colored neighbors, so{' '}
+                      <MathFormula tex="\chi(G) \le \Delta(G) + 1" />!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Whenever you need to assign limited resources—CPU registers, radio frequencies, or exam time slots—so
+                that conflicting pairs never collide, you are solving a <strong>graph coloring</strong> problem. Each
+                vertex represents one item, each edge represents a conflict, and each “color” represents one resource
+                bucket. A <strong>proper coloring</strong> obeys one simple rule: if two vertices share an edge, they
+                must receive <em>different</em> colors. Notice what that implies for every group of vertices sharing the
+                same color (called a <strong>color class</strong>): no two of them have an edge between them, forming an{' '}
+                <strong>independent set</strong>.
+              </p>
+              <p>
+                The <strong>chromatic number</strong> <MathFormula tex="\chi(G)" /> (using the Greek letter <em>chi</em>)
+                is simply the <em>minimum</em> number of colors needed for a proper coloring. Test that on the first two
+                panels above: the 4-cycle <MathFormula tex="C_4" /> alternates cleanly between blue (<code>C1</code>)
+                and teal (<code>C2</code>), so <MathFormula tex="\chi(C_4) = 2" />. (In fact, every bipartite graph with
+                at least one edge has <MathFormula tex="\chi(G) = 2" />!) By contrast, the triangle{' '}
+                <MathFormula tex="K_3" /> connects all three vertices pairwise—a <strong>clique</strong> of size 3—so
+                trying 2 colors is hopeless and <MathFormula tex="\chi(K_3) = 3" />.
+              </p>
+              <p>
+                Before touching any deep theorem, Card 3 hands you three symbols that appear everywhere from compiler
+                papers to proofs: <MathFormula tex="\chi(G)" /> (fewest colors), <MathFormula tex="\Delta(G)" /> (the
+                largest degree of any single vertex in the graph), and <MathFormula tex="\omega(G)" /> (the size of the
+                largest clique). Together they immediately sandwich the chromatic number:{' '}
+                <MathFormula tex="\omega(G) \le \chi(G) \le \Delta(G) + 1" />. On the next slide, we tighten that
+                upper bound by 1 with Brooks’ Theorem and turn greedy coloring into a real compiler register allocator!
+              </p>
+            </>
+          ),
+          references: [
+            {
+              label: 'Graph Theory (5th ed.) — Chapter 5: Colouring',
+              authors: 'Diestel, R.',
+              venue: 'Springer Graduate Texts in Mathematics, Vol. 173',
+              year: 2017,
+            },
+          ],
+        },
         {
           id: 'chromatic-coloring-brooks',
           title: 'Chromatic Number χ(G), Brooks’ Theorem & Register Allocation',
@@ -599,8 +1156,9 @@ export const planarityColoringMatchingTopic: Topic = {
               <Fragment index={2}>
                 <Callout kind="pitfall" title="3-Coloring Is NP-Complete (Even on Planar Graphs!)">
                   Deciding <MathFormula tex="\chi(G) \le 2" /> takes linear time <MathFormula tex="O(|V|+|E|)" />, yet
-                  deciding <MathFormula tex="\chi(G) \le 3" /> is <strong>Non-deterministic Polynomial-time Complete (NP-complete)</strong>—even
-                  when restricted to planar graphs of maximum degree 4!
+                  deciding <MathFormula tex="\chi(G) \le 3" /> is{' '}
+                  <strong>Non-deterministic Polynomial-time Complete (NP-complete)</strong>—even when restricted to planar
+                  graphs of maximum degree 4!
                 </Callout>
               </Fragment>
             </div>
@@ -608,9 +1166,33 @@ export const planarityColoringMatchingTopic: Topic = {
           notes: (
             <>
               <p>
-                In compiler backends (GCC, LLVM), interference graphs from Static Single Assignment (SSA) programs are
-                often <em>chordal</em>, which are optimally colored in linear time via maximum cardinality search—while
-                general register allocation uses Chaitin–Briggs simplify/spill heuristics.
+                Here is one of the cleanest bridges between pure discrete math and real production software: your CPU
+                has only a tiny budget of <MathFormula tex="k" /> fast hardware registers (say 16 or 32), while a
+                function might juggle hundreds of temporary variables. Compilers like GCC and LLVM build an{' '}
+                <strong>interference graph</strong> connecting two variables whenever both must stay alive at the same
+                instruction, then try to <MathFormula tex="k" />-color it!
+              </p>
+              <p>
+                Walk through the 17-line Python implementation of <strong>Chaitin’s algorithm</strong> above. Its core
+                insight is wonderfully simple: if any remaining variable has strictly fewer than <MathFormula tex="k" />{' '}
+                neighbors, pull it out and push it onto a stack! Why is that safe? Because when you pop it back during
+                the assignment phase, at most <MathFormula tex="k - 1" /> of its neighbors have colors—guaranteeing at
+                least 1 free register left over no matter what! If the algorithm gets stuck with every remaining node
+                having degree <MathFormula tex="\ge k" />, it optimistically pushes the highest-degree node anyway and
+                checks during the pop phase whether two neighbors happened to share a color (saving a spill) or whether
+                the variable must spill to RAM.
+              </p>
+              <p>
+                Look at the two theoretical panels below the code for the exact complexity cliff. Testing{' '}
+                <strong>2-colorability</strong> (<MathFormula tex="\chi(G) \le 2" />) takes linear time{' '}
+                <MathFormula tex="O(|V| + |E|)" /> using Breadth-First Search (BFS): color level 0 blue, level 1 teal,
+                level 2 blue, and watch for any same-color edge (which immediately exposes an odd cycle!). Yet bumping
+                the question from 2 colors to <strong>3 colors</strong> flips straight into NP-completeness—even on
+                planar graphs of maximum degree 4! Meanwhile, <strong>Brooks’ Theorem</strong> sharpens the greedy{' '}
+                <MathFormula tex="\Delta(G) + 1" /> bound down to <MathFormula tex="\Delta(G)" /> for every connected
+                graph except the two obvious families that truly need that extra color: complete graphs{' '}
+                <MathFormula tex="K_n" /> (every node touches all <MathFormula tex="n-1" /> others) and odd cycles{' '}
+                <MathFormula tex="C_{2k+1}" /> (degree 2, yet needs 3 colors).
               </p>
             </>
           ),
@@ -683,9 +1265,36 @@ export const planarityColoringMatchingTopic: Topic = {
           notes: (
             <>
               <p>
-                Every step in the 6 → 5 → 4 ladder builds directly on Euler’s planar sparsity bound{' '}
-                <MathFormula tex="E \le 3V - 6" />: without <MathFormula tex="\deg_{\min}(G) \le 5" />, none of the
-                inductive peeling arguments can even start!
+                Every step of the famous planar coloring ladder—6 colors, then 5, then 4—starts with Euler’s gift from
+                Section 7.2.1: because <MathFormula tex="E \le 3V - 6" />, every simple planar graph has a vertex{' '}
+                <MathFormula tex="v" /> with <strong>at most 5 neighbors</strong>. That makes the{' '}
+                <strong>6-Color Theorem</strong> a three-line proof: peel off <MathFormula tex="v" />, 6-color the
+                smaller planar graph <MathFormula tex="G - v" /> by induction, and put <MathFormula tex="v" /> back! At
+                most 5 colors touch <MathFormula tex="v" />, leaving at least 1 of the 6 colors free.
+              </p>
+              <p>
+                Now try shrinking the budget from 6 colors down to <strong>5</strong>. Everything works smoothly unless{' '}
+                <MathFormula tex="v" /> has degree 5 and its five neighbors{' '}
+                <MathFormula tex="v_1, v_2, v_3, v_4, v_5" /> (drawn clockwise on the left above) happen to use all 5
+                distinct colors <code>C1..C5</code>. Enter the <strong>Kempe chain</strong>: keep <em>only</em> the
+                blue (<code>C1</code>) and amber (<code>C3</code>) vertices of <MathFormula tex="G - v" />, and grab the
+                connected component containing <MathFormula tex="v_1" />. Swapping <code>C1 ↔ C3</code> throughout that
+                entire component stays a valid coloring! If <MathFormula tex="v_3" /> is <em>not</em> in that component,
+                <MathFormula tex="v_1" /> turns amber while <MathFormula tex="v_3" /> stays amber—freeing blue for{' '}
+                <MathFormula tex="v" />! What if <MathFormula tex="v_3" /> <em>is</em> connected to <MathFormula tex="v_1" />{' '}
+                by a blue–amber path? Then together with <MathFormula tex="v" />, that path forms a closed loop on the
+                flat plane separating teal <MathFormula tex="v_2" /> (inside) from purple <MathFormula tex="v_4" />{' '}
+                (outside)! By the <strong>Jordan Curve Theorem</strong> (a simple closed loop splits the plane into
+                inside and outside), no teal–purple path can jump across that blue–amber fence—so swapping{' '}
+                <code>C2 ↔ C4</code> on <MathFormula tex="v_2" />’s component is guaranteed to miss <MathFormula tex="v_4" />{' '}
+                and free teal for <MathFormula tex="v" />!
+              </p>
+              <p>
+                For <strong>4 colors</strong>, Alfred Kempe thought he could pull the same double-swap trick in 1879,
+                until Percy Heawood caught a sneaky bug 11 years later: two simultaneous swaps can collide and ruin a
+                neighbor’s color. It took until 1976 (Appel &amp; Haken) for the first computer-assisted proof, later
+                streamlined to 633 unavoidable reducible configurations (1997) and formally verified line by line in the
+                Coq proof assistant by Georges Gonthier (2008).
               </p>
             </>
           ),
@@ -718,15 +1327,96 @@ export const planarityColoringMatchingTopic: Topic = {
       title: 'Bipartite Matching, Hall’s Marriage Theorem & König Duality',
       depth: 'sota',
       summary:
-        'Certify L-saturating bipartite matchings via Hall’s |N(S)| ≥ |S| condition, construct optimal matchings with Berge augmenting paths and König’s ν(G) = τ(G) duality, and test predictions in GraphColorMatchingLab.',
+        'Define matchings, exposed vertices, minimum vertex covers, Hall neighborhoods N(S), and Berge augmenting paths; prove Hall’s |N(S)| ≥ |S| condition and König’s ν(G) = τ(G) duality; and test predictions in GraphColorMatchingLab.',
       terms: [
         'Bipartite Matching',
+        'Minimum Vertex Cover',
         'Hall Marriage Theorem',
         'Berge Augmenting Path',
         'König Duality Theorem',
-        'Minimum Vertex Cover',
       ],
       slides: [
+        {
+          id: 'matching-vocabulary-primer',
+          title: 'Matching Primer: Matchings, Covers, N(S) & Augmenting Paths',
+          subtitle: 'Pair workers on side L with eligible tasks on side R—every theorem uses these four crisp pictures',
+          tag: 'Foundations · Matching Vocabulary',
+          fragments: 2,
+          takeaway:
+            'A matching M pairs vertices with no shared endpoints; a vertex cover C hits every edge; Hall’s N(S) collects all R-neighbors of S ⊆ L; flipping a Berge augmenting path grows |M| by +1.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <MatchingPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Weak Duality Is Instant: |M| ≤ |C|</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Because edges in a matching <MathFormula tex="M" /> share <strong>no vertices</strong>, any vertex
+                      cover <MathFormula tex="C" /> must spend at least one <em>distinct</em> vertex to touch each edge
+                      of <MathFormula tex="M" />! So <MathFormula tex="\nu(G) \le \tau(G)" /> holds in every graph
+                      (where <MathFormula tex="\nu" /> = max matching size, <MathFormula tex="\tau" /> = min cover size).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      2. L-Saturating vs. Perfect Matching &amp; ⊕
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      An <strong>L-saturating matching</strong> leaves zero exposed vertices on side{' '}
+                      <MathFormula tex="L" /> (a <strong>perfect matching</strong> covers both <MathFormula tex="L" />{' '}
+                      and <MathFormula tex="R" />). The <strong>symmetric difference</strong>{' '}
+                      <MathFormula tex="M \oplus P" /> simply keeps edges in <em>exactly one</em> of{' '}
+                      <MathFormula tex="M" /> or <MathFormula tex="P" />—dropping old matched edges on{' '}
+                      <MathFormula tex="P" /> and adding the free ones!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose you run a team of workers on the left (<MathFormula tex="L" />) and a list of tasks on the right
+                (<MathFormula tex="R" />), with edges connecting each worker to the tasks they are qualified to do.
+                Before proving Hall’s and König’s famous theorems on the next slide, read the three panels above as your
+                plain-English dictionary.
+              </p>
+              <p>
+                In Panel 1, a <strong>matching</strong> <MathFormula tex="M" /> (drawn as thick teal edges) is any valid
+                assignment where no worker gets two tasks and no task gets two workers—in other words, no two edges in{' '}
+                <MathFormula tex="M" /> share an endpoint. Any vertex left without a partner (like <code>u₃</code>) is
+                called <strong>exposed</strong> or <strong>unmatched</strong>. Right alongside it sits the dual idea: a{' '}
+                <strong>vertex cover</strong> <MathFormula tex="C" /> (purple nodes <code>{'{w₁, w₂}'}</code>) is a set
+                of vertices big enough to touch <em>every single edge</em> in the graph. Because matched edges never
+                share endpoints, no single vertex can cover two matched edges at once—immediately proving the “easy half”
+                of König’s duality: <MathFormula tex="|M| \le |C|" /> always!
+              </p>
+              <p>
+                Panel 2 defines <strong>Hall’s neighborhood</strong> <MathFormula tex="N(S)" />: pick any subset of
+                workers <MathFormula tex="S \subseteq L" />, and gather every task in <MathFormula tex="R" /> reachable
+                by a single edge from anyone in <MathFormula tex="S" />. Here 3 workers share only 2 eligible tasks (
+                <MathFormula tex="|N(S)| = 2 &lt; 3 = |S|" />), creating an instant Pigeonhole bottleneck! Finally, Panel
+                3 shows how to rescue a suboptimal matching using a <strong>Berge augmenting path</strong>{' '}
+                <MathFormula tex="P" />: start at an exposed worker (<code>u₂</code>), alternate free edge → matched
+                edge → free edge, and finish at an exposed task (<code>w₂</code>). Flipping the edges along{' '}
+                <MathFormula tex="P" /> via symmetric difference <MathFormula tex="M' = M \oplus P" /> replaces 1
+                matched edge with 2 matched edges—increasing your matching size by exactly +1!
+              </p>
+            </>
+          ),
+          references: [
+            {
+              label: 'Introduction to Graph Theory (2nd ed.) — Chapter 3: Matchings and Factors',
+              authors: 'West, D. B.',
+              venue: 'Pearson',
+              year: 2001,
+            },
+          ],
+        },
         {
           id: 'halls-marriage-konig',
           title: 'Hall’s Marriage Theorem, Augmenting Paths & König Duality',
@@ -749,7 +1439,7 @@ export const planarityColoringMatchingTopic: Topic = {
                   {
                     label: 'Sufficiency via Alternating Breadth-First Search (BFS) Forest from All Unmatched U₀',
                     tex: String.raw`M \text{ maximum matching, } U_0 = L \setminus V(M) \implies \text{alternating forest } F = (S \subseteq L,\; T_R = N(S) \subseteq R)`,
-                    note: 'Grow alternating BFS simultaneously from all unmatched vertices U₀ = L \\ V(M). Every vertex in T_R = N(S) must be matched into S (otherwise an alternating path from some u₀ ∈ U₀ to w ∈ T_R is a Berge augmenting path, contradicting maximality of M!).',
+                    note: 'Here L \\ S means "all vertices in L except those in S" (set difference). Grow alternating BFS simultaneously from all unmatched vertices U₀ = L \\ V(M). Every vertex in T_R = N(S) must be matched into S (else an augmenting path exists, contradicting maximality of M!).',
                   },
                   {
                     label: 'Hall Witness & König Min–Max Cover C = (L \\ S) ∪ T_R',
@@ -791,8 +1481,8 @@ export const planarityColoringMatchingTopic: Topic = {
                   Adding source <MathFormula tex="s \to L" /> and sink <MathFormula tex="R \to t" /> with unit
                   capacities turns maximum bipartite matching into unit-capacity Max-Flow: Hall’s obstruction{' '}
                   <MathFormula tex="|N(S)| &lt; |S|" /> and König’s minimum vertex cover{' '}
-                  <MathFormula tex="(L \setminus S) \cup N(S)" /> are literally the dual <MathFormula tex="s\text{–}t" />{' '}
-                  min-cut!
+                  <MathFormula tex="(L \setminus S) \cup N(S)" /> are literally the dual{' '}
+                  <MathFormula tex="s\text{–}t" /> min-cut!
                 </Callout>
               </Fragment>
             </div>
@@ -800,9 +1490,36 @@ export const planarityColoringMatchingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the alternating BFS proof simultaneously delivers three theorems in one stroke: Berge’s
-                augmenting path optimality, Hall’s Marriage condition, and König’s min–max theorem{' '}
-                <MathFormula tex="\nu(G) = \tau(G)" />.
+                One of the most rewarding moments in discrete mathematics is watching <em>three</em> landmark theorems
+                pop out of a single Breadth-First Search (BFS) proof! Walk carefully through the three derivation steps
+                above. First, why is Hall’s condition <MathFormula tex="|N(S)| \ge |S|" /> necessary? Pure Pigeonhole
+                common sense: if a matching pairs every worker in <MathFormula tex="L" /> with a distinct task in{' '}
+                <MathFormula tex="R" />, then any group <MathFormula tex="S" /> of workers consumes{' '}
+                <MathFormula tex="|S|" /> distinct eligible tasks—so there must be at least <MathFormula tex="|S|" /> of
+                them available in <MathFormula tex="N(S)" />.
+              </p>
+              <p>
+                The magic is the reverse direction: suppose you already found a <strong>maximum</strong> matching{' '}
+                <MathFormula tex="M" /> (size <MathFormula tex="\nu(G)" />), and some unlucky set of workers{' '}
+                <MathFormula tex="U_0 = L \setminus V(M)" /> are still unmatched (the backslash{' '}
+                <MathFormula tex="\setminus" /> means set subtraction: “all of <MathFormula tex="L" /> except vertices
+                already touched by <MathFormula tex="M" />”). Launch an alternating BFS simultaneously from every
+                unmatched worker in <MathFormula tex="U_0" />: step from <MathFormula tex="L" /> to{' '}
+                <MathFormula tex="R" /> only along <em>free</em> edges, and step back from <MathFormula tex="R" /> to{' '}
+                <MathFormula tex="L" /> only along <em>matched</em> edges. Let <MathFormula tex="S \subseteq L" /> and{' '}
+                <MathFormula tex="T_R \subseteq R" /> be the vertices you reach. Could any vertex in{' '}
+                <MathFormula tex="T_R" /> be unmatched? No—because that would give a Berge augmenting path from{' '}
+                <MathFormula tex="U_0" /> to an exposed task, contradicting maximality of <MathFormula tex="M" />!
+              </p>
+              <p>
+                Therefore every vertex in <MathFormula tex="T_R = N(S)" /> is matched to a unique partner inside{' '}
+                <MathFormula tex="S \setminus U_0" />—meaning <MathFormula tex="|S| = |U_0| + |T_R| &gt; |N(S)|" />,
+                handing you a concrete <strong>Hall violation witness</strong>! At the very same time, pick the vertex
+                set <MathFormula tex="C = (L \setminus S) \cup T_R" />. No edge can sneak from <MathFormula tex="S" /> to{' '}
+                <MathFormula tex="R \setminus T_R" /> (since <MathFormula tex="T_R = N(S)" />), so <MathFormula tex="C" />{' '}
+                covers every single edge in the graph—and each matched edge has <em>exactly one</em> endpoint in{' '}
+                <MathFormula tex="C" />, giving <MathFormula tex="|C| = |M|" /> and proving König’s exact min–max
+                duality <MathFormula tex="\nu(G) = \tau(G)" />!
               </p>
             </>
           ),
@@ -839,25 +1556,28 @@ export const planarityColoringMatchingTopic: Topic = {
           notes: (
             <>
               <p>
-                Work through all four presets using Predict → Observe → Explain:
+                Pause at Step 0 on each preset, lock in a prediction, and then step forward to test your mental model
+                against the exact algorithm:
               </p>
               <ol>
                 <li>
                   <strong>Odd Cycle C₅:</strong> Watch BFS 2-coloring break at <MathFormula tex="v_5" />, forcing{' '}
-                  <MathFormula tex="\chi(C_5) = 3" /> (Brooks’ Theorem exception).
+                  <MathFormula tex="\chi(C_5) = 3" /> (Brooks’ Theorem exception where maximum degree{' '}
+                  <MathFormula tex="\Delta = 2" /> isn’t enough).
                 </li>
                 <li>
-                  <strong>Planar K₄:</strong> Verify <MathFormula tex="V - E + F = 4 - 6 + 4 = 2" /> and see why{' '}
-                  <MathFormula tex="K_4" /> makes the 4-Color Theorem upper bound tight.
+                  <strong>Planar K₄:</strong> Verify Euler’s formula <MathFormula tex="V - E + F = 4 - 6 + 4 = 2" />{' '}
+                  and see why <MathFormula tex="K_4" /> makes the 4-Color Theorem upper bound exact and tight.
                 </li>
                 <li>
-                  <strong>Augmenting Path:</strong> Watch alternating BFS turn a greedy size-2 matching into a
-                  size-3 perfect matching via <MathFormula tex="M' = M_0 \oplus P" />.
+                  <strong>Augmenting Path:</strong> Watch alternating BFS turn a greedy size-2 matching into a size-3
+                  perfect matching via <MathFormula tex="M' = M_0 \oplus P" />.
                 </li>
                 <li>
-                  <strong>Hall Failure &amp; König Cut:</strong> Observe a 2-regular-looking left partition fail at{' '}
-                  <MathFormula tex="|M| = 3" /> due to <MathFormula tex="S = \{u_1, u_2, u_3\}" /> having{' '}
-                  <MathFormula tex="|N(S)| = 2 &lt; 3" />, certified by König cover <MathFormula tex="\{w_1, w_2, u_4\}" />.
+                  <strong>Hall Failure &amp; König Cut:</strong> Observe why having degree 2 on the left side{' '}
+                  <MathFormula tex="L" /> alone isn’t enough: <MathFormula tex="S = \{u_1, u_2, u_3\}" /> hits only{' '}
+                  <MathFormula tex="|N(S)| = 2 &lt; 3" />, certified by König cover{' '}
+                  <MathFormula tex="\{w_1, w_2, u_4\}" />.
                 </li>
               </ol>
             </>
@@ -904,10 +1624,12 @@ export const planarityColoringMatchingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the crucial difference between Preset 4 in the lab (where only <MathFormula tex="L" /> had degree
-                2 while <MathFormula tex="w_1, w_2" /> had degree 3 and <MathFormula tex="w_3, w_4" /> had degree 1)
-                versus a <em>truly k-regular</em> bipartite graph where both sides have uniform degree{' '}
-                <MathFormula tex="k" />!
+                Contrast this carefully with Preset 4 in the interactive lab! In Preset 4, only the <em>left</em> side{' '}
+                <MathFormula tex="L" /> had degree 2, while the right side had uneven degrees (3, 3, 1, 1)—letting
+                three workers pile onto just two tasks. When <em>both</em> sides have the exact same degree{' '}
+                <MathFormula tex="k \ge 1" />, that pile-up is impossible because edges leaving{' '}
+                <MathFormula tex="S" /> (<MathFormula tex="k|S|" />) can never exceed the total capacity entering{' '}
+                <MathFormula tex="N(S)" /> (<MathFormula tex="k|N(S)|" />).
               </p>
             </>
           ),

@@ -143,10 +143,16 @@ export const mpcSecretSharingEnginesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Notice the mathematical analogy to Ch 1&apos;s One-Time Pad:</strong> Additive sharing{' '}
-                <MathFormula tex="x_2 = x - r \pmod p" /> is literally a modular OTP! As long as <MathFormula tex="r" /> is
-                uniform in <MathFormula tex="\mathbb{F}_p" />, <MathFormula tex="x_2" /> is uniform regardless of{' '}
-                <MathFormula tex="x" />.
+                <strong>Walk through the two panels above:</strong> In the left card, Alice (salary 9) and Bob (salary 5)
+                work mod 17 so every random mask wraps uniformly around the clock: Alice sends <code>x₂ = 12</code>, Bob
+                sends <code>y₁ = 16</code>, each adds locally (<code>s₁ = 13</code>, <code>s₂ = 1</code>), and only the
+                final sum <code>13 + 1 = 14</code> is revealed. Notice the direct link to Chapter 1&apos;s One-Time Pad:
+                subtracting a uniform random <MathFormula tex="r" /> mod 17 hides Alice&apos;s salary perfectly!
+              </p>
+              <p>
+                The right card exposes the availability flaw of <em>n-of-n</em> additive sharing: losing a single server
+                destroys the sum forever. That motivates <strong>threshold (t, n)</strong> sharing (any <code>t</code>
+                out of <code>n</code> reconstruct), plus dealerless generation so no host ever holds the full secret.
               </p>
             </>
           ),
@@ -214,10 +220,18 @@ export const mpcSecretSharingEnginesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Why not share over integers <MathFormula tex="\mathbb{Z}" />?</strong> Over integers, knowing even{' '}
-                <MathFormula tex="f(1) = s + a_1" /> bounds the magnitude and divisibility of <MathFormula tex="s" />. Always
-                use a finite field (<MathFormula tex="\mathbb{F}_p" /> for ECC scalar order <MathFormula tex="\ell" />, or{' '}
-                <MathFormula tex="\mathbb{F}_{2^8}" /> in HashiCorp Vault&apos;s Shamir unseal).
+                <strong>Walk through the two top cards and the Derivation below:</strong> Encode secret{' '}
+                <code>s = f(0)</code> as the y-intercept of a random degree-<code>(t − 1)</code> polynomial over a prime
+                field <MathFormula tex="\mathbb{F}_p" /> (so two points fix a line, three fix a parabola, etc.). Given
+                only <code>t − 1</code> points, every candidate y-intercept <code>s*</code> fits a unique valid
+                polynomial—giving true <em>information-theoretic</em> secrecy!
+              </p>
+              <p>
+                The 2-step Derivation converts Shamir shares into additive shares using public Lagrange weights{' '}
+                <code>λ_j</code> (depending only on x-indices). <strong>Why never share over plain integers{' '}
+                <MathFormula tex="\mathbb{Z}" />?</strong> Over integers, seeing even <code>f(1) = s + a₁</code> leaks
+                size and divisibility hints about <code>s</code>! Always work in a finite field (<MathFormula tex="\mathbb{F}_p" />{' '}
+                or <MathFormula tex="\mathbb{F}_{2^8}" /> in HashiCorp Vault&apos;s Shamir unseal).
               </p>
             </>
           ),
@@ -288,10 +302,18 @@ export const mpcSecretSharingEnginesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Binding vs. Hiding in Pedersen commitments:</strong> Because <MathFormula tex="C_0 = [s]G + [b_0]H" />{' '}
-                has <MathFormula tex="q" /> valid <MathFormula tex="(s, b_0)" /> pairs for every group element, even an
-                all-powerful adversary learns 0 bits about <MathFormula tex="s" /> (IT hiding), while a PPT dealer cannot open{' '}
-                <MathFormula tex="C_0" /> two ways without solving <MathFormula tex="\log_G H" /> (computational binding).
+                <strong>Walk through Feldman VSS (left) vs. Pedersen VSS &amp; DKG (right):</strong> Plain Shamir trusts
+                the dealer not to hand out garbage points. <strong>Feldman VSS</strong> (<em>Verifiable Secret
+                Sharing</em>) lets every party check its share against published curve points{' '}
+                <code>C_k = [a_k]G</code>—fast, yet <code>C_0 = [s]G</code> exposes the secret computationally.{' '}
+                <strong>Pedersen VSS</strong> adds a blinding polynomial <code>g(X)</code> on an independent generator{' '}
+                <code>H</code> (where nobody knows <MathFormula tex="\log_G H" />), giving <em>information-theoretic
+                hiding</em> and computational binding!
+              </p>
+              <p>
+                To eliminate the trusted dealer altogether, <strong>DKG</strong> (<em>Distributed Key Generation</em>)
+                runs <code>n</code> parallel VSS instances and sums each party&apos;s received shares—so the joint
+                secret key <code>s</code> never exists on any single machine!
               </p>
             </>
           ),
@@ -409,11 +431,17 @@ export const mpcSecretSharingEnginesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always distinguish <strong>honest-majority</strong> (<MathFormula tex="t < n/2" />, where guaranteed output
-              delivery is achievable) from <strong>dishonest-majority</strong> (<MathFormula tex="t \ge n/2" />, such as 2PC
-              or 3-of-5 custody where cheaters can force abort).
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Spot the two structural defects in the claim. First,
+                a single coordinator generating <code>d</code> in RAM creates a single point of compromise (even if it
+                later calls <code>explicit_bzero</code>); eliminating that requires dealerless <strong>DKG</strong>.
+                Second, tolerating 3 corrupt out of 5 nodes is a <strong>dishonest majority</strong> (
+                <MathFormula tex="t \ge n/2" />), where <strong>Cleve&apos;s impossibility theorem</strong> forbids
+                guaranteed fairness—the last cheater to receive output can abort! Practical dishonest-majority MPC
+                targets <em>security with (identifiable) abort</em>.
+              </p>
+            </>
           ),
         },
       ],
@@ -567,9 +595,17 @@ export const mpcSecretSharingEnginesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>2021–2024 Slice-and-Dice / Three-Halves (Rosulek–Roy, CRYPTO 2021):</strong> Even Half-Gates&apos;
-                2-ciphertext bound was broken by <em>Three-Halves</em>, compressing each AND gate further down to{' '}
-                <MathFormula tex="1.5\lambda + 5" /> bits (~24 bytes per AND gate) using linear gate slicing!
+                <strong>Walk through the Yao Optimization Stack diagram left to right (4 stages):</strong> Stage 1
+                (<strong>Naive Yao, 1986</strong>) encrypts all 4 rows of a truth table (64 B per AND or XOR gate) and
+                forces the Evaluator to trial-decrypt all 4 rows. Stage 2 (<strong>Point-and-Permute</strong>) tags
+                every wire label with a random color bit <code>p</code> so the Evaluator jumps straight to 1 row. Stage 3
+                (<strong>Free-XOR, 2008</strong>) fixes a global secret offset <code>Δ</code> so{' '}
+                <code>k¹ = k⁰ ⊕ Δ</code>—shrinking every XOR gate to <strong>0 bytes</strong> and local XOR only! Stage
+                4 (<strong>Half-Gates, 2015</strong>) splits AND into two half-gates—<strong>2 ciphertexts (32 B)</strong>.
+              </p>
+              <p>
+                <strong>2021–2024 SOTA (Three-Halves, Rosulek–Roy CRYPTO 2021):</strong> Linear gate slicing pushed AND
+                gates even lower, down to <MathFormula tex="1.5\lambda + 5" /> bits (~24 bytes per AND gate)!
               </p>
             </>
           ),
@@ -717,10 +753,17 @@ export const mpcSecretSharingEnginesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Over fast 0.2 ms LAN links, GMW/SPDZ with Silent OT can beat Yao on throughput; over 80 ms WAN links,
-              Yao&apos;s constant <MathFormula tex="O(1)" /> round count dominates!
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Compare <em>round count</em> vs.{' '}
+                <em>bandwidth</em> across the 80 ms transcontinental link! Because AES-128 has multiplicative depth 40,
+                interactive secret-sharing engines (<code>GMW</code> / <code>SPDZ</code>) must open masked values at
+                each AND layer—spending <strong>40 × 80 ms = 3.2 seconds</strong> just waiting for light in fiber!{' '}
+                <strong>Yao Garbled Circuits</strong> ship the entire garbled circuit in one flight (~218 KB with
+                Half-Gates), finishing in <code>O(1)</code> rounds (~160 ms). Over a 0.2 ms LAN, the trade-off flips
+                and Silent-OT SPDZ overtakes Yao!
+              </p>
+            </>
           ),
         },
       ],

@@ -613,8 +613,8 @@ export function FptTreewidthGamesLab() {
                 <text x="623" y="114" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
                   {showObserve ? 'sqrt(n) x sqrt(n) Grid: tw = sqrt(n) -> 2^{sqrt(n)} time' : 'Planar 2D grids still have growing treewidth'}
                 </text>
-                <text x="623" y="136" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  {showObserve ? 'Constant-degree Expander: separator Omega(n) => tw = Omega(n)!' : 'Sparsity (bounded degree) != small treewidth'}
+                <text x="623" y="136" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+                  {showObserve ? 'Expander (bounded deg): sep Omega(n) => tw = Omega(n)!' : 'Sparsity (bounded degree) != small treewidth'}
                 </text>
                 <rect x="450" y="166" width="346" height="76" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
                 <text x="623" y="191" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
@@ -687,8 +687,8 @@ export function FptTreewidthGamesLab() {
                   {showObserve ? 'mex{2, 0, 1} = 3  =>  A ~ Nim(3)!' : 'Compute mex of reachable states from n=5'}
                 </text>
                 <rect x="44" y="166" width="346" height="76" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-                <text x="217" y="191" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-                  Heap B = Nim(3) -&gt; G(B) = 3 | Heap C = Nim(2) -&gt; G(C) = 2
+                <text x="217" y="191" textAnchor="middle" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                  Heap B = Nim(3) -&gt; G(B)=3 | Heap C = Nim(2) -&gt; G(C)=2
                 </text>
                 <text x="217" y="216" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   {showObserve ? 'State space reduced from product to independent sum' : 'Advance to Step 1 to compose Nim-sum'}

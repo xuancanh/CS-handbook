@@ -237,10 +237,12 @@ export function MlpDecisionBoundaryLab() {
           const z = 1.6 * (x1 + x2 - 0.5);
           yHat = 1 / (1 + Math.exp(-z));
         } else {
-          const h1 = Math.max(0, x1 + x2 - 0.35);
-          const h2 = Math.max(0, x1 + x2 - 1.35);
-          const out = 2.6 * h1 - 5.2 * h2 - 0.3;
-          yHat = 1 / (1 + Math.exp(-3.2 * out));
+          // Exact integer-weight 2-unit ReLU XOR network:
+          // h1 = ReLU(x1 + x2), h2 = ReLU(x1 + x2 - 1), y_hat = h1 - 2*h2
+          const h1 = Math.max(0, x1 + x2);
+          const h2 = Math.max(0, x1 + x2 - 1);
+          const out = 2.6 * (h1 - 2 * h2 - 0.5);
+          yHat = 1 / (1 + Math.exp(-2.2 * out));
         }
         cells.push({ ix, iy, val: yHat });
       }
@@ -534,13 +536,13 @@ export function MlpDecisionBoundaryLab() {
                   <line x1={mapX(0)} y1={mapY(0)} x2={mapX(1)} y2={mapY(1)} stroke="var(--danger)" strokeWidth="1.3" strokeDasharray="4 3" opacity="0.65" />
                   <line x1={mapX(0)} y1={mapY(1)} x2={mapX(1)} y2={mapY(0)} stroke="var(--ok)" strokeWidth="1.3" strokeDasharray="4 3" opacity="0.65" />
 
-                  {/* Hyperplane(s) */}
+                  {/* Hyperplane(s): decision boundaries x₁+x₂ = 0.5 and x₁+x₂ = 1.5 */}
                   {!mlpActive ? (
-                    <line x1={mapX(-0.15)} y1={mapY(0.65)} x2={mapX(0.65)} y2={mapY(-0.15)} stroke="var(--text)" strokeWidth="2.2" />
+                    <line x1={mapX(-0.25)} y1={mapY(0.75)} x2={mapX(0.75)} y2={mapY(-0.25)} stroke="var(--text)" strokeWidth="2.2" />
                   ) : (
                     <>
-                      <line x1={mapX(-0.2)} y1={mapY(0.55)} x2={mapX(0.55)} y2={mapY(-0.2)} stroke="var(--accent)" strokeWidth="1.9" strokeDasharray="5 3" />
-                      <line x1={mapX(0.25)} y1={mapY(1.1)} x2={mapX(1.1)} y2={mapY(0.25)} stroke="var(--purple)" strokeWidth="1.9" strokeDasharray="5 3" />
+                      <line x1={mapX(-0.25)} y1={mapY(0.75)} x2={mapX(0.75)} y2={mapY(-0.25)} stroke="var(--accent)" strokeWidth="1.9" strokeDasharray="5 3" />
+                      <line x1={mapX(0.25)} y1={mapY(1.25)} x2={mapX(1.25)} y2={mapY(0.25)} stroke="var(--purple)" strokeWidth="1.9" strokeDasharray="5 3" />
                     </>
                   )}
 
@@ -618,7 +620,7 @@ export function MlpDecisionBoundaryLab() {
                     {mlpActive ? '2-Layer ReLU MLP: Accuracy = 100% (4/4 exact)' : '1-Layer Perceptron: Accuracy = 75% (3/4, fails (1,1))'}
                   </text>
                   <text x="438" y="236" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    {mlpActive ? 'ŷ = h₁ − 2h₂ ⇒ 0, 1, 1, 0 (Linearly separable in h-space!)' : 'Convex hulls cross at (0.5, 0.5); no line exists in ℝ²'}
+                    {mlpActive ? 'ŷ = h₁ − 2h₂ ⇒ 0, 1, 1, 0 (boundary: h₁ − 2h₂ = 0.5)' : 'Convex hulls cross at (0.5, 0.5); no line exists in ℝ²'}
                   </text>
                 </>
               );

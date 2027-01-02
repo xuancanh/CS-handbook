@@ -10,6 +10,81 @@ import {
 } from '@/primitives';
 import { DpTableAndDagLab } from './labs/DpTableAndDagLab';
 
+function BitmaskEncodingSvg() {
+  const bits = [
+    { bit: 3, val: 1, weight: 8, city: 'City 3 (in)' },
+    { bit: 2, val: 0, weight: 4, city: 'City 2 (out)' },
+    { bit: 1, val: 1, weight: 2, city: 'City 1 (in)' },
+    { bit: 0, val: 1, weight: 1, city: 'City 0 (in)' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Bitmask encoding showing integer 11 as binary 1011 representing subset of cities 0, 1, and 3, alongside check, add, and toggle bitwise operations"
+    >
+      <rect x="12" y="8" width="816" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="28" y="31" fontSize="11.5" fontWeight="700" fill="var(--text)">
+        Packing a Subset Into One Integer: mask = 11 (binary 0b1011) = &#123;0, 1, 3&#125;
+      </text>
+
+      {/* 4 Bit Cells (MSB -> LSB) */}
+      {bits.map((b, idx) => {
+        const cx = 36 + idx * 94;
+        const on = b.val === 1;
+        return (
+          <g key={`bm-${b.bit}`}>
+            <text x={cx + 41} y="56" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              bit {b.bit} (1&lt;&lt;{b.bit})
+            </text>
+            <rect
+              x={cx}
+              y="64"
+              width="82"
+              height="54"
+              rx="8"
+              fill={on ? 'var(--ok-soft)' : 'var(--bg-subtle)'}
+              stroke={on ? 'var(--ok)' : 'var(--border-strong)'}
+              strokeWidth={on ? 1.8 : 1.3}
+            />
+            <text x={cx + 41} y="97" textAnchor="middle" fontSize="20" fontWeight="700" fontFamily="var(--font-mono)" fill={on ? 'var(--ok)' : 'var(--text-muted)'}>
+              {b.val}
+            </text>
+            <text x={cx + 41} y="135" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill={on ? 'var(--text-secondary)' : 'var(--text-muted)'}>
+              {b.city}
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="36" y="149" width="364" height="25" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="218" y="165" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        8 + 0 + 2 + 1 = 11 → direct array index dp[11]
+      </text>
+
+      {/* Right panel: Core bitwise ops */}
+      <rect x="424" y="48" width="388" height="126" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="442" y="71" fontSize="11" fontWeight="700" fill="var(--text)">
+        Four 1-Cycle Bitwise Set Operations
+      </text>
+      <text x="442" y="96" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Check 2:  mask &amp; (1 &lt;&lt; 2)  → 0 (absent)
+      </text>
+      <text x="442" y="117" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Add 2:    mask | (1 &lt;&lt; 2)  → 0b1111
+      </text>
+      <text x="442" y="138" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Toggle 1: mask ^ (1 &lt;&lt; 1)  → 0b1001
+      </text>
+      <text x="442" y="159" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Count:    popcount(mask)   → 3 visited
+      </text>
+    </svg>
+  );
+}
+
 function BitmaskTspSvg() {
   return (
     <svg
@@ -171,7 +246,7 @@ export const stateOptimizationTopic: Topic = {
       title: 'Bitmask Dynamic Programming & Subset Transitions',
       depth: 'mechanism',
       summary:
-        'Compress permutation search spaces via (mask, last) states in Held–Karp TSP, enumerate submasks in O(3^n), and compute Sum Over Subsets (SOS) in O(n 2^n).',
+        'Start by packing sets into integer bitmasks, compress permutation search spaces via (mask, last) states in Held–Karp TSP, enumerate submasks in O(3^n), and compute Sum Over Subsets (SOS) in O(n 2^n).',
       prerequisites: ['Section 4.1.1 (State DAGs & Markov States)'],
       terms: [
         'Bitmask DP',
@@ -180,6 +255,50 @@ export const stateOptimizationTopic: Topic = {
         'Sum Over Subsets (SOS) DP',
       ],
       slides: [
+        {
+          id: 'bitmask-encoding-primer',
+          title: 'Bitmask Encoding Primer: Representing a Set as One Integer',
+          subtitle: 'Why turning boolean arrays into binary integers lets DP index subsets directly in O(1)',
+          tag: 'Primer · Bitmask Basics',
+          fragments: 0,
+          takeaway:
+            'A bitmask uses bit i of an integer (value 1 << i) as an on/off flag for item i, letting DP store subset states in a flat array and update membership in a single CPU cycle.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <BitmaskEncodingSvg />
+              <div className="panel-box">
+                <div className="panel-box-title">When to Reach for a Bitmask State</div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Whenever a problem requires remembering <em>which subset</em> of a small collection you have already
+                  used—typically <MathFormula tex="n \le 20" /> items, cities, or tasks—packing those flags into an
+                  integer replaces slow hash sets with a contiguous array of length <MathFormula tex="2^n" />.
+                </p>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                In Chapter 4.1, our DP states were simple numbers like capacity <code>w</code> or string index{' '}
+                <code>i</code>. Sometimes, though, the future depends on an exact set of elements already used—for
+                example, which cities a delivery truck has visited so far. Storing a hash set inside a DP key works
+                conceptually, yet hashing and copying sets inside inner loops destroys performance.
+              </p>
+              <p>
+                A bitmask solves that cleanly by turning each yes/no flag into one binary digit of an integer. Look at{' '}
+                <code>mask = 11</code> (<code>0b1011</code>) above: bits 0, 1, and 3 are switched on, so the single
+                number 11 represents the set <code>&#123;0, 1, 3&#125;</code> and doubles directly as the array slot{' '}
+                <code>dp[11]</code>.
+              </p>
+              <p>
+                Checking membership with <code>mask &amp; (1 &lt;&lt; i)</code>, inserting with <code>|</code>, and
+                toggling with <code>^</code> each finish in one CPU instruction. Now let us apply this representation
+                to turn an impossible factorial tour search into the Held–Karp algorithm.
+              </p>
+            </>
+          ),
+          terms: ['Bitmask DP'],
+        },
         {
           id: 'bitmask-tsp-held-karp',
           title: 'Bitmask DP: Held–Karp Traveling Salesperson Problem (TSP)',
@@ -193,7 +312,7 @@ export const stateOptimizationTopic: Topic = {
               <BitmaskTspSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Bitwise Set Operations in 1 Cycle</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Represent subset <MathFormula tex="S \subseteq \{0,\dots,n-1\}" /> as an{' '}
@@ -204,7 +323,7 @@ export const stateOptimizationTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Why Submask Enumeration Costs O(3ⁿ)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Across all <MathFormula tex="2^n" /> masks, enumerating every submask <MathFormula tex="S' \subseteq S" />{' '}
@@ -220,8 +339,21 @@ export const stateOptimizationTopic: Topic = {
           notes: (
             <>
               <p>
-                Published independently by Held &amp; Karp (1962) and Bellman (1962), exact bitmask DP makes{' '}
-                <MathFormula tex="n \le 20" /> Traveling Salesperson Problem (TSP) instances tractable in milliseconds.
+                Suppose a salesperson must visit <MathFormula tex="n = 20" /> cities once each and return home. Brute
+                force tries every ordering—nearly <MathFormula tex="2.4 \times 10^{18}" /> tours. Held &amp; Karp
+                (1962) and Bellman (1962) noticed that two prefixes visiting the exact same set of cities and ending at
+                the exact same city face identical remaining choices.
+              </p>
+              <p>
+                Follow the merge in the diagram above: whether you drove <code>0 → 1 → 2 → 3</code> or{' '}
+                <code>0 → 2 → 1 → 3</code>, both collapse into <code>dp[0b1111][3]</code>, keeping only the shorter
+                prefix distance. From there, adding city 4 simply transitions to <code>dp[0b11111][4]</code>.
+              </p>
+              <p>
+                Even though <MathFormula tex="O(n^2 \cdot 2^n)" /> is still exponential, it shrinks twenty cities from
+                centuries of compute down to roughly 400 million simple operations—well within a second in compiled
+                code. Next, we implement Held–Karp alongside Sum Over Subsets (SOS) DP, which beats naive{' '}
+                <MathFormula tex="O(3^n)" /> submask loops.
               </p>
               <Callout kind="invariant" title="Natural Topological Order of Bitmasks">
                 Because adding a vertex via <code>mask | (1 &lt;&lt; v)</code> strictly increases the integer value
@@ -314,10 +446,21 @@ pub fn sos_dp(n: usize, f: &mut [i64]) { // f[mask] -> sum_{sub ⊆ mask} f[sub]
           notes: (
             <>
               <p>
-                Notice why <code>sos_dp</code> avoids double-counting: after iteration <code>bit</code> completes,{' '}
-                <code>f[mask]</code> holds the sum over all submasks that agree with <code>mask</code> on bits{' '}
-                <MathFormula tex="&gt; \text{bit}" /> and are subsets of <code>mask</code> on bits{' '}
-                <MathFormula tex="\le \text{bit}" />.
+                Notice how cleanly <code>held_karp_tsp</code> pins the starting city to 0 via <code>dp[1][0] = 0</code>.
+                Because a closed tour can start anywhere, fixing the origin avoids counting the same loop{' '}
+                <code>n</code> separate times. Every transition pushes outward to an unvisited city <code>v</code>, and
+                the final line closes each full-mask path back to city 0.
+              </p>
+              <p>
+                Below it sits Sum Over Subsets (SOS) DP, which behaves like prefix sums over an <code>n</code>-dimensional
+                cube. Trace <code>mask = 0b101</code> in your head: when <code>bit = 0</code> runs,{' '}
+                <code>f[0b101]</code> absorbs <code>f[0b100]</code>. Later, when <code>bit = 2</code> runs,{' '}
+                <code>f[0b001]</code> already holds <code>f[0b001] + f[0b000]</code>, so adding it once delivers all
+                four submasks with zero double-counting!
+              </p>
+              <p>
+                That drops subset aggregation from <MathFormula tex="O(3^n)" /> to <MathFormula tex="O(n \cdot 2^n)" />
+                —turning <code>n = 20</code> from 3.5 billion steps into 20 million.
               </p>
               <Callout kind="production" title="Memory Layout for Bitmask DP">
                 Store <code>dp[mask][u]</code> with <code>u</code> as the inner dimension (row-major by{' '}
@@ -358,36 +501,60 @@ pub fn sos_dp(n: usize, f: &mut [i64]) { // f[mask] -> sum_{sub ⊆ mask} f[sub]
           takeaway:
             'Whenever optimal split points satisfy opt[k][j] ≤ opt[k][j+1] (implied by the Quadrangle Inequality), solving the midpoint j_mid first bounds both halves to O(n log n) per layer.',
           visual: (
-            <Derivation
-              title="Divide-and-Conquer (D&C) DP Recurrence & Monotonicity Proof"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: '1. Layered Partition Recurrence',
-                  tex: '\\mathrm{dp}[k][j] = \\min_{0 \\le i < j} \\Bigl( \\mathrm{dp}[k-1][i] + C(i, j) \\Bigr), \\quad \\mathrm{opt}[k][j] = \\arg\\min_i',
-                  note: 'Direct evaluation tries O(n) predecessors i for each of n targets j, taking O(k n²) across k layers.',
-                },
-                {
-                  label: '2. Quadrangle Inequality (Monge Condition) ⇒ Monotone opt',
-                  tex: 'C(a, c) + C(b, d) \\le C(a, d) + C(b, c) \\;(\\forall a \\le b \\le c \\le d) \\implies \\mathrm{opt}[k][j] \\le \\mathrm{opt}[k][j+1]',
-                  note: 'Submodular/convex costs (e.g., squared prefix sums, pairwise distance costs) ensure optimal split points never move backward as j increases.',
-                },
-                {
-                  label: '3. Divide-and-Conquer Recursion Over [L, R] with Search Window [optL, optR]',
-                  tex: 'T_{\\text{layer}}(n) = O(n) + T_{\\text{left}}\\bigl([L, \\text{mid}-1], [\\text{opt}_L, \\text{opt}_{\\text{mid}}]\\bigr) + T_{\\text{right}}\\bigl([\\text{mid}+1, R], [\\text{opt}_{\\text{mid}}, \\text{opt}_R]\\bigr) = O(n \\log n)',
-                  note: 'Across each recursion depth (at most log₂ n levels), the split-point intervals [optL, optMid] and [optMid, optR] partition [0, n], summing to O(n) work per level!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box">
+                <div className="panel-box-title">Plain-English Intuition: Why Optimal Splits Never Move Backward</div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Imagine splitting a sorted list into <code>k</code> contiguous groups so each group stays balanced
+                  (e.g., minimizing squared group error). As you extend the right endpoint <code>j</code> rightward,
+                  the best cut point <code>opt[k][j]</code> can stay put or slide <strong>right</strong>—it never
+                  jumps left. The <strong>Quadrangle Inequality</strong> formalizes that rule: nested pairs{' '}
+                  <code>(a, d)</code> and <code>(b, c)</code> cost at least as much as crossing pairs{' '}
+                  <code>(a, c)</code> and <code>(b, d)</code>.
+                </p>
+              </div>
+              <Derivation
+                title="Divide-and-Conquer (D&C) DP Recurrence & Monotonicity Proof"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. Layered Partition Recurrence',
+                    tex: '\\mathrm{dp}[k][j] = \\min_{0 \\le i < j} \\Bigl( \\mathrm{dp}[k-1][i] + C(i, j) \\Bigr), \\quad \\mathrm{opt}[k][j] = \\arg\\min_i',
+                    note: 'Direct evaluation tries O(n) predecessors i for each of n targets j, taking O(k n²) across k layers.',
+                  },
+                  {
+                    label: '2. Quadrangle Inequality (Monge Condition) ⇒ Monotone opt',
+                    tex: 'C(a, c) + C(b, d) \\le C(a, d) + C(b, c) \\;(\\forall a \\le b \\le c \\le d) \\implies \\mathrm{opt}[k][j] \\le \\mathrm{opt}[k][j+1]',
+                    note: 'Submodular/convex costs (e.g., squared prefix sums, pairwise distance costs) ensure optimal split points never move backward as j increases.',
+                  },
+                  {
+                    label: '3. Divide-and-Conquer Recursion Over [L, R] with Search Window [optL, optR]',
+                    tex: 'T_{\\text{layer}}(n) = O(n) + T_{\\text{left}}\\bigl([L, \\text{mid}-1], [\\text{opt}_L, \\text{opt}_{\\text{mid}}]\\bigr) + T_{\\text{right}}\\bigl([\\text{mid}+1, R], [\\text{opt}_{\\text{mid}}, \\text{opt}_R]\\bigr) = O(n \\log n)',
+                    note: 'Across each recursion depth (at most log₂ n levels), the split-point intervals [optL, optMid] and [optMid, optR] partition [0, n], summing to O(n) work per level!',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Frances Yao (1980) proved the Quadrangle Inequality theorem, generalizing Knuth’s (1971) optimization
-                for optimal binary search trees. When <MathFormula tex="C(i, j)" /> cannot be computed in{' '}
-                <MathFormula tex="O(1)" /> directly (e.g., distinct-element window count), you can maintain a sliding
-                two-pointer window inside D&amp;C DP because pointer movement across each recursion level stays{' '}
-                <MathFormula tex="O(n)" />!
+                Many partitioning problems fit the exact shape in Step 1: divide an array of length <code>n</code> into{' '}
+                <code>k</code> contiguous segments with minimum total cost. Trying every possible previous cut point{' '}
+                <code>i</code> for every endpoint <code>j</code> takes <MathFormula tex="O(kn^2)" /> time, which stalls
+                as soon as <code>n</code> passes a few thousand.
+              </p>
+              <p>
+                Frances Yao (1980) proved that when the cost function obeys the Quadrangle Inequality in Step 2, the
+                winning cut point <code>opt[k][j]</code> moves monotonically rightward with <code>j</code>. So we solve
+                the middle endpoint <code>mid</code> first, find <code>optMid</code>, and immediately restrict the left
+                half to cuts up to <code>optMid</code> and the right half to cuts starting at <code>optMid</code>.
+              </p>
+              <p>
+                Because those narrowed search windows partition <code>[0, n]</code> cleanly at every recursion depth,
+                each of the <MathFormula tex="\log_2 n" /> levels spends only <MathFormula tex="O(n)" /> work—even when
+                you maintain a sliding two-pointer cost counter! Next, we look at an even faster{' '}
+                <MathFormula tex="O(n)" /> optimization when dependencies stay inside a sliding window.
               </p>
               <Callout kind="pitfall" title="Verify Monotonicity Before Using D&C DP">
                 If <code>opt[k][j]</code> ever decreases as <code>j</code> grows, restricting the search to{' '}
@@ -474,11 +641,22 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
           notes: (
             <>
               <p>
-                Notice how Bounded Knapsack (items with multiplicity limit <MathFormula tex="c_i" />) reduces to
-                Monotone-Queue DP: group capacities by residue class <MathFormula tex="w \bmod wt[i]" />, subtract the
-                linear offset <MathFormula tex="(w / wt[i]) \cdot val[i]" /> to decouple the cost from{' '}
-                <MathFormula tex="w" />, and run a sliding window of width <MathFormula tex="c_i" /> in{' '}
-                <MathFormula tex="O(nW)" /> total time!
+                Suppose you can jump forward between 1 and <MathFormula tex="W" /> steps along an array, collecting{' '}
+                <code>score[i]</code> on each landing. Naively scanning the previous <MathFormula tex="W" /> slots at
+                every index wastes <MathFormula tex="O(nW)" /> work because adjacent windows overlap almost completely.
+              </p>
+              <p>
+                A double-ended queue eliminates every redundant check with one common-sense rule: any older index{' '}
+                <code>k</code> whose score is no better than a newer index <code>i</code> is permanently dead. It
+                scores worse today and expires sooner tomorrow! Lines 11–12 evict indices that fell off the left edge
+                of the window, while lines 18–19 pop dominated tails before appending <code>i</code>.
+              </p>
+              <p>
+                Because every index enters the deque once and leaves at most once, the entire loop finishes in{' '}
+                <MathFormula tex="O(n)" /> amortized time regardless of <MathFormula tex="W" />. The exact same trick
+                accelerates Bounded Knapsack: group capacities by remainder <MathFormula tex="w \bmod wt[i]" />, peel
+                off the linear offset, and slide a window of width <MathFormula tex="c_i" /> in{' '}
+                <MathFormula tex="O(nW)" /> total.
               </p>
             </>
           ),
@@ -494,10 +672,19 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
             'When a DP recurrence separates into m_j · x_i + b_j, each prior state j defines a line; maintaining the lower convex envelope reduces O(n²) transitions to O(n) or O(n log n).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box">
+                <div className="panel-box-title">Slope-Intercept Intuition: Every Prior State Is a Straight Line</div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  Suppose cost multiplies a trait of state <code>j</code> by a trait of state <code>i</code> (a cross
+                  term like <code>m_j · x_i</code>). Think of each prior state <code>j</code> as drawing a line{' '}
+                  <MathFormula tex="y = m_j x + b_j" /> on a sheet of graph paper. Computing <code>dp[i]</code> simply
+                  asks: <em>which line sits lowest above vertical position</em> <MathFormula tex="x = x_i" />?
+                </p>
+              </div>
               <ChtEnvelopeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Algebraic Line Form &amp; Pop Condition</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Rewrite <MathFormula tex="\mathrm{dp}[i] = \min_{j &lt; i}(\mathrm{dp}[j] + a_j b_i) + c_i" /> as{' '}
@@ -509,7 +696,7 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Deque O(n) vs. Li Chao Tree O(n log X)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       If both slopes <MathFormula tex="m_j" /> and queries <MathFormula tex="x_i" /> are monotonic,
@@ -525,10 +712,22 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
           notes: (
             <>
               <p>
-                Notice the integer-arithmetic overflow pitfall in CHT intersection tests: comparing{' '}
-                <MathFormula tex="\frac{b_2 - b_0}{m_0 - m_2} \le \frac{b_1 - b_0}{m_0 - m_1}" /> via cross-multiplication{' '}
-                <code>(b2 - b0) * (m0 - m1) &lt;= (b1 - b0) * (m0 - m2)</code> avoids floating-point rounding bugs,
-                but products can exceed 64-bit signed integers—use <code>__int128</code> or <code>long double</code>!
+                A monotone queue breaks the moment a transition couples <code>i</code> and <code>j</code> through a
+                product <MathFormula tex="m_j \cdot x_i" />, because which predecessor wins now depends on the query
+                coordinate <MathFormula tex="x_i" />. Plotting each candidate state as a straight line restores instant
+                clarity: we only ever care about the lowest visible segments—the lower envelope.
+              </p>
+              <p>
+                Trace the three lines drawn above. Initially <code>L0</code> beats <code>L1</code> until they cross at{' '}
+                <code>x = 3.0</code>. When steeper line <code>L2</code> arrives, it overtakes <code>L0</code> earlier at{' '}
+                <code>x = 2.5</code>. Because <code>L2</code> plunges beneath <code>L1</code> before <code>L1</code>
+                ever gets a turn, <code>L1</code> hovers strictly above the envelope everywhere and is popped for good.
+              </p>
+              <p>
+                Be careful with division precision when testing that crossover in code. Cross-multiplying{' '}
+                <code>(b2 - b0) * (m0 - m1) &lt;= (b1 - b0) * (m0 - m2)</code> removes floating-point rounding bugs,
+                though large coordinates can overflow 64-bit signed integers—use <code>__int128</code> or{' '}
+                <code>long double</code> in production implementations.
               </p>
               <Callout kind="research" title="Concave 1D DP & CHT Lineage">
                 Galil &amp; Park (1989) unified linear-time concave 1D DP envelopes via amortized queue pruning—the
@@ -586,10 +785,9 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
           ),
           notes: (
             <p>
-              Look for the algebraic signature: if the transition cost separates into{' '}
-              <MathFormula tex="f(i) + g(j)" />, use a Monotone Queue; if it has a bilinear product{' '}
-              <MathFormula tex="a_j \cdot x_i" />, reach for Convex Hull Trick (or Divide-and-Conquer DP if the cost
-              is non-linear yet satisfies the Quadrangle Inequality).
+              Expand the parentheses in the recurrence and separate every term depending only on <code>j</code>, only
+              on <code>i</code>, or on both together. Notice how both arrays are already strictly sorted—that tells you
+              whether slopes and queries arrive monotonically.
             </p>
           ),
         },
@@ -675,9 +873,21 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
           notes: (
             <>
               <p>
-                In practice, constant factors and memory bandwidth matter as much as big-O. A cache-resident{' '}
-                <MathFormula tex="O(n \log n)" /> Li Chao array or bottom-up rolling buffer frequently outperforms a
-                pointer-chasing memoized hash map with lower theoretical big-O.
+                Pause to read the logarithmic scale above—every grid jump multiplies work by ten. For{' '}
+                <code>N = 4,000</code>, naive 20-layer partition DP burns 320 million transitions, whereas Divide-and-Conquer
+                DP drops below one million immediately. For a single sliding or linear layer, a Monotone Queue or CHT
+                deque collapses 16 million operations down to roughly 8,000—a two-thousand-fold win on identical input!
+              </p>
+              <p>
+                In real systems code, asymptotic curves share the stage with memory locality. A flat{' '}
+                <MathFormula tex="O(n \log X)" /> Li Chao array that streams sequentially through L1 cache often beats
+                a pointer-heavy dynamic tree or memoized hash map whose lower big-O hides cache misses on every lookup.
+              </p>
+              <p>
+                Production engines combine algorithmic pruning with hardware layout. Tools like <code>git diff</code>{' '}
+                exploit tiny edit counts via Myers’ <MathFormula tex="O(ND)" /> search and Hirschberg midpoint splits,
+                while genomic aligners pack dozens of DP cells inside SIMD vector registers to evaluate whole diagonals
+                in parallel.
               </p>
             </>
           ),
@@ -702,8 +912,10 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
           visual: <DpTableAndDagLab />,
           notes: (
             <p>
-              Step through all four presets from Step 0: make your prediction first, inspect the dependency arcs or
-              line intersections in Step 2, and verify the mathematical witness in Step 3.
+              Work through all four presets starting from Step 0. First pick a prediction before advancing. In Preset 1,
+              toggle between reverse and forward loops to watch whether <code>dp[6]</code> reads old or overwritten{' '}
+              <code>dp[3]</code>. Then step through Preset 2’s Edit Distance grid, Preset 3’s topological DAG where
+              greedy fails, and Preset 4’s CHT hull where <code>L1</code> drops off the lower envelope.
             </p>
           ),
         },
@@ -747,9 +959,9 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
           ),
           notes: (
             <p>
-              Note that if slopes are also non-monotonic, a deque cannot maintain sorted slopes at all—either a
-              dynamic hull (e.g., <code>std::set</code> / LineContainer) or a Li Chao Tree handles arbitrary insertion
-              and query order cleanly in <MathFormula tex="O(\log n)" /> / <MathFormula tex="O(\log X)" /> per operation.
+              Picture the three lines crossing as you move left to right along the x-axis: for the middle line to
+              survive, it must spend some interval strictly below both neighbors. Then ask what happens if a future
+              query jumps back leftward after you already discarded an early front line.
             </p>
           ),
         },

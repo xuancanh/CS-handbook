@@ -29,7 +29,8 @@ type PredictionChoice = 'evidence-lost' | 'contained-preserved' | 'clean-recover
 interface StageNode {
   title: string;
   subtitle: string;
-  detail: string;
+  detailLine1: string;
+  detailLine2: string;
   tone: 'neutral' | 'accent' | 'warn' | 'danger' | 'ok';
 }
 
@@ -77,25 +78,29 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Initial Exec',
         subtitle: 'memfd_create("k")',
-        detail: 'Fileless ELF runs from RAM only',
+        detailLine1: 'Fileless ELF runs',
+        detailLine2: 'from RAM only',
         tone: 'warn',
       },
       {
         title: '2. Pod Escape',
         subtitle: 'ptrace + hostPID',
-        detail: 'auditd queue drops burst syscalls',
+        detailLine1: 'auditd queue drops',
+        detailLine2: 'burst syscalls',
         tone: 'danger',
       },
       {
         title: '3. Hasty Wipe',
         subtitle: 'kubectl delete pod',
-        detail: 'Destroys RAM, FDs & socket state',
+        detailLine1: 'Destroys RAM, FDs',
+        detailLine2: '& socket state',
         tone: 'danger',
       },
       {
         title: '4. Re-Compromise',
         subtitle: 'Stolen IAM STS active',
-        detail: 'Attacker re-enters with same key',
+        detailLine1: 'Attacker re-enters',
+        detailLine2: 'with same key',
         tone: 'danger',
       },
     ],
@@ -129,25 +134,29 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. eBPF Capture',
         subtitle: 'memfd + execveat',
-        detail: 'Zero-copy BPF ring buffer alert',
+        detailLine1: 'Zero-copy BPF',
+        detailLine2: 'ring buffer alert',
         tone: 'accent',
       },
       {
         title: '2. Isolate First',
         subtitle: 'Deny-All NetPolicy',
-        detail: 'Keep RAM alive; sever C2 egress',
+        detailLine1: 'Keep RAM alive;',
+        detailLine2: 'sever C2 egress',
         tone: 'ok',
       },
       {
         title: '3. Volatility Dump',
         subtitle: '/proc/<pid>/exe + AVML',
-        detail: 'Capture RAM & EBS forensic snap',
+        detailLine1: 'Capture RAM & EBS',
+        detailLine2: 'forensic snapshot',
         tone: 'ok',
       },
       {
         title: '4. Evict & Rotate',
         subtitle: 'Revoke IAM + Rebuild',
-        detail: 'Invalidate STS; patch & deploy',
+        detailLine1: 'Invalidate STS;',
+        detailLine2: 'patch & deploy',
         tone: 'ok',
       },
     ],
@@ -168,11 +177,11 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     specTag: 'Sigma YAML -> Replay Fixtures -> Low-SNR Ancestry Correlation',
     truth: 'contained-preserved',
     telemetryAKey: 'RULE PIPELINE:',
-    telemetryAVal: 'Sigma rule compiled & CI-tested via sigmac',
+    telemetryAVal: 'Sigma compiled via sigma convert in CI',
     telemetryBKey: 'HUNT HYPOTHESIS:',
-    telemetryBVal: 'Web/DB parent spawning curl/certutil/aws-cli',
+    telemetryBVal: 'Web/DB parent spawning curl/aws-cli',
     telemetryCKey: 'FALSE POSITIVES:',
-    telemetryCVal: 'Filtered CI init containers (<2 alerts/day)',
+    telemetryCVal: 'Filtered CI init (<2 alerts/day)',
     telemetryDKey: 'DWELL TIME:',
     telemetryDVal: 'Caught lateral enum in <4 minutes',
     verdictLabel: 'DETECTED — High-Fidelity Behavioral Signal Confirmed',
@@ -181,25 +190,29 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Hypothesis',
         subtitle: 'MITRE T1059 / T1105',
-        detail: 'Check web workers spawning LOLBins',
+        detailLine1: 'Check web workers',
+        detailLine2: 'spawning LOLBins',
         tone: 'accent',
       },
       {
         title: '2. Sigma DaC',
         subtitle: 'Git PR + Test Fixture',
-        detail: 'Assert true-pos & 0 benign CI alerts',
+        detailLine1: 'Assert TP match &',
+        detailLine2: '0 benign CI alerts',
         tone: 'ok',
       },
       {
         title: '3. Ancestry Join',
         subtitle: 'nginx -> sh -> aws s3',
-        detail: 'eBPF cgroup + parent PID correlation',
+        detailLine1: 'eBPF cgroup + PID',
+        detailLine2: 'parent correlation',
         tone: 'warn',
       },
       {
         title: '4. Fast Triage',
         subtitle: '4 min MTTD',
-        detail: 'Halts lateral movement pre-encryption',
+        detailLine1: 'Halts lateral spread',
+        detailLine2: 'pre-encryption',
         tone: 'ok',
       },
     ],
@@ -222,36 +235,40 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     telemetryAKey: 'BLAST RADIUS:',
     telemetryAVal: 'Cross-VLAN & SSO lateral paths severed',
     telemetryBKey: 'IDENTITY PLANE:',
-    telemetryBVal: 'AD KRBTGT double-reset + IdP tokens revoked',
+    telemetryBVal: 'KRBTGT double-reset + IdP revoked',
     telemetryCKey: 'BACKUP INTEGRITY:',
-    telemetryCVal: 'Air-gapped / S3 Object-Lock Compliance verified',
+    telemetryCVal: 'Air-gapped S3 Object-Lock verified',
     telemetryDKey: 'RECOVERY:',
-    telemetryDVal: 'Clean-room rebuild from SLSA gold images',
+    telemetryDVal: 'Clean-room SLSA gold-image rebuild',
     verdictLabel: 'RECOVERED — Clean-Room Rebuild Without Re-Infection',
     assurancePct: 99,
     stages: [
       {
         title: '1. Sever Lateral',
         subtitle: 'Block SMB / SSH / SSO',
-        detail: 'Contain encryption spread across subnets',
+        detailLine1: 'Contain encryption',
+        detailLine2: 'across subnets',
         tone: 'warn',
       },
       {
         title: '2. Purge Identity',
         subtitle: 'KRBTGT x2 + Revoke IdP',
-        detail: 'Invalidate Golden Tickets & STS tokens',
+        detailLine1: 'Invalidate Golden',
+        detailLine2: 'Tickets & STS',
         tone: 'ok',
       },
       {
         title: '3. Verify Backups',
         subtitle: 'S3 Object-Lock WORM',
-        detail: 'Scan immutable snaps pre-dwell-time',
+        detailLine1: 'Scan immutable snaps',
+        detailLine2: 'pre-dwell-time',
         tone: 'ok',
       },
       {
         title: '4. Clean Rebuild',
         subtitle: 'Gold Images + eBPF',
-        detail: 'Restore data only onto fresh compute',
+        detailLine1: 'Restore data onto',
+        detailLine2: 'fresh compute only',
         tone: 'ok',
       },
     ],
@@ -349,7 +366,7 @@ export function IrDetectionAndForensicsLab() {
   return (
     <CustomLab
       title="eBPF Kill-Chain Forensics, Detection-as-Code & Ransomware Recovery Lab"
-      badge="Ch 11 · Detection & IR POE"
+      badge="Ch 11 · Predict–Observe–Explain"
       actions={
         <>
           <button
@@ -461,7 +478,7 @@ export function IrDetectionAndForensicsLab() {
                 gap: '0.25rem',
               }}
             >
-              <HelpCircle size={13} /> Predict:
+              <HelpCircle size={13} /> Step 0 — Predict outcome:
             </span>
             {PREDICTION_OPTIONS.map((opt) => (
               <button
@@ -560,16 +577,19 @@ export function IrDetectionAndForensicsLab() {
                     {stage.subtitle}
                   </text>
                   <rect
-                    x={x + 10}
-                    y="88"
-                    width={w - 20}
-                    height="48"
+                    x={x + 12}
+                    y="86"
+                    width={w - 24}
+                    height="52"
                     rx="5"
                     fill="var(--bg-elevated)"
                     stroke="var(--border)"
                   />
-                  <text x={x + w / 2} y="116" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
-                    {stage.detail}
+                  <text x={x + w / 2} y="108" textAnchor="middle" fontSize="9.0" fill="var(--text-secondary)">
+                    {stage.detailLine1}
+                  </text>
+                  <text x={x + w / 2} y="124" textAnchor="middle" fontSize="9.0" fill="var(--text-secondary)">
+                    {stage.detailLine2}
                   </text>
                 </g>
               );

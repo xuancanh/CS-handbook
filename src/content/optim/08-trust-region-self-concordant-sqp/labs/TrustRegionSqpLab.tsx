@@ -72,11 +72,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect f(x₁, x₂) = ½x₁² − ½x₂² + ⅛x₂⁴ at x₀ = (0.20, 0.35): true minima sit at (0, ±1.414) while (0, 0) is a saddle. Predict naive Newton line search (−H₀⁻¹ g₀) vs. Trust-Region (Δ₀ = 0.80).',
       'Line-Search Breakdown: H₀ = diag(1.0, −0.816) gives p_Newton = (−0.20, −0.403). Dot product g₀ᵀ p_Newton = +0.092 > 0 — naive Newton points UPHILL toward the saddle, forcing Armijo backtracking to stall!',
-      'Trust-Region Subproblem (TRS): Solving (H₀ + λI)p = −g₀ with λ = 1.242 > 0.816 guarantees H₀ + λI ≻ 0 and hits the ball boundary ‖p_TR‖₂ = 0.80 at p_TR = (−0.089, +0.795) — dropping f immediately with gain ratio ρ₀ = 0.96!',
-      'Gain Ratio ρ_k & Radius Control: Because ρ₀ = 0.96 > 0.75, Trust-Region expands Δ₁ = 1.60 and reaches the minimum (0, 1.414) in 4 steps—never failing on indefinite Hessians.',
+      'Trust-Region Subproblem (TRS): Solving (H₀ + λI)p = −g₀ with λ = 1.230 > 0.816 guarantees H₀ + λI ≻ 0 and hits the ball boundary ‖p_TR‖₂ = 0.80 at p_TR = (−0.090, +0.795) — dropping f immediately with gain ratio ρ₀ = 0.74!',
+      'Gain Ratio ρ_k & Radius Control: Because ρ₀ = 0.74 ∈ [0.25, 0.75], Trust-Region accepts the step cleanly while keeping Δ₁ = 0.80, then takes full Newton steps inside the convex basin to hit (0, 1.414) in 5 steps!',
     ],
     verdictSummary:
-      'Naive Newton moves uphill (gᵀp = +0.092 > 0); TRS shifts H₀ + λI ≻ 0 (λ = 1.242) inside Δ₀ = 0.80 and converges in 4 steps.',
+      'Naive Newton moves uphill (gᵀp = +0.092 > 0); TRS shifts H₀ + λI ≻ 0 (λ = 1.230) inside Δ₀ = 0.80 and converges in 5 steps.',
     isOkVerdict: true,
   },
   'dogleg-steihaug': {
@@ -105,11 +105,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect two models inside ‖p‖₂ ≤ Δ = 0.60: Panel A has positive-definite B = diag(8, 1) with g = (2.4, 0.8); Panel B has indefinite B = diag(4, −2) with g = (1.6, −0.2). Predict Cauchy, Dogleg, and Steihaug–CG paths.',
       'Positive-Definite Valley (Panel A): Cauchy point p^C = (−0.329, −0.110) hits the steep x₁ wall and stops early (‖p^C‖ = 0.347). Powell Dogleg bends toward unconstrained Newton p^B = (−0.30, −0.80) and clips the circle at p_DL = (−0.312, −0.512)!',
-      'Indefinite Steihaug–CG (Panel B): CG step 1 moves along −g; at iteration 2, conjugate direction d₁ = (−0.18, 0.98) yields d₁ᵀ B d₁ = −1.79 < 0! Steihaug–CG solves ‖p₁ + τd₁‖₂ = 0.60 and rides negative curvature straight to the boundary!',
+      'Indefinite Steihaug–CG (Panel B): CG step 1 moves along −g to p₁ = (−0.409, +0.051); at iteration 2, conjugate direction d₁ = (−0.019, +0.310) yields d₁ᵀ B d₁ = −0.190 < 0! Steihaug–CG solves ‖p₁ + τd₁‖₂ = 0.60 (τ = 1.179) and rides negative curvature straight to (−0.432, +0.416)!',
       'Matrix-Free O(d) Scalability: Steihaug–CG only needs Hessian-vector products Bv, guarantees at least Cauchy-level decrease on every step, and handles both PD valleys and indefinite saddles cleanly.',
     ],
     verdictSummary:
-      'Dogleg captures 96% of exact TRS reduction on PD B; Steihaug–CG rides dᵀBd < 0 straight to ‖p‖ = Δ using only matrix-free Hv products.',
+      'Dogleg captures 99.4% of exact TRS reduction on PD B; Steihaug–CG rides dᵀBd < 0 straight to ‖p‖ = Δ using only matrix-free Hv products.',
     isOkVerdict: true,
   },
   'gn-vs-lm': {
@@ -119,11 +119,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     subtitle:
       'Fit θ₁ exp(−θ₂ tᵢ) to y = [2.00, 0.74, 0.27] at t = [0, 1, 2] from θ₀ = (0.20, 3.00)  (θ* ≈ (2.00, 1.00))',
     predictionPrompt:
-      'At θ₀ = (0.20, 3.00), exp(−3t) vanishes for t ≥ 1, making Jacobian column ∂r/∂θ₂ tiny and κ(JᵀJ) ≈ 1.8 × 10⁴. Why does pure Gauss–Newton explode while Levenberg–Marquardt (JᵀJ + λI) converges cleanly?',
+      'At θ₀ = (0.20, 3.00), exp(−3t) vanishes for t ≥ 1, making Jacobian column ∂r/∂θ₂ tiny and κ(JᵀJ) ≈ 1.0 × 10⁴. Why does pure Gauss–Newton explode while Levenberg–Marquardt (JᵀJ + λI) converges cleanly?',
     options: [
       {
         id: 'lm-damps-singular',
-        label: 'Pure Gauss–Newton inverts ill-conditioned JᵀJ to take a giant wild step Δθ₂ ≈ −14; LM adds λI to bound the step and scales λ by ρ_k',
+        label: 'Pure Gauss–Newton inverts ill-conditioned JᵀJ to take a giant wild step Δθ₂ ≈ −66.3; LM adds λI to bound the step and scales λ by ρ_k',
       },
       {
         id: 'gn-always-safe',
@@ -136,13 +136,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
     ],
     truth: 'lm-damps-singular',
     stepSummaries: [
-      'Inspect the exponential curve-fitting residuals at θ₀ = (0.20, 3.00): true parameters are (2.00, 1.00), initial cost ½‖r‖² = 1.87. Notice ∂r/∂θ₂ ∝ exp(−3t) ≈ 0 makes JᵀJ nearly singular! Predict GN vs. LM.',
-      'Step 1 Explosion (Gauss–Newton): Undamped (JᵀJ)⁻¹ Jᵀr predicts Δθ = (+1.78, −14.2), jumping to θ₁ = (1.98, −11.2) where exp(+22.4) overflows residuals to > 10⁹!',
-      'Levenberg–Marquardt (JᵀJ + λI): Starting with λ₀ = 0.50, LM takes safe damped step Δθ = (+1.05, −0.42) → cost drops 1.87 → 0.34 (ρ > 0.75). LM shrinks λ: 0.50 → 0.15 → 0.03 → 10⁻⁴, smoothly becoming quadratic Gauss–Newton near θ*!',
+      'Inspect the exponential curve-fitting residuals at θ₀ = (0.20, 3.00): true parameters are (2.00, 1.00), initial cost ½‖r‖² = 1.92. Notice ∂r/∂θ₂ ∝ exp(−3t) ≈ 0 makes JᵀJ nearly singular! Predict GN vs. LM.',
+      'Step 1 Explosion (Gauss–Newton): Undamped (JᵀJ)⁻¹ Jᵀr predicts Δθ = (+1.80, −66.3), jumping to θ₁ = (2.00, −63.3) where exp(+126.6) overflows residuals past 10¹⁰⁰!',
+      'Levenberg–Marquardt (JᵀJ + λI): Starting with λ₀ = 0.50, LM takes safe damped step Δθ = (+1.22, −0.014) → cost drops 1.92 → 0.425 (ρ = 1.00). LM shrinks λ: 0.50 → 0.125 → 0.031 → 1.2×10⁻⁴, smoothly becoming quadratic Gauss–Newton near θ*!',
       'Trust-Region Equivalence: Damping (JᵀJ + λI)p = −Jᵀr is the exact Lagrangian dual of minimizing ‖Jp + r‖₂² inside ‖p‖₂ ≤ Δ(λ)—combining global stability with fast near-quadratic local convergence.',
     ],
     verdictSummary:
-      'Pure GN diverges (> 10⁹ residual) from singular JᵀJ; LM (JᵀJ + λI) adapts λ from 0.50 → 10⁻⁴ and hits θ* = (2.00, 1.00) in 6 steps.',
+      'Pure GN diverges (> 10¹⁰⁰ cost) from singular JᵀJ; LM (JᵀJ + λI) adapts λ from 0.50 → 1.2×10⁻⁴ and hits (2.000, 0.997) in 6 steps.',
     isOkVerdict: true,
   },
   'sqp-lbfgs-budget': {
@@ -170,8 +170,8 @@ const PRESETS: Record<PresetId, LabPreset> = {
     truth: 'filter-soc',
     stepSummaries: [
       'Inspect the constrained circle problem from x₀ = (0.98, 0.20) (f₀ = 2.14, θ₀ = 0.00): tangent linearization ∇cᵀp = 0 shoots along the tangent toward (0.707, 0.707), bowing slightly outside the circle! Predict SQP acceptance.',
-      'Maratos / Linearization Bow: Tangent step p_QP = (−0.17, +0.83) lowers objective f from 2.14 → 1.36, yet nonlinear curvature pushes c(x₀ + p) = +0.72! Naive exact-merit φ₁ can reject good progress or shrink steps.',
-      'Filter & Second-Order Correction (SOC): A Fletcher–Leyffer filter checks Pareto non-dominance in (f, θ), while SOC solves one extra QP with the same Jacobian to pull x back onto the manifold: x₁ = (0.731, 0.684) (θ = 0.002)!',
+      'Maratos / Linearization Bow: Tangent step p_QP = (−0.111, +0.540) (H ≈ 2.828I) drops f from 2.140 → 1.432, yet nonlinear curvature pushes c(x₀ + p) = +0.304! Exact ℓ₁ merit rejects α = 1 whenever μ > 2.33.',
+      'Filter & Second-Order Correction (SOC): A Fletcher–Leyffer filter checks Pareto non-dominance in (f, θ), while SOC solves one extra QP with the same Jacobian to pull x near the manifold: x_SOC = (0.721, 0.710) (θ = 0.023, f = 1.651)!',
       'Production Budgets (L-BFGS & acados RTI): Using L-BFGS (m = 10, 2md = 160 bytes/var) with Powell damping guarantees B_k ≻ 0 for SQP QPs; in robotics MPC, acados RTI-SQP splits Jacobian prep vs. feedback QP for < 0.45 ms ticks!',
     ],
     verdictSummary:
@@ -225,8 +225,8 @@ function computeTrTrajectory() {
 
   let x: [number, number] = [0.2, 0.35];
   let delta = 0.8;
-  const trPts: Array<{ x: [number, number]; delta: number; f: number; lam: number }> = [
-    { x, delta, f: f(x), lam: 0 },
+  const trPts: Array<{ x: [number, number]; delta: number; f: number; lam: number; rho: number }> = [
+    { x, delta, f: f(x), lam: 0, rho: 0 },
   ];
 
   for (let k = 0; k < 5; k++) {
@@ -249,7 +249,7 @@ function computeTrTrajectory() {
     } else if (rho < 0.25) {
       delta *= 0.25;
     }
-    trPts.push({ x, delta, f: f(x), lam: lambda });
+    trPts.push({ x, delta, f: f(x), lam: lambda, rho });
   }
 
   // Naive Newton at x0 = (0.2, 0.35)
@@ -632,7 +632,7 @@ export function TrustRegionSqpLab() {
                     {showStep2 ? `λ₀ = ${p1.lam.toFixed(3)} > 0.816 ⇒ PSD!` : 'Awaiting Step 2 TRS shift...'}
                   </text>
                   <text x="540" y="156" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    {showStep2 ? `p_TR = (${(p1.x[0]-p0.x[0]).toFixed(2)}, ${(p1.x[1]-p0.x[1]).toFixed(2)}), ρ₀ = 0.96` : 'Ball constraint Δ₀ = 0.80'}
+                    {showStep2 ? `p_TR = (${(p1.x[0]-p0.x[0]).toFixed(2)}, ${(p1.x[1]-p0.x[1]).toFixed(2)}), ρ₀ = ${p1.rho.toFixed(2)}` : 'Ball constraint Δ₀ = 0.80'}
                   </text>
 
                   <rect x="526" y="190" width="280" height="78" rx="8" fill="var(--bg-subtle)" stroke={showVerdict ? 'var(--accent-border)' : 'var(--border)'} />
@@ -643,7 +643,7 @@ export function TrustRegionSqpLab() {
                     {showVerdict ? `x₅ = (${pLast.x[0].toFixed(3)}, ${pLast.x[1].toFixed(3)})` : 'Target x* = (0.000, 1.414)'}
                   </text>
                   <text x="540" y="246" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--ok)">
-                    {showVerdict ? `f(x₅) = ${pLast.f.toFixed(4)} (min −0.5000)` : 'ρ > 0.75 expands Δ → 1.60'}
+                    {showVerdict ? `f(x₅) = ${pLast.f.toFixed(4)} (min −0.5000)` : 'ρ ∈ [0.25,0.75] keeps Δ = 0.80'}
                   </text>
                 </>
               );
@@ -741,7 +741,7 @@ export function TrustRegionSqpLab() {
                         markerEnd="url(#trlab-danger)"
                       />
                       <text x={mapK(1) + 8} y="64" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-                        Pure GN explodes (cost &gt; 10⁹)!
+                        Pure GN explodes (cost &gt; 10¹⁰⁰)!
                       </text>
                     </g>
                   )}
@@ -764,10 +764,10 @@ export function TrustRegionSqpLab() {
                     1. Pure Gauss–Newton (λ = 0)
                   </text>
                   <text x="540" y="48" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    {showStep1 ? `Δθ = (${GN_LM_DATA.pGn[0].toFixed(2)}, ${GN_LM_DATA.pGn[1].toFixed(1)})` : 'κ(JᵀJ) ≈ 1.8 × 10⁴'}
+                    {showStep1 ? `Δθ = (${GN_LM_DATA.pGn[0].toFixed(2)}, ${GN_LM_DATA.pGn[1].toFixed(1)})` : 'κ(JᵀJ) ≈ 1.0 × 10⁴'}
                   </text>
                   <text x="540" y="66" fontSize="8.0" fill="var(--text-muted)">
-                    {showStep1 ? 'Overshoots θ₂ = −11.2 ⇒ exp(+22.4)!' : 'Near-singular ∂r/∂θ₂ column'}
+                    {showStep1 ? 'Overshoots θ₂ = −63.3 ⇒ exp(+126)!' : 'Near-singular ∂r/∂θ₂ column'}
                   </text>
 
                   <rect x="526" y="100" width="280" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
@@ -786,7 +786,7 @@ export function TrustRegionSqpLab() {
                     3. Final Residual Cost
                   </text>
                   <text x="540" y="228" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    {showVerdict ? `Cost: 1.870 → ${cur.cost.toExponential(2)}` : 'Target θ* = (2.00, 1.00)'}
+                    {showVerdict ? `Cost: 1.923 → ${cur.cost.toExponential(2)}` : 'Target θ* = (2.00, 1.00)'}
                   </text>
                   <text x="540" y="246" fontSize="8.0" fill="var(--text-muted)">
                     Ceres / Theseus GPU SLAM core loop
@@ -822,7 +822,7 @@ export function TrustRegionSqpLab() {
                     {/* SOC pulling back onto circle */}
                     <line x1="386" y1="96" x2="306" y2="110" stroke="var(--ok)" strokeWidth="2.4" markerEnd="url(#trlab-ok)" />
                     <circle cx="306" cy="110" r="4.2" fill="var(--ok)" />
-                    <text x="150" y="116" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">SOC + Filter → (0.73, 0.68)</text>
+                    <text x="142" y="116" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">SOC + Filter → (0.721, 0.710)</text>
                   </g>
                 )}
 
@@ -832,7 +832,7 @@ export function TrustRegionSqpLab() {
                   1. Maratos Effect (Merit vs. Filter)
                 </text>
                 <text x="540" y="48" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  {showStep1 ? 'f: 2.14 → 1.36, but θ(x): 0 → 0.72!' : 'Tangent step increases θ(x)'}
+                  {showStep1 ? 'f: 2.14 → 1.43, but θ(x): 0 → 0.304!' : 'Tangent step increases θ(x)'}
                 </text>
                 <text x="540" y="66" fontSize="8.0" fill="var(--text-muted)">
                   Filter accepts non-dominated (f, θ) pairs
@@ -845,8 +845,8 @@ export function TrustRegionSqpLab() {
                 <text x="540" y="138" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--accent)">
                   {`m = ${lbfgsM} pairs ⇒ ${lbfgsMb} MB (FP64)`}
                 </text>
-                <text x="540" y="156" fontSize="8.0" fill="var(--text-muted)">
-                  vs. Dense BFGS: 200,000,000 MB (200 TB!)
+                <text x="540" y="156" fontSize="7.9" fill="var(--text-muted)">
+                  vs. Dense BFGS: 100 TB sym (200 TB full)
                 </text>
 
                 <rect x="526" y="190" width="280" height="78" rx="8" fill="var(--bg-subtle)" stroke={showVerdict ? 'var(--ok-border)' : 'var(--border)'} />

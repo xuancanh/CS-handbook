@@ -35,7 +35,7 @@ function StaticVsDynamicSvg() {
       </text>
 
       <rect x="30" y="64" width="136" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="98" y="83" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="98" y="83" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         if c then 1 else true
       </text>
       <text x="98" y="99" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
@@ -71,13 +71,13 @@ function StaticVsDynamicSvg() {
       <text x="436" y="33" fontSize="12" fontWeight="700" fill="var(--warn)">
         B. Dynamic Tag Checks (Runtime Execution)
       </text>
-      <text x="436" y="49" fontSize="9.8" fill="var(--text-muted)">
-        Values carry runtime type tags; checks run only when an instruction executes
+      <text x="436" y="49" fontSize="9.1" fill="var(--text-muted)">
+        Values carry runtime tags; checks run only when executed
       </text>
 
       <rect x="436" y="64" width="136" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="504" y="83" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        if c then 1 else "a"
+      <text x="504" y="83" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        if c then 1 else &quot;a&quot;
       </text>
       <text x="504" y="99" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
         starts running!
@@ -100,8 +100,8 @@ function StaticVsDynamicSvg() {
       <text x="450" y="160" fontSize="9.6" fill="var(--text-secondary)">
         • Python / JavaScript: trapped TypeError (memory-safe, late failure)
       </text>
-      <text x="450" y="177" fontSize="9.6" fill="var(--text-secondary)">
-        • C unchecked casts: no tags → Undefined Behavior (UB) / memory corruption
+      <text x="450" y="177" fontSize="9" fill="var(--text-secondary)">
+        • C unchecked casts: no tags → UB / memory corruption
       </text>
       <text x="450" y="194" fontSize="9.2" fill="var(--text-muted)">
         Note: Rice’s Theorem forbids exact static checking of arbitrary semantics
@@ -294,8 +294,8 @@ function RecordSubtypingSvg() {
       <text x="450" y="158" fontSize="9.8" fontWeight="700" fill="var(--warn)">
         Warning: Fails for Mutable Fields!
       </text>
-      <text x="450" y="177" fontSize="9.4" fill="var(--text-secondary)">
-        If pet were writable, caller expecting Animal could write a Dog into Cat!
+      <text x="450" y="177" fontSize="8.9" fill="var(--text-secondary)">
+        If pet were writable, a caller could write a Dog into Cat!
       </text>
     </svg>
   );
@@ -501,7 +501,24 @@ export const typeSoundnessAndSubtypingTopic: Topic = {
           takeaway:
             'A static type system is sound with respect to its operational semantics if every well-typed closed program either evaluates to a value or runs forever—never reaching a stuck error state.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                className="panel-box"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Start Here · Vocabulary Primer (What Types Actually Prove)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  A <strong>type system</strong> is a set of horizontal-bar inference rules (Ch 1) that checks{' '}
+                  <MathFormula tex="\Gamma \vdash e : \tau" /> <em>before</em> execution. A program reaches a{' '}
+                  <strong>stuck state</strong> when it is not a finished value yet no operational rule (Ch 2) applies—such
+                  as <code>1 + true</code>. <strong>Type soundness</strong> guarantees well-typed programs never hit
+                  stuck states. By <strong>Rice’s Theorem</strong>, no automatic checker can decide every runtime
+                  property exactly—so static type checkers conservatively reject some safe programs (like{' '}
+                  <code>if true then 1 else &quot;a&quot;</code>).
+                </p>
+              </div>
               <StaticVsDynamicSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">

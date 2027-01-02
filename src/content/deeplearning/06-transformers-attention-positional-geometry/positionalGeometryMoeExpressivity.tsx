@@ -221,6 +221,11 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                     tex="\mathrm{softmax}\!\left(\frac{(PX W_Q)(PX W_K)^\top}{\sqrt{d_h}}\right) (PX W_V) = P\,\mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_h}}\right) P^\top P V = P \cdot \mathrm{Attn}(X)"
                     display
                   />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.3rem', lineHeight: 1.45 }}>
+                    <strong>Key terms:</strong> A <em>permutation matrix</em> <MathFormula tex="P" /> (orthogonal: <MathFormula tex="P^\top P = I" />) reorders sequence rows. <strong>Permutation equivariance</strong> means shuffling input tokens simply shuffles output rows identically—pure attention has zero sense of order.{' '}
+                    <strong>Sinusoidal PE</strong> (Positional Encoding): <MathFormula tex="\mathrm{PE}(m, 2i) = \sin(m/10000^{2i/d}),\; \mathrm{PE}(m, 2i{+}1) = \cos(m/10000^{2i/d})" />.{' '}
+                    <strong>ALiBi</strong> = Attention with Linear Biases; <strong>RoPE</strong> = Rotary Position Embeddings; <strong>NoPE</strong> = No Positional Encoding.
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -228,12 +233,18 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why early additive encodings (Vaswani et al., 2017:{' '}
-                <MathFormula tex="X_0 = E_{\text{tok}} + P_{\text{abs}}" />) are suboptimal for long contexts:
-                when <MathFormula tex="Q = (E + P)W_Q" /> and <MathFormula tex="K = (E + P)W_K" /> are multiplied,
-                cross-terms <MathFormula tex="E_i W_Q W_K^\top P_j^\top" /> entangle semantic content with absolute
-                indices rather than giving clean translation-invariant relative attention{' '}
-                <MathFormula tex="(m - n)" />.
+                Without positional information, unmasked self-attention treats a sentence like an unordered bag of
+                words. Follow the proof equation at the bottom: multiplying input matrix <MathFormula tex="X" /> by any
+                row-shuffling matrix <MathFormula tex="P" /> cancels cleanly in the middle (<MathFormula tex="P^\top P = I" />)
+                and pops out on the left, proving <MathFormula tex="\mathrm{Attn}(PX) = P\cdot\mathrm{Attn}(X)" />.
+              </p>
+              <p>
+                Now scan the five rows of the taxonomy table from top to bottom. Original <strong>Sinusoidal PE</strong>{' '}
+                adds fixed waves to <MathFormula tex="X_0" />, which creates noisy content-position cross-terms{' '}
+                <MathFormula tex="E_i W_Q W_K^\top P_j^\top" />. <strong>T5 Relative Bias</strong> and{' '}
+                <strong>ALiBi</strong> bypass embeddings entirely by adding distance offsets directly to attention
+                logits, while <strong>RoPE</strong> rotates queries and keys cleanly in 2D pairs and{' '}
+                <strong>NoPE</strong> lets the lower-triangular causal mask break symmetry implicitly.
               </p>
             </>
           ),
@@ -294,9 +305,19 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an important geometric nuance: <MathFormula tex="R_{\Theta, m}" /> is block-diagonal orthogonal (
-                <MathFormula tex="\|R_{\Theta, m} q_m\|_2 = \|q_m\|_2" />), so RoPE leaves query and key norms unchanged
-                and composes seamlessly with QK-Norm applied right before rotation!
+                Here is the full complex-plane derivation behind the <MathFormula tex="2\times 2" /> rotation matrix{' '}
+                <MathFormula tex="R_m" /> we previewed in Section 6.1.2. Walk step by step: in <strong>Step 1</strong>,
+                every pair of adjacent coordinates inside a <MathFormula tex="d_h" />-dimensional head vector is viewed
+                as a single complex number spinning at a geometric angular speed <MathFormula tex="\theta_i" /> (fast
+                pairs capture adjacent syntax; slow pairs track document-level context).
+              </p>
+              <p>
+                In <strong>Step 2</strong>, token <MathFormula tex="m" /> multiplies its query pair by{' '}
+                <MathFormula tex="e^{\mathrm{i}m\theta_i}" /> and token <MathFormula tex="n" /> multiplies its key pair
+                by <MathFormula tex="e^{\mathrm{i}n\theta_i}" />. In <strong>Steps 3–4</strong>, taking the real inner
+                product conjugates the key phase to <MathFormula tex="e^{-\mathrm{i}n\theta_i}" />, so absolute indices
+                merge into <MathFormula tex="e^{\mathrm{i}(m-n)\theta_i}" />. Because rotation is orthogonal, vector
+                norms stay untouched—making RoPE plug cleanly after QK-Norm!
               </p>
             </>
           ),
@@ -329,6 +350,9 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                     tex="\theta'_i = (1 - \gamma(r_i)) \frac{\theta_i}{s} + \gamma(r_i)\theta_i, \qquad \sqrt{\frac{1}{t}} \approx 0.1 \ln(s) + 1 \;\; \text{(entropy-preserving attention temp)}"
                     display
                   />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.3rem', lineHeight: 1.4 }}>
+                    <strong>Notation:</strong> wavelength <MathFormula tex="\lambda_i = 2\pi / \theta_i" /> (tokens per full rotation) · extension ratio <MathFormula tex="s = L_{\text{target}} / L_{\text{train}}" /> · ramp weight <MathFormula tex="\gamma(r_i) \in [0, 1]" /> blending unscaled vs. scaled bands · <strong>NTK</strong> = Neural Tangent Kernel-aware base scaling (raising <MathFormula tex="\theta_{\text{base}}" />).
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -336,15 +360,21 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did Llama-2 use <MathFormula tex="\theta_{\text{base}} = 10{,}000" /> (4K context) while Llama-3 and
-                Qwen2 moved to <MathFormula tex="\theta_{\text{base}} = 500{,}000" /> or{' '}
-                <MathFormula tex="1{,}000{,}000" />? At <MathFormula tex="10{,}000" />, the slowest frequency wavelength is{' '}
-                <MathFormula tex="2\pi \cdot 10{,}000 \approx 62{,}832" /> tokens, meaning at 128K it wraps multiple
-                times and intermediate planes (<MathFormula tex="\lambda_i \approx 8\text{K}" />) alias short and long
-                distances together. Raising <MathFormula tex="\theta_{\text{base}}" /> stretches slow wavelengths cleanly;{' '}
-                <strong>YaRN</strong> goes further by leaving high-frequency local planes unscaled while scaling only
-                slow planes and adjusting attention temperature <MathFormula tex="\sqrt{1/t}" /> to stabilize logit
-                entropy over longer sequences.
+                Check the concrete numbers in <strong>Panel A</strong>: with unrotated{' '}
+                <MathFormula tex="q = k = [1, 0 \mid 1, 0]^\top" /> placed at positions <MathFormula tex="m=3, n=1" />{' '}
+                (<MathFormula tex="\Delta = 2" />), the fast pair (<MathFormula tex="\theta_0 = 1.0" />) rotates by{' '}
+                <MathFormula tex="2.0" /> rad and contributes <MathFormula tex="\cos(2.0) = -0.416" />, while the slow
+                pair (<MathFormula tex="\theta_1 = 0.1" />) rotates by <MathFormula tex="0.2" /> rad and contributes{' '}
+                <MathFormula tex="\cos(0.2) = +0.980" />. Shift both tokens forward by +100 and the sum stays{' '}
+                <MathFormula tex="+0.564" />!
+              </p>
+              <p>
+                Now look at <strong>Panel B</strong> to see why models break past <MathFormula tex="L_{\text{train}}" />.
+                At <MathFormula tex="\theta_{\text{base}} = 10{,}000" />, slow wavelengths exceed 4K training length, so
+                at 16K–128K those pairs rotate into unseen quadrants and alias distances. <strong>YaRN</strong> fixes this
+                by leaving fast local bands untouched (green), smoothly blending mid-bands (amber), dividing slow bands
+                by <MathFormula tex="s" /> (purple), and scaling attention temperature by <MathFormula tex="\sqrt{1/t}" />{' '}
+                to preserve sharp softmax entropy.
               </p>
             </>
           ),
@@ -396,14 +426,14 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                     With a causal mask, token <MathFormula tex="t" /> attends to <MathFormula tex="t" /> keys while token{' '}
                     <MathFormula tex="1" /> sees only <MathFormula tex="1" /> key—breaking permutation symmetry! Layer 1
                     uniform attention yields variance <MathFormula tex="\propto 1/t" />, letting Layer 2 recover
-                    positions without OOD phase angles.
+                    positions without <em>out-of-distribution</em> (OOD) phase angles.
                   </p>
                 </div>
               </div>
 
               <Fragment index={1}>
                 <Callout kind="research" title="2024–2026 Frontier Pattern: Hybrid RoPE + NoPE & Sliding-Window Layers">
-                  Recent architectures (e.g., Cohere Command A, Llama 4 iRoPE / SmolLM3 hybrid schedules) interleave{' '}
+                  Recent architectures (e.g., Cohere Command A, Llama 4 iRoPE—<em>interleaved RoPE/NoPE</em>—and SmolLM3 hybrid schedules) interleave{' '}
                   <strong>local RoPE / sliding-window layers</strong> (sharp relative syntax) with{' '}
                   <strong>global NoPE layers</strong> (no phase aliasing at 1M+ tokens), achieving both strong local
                   precision and superior long-context retrieval.
@@ -414,11 +444,19 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                Kazemnejad et al. (NeurIPS 2023) showed empirically on algorithmic reasoning benchmarks (addition, copy,
-                parity up to length generalization) that <code>NoPE</code> outperformed Sinusoidal, RoPE, and ALiBi on
-                unseen sequence lengths because there are no unseen frequency phases or hard recency penalties—while
-                constructive proofs showed a 2-layer causal Transformer without PE can represent both absolute and
-                relative positions using LayerNorm/attention averages.
+                Compare the two side-by-side panels as alternative ways to extrapolate beyond{' '}
+                <MathFormula tex="L_{\text{train}}" /> without phase wraparound. In the <strong>left panel</strong>,{' '}
+                <strong>ALiBi</strong> avoids rotating vectors altogether and subtracts a fixed linear distance penalty{' '}
+                <MathFormula tex="-m_h(i-j)" /> directly from logits: steep slopes like <MathFormula tex="m_1 = 0.5" />{' '}
+                stay hyper-local, while gentle slopes like <MathFormula tex="m_H = 2^{-8}" /> read far back. That
+                smoothly extrapolates, though hard recency decay hurts long-range needle lookup.
+              </p>
+              <p>
+                In the <strong>right panel</strong>, <strong>NoPE</strong> removes positional encodings completely!
+                Because causal masking exposes token 1 to 1 key and token <MathFormula tex="t" /> to{' '}
+                <MathFormula tex="t" /> keys, the variance of an averaged Layer-1 vector shrinks as{' '}
+                <MathFormula tex="1/t" />, letting Layer 2 reconstruct positions implicitly—explaining why Kazemnejad et
+                al. (2023) found NoPE beat RoPE and ALiBi on algorithmic length generalization.
               </p>
             </>
           ),
@@ -540,6 +578,9 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                   },
                 ]}
               />
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', padding: '0.45rem 0.7rem', background: 'var(--bg-subtle)', borderRadius: 8, border: '1px solid var(--border)', lineHeight: 1.45 }}>
+                <strong>Key terms:</strong> <strong>Sparse MoE</strong> (<em>Mixture-of-Experts</em>) replaces one dense <strong>FFN</strong> (<em>Feed-Forward Network</em>) with <MathFormula tex="N" /> parallel experts · <strong>Top-K router</strong> (<MathFormula tex="W_g" />) activates only the highest-scoring <MathFormula tex="K" /> experts per token · <MathFormula tex="f_i" /> = routed token fraction · <MathFormula tex="P_i" /> = mean router probability.
+              </div>
               <Fragment index={1}>
                 <Callout kind="pitfall" title="The Fundamental Trade-Off of Auxiliary Load-Balancing Loss">
                   Notice <MathFormula tex="\alpha" /> creates a tug-of-war: if <MathFormula tex="\alpha" /> is too small,
@@ -553,11 +594,20 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <MathFormula tex="\mathcal{L}_{\text{aux}} = \alpha N \sum_{i=1}^N f_i P_i" /> equals{' '}
-                <MathFormula tex="\alpha" /> at uniform balance: if <MathFormula tex="f_i = P_i = 1/N" /> for all{' '}
-                <MathFormula tex="i" />, then <MathFormula tex="N \sum_{i=1}^N (1/N)^2 = 1" />. Under Cauchy–Schwarz,
-                uniformity is the exact global minimum of <MathFormula tex="\sum_i f_i P_i" /> whenever{' '}
-                <MathFormula tex="f_i" /> and <MathFormula tex="P_i" /> align.
+                Walk through the four steps of Sparse MoE routing above. In <strong>Step 1</strong>, a lightweight
+                linear router scores all <MathFormula tex="N" /> experts for token <MathFormula tex="\mathbf{h}_t" />{' '}
+                and keeps only the <code>TopK</code> entries (e.g., Mixtral runs 2 of 8 experts per token).{' '}
+                <strong>Step 2</strong> executes only those <MathFormula tex="K" /> SwiGLU FFNs, decoupling total model
+                knowledge from per-token FLOPs.
+              </p>
+              <p>
+                <strong>Step 3</strong> explains why naive MoE collapses: whichever 1–2 experts happen to score lower
+                loss early receive more tokens, get more gradient updates, improve faster, and starve the remaining
+                experts. <strong>Step 4</strong> introduces Switch auxiliary loss{' '}
+                <MathFormula tex="\mathcal{L}_{\text{aux}} = \alpha N \sum_i f_i P_i" /> (whose uniform minimum at{' '}
+                <MathFormula tex="f_i = P_i = 1/N" /> evaluates to <MathFormula tex="\alpha" /> by Cauchy–Schwarz) plus
+                router z-loss <MathFormula tex="\mathcal{L}_z" /> to prevent logit overflow. The pitfall callout flags
+                the catch: pushing <MathFormula tex="\alpha" /> hard fights the language-modeling objective!
               </p>
             </>
           ),
@@ -626,9 +676,7 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
 
               <Fragment index={1}>
                 <Callout kind="production" title="Sequence-Level Balance Guard & Node-Limited Routing">
-                  DeepSeek-V3 retains only a tiny sequence-wise balance term (<MathFormula tex="\alpha = 10^{-4}" />) to
-                  prevent per-sequence collapse inside individual documents, and uses sigmoid affinities{' '}
-                  <MathFormula tex="\sigma(W_g h_t)" /> rather than softmax so multi-expert scores stay decoupled.
+                  <strong>Shared experts</strong> are always-active FFNs handling common syntax/knowledge across every token; <strong>auxiliary-loss-free balancing</strong> updates selection biases <MathFormula tex="b_i" /> outside backprop so LM gradients stay pure. DeepSeek-V3 retains only a tiny sequence-wise balance term (<MathFormula tex="\alpha = 10^{-4}" />) to prevent per-sequence collapse inside individual documents, and uses sigmoid affinities <MathFormula tex="\sigma(W_g h_t)" /> rather than softmax so multi-expert scores stay decoupled.
                 </Callout>
               </Fragment>
             </div>
@@ -636,10 +684,21 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly auxiliary-loss-free balancing separates <em>routing dispatch</em> (which needs balanced
-                batch utilization across experts) from <em>semantic weighting</em> (which needs pure LM-loss gradients). In
-                DeepSeek-V3 (671B total / 37B active parameters, 256 routed + 1 shared expert, Top-8), this eliminated
-                validation-loss degradation seen under Switch-style <MathFormula tex="\alpha = 0.01" /> penalties.
+                Compare the two side-by-side upgrades that powered DeepSeek-V3 (671B total / 37B active parameters). In
+                the <strong>left panel</strong>, instead of a few giant experts, fine-grained MoE splits capacity into{' '}
+                <MathFormula tex="N_r = 256" /> smaller routed experts (<MathFormula tex="K_r = 8" /> active),
+                multiplying the number of possible specialist combinations dramatically. Meanwhile, the always-on{' '}
+                <strong>shared expert</strong> (<MathFormula tex="K_s = 1" />) absorbs ubiquitous grammar and world
+                facts so routed experts don’t waste capacity duplicating them.
+              </p>
+              <p>
+                In the <strong>right panel</strong>, watch the clean separation between <em>which</em> experts run and{' '}
+                <em>how strongly</em> they contribute. The dynamic bias <MathFormula tex="b_i" /> enters <strong>only</strong>{' '}
+                inside <code>TopK(s + b)</code> and is nudged down (<MathFormula tex="-\gamma" />) whenever expert{' '}
+                <MathFormula tex="i" /> is overloaded—with zero gradient flowing into <MathFormula tex="b_i" />! The
+                actual gating weight <MathFormula tex="g_{i,t}" /> reads the unperturbed affinity{' '}
+                <MathFormula tex="s_{i,t}" />, eliminating the <MathFormula tex="\mathcal{L}_{\text{aux}}" /> loss
+                penalty.
               </p>
             </>
           ),
@@ -705,6 +764,14 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                 </div>
               </div>
 
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', padding: '0.45rem 0.7rem', background: 'var(--bg-subtle)', borderRadius: 8, border: '1px solid var(--border)', lineHeight: 1.45 }}>
+                <strong>Complexity &amp; formal-language glossary:</strong>{' '}
+                <MathFormula tex="\mathsf{AC}^0" /> = constant-depth AND/OR circuits ·{' '}
+                <strong>uniform <MathFormula tex="\mathsf{TC}^0" /></strong> = constant-depth polynomial-size majority/threshold circuits (<em>uniform</em>: constructible in log space) ·{' '}
+                <MathFormula tex="\mathsf{NC}^1" /> = <MathFormula tex="O(\log n)" />-depth fan-in-2 circuits ·{' '}
+                <MathFormula tex="\mathsf{L}, \mathsf{P}" /> = log-space / polynomial time ·{' '}
+                <strong>RASP-L</strong> = <em>Restricted Access Sequence Processing Language</em> (length-generalizable subset mapping programs to attention + MLP layers).
+              </div>
               <Fragment index={1}>
                 <Callout kind="invariant" title="Depth vs. Parallelism Trade-Off (Why Test-Time Compute Works)">
                   A fixed-depth Transformer trades <em>sequential depth</em> for <MathFormula tex="O(1)" /> parallel
@@ -718,12 +785,19 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                Think about how illuminating <MathFormula tex="\mathsf{TC}^0" /> is for practitioners: why can a 70B
-                Transformer fail to compute the parity or multiplication of two 20-digit numbers in a single token
-                immediately after <code className="mono">=</code>, yet succeed reliably when allowed to write intermediate
-                scratchpad digits? Because a single forward pass has fixed circuit depth <MathFormula tex="O(L)" />,
-                whereas emitting <MathFormula tex="T" /> reasoning tokens turns depth <MathFormula tex="L" /> into
-                effective sequential depth <MathFormula tex="O(L \cdot T)" />!
+                Pause on the complexity hierarchy in the <strong>left panel</strong>—it answers a famous practical
+                puzzle: why can a huge Transformer write fluent code yet fail to evaluate a deeply nested boolean
+                formula or compute parity of a long bitstring in a single forward pass? Because with fixed layer depth{' '}
+                <MathFormula tex="L" /> and <MathFormula tex="O(\log n)" /> floating-point precision, every layer acts
+                like a constant-depth majority/threshold gate inside uniform <MathFormula tex="\mathsf{TC}^0" />, which
+                sits strictly below <MathFormula tex="\mathsf{NC}^1" /> (assuming the standard separation conjecture).
+              </p>
+              <p>
+                The <strong>right panel</strong> shows the escape hatch proved by Merrill &amp; Sabharwal (2024): every
+                intermediate <strong>Chain-of-Thought (CoT)</strong> token feeds the previous state back into the next
+                pass, turning static depth <MathFormula tex="L" /> into serial depth <MathFormula tex="O(L\cdot T)" />{' '}
+                (Chapter 12)! Meanwhile, <strong>RASP-L</strong> gives a concrete programming lens for predicting which
+                algorithmic tasks generalize to longer unseen inputs.
               </p>
             </>
           ),
@@ -840,12 +914,18 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                When debugging training runs at the Staff/Principal level, match every loss symptom to its exact module:
-                (1) sudden loss spikes correlated with high <MathFormula tex="\max |q^\top k / \sqrt{d_h}|" /> point to
-                missing QK-Norm or logit soft-capping; (2) long-context degradation past <MathFormula tex="L_{\text{train}}" />{' '}
-                points to RoPE phase wraparound (fix with YaRN / higher <MathFormula tex="\theta_{\text{base}}" />); (3)
-                expert throughput imbalance or validation-loss drag points to Switch <MathFormula tex="\alpha" />{' '}
-                mis-tuning (fix with auxiliary-loss-free bias <MathFormula tex="b_i" />).
+                Trace the four hops of the <code>SequenceDiagram</code> from left to right as a practical architecture
+                checklist. Start at <strong>Norm &amp; QK</strong>: Pre-LN RMSNorm plus per-head QK-Norm stabilizes
+                gradients and stops spectral norm drift before any dot product occurs. Step 2 moves to{' '}
+                <strong>Positional</strong>, pairing high-base/YaRN RoPE (or hybrid NoPE) with MLA’s isolated 64-D
+                rotary channel when applicable. Step 3 selects <strong>KV Design</strong> (GQA-8 for simple dense
+                serving, MLA when long-context memory dominates). Step 4 picks <strong>FFN / MoE</strong>, using
+                fine-grained routed + shared experts with auxiliary-loss-free bias <MathFormula tex="b_i" />.
+              </p>
+              <p>
+                Check the log-scale <code>MetricChart</code> below: DeepSeek-V3 activates only 37B parameters per token
+                (roughly half of Llama-3 70B Dense) while carrying 671B total capacity and a{' '}
+                <MathFormula tex="3.56\times" /> smaller KV cache than GQA-8.
               </p>
             </>
           ),
@@ -861,21 +941,24 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           visual: <AttentionPositionalLab />,
           notes: (
             <>
-              <p>Use the four presets in the lab to verify every mechanism in Chapter 6:</p>
+              <p>
+                Lock in a prediction at Step 1 before clicking through each of the four presets—comparing your intuition
+                directly against the live SVG numbers makes every formula in Chapter 6 click:
+              </p>
               <ol>
                 <li>
-                  <strong>1/√d_k &amp; Entropy Collapse:</strong> Turn off <MathFormula tex="1/\sqrt{d_k}" /> at{' '}
-                  <MathFormula tex="d_k = 128" /> or <MathFormula tex="256" /> and watch Shannon entropy collapse near
-                  0 and max Jacobian drop toward <MathFormula tex="0.000" />; turn on scaling and QK-Norm to restore
+                  <strong>1/√d_k &amp; Entropy Collapse:</strong> Toggle off <MathFormula tex="1/\sqrt{d_k}" /> at{' '}
+                  <MathFormula tex="d_k = 128" /> or <MathFormula tex="256" /> to watch Shannon entropy collapse near
+                  0 and max Jacobian drop toward <MathFormula tex="0.000" />; re-enable scaling and QK-Norm to restore
                   healthy routing.
                 </li>
                 <li>
                   <strong>RoPE Geometry &amp; Extrapolation:</strong> Sweep pair index <MathFormula tex="i" /> and
                   distance <MathFormula tex="\Delta = m - n" />, then raise <MathFormula tex="\theta_{\text{base}}" />{' '}
-                  from 10k to 500k to observe how slow frequencies avoid rapid phase aliasing.
+                  from 10k to 500k to observe slower phase aliasing on long spans.
                 </li>
                 <li>
-                  <strong>MHA vs. GQA vs. DeepSeek MLA:</strong> Scale context <MathFormula tex="T" /> up to 128K and
+                  <strong>MHA vs. GQA vs. DeepSeek MLA:</strong> Push context <MathFormula tex="T" /> up to 128K and
                   compare <MathFormula tex="16{,}384" /> (MHA) vs. <MathFormula tex="2{,}048" /> (GQA-8) vs.{' '}
                   <MathFormula tex="576" /> (MLA) elements per token per layer.
                 </li>
@@ -929,10 +1012,10 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
           notes: (
             <>
               <p>
-                This concludes Chapter 6: we now have the complete mathematical, geometric, memory-compression, sparse
-                routing, and circuit-complexity toolkit for Transformer architectures—building alongside State Space
-                Models (Ch 5) toward Pre-Training Scaling Laws (Ch 11), while Chapter 7 turns to Graph Neural Networks
-                and Geometric Deep Learning.
+                This concludes Chapter 6: you now hold the complete mathematical, geometric, memory-compression, sparse
+                routing, and circuit-complexity toolkit for Transformer architectures—connecting State Space Models
+                (Ch 5) to Pre-Training Scaling Laws (Ch 11), Test-Time Compute (Ch 12), and Mechanistic Interpretability
+                (Ch 14), while Chapter 7 next turns to Graph Neural Networks and Geometric Deep Learning.
               </p>
             </>
           ),

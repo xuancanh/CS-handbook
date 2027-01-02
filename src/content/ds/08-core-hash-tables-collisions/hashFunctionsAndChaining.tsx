@@ -11,12 +11,30 @@ import {
 } from '@/primitives';
 
 function DirectAddressVsHashMapSvg() {
+  const buckets = [
+    { idx: 0, txt: 'B[0]: —', warn: false, used: false },
+    { idx: 1, txt: 'B[1]: 25', warn: false, used: true },
+    { idx: 2, txt: 'B[2]: 10, 42 (collision!)', warn: true, used: true },
+    { idx: 3, txt: 'B[3]: —', warn: false, used: false },
+    { idx: 4, txt: 'B[4]: —', warn: false, used: false },
+    { idx: 5, txt: 'B[5]: —', warn: false, used: false },
+    { idx: 6, txt: 'B[6]: —', warn: false, used: false },
+    { idx: 7, txt: 'B[7]: 71', warn: false, used: true },
+  ];
+
+  const keys = [
+    { lbl: 'k=10', targetSlot: 2, collision: true },
+    { lbl: 'k=25', targetSlot: 1, collision: false },
+    { lbl: 'k=42', targetSlot: 2, collision: true },
+    { lbl: 'k=71', targetSlot: 7, collision: false },
+  ];
+
   return (
     <svg
-      viewBox="0 0 840 240"
+      viewBox="0 0 840 250"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
-      aria-label="Comparison of a Direct-Address Table allocating one slot per possible universe key versus a Hash Table compressing sparse keys into m buckets via h(k) with collisions"
+      aria-label="Comparison of a Direct-Address Table allocating one slot per possible universe key versus a Hash Table mapping 4 keys into m = 8 buckets via h(k) = k mod 8 with one collision"
     >
       <defs>
         <marker id="ds8-da-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -28,23 +46,23 @@ function DirectAddressVsHashMapSvg() {
       </defs>
 
       {/* Left Panel: Direct-Address Table */}
-      <rect x="12" y="10" width="396" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="12" y="10" width="396" height="230" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="28" y="32" fontSize="11.5" fontWeight="700" fill="var(--text)">
         A. Direct-Address Table: T[k] (Space = Θ(|U|))
       </text>
-      <text x="28" y="48" fontSize="9.6" fill="var(--text-muted)">
+      <text x="28" y="48" fontSize="9.3" fill="var(--text-muted)">
         Fast O(1) worst-case, but wastes RAM when n ≪ |U|
       </text>
 
       {[
         { k: '0', val: 'NULL', used: false },
-        { k: '1', val: 'NULL', used: false },
-        { k: '2', val: 'val(2)', used: true },
-        { k: '...', val: '... 2⁶⁴ − 4 empty slots ...', used: false },
-        { k: '87', val: 'val(87)', used: true },
+        { k: '10', val: 'user(10)', used: true },
+        { k: '25', val: 'user(25)', used: true },
+        { k: '...', val: '... 2⁶⁴ − 5 empty slots ...', used: false },
+        { k: '71', val: 'user(71)', used: true },
         { k: '2⁶⁴−1', val: 'NULL', used: false },
       ].map((row, i) => {
-        const y = 62 + i * 26;
+        const y = 66 + i * 27;
         return (
           <g key={`da-${row.k}`}>
             <rect
@@ -84,82 +102,72 @@ function DirectAddressVsHashMapSvg() {
         );
       })}
 
-      {/* Right Panel: Hash Table */}
-      <rect x="432" y="10" width="396" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      {/* Right Panel: Hash Table (m = 8, n = 4, α = 0.50) */}
+      <rect x="432" y="10" width="396" height="230" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="448" y="32" fontSize="11.5" fontWeight="700" fill="var(--accent)">
-        B. Hash Table: T[h(k)] (Space = Θ(m + n))
+        B. Hash Table: T[h(k)] (m = 8, n = 4, α = 0.50)
       </text>
-      <text x="448" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Compresses U → &#123;0..m−1&#125;; Pigeonhole Principle forces collisions
+      <text x="448" y="48" fontSize="9.3" fill="var(--text-muted)">
+        Maps U → &#123;0..7&#125;; Pigeonhole forces collisions
       </text>
 
-      {/* Sparse keys on left */}
-      {[
-        { lbl: 'k=2', targetSlot: 2, collision: false },
-        { lbl: 'k=87', targetSlot: 3, collision: true },
-        { lbl: 'k=412', targetSlot: 3, collision: true },
-        { lbl: 'k=991', targetSlot: 0, collision: false },
-      ].map((item, i) => {
-        const ky = 68 + i * 38;
-        const slotY = 74 + item.targetSlot * 34;
+      {/* h(k) badge */}
+      <rect x="530" y="62" width="70" height="20" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="565" y="75.5" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        k mod 8
+      </text>
+
+      {/* 4 concrete keys */}
+      {keys.map((item, i) => {
+        const ky = 88 + i * 36;
+        const slotY = 62 + item.targetSlot * 21;
         return (
           <g key={`ht-${item.lbl}`}>
             <rect
               x="448"
               y={ky}
-              width="74"
+              width="66"
               height="24"
               rx="5"
               fill={item.collision ? 'var(--warn-soft)' : 'var(--accent-soft)'}
               stroke={item.collision ? 'var(--warn)' : 'var(--accent)'}
             />
-            <text x="485" y={ky + 16} textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="481" y={ky + 15.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               {item.lbl}
             </text>
             <path
-              d={`M 522 ${ky + 12} C 562 ${ky + 12}, 575 ${slotY + 13}, 612 ${slotY + 13}`}
+              d={`M 514 ${ky + 12} C 560 ${ky + 12}, 574 ${slotY + 9}, 612 ${slotY + 9}`}
               fill="none"
               stroke={item.collision ? 'var(--warn)' : 'var(--accent)'}
-              strokeWidth="1.5"
+              strokeWidth="1.4"
               markerEnd={item.collision ? 'url(#ds8-da-warn)' : 'url(#ds8-da-arr)'}
             />
           </g>
         );
       })}
 
-      {/* h(k) badge */}
-      <rect x="540" y="64" width="54" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="567" y="79" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        h(k)
-      </text>
-
-      {/* m = 4 buckets */}
-      {[
-        { idx: 0, txt: 'B[0]: 991', warn: false },
-        { idx: 1, txt: 'B[1]: —', warn: false },
-        { idx: 2, txt: 'B[2]: 2', warn: false },
-        { idx: 3, txt: 'B[3]: 87, 412 (collision!)', warn: true },
-      ].map((b) => {
-        const y = 74 + b.idx * 34;
+      {/* m = 8 buckets */}
+      {buckets.map((b) => {
+        const y = 62 + b.idx * 21;
         return (
           <g key={`b-${b.idx}`}>
             <rect
               x="618"
               y={y}
               width="194"
-              height="26"
-              rx="5"
-              fill={b.warn ? 'var(--warn-soft)' : 'var(--bg-subtle)'}
-              stroke={b.warn ? 'var(--warn)' : 'var(--border-strong)'}
-              strokeWidth={b.warn ? '1.6' : '1.1'}
+              height="18"
+              rx="4"
+              fill={b.warn ? 'var(--warn-soft)' : b.used ? 'var(--accent-soft)' : 'var(--bg-subtle)'}
+              stroke={b.warn ? 'var(--warn)' : b.used ? 'var(--accent)' : 'var(--border)'}
+              strokeWidth={b.warn ? '1.5' : '1.0'}
             />
             <text
               x="628"
-              y={y + 17}
-              fontSize="9.6"
+              y={y + 12.5}
+              fontSize="9.2"
               fontWeight="700"
               fontFamily="var(--font-mono)"
-              fill={b.warn ? 'var(--warn)' : 'var(--text)'}
+              fill={b.warn ? 'var(--warn)' : b.used ? 'var(--text)' : 'var(--text-faint)'}
             >
               {b.txt}
             </text>
@@ -189,7 +197,7 @@ function SeparateChainingSvg() {
         Separate Chaining (m = 7, h(k) = k mod 7): Insert [15, 22, 8, 19, 33, 5] → α = 6 / 7 ≈ 0.86
       </text>
       <text x="28" y="48" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Bucket 1 holds 15 → 22 → 8 (all ≡ 1 mod 7); Bucket 5 holds 19 → 33 → 5 (all ≡ 5 mod 7)
+        Head-insert order: Bucket 1 holds 8 → 22 → 15 (all ≡ 1 mod 7); Bucket 5 holds 5 → 33 → 19 (all ≡ 5 mod 7)
       </text>
 
       {[
@@ -323,38 +331,48 @@ export const hashFunctionsAndChainingTopic: Topic = {
           id: 'direct-address-vs-hash-map',
           title: 'From Direct-Address Tables to Hash Tables',
           subtitle:
-            'When universe size |U| dwarfs active key count n, hashing trades exact 1-to-1 indexing for Θ(n + m) space',
+            'Look up any user ID or phonebook key in O(1) without allocating a 2⁶⁴-slot array',
           tag: 'Concept · First Principles',
           fragments: 2,
           takeaway:
-            'Direct-address tables achieve worst-case O(1) operations in Θ(|U|) Random Access Memory (RAM); hash tables compress U into m = Θ(n) buckets via h(k) at the cost of resolving collisions.',
+            'Direct-address tables achieve worst-case O(1) operations in Θ(|U|) RAM; hash tables compress U into m = Θ(n) buckets via h(k), trading unavoidable collisions for Θ(n + m) space.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <DirectAddressVsHashMapSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', fontSize: '0.79rem', color: 'var(--text-secondary)', borderColor: 'var(--accent-border)' }}
+              >
+                <strong>Core Notation (Worked Example Above):</strong> Universe{' '}
+                <MathFormula tex="U" /> = all 64-bit user IDs (<MathFormula tex="|U| = 2^{64}" />), table size{' '}
+                <MathFormula tex="m = 8" /> slots, active keys <MathFormula tex="n = 4" /> (
+                <code>{'{10, 25, 42, 71}'}</code>), hash function{' '}
+                <MathFormula tex="h(k) = k \bmod 8" />, <strong>collision</strong> at{' '}
+                <code>B[2]</code> (both <code>10</code> and <code>42</code> map to <code>2</code>), and{' '}
+                <strong>load factor</strong> <MathFormula tex="\alpha = n / m = 4 / 8 = 0.50" />.
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Direct-Address Table T[k]</div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      If keys belong to a tiny integer universe <MathFormula tex="U = \{0, \dots, |U|-1\}" />—such as
-                      256 <strong>American Standard Code for Information Interchange (ASCII)</strong> bytes or 16-bit{' '}
-                      <strong>Process Identifiers (PIDs)</strong>—slot <code>T[k]</code> gives zero-collision{' '}
-                      <code>O(1)</code> worst-case access. For <MathFormula tex="|U| = 2^{64}" />, allocating{' '}
-                      <code>T</code> requires exabytes of <strong>Random Access Memory (RAM)</strong>!
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      If keys come from a tiny range—like 256 <strong>ASCII</strong> bytes or 16-bit{' '}
+                      <strong>Process Identifiers (PIDs)</strong>—indexing <code>T[k]</code> directly gives zero-collision{' '}
+                      <code>O(1)</code> worst-case access. For <MathFormula tex="|U| = 2^{64}" /> user IDs, allocating{' '}
+                      <code>T</code> demands exabytes of <strong>Random Access Memory (RAM)</strong>.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Hash Map &amp; Pigeonhole Principle
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      A hash function <MathFormula tex="h : U \to \{0, 1, \dots, m-1\}" /> shrinks table capacity{' '}
-                      <code>m</code> down to <MathFormula tex="\Theta(n)" />. By the{' '}
-                      <strong>Pigeonhole Principle</strong>, because <MathFormula tex="|U| > m" />, at least{' '}
-                      <MathFormula tex="\lceil |U|/m \rceil" /> distinct keys share every bucket on average—collisions
-                      are mathematically unavoidable.
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      A hash function <MathFormula tex="h : U \to \{0, 1, \dots, m-1\}" /> shrinks capacity{' '}
+                      <code>m</code> to <MathFormula tex="\Theta(n)" />. By the{' '}
+                      <strong>Pigeonhole Principle</strong>, whenever <MathFormula tex="|U| > m" />, multiple distinct
+                      keys must share a bucket—collisions are mathematically guaranteed, never a bug.
                     </p>
                   </div>
                 </Fragment>
@@ -364,27 +382,27 @@ export const hashFunctionsAndChainingTopic: Topic = {
           notes: (
             <>
               <p>
-                Every hash table starts with the same tension: we want array-speed <MathFormula tex="O(1)" /> lookup by
-                arbitrary key <MathFormula tex="k \in U" />, without paying <MathFormula tex="\Theta(|U|)" /> memory.
+                Think of looking up a friend’s phone number or a user profile by a 64-bit account ID. An array gives
+                instant <MathFormula tex="O(1)" /> access when the index is small and dense—which is why byte
+                histograms (<code>freq[256]</code>) and small file-descriptor tables really do use direct-address
+                arrays with zero hashing and zero collisions.
               </p>
-              <ul>
-                <li>
-                  <strong>When Direct-Address Wins:</strong> Byte histograms (<code>uint32_t freq[256]</code>), small
-                  protocol state tables (HTTP status codes), and kernel file-descriptor tables (<code>fd &lt; 1024</code>)
-                  are direct-address tables in disguise—zero hash computation and zero collisions!
-                </li>
-                <li>
-                  <strong>Dictionary ADT Operations:</strong> A hash map supports <code>insert(k, v)</code>,{' '}
-                  <code>get(k)</code>, and <code>delete(k)</code> in expected <MathFormula tex="O(1)" /> time while
-                  keeping total memory <MathFormula tex="\Theta(n + m)" />.
-                </li>
-                <li>
-                  <strong>Why Worst-Case Isn’t O(1):</strong> Because <MathFormula tex="|U| \gg m" />, a worst-case
-                  input set can land all <MathFormula tex="n" /> keys in one bucket, degrading a hash table to{' '}
-                  <MathFormula tex="\Theta(n)" /> per lookup (a <strong>Hash Denial-of-Service (HashDoS)</strong>{' '}
-                  vulnerability unless the hash is keyed/randomized, covered in Ch 4).
-                </li>
-              </ul>
+              <p>
+                When the key universe <MathFormula tex="U" /> explodes to <MathFormula tex="2^{64}" /> IDs or
+                arbitrary strings, direct indexing becomes impossible. Panel B shows the core trade-off with a tiny
+                worked table: four keys (<code>10, 25, 42, 71</code>) compressed into <MathFormula tex="m = 8" />{' '}
+                buckets via <MathFormula tex="h(k) = k \bmod 8" /> give a load factor of{' '}
+                <MathFormula tex="\alpha = n / m = 0.50" />. Even half empty, keys <code>10</code> and <code>42</code>{' '}
+                already collide at bucket <code>B[2]</code>.
+              </p>
+              <p>
+                A hash map supports <code>insert</code>, <code>get</code>, and <code>delete</code> in expected{' '}
+                <MathFormula tex="O(1)" /> time and <MathFormula tex="\Theta(n + m)" /> space. It cannot guarantee
+                worst-case <MathFormula tex="O(1)" /> because an adversary could feed keys that all hit one bucket—a{' '}
+                <strong>Hash Denial-of-Service (HashDoS)</strong> attack. Production runtimes prevent this by using
+                keyed hashes such as SipHash, which mix a secret per-table random seed into every key so attackers
+                cannot predict colliding inputs (explored in depth in Chapter 4).
+              </p>
             </>
           ),
           terms: ['Direct-Address Table', 'Pigeonhole Principle'],
@@ -445,23 +463,29 @@ export const hashFunctionsAndChainingTopic: Topic = {
           notes: (
             <>
               <p>
-                Students often assume collisions only become significant when <MathFormula tex="\alpha \to 1" />. The
-                Birthday Paradox shows two distinct regimes:
+                Now that you have seen a real collision at <MathFormula tex="\alpha = 0.50" />, this derivation asks
+                a sharper question: how early do collisions start appearing if our hash function spreads keys as evenly
+                as possible? Step 1 defines the load factor <MathFormula tex="\alpha = n / m" />, which tracks average
+                occupancy per bucket. Step 2 formalizes an idealized hash under the{' '}
+                <strong>Simple Uniform Hashing Assumption (SUHA)</strong>, where every key lands in each slot
+                independently with probability <MathFormula tex="1/m" />.
               </p>
-              <ul>
-                <li>
-                  <strong>First collision (<MathFormula tex="\approx 1.18\sqrt{m}" />):</strong> Happens almost
-                  immediately—meaning every real hash table MUST have a fast collision resolution mechanism even at{' '}
-                  <MathFormula tex="\alpha = 0.01" />.
-                </li>
-                <li>
-                  <strong>Expected bucket length (<MathFormula tex="\alpha = n/m" />):</strong> Even though collisions
-                  start at <MathFormula tex="\sqrt{m}" />, the <em>maximum</em> chain length in a random table of size{' '}
-                  <MathFormula tex="n = m" /> (<MathFormula tex="\alpha = 1" />) stays{' '}
-                  <MathFormula tex="\Theta(\log n / \log \log n)" /> (about 7–10 keys for <MathFormula tex="n = 10^6" />),
-                  while the average chain length is only 1!
-                </li>
-              </ul>
+              <p>
+                Step 3 counts every unordered pair of keys—there are <MathFormula tex="\binom{n}{2}" /> pairs, and each
+                collides with probability <MathFormula tex="1/m" />. By linearity of expectation, collisions grow
+                quadratically in <MathFormula tex="n" />. That is why Step 4 produces the famous Birthday Paradox
+                threshold: the probability of staying collision-free drops to 50% once{' '}
+                <MathFormula tex="n \approx 1.177\sqrt{m}" />—just 23 people for 365 days, or 1,177 keys inside a
+                million-slot table!
+              </p>
+              <p>
+                Crucially, do not confuse the <em>first</em> collision with poor table performance. Even when a table is
+                completely full at <MathFormula tex="n = m" /> (<MathFormula tex="\alpha = 1" />), the average bucket
+                holds only one key, and the worst-case random chain stays around{' '}
+                <MathFormula tex="\Theta(\log n / \log \log n)" /> (roughly 7–10 keys when{' '}
+                <MathFormula tex="n = 10^6" />). Collisions begin early, so every hash table must resolve them cleanly
+                from the very first insert.
+              </p>
             </>
           ),
           terms: ['Load Factor (α)', 'Birthday Paradox', 'Simple Uniform Hashing Assumption (SUHA)'],
@@ -505,11 +529,19 @@ export const hashFunctionsAndChainingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Distinguish the two collision landmarks: <MathFormula tex="n \approx 1.18\sqrt{m}" /> is when the{' '}
-              <em>first</em> random collision becomes probable (&gt; 50%), whereas <MathFormula tex="n = m + 1" /> is the
-              deterministic Pigeonhole guarantee that a collision <em>must</em> exist.
-            </p>
+            <>
+              <p>
+                This diagnostic highlights the two collision landmarks learners most often mix up. The{' '}
+                <strong>Birthday Paradox</strong> bound (<MathFormula tex="n \approx 1.18\sqrt{m}" />) tells you when
+                the <em>first</em> random collision becomes more likely than not—around 301 sessions in a 65,536-bucket
+                table, which is less than half of one percent full.
+              </p>
+              <p>
+                By contrast, the <strong>Pigeonhole Principle</strong> gives the hard deterministic ceiling at{' '}
+                <MathFormula tex="n = m + 1 = 65{,}537" />, where a collision is guaranteed even with an impossible,
+                omniscient hash function. Keeping both numbers distinct makes capacity planning much clearer.
+              </p>
+            </>
           ),
         },
       ],
@@ -599,10 +631,10 @@ export const hashFunctionsAndChainingTopic: Topic = {
                       2. Worked Fibonacci Example (m = 16, p = 4)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Take aligned pointers <code>k = 8, 16, 24, 32</code>. Under <code>k mod 16</code> they hit only{' '}
-                      <code>[8, 0, 8, 0]</code> (50% collision!). Under Fibonacci <code>(k · 11) &gt;&gt; 0</code>{' '}
-                      (4-bit demo <MathFormula tex="\lfloor 16/\varphi \rfloor = 10" /> or odd <code>11</code>; full
-                      64-bit <code>FIB64</code>), sequential strides scatter evenly across all 16 buckets!
+                      Take 8-byte aligned keys <code>k = 8, 16, 24, 32</code>. Under <code>k mod 16</code> they collapse
+                      to <code>[8, 0, 8, 0]</code> (50% collision!). Under 64-bit Fibonacci{' '}
+                      <code>(k * FIB64) &gt;&gt; 60</code>, they map to <code>[15, 14, 13, 12]</code>—four distinct
+                      buckets with zero collisions!
                     </p>
                   </div>
                 </Fragment>
@@ -612,23 +644,25 @@ export const hashFunctionsAndChainingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Knuth’s Multiplicative Hashing is a favorite in kernel and embedded hash tables (including
-                Linux kernel <code>hash_long()</code> using <code>GOLDEN_RATIO_64 = 0x61C8864680B583EB</code>):
+                Look at the 64-bit product strip above from right to left. When you multiply a key by the golden-ratio
+                constant <code>FIB64 = 11400714819323198485</code> (<MathFormula tex="\approx \lfloor 2^{64}/\varphi \rfloor" />),
+                integer carries ripple upward from the least-significant bits into the highest bits. The bottom 8 bits
+                receive almost no mixing—bit 0 depends solely on bit 0 of the input—which is why plain{' '}
+                <code>k mod 2^p</code> fails badly on 8-byte aligned heap pointers.
               </p>
-              <ul>
-                <li>
-                  <strong>Power-of-2 capacity without slow division:</strong> Hash tables strongly prefer{' '}
-                  <MathFormula tex="m = 2^p" /> so bucket indexing doesn’t need a 15–40 cycle hardware{' '}
-                  <code>DIV</code> instruction. Multiply-shift lets you keep <MathFormula tex="m = 2^p" /> while still
-                  involving the entire 64-bit key.
-                </li>
-                <li>
-                  <strong>Watch out for high-bit patterns too:</strong> Plain Fibonacci hashing alone does not provide
-                  full cryptographic avalanche if keys only differ in their very highest bits (since shifts only move
-                  entropy <em>left</em>, never <em>right</em>!). Production integer hashers add one{' '}
-                  <code>k ^= k &gt;&gt; 30</code> xor-shift step (as in SplitMix64) before multiplying.
-                </li>
-              </ul>
+              <p>
+                Shifting right by <code>64 - p</code> discards those weak bottom bits and extracts the richly mixed top
+                bits <code>[63:60]</code> as your bucket index. That lets hash tables keep power-of-two capacity{' '}
+                <MathFormula tex="m = 2^p" /> using a single fast multiply-and-shift sequence instead of a 15–40 cycle
+                hardware <code>IDIV</code> instruction. It is the exact trick behind the Linux kernel’s{' '}
+                <code>hash_long()</code> helper.
+              </p>
+              <p>
+                Keep one limitation in mind: because multiplication only propagates carries to the <em>left</em>, two
+                keys that differ only in their very highest bits will still land close together. Production integer
+                hashers like SplitMix64 fix that with one extra right-shift XOR (<code>k ^= k &gt;&gt; 30</code>) right
+                before multiplying, giving every bit a chance to influence every other bit.
+              </p>
             </>
           ),
           terms: ['Division Method', 'Knuth Multiplicative Hashing', 'Avalanche Effect'],
@@ -714,23 +748,28 @@ export const hashFunctionsAndChainingTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare where each string hash shines—and where it breaks in production:
+                Variable-length strings cannot be hashed with a single multiply, so we fold them step by step. Follow
+                the worked <code>"cat"</code> trace above: each character shifts the previous polynomial value left by
+                multiplying by base <code>b = 131</code>, then adds the new byte modulo prime <code>p</code>, turning{' '}
+                <code>'c'</code> (99) into <code>13,066</code> and finally <code>1,711,762</code>. That structure lets
+                Rabin–Karp slide a window forward by one byte in <MathFormula tex="O(1)" /> time by subtracting the
+                outgoing character and adding the incoming one.
               </p>
-              <ul>
-                <li>
-                  <strong>Why FNV-1a hits a throughput wall:</strong> Processing 1 byte per loop iteration has a serial
-                  multiply dependency chain (~3 CPU cycles/byte ≈ 1 GB/s). Modern production table hashers like{' '}
-                  <code>wyhash</code>, <code>rapidhash</code>, and <code>XXH3</code> consume 8–64 bytes per cycle (&gt; 20
-                  GB/s) using 128-bit multiplies and SIMD lanes.
-                </li>
-                <li>
-                  <strong>Why Polynomial Hashing uses prime <MathFormula tex="p" /> instead of <MathFormula tex="\bmod 2^{64}" />:</strong>{' '}
-                  In modulo <MathFormula tex="2^{64}" />, the Thue–Morse sequence constructs pairs of distinct strings of
-                  length 2048 that collide for <em>every</em> odd base <MathFormula tex="b" />! Using a randomized base{' '}
-                  <MathFormula tex="b" /> modulo a large prime like <MathFormula tex="2^{61} - 1" /> prevents
-                  deterministic collision crafting.
-                </li>
-              </ul>
+              <p>
+                For short hash-table keys, <strong>FNV-1a</strong> skips prime modulo completely and simply alternates
+                <code>h ^= byte</code> and <code>h *= prime</code>. XORing <em>before</em> multiplying ensures the last
+                byte immediately gets scrambled by the prime product. However, because each byte depends on the result
+                of the previous multiply, FNV-1a hits a serial latency wall around ~1 GB/s—whereas modern table hashers
+                like <code>wyhash</code>, <code>rapidhash</code>, and <code>XXH3</code> process 8–64 bytes per step to
+                surpass 20 GB/s.
+              </p>
+              <p>
+                Finally, notice why the polynomial hash reduces modulo Mersenne prime{' '}
+                <MathFormula tex="p = 2^{61} - 1" /> instead of letting integers wrap naturally modulo{' '}
+                <MathFormula tex="2^{64}" />. Under modulo <MathFormula tex="2^{64}" />, the Thue–Morse construction
+                creates pairs of distinct strings that collide for <em>every</em> odd base <code>b</code>. Pairing a
+                randomized base with a large prime closes that trap cleanly.
+              </p>
             </>
           ),
           terms: ['Fowler–Noll–Vo 1a (FNV-1a)', 'Polynomial Rolling Hash'],
@@ -784,12 +823,27 @@ export const hashFunctionsAndChainingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice line 25: if you compute <code>(h * 131 + s[i]) % P</code> in plain <code>uint64_t</code> when{' '}
-              <code>P = 2⁶¹ − 1</code>, the product overflows 64 bits and wraps modulo <MathFormula tex="2^{64}" /> before{' '}
-              <code>% P</code> executes—corrupting rolling subtraction! Widening to <code>__uint128_t</code> (or using
-              two 31-bit split halves) preserves exact arithmetic.
-            </p>
+            <>
+              <p>
+                Read these three C functions side by side as a progression from fixed-width keys to arbitrary byte
+                streams. In <code>knuth_fib_hash</code>, multiplying two <code>uint64_t</code> values intentionally
+                wraps modulo <MathFormula tex="2^{64}" />, which is well-defined for unsigned integers in C. Right-shifting
+                by <code>64u - p</code> returns an index strictly inside <code>[0, 2^p - 1]</code> with no modulo
+                instruction at all.
+              </p>
+              <p>
+                In <code>fnv1a_64</code>, notice lines 15 and 16: the byte is XORed into the accumulator{' '}
+                <em>before</em> the multiply. Swapping those two lines turns FNV-1a into the older FNV-1 variant, which
+                leaves the final byte’s bits poorly mixed.
+              </p>
+              <p>
+                Pay special attention to line 25 of <code>rolling_hash_init</code>. Because{' '}
+                <code>P = 2^61 - 1</code> is nearly as large as a 64-bit integer, computing{' '}
+                <code>(h * 131 + s[i]) % P</code> in plain <code>uint64_t</code> would silently overflow modulo{' '}
+                <MathFormula tex="2^{64}" /> before <code>% P</code> runs, breaking sliding-window subtraction.
+                Widening the intermediate product to <code>__uint128_t</code> keeps the arithmetic exact.
+              </p>
+            </>
           ),
         },
         {
@@ -831,10 +885,18 @@ export const hashFunctionsAndChainingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact alignment-bucket bug appears constantly when C/C++ developers hash raw pointers or 4 KiB page
-              addresses with <code>addr &amp; (m - 1)</code>!
-            </p>
+            <>
+              <p>
+                This alignment bug shows up constantly in real C and C++ codebases whenever developers hash raw struct
+                pointers or 4 KiB page addresses with a plain bitmask like <code>addr &amp; (m - 1)</code>. Every bit
+                forced to zero by memory alignment silently kills half the remaining buckets.
+              </p>
+              <p>
+                Because 64-byte alignment zeroes bits <code>[5:0]</code>, only bits <code>[7:6]</code> can vary inside an
+                8-bit mask—leaving just 4 usable slots out of 256. Multiplying by <code>FIB64</code> and right-shifting
+                rescues all the meaningful upper address bits in two fast instructions.
+              </p>
+            </>
           ),
         },
       ],
@@ -893,15 +955,24 @@ export const hashFunctionsAndChainingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why C++11 standardized <code>std::unordered_map</code> onto Separate Chaining: the standard
-                required that inserting a new key must NEVER invalidate pointers or references to existing elements
-                (even during a rehash, nodes are relinked rather than moved!).
+                Trace the diagram above from left to right to see Separate Chaining in action. When keys{' '}
+                <code>15, 22, 8</code> all hash to <code>1 mod 7</code>, each new insert prepends at the head of{' '}
+                <code>T[1]</code> in <MathFormula tex="O(1)" /> time, forming the chain{' '}
+                <code>8 → 22 → 15 → NULL</code>. Deletion works just as cleanly by unlinking one node without needing
+                tombstone markers, and the table keeps functioning even when <MathFormula tex="\alpha &gt; 1" />.
               </p>
               <p>
-                That single specification guarantee forced <code>std::unordered_map</code> to pay 1 heap allocation per
-                entry and pointer-chasing cache misses—which is why Google Abseil’s <code>absl::flat_hash_map</code>{' '}
-                and Rust’s <code>HashMap</code> (Open Addressing, Section 3.2 &amp; Ch 4) routinely run 3–5× faster in
-                real services.
+                That simplicity explains why C++11 locked <code>std::unordered_map</code> onto Separate Chaining: the
+                standard promises that inserting new keys will never invalidate pointers or references to existing
+                elements, even across a rehash. Relinking heap nodes satisfies that rule effortlessly.
+              </p>
+              <p>
+                The penalty sits in the memory hierarchy. Every entry requires its own heap allocation plus an 8-byte
+                <code>next</code> pointer and allocator header, and walking a chain chases scattered addresses that miss
+                L1 and L2 caches. That is why modern high-speed maps—such as Google’s <code>absl::flat_hash_map</code>{' '}
+                and Rust’s <code>HashMap</code>—switch to flat Open Addressing (Section 3.2) paired with compact 1-byte
+                control fingerprints to filter slots inside a single cache line (Chapter 4), routinely running 3–5×
+                faster.
               </p>
             </>
           ),
@@ -940,49 +1011,62 @@ export const hashFunctionsAndChainingTopic: Topic = {
                 ]}
               />
               <div className="lab-grid-2">
-                <MetricChart
-                  title="Memory Overhead per 16-Byte (Key, Value) Entry at α = 0.75"
-                  defaultScale="linear"
-                  allowScaleToggle={false}
-                  items={[
-                    {
-                      label: 'Separate Chaining (malloc node)',
-                      sublabel: '16 B KV + 8 B next + 8 B header + bucket ptr',
-                      value: 43,
-                      displayValue: '~43 B/entry (2.7× payload)',
-                      tone: 'danger',
-                    },
-                    {
-                      label: 'Open Addressing (flat array)',
-                      sublabel: '16 B KV inline / 0.75 load factor',
-                      value: 21,
-                      displayValue: '~21 B/entry (1.3× payload)',
-                      tone: 'ok',
-                    },
-                  ]}
-                  footnote="Approximate 64-bit layout excluding allocator fragmentation."
-                />
-                <Callout kind="production" title="Java HashMap Treeification (Java Development Kit 8+ / JDK 8+)">
-                  To defend against accidental or adversarial <strong>Hash Denial-of-Service (HashDoS)</strong> chains
-                  without breaking API semantics, Java <code>HashMap</code> converts any bucket chain reaching length{' '}
-                  <code>TREEIFY_THRESHOLD = 8</code> (once table capacity <MathFormula tex="m \ge 64" />) into a
-                  balanced <strong>Red-Black Tree</strong>, turning worst-case <MathFormula tex="O(n)" /> chains into{' '}
-                  <MathFormula tex="O(\log n)" /> (and untreeifies back at length <MathFormula tex="\le 6" />).
-                </Callout>
+                <div style={{ minWidth: 0 }}>
+                  <MetricChart
+                    title="Memory Overhead per 16-Byte (Key, Value) Entry at α = 0.75"
+                    defaultScale="linear"
+                    allowScaleToggle={false}
+                    items={[
+                      {
+                        label: 'Separate Chaining (malloc node)',
+                        sublabel: '16 B KV + 8 B next + 8 B header + bucket ptr',
+                        value: 43,
+                        displayValue: '~43 B/entry (2.7× payload)',
+                        tone: 'danger',
+                      },
+                      {
+                        label: 'Open Addressing (flat array)',
+                        sublabel: '16 B KV inline / 0.75 load factor',
+                        value: 21,
+                        displayValue: '~21 B/entry (1.3× payload)',
+                        tone: 'ok',
+                      },
+                    ]}
+                    footnote="Approximate 64-bit layout excluding allocator fragmentation."
+                  />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <Callout kind="production" title="Java HashMap Treeification (Java Development Kit 8+ / JDK 8+)">
+                    To defend against accidental or adversarial <strong>Hash Denial-of-Service (HashDoS)</strong> chains
+                    without breaking API semantics, Java <code>HashMap</code> converts any bucket chain reaching length{' '}
+                    <code>TREEIFY_THRESHOLD = 8</code> (once table capacity <MathFormula tex="m \ge 64" />) into a
+                    balanced <strong>Red-Black Tree</strong>, turning worst-case <MathFormula tex="O(n)" /> chains into{' '}
+                    <MathFormula tex="O(\log n)" /> (and untreeifies back at length <MathFormula tex="\le 6" />).
+                  </Callout>
+                </div>
               </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Under a truly random hash function at <MathFormula tex="\alpha = 0.75" />, the Poisson probability of a
-                bucket reaching 8 elements is less than <MathFormula tex="10^{-8}" /> (about 1 in 100 million buckets!).
-                So JDK 8’s <code>TREEIFY_THRESHOLD = 8</code> almost never triggers on healthy hashes, yet caps worst-case
-                pathological collision floods cleanly.
+                Walk through the derivation above to see why keeping <MathFormula tex="\alpha" /> bounded makes
+                Separate Chaining feel constant-time. On an unsuccessful lookup, you hash once and scan the whole bucket,
+                averaging <MathFormula tex="\alpha" /> nodes. On a successful lookup with head-insertion, a key only
+                sits behind the keys inserted <em>after</em> it, cutting the expected scan roughly in half to{' '}
+                <MathFormula tex="1 + \alpha/2" />.
               </p>
               <p>
-                Notice also the memory factor: at 43 B vs. 21 B per small entry, Separate Chaining more than doubles RAM
-                consumption—and for 1 billion entries, that is the difference between 21 GB and 43 GB of DRAM!
+                The memory bar chart exposes the real cost of per-node allocation. For a small 16-byte key-value pair
+                at <MathFormula tex="\alpha = 0.75" />, allocator headers, <code>next</code> pointers, and bucket slots
+                inflate the footprint to ~43 bytes per entry versus ~21 bytes in a flat open-addressed array. At one
+                billion entries, that doubles RAM usage from 21 GB to 43 GB.
+              </p>
+              <p>
+                As for Java’s <code>TREEIFY_THRESHOLD = 8</code>, under a healthy random hash at{' '}
+                <MathFormula tex="\alpha = 0.75" />, the Poisson chance of any bucket hitting 8 entries is under{' '}
+                <MathFormula tex="10^{-8}" />—less than one in 100 million buckets. Treeification stays dormant during
+                normal traffic, yet caps pathological collision floods cleanly at <MathFormula tex="O(\log n)" />.
               </p>
             </>
           ),
@@ -1036,10 +1120,17 @@ export const hashFunctionsAndChainingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact cache-miss and allocator bottleneck motivates Section 3.2: packing keys and values directly
-              inside one flat contiguous array via <strong>Open Addressing</strong>.
-            </p>
+            <>
+              <p>
+                When profiling large in-memory maps holding small keys and values, hardware counters often point straight
+                to Last-Level Cache misses and allocator metadata rather than hash arithmetic itself. Even a 1-node
+                chain jumps from the bucket array to a separate heap address.
+              </p>
+              <p>
+                That exact pointer-chasing penalty sets up Topic 3.2, where we eliminate linked nodes altogether and
+                pack keys and values directly inside one contiguous array using <strong>Open Addressing</strong>.
+              </p>
+            </>
           ),
         },
       ],

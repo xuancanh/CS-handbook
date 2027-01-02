@@ -146,7 +146,7 @@ export const entropyAndRandomnessTopic: Topic = {
           tag: 'Internals · OS & CPU',
           fragments: 2,
           takeaway:
-            'Use getrandom(2) (backed by Linux ChaCha20 DRNG + BLAKE2s entropy mixer); RDSEED exposes raw conditioned entropy while RDRAND outputs an AES-CTR_DRBG stream.',
+            'Use getrandom(2) (backed by Linux ChaCha20 stream-cipher DRNG + BLAKE2s hash mixer); RDSEED exposes raw conditioned entropy while RDRAND outputs an AES-CTR_DRBG stream.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <CodeWalkthrough
@@ -199,10 +199,11 @@ int fill_key_bytes(uint8_t *out, size_t len) {
                   <div className="panel-box">
                     <div className="panel-box-title">Intel RDSEED vs. RDRAND</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-                      <code>RDSEED</code> (NIST SP 800-90B) reads conditioned thermal silicon noise directly to seed
+                      <code>RDSEED</code> (NIST SP 800-90B) reads conditioned thermal silicon noise directly to seed{' '}
                       <strong>DRBGs</strong> (Deterministic Random Bit Generators); <code>RDRAND</code> (NIST SP
-                      800-90A) stretches seeds via hardware AES-CTR_DRBG. Linux mixes <code>RDRAND</code>/
-                      <code>RDSEED</code> into its pool via XOR/BLAKE2s—never trusting CPU silicon alone.
+                      800-90A) stretches seeds via hardware <code>AES-CTR_DRBG</code>. Linux mixes{' '}
+                      <code>RDRAND</code>/<code>RDSEED</code> into its pool via XOR and <strong>BLAKE2s</strong> (a
+                      fast cryptographic hash function) — never trusting CPU silicon alone.
                     </p>
                   </div>
                 </Fragment>
@@ -258,13 +259,14 @@ int fill_key_bytes(uint8_t *out, size_t len) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.6rem 0.85rem' }}>
                 <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
-                  Black-Box Intuition: One-Way Scalar Multiplication <MathFormula tex="s \cdot P" />
+                  Black-Box Intuition: One-Way Scalar Multiplication <MathFormula tex="s \cdot P" /> &amp; ECDLP
                 </div>
                 <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                   Treat scalar multiplication <MathFormula tex="s \cdot P" /> in a cyclic curve group (whose geometry we
                   build in Chapter 4) as a one-way step: multiplying a public point <MathFormula tex="P" /> by a secret
                   integer <MathFormula tex="s" /> is fast, whereas recovering <MathFormula tex="s" /> from{' '}
-                  <MathFormula tex="(P, s \cdot P)" /> is infeasible. If a standard author secretly sets{' '}
+                  <MathFormula tex="(P, s \cdot P)" /> — the <strong>ECDLP</strong> (<em>Elliptic Curve Discrete
+                  Logarithm Problem</em>) — is infeasible. If a standard author secretly sets{' '}
                   <MathFormula tex="P = e \cdot Q" />, that hidden relation <MathFormula tex="e" /> acts as a trapdoor
                   linking output <MathFormula tex="s_i \cdot Q" /> directly to the next secret state{' '}
                   <MathFormula tex="s_{i+1} = x(e \cdot (s_i \cdot Q))" />.
@@ -297,12 +299,23 @@ int fill_key_bytes(uint8_t *out, size_t len) {
           notes: (
             <>
               <p>
-                Standardized in NIST SP 800-90 (2006) and pushed into commercial libraries (notably RSA BSAFE as the
-                default DRBG before 2013 disclosures), <strong>Dual_EC_DRBG</strong> was both ~1000x slower than
-                HMAC-DRBG/CTR-DRBG and lacked a &ldquo;nothing-up-my-sleeve&rdquo; provenance proof for points{' '}
-                <code>P</code> and <code>Q</code>.
+                <strong>Walk through the two halves of the diagram left to right:</strong> On the left is the honest
+                victim running <code>Dual_EC_DRBG</code> with secret 256-bit state <code>s_i</code>. Each output step
+                computes two curve operations: <code>s_{'{i+1}'} = x(s_i * P)</code> to advance the state, and{' '}
+                <code>t_i = x(s_i * Q)</code> to produce the public output — truncating only the top 16 bits and
+                emitting the bottom 240 bits (30 bytes) as <code>r_i</code>.
               </p>
-              <Callout kind="research" title="Nothing-Up-My-Sleeve Constants & Formal Withdrawal">
+              <p>
+                Now follow the red arrow to the right panel. Standardized in NIST SP 800-90 (2006) and shipped as the
+                default DRBG in commercial libraries (notably RSA BSAFE before 2013 disclosures),{' '}
+                <strong>Dual_EC_DRBG</strong> lacked a &ldquo;nothing-up-my-sleeve&rdquo; provenance proof for points{' '}
+                <code>P</code> and <code>Q</code>. Anyone who chose a secret scalar <code>e</code> such that{' '}
+                <code>P = e * Q</code> simply guesses the 16 missing bits (<MathFormula tex="2^{16} = 65{,}536" />{' '}
+                tries, taking milliseconds), reconstructs candidate point <code>R = s_i * Q</code>, multiplies by{' '}
+                <code>e</code> to jump straight to <code>s_{'{i+1}'} = x(e * R)</code>, and checks against the next 2
+                bytes of output to lock onto every future random number forever!
+              </p>
+              <Callout kind="research" title="Nothing-Up-My-Sleeve Constants &amp; Formal Withdrawal">
                 After Dan Shumow and Niels Ferguson demonstrated the <code>P = eQ</code> backdoor in 2007 and leaked
                 documents in 2013 corroborated it, NIST formally removed Dual_EC_DRBG from SP 800-90A Revision 1 (2015).
                 Modern curve specs (e.g., Curve25519, Ed25519) mandate verifiable constant derivation from hashes or
@@ -379,15 +392,21 @@ cat /proc/sys/kernel/random/poolsize`}
           notes: (
             <>
               <p>
-                Why did Valgrind complain in the first place? Legacy OpenSSL intentionally hashed uninitialized stack
-                bytes alongside real entropy inside <code>ssleay_rand_bytes()</code> (harmless extra mixing) AND hashed
-                incoming OS entropy inside <code>ssleay_rand_add()</code>. Removing <code>MD_Update</code> from{' '}
-                <code>ssleay_rand_add()</code> broke the sole input funnel for kernel randomness!
+                <strong>Walk through the three CLI commands above:</strong> Command 1 (
+                <code>openssl rand -hex 32</code>) requests 32 cryptographically strong bytes directly from the OS
+                CSPRNG and formats them as 64 hex characters — ready for a 256-bit symmetric key. Command 2 outputs the
+                same 256 bits in URL/config-friendly Base64 (44 characters). Command 3 reads Linux kernel counters: on
+                kernels 5.17+, <code>entropy_avail</code> stays pinned at <code>256</code> once the ChaCha20 DRNG is
+                seeded (unlike older kernels that fluctuated when reading <code>/dev/random</code>).
               </p>
               <p>
-                Because attackers could precompute all 32,767 RSA/DSA keys per architecture and key size in hours,
-                every SSH key, TLS certificate, and OpenVPN secret generated on affected hosts between September 2006
-                and May 2008 had to be revoked and blacklisted.
+                Why did Valgrind complain in Debian OpenSSL (CVE-2008-0166)? Legacy OpenSSL intentionally hashed
+                uninitialized stack bytes alongside real entropy inside <code>ssleay_rand_bytes()</code> (harmless extra
+                mixing) AND hashed incoming OS entropy inside <code>ssleay_rand_add()</code>. Removing{' '}
+                <code>MD_Update</code> from <code>ssleay_rand_add()</code> broke the sole input funnel for kernel
+                randomness! Because attackers could precompute all 32,767 RSA/DSA keys per architecture and key size in
+                hours, every SSH key, TLS certificate, and OpenVPN secret generated on affected hosts between September
+                2006 and May 2008 had to be revoked and blacklisted.
               </p>
             </>
           ),
@@ -429,12 +448,20 @@ cat /proc/sys/kernel/random/poolsize`}
             />
           ),
           notes: (
-            <p>
-              Cryptographic strength is bounded by the weakest link in the chain:{' '}
-              <MathFormula tex="\min(\text{seed min-entropy},\; \text{CSPRNG security},\; \text{cipher security})" />.
-              Always source keys and nonces from the OS CSPRNG (<code>getrandom(2)</code> /{' '}
-              <code>crypto/rand</code> / <code>openssl rand</code>).
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Trace the attack cost of the weakest link, not the
+                strongest link. Even though AES-256 itself resists brute force up to <MathFormula tex="2^{256}" />{' '}
+                guesses, every key derived from a seed of only <code>~15–20 bits</code> (32,768 PIDs times ~60
+                possible minute boundaries) falls instantly to exhaustive search over the <em>seed space</em>.
+              </p>
+              <p>
+                Cryptographic strength is always bounded by the minimum across the entire chain:{' '}
+                <MathFormula tex="\min(\text{seed min-entropy},\; \text{CSPRNG security},\; \text{cipher security})" />.
+                Always source keys and nonces from the OS CSPRNG (<code>getrandom(2)</code>, Go&apos;s{' '}
+                <code>crypto/rand</code>, or <code>openssl rand</code>).
+              </p>
+            </>
           ),
         },
       ],

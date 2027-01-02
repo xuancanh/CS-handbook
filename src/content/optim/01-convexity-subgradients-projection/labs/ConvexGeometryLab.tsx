@@ -161,7 +161,11 @@ export function ConvexGeometryLab() {
 
   useGSAP(
     () => {
-      if (reducedMotion || !containerRef.current) return;
+      if (!containerRef.current) return;
+      if (reducedMotion) {
+        gsap.set('.cvx-anim-target', { opacity: 1, scale: 1 });
+        return;
+      }
       gsap.fromTo(
         '.cvx-anim-target',
         { opacity: 0.45, scale: 0.98 },
@@ -327,6 +331,9 @@ export function ConvexGeometryLab() {
             <defs>
               <marker id="cvx-arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+              </marker>
+              <marker id="cvx-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
               </marker>
               <marker id="cvx-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
@@ -645,7 +652,7 @@ export function ConvexGeometryLab() {
                     points={buildPolyline(xs, phi, mapX, mapY)}
                   />
 
-                  <text x={mapX(-1.55)} y={mapY(2.9)} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+                  <text x="64" y="64" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
                     φ(x) = λ|x| + ½(x−v)²
                   </text>
                   <text x={mapX(1.25)} y={mapY(0.28)} fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
@@ -736,7 +743,7 @@ export function ConvexGeometryLab() {
               const py = 0.0;
               const ax = 1.2;
               const ay = -0.2;
-              const radiusPx = Math.hypot(mapX(vx) - mapX(px), mapY(vy) - mapY(py));
+              const euclidDist = Math.hypot(vx - px, vy - py);
 
               return (
                 <>
@@ -798,13 +805,14 @@ export function ConvexGeometryLab() {
                     </g>
                   )}
 
-                  {/* True Euclidean projection + distance circle + obtuse angle (Step 2+) */}
+                  {/* True Euclidean projection + true aspect-corrected distance ellipse + obtuse angle (Step 2+) */}
                   {showStep2 && (
                     <g className="cvx-anim-target">
-                      <circle
+                      <ellipse
                         cx={mapX(vx)}
                         cy={mapY(vy)}
-                        r={radiusPx}
+                        rx={euclidDist * 200}
+                        ry={euclidDist * 130}
                         fill="none"
                         stroke="var(--ok)"
                         strokeWidth="1.5"
@@ -817,7 +825,7 @@ export function ConvexGeometryLab() {
                         y2={mapY(vy)}
                         stroke="var(--ok)"
                         strokeWidth="2.4"
-                        markerEnd="url(#cvx-arr-accent)"
+                        markerEnd="url(#cvx-arr-ok)"
                       />
                       <circle cx={mapX(px)} cy={mapY(py)} r="6" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
                       <text x={mapX(px) - 52} y={mapY(py) + 18} fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">

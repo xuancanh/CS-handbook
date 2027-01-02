@@ -25,12 +25,12 @@ export function ArtNodeSizesSvg() {
       <text x="26" y="45" fontSize="9.5" fill="var(--text-muted)">
         16 B header + sorted keys[4] (4 B) + child*[4] (32 B)
       </text>
-      <rect x="26" y="56" width="108" height="32" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="80" y="76" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        keys[0..3] (4 B)
+      <rect x="26" y="56" width="114" height="32" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="83" y="76" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        keys[4] (4 B)
       </text>
-      <rect x="142" y="56" width="256" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
-      <text x="270" y="76" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="148" y="56" width="250" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
+      <text x="273" y="76" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Node* child[0..3] (4 × 8 B = 32 B)
       </text>
       <text x="26" y="108" fontSize="9.5" fontWeight="600" fill="var(--ok)">
@@ -172,7 +172,31 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           takeaway:
             'ART bounds depth by key byte length k (≤ 8 for 64-bit keys regardless of N) while keeping worst-case inner-node memory under 52 bytes per key.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--ok-border)',
+                  background: 'var(--ok-soft)',
+                  padding: '0.5rem 0.78rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.18rem' }}>
+                  Quick Primer: Radix Tries Index Byte-by-Byte (No Full-Key Compares)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.42, color: 'var(--text)' }}>
+                  Instead of comparing whole keys at every level like a BST, a{' '}
+                  <strong>radix (prefix) trie</strong> branches on <strong>one byte at a time</strong>.
+                  Example: for <code>&quot;cat&quot;</code>, <code>&quot;car&quot;</code>, and{' '}
+                  <code>&quot;dog&quot;</code>, the root holds 2 edges (<code>&apos;c&apos;</code>,{' '}
+                  <code>&apos;d&apos;</code> → compact <strong>Node4</strong>); under{' '}
+                  <code>&apos;c&apos;</code>, the shared <code>&apos;a&apos;</code> is skipped and a
+                  second <strong>Node4</strong> branches on <code>&apos;r&apos;</code> vs.{' '}
+                  <code>&apos;t&apos;</code>. As a node&apos;s child count grows, ART resizes it in
+                  place: <strong>Node4</strong> (2–4) → <strong>Node16</strong> (5–16) →{' '}
+                  <strong>Node48</strong> (17–48) → <strong>Node256</strong> (49–256).
+                </p>
+              </div>
               <MetricChart
                 title="Worst-Case Bytes per Child Edge at Minimum Fanout (8-Byte Pointers)"
                 defaultScale="log"
@@ -217,21 +241,21 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Ordered Prefix &amp; Range Scans (Unlike Hash Tables)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Ch 4&apos;s SwissTable handles point lookups in O(1) via Single Instruction,
-                      Multiple Data (SIMD) hashing, but destroys lexicographic order. ART keys are
-                      partitioned byte-by-byte in big-endian order—enabling fast{' '}
-                      <code>WHERE key LIKE &apos;us-east%&apos;</code> and <code>[lo, hi]</code>{' '}
+                      Hash tables like SwissTable (Ch 4) excel at O(1) exact lookups by hashing
+                      keys into unordered slots, which destroys sort order. Because ART branches
+                      byte-by-byte in big-endian order, it natively supports{' '}
+                      <code>LIKE &apos;us-east%&apos;</code> prefix queries and <code>[lo, hi]</code>{' '}
                       range scans!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Height O(k) Independent of N Keys
                     </div>
@@ -248,24 +272,26 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Classic radix tries (Morrison&apos;s PATRICIA / 256-way tries) fell out of favor in
-                databases because sparse nodes wasted up to 2 KiB each. In ICDE 2013, Viktor Leis,
-                Alfons Kemper, and Thomas Neumann solved that memory explosion with{' '}
-                <strong>ART (Adaptive Radix Tree)</strong>: keep the radix of 256 (1 byte per level)
-                but dynamically swap the physical node structure among four sizes as fanout grows or
-                shrinks.
+                A classic radix trie is wonderfully simple: instead of comparing two full keys at
+                every node like a BST, you inspect one byte at a time and follow the matching child
+                pointer. That caps tree depth at the key length <code>k</code>—so 64-bit integers
+                are never deeper than 8 hops, whether you store ten thousand keys or ten billion.
               </p>
-              <ul>
-                <li>
-                  <strong>Binary-Comparable Keys Required:</strong> For range scans to match numeric
-                  order on little-endian x86-64 CPUs, integers must be byte-swapped to big-endian
-                  and signed/IEEE-754 float sign bits flipped (<code>k ^ (1ULL &lt;&lt; 63)</code>).
-                </li>
-                <li>
-                  <strong>No Key Rebalancing Rotations:</strong> Unlike AVL/Red-Black trees, ART
-                  tree topology depends strictly on key bytes, never insertion order!
-                </li>
-              </ul>
+              <p>
+                The catch with textbook 256-way tries is memory waste: as the chart above shows, a
+                node with only 2 children still allocates 256 pointers (1,024 B per edge!). In 2013,
+                Leis, Kemper, and Neumann introduced the <strong>Adaptive Radix Tree (ART)</strong>{' '}
+                to keep the 1-byte-per-level speed while dynamically picking the smallest of four
+                node layouts (<code>Node4</code>, <code>Node16</code>, <code>Node48</code>,{' '}
+                <code>Node256</code>) for each node&apos;s actual fanout.
+              </p>
+              <p>
+                Two extra properties matter in practice. First, ART&apos;s shape depends purely on
+                key bytes, never insertion order—so it never needs rebalancing rotations. Second,
+                for numeric range scans on little-endian CPUs, store integers in big-endian byte
+                order and flip the sign bit (<code>k ^ (1ULL &lt;&lt; 63)</code>) so byte order
+                matches numeric order.
+              </p>
             </>
           ),
           references: [
@@ -286,27 +312,28 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           tag: 'Internals · Node Layouts',
           fragments: 2,
           takeaway:
-            'Node16 reuses Ch 4’s 16-byte SSE2 _mm_cmpeq_epi8 match idiom, while Node48 inserts a 256-byte childIndex indirection table to avoid 2 KiB pointer arrays until 49 children.',
+            'Node16 compares all 16 key bytes in one SSE2 _mm_cmpeq_epi8 + _mm_movemask_epi8 instruction (returning a 16-bit match mask), while Node48 uses a 256-byte childIndex table to avoid 2 KiB pointer arrays until 49 children.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <ArtNodeSizesSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Node16 Reuses SwissTable&apos;s 16-Byte SSE2 Trick
+                      Node16: 16-Byte Parallel Compare in One Instruction
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Just like SwissTable scans 16 <code>H2</code> tags in Ch 4,{' '}
-                      <code>Node16</code> loads all 16 sorted byte keys into an XMM register,
-                      broadcasts the target byte with <code>_mm_set1_epi8</code>, runs{' '}
-                      <code>_mm_cmpeq_epi8</code> + <code>_mm_movemask_epi8</code>, and extracts the
-                      child index in 1 cycle with <strong>Trailing Zero Count (TZCNT)</strong>!
+                      <code>_mm_set1_epi8</code> copies your search byte into all 16 lanes of a
+                      128-bit XMM register. <code>_mm_cmpeq_epi8</code> compares all 16 lanes
+                      against <code>keys[16]</code> simultaneously in one instruction, and{' '}
+                      <code>_mm_movemask_epi8</code> packs the 16 yes/no results into a 16-bit
+                      bitmask—so <strong>TZCNT</strong> reads the matching child index in 1 cycle
+                      (the same SIMD idiom SwissTable uses for 16 hash tags in Ch 4).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Why Node48 Exists Between Node16 and Node256
                     </div>
@@ -324,11 +351,22 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the hardware symmetry between Ch 4 and Ch 7: SSE2 <code>_mm_cmpeq_epi8</code>{' '}
-                (16 parallel 8-bit comparisons in one 128-bit register) +{' '}
-                <code>_mm_movemask_epi8</code> + <code>ctz</code> is the universal primitive for
-                16-way in-RAM byte search (and maps cleanly to ARM NEON via <code>vceqq_u8</code> +
-                bitmask extraction).
+                Walk through the four cards clockwise to see how ART balances memory density against
+                lookup speed. Most nodes near the bottom of a trie have only 2–4 branches, so they
+                stay in <strong>Node4</strong> (52 B—fitting inside a single 64-byte cache line) and
+                use a tiny linear loop. Once a node hits 5–16 children, it promotes to{' '}
+                <strong>Node16</strong> (160 B), where all 16 byte keys fit in one 128-bit SSE2
+                register.
+              </p>
+              <p>
+                That SSE2 trick is self-contained and easy to picture: <code>_mm_cmpeq_epi8</code>{' '}
+                compares the broadcast search byte against all 16 stored key bytes in parallel in a
+                single instruction, and <code>_mm_movemask_epi8</code> collapses those 16 lane results
+                into a 16-bit integer mask (bit <code>i</code> is 1 wherever byte <code>i</code>{' '}
+                matched). Counting trailing zeros (<code>TZCNT</code> / <code>__builtin_ctz</code>)
+                gives the child slot immediately—the exact same hardware primitive behind
+                SwissTable&apos;s 16-slot group probe in Ch 4 (and ARM NEON&apos;s{' '}
+                <code>vceqq_u8</code>).
               </p>
               <Callout kind="invariant" title="Ordered Iteration Inside Node48">
                 Because <code>Node48</code> stores pointers densely in <code>child[0..47]</code>{' '}
@@ -398,24 +436,21 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Without compression, inserting a single 100-byte URL into a byte-level trie would
-                allocate 100 inner nodes! ART fixes this with two complementary rules:
+                Without compression, inserting a single 100-byte URL into a byte-by-byte trie would
+                allocate 100 inner nodes in a row. ART avoids that bloat with two simple rules:
+                <strong>lazy expansion</strong> (line 5 of the code above) stores a tagged leaf
+                pointer (<code>ptr | 1</code>) directly in the parent slot whenever only one key
+                lives down that path, delaying inner-node allocation until a second key actually
+                diverges there.
               </p>
-              <ul>
-                <li>
-                  <strong>Lazy Expansion:</strong> Do not create inner nodes for a path with only
-                  one key—point directly to the tagged Leaf (<code>ptr | 1</code>). Only when a
-                  second key shares a prefix and diverges at byte offset <code>d</code> do you
-                  allocate a <code>Node4</code> at depth <code>d</code>.
-                </li>
-                <li>
-                  <strong>Path Compression (Pessimistic vs. Optimistic):</strong> Store the shared
-                  prefix length <code>prefix_len</code> and up to <code>8–10</code> prefix bytes in
-                  the node header. In <em>optimistic</em> mode, when <code>prefix_len &gt; 8</code>,
-                  skip comparing extra prefix bytes mid-traversal and verify the full key once upon
-                  reaching the Leaf—touching zero cold prefix memory on miss!
-                </li>
-              </ul>
+              <p>
+                Second, <strong>path compression</strong> collapses any chain of single-child nodes
+                into a short prefix header (<code>prefix_len</code> plus up to 8–10 inline bytes).
+                In <em>optimistic</em> mode, when a shared prefix is longer than 8 bytes, the search
+                simply skips over the extra bytes mid-traversal and checks the full key once at the
+                leaf—saving cold memory reads on every lookup. Step through the <code>switch</code>{' '}
+                block above to see how cleanly all four node sizes dispatch from a single pointer.
+              </p>
               <Callout kind="pitfall" title="Optimistic Prefix Skip Requires Leaf Verification">
                 Because optimistic path compression skips intermediate prefix bytes longer than the
                 inline node header (e.g., 8 bytes), a non-existent key can land on a Leaf whose
@@ -474,9 +509,12 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           ),
           notes: (
             <p>
-              Real-world URLs, file paths, and composite SQL keys have heavily skewed prefixes—making
-              path compression and lazy expansion just as important to ART&apos;s memory footprint as
-              the 4 adaptive node sizes!
+              Real-world URLs, file paths, and composite SQL keys almost always share long prefixes
+              and have uneven branching factors. Notice how both pieces of ART work together here:
+              the fanout of 24 lands squarely in <code>Node48</code> (saving 1,408 B over{' '}
+              <code>Node256</code> with a single 1-byte indirection), while path compression and
+              lazy expansion collapse the 64-byte shared prefix so you never allocate dozens of
+              one-child wrapper nodes.
             </p>
           ),
         },
@@ -599,31 +637,25 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Why don&apos;t production in-memory indexes use per-node <code>rwlock</code>s?
-                Because acquiring a reader lock <em>writes</em> to a shared reader-count word,
-                invalidating the root node&apos;s cache line across every core on every single
-                lookup!
+                Per-node reader-writer locks sound tempting until you run them on 64 cores. Even a
+                read-only lookup must atomically increment and decrement a shared reader counter,
+                which bounces the root node&apos;s cache line across every core on every query.
               </p>
-              <ul>
-                <li>
-                  <strong>ART-OLC (Leis et al., DaMoN 2016):</strong> Uses an atomic 64-bit version
-                  counter per node (bit 0 = obsolete, bit 1 = write-locked, upper bits = version)
-                  paired with epoch-based memory reclamation (or Read-Copy-Update, RCU). Readers
-                  never write to shared cache lines and scale nearly linearly to 64+ cores.
-                </li>
-                <li>
-                  <strong>HOT (Height Optimized Trie, Binna et al., SIGMOD 2018):</strong> Extracts
-                  only discriminative bits across multiple byte positions so each compound node spans
-                  up to 32 children inside 1–2 cache lines—avoiding ART&apos;s occasional deep
-                  sparse bit-fanout chains on tightly clustered integer keys.
-                </li>
-                <li>
-                  <strong>Linux 6.1 Maple Tree:</strong> Replaced Linux&apos;s decades-old{' '}
-                  <code>mm_struct</code> Red-Black tree for <strong>Virtual Memory Areas (VMAs)</strong>{' '}
-                  with an RCU-safe, range-storing B-tree (~256 B nodes) so multi-threaded page
-                  faults can traverse VMA ranges locklessly without writer lock contention!
-                </li>
-              </ul>
+              <p>
+                Step through the trace above to see how <strong>ART-OLC</strong> (Leis et al., 2016)
+                fixes that. Each node carries a 64-bit atomic version counter (bit 0 = obsolete,
+                bit 1 = write-locked). Readers never write to memory: they record an even version,
+                read the node&apos;s fields, and verify the version is unchanged—retrying cleanly if
+                a concurrent writer promoted the node and bumped it. Paired with epoch-based
+                reclamation (or RCU), reads scale nearly linearly across cores.
+              </p>
+              <p>
+                Two sibling designs share the same cache-line philosophy. <strong>HOT</strong>{' '}
+                (SIGMOD 2018) packs discriminative bits across multiple byte offsets into ≤32-way
+                nodes so clustered integers stay shallow. And <strong>Linux 6.1&apos;s Maple Tree</strong>{' '}
+                replaced the kernel&apos;s VMA Red-Black tree with an RCU-safe ~256 B range B-Tree so
+                page faults can read address ranges locklessly.
+              </p>
               <Callout kind="production" title="Where ART & In-RAM B-Trees Live in Production">
                 HyPer, Umbra, and DuckDB use ART variants for main-memory primary/unique indexing;
                 Rust&apos;s <code>std::collections::BTreeMap</code> and Google&apos;s{' '}
@@ -668,10 +700,13 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           visual: <ArtAndInRamBtreeLab />,
           notes: (
             <p>
-              Start both modes at <strong>Step 0 (1. Predict)</strong> before advancing: in Mode A,
-              predict which ART node class takes over when fanout crosses 4, 16, or 48; in Mode B,
-              predict the dominant hardware bottleneck across Red-Black Tree pointer chasing,
-              <code>BTreeMap</code> cache-line fanout, and prefetched branchless Eytzinger search.
+              Work through both modes starting at <strong>Step 0 (1. Predict)</strong> before
+              clicking Next—making a guess first turns passive reading into durable intuition. In
+              Mode A, watch how each fanout boundary (4 → 5, 16 → 17, and 48 → 49) triggers an
+              upgrade to the next ART node class, and notice how much memory <code>Node48</code>{' '}
+              saves over <code>Node256</code>. Then switch to Mode B to compare the cache-line and
+              branch-prediction story side-by-side across a Red-Black Tree, a cache-conscious
+              B-Tree, and a prefetched Eytzinger array at one million keys.
             </p>
           ),
         },
@@ -715,9 +750,12 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           ),
           notes: (
             <p>
-              Pairing <strong>Optimistic Lock Coupling</strong> (or RCU) with{' '}
-              <strong>cache-line-aligned nodes</strong> is the unifying design pattern behind modern
-              in-memory engines—from DuckDB&apos;s ART indexes to the Linux 6.1 Maple Tree.
+              This closing check pulls both halves of Chapter 7 together. Even when 98% of traffic
+              is read-only, a classic <code>pthread_rwlock</code> forces every core to write a
+              shared counter—turning the hot root node into a cache-coherence traffic jam. By
+              replacing reader writes with atomic version checks (OLC) or RCU, modern engines like
+              DuckDB&apos;s ART and Linux&apos;s Maple Tree let read cores stay completely in
+              Shared cache state.
             </p>
           ),
         },

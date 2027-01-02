@@ -23,8 +23,8 @@ function BetaShrinkageOverviewSvg() {
       <text x="28" y="32" fontSize="11.2" fontWeight="700" fill="var(--text)">
         A. Conjugate Beta(α₀ + k, β₀ + n − k) Updating
       </text>
-      <text x="28" y="47" fontSize="9.2" fill="var(--text-muted)">
-        Prior Beta(2, 18) encodes 20 pseudo-impressions at 10.0% Click-Through Rate (CTR)
+      <text x="28" y="47" fontSize="8.4" fill="var(--text-muted)">
+        Prior Beta(2, 18) = 20 pseudo-impressions at 10.0% CTR
       </text>
 
       <line x1="60" y1="168" x2="386" y2="168" stroke="var(--border-strong)" strokeWidth="1.4" />
@@ -431,6 +431,13 @@ export const bayesianUpdatingMcmcAndVariationalInferenceTopic: Topic = {
           notes: (
             <>
               <p>
+                Pause to read the denominator <MathFormula tex="Z = \int p(D\mid\theta)p(\theta)\,d\theta" /> in plain
+                English: <MathFormula tex="Z" /> (called the <strong>marginal likelihood</strong> or{' '}
+                <strong>partition function</strong>) is a single normalizing number ensuring the posterior probabilities
+                integrate to 1. Computing it requires summing over <em>every possible parameter vector</em> in{' '}
+                <MathFormula tex="d" /> dimensions—impossible on a grid once <MathFormula tex="d &gt; 4" />!
+              </p>
+              <p>
                 Notice what we <em>can</em> always evaluate in <MathFormula tex="O(N)" /> time: the unnormalized joint
                 log-density <MathFormula tex="\log \tilde{\pi}(\theta) = \log p(D \mid \theta) + \log p(\theta)" />. Every
                 modern Bayesian engine (Stan, PyMC, NumPyro) works directly with{' '}
@@ -587,6 +594,14 @@ export const bayesianUpdatingMcmcAndVariationalInferenceTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk across the trace and autocorrelation plots in the diagram above from left to right: a healthy
+                MCMC chain looks like a fuzzy caterpillar bouncing rapidly across the same horizontal band (low
+                autocorrelation, split-<MathFormula tex="\hat{R} \le 1.01" /> across multiple chains). A slow, sticky
+                chain drifts gradually like a snake, producing high lag-<MathFormula tex="k" /> correlation{' '}
+                <MathFormula tex="\rho_k" /> and collapsing Effective Sample Size (<MathFormula tex="\text{ESS}" />) far
+                below the raw iteration count <MathFormula tex="N" />!
+              </p>
               <p>
                 Vehtari et al. (2021) demonstrated that classic Gelman–Rubin <MathFormula tex="\hat{R}" /> misses
                 non-stationarity when chains have infinite variance or differ only in tail scale (e.g., one chain in a
@@ -768,6 +783,14 @@ export const bayesianUpdatingMcmcAndVariationalInferenceTopic: Topic = {
           notes: (
             <>
               <p>
+                Quick inline reminder of <strong>Kullback–Leibler (KL) divergence</strong> used in Step 3:{' '}
+                <MathFormula tex="\mathrm{KL}(q \| p) = \mathbb{E}_{\theta \sim q}\!\big[\ln \frac{q(\theta)}{p(\theta)}\big]" />{' '}
+                measures the directed gap from distribution <MathFormula tex="q" /> to target <MathFormula tex="p" />. It
+                is always non-negative (<MathFormula tex="\ge 0" />) and equals 0 if and only if{' '}
+                <MathFormula tex="q = p" />—which is why maximizing <MathFormula tex="\mathrm{ELBO}(\phi)" /> squeezes{' '}
+                <MathFormula tex="q_\phi" /> tightly toward the true posterior!
+              </p>
+              <p>
                 Notice how <strong>Black-Box / Automatic Differentiation Variational Inference (ADVI)</strong> computes
                 gradients <MathFormula tex="\nabla_\phi \text{ELBO}(\phi)" /> via the{' '}
                 <strong>reparameterization trick</strong> (<MathFormula tex="\theta = \mu + \sigma \odot \epsilon,\; \epsilon \sim \mathcal{N}(0, I)" />),
@@ -942,8 +965,14 @@ print(f"MH acc={acc/n_draws:.3f}, lag1_rho={rho1:.3f}, approx_ESS={ess_approx:.1
           notes: (
             <>
               <p>
-                Working in <strong>log-probability space</strong> (<code>log_pi(xp, yp) - log_pi(x, y)</code>) prevents
-                catastrophic floating-point underflow when multiplying likelihoods across thousands of observations.
+                Trace <code>bayes_conjugate_and_mh_audit.py</code> top to bottom: Part 1 confirms that adding observed
+                clicks directly to the prior pseudo-counts shrinks noisy 1/2 (50% MLE) down to 13.64% while leaving
+                high-volume 150/1,000 almost untouched at 14.90%. Part 2 runs 4,000 Random-Walk MH steps along a tight
+                diagonal Gaussian ridge (<MathFormula tex="\rho = 0.95" />). Notice line 20 works in{' '}
+                <strong>log-probability space</strong> (<code>log_pi(xp, yp) - log_pi(x, y)</code>) to prevent
+                floating-point underflow, line 21 always re-appends the current state on reject, and line 26 uses the
+                AR(1) approximation <MathFormula tex="\text{ESS} \approx N \frac{1-\rho_1}{1+\rho_1}" /> to show why{' '}
+                <MathFormula tex="\rho_1 \approx 0.98" /> collapses 4,000 raw draws down to only ~42 independent samples!
               </p>
             </>
           ),

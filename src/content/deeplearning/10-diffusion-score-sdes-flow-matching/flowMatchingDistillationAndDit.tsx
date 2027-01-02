@@ -217,13 +217,17 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
               <FlowCrossingSvg />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                     Rectified-Flow / Linear-Interpolant Training Target (t = 0 noise, t = 1 data)
                   </div>
                   <MathFormula
                     tex="x_t = (1-t)\,x_0 + t\,x_1,\quad x_0 \sim \mathcal{N}(0,I),\ x_1 \sim p_{\text{data}} \qquad \mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t,x_0,x_1}\big\|v_\theta(x_t, t) - (x_1 - x_0)\big\|^2"
                     display
                   />
+                  <p style={{ fontSize: '0.79rem', margin: '0.35rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                    <strong>Flow Matching (FM)</strong> trains a time-dependent velocity field <MathFormula tex="v_\theta(x,t)" /> so the ODE <MathFormula tex="dx/dt = v_\theta(x,t)" /> transports noise to data.{' '}
+                    <strong>Rectified Flow</strong> picks straight linear segments <MathFormula tex="x_t = (1-t)x_0 + t x_1" /> with constant target velocity <MathFormula tex="x_1 - x_0" />.
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -231,16 +235,20 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           notes: (
             <>
               <p>
-                Trace pair A: <MathFormula tex="x_0 = -1,\ x_1 = 2,\ v = 3" />. At{' '}
-                <MathFormula tex="t = 0.25" />, <MathFormula tex="x_t = 0.75(-1) + 0.25(2) = -0.25" />. One Euler step
-                of size 1 with <MathFormula tex="v = 3" /> lands exactly on <MathFormula tex="x_1 = 2" />.
+                Look at <strong>Panel A (left)</strong> of the diagram. We pair two noise points with two data points
+                using straight segments: the blue path goes <MathFormula tex="x_0 = -1 \to x_1 = +2" /> (velocity{' '}
+                <MathFormula tex="v = +3" />) and the purple path goes <MathFormula tex="+1 \to -2" /> (velocity{' '}
+                <MathFormula tex="v = -3" />). Notice the red dot where they collide at{' '}
+                <MathFormula tex="t = 1/3,\ x = 0" />. Because a deterministic ODE velocity field can output only one
+                arrow at that point, the MSE-optimal network predicts the average{' '}
+                <MathFormula tex="\bar v = \tfrac12(3) + \tfrac12(-3) = 0" />—bending the marginal trajectories away
+                from the crossing.
               </p>
               <p>
-                Now add pair B (<MathFormula tex="+1 \to -2" />). The two segments meet at{' '}
-                <MathFormula tex="t = 1/3,\ x = 0" />. A deterministic velocity field cannot send the same point in two
-                directions, so the MSE-optimal field there is the average <MathFormula tex="0" />: the learned ODE
-                trajectories bend to avoid crossing. Straight conditional paths do <em>not</em> imply a straight
-                marginal flow.
+                Now contrast <strong>Panel B (right)</strong>: reflow re-pairs each noise point with its own non-crossing
+                endpoint (<MathFormula tex="-1 \to -2" /> and <MathFormula tex="+1 \to +2" />). With zero crossings, the
+                marginal velocity equals the conditional velocity everywhere, so a single Euler step lands exactly on
+                the data.
               </p>
             </>
           ),
@@ -266,12 +274,12 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                   {
                     label: '1. Marginal Path and Marginal Velocity',
                     tex: 'p_t(x) = \\int p_t(x \\mid x_1)\\, q(x_1)\\, dx_1, \\qquad u_t(x) = \\int u_t(x \\mid x_1)\\,\\frac{p_t(x \\mid x_1)\\,q(x_1)}{p_t(x)}\\, dx_1 = \\mathbb{E}[u_t(x \\mid x_1) \\mid x_t = x]',
-                    note: 'If each conditional velocity generates its conditional path, the posterior-weighted average generates the marginal path (continuity equation is linear in p·u).',
+                    note: 'By the continuity equation (probability-mass conservation: ∂_t p_t + ∇·(p_t u_t) = 0, linear in p·u), the posterior-average velocity generates the marginal path.',
                   },
                   {
                     label: '2. Intractable FM vs. Tractable CFM Objective',
                     tex: '\\mathcal{L}_{\\text{FM}} = \\mathbb{E}_{t, p_t(x)}\\|v_\\theta(x,t) - u_t(x)\\|^2, \\qquad \\mathcal{L}_{\\text{CFM}} = \\mathbb{E}_{t, q(x_1), p_t(x|x_1)}\\|v_\\theta(x,t) - u_t(x \\mid x_1)\\|^2',
-                    note: 'CFM only needs samples of (x₁, x_t) and the closed-form conditional velocity.',
+                    note: 'CFM (Conditional Flow Matching) avoids the unknown marginal u_t(x) by regressing directly onto each sample’s closed-form conditional velocity.',
                   },
                   {
                     label: '3. Expand Squares; Match the Cross Term',
@@ -428,9 +436,8 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                     Fix: Re-Couple, Then Retrain (k-Rectified Flow)
                   </div>
                   <p style={{ fontSize: '0.84rem', margin: '0 0 0.45rem 0', lineHeight: 1.5 }}>
-                    Reflow simulates the trained ODE to get pairs <MathFormula tex="(x_0, \Phi_1(x_0))" /> and retrains
-                    on them. Liu et al. prove the new coupling has non-increasing convex transport cost and that iterating
-                    straightens paths.
+                    <strong>Reflow</strong> simulates the trained ODE to get pairs <MathFormula tex="(x_0, \Phi_1(x_0))" /> and retrains
+                    on them (where a <em>coupling</em> <MathFormula tex="\pi(x_0, x_1)" /> is the joint pairing between noise and data). Liu et al. prove non-increasing transport cost and straighter paths.
                   </p>
                   <MathFormula tex="\pi^{k+1} = \mathrm{Law}\big(x_0,\ \mathrm{ODE}_{v^{k}}(x_0)\big), \quad x_0 \sim \mathcal{N}(0,I)" display />
                 </div>
@@ -438,10 +445,11 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
               <Fragment index={1}>
                 <Callout kind="pitfall" title="Reflow Trades Curvature for Synthetic-Data Drift">
                   Reflow trains on the previous model’s <em>generated</em> endpoints, so its quality ceiling is the
-                  teacher’s sample quality and errors can compound across rounds. Minibatch optimal-transport couplings
-                  (Pooladian et al., ICML 2023; Tong et al., TMLR 2024) instead re-pair real data with noise inside each
-                  batch via a Hungarian/Sinkhorn solve — cheaper and data-faithful, but their benefit shrinks in very
-                  high dimension with small batches.
+                  teacher’s sample quality and errors can compound across rounds.{' '}
+                  <strong>Minibatch OT (Optimal Transport) coupling</strong> (Pooladian et al., ICML 2023; Tong et al.,
+                  TMLR 2024) instead solves a minimum-cost pairing (Hungarian/Sinkhorn) between real data and noise
+                  inside each batch — cheaper and data-faithful, though its gain shrinks in very high dimension with
+                  small batches.
                 </Callout>
               </Fragment>
             </div>
@@ -449,10 +457,19 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           notes: (
             <>
               <p>
-                InstaFlow (Liu et al., ICLR 2024) applied reflow to Stable Diffusion and then distilled the straightened
-                2-rectified flow into a one-step generator — demonstrating that straightening substantially improves
-                subsequent distillation. Reflow is thus best viewed as a <em>preconditioner</em> for few-step methods
-                rather than a final answer.
+                Why does one-step Euler fail with an independent coupling? Because at <MathFormula tex="t = 0" />, the
+                noise sample <MathFormula tex="x_0" /> carries zero information about which data mode{' '}
+                <MathFormula tex="x_1" /> it was paired with. The MSE-optimal velocity is therefore{' '}
+                <MathFormula tex="\mathbb{E}[x_1] - x_0" />, and taking one full step gives{' '}
+                <MathFormula tex="x_0 + (\mathbb{E}[x_1] - x_0) = \mathbb{E}[x_1]" />—collapsing every seed onto the
+                same blurry data mean.
+              </p>
+              <p>
+                <strong>Reflow</strong> breaks that symmetry by replacing random pairings with deterministic ODE
+                endpoints, turning the 1-rectified flow into a much straighter 2-rectified flow. InstaFlow (Liu et al.,
+                ICLR 2024) applied this to Stable Diffusion before distilling to one step, proving reflow works best as
+                a <em>straightening preconditioner</em>. Alternatively, minibatch OT pairs nearby noise and real data
+                on the fly without generating synthetic targets.
               </p>
             </>
           ),
@@ -539,13 +556,16 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                   Distillation Target (Salimans &amp; Ho, ICLR 2022) — z_t = α_t x + σ_t ε
                 </div>
                 <MathFormula
                   tex="z_t \xrightarrow{\text{teacher DDIM}} z_{t'} \xrightarrow{\text{teacher DDIM}} z_{t''}, \qquad \tilde x = \frac{z_{t''} - \frac{\sigma_{t''}}{\sigma_t}\,z_t}{\alpha_{t''} - \frac{\sigma_{t''}}{\sigma_t}\,\alpha_t}, \qquad \mathcal{L} = w(\lambda_t)\,\|\tilde x - \hat x_\eta(z_t)\|^2"
                   display
                 />
+                <p style={{ fontSize: '0.78rem', margin: '0.35rem 0 0', lineHeight: 1.45, color: 'var(--text-secondary)' }}>
+                  <strong>Progressive Distillation</strong> trains a student <MathFormula tex="\hat x_\eta" /> to match two deterministic DDIM steps of the teacher in a single jump (<MathFormula tex="\alpha_t" /> = signal weight, <MathFormula tex="\sigma_t" /> = noise scale).
+                </p>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
@@ -556,7 +576,7 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Why v-Prediction Was Introduced Here</div>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>Why v-Prediction Was Introduced Here</div>
                   <p style={{ fontSize: '0.84rem', margin: 0, lineHeight: 1.5 }}>
                     At 1–4 steps the student must act at SNR ≈ 0, where ε-prediction cannot produce x̂ (division by
                     α_t → 0). v = α_t ε − σ_t x stays well conditioned at both ends.
@@ -576,10 +596,18 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           notes: (
             <>
               <p>
-                The target formula solves the DDIM update backwards: it finds the single <MathFormula tex="\tilde x" />{' '}
-                such that one student DDIM step from <MathFormula tex="z_t" /> lands exactly where two teacher steps
-                landed. Because the target is computed with the deterministic PF-ODE (DDIM), it is a well-defined
-                regression — unlike distilling a stochastic sampler, whose target would be noisy.
+                The formula at the top works backward through the deterministic DDIM update: given two consecutive
+                teacher steps <MathFormula tex="z_t \to z_{t'} \to z_{t''}" />, it solves for the unique clean-data
+                estimate <MathFormula tex="\tilde x" /> such that one student step from <MathFormula tex="z_t" /> lands
+                directly on <MathFormula tex="z_{t''}" />. Determinism is essential here—you can regress cleanly onto an
+                ODE endpoint, whereas distilling a stochastic sampler would force the student to average over random
+                noise draws.
+              </p>
+              <p>
+                Follow the two cards below: halving the budget across eight short rounds cuts 1024 steps down to 4, and
+                switching to <MathFormula tex="v" />-prediction keeps gradients stable even when{' '}
+                <MathFormula tex="\mathrm{SNR} \approx 0" />. Finally, <strong>guidance distillation</strong> folds the
+                unconditional and conditional CFG passes into one forward pass, halving latency again.
               </p>
             </>
           ),
@@ -668,7 +696,7 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <StateTrace
-                title="Consistency Training: Failure Modes → Published Fixes"
+                title="Consistency Training: Failure Modes → Published Fixes (EMA = exp. moving avg · LPIPS = perceptual metric · JVP = Jacobian–vector product)"
                 columns={['Property', 'Value', 'Transition']}
                 steps={[
                   {
@@ -683,7 +711,7 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                     },
                   },
                   {
-                    label: 'iCT (Song & Dhariwal, ICLR 2024)',
+                    label: 'iCT · Improved CT (Song & Dhariwal, ICLR 2024)',
                     status: 'ok',
                     summary: 'Drop EMA teacher (θ⁻ = stopgrad θ), pseudo-Huber loss, log-normal noise sampling, doubling curriculum for N.',
                     state: {
@@ -694,7 +722,7 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                     },
                   },
                   {
-                    label: 'ECT (Geng et al., ICLR 2025)',
+                    label: 'ECT · Easy CT (Geng et al., ICLR 2025)',
                     status: 'ok',
                     summary: 'Initialize from a pre-trained diffusion model and tighten Δt progressively: CT as diffusion fine-tuning.',
                     state: {
@@ -705,9 +733,9 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                     },
                   },
                   {
-                    label: 'sCM (Lu & Song, ICLR 2025)',
+                    label: 'sCM · Scalable Continuous CM (Lu & Song, ICLR 2025)',
                     status: 'ok',
-                    summary: 'Continuous-time CM under the TrigFlow parameterization with tangent normalization and adaptive weighting; scaled to 1.5B params.',
+                    summary: 'Continuous-time CM under TrigFlow (cos(t)x₀ + sin(t)z) with tangent normalization and adaptive weighting; scaled to 1.5B params.',
                     state: {
                       Teacher: 'Continuous-time (Δt → 0) JVP tangents',
                       Metric: 'Normalized tangent + adaptive weight',
@@ -731,12 +759,20 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           notes: (
             <>
               <p>
-                Continuous-time consistency models require the time derivative{' '}
-                <MathFormula tex="\tfrac{d}{dt} f_{\theta^-}(x_t, t)" />, computed with a Jacobian–vector product along
-                the PF-ODE; this tangent can have huge variance, historically causing divergence. sCM’s TrigFlow
-                parameterization <MathFormula tex="x_t = \cos(t)\,x_0 + \sin(t)\,z" /> plus tangent normalization and
-                adaptive weighting made it trainable at scale, narrowing the gap to the teacher with just two sampling
-                steps.
+                Walk down the four rows of the <code>StateTrace</code> to see why self-referential training—where the
+                model chases its own output—needed three waves of fixes. Original CT (fault row) leaned on an{' '}
+                <strong>EMA</strong> teacher (biased target) and <strong>LPIPS</strong> (a pretrained perceptual
+                network that leaks ImageNet features). <strong>iCT</strong> dropped both in favor of{' '}
+                <code>stopgrad(θ)</code>, a robust pseudo-Huber loss, and an exponential grid curriculum.{' '}
+                <strong>ECT</strong> showed you can initialize from a pretrained diffusion checkpoint and shrink{' '}
+                <MathFormula tex="\Delta t \to 0" /> cheaply.
+              </p>
+              <p>
+                Finally, <strong>sCM</strong> eliminated discrete grids altogether by computing the continuous-time
+                derivative <MathFormula tex="\tfrac{d}{dt} f_{\theta^-}(x_t, t)" /> via a Jacobian–vector product (
+                <strong>JVP</strong>) along the PF-ODE. TrigFlow’s{' '}
+                <MathFormula tex="\cos(t)x_0 + \sin(t)z" /> parameterization plus tangent normalization tamed its
+                variance enough to scale cleanly to 1.5B parameters.
               </p>
             </>
           ),
@@ -768,8 +804,8 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Distribution Matching</div>
                   <ul style={{ fontSize: '0.84rem', margin: 0, paddingLeft: '1.1rem', lineHeight: 1.55 }}>
-                    <li><strong>DMD / DMD2</strong> (Yin et al., CVPR 2024 / NeurIPS 2024): reverse-KL gradient = s_fake − s_real scores</li>
-                    <li><strong>ADD / LADD</strong> (Chapter 9): adversarial loss on student samples + score distillation</li>
+                    <li><strong>DMD / DMD2</strong> (Distribution Matching Distillation; Yin et al., CVPR/NeurIPS 2024): reverse-KL gradient = s_fake − s_real</li>
+                    <li><strong>ADD / LADD</strong> (Adversarial / Latent Adversarial Diffusion Distillation, Ch. 9): GAN loss + score distillation</li>
                     <li>Risk: reverse-KL / adversarial objectives are mode-seeking ⇒ check Recall</li>
                   </ul>
                 </div>
@@ -900,12 +936,17 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    LDM Objective and Shape Contract (Rombach et al., CVPR 2022)
+                    LDM (Latent Diffusion Model) Objective &amp; Tensor Shape Pipeline (Rombach et al., CVPR 2022)
                   </div>
                   <MathFormula
-                    tex="z_0 = \mathcal{E}(x) \in \mathbb{R}^{\frac{H}{f}\times\frac{W}{f}\times C}, \quad \mathcal{L} = \mathbb{E}\,\|v_\theta(z_t, t, c) - v^\star\|^2, \quad N = \frac{HW}{(f p)^2}, \quad \text{attention FLOPs} \propto N^2 d"
+                    tex="(B, 3, H, W) \xrightarrow{\mathcal{E}} (B, C, H/f, W/f) \xrightarrow{\text{patch } p\times p} (B, N_p, D), \qquad N_p = \frac{HW}{(fp)^2}, \qquad \text{attn FLOPs} \propto N_p^2 D"
                     display
                   />
+                  <p style={{ fontSize: '0.79rem', margin: '0.35rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                    <strong>Latent Diffusion</strong> runs denoising inside a frozen perceptual autoencoder’s compressed space <MathFormula tex="z_0 = \mathcal{E}(x)" /> instead of raw RGB pixels.{' '}
+                    <MathFormula tex="B" /> = batch size, <MathFormula tex="C" /> = latent channels, <MathFormula tex="f" /> = spatial downsampling factor,{' '}
+                    <MathFormula tex="p" /> = patch side length, <MathFormula tex="N_p" /> = patch tokens, <MathFormula tex="D" /> = Transformer width.
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -913,16 +954,16 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           notes: (
             <>
               <p>
-                Rombach et al. observed that most bits of an image are imperceptible high-frequency detail. A
-                perceptually trained (KL- or VQ-regularized, GAN-assisted — Chapter 9) autoencoder removes them once, so
-                the expensive iterative diffusion runs on a much smaller latent. Raising latent channels from 4 to 16
-                (SD3, FLUX.1) improved reconstruction of fine text and faces at the cost of a harder generative task —
-                Esser et al. found larger latent channels pay off for larger models.
+                Read the four linear-scale bars in the <code>MetricChart</code> from top to bottom for a 1024×1024
+                image. Pixel-space DiT with <MathFormula tex="p = 16" /> (red) yields 4,096 tokens of 768 raw RGB values
+                each; SD-VAE (<MathFormula tex="f=8, C=4, p=2" />, amber) keeps the same 4,096 tokens while shrinking
+                each token to 16 perceptual values; SD3’s 16-channel VAE (blue) keeps 4,096 tokens but raises per-token
+                capacity to 64 values for crisper text and faces.
               </p>
               <p>
-                Sana (Xie et al., ICLR 2025) pushed compression to <MathFormula tex="f = 32" /> with the Deep Compression
-                Autoencoder (Chen et al., ICLR 2025), plus linear attention, to make 4K generation feasible on a laptop
-                GPU — a reminder that the autoencoder and the diffusion backbone must be co-designed.
+                Only when compression jumps to <MathFormula tex="f = 32" /> in Sana’s Deep Compression Autoencoder
+                (green, DC-AE) does sequence length drop 4× to 1,024 tokens—cutting quadratic attention FLOPs by 16× and
+                making 4K generation feasible on a laptop GPU.
               </p>
             </>
           ),
@@ -976,13 +1017,17 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
               />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                     adaLN-Zero Equations · DiT-XL/2: 28 blocks, d = 1152, 16 heads, p = 2, ≈ 675M params
                   </div>
                   <MathFormula
                     tex="x \leftarrow x + \alpha_1(c) \odot \mathrm{Attn}\big(\mathrm{LN}(x)\odot(1+\gamma_1(c)) + \beta_1(c)\big), \qquad x \leftarrow x + \alpha_2(c) \odot \mathrm{MLP}\big(\mathrm{LN}(x)\odot(1+\gamma_2(c)) + \beta_2(c)\big)"
                     display
                   />
+                  <p style={{ fontSize: '0.78rem', margin: '0.35rem 0 0', lineHeight: 1.45, color: 'var(--text-secondary)' }}>
+                    <strong>DiT (Diffusion Transformer)</strong> replaces the U-Net with a Transformer over latent patch tokens.{' '}
+                    <strong>adaLN-Zero</strong> = adaptive LayerNorm whose scale <MathFormula tex="\gamma" />, shift <MathFormula tex="\beta" />, and residual gate <MathFormula tex="\alpha" /> are predicted from conditioning <MathFormula tex="c" /> with zero-initialized gates (<MathFormula tex="\alpha = 0" /> at init ⇒ identity block).
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -1021,13 +1066,16 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
               <DitMmditSvg />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
                     Joint Attention over the Concatenated Sequence (N_txt + N_img tokens)
                   </div>
                   <MathFormula
                     tex="Q = \begin{bmatrix} \mathrm{RMSNorm}(H_{\text{txt}} W_Q^{\text{txt}}) \\ \mathrm{RMSNorm}(H_{\text{img}} W_Q^{\text{img}}) \end{bmatrix},\ \ K, V \text{ analogously}, \qquad O = \mathrm{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_h}}\Big)V \ \to\ [O_{\text{txt}};\ O_{\text{img}}]"
                     display
                   />
+                  <p style={{ fontSize: '0.78rem', margin: '0.35rem 0 0', lineHeight: 1.45, color: 'var(--text-secondary)' }}>
+                    <strong>MMDiT (Multimodal DiT)</strong> keeps separate weights for text (T5/CLIP embeddings) and image patches, then concatenates them inside one shared bidirectional attention. <strong>QK-Norm</strong> (RMSNorm on Q and K) caps attention-logit growth in mixed precision.
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -1035,17 +1083,18 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           notes: (
             <>
               <p>
-                In SD3, text conditioning combines CLIP-L, CLIP-G and T5-XXL: pooled CLIP vectors join the timestep in
-                the adaLN path, while the token sequence enters the text stream. Esser et al. reported that
-                high-resolution mixed-precision training became unstable from attention-logit growth and fixed it with
-                RMSNorm on Q and K — the same QK-Norm remedy as large language models (Chapter 6).
+                Trace both panels of the diagram. On the left, <strong>Panel A</strong> shows a single DiT block: the
+                purple box at the bottom maps <MathFormula tex="\mathrm{emb}(t) + \mathrm{emb}(y)" /> into six
+                modulation vectors driving scale/shift and the amber zero-initialized gates (<MathFormula tex="\alpha_1, \alpha_2" />).
+                On the right, <strong>Panel B</strong> shows SD3’s <strong>MMDiT</strong>: blue text tokens
+                (CLIP-L/G + T5-XXL) and green image patches use separate projections, meet inside the teal joint
+                attention block for bidirectional updates, then split back into two streams.
               </p>
               <p>
-                Black Forest Labs’ FLUX.1 (2024) combines MMDiT-style double-stream blocks with later single-stream
-                blocks where text and image share weights, trained with rectified flow. Video models extend the same
-                recipe to spatiotemporal latent patches: Meta’s Movie Gen (2024) is a 30B flow-matching transformer, and
-                Wan (2025) is an open flow-matching DiT video family — connecting directly to the world models and video
-                simulators covered later in this handbook.
+                High-res mixed-precision training suffered attention-logit growth until SD3 added{' '}
+                <strong>QK-Norm</strong> (RMSNorm on Q and K, Chapter 6). FLUX.1 (2024) mixes double-stream MMDiT blocks
+                with shared-weight single-stream blocks, and video families like Movie Gen (2024) and Wan (2025) extend
+                this exact flow-matching DiT pattern to spatiotemporal patches.
               </p>
             </>
           ),
@@ -1139,11 +1188,17 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
           notes: (
             <>
               <p>
-                Read each fault row as a <strong>signature → cause → fix</strong> triple. Loss spikes with growing
-                attention logits are a Chapter 6 problem (QK-Norm). Good local but bad global structure at higher
-                resolution is a schedule problem: more tokens means each token’s noise destroys less global information,
-                so the effective SNR is higher than at training resolution. Low Recall after distillation is an
-                objective problem (mode-seeking). None of these is visible in the aggregate training loss.
+                Step through the five incident stages of the <code>StateTrace</code> as a{' '}
+                <strong>signature → root cause → fix</strong> diagnostic checklist. After healthy 256² pre-training
+                (Stage A), scaling to 1024² quadruples sequence length and triggers BF16 loss spikes/NaNs as max
+                attention logits pass 60 (Stage B)—cured with QK-RMSNorm. Even once stable, Stage C shows duplicated
+                subjects (good patch-FID, bad global FID) because more correlated tokens raise effective SNR unless you
+                apply a resolution-dependent timestep shift.
+              </p>
+              <p>
+                Finally, Stage D’s 4-step DMD2 student looks sharp in demos yet collapses Recall from 0.60 to 0.31—the
+                classic signature of mode-seeking reverse-KL plus high teacher CFG. Stage E resolves it with a
+                mid-noise guidance interval and regression anchor, while shipping both quality and latency tiers.
               </p>
             </>
           ),

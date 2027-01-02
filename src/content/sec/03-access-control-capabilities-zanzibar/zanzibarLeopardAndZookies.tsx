@@ -90,8 +90,8 @@ function ZanzibarZookieSvg() {
       <text x="458" y="82" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         t=102: Alice removes Bob from doc:ma#viewer
       </text>
-      <text x="458" y="99" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Spanner MVCC commits revocation at TrueTime t=102
+      <text x="458" y="99" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Multi-Version Concurrency Control (MVCC) t=102
       </text>
 
       <line x1="629" y1="108" x2="629" y2="124" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#zz-arr-ok)" />
@@ -200,9 +200,18 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>intersection</code> and <code>exclusion</code> matter in real products: a corporate policy
-                might require <code>viewer = (team_member ∩ active_employee) - embargoed_user</code>. Supporting set
-                subtraction directly in the Userset Rewrite Tree avoids brittle application-side post-filtering.
+                Read the derivation one line at a time—it separates <em>data</em> (billions of tiny edge tuples) from{' '}
+                <em>rules</em> (a small schema shared by every file of the same type). In Step 1, learn to parse the
+                grammar left to right: <code>doc:readme#viewer@group:eng#member</code> reads as &ldquo;members of{' '}
+                <code>group:eng</code> have the <code>viewer</code> relation on <code>doc:readme</code>.&rdquo;
+              </p>
+              <p>
+                In Step 2, trace the rewrite tree for <code>viewer(d)</code>: Zanzibar combines direct tuples (
+                <code>_this</code>), same-object inheritance (<code>computed_userset</code>, so editors can view), and
+                parent-folder inheritance (<code>tuple_to_userset</code>), then subtracts <code>banned(d)</code>. In
+                Step 3, concurrent Remote Procedure Calls (RPCs) walk those branches. Notice what breaks if you treat
+                exclusion like a union: short-circuiting on the first <code>true</code> branch would let a banned user
+                slip right back in via their group membership!
               </p>
             </>
           ),
@@ -241,14 +250,14 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
                     },
                     {
                       label: '4-Hop Nested Group (Naive BFS)',
-                      sublabel: 'Sequential RPC fan-out across shards',
+                      sublabel: 'Breadth-First Search (BFS) RPC fan-out',
                       value: 19,
                       displayValue: '~19 ms (fan-out)',
                       tone: 'warn',
                     },
                     {
                       label: '10-Hop Org Tree (Naive BFS)',
-                      sublabel: 'Tail amplification + exclusion walks',
+                      sublabel: 'Tail amplification breaches Service Level Objective (SLO)',
                       value: 68,
                       displayValue: '~68 ms (SLO breach)',
                       tone: 'danger',
@@ -277,10 +286,19 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Leopard builds off-line snapshots periodically and applies incremental Spanner watch-stream deltas in real
-                time. Why not flatten every document permission too? Because documents far outnumber groups by orders of
-                magnitude—Leopard targets group-membership subgraphs where deep nesting and high fan-out occur, while
-                direct document relations stay in Spanner + distributed hot-spot caches (request hedging &amp; lock tables).
+                Read the four bars from top to bottom as nesting depth grows. A single direct lookup takes roughly{' '}
+                <code>2.1 ms</code>, but with naive <strong>Breadth-First Search (BFS)</strong>, every nested group layer
+                adds another round of Remote Procedure Calls (RPCs) across shards. By 10 hops, waiting on the slowest
+                branch amplifies tail latency to ~<code>68 ms</code>—blowing past the sub-10 ms{' '}
+                <strong>Service Level Objective (SLO)</strong>.
+              </p>
+              <p>
+                The bottom bar shows how <strong>Leopard</strong> flips the problem around. Watching Spanner&apos;s
+                changelog asynchronously, it keeps two sorted 64-bit integer sets in RAM: <strong>Member-to-Group (M2G)</strong>{' '}
+                and <strong>Group-to-Group (G2G)</strong>. Checking membership becomes one fast merge intersection:{' '}
+                <code>M2G(user) ∩ G2G_descendants(group) ≠ ∅</code>. Leopard indexes only group hierarchies (not
+                trillions of individual docs) so memory stays practical, and Zookies guard against serving an index
+                snapshot that lags behind a recent revocation.
               </p>
             </>
           ),
@@ -312,11 +330,19 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
           notes: (
             <>
               <p>
-                In Pang et al. (2019), the <strong>New Enemy</strong> problem has two faces: (1) an evicted user reads
-                newly added secrets because the ACL check hits a pre-revocation cache, and (2) an admin swaps ACL order
-                (&ldquo;remove Bob, then add secret&rdquo;) yet a lagging replica observes the secret without the
-                removal. Anchoring Zookies to Google Spanner&apos;s globally synchronized <strong>TrueTime</strong>{' '}
-                timestamps guarantees external consistency across both databases.
+                Trace <strong>Panel A</strong> from top to bottom like a ticking clock to see the &ldquo;New Enemy&rdquo;
+                bug unfold. At <code>t=102</code>, Alice revokes Bob&apos;s viewer tuple—that delete commits in Spanner,
+                yet a regional edge cache is still sitting at <code>t=100</code>. At <code>t=105</code>, Alice writes
+                sensitive Mergers &amp; Acquisitions (M&amp;A) notes without recording a Zookie. At <code>t=106</code>,
+                Bob asks to read the file, hits the stale <code>t=100</code> cache, and wrongly gets <code>ALLOW</code>{' '}
+                on brand-new secrets written <em>after</em> he was removed!
+              </p>
+              <p>
+                Now compare each matching box in <strong>Panel B</strong>. The only extra step happens at{' '}
+                <code>t=105</code>: the app stores a Zookie token <code>z_105</code> right alongside the new content. At{' '}
+                <code>t=106</code>, Zanzibar sees <code>100 &lt; 105</code>, refuses the stale cache, and reads Spanner
+                Multi-Version Concurrency Control (MVCC) at <code>t &gt;= 105</code>—where Bob&apos;s <code>t=102</code>{' '}
+                removal is guaranteed visible. Skip that token and fast caches quietly violate causal order.
               </p>
             </>
           ),
@@ -399,13 +425,18 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice step 4: Pang et al. (2019) define five core Zanzibar RPCs (<code>Read</code>, <code>Write</code>,{' '}
-                <code>Watch</code>, <code>Check</code>, and <code>Expand</code>); fresh Zookies are returned by{' '}
-                <code>Write</code> or acquired via a freshness-scoped <code>ContentChange</code> / <code>Check</code>{' '}
-                protocol. The Zookie is stored <em>with the application&apos;s resource metadata</em> (not inside a
-                user&apos;s browser cookie!). Storing it on the document row ensures that <strong>every</strong>{' '}
-                subsequent reader (including Bob) triggers an ACL check at or after the document&apos;s last sensitive
-                mutation timestamp.
+                Follow the numbered arrows left-to-right across the four lifelines to see exactly where responsibility
+                lives. In Steps 1–2, Alice removes Bob and Spanner Multi-Version Concurrency Control (MVCC) commits the
+                delete at TrueTime <code>t=102</code>, leaving edge caches temporarily behind at <code>t=100</code>. In
+                Step 3, Alice submits her new secret to the Docs App Server.
+              </p>
+              <p>
+                <strong>Step 4 is the crucial handoff:</strong> before finalizing the save, the app fetches a fresh
+                Zookie (<code>z_105</code>) from Zanzibar (in Pang et al. 2019, fresh tokens come from <code>Write</code>{' '}
+                or a freshness-scoped <code>ContentChange</code>/<code>Check</code> RPC) and stores it{' '}
+                <em>on the document row itself</em>—never in a user&apos;s browser cookie! In Steps 5–6, when Bob reads
+                the document, the app forwards <code>z_105</code>; skipping it would let Zanzibar serve Bob from the
+                pre-revocation <code>t=100</code> cache and leak the secret.
               </p>
             </>
           ),
@@ -421,9 +452,12 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all five presets in order! Pay special attention to Preset 4 versus Preset 5: both share the
-                exact same timeline (<code>t=102</code> revocation, <code>t=105</code> secret write, <code>t=100</code>{' '}
-                stale cache), yet only Preset 5&apos;s Zookie token forces Zanzibar to skip the stale replica.
+                Work through all five presets in order, pausing at <strong>Step 0</strong> to click{' '}
+                <em>Returns ALLOW</em> or <em>Returns DENY</em> before stepping forward—making a prediction first turns
+                each trace into active recall. Notice in Presets 1–2 how exclusion cannot short-circuit on a positive
+                group match, and in Preset 3 how Leopard intersects two integer sets instead of walking 6 hops. Finally,
+                compare <strong>Preset 4</strong> and <strong>Preset 5</strong> side by side: identical timeline, yet
+                only the Zookie token fences out the stale <code>t=100</code> cache.
               </p>
             </>
           ),
@@ -468,9 +502,17 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option D is a subtle trap: if consistency tokens lived in the reader&apos;s session rather than
-                alongside the protected resource, Bob (an attacker who never wrote the secret) would never hold
-                Alice&apos;s <code>z_505</code> token!
+                Anchor your analysis on the timeline: the revocation succeeded at <code>t=500</code>, the secret was
+                saved at <code>t=505</code>, and the intern read the brand-new secret two seconds later. That exact
+                signature—observing <em>new content</em> against an <em>old ACL</em>—is the New Enemy problem, so Option
+                A is the fix that restores causal order while keeping caches useful whenever{' '}
+                <code>cache_ts &gt;= 505</code>.
+              </p>
+              <p>
+                Why do the others miss the mark? Rebuilding Leopard on every read (Option B) destroys sub-10 ms latency
+                without fixing direct document ACL caches. Swapping to Cedar (Option C) does not eliminate cross-replica
+                timestamp skew. And Option D puts the Zookie in the <em>intern&apos;s</em> cookie—an attacker never
+                received the manager&apos;s <code>t=505</code> write token and could simply drop any cookie anyway.
               </p>
             </>
           ),

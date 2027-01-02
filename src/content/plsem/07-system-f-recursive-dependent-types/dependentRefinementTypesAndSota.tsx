@@ -298,7 +298,7 @@ export const dependentRefinementTypesAndSotaTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'Pure Hindley–Milner Algorithm W, using the occurs check to validate `i < len`',
+                  label: 'Pure Hindley–Milner Algorithm W, using the occurs check to validate i < len',
                   detail: 'HM unification handles integer inequalities directly.',
                 },
               ]}
@@ -516,9 +516,17 @@ fn parse_u32_be(buf: &[u8], off: usize) -> u32
           notes: (
             <>
               <p>
-                Notice how seamlessly Chapter 5 bridges Type Theory to Chapter 6 (Semantic Type Soundness &amp; RustBelt) and Chapter 7 (Ownership, Dynamic Dispatch &amp;
-                Borrows)! Existential hiding, GADT/typestate protocols, and affine moves reinforce each other in modern
-                systems languages.
+                Walk through the three production patterns in the code listing above: (1) returning{' '}
+                <code>impl Iterator</code> hides the concrete iterator type behind a compile-time existential boundary
+                with zero heap allocation; (2) phantom typestates (<code>Conn&lt;Disconnected&gt;</code> →{' '}
+                <code>Conn&lt;Authenticated&gt;</code>) encode protocol transitions with zero runtime bytes by consuming{' '}
+                <code>self</code>; and (3) refinement preconditions like <code>off + 4 &lt;= buf.len()</code> let the
+                verifier discharge slice bounds checks before LLVM lowers hot parsing loops.
+              </p>
+              <p>
+                Notice how seamlessly Chapter 5 bridges Type Theory to Chapter 6 (Semantic Type Soundness &amp; RustBelt)
+                and Chapter 7 (Ownership, Dynamic Dispatch &amp; Borrows)! Existential hiding, GADT/typestate protocols,
+                and affine moves reinforce each other in modern systems languages.
               </p>
             </>
           ),

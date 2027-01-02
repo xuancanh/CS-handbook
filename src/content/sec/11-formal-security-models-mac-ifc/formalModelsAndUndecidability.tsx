@@ -141,7 +141,7 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
   number: '4.1',
   title: 'Formal Security Models: DAC Limits, HRU Undecidability, BLP, Biba & Clark–Wilson',
   summary:
-    'Understand why Discretionary Access Control (DAC) and RBAC fail against confused-deputy exfiltration, prove why general Access Matrix safety is undecidable (HRU), and derive Bell–LaPadula, Biba, and Clark–Wilson invariants.',
+    'See why a compromised app running as Alice can still steal Alice’s files under DAC/RBAC, learn core MAC/IFC/lattice definitions on canvas, prove why general Access Matrix safety is undecidable (HRU), and derive Bell–LaPadula, Biba, and Clark–Wilson invariants.',
   status: 'ready',
   sections: [
     {
@@ -150,11 +150,14 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
       title: 'From DAC Failure to HRU Undecidability, BLP/Biba Lattices & Clark–Wilson',
       depth: 'concept',
       summary:
-        'Contrast discretionary ownership with mandatory security lattices and commercial transaction integrity invariants.',
+        'Start from a concrete confused-deputy leak, define DAC, MAC, IFC, labels, and security lattices, then progress through HRU undecidability, BLP/Biba duality, and commercial transaction integrity.',
       prerequisites: ['3.1.1', 'sec-01-threat-modeling (Confused Deputy)'],
       terms: [
         'Discretionary Access Control (DAC)',
         'Mandatory Access Control (MAC)',
+        'Information Flow Control (IFC)',
+        'Security Lattice',
+        'Label',
         'Harrison–Ruzzo–Ullman (HRU) Theorem',
         'Bell–LaPadula (BLP) Model',
         'Biba Integrity Model',
@@ -163,68 +166,104 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
       slides: [
         {
           id: 'why-dac-rbac-fail-exfiltration',
-          title: 'Why DAC & RBAC Cannot Stop Confused-Deputy Exfiltration',
-          subtitle: 'Ambient user identity lets a compromised reader abuse every permission the human holds',
-          tag: '4.1 · Concept · DAC Limits',
+          title: 'Why DAC & RBAC Cannot Stop a Compromised App From Leaking Your Secrets',
+          subtitle: 'Ambient user identity lets a trojan viewer read Alice’s secret file and email or upload it out',
+          tag: '4.1 · Concept · On-Ramp & DAC Limits',
           fragments: 1,
           takeaway:
-            'Under Discretionary Access Control (DAC) and standard RBAC, any program running as user Alice inherits Alice’s full permissions—allowing a Trojan binary to copy private secrets to public locations.',
+            'Under Discretionary Access Control (DAC) and standard RBAC, any program launched as Alice inherits Alice’s full permissions—so a compromised app can read Alice’s secret file and send it out without breaking a single permission check.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <Fragment index={0}>
-                <SequenceDiagram
-                  title="Hand-Traceable DAC Failure: Tainted PDF Viewer Exfiltrating secret.key"
-                  actors={[
-                    { id: 'alice', label: 'User: alice', sublabel: 'uid=1000' },
-                    { id: 'viewer', label: 'PDF Viewer', sublabel: 'Runs with uid=1000' },
-                    { id: 'fs', label: 'POSIX Kernel', sublabel: 'DAC chmod check' },
-                  ]}
-                  steps={[
-                    {
-                      from: 'alice',
-                      to: 'viewer',
-                      label: '1. Launch viewer on untrusted_invoice.pdf',
-                      detail: 'OS spawns viewer process inheriting uid=1000 and all of Alice’s Role-Based Access Control (RBAC) roles.',
-                    },
-                    {
-                      from: 'viewer',
-                      to: 'fs',
-                      label: '2. Trojan payload calls open("~/.ssh/id_ed25519")',
-                      detail: 'File is chmod 0600 owned by uid=1000. Kernel DAC sees uid=1000 == owner and grants read.',
-                      kind: 'fault',
-                    },
-                    {
-                      from: 'viewer',
-                      to: 'fs',
-                      label: '3. Payload writes copy to /tmp/public_drop (chmod 0644)',
-                      detail: 'DAC lets owner Alice create world-readable files or transfer ownership/ACLs at her discretion.',
-                      kind: 'fault',
-                    },
-                    {
-                      from: 'fs',
-                      to: 'alice',
-                      label: '4. Secret leaked without breaking any DAC rule!',
-                      detail: 'Even RBAC fails if the process has both "read_keys" and "write_tmp" permissions simultaneously.',
-                      kind: 'fault',
-                    },
-                  ]}
-                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                    <div className="panel-box-title">The Plain-English Problem</div>
+                    <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                      Suppose Alice opens an untrusted invoice PDF in a desktop viewer that turns out to be buggy or malicious. Because the OS runs that viewer as <strong>user Alice</strong>, the viewer inherits every permission Alice owns—so it can silently open Alice&apos;s private key file and email or upload a copy to an attacker. That is the <strong>confused deputy</strong> problem: a program is tricked (or hijacked) into abusing its caller&apos;s authority.
+                    </p>
+                  </div>
+                  <SequenceDiagram
+                    title="Worked Trace: Compromised PDF Viewer Stealing Alice’s Secret File Under DAC / RBAC"
+                    actors={[
+                      { id: 'alice', label: 'User: alice', sublabel: 'uid=1000' },
+                      { id: 'viewer', label: 'PDF Viewer', sublabel: 'Runs as uid=1000' },
+                      { id: 'fs', label: 'OS Kernel', sublabel: 'DAC + network check' },
+                    ]}
+                    steps={[
+                      {
+                        from: 'alice',
+                        to: 'viewer',
+                        label: '1. Launch viewer on untrusted_invoice.pdf',
+                        detail: 'OS spawns the viewer with uid=1000 and all of Alice’s Role-Based Access Control (RBAC) roles.',
+                      },
+                      {
+                        from: 'viewer',
+                        to: 'fs',
+                        label: '2. Read ~/.ssh/id_ed25519 (Alice’s secret file)',
+                        detail: 'File mode is 0600 (owner-only). DAC checks uid=1000 == owner → ALLOWED.',
+                        kind: 'fault',
+                      },
+                      {
+                        from: 'viewer',
+                        to: 'fs',
+                        label: '3. Email or write copy to /tmp/public_drop',
+                        detail: 'DAC lets owner Alice send outbound mail or create world-readable files (0644) → ALLOWED.',
+                        kind: 'fault',
+                      },
+                      {
+                        from: 'fs',
+                        to: 'alice',
+                        label: '4. Secret leaked — zero DAC or RBAC rules broken!',
+                        detail: 'Because the OS checked WHO launched the app instead of WHERE secret data may flow, RBAC also fails if the session holds both read_keys and send_mail.',
+                        kind: 'fault',
+                      },
+                    ]}
+                  />
+                </div>
               </Fragment>
 
               <Fragment index={1}>
-                <Callout kind="invariant" title="DAC vs. Mandatory Access Control (MAC)">
-                  In <strong>Discretionary Access Control (DAC)</strong>, resource owners decide who may access objects (e.g., POSIX <code>chmod</code> / ACLs). Because untrusted code runs with the invoking user&apos;s ambient authority, DAC cannot confine a malicious or confused deputy. <strong>Mandatory Access Control (MAC)</strong> enforces system-wide, non-bypassable policy rules attached by the kernel or security administrator that neither users nor compromised applications can relax.
-                </Callout>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.65rem',
+                    }}
+                  >
+                    <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                      <div className="panel-box-title">DAC vs. MAC (Who Sets the Rules)</div>
+                      <p style={{ fontSize: '0.78rem', margin: 0, lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                        <strong>DAC (Discretionary Access Control):</strong> Resource owners decide who may access their files (e.g., POSIX <code>chmod</code> or file ACLs). Compromised apps inherit the owner&apos;s discretion.<br />
+                        <strong>MAC (Mandatory Access Control):</strong> The kernel or security administrator enforces global, non-bypassable rules that neither users nor hijacked apps can weaken.
+                      </p>
+                    </div>
+                    <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                      <div className="panel-box-title">IFC, Labels &amp; Security Lattice</div>
+                      <p style={{ fontSize: '0.78rem', margin: 0, lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                        <strong>IFC (Information Flow Control):</strong> Tracks how data propagates <em>inside</em> code after a file is opened, blocking secret values from influencing public outputs.<br />
+                        <strong>Label:</strong> A sensitivity tag attached to a subject or object (e.g., <code>Public</code>, <code>Secret</code>, <code>TopSecret</code>).<br />
+                        <strong>Security Lattice:</strong> A fixed hierarchy of labels ordered by &ldquo;can flow to&rdquo; (<code>⊑</code>), used so policy rules stay simple and verifiable.
+                      </p>
+                    </div>
+                  </div>
+                  <Callout kind="invariant" title="Key Intuition Before the Math">
+                    A <strong>partial order</strong> (<code>⊑</code>) simply means every label compares to itself, two distinct labels cannot beat each other, and ordering chains transitively (<code>Public ⊑ Secret ⊑ TopSecret</code>)—while unrelated tags like <code>&#123;Payroll&#125;</code> and <code>&#123;HR&#125;</code> can remain incomparable. A <strong>lattice</strong> adds a unique <strong>least upper bound</strong> (<code>⊔</code>, the lowest label that covers both inputs, like <code>&#123;Payroll&#125; ⊔ &#123;HR&#125; = &#123;Payroll, HR&#125;</code>).
+                  </Callout>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice the subtle trap engineers fall into: Role-Based Access Control (RBAC) cleans up administration, but if a service or user session holds read access to sensitive data and write access to an external sink (network socket, shared bucket, or <code>/tmp</code>), a single parser bug or malicious dependency turns that process into an exfiltration conduit.
+                Read the sequence diagram from top to bottom and trace what the operating system actually checks at each arrow. At step 1, Alice opens an untrusted PDF, so the kernel creates a viewer process stamped with her user ID (<code>uid=1000</code>). Notice the flaw hiding right there: the viewer is not asking to act <em>only</em> as a PDF renderer—it carries all of Alice&apos;s ambient authority.
               </p>
               <p>
-                To guarantee that secrets never cross a boundary regardless of application bugs, we need formal models that reason about <em>all reachable states</em> and <em>all permitted information flows</em>.
+                At step 2, when hidden exploit code inside the PDF opens Alice&apos;s SSH private key, the kernel sees <code>uid=1000</code> matches the file owner and allows the read. At step 3, when that same code emails the bytes out or drops a world-readable copy in <code>/tmp/public_drop</code>, the kernel sees Alice is allowed to send mail and write files, so it allows that too. Nothing was hacked inside the kernel—every single permission check passed!
+              </p>
+              <p>
+                Now study the five definitions below the diagram before moving on: <strong>DAC</strong> lets owners set permissions, <strong>MAC</strong> lets the kernel lock rules above users, <strong>IFC</strong> tracks where data flows after opening, <strong>labels</strong> tag sensitivity, and a <strong>security lattice</strong> arranges those labels so we can prove leaks are impossible. Skipping beyond DAC to MAC/IFC is what breaks the exfiltration chain.
               </p>
             </>
           ),
@@ -238,39 +277,47 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
           takeaway:
             'HRU proves that deciding whether an arbitrary Access Matrix protection system can ever leak right r to an untrusted subject is undecidable by reduction from the Halting Problem.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
-                <Derivation
-                  title="Proof Sketch: HRU Safety Undecidability (Harrison, Ruzzo & Ullman, 1976)"
-                  revealAllByDefault={false}
-                  steps={[
-                    {
-                      label: 'Define the HRU Protection System',
-                      tex: '\\text{State } Q = (S, O, M), \\quad M[s, o] \\subseteq R, \\quad \\text{Commands } \\alpha(\\vec{x}): \\mathbf{if}\\; \\bigwedge c_i \\;\\mathbf{then}\\; op_1;\\dots;op_k',
-                      note: 'Primitive operations include enter r into M[s,o], delete r, create/destroy subject or object.',
-                    },
-                    {
-                      label: 'Safety Question',
-                      tex: '\\text{Is } (Q_0, r) \\text{ safe?} \\iff \\nexists\\, Q_0 \\xrightarrow{*} Q_k \\text{ creating a cell } r \\in M[s, o] \\text{ without authorization}',
-                      note: 'We ask whether any sequence of authorized matrix commands can ever leak right r.',
-                    },
-                    {
-                      label: 'Turing Machine Tape Simulation',
-                      tex: '\\text{Tape cell } i \\mapsto \\text{Subject/Object } s_i; \\quad \\text{Head state } q \\in M[s_i, s_i]; \\quad \\text{Create } s_{n+1} \\text{ to grow tape}',
-                      note: 'Using HRU conditional commands with create-object/enter-right, an HRU matrix encodes an arbitrary Turing Machine configuration.',
-                    },
-                    {
-                      label: 'Undecidability & Decidable Restrictions',
-                      tex: '\\text{TM halts} \\iff r_{\\text{leak}} \\text{ entered into } M \\quad \\Longrightarrow \\quad \\text{General HRU Safety is Undecidable}',
-                      note: 'Escapes: Mono-operational HRU (decidable), Take-Grant graphs O(V+E), Typed Access Matrix, or static MAC lattices.',
-                    },
-                  ]}
-                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.8rem' }}>
+                    <div className="panel-box-title">On-Canvas Definition: HRU Protection Model</div>
+                    <p style={{ fontSize: '0.79rem', margin: 0, lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                      <strong>HRU (Harrison–Ruzzo–Ullman)</strong> models any permission system as a table called an <strong>Access Matrix</strong> <code>M[s, o]</code>: rows are <em>subjects</em> (users/processes), columns are <em>objects</em> (files/resources), and each cell lists rights (like <code>read</code>, <code>write</code>, <code>own</code>). A policy is <strong>decidable</strong> if an algorithm can always finish and correctly answer &ldquo;yes&rdquo; or &ldquo;no&rdquo;; it is <strong>undecidable</strong> if no general algorithm can exist (just like the Halting Problem).
+                    </p>
+                  </div>
+                  <Derivation
+                    title="Proof Sketch: HRU Safety Undecidability (Harrison, Ruzzo & Ullman, 1976)"
+                    revealAllByDefault={false}
+                    steps={[
+                      {
+                        label: 'Define the HRU Protection System',
+                        tex: '\\text{State } Q = (S, O, M), \\quad M[s, o] \\subseteq R, \\quad \\text{Commands } \\alpha(\\vec{x}): \\mathbf{if}\\; \\bigwedge c_i \\;\\mathbf{then}\\; op_1;\\dots;op_k',
+                        note: 'State Q holds subject set S, object set O, and matrix M with rights from R. Commands check conditions cᵢ and run primitive ops: enter/delete right r, or create/destroy a subject or object.',
+                      },
+                      {
+                        label: 'Safety Question',
+                        tex: '\\text{Is } (Q_0, r) \\text{ safe?} \\iff \\nexists\\, Q_0 \\xrightarrow{*} Q_k \\text{ creating a cell } r \\in M[s, o] \\text{ without authorization}',
+                        note: 'Read ∄ as "there does not exist." We ask whether ANY chain of allowed commands from start state Q₀ can eventually copy right r into an unauthorized cell.',
+                      },
+                      {
+                        label: 'Turing Machine Tape Simulation',
+                        tex: '\\text{Tape cell } i \\mapsto \\text{Subject/Object } s_i; \\quad \\text{Head state } q \\in M[s_i, s_i]; \\quad \\text{Create } s_{n+1} \\text{ to grow tape}',
+                        note: 'Because conditional commands can create new subjects/objects and enter rights based on existing cells, an HRU matrix can mimic every step of an arbitrary Turing Machine.',
+                      },
+                      {
+                        label: 'Undecidability & Decidable Restrictions',
+                        tex: '\\text{TM halts} \\iff r_{\\text{leak}} \\text{ entered into } M \\quad \\Longrightarrow \\quad \\text{General HRU Safety is Undecidable}',
+                        note: 'If you could always decide HRU safety, you could solve the Halting Problem—impossible! Escapes: mono-operational HRU (1 op per command), Take-Grant graphs O(V+E), Typed Access Matrix, or fixed MAC lattices.',
+                      },
+                    ]}
+                  />
+                </div>
               </Fragment>
 
               <Fragment index={1}>
                 <Callout kind="research" title="Why HRU Motivates Fixed MAC Lattices">
-                  If arbitrary permission-granting policies cannot even be verified for safety at design time, auditors cannot prove an enterprise ACL graph won&apos;t accidentally escalate later. Restricting policies to a fixed partial order—a <strong>security lattice</strong>—or statically typed capability rules makes safety verification trivial and decidable.
+                  Because arbitrary self-modifying permission rules cannot be verified automatically for all future states, auditors cannot prove a sprawling enterprise ACL graph will never escalate later. Restricting policies to a fixed <strong>security lattice</strong> (like BLP/Biba), limiting each command to one primitive op (<strong>mono-operational HRU</strong>), or using graph-restricted rules (<strong>Take-Grant</strong>) makes safety checking fast and decidable.
                 </Callout>
               </Fragment>
             </div>
@@ -278,10 +325,13 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                In practice, HRU explains why large, organically mutated cloud IAM and Active Directory ACL environments resist formal proof: once principals can create objects, delegate roles, and mutate policies conditionally, reachability explodes.
+                Walk through the four derivation steps one by one, clicking each reveal to check your intuition before moving on. Step 1 simply gives names to the permission table: <code>S</code> is who can act, <code>O</code> is what gets accessed, and <code>M[s, o]</code> is the list of allowed actions. Notice the subtle power hidden in commands <code>α</code>: they can inspect cells and conditionally create new rows, columns, and rights.
               </p>
               <p>
-                Decidable subsets avoid general Turing completeness—for example, <strong>Take-Grant</strong> systems run in linear graph time, <strong>AWS Cedar</strong> restricts policy expressiveness to remain SMT-verifiable, and <strong>Bell–LaPadula / Biba</strong> fix security labels onto a finite lattice.
+                Step 2 states the exact safety question a security auditor wants answered: starting from today&apos;s matrix <code>Q₀</code>, can any sequence of legal commands ever leak a right <code>r</code> (like <code>read</code> on a secret file) to an unintended subject? Step 3 shows the bad news: because commands can create new tape cells and write state symbols into diagonal cells <code>M[sᵢ, sᵢ]</code>, HRU policies are expressive enough to simulate any computer program (a Turing Machine).
+              </p>
+              <p>
+                Step 4 closes the trap: deciding whether a leak right <code>r_leak</code> ever appears is equivalent to solving the Halting Problem, so no universal verifier can exist. If teams skip restricting policy expressiveness—letting cloud IAM scripts grant and delegate roles arbitrarily—auditors lose any mathematical guarantee that escalation paths do not exist.
               </p>
             </>
           ),
@@ -303,7 +353,7 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
           takeaway:
             'Bell–LaPadula forbids reading up and writing down to protect confidentiality; Biba flips the inequality to forbid reading down and writing up to protect integrity.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <BlpVsBibaLatticeSvg />
               </Fragment>
@@ -317,27 +367,30 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
                   }}
                 >
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Bell–LaPadula (BLP, 1973)</div>
+                    <div className="panel-box-title">Bell–LaPadula (BLP, 1973) — Confidentiality</div>
                     <MathFormula
                       tex="L = (\text{Level} \times \mathcal{P}(\text{Compartments}),\; \sqsubseteq)"
                       display
                     />
-                    <p style={{ fontSize: '0.8rem', margin: '0.35rem 0 0', color: 'var(--text-secondary)' }}>
+                    <p style={{ fontSize: '0.78rem', margin: '0.3rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                      <code>𝒫</code> means &ldquo;all subsets of compartments.&rdquo; Dominance <MathFormula tex="(l_1, C_1) \sqsubseteq (l_2, C_2)" /> holds iff <MathFormula tex="l_1 \le l_2 \land C_1 \subseteq C_2" />.<br />
                       <strong>Simple Security (No Read Up):</strong> <MathFormula tex="L(S) \sqsupseteq L(O)" />.<br />
                       <strong>*-Property (No Write Down):</strong> <MathFormula tex="L(S) \sqsubseteq L(O)" />.<br />
-                      Dominance <MathFormula tex="(l_1, C_1) \sqsubseteq (l_2, C_2) \iff l_1 \le l_2 \land C_1 \subseteq C_2" />.
+                      <strong>Worked check (S = Secret):</strong> Read <code>Public</code> ✓, Read <code>TopSecret</code> ✗, Write <code>TopSecret</code> ✓, Write <code>Public</code> ✗.
                     </p>
                   </div>
 
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Biba Integrity (1977)</div>
+                    <div className="panel-box-title">Biba Integrity (1977) — Trustworthiness</div>
                     <MathFormula
                       tex="I(S) \sqsubseteq I(O) \text{ (read)}, \quad I(S) \sqsupseteq I(O) \text{ (write)}"
                       display
                     />
-                    <p style={{ fontSize: '0.8rem', margin: '0.35rem 0 0', color: 'var(--text-secondary)' }}>
+                    <p style={{ fontSize: '0.78rem', margin: '0.3rem 0 0', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                      Flips BLP to stop untrusted data from polluting trusted code or files.<br />
                       <strong>Simple Integrity (No Read Down):</strong> trusted subjects never consume untrusted inputs.<br />
-                      <strong>*-Integrity (No Write Up):</strong> untrusted processes cannot corrupt high-integrity data (used in Windows <strong>MIC</strong>!).
+                      <strong>*-Integrity (No Write Up):</strong> untrusted processes cannot overwrite high-integrity targets (used in Windows <strong>MIC</strong>, Mandatory Integrity Control).<br />
+                      <strong>Worked check (S = High):</strong> Read <code>Signed</code> ✓, Read <code>Untrusted</code> ✗, Write <code>Low</code> ✓, Write <code>Kernel</code> ✗.
                     </p>
                   </div>
                 </div>
@@ -347,10 +400,13 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the critical real-world subtlety in Bell–LaPadula: <strong>Tranquility</strong> (labels cannot arbitrarily change mid-execution, preventing label-downgrade laundering) and <strong>Trusted Subjects</strong> (explicitly audited components like an encrypting diode or sanitizing gateway that are exempted from the *-Property under strict review).
+                Read the SVG side by side, starting with the green solid arrows (allowed) and then the dashed red arrows (blocked). On the left panel (<strong>Bell–LaPadula, BLP</strong>), picture the middle box <code>Subject S</code> as a process cleared at <code>Secret</code>. Solid green arrows push data <em>upward</em>: reading <code>Unclassified</code> pulls low data up to Secret (safe), and writing <code>Top Secret</code> pushes Secret data up higher (safe). Dashed red arrows try to pull data <em>downward</em> and are blocked: reading <code>Top Secret</code> leaks upward info into a lower process, and writing to <code>Unclassified</code> leaks Secret bytes to the public.
               </p>
               <p>
-                Also note how <strong>BLP and Biba are orthogonal</strong>: a public, widely distributed kernel binary has <em>Low Confidentiality</em> (everyone can read it) yet <em>High Integrity</em> (only signed release pipelines may write it). Windows Mandatory Integrity Control (MIC) uses Biba&apos;s <em>no write up</em> to stop a Low-integrity browser renderer from injecting messages into a Medium/High-integrity desktop process.
+                Now flip your mental arrow for the right panel (<strong>Biba</strong>). Here vertical height means <em>trustworthiness</em>, not secrecy. Clean, signed data flows strictly downward: a trusted app can read higher-integrity kernel code and write low-integrity logs, yet it is forbidden from reading untrusted network bytes (no read down) or letting untrusted code modify kernel binaries (no write up). Notice why BLP and Biba are independent: a public kernel binary is <em>Low Confidentiality</em> yet <em>High Integrity</em>.
+              </p>
+              <p>
+                Also watch out for what breaks if a check is skipped: dropping BLP&apos;s <code>*-Property</code> lets a Trojan dump secrets into <code>Public</code>, while dropping <strong>Tranquility</strong> (forbidding arbitrary mid-run label downgrades) lets malware relabel a secret file down before copying it.
               </p>
             </>
           ),
@@ -378,59 +434,70 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
           takeaway:
             'Clark–Wilson models commercial integrity via Constrained Data Items (CDIs) modified exclusively through audited Transformation Procedures (TPs) with Separation of Duty.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
-                <StateTrace
-                  title="Clark–Wilson Transaction Pipeline: Turning Untrusted Input into Verified Ledger State"
-                  columns={['Component / Rule', 'Concrete State', 'Transition']}
-                  steps={[
-                    {
-                      label: 'UDI Ingestion',
-                      status: 'normal',
-                      summary: 'Unconstrained Data Item (UDI) arrives from an untrusted user/API request before validation.',
-                      state: {
-                        'Data Item': 'UDI: raw_transfer_json ($500, acctA -> acctB)',
-                        'Allowed Procedure': 'TP_ingest_filter() only',
-                        'Ledger State (CDI)': 'Locked — direct write by user FORBIDDEN',
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.8rem' }}>
+                    <div className="panel-box-title">On-Canvas Acronym Legend: Four Building Blocks</div>
+                    <p style={{ fontSize: '0.78rem', margin: 0, lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                      <strong>UDI</strong> (<em>Unconstrained Data Item</em>): raw, untrusted input (e.g., an API JSON payload). &nbsp;·&nbsp;
+                      <strong>CDI</strong> (<em>Constrained Data Item</em>): protected data that must obey business invariants (e.g., bank ledger balances). &nbsp;·&nbsp;
+                      <strong>TP</strong> (<em>Transformation Procedure</em>): audited code allowed to validate UDIs and update CDIs. &nbsp;·&nbsp;
+                      <strong>IVP</strong> (<em>Integrity Verification Procedure</em>): audit check confirming all CDIs remain consistent.
+                    </p>
+                  </div>
+                  <StateTrace
+                    title="Clark–Wilson Transaction Pipeline: Turning Untrusted Input into Verified Ledger State"
+                    columns={['Component / Rule', 'Concrete State', 'Transition']}
+                    steps={[
+                      {
+                        label: 'UDI Ingestion',
+                        status: 'normal',
+                        summary: 'Unconstrained Data Item (UDI) arrives from an untrusted user/API request before validation.',
+                        state: {
+                          'Data Item': 'UDI: raw_transfer_json ($500, acctA -> acctB)',
+                          'Allowed Procedure': 'TP_ingest_filter() only',
+                          'Ledger State (CDI)': 'Locked — direct write by user FORBIDDEN',
+                        },
                       },
-                    },
-                    {
-                      label: 'IVP Baseline',
-                      status: 'ok',
-                      summary: 'Integrity Verification Procedure (IVP) confirms all Constrained Data Items (CDIs) satisfy domain invariants.',
-                      state: {
-                        'Data Item': 'CDI: ledger_balances (Sum = $1,000,000)',
-                        'Allowed Procedure': 'IVP_reconcile() -> PASS',
-                        'Ledger State (CDI)': 'Valid invariant: debits == credits',
+                      {
+                        label: 'IVP Baseline',
+                        status: 'ok',
+                        summary: 'Integrity Verification Procedure (IVP) confirms all Constrained Data Items (CDIs) satisfy domain invariants.',
+                        state: {
+                          'Data Item': 'CDI: ledger_balances (Sum = $1,000,000)',
+                          'Allowed Procedure': 'IVP_reconcile() -> PASS',
+                          'Ledger State (CDI)': 'Valid invariant: debits == credits',
+                        },
                       },
-                    },
-                    {
-                      label: 'Well-Formed TP',
-                      status: 'ok',
-                      summary: 'A certified Transformation Procedure (TP) validates the UDI, enforces Separation of Duty (SoD), and atomically updates CDIs.',
-                      state: {
-                        'Data Item': 'CDI: acctA (-$500), acctB (+$500)',
-                        'Allowed Procedure': 'TP_transfer(approver != requester)',
-                        'Ledger State (CDI)': 'Invariant preserved + append-only audit log',
+                      {
+                        label: 'Well-Formed TP',
+                        status: 'ok',
+                        summary: 'A certified Transformation Procedure (TP) validates the UDI, enforces Separation of Duty (SoD), and atomically updates CDIs.',
+                        state: {
+                          'Data Item': 'CDI: acctA (-$500), acctB (+$500)',
+                          'Allowed Procedure': 'TP_transfer(approver != requester)',
+                          'Ledger State (CDI)': 'Invariant preserved + append-only audit log',
+                        },
                       },
-                    },
-                    {
-                      label: 'Direct Edit Blocked',
-                      status: 'fault',
-                      summary: 'Even an admin cannot edit CDI tables with a raw SQL editor bypassing certified TPs (Certification Rule C1–C5).',
-                      state: {
-                        'Data Item': 'CDI: ledger_balances',
-                        'Allowed Procedure': 'Ad-hoc UPDATE attempted -> REJECTED',
-                        'Ledger State (CDI)': 'Preserved by TP-only access triple (User, TP, CDI)',
+                      {
+                        label: 'Direct Edit Blocked',
+                        status: 'fault',
+                        summary: 'Even an admin cannot edit CDI tables with a raw SQL editor bypassing certified TPs (Certification Rules C1–C5).',
+                        state: {
+                          'Data Item': 'CDI: ledger_balances',
+                          'Allowed Procedure': 'Ad-hoc UPDATE attempted -> REJECTED',
+                          'Ledger State (CDI)': 'Preserved by TP-only access triple (User, TP, CDI)',
+                        },
                       },
-                    },
-                  ]}
-                />
+                    ]}
+                  />
+                </div>
               </Fragment>
 
               <Fragment index={1}>
                 <Callout kind="production" title="Clark–Wilson in Modern Engineering">
-                  Commercial engineering rarely labels every database row <code>Top Secret</code>; instead, it enforces <strong>Clark–Wilson triples</strong> <code>(Principal, Transformation Procedure, CDI)</code>: Kubernetes admission controllers + signed GitOps PRs (with 2-person approval Separation of Duty) are the sole <code>TP</code> allowed to mutate production cluster state (<code>CDI</code>), while unreviewed developer edits (<code>UDI</code>) are blocked.
+                  Commercial engineering rarely labels every database row <code>Top Secret</code>; instead, it enforces <strong>Clark–Wilson triples</strong> <code>(Principal, Transformation Procedure, CDI)</code>: Kubernetes admission controllers plus signed GitOps PRs (with 2-person approval, i.e., <strong>Separation of Duty</strong> so the author cannot self-approve) are the sole <code>TP</code> allowed to mutate production cluster state (<code>CDI</code>), while unreviewed edits (<code>UDI</code>) are rejected.
                 </Callout>
               </Fragment>
             </div>
@@ -438,10 +505,13 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Clark–Wilson (1987) filled a huge gap left by Bell–LaPadula and Biba: banks, hospitals, and SaaS platforms care about <strong>well-formed transactions</strong> (e.g., double-entry accounting invariants and multi-party approval) rather than military clearance hierarchies.
+                Step through the four states in the trace above to see why businesses needed a model beyond BLP and Biba. Military models label secrecy or trust on files, whereas banks and SaaS teams care about <em>valid transactions</em>: debits must equal credits, and one person should never both initiate and approve a wire transfer.
               </p>
               <p>
-                Its two core mechanisms—<strong>Certification Rules</strong> (auditing that every <code>TP</code> preserves <code>CDI</code> invariants and writes an append-only log) and <strong>Enforcement Rules</strong> (binding users only to specific <code>(TP, CDI)</code> triples and enforcing Separation of Duty so the author of a PR cannot approve it)—map directly onto modern CI/CD and financial controls.
+                In step 1 (<code>UDI Ingestion</code>), untrusted JSON cannot touch the ledger directly—it enters only through a filtering <code>TP</code>. In step 2 (<code>IVP Baseline</code>), the auditor procedure proves the existing <code>CDI</code> ledger sums cleanly to $1,000,000. In step 3 (<code>Well-Formed TP</code>), the certified transfer code verifies <code>approver != requester</code> (<strong>Separation of Duty</strong>), moves $500 atomically so total balance stays unchanged, and writes an append-only audit record.
+              </p>
+              <p>
+                Step 4 shows what breaks if you skip the TP-only access rule: giving even a senior engineer raw SQL <code>UPDATE</code> access on the ledger table bypasses validation, breaks auditability, and silently destroys double-entry invariants.
               </p>
             </>
           ),
@@ -488,7 +558,7 @@ export const formalModelsAndUndecidabilityTopic: Topic = {
           ),
           notes: (
             <p>
-              Verify both halves of lattice dominance: numeric/hierarchical level AND subset inclusion over the compartment set.
+              Take this check in two small steps so you never miss a lattice question under exam pressure. First write down the BLP write rule: <code>L(S) ⊑ L(O)</code> ("no write down"). Next check <em>both</em> parts independently: (a) is the subject&apos;s hierarchical level less than or equal to the object&apos;s level, and (b) is the subject&apos;s compartment set a subset (<code>⊆</code>) of the object&apos;s compartment set? In operation (1), <code>Secret ≤ Secret</code> and <code>&#123;Payroll&#125; ⊆ &#123;Payroll, HR&#125;</code> both pass. In operation (2), <code>Secret</code> is higher than <code>Confidential</code>, so skipping the level check would create a classic write-down leak.
             </p>
           ),
         },

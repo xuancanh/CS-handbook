@@ -20,9 +20,9 @@ function ContinuousBinningSvg() {
   }
 
   const binWidths = [
-    { label: 'Δ = 1.0', dx: 66, count: 4, bits: 'H(X^Δ) = 1.98 b', tone: 'var(--accent)' },
-    { label: 'Δ = 0.25', dx: 16, count: 16, bits: 'H(X^Δ) = 3.98 b', tone: 'var(--teal)' },
-    { label: 'Δ = 0.01', dx: 6, count: 24, bits: 'H(X^Δ) → +∞', tone: 'var(--danger)' },
+    { label: 'Δ = 1.0', dx: 66, count: 4, bits: 'H(X^Δ) = 2.10 b', tone: 'var(--accent)' },
+    { label: 'Δ = 0.25', dx: 16, count: 16, bits: 'H(X^Δ) = 4.05 b', tone: 'var(--teal)' },
+    { label: 'Δ = 0.01', dx: 6, count: 24, bits: 'H(X^Δ) = 8.69 b → +∞', tone: 'var(--danger)' },
   ];
 
   return (
@@ -86,7 +86,7 @@ function ContinuousBinningSvg() {
         B. Why Discrete Bits Explode as Δ → 0
       </text>
       <text x="440" y="48" fontSize="9.6" fill="var(--text-muted)">
-        H(X^Δ) ≈ h(X) − log₂ Δ: infinite precision needs ∞ bits
+        N(0, 1) with h(X) = 2.047 b: H(X^Δ) ≈ h(X) − log₂ Δ
       </text>
 
       {binWidths.map((row, idx) => {
@@ -130,24 +130,30 @@ function DifferentialTrapsSvg() {
       <line x1="48" y1="164" x2="392" y2="164" stroke="var(--border-strong)" strokeWidth="1.4" />
 
       {/* U[0, 2] -> f=0.5, h=+1 bit */}
-      <rect x="58" y="142" width="160" height="22" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="142" y="136" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="52" y="148" width="150" height="16" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="210" y="159" textAnchor="start" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         U[0, 2]: f = 0.5 → h = +1.0 bit
       </text>
 
       {/* U[0, 1] -> f=1, h=0 bit */}
-      <rect x="58" y="120" width="80" height="44" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="146" y="114" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <rect x="52" y="130" width="75" height="34" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="135" y="140" textAnchor="start" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         U[0, 1]: f = 1 → h = 0.0 bits
       </text>
 
-      {/* U[0, 0.25] -> f=4, h=-2 bits */}
-      <rect x="58" y="64" width="20" height="100" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="86" y="80" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        U[0, 0.25]: f = 4 &gt; 1
+      {/* U[0, 0.5] -> f=2, h=-1 bit */}
+      <rect x="52" y="102" width="38" height="62" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="98" y="114" textAnchor="start" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        U[0, 0.5]: f = 2 → h = −1.0 bit
       </text>
-      <text x="86" y="95" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        h = log₂(0.25) = −2.0 bits!
+
+      {/* U[0, 0.25] -> f=4, h=-2 bits */}
+      <rect x="52" y="64" width="19" height="100" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <text x="79" y="77" textAnchor="start" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        U[0, 0.25]: f = 4 → h = −2.0 bits
+      </text>
+      <text x="79" y="90" textAnchor="start" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        narrower support ⇒ f &gt; 1 ⇒ h &lt; 0!
       </text>
 
       <text x="214" y="183" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
@@ -156,18 +162,18 @@ function DifferentialTrapsSvg() {
 
       {/* Right: Scale Dependence vs Mutual Information */}
       <rect x="430" y="10" width="378" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="446" y="32" fontSize="11.4" fontWeight="700" fill="var(--ok)">
-        B. Trap 2: h(aX) Shifts by log₂|a|, While I(X; Y) Cancels It
+      <text x="446" y="32" fontSize="11.0" fontWeight="700" fill="var(--ok)">
+        B. Trap 2: h(aX) Shifts; I(X; Y) Cancels It
       </text>
 
       <rect x="446" y="50" width="346" height="58" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
       <text x="460" y="70" fontSize="10" fontWeight="700" fill="var(--warn)">
         Unit Rescaling (Meters → Millimeters, a = 1000)
       </text>
-      <text x="460" y="88" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="460" y="88" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
         h(1000·X) = h(X) + log₂(1000) = h(X) + 9.966 bits
       </text>
-      <text x="460" y="102" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="460" y="102" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Jacobian f_Y(y) = (1/|a|) f_X(y/a) shifts density height!
       </text>
 
@@ -175,10 +181,10 @@ function DifferentialTrapsSvg() {
       <text x="460" y="140" fontSize="10" fontWeight="700" fill="var(--ok)">
         Dimensionless Rescue: I(X; Y) = h(X) − h(X | Y)
       </text>
-      <text x="460" y="158" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="460" y="158" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text)">
         I(aX; bY) = [h(X)+log₂|a|] − [h(X|Y)+log₂|a|] = I(X; Y)
       </text>
-      <text x="460" y="172" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="460" y="172" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Additive offsets (−log₂ Δ and +log₂|a|) cancel identically!
       </text>
     </svg>
@@ -318,22 +324,24 @@ export const differentialEntropyAndAwgnTopic: Topic = {
               <ContinuousBinningSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Formal Definition (Nats &amp; Bits)</div>
                     <MathFormula
                       tex="h(X) = -\int_{-\infty}^{\infty} f(x)\ln f(x)\,dx \quad\text{(nats)}"
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Unlike a discrete <strong>Probability Mass Function (PMF)</strong> <MathFormula tex="p(x) \in [0, 1]" />,
-                      a continuous <strong>Probability Density Function (PDF)</strong> <MathFormula tex="f(x)" /> is a
-                      probability <em>per unit length</em>. Using <MathFormula tex="\log_2" /> measures{' '}
-                      <MathFormula tex="h(X)" /> in bits; dividing by <MathFormula tex="\ln 2" /> converts nats to bits.
+                      Recall discrete Shannon entropy <MathFormula tex="H(X) = -\sum p(x)\log_2 p(x)" />, the average
+                      bits needed per outcome of a countable <strong>Probability Mass Function (PMF)</strong>{' '}
+                      <MathFormula tex="p(x) \in [0, 1]" />. A continuous <strong>Probability Density Function (PDF)</strong>{' '}
+                      <MathFormula tex="f(x)" /> instead gives probability <em>per unit length</em>; using{' '}
+                      <MathFormula tex="\log_2" /> yields <MathFormula tex="h(X)" /> in bits (divide nats by{' '}
+                      <MathFormula tex="\ln 2" />).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       Worked Example: Uniform X ~ U[0, a]
                     </div>
@@ -342,10 +350,10 @@ export const differentialEntropyAndAwgnTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      For <MathFormula tex="a = 4" />, <MathFormula tex="h(X) = \log_2 4 = +2.00\text{ bits}" />.
-                      If you quantize <MathFormula tex="U[0, 4]" /> to resolution <MathFormula tex="\Delta = 1/8" /> (32
-                      uniform bins), discrete coding costs{' '}
-                      <MathFormula tex="H(X^\Delta) = h(X) - \log_2(1/8) = 2 + 3 = 5\text{ bits}" />!
+                      For <MathFormula tex="a = 4" />, <MathFormula tex="h(X) = \log_2 4 = +2.00\text{ bits}" />;
+                      quantizing <MathFormula tex="U[0, 4]" /> to width <MathFormula tex="\Delta = 1/8" /> (32 bins)
+                      costs <MathFormula tex="H(X^\Delta) = 2 - \log_2(1/8) = 5\text{ bits}" />. By contrast, a narrow{' '}
+                      <MathFormula tex="U[0, 1/2]" /> gives <MathFormula tex="h(X) = \log_2(1/2) = -1.00\text{ bit}" />!
                     </p>
                   </div>
                 </Fragment>
@@ -355,17 +363,38 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the operational link to real Analog-to-Digital Converters (ADCs): if a 12-bit ADC steps at{' '}
-                <MathFormula tex="\Delta = 2^{-12}" />, encoding a continuous sensor sample takes roughly{' '}
-                <MathFormula tex="h(X) + 12\text{ bits}" />. Notice that <MathFormula tex="-\log_2 \Delta" /> depends
-                only on your hardware bit depth, whereas <MathFormula tex="h(X)" /> captures the signal distribution’s
-                intrinsic spread!
+                Up to this point in Information Theory, every source produced discrete symbols from a countable
+                alphabet, so Shannon entropy counted the exact minimum average bits per symbol. Real-world signals—
+                voltages, microphone waveforms, sensor distances, and neural network weights—take continuous real
+                values, which forces us to replace probability masses with a Probability Density Function (PDF). If you
+                try to encode a real number losslessly, slicing the number line into bins of width{' '}
+                <MathFormula tex="\Delta" /> produces roughly <MathFormula tex="p_i \approx f(x_i)\Delta" /> per bin,
+                and shrinking <MathFormula tex="\Delta \to 0" /> drives discrete entropy to infinity because specifying
+                an arbitrary real number takes infinitely many digits.
+              </p>
+              <p>
+                Panel B shows that divergence numerically on a standard Gaussian <MathFormula tex="\mathcal{N}(0, 1)" />:
+                halving or quartering <MathFormula tex="\Delta" /> raises <MathFormula tex="H(X^\Delta)" /> cleanly by{' '}
+                <MathFormula tex="-\log_2 \Delta" /> (from <MathFormula tex="2.10" /> bits at{' '}
+                <MathFormula tex="\Delta = 1.0" />, to <MathFormula tex="4.05" /> bits at{' '}
+                <MathFormula tex="\Delta = 0.25" />, to <MathFormula tex="8.69" /> bits at{' '}
+                <MathFormula tex="\Delta = 0.01" />). Differential entropy <MathFormula tex="h(X)" /> simply strips off
+                that hardware-dependent <MathFormula tex="-\log_2 \Delta" /> term to isolate the intrinsic spread of
+                the distribution—here <MathFormula tex="2.047" /> bits for <MathFormula tex="\mathcal{N}(0, 1)" />.
+              </p>
+              <p>
+                That decomposition maps directly onto real Analog-to-Digital Converters (ADCs): a 12-bit uniform ADC
+                with step <MathFormula tex="\Delta = 2^{-12}" /> produces roughly <MathFormula tex="h(X) + 12" /> bits
+                per sample, where <MathFormula tex="12" /> reflects your converter precision and <MathFormula tex="h(X)" />{' '}
+                reflects the signal shape. Next, we examine two surprising traps caused by dropping{' '}
+                <MathFormula tex="-\log_2 \Delta" />—and why the uniform <MathFormula tex="U[0, 1/2]" /> example above
+                already dipped below zero.
               </p>
               <Callout kind="invariant" title="Why Differential Entropy Uses ∫ f(x) ln f(x) dx">
                 By the Mean Value Theorem on bin <MathFormula tex="i" />, <MathFormula tex="p_i = \int_{i\Delta}^{(i+1)\Delta} f(x)\,dx = f(x_i)\Delta" />.
                 Summing <MathFormula tex="-\sum p_i \log_2 p_i = -\sum f(x_i)\Delta \log_2 f(x_i) - (\sum f(x_i)\Delta)\log_2 \Delta" />{' '}
                 splits cleanly into the Riemann sum for <MathFormula tex="h(X)" /> plus the diverging offset{' '}
-                <MathFormula tex="-\log_2 \Delta" />!
+                <MathFormula tex="-\log_2 \Delta" />.
               </Callout>
             </>
           ),
@@ -398,20 +427,20 @@ export const differentialEntropyAndAwgnTopic: Topic = {
               <DifferentialTrapsSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Trap: Negative Values
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Because a PDF <MathFormula tex="f(x)" /> is a density (not a probability), narrow support pushes{' '}
-                      <MathFormula tex="f(x) &gt; 1" /> so <MathFormula tex="-\ln f(x) &lt; 0" />. For{' '}
-                      <MathFormula tex="X \sim U[0, 1/4]" />, <MathFormula tex="h(X) = \ln(1/4) \approx -1.386\text{ nats}" />{' '}
-                      (<MathFormula tex="-2.0\text{ bits}" />)!
+                      A PDF <MathFormula tex="f(x)" /> is a density (not a probability), so narrow support pushes{' '}
+                      <MathFormula tex="f(x) &gt; 1" /> and flips <MathFormula tex="-\log_2 f(x) &lt; 0" />. Thus{' '}
+                      <MathFormula tex="U[0, 1/2] \Rightarrow h = -1.0\text{ bit}" /> and{' '}
+                      <MathFormula tex="U[0, 1/4] \Rightarrow h = -2.0\text{ bits}" /> (<MathFormula tex="-1.386\text{ nats}" />).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. Trap: Unit-Scale Shift
                     </div>
@@ -424,16 +453,17 @@ export const differentialEntropyAndAwgnTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       3. Invariance of I(X; Y)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Kullback–Leibler (KL) Divergence</strong>{' '}
-                      <MathFormula tex="D_{\text{KL}}(f \| g) = \int f \ln(f/g)\,dx \ge 0" /> and{' '}
-                      <strong>Mutual Information</strong> <MathFormula tex="I(X; Y) = h(X) - h(X \mid Y)" /> depend only
-                      on density <em>ratios</em>: both <MathFormula tex="-\ln\Delta" /> and <MathFormula tex="+\ln|a|" />{' '}
-                      cancel identically!
+                      <MathFormula tex="D_{\text{KL}}(f \| g) = \int f\ln(f/g)\,dx \ge 0" /> (extra bits wasted assuming
+                      model <MathFormula tex="g" /> when truth is <MathFormula tex="f" />) and{' '}
+                      <strong>Mutual Information</strong> <MathFormula tex="I(X; Y) = h(X) - h(X \mid Y)" /> (bits{' '}
+                      <MathFormula tex="Y" /> reveals about <MathFormula tex="X" />) depend only on density{' '}
+                      <em>ratios</em>, cancelling both <MathFormula tex="-\ln\Delta" /> and <MathFormula tex="+\ln|a|" />!
                     </p>
                   </div>
                 </Fragment>
@@ -443,15 +473,36 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what happens in higher dimensions <MathFormula tex="Y = A X" /> for an invertible{' '}
-                <MathFormula tex="n \times n" /> matrix <MathFormula tex="A" />: the Jacobian determinant gives{' '}
-                <MathFormula tex="h(AX) = h(X) + \ln|\det A|" />. In particular, orthogonal transforms like the Discrete
-                Cosine Transform (DCT) or Hadamard matrices satisfy <MathFormula tex="|\det Q| = 1" />, so they{' '}
-                <strong>preserve differential entropy</strong> (<MathFormula tex="h(QX) = h(X)" />)!
+                Seeing a negative &ldquo;entropy&rdquo; shocks most learners the first time because discrete Shannon
+                entropy <MathFormula tex="H(X)" /> counts bits and can never fall below zero. Panel A resolves the
+                paradox visually: every uniform box must maintain total area equal to <MathFormula tex="1" />, so
+                squeezing the width from <MathFormula tex="2 \to 1 \to 0.5 \to 0.25" /> forces the density height{' '}
+                <MathFormula tex="f(x) = 1/a" /> up past <MathFormula tex="1" />. Because{' '}
+                <MathFormula tex="-\log_2 f(x)" /> turns negative whenever <MathFormula tex="f(x) &gt; 1" />,{' '}
+                <MathFormula tex="U[0, 1/2]" /> gives <MathFormula tex="-1.0" /> bit and{' '}
+                <MathFormula tex="U[0, 1/4]" /> gives <MathFormula tex="-2.0" /> bits—simply telling us the distribution
+                is tighter than unit width, so it needs fewer bits than a unit-width box at the same bin size{' '}
+                <MathFormula tex="\Delta" />.
+              </p>
+              <p>
+                Panel B highlights the closely related unit-rescaling trap. Multiplying a physical length by{' '}
+                <MathFormula tex="a = 1000" /> to switch from meters to millimeters stretches the distribution by{' '}
+                <MathFormula tex="1000\times" />, which adds <MathFormula tex="+\log_2(1000) \approx +9.966" /> bits to{' '}
+                <MathFormula tex="h(X)" /> even though the physical object did not gain a single bit of randomness. In
+                higher dimensions, any invertible linear map <MathFormula tex="Y = AX" /> shifts differential entropy by{' '}
+                <MathFormula tex="+\ln|\det A|" />. Crucially, orthogonal transforms such as the Discrete Cosine
+                Transform (DCT) or Hadamard rotation satisfy <MathFormula tex="|\det Q| = 1" />, so they preserve{' '}
+                <MathFormula tex="h(QX) = h(X)" />—a property we will rely on heavily in Topic 8.2.
+              </p>
+              <p>
+                This is why real information-theoretic laws never rely on bare <MathFormula tex="h(X)" /> alone. Both
+                KL divergence and Mutual Information subtract two differential entropies (or integrate a density ratio),
+                so the additive offsets <MathFormula tex="-\log_2 \Delta" /> and <MathFormula tex="+\log_2 |a|" />{' '}
+                cancel identically. Try testing your intuition on both traps in the quick diagnostic check next.
               </p>
               <Callout kind="pitfall" title="Never Compare Raw Differential Entropies Across Units or Dimensions">
                 Saying &ldquo;model A has lower differential entropy <MathFormula tex="-1.5" /> than model B’s{' '}
-                <MathFormula tex="+0.8" />&rdquo; is meaningless unless both signals share identical coordinate units!
+                <MathFormula tex="+0.8" />&rdquo; is meaningless unless both signals share identical coordinate units.
                 Always compare scale-free quantities such as <MathFormula tex="D_{\text{KL}}(P \| Q)" />,{' '}
                 <MathFormula tex="I(X; Y)" />, or Rate–Distortion <MathFormula tex="R(D)" />.
               </Callout>
@@ -500,9 +551,19 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why uniform rescaling <MathFormula tex="Y = 8X, Z' = 8Z" /> leaves SNR unchanged: signal power
-                scales by <MathFormula tex="8^2 = 64" /> and noise power scales by <MathFormula tex="8^2 = 64" />, so
-                their ratio cancels completely.
+                Pause to check the sign of <MathFormula tex="\log_2 a" /> before guessing: a narrower interval{' '}
+                <MathFormula tex="[0, 1/8]" /> forces density height <MathFormula tex="f(x) = 8" /> above{' '}
+                <MathFormula tex="1" />, pulling <MathFormula tex="h(X) = \log_2(1/8)" /> down to{' '}
+                <MathFormula tex="-3.0" /> bits. Amplifying by <MathFormula tex="8\times" /> widens the box back to{' '}
+                <MathFormula tex="[0, 1]" /> and adds <MathFormula tex="+\log_2(8) = +3.0" /> bits, bringing{' '}
+                <MathFormula tex="h(Y)" /> neatly to <MathFormula tex="0.0" /> bits.
+              </p>
+              <p>
+                Meanwhile, uniform amplification scales both signal power and noise power by{' '}
+                <MathFormula tex="8^2 = 64" />, so the additive <MathFormula tex="+3.0" /> bit shift appears in both{' '}
+                <MathFormula tex="h(Y + 8Z)" /> and <MathFormula tex="h(8Z)" /> and cancels cleanly inside{' '}
+                <MathFormula tex="I(Y; Y + 8Z)" />. With those invariants solid, Section 8.1.2 puts differential
+                entropy to work proving the celebrated Gaussian channel capacity limit.
               </p>
             </>
           ),
@@ -550,7 +611,7 @@ export const differentialEntropyAndAwgnTopic: Topic = {
                 {
                   label: 'Apply Non-Negativity of Continuous KL Divergence D_KL(f || φ) ≥ 0',
                   tex: '0 \\le D_{\\text{KL}}(f \\| \\phi) = \\int f(x)\\ln\\frac{f(x)}{\\phi(x)}\\,dx = -h(f) - \\int f(x)\\ln\\phi(x)\\,dx',
-                  note: 'By Jensen’s inequality (Gibbs’ inequality for continuous densities), D_KL(f || φ) ≥ 0 with equality iff f = φ almost everywhere.',
+                  note: 'By Jensen’s inequality for convex −ln (E[−ln(φ/f)] ≥ −ln E[φ/f] = 0), D_KL(f || φ) ≥ 0 with equality iff f = φ almost everywhere.',
                 },
                 {
                   label: 'Notice −∫ f(x) ln φ(x) dx Depends Only on Second Moment σ²',
@@ -568,19 +629,36 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the same KL-divergence trick proves the other famous Max-Entropy distributions: if you
-                fix <em>bounded support</em> <MathFormula tex="[a, b]" /> with no variance constraint,{' '}
-                <MathFormula tex="\text{Uniform}[a, b]" /> maximizes <MathFormula tex="h(X)" /> at{' '}
-                <MathFormula tex="\ln(b - a)" />; if you fix non-negative support <MathFormula tex="X \ge 0" /> and{' '}
-                <em>mean</em> <MathFormula tex="\mathbb{E}[X] = \mu" />, the <strong>Exponential</strong>{' '}
-                <MathFormula tex="\frac{1}{\mu}e^{-x/\mu}" /> maximizes <MathFormula tex="h(X)" /> at{' '}
-                <MathFormula tex="\ln(e\mu)" />!
+                Why do Gaussian distributions appear everywhere in information theory, communications, and neural
+                compression? This five-step variational proof gives the exact reason, and it takes nothing more than
+                non-negativity of KL divergence. Start by picking a reference Gaussian <MathFormula tex="\phi" /> that
+                shares the exact same mean <MathFormula tex="\mu" /> and variance <MathFormula tex="\sigma^2" /> as an
+                arbitrary candidate density <MathFormula tex="f" />. Because <MathFormula tex="\ln \phi(x)" /> is a
+                pure quadratic polynomial in <MathFormula tex="(x - \mu)" />, integrating it against <em>any</em>{' '}
+                density <MathFormula tex="f" /> having variance <MathFormula tex="\sigma^2" /> yields the exact same
+                number <MathFormula tex="h(\phi) = \frac{1}{2}\ln(2\pi e\sigma^2)" />.
+              </p>
+              <p>
+                Substituting that identity into <MathFormula tex="0 \le D_{\text{KL}}(f \| \phi) = h(\phi) - h(f)" />{' '}
+                immediately forces <MathFormula tex="h(f) \le h(\phi)" />, with strict inequality unless{' '}
+                <MathFormula tex="f" /> equals <MathFormula tex="\phi" /> almost everywhere. Notice how cleanly this
+                same KL trick classifies other maximum-entropy families: fixing bounded support{' '}
+                <MathFormula tex="[a, b]" /> yields <MathFormula tex="\mathrm{Uniform}[a, b]" /> with{' '}
+                <MathFormula tex="h = \ln(b - a)" />, while fixing <MathFormula tex="X \ge 0" /> and mean{' '}
+                <MathFormula tex="\mu" /> yields the Exponential distribution with{' '}
+                <MathFormula tex="h = \ln(e\mu)" />.
+              </p>
+              <p>
+                In practical systems, this theorem is the bridge between abstract calculus and physical channel limits:
+                because the Gaussian maximizes differential entropy for a fixed power (variance) budget, it defines both
+                the optimal transmit signal shape and the toughest possible additive noise. Watch how that plays out on
+                the next slide as we derive the continuous AWGN capacity formula in three lines.
               </p>
               <Callout kind="research" title="Why Gaussians Are Both Best Signal & Worst Noise">
                 In communication theory, Gaussian <MathFormula tex="X \sim \mathcal{N}(0, P)" /> maximizes transmit
                 entropy for power <MathFormula tex="P" />, while Gaussian noise <MathFormula tex="Z \sim \mathcal{N}(0, N)" />{' '}
                 acts as a saddle-point worst-case adversary: any non-Gaussian noise of equal variance <MathFormula tex="N" />{' '}
-                has strictly lower <MathFormula tex="h(Z)" /> and therefore <em>higher</em> channel capacity!
+                has strictly lower <MathFormula tex="h(Z)" /> and therefore <em>higher</em> channel capacity.
               </Callout>
             </>
           ),
@@ -613,31 +691,33 @@ export const differentialEntropyAndAwgnTopic: Topic = {
               <AwgnChannelProofSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. From 1 Use to Continuous-Time Bandwidth B</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Because noise <MathFormula tex="Z" /> is independent of <MathFormula tex="X" />,{' '}
-                      <MathFormula tex="h(Y \mid X) = h(X + Z \mid X) = h(Z) = \frac{1}{2}\log_2(2\pi e N)" /> and{' '}
+                      <MathFormula tex="h(Y \mid X) = h(Z) = \frac{1}{2}\log_2(2\pi e N)" /> and{' '}
                       <MathFormula tex="\operatorname{Var}(Y) \le P + N" />. The <MathFormula tex="2\pi e" /> cancels,
-                      leaving <MathFormula tex="\frac{1}{2}\log_2(1 + \text{SNR})" /> bits per real sample—where{' '}
+                      giving <MathFormula tex="\frac{1}{2}\log_2(1 + \text{SNR})" /> bits/sample, where{' '}
                       <strong>Signal-to-Noise Ratio (SNR)</strong> <MathFormula tex="= P / N" />. Multiplying by{' '}
-                      <MathFormula tex="2B" /> Nyquist real dimensions/sec gives Shannon–Hartley{' '}
-                      <MathFormula tex="C = B\log_2(1 + \text{SNR})" />!
+                      <MathFormula tex="2B" /> Nyquist real samples/s yields the{' '}
+                      <strong>Shannon–Hartley</strong> continuous-time limit{' '}
+                      <MathFormula tex="C = B\log_2(1 + \text{SNR})" /> bits/s for bandwidth <MathFormula tex="B" /> Hz!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       2. Production Gap: QAM vs. Probabilistic Shaping
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Uniform square <strong>Quadrature Amplitude Modulation (QAM)</strong> transmits symbols with equal
-                      probability—mimicking a Uniform distribution instead of a Gaussian! At high SNR, that costs{' '}
-                      <MathFormula tex="\frac{1}{2}\log_2(\pi e / 6) \approx 0.255\text{ bits/dim}" /> (
-                      <strong>1.53 decibels (dB)</strong>). Modern 400G/800G optical transceivers apply{' '}
-                      <strong>Probabilistic Constellation Shaping (PCS)</strong> so inner low-energy QAM points fire
-                      more often, approximating <MathFormula tex="\mathcal{N}(0, P)" />!
+                      Uniform square <strong>Quadrature Amplitude Modulation (QAM)</strong> fires grid points with equal
+                      probability—mimicking a Uniform distribution rather than a Gaussian. At high SNR that costs{' '}
+                      <MathFormula tex="\frac{1}{2}\log_2(\pi e / 6) \approx 0.255\text{ bits/dim}" />, or{' '}
+                      <strong>1.53 decibels (dB)</strong> (power ratio <MathFormula tex="10\log_{10}(\pi e / 6)" />).
+                      Modern 400G/800G optical transceivers apply{' '}
+                      <strong>Probabilistic Constellation Shaping (PCS)</strong> so inner low-energy points fire more
+                      often, approximating <MathFormula tex="\mathcal{N}(0, P)" />!
                     </p>
                   </div>
                 </Fragment>
@@ -647,10 +727,34 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the exact duality you will see again in Topic 6.2! The <strong>1.53 dB shaping gain</strong> in
-                AWGN channel coding (<MathFormula tex="\pi e / 6" />, comparing a uniform hypercube constellation
-                against a Gaussian input) is the <em>exact same geometric factor</em> as the{' '}
-                <strong>1.53 dB granular gain</strong> in lossy Rate–Distortion quantization!
+                Walk through the signal-flow diagram from left to right: a transmitter chooses symbol{' '}
+                <MathFormula tex="X" /> subject to average power <MathFormula tex="\mathbb{E}[X^2] \le P" />, and the
+                channel adds independent Gaussian noise <MathFormula tex="Z \sim \mathcal{N}(0, N)" />. Because knowing{' '}
+                <MathFormula tex="X" /> leaves only <MathFormula tex="Z" /> uncertain, the conditional entropy{' '}
+                <MathFormula tex="h(Y \mid X)" /> collapses to <MathFormula tex="h(Z)" />. Meanwhile, independence
+                makes the output variance at most <MathFormula tex="P + N" />, so our Gaussian Maximum Entropy theorem
+                caps <MathFormula tex="h(Y)" /> at <MathFormula tex="\frac{1}{2}\log_2(2\pi e(P + N))" />. Subtracting
+                the two cancels <MathFormula tex="2\pi e" /> completely, leaving the famous dimensionless ratio{' '}
+                <MathFormula tex="\frac{1}{2}\log_2(1 + P/N)" /> bits per channel use—and multiplying by{' '}
+                <MathFormula tex="2B" /> real samples per second reproduces the continuous-time Shannon–Hartley formula{' '}
+                <MathFormula tex="C = B\log_2(1 + \text{SNR})" />.
+              </p>
+              <p>
+                Notice how immediately this explains a real hardware trade-off inside 400G and 800G optical modems.
+                Achieving equality requires <MathFormula tex="Y = X + Z" /> to be Gaussian, which requires transmitting
+                Gaussian-shaped inputs <MathFormula tex="X \sim \mathcal{N}(0, P)" />. Conventional uniform QAM
+                constellations place equal weight on every square grid point, which behaves like a Uniform box and
+                wastes <MathFormula tex="0.255" /> bits per dimension—exactly <MathFormula tex="1.53\text{ dB}" /> of
+                extra laser power—at high SNR. Probabilistic Constellation Shaping closes that gap by firing low-energy
+                inner points more frequently than outer corners.
+              </p>
+              <p>
+                Keep that exact constant <MathFormula tex="\pi e / 6" /> (<MathFormula tex="1.53\text{ dB}" />) in mind,
+                because you are about to meet its exact twin in Topic 8.2! There, instead of comparing a uniform input
+                square against a Gaussian in channel coding, we compare a 1D uniform quantization interval against a
+                high-dimensional sphere in lossy Rate–Distortion compression—and the exact same geometric factor
+                governs both. Next, let us verify differential entropy, scaling, and AWGN capacity numerically in
+                Python.
               </p>
             </>
           ),
@@ -724,11 +828,29 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle numerical pitfall in real estimation: if you shrink <MathFormula tex="\Delta" /> too far
-                relative to sample count <MathFormula tex="N_{\text{samples}}" />, most bins contain at most 1 sample,
-                collapsing empirical <MathFormula tex="H_{\text{disc}}" /> to <MathFormula tex="\log_2 N_{\text{samples}}" />{' '}
-                and biasing <MathFormula tex="\hat{h}(X)" /> downward! Production density-entropy estimators use{' '}
-                <MathFormula tex="k" />-nearest-neighbor spacings (Kozachenko–Leonenko) instead of fixed histogram grids.
+                This short script turns all three formulas from Section 8.1 into executable experiments you can run in
+                seconds. Step 1 draws empirical histograms with bin width <MathFormula tex="\Delta" />, computes the
+                ordinary discrete Shannon entropy <MathFormula tex="H(X^\Delta)" />, and adds{' '}
+                <MathFormula tex="+\log_2(\Delta)" /> back in. As Step 2 sweeps{' '}
+                <MathFormula tex="\Delta" /> from <MathFormula tex="0.5 \to 0.1 \to 0.02" />, the raw discrete entropy
+                climbs steadily because finer bins need more bits, yet the corrected estimate locks onto the analytical
+                value <MathFormula tex="\frac{1}{2}\log_2(2\pi e) \approx 2.047" /> bits.
+              </p>
+              <p>
+                Step 3 multiplies the exact same Gaussian samples by <MathFormula tex="100" /> (converting meters to
+                centimeters) and uses <MathFormula tex="\Delta = 2.0" /> so the grid stays proportional; the estimated
+                differential entropy jumps straight to <MathFormula tex="8.691" /> bits, matching the theoretical{' '}
+                <MathFormula tex="+\log_2(100) \approx +6.644" /> bit Jacobian shift. Step 4 checks the AWGN capacity
+                formula at <MathFormula tex="\text{SNR} = 1.0 / 0.25 = 4" />, giving{' '}
+                <MathFormula tex="1.161" /> bits per channel use regardless of units.
+              </p>
+              <p>
+                Be mindful of one real estimation pitfall when running histograms on finite data: if you push{' '}
+                <MathFormula tex="\Delta" /> so small that most bins capture at most one sample, the empirical discrete
+                entropy saturates near <MathFormula tex="\log_2 N_{\text{samples}}" /> and biases{' '}
+                <MathFormula tex="\hat{h}(X)" /> sharply downward. Production estimators avoid fixed grids by using{' '}
+                <MathFormula tex="k" />-nearest-neighbor spacings (Kozachenko–Leonenko), keeping bias small even in
+                moderate dimensions.
               </p>
             </>
           ),
@@ -775,11 +897,19 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           notes: (
             <>
               <p>
-                In fact, at very high SNR (<MathFormula tex="P \gg N" />), uniform signaling over{' '}
-                <MathFormula tex="[-\sqrt{3P}, +\sqrt{3P}]" /> has differential entropy{' '}
-                <MathFormula tex="\frac{1}{2}\log_2(12P)" /> instead of <MathFormula tex="\frac{1}{2}\log_2(2\pi e P)" />,
-                losing exactly <MathFormula tex="\frac{1}{2}\log_2(\pi e / 6) \approx 0.255\text{ bits/use}" /> (the
-                classic <MathFormula tex="1.53\text{ dB}" /> shaping loss)!
+                Both parts of this question test whether you separate unit artifacts from genuine distribution geometry.
+                Rescaling Volts to millivolts multiplies both <MathFormula tex="Y = X + Z" /> and noise{' '}
+                <MathFormula tex="Z" /> by <MathFormula tex="1000" />, so the <MathFormula tex="+\log_2(1000)" /> shift
+                appears in both <MathFormula tex="h(Y)" /> and <MathFormula tex="h(Z)" /> and cancels identically inside{' '}
+                <MathFormula tex="I(X; Y) = h(Y) - h(Z)" />.
+              </p>
+              <p>
+                By contrast, switching the transmit input from Gaussian to Uniform over{' '}
+                <MathFormula tex="[-\sqrt{3P}, +\sqrt{3P}]" /> preserves variance <MathFormula tex="P" /> but changes
+                the shape of <MathFormula tex="Y" /> away from a Gaussian bell curve. At high SNR, that costs{' '}
+                <MathFormula tex="\frac{1}{2}\log_2(\pi e / 6) \approx 0.255" /> bits per use—the exact{' '}
+                <MathFormula tex="1.53\text{ dB}" /> shaping loss that carries straight into lossy compression in
+                Topic 8.2.
               </p>
             </>
           ),

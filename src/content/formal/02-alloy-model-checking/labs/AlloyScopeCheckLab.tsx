@@ -75,12 +75,12 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'check NoTwoLeaders for 3  -- Bug requires 4 nodes!',
     ],
     predictionQuestion:
-      'A ring election bug creates 2 leaders only when two disjoint 2-node cycles form (minimum 4 nodes). What happens when you run `check NoTwoLeaders for 3`?',
+      "A ring election bug creates 2 leaders only when two disjoint 2-node cycles form (minimum 4 nodes). What happens when you run 'check NoTwoLeaders for 3'?",
     truth: 'false-safety',
     nodes: [
-      { id: 'n0', label: 'N0 (L)', x: 130, y: 74, tone: 'ok' },
-      { id: 'n1', label: 'N1', x: 242, y: 158, tone: 'accent' },
-      { id: 'n2', label: 'N2', x: 56, y: 158, tone: 'accent' },
+      { id: 'n0', label: 'N0 (L)', x: 150, y: 74, tone: 'ok' },
+      { id: 'n1', label: 'N1', x: 236, y: 158, tone: 'accent' },
+      { id: 'n2', label: 'N2', x: 64, y: 158, tone: 'accent' },
     ],
     edges: [
       { from: 'n0', to: 'n1', tone: 'accent' },
@@ -112,10 +112,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { label: 'k = 4 Result', value: 'SAT (2 cycles!)', tone: 'danger' },
     ],
     stepSummaries: [
-      'Inspect the Alloy assertion `check NoTwoLeaders for 3`. Predict whether passing at scope k = 3 proves the ring protocol is safe for all ring sizes.',
-      'Kodkod fixes universe {N0, N1, N2} and compiles `succ` into a 3x3 Boolean matrix (9 vars) plus `leader` (3 vars) in Conjunctive Normal Form (CNF).',
+      "Inspect the Alloy assertion 'check NoTwoLeaders for 3'. Predict whether passing at scope k = 3 proves the ring protocol is safe for all ring sizes.",
+      "Kodkod fixes universe {N0, N1, N2} and compiles 'succ' into a 3x3 Boolean matrix (9 vars) plus 'leader' (3 vars) in Conjunctive Normal Form (CNF).",
       'With 3 nodes, two disjoint cycles of size >= 2 cannot fit (2 + 2 = 4 > 3), so every valid 3-node graph collapses to 1 cycle or a 1-node self-loop.',
-      'False sense of safety! `check ... for 3` returns UNSAT (passes), missing the real 4-node split-ring counterexample ({N0<->N1}, {N2<->N3}). Bounded SAT only falsifies within scope k.',
+      "False sense of safety! 'check ... for 3' returns UNSAT (passes), missing the real 4-node split-ring counterexample ({N0<->N1}, {N2<->N3}). Bounded SAT only falsifies within scope k.",
     ],
     verdictDetail:
       'UNSAT at k = 3 does NOT prove unbounded safety: split-ring bug appears at k = 4 (two disjoint 2-cycles).',
@@ -132,7 +132,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'assert NoAdminLeak { no u: User | u.role = Admin }',
     ],
     predictionQuestion:
-      'With `User` forced non-empty (`some User`), `fact 1` requires every `User` to have a `role`, while `fact 2` forces `role` empty. What does `check NoAdminLeak for 4` report?',
+      "With User forced non-empty (some User), fact 1 requires every User to have a role, while fact 2 forces role empty. What does 'check NoAdminLeak for 4' report?",
     truth: 'false-safety',
     nodes: [
       { id: 'u0', label: 'User0', x: 78, y: 84, tone: 'danger' },
@@ -158,13 +158,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { label: 'Fix: run {} for 4', value: 'Catches vacuity', tone: 'ok' },
     ],
     stepSummaries: [
-      'Inspect the two `fact` blocks and `assert NoAdminLeak`. Predict whether `check NoAdminLeak for 4` means your policy prevents admin leaks.',
-      'Kodkod conjoins all `fact` clauses with `not(NoAdminLeak)` into one Boolean satisfiability (SAT) formula.',
-      'Because `some u.role` AND `no role` are contradictory when `User` is non-empty, the `fact` clauses ALONE are already unsatisfiable (0 models exist)!',
-      'Vacuous pass! False implies anything, so EVERY assertion passes trivially on an empty model space. Always run `run {} for 4` (sanity witness) before trusting `check`.',
+      'Inspect the two fact blocks and assert NoAdminLeak. Predict whether check NoAdminLeak for 4 means your policy prevents admin leaks.',
+      'Kodkod conjoins all fact clauses with not(NoAdminLeak) into one Boolean satisfiability (SAT) formula.',
+      "Because 'some u.role' AND 'no role' are contradictory when User is non-empty, the fact clauses ALONE are already unsatisfiable (0 models exist)!",
+      "Vacuous pass! False implies anything, so EVERY assertion passes trivially on an empty model space. Always run 'run {} for 4' (sanity witness) before trusting check.",
     ],
     verdictDetail:
-      'Vacuous pass: `facts` have 0 satisfying instances, so `check` returns UNSAT regardless of whether the security invariant is true.',
+      'Vacuous pass: facts have 0 satisfying instances, so check returns UNSAT regardless of whether the security invariant is true.',
   },
   'symmetry-sbp': {
     id: 'symmetry-sbp',
@@ -178,7 +178,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'check Acyclic for 4  -- 4! = 24 atom permutations',
     ],
     predictionQuestion:
-      'A deadlock cycle `P0 -> P1 -> P0` exists in a 4-process universe. What does `check Acyclic for 4` produce, and how do Symmetry-Breaking Predicates (SBP) affect the search?',
+      "A deadlock cycle P0 -> P1 -> P0 exists in a 4-process universe. What does 'check Acyclic for 4' produce, and how do Symmetry-Breaking Predicates (SBP) affect the search?",
     truth: 'counterexample',
     nodes: [
       { id: 'p0', label: 'P0', x: 84, y: 76, tone: 'danger' },
@@ -224,13 +224,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { label: 'SAT Verdict', value: 'Counterexample!', tone: 'danger' },
     ],
     stepSummaries: [
-      'Inspect `assert Acyclic` on 4 unnamed processes {P0, P1, P2, P3}. Predict the solver verdict and whether SBP eliminates any real bugs.',
-      'Atoms in `sig Proc` are interchangeable: swapping labels P0..P3 yields 4! = 24 isomorphic copies of any wait-for graph.',
+      'Inspect assert Acyclic on 4 unnamed processes {P0, P1, P2, P3}. Predict the solver verdict and whether SBP eliminates any real bugs.',
+      'Atoms in sig Proc are interchangeable: swapping labels P0..P3 yields 4! = 24 isomorphic copies of any wait-for graph.',
       'Kodkod injects Symmetry-Breaking Predicates (SBP) enforcing lexicographic order on matrix rows, pruning 23 redundant permutations while keeping >= 1 representative per equivalence class.',
-      'Counterexample found! Solver returns the canonical 2-cycle `P0 <-> P1` immediately. SBP is sound and complete for bounded scope: it never hides a real bug.',
+      'Counterexample found! Solver returns the canonical 2-cycle P0 <-> P1 immediately. SBP is sound and complete for bounded scope: it never hides a real bug.',
     ],
     verdictDetail:
-      'Counterexample `P0 -> P1 -> P0` found! SBP collapses 24 isomorphic labelings into 1 canonical representative.',
+      'Counterexample P0 -> P1 -> P0 found! SBP collapses 24 isomorphic labelings into 1 canonical representative.',
   },
   'ic3-pdr-unbounded': {
     id: 'ic3-pdr-unbounded',
@@ -244,7 +244,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Engine: IC3 / Property-Directed Reachability (unbounded)',
     ],
     predictionQuestion:
-      'Bounded Model Checking (BMC) checks depths 0..k. How does IC3 / Property-Directed Reachability (PDR) verify `Prop P` across ALL unbounded execution depths?',
+      'Bounded Model Checking (BMC) checks depths 0..k. How does IC3 / Property-Directed Reachability (PDR) verify Prop P across ALL unbounded execution depths?',
     truth: 'proven-safe',
     nodes: [
       { id: 'f0', label: 'F0: Init', x: 74, y: 74, tone: 'accent' },
@@ -282,8 +282,8 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect the 2-process mutex transition system and safety property P. Predict what IC3/PDR achieves when frames converge.',
       'IC3 maintains over-approximate step-bounded frames F0 <= F1 <= ... <= Fk where every frame satisfies P and transitions stay inside the next frame.',
-      'When candidate bad state `(Crit, Crit)` tries to reach F1, a 1-step SAT query learns the blocking clause `!(pc0=Crit & lock=0)` and generalizes it inductively.',
-      'Proven Safe for ALL depths! Once two adjacent frames match (F2 == F1), F1 is an inductive invariant (`Init => F1`, `F1 & T => F1\'`, `F1 => P`), giving an unbounded proof without unrolling.',
+      'When candidate bad state (Crit, Crit) tries to reach F1, a 1-step SAT query learns the blocking clause !(pc0=Crit & lock=0) and generalizes it inductively.',
+      "Proven Safe for ALL depths! Once two adjacent frames match (F2 == F1), F1 is an inductive invariant (Init => F1, F1 & T => F1', F1 => P), giving an unbounded proof without unrolling.",
     ],
     verdictDetail:
       'Proven Safe unconditionally! Frame convergence F2 == F1 synthesizes an inductive invariant covering all reachable depths.',
@@ -480,7 +480,7 @@ export function AlloyScopeCheckLab() {
         {/* Dual Pane Visualization: Relational Instance Graph + Boolean Matrix / Frame State */}
         <div className="lab-grid-2">
           {/* Left: Alloy Spec + Atom/State Graph SVG */}
-          <div className="panel-box" style={{ padding: '0.6rem 0.75rem' }}>
+          <div className="panel-box" style={{ padding: '0.6rem 0.75rem', minWidth: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
               <strong className="mono" style={{ fontSize: '0.76rem', color: 'var(--text)' }}>
                 {preset.title}
@@ -537,7 +537,7 @@ export function AlloyScopeCheckLab() {
                   const dx = dst.x - src.x;
                   const dy = dst.y - src.y;
                   const len = Math.hypot(dx, dy) || 1;
-                  const pad = 26;
+                  const pad = Math.abs(dx) > Math.abs(dy) ? 44 : 30;
                   const x1 = src.x + (dx / len) * pad;
                   const y1 = src.y + (dy / len) * pad;
                   const x2 = dst.x - (dx / len) * pad;
@@ -574,9 +574,9 @@ export function AlloyScopeCheckLab() {
                 return (
                   <g key={n.id} className="alloy-anim-target">
                     <rect
-                      x={n.x - 36}
+                      x={n.x - 42}
                       y={n.y - 16}
-                      width="72"
+                      width="84"
                       height="32"
                       rx="8"
                       fill={colors.fill}
@@ -616,7 +616,7 @@ export function AlloyScopeCheckLab() {
           </div>
 
           {/* Right: Boolean Matrix / Frame Clauses + Metrics */}
-          <div className="panel-box" style={{ padding: '0.6rem 0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div className="panel-box" style={{ padding: '0.6rem 0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', minWidth: 0 }}>
             <div className="mono" style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text)' }}>
               {preset.matrixTitle}
             </div>
@@ -664,12 +664,13 @@ export function AlloyScopeCheckLab() {
               </table>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.4rem', marginTop: 'auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.4rem', marginTop: 'auto' }}>
               {preset.metrics.map((m) => (
                 <div
                   key={m.label}
                   className="alloy-anim-target"
                   style={{
+                    minWidth: 0,
                     padding: '0.4rem 0.5rem',
                     borderRadius: 6,
                     background: 'var(--bg-subtle)',

@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Fragment,
   SequenceDiagram,
+  StateTrace,
 } from '@/primitives';
 import { SupplyChainProvenanceLab } from './labs/SupplyChainProvenanceLab';
 
@@ -52,7 +53,7 @@ function XzIfuncAttackChainSvg() {
         Git commits look normal;
       </text>
       <text x="110" y="131" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        binary test fixtures added
+        test fixtures added
       </text>
 
       <line x1="200" y1="101" x2="224" y2="101" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#xz-arr-warn)" />
@@ -69,7 +70,7 @@ function XzIfuncAttackChainSvg() {
         Absent from Git! Triggers
       </text>
       <text x="320" y="131" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        only in DEB / RPM builds
+        in DEB / RPM builds
       </text>
 
       <line x1="412" y1="101" x2="436" y2="101" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#xz-arr-danger)" />
@@ -103,7 +104,7 @@ function XzIfuncAttackChainSvg() {
         GNU Indirect Function
       </text>
       <text x="739" y="131" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        runs during ld.so load
+        runs in ld.so load
       </text>
 
       {/* Bottom Panel: Runtime Execution Inside OpenSSH */}
@@ -165,6 +166,16 @@ function XzIfuncAttackChainSvg() {
   );
 }
 
+const cardStyle = {
+  minWidth: 0,
+  padding: '0.6rem 0.75rem',
+  borderRadius: '8px',
+  background: 'var(--bg-elevated)',
+  border: '1px solid var(--border-strong)',
+  fontSize: '0.82rem',
+  lineHeight: 1.42,
+} as const;
+
 export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
   id: 'forensics-solarwinds-and-xz-utils',
   number: '10.3',
@@ -186,6 +197,7 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
         'XZ Utils (CVE-2024-3094)',
         'GNU Indirect Function (IFUNC)',
         'Global Offset Table (GOT)',
+        'Full RELRO',
         'cosign verify',
       ],
       slides: [
@@ -194,11 +206,11 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
           title: 'SolarWinds SUNBURST (2020): Compromising the Build Inside the Signature',
           subtitle: 'How a resident CI file-watcher injected a backdoor DLL that shipped with a valid Authenticode signature',
           tag: 'SOTA & Failures · Build Forensics',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'SolarWinds SUNBURST proved that signing compiled binaries on a persistent shared CI server fails if an attacker tampers with source or DLL artifacts between checkout and signing.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <SequenceDiagram
                   title="SolarWinds Orion Build Compromise (2020): SUNSPOT Watcher vs. MSBuild.exe"
@@ -218,7 +230,7 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
                       from: 'ci',
                       to: 'ci',
                       label: 'SUNSPOT detects MSBuild.exe compiling Orion.sln',
-                      detail: 'Resident implant watches Microsoft Build Engine (MSBuild) process arguments, swaps backdoored code in during compile, and restores clean source milliseconds later.',
+                      detail: 'Resident implant watches MSBuild process arguments, swaps backdoored code in during compile, and restores clean source milliseconds later.',
                       kind: 'fault',
                     },
                     {
@@ -240,6 +252,23 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
               </Fragment>
 
               <Fragment index={1}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.55rem',
+                  }}
+                >
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--accent)' }}>MSBuild &amp; DLL</strong> — <strong>MSBuild</strong> is Microsoft&apos;s build tool that turns C# source files into a runnable <strong>DLL (Dynamic-Link Library)</strong>—shared compiled code loaded by the SolarWinds Orion platform.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--danger)' }}>SUNSPOT &amp; Authenticode</strong> — <strong>SUNSPOT</strong> was the stealthy file-watcher implant hiding on the build server. <strong>Authenticode</strong> is Microsoft&apos;s code-signing stamp proving <em>SolarWinds signed the DLL</em>—not that the source inside matched Git!
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
                 <Callout kind="invariant" title="Why Valid Signatures Did Not Equal Integrity">
                   Authenticode proved <em>who signed the binary</em>, not <em>what source compiled it</em>. Defeating SUNBURST-class implants requires <strong>SLSA Level 3 isolated ephemeral builders</strong> (destroying persistence between jobs) paired with <strong>Reproducible Builds</strong> verifying that clean Git source compiles to the exact released SHA-256 hash.
                 </Callout>
@@ -249,10 +278,13 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
           notes: (
             <>
               <p>
-                Discovered by FireEye (Mandiant) in December 2020, the SolarWinds SUNBURST campaign demonstrated that post-compile code signing creates a false sense of security when the build server itself sits inside an unisolated persistent network.
+                Trace the four steps from left to right—it is a real-world echo of Ken Thompson&apos;s 1984 warning. In Step 1, developers commit spotless C# code (<code>InventoryManager.cs</code>) and the Git repository stays completely clean. Step 2 is where the break-in happened: attackers had compromised the persistent TeamCity build server and left behind a quiet watcher process called <strong>SUNSPOT</strong>.
               </p>
               <p>
-                The SUNSPOT implant carefully verified build hashes and restored original files immediately after <code>MSBuild.exe</code> finished so engineers inspecting the workspace saw zero uncommitted diffs—and even kept builds passing unit tests by inserting the implant cleanly into a background initialization class.
+                The instant SUNSPOT saw <code>MSBuild.exe</code> start compiling <code>Orion.sln</code>, it verified the exact file hash of the legitimate source, swapped in a modified file carrying the SUNBURST backdoor, waited for the compiler to finish, and restored the original clean file milliseconds later. That way, developers inspecting the folder or running unit tests noticed nothing unusual.
+              </p>
+              <p>
+                In Step 3, the tainted <strong>DLL</strong> was handed to the official signing service. In Step 4, <strong>Authenticode</strong> stamped it with SolarWinds&apos; genuine private key, so over 18,000 customer systems verified the signature, saw &ldquo;valid vendor update,&rdquo; and installed the backdoor automatically. The two terms cards below underline the core lesson: a valid signature only vouches for the <em>moment of signing</em>—to protect what happens before signing, you need ephemeral SLSA L3 builders plus reproducible builds comparing hashes against clean Git.
               </p>
             </>
           ),
@@ -270,18 +302,77 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
           title: 'XZ Utils (CVE-2024-3094, 2024): Social Engineering + M4 + IFUNC Hook',
           subtitle: 'Dissecting how an obfuscated test fixture hijacked OpenSSH RSA_public_decrypt via Executable and Linkable Format (ELF) dynamic linking',
           tag: 'SOTA & Failures · ELF Internals',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'XZ Utils (CVE-2024-3094) hid its payload outside Git inside release tarballs, conditionally injecting an Executable and Linkable Format (ELF) IFUNC resolver into liblzma.so that hijacked OpenSSH before main() ran.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <XzIfuncAttackChainSvg />
               </Fragment>
 
               <Fragment index={1}>
-                <Callout kind="pitfall" title="Why IFUNC Resolvers Bypassed Traditional Control-Flow Checks">
-                  A <strong>GNU Indirect Function (IFUNC)</strong> runs inside the dynamic linker (<code>ld.so</code>) at process startup to pick CPU-optimized implementations—<em>before</em> <code>main()</code> executes and before Full RELRO marks the <strong>Global Offset Table (GOT)</strong> read-only! That allowed <code>liblzma.so</code> to hijack <strong>Secure Shell (SSH)</strong> <code>RSA_public_decrypt</code> without touching OpenSSH source code.
+                <StateTrace
+                  title="Step-by-Step Trace: CVE-2024-3094 From Maintainer Takeover to Pre-Auth SSH Hook"
+                  columns={['Stage', 'Key Artifact / Mechanism', 'Plain-English Effect']}
+                  steps={[
+                    {
+                      label: '1. Social Engineering',
+                      summary: '2+ year campaign pressured an overloaded volunteer to grant co-maintainer rights to "Jia Tan" (JiaT75).',
+                      status: 'normal',
+                      state: {
+                        'Git Tree': 'Clean-looking commits + binary test fixtures',
+                        'M4 Build Macro': 'Not modified in public Git yet',
+                        'Impact': 'Attacker controls signed release tarballs',
+                      },
+                    },
+                    {
+                      label: '2. Tarball-Only M4 Macro',
+                      summary: 'An M4 macro (text-expansion build script) named build-to-host.m4 appeared ONLY in release .tar.gz archives.',
+                      status: 'fault',
+                      state: {
+                        'Git vs. Tarball': 'Git lacks build-to-host.m4; tarball has it!',
+                        'Condition': 'Activates only on x86-64 Linux DEB/RPM builds',
+                        'Impact': 'Code reviewers reading Git never see the trigger',
+                      },
+                    },
+                    {
+                      label: '3. Payload Extraction',
+                      summary: 'The M4 script decoded bad-3-corrupt_lzma2.xz into a hidden object (.o) linked inside liblzma.so.5.',
+                      status: 'fault',
+                      state: {
+                        'Library Target': 'liblzma.so.5 (pulled into sshd via libsystemd)',
+                        'File on Disk': '/usr/sbin/sshd itself stays 100% unmodified',
+                        'Impact': 'Malicious code rides inside a trusted compression library',
+                      },
+                    },
+                    {
+                      label: '4. IFUNC Hook Before main()',
+                      summary: 'ELF (Linux binary format) IFUNC resolver crc64_resolve() runs inside dynamic linker ld.so at startup.',
+                      status: 'fault',
+                      state: {
+                        'PLT / GOT Tables': 'Lookup tables mapping library function addresses',
+                        'Full RELRO Timing': 'IFUNC fires BEFORE Full RELRO locks GOT read-only',
+                        'Impact': 'Replaces OpenSSH RSA_public_decrypt() pointer',
+                      },
+                    },
+                    {
+                      label: '5. Pre-Auth SSH Backdoor',
+                      summary: 'When an SSH client connects, the hijacked RSA_public_decrypt checks for the attacker’s Ed448 signature.',
+                      status: 'fault',
+                      state: {
+                        'Normal Login': 'Passed through (only ~500 ms slower — spotted!)',
+                        'Attacker Login': 'Runs attacker system() command BEFORE SSH auth',
+                        'Discovery': 'Andres Freund noticed 500 ms CPU lag (Mar 2024)',
+                      },
+                    },
+                  ]}
+                />
+              </Fragment>
+
+              <Fragment index={2}>
+                <Callout kind="pitfall" title="Self-Contained Primer: Why IFUNC Bypassed Standard Checks">
+                  Linux executables use the <strong>ELF</strong> format and store addresses of shared library functions in the <strong>GOT (Global Offset Table)</strong>, typically reached via small stub jumps called the <strong>PLT (Procedure Linkage Table)</strong>. Normally, a hardening defense called <strong>Full RELRO</strong> locks the GOT read-only before the app starts. Because a <strong>GNU Indirect Function (IFUNC)</strong> runs even earlier—inside the dynamic linker <code>ld.so</code> to pick fast CPU instructions—<code>liblzma.so</code> could hijack the <strong>OpenSSH daemon (<code>sshd</code>)</strong> before <code>main()</code> ran and without changing a single byte of <code>/usr/sbin/sshd</code>.
                 </Callout>
               </Fragment>
             </div>
@@ -289,10 +380,13 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Common Vulnerabilities and Exposures (CVE)-2024-3094</strong> combined human social engineering with deep <strong>Executable and Linkable Format (ELF)</strong> dynamic-linker internals. Over two years, sockpuppet accounts pressured the volunteer XZ maintainer to grant co-maintainer access to &ldquo;Jia Tan&rdquo; (<code>JiaT75</code>).
+                Walk through Panel A and Panel B of the diagram alongside the five-step trace below it. Notice how <strong>CVE-2024-3094</strong> combined patience with low-level Linux mechanics. In Step 1, sockpuppet accounts spent over two years pushing an exhausted volunteer maintainer to hand release privileges to &ldquo;Jia Tan&rdquo; (<code>JiaT75</code>). Because XZ compresses files almost everywhere on Linux, compromising its release tarball gave reach to nearly every server distro.
               </p>
               <p>
-                In versions 5.6.0 and 5.6.1, the attacker committed benign-looking binary test fixtures (including <code>tests/files/bad-3-corrupt_lzma2.xz</code>) to Git, then quietly added a modified GNU <strong>M4</strong> macro (<code>build-to-host.m4</code>) only inside the signed release tarball—activating exclusively on x86-64 Linux <strong>Debian (DEB)</strong> and <strong>RPM Package Manager (RPM)</strong> builds where <code>sshd</code> links <code>libsystemd</code>, which pulls in <code>liblzma</code>.
+                In Step 2, the attacker slipped a tampered <strong>M4 macro</strong> (<code>build-to-host.m4</code>, a script that generates Makefiles during build configuration) <em>only into the downloaded release tarball</em>—keeping the public Git history free of the trigger. In Step 3, during x86-64 Debian (DEB) or RPM package builds, that script quietly unpacked a hidden object file from an innocent-looking test fixture (<code>bad-3-corrupt_lzma2.xz</code>) and linked it straight into <code>liblzma.so</code>.
+              </p>
+              <p>
+                Steps 4 and 5 show why OpenSSH (<code>sshd</code>) was hit even though nobody touched OpenSSH&apos;s code. On Debian/Ubuntu and Fedora/Red Hat, <code>sshd</code> links <code>libsystemd</code> for startup notifications, which transitively loads <code>liblzma.so</code>. When <code>sshd</code> starts, Linux&apos;s dynamic linker (<code>ld.so</code>) executes <code>liblzma</code>&apos;s <strong>IFUNC</strong> resolver <code>crc64_resolve()</code> <em>before</em> <code>main()</code> and <em>before</em> Full RELRO locks the <strong>GOT</strong> read-only. That lets the backdoor redirect <code>RSA_public_decrypt()</code> to inspect incoming SSH keys for a secret Ed448 signature—and run remote commands before authentication even completes. Microsoft engineer Andres Freund spotted it purely because SSH logins suddenly felt ~500 ms slower and triggered Valgrind memory warnings!
               </p>
             </>
           ),
@@ -310,11 +404,11 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
           title: 'Forensic Inspection: cosign verify, diff -rq, readelf & LD_DEBUG',
           subtitle: 'Verifying Sigstore provenance, unpacked tarball-to-Git tree parity, and ELF IFUNC GOT hooks',
           tag: 'Internals · Forensic CLI',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'Combining cosign keyless attestation checks with unpacked tarball-vs-Git tree diffs and readelf/LD_DEBUG inspection catches both provenance tampering and hidden IFUNC hooks.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <CodeWalkthrough
                   title="End-to-End Provenance, Tarball Tree Diff & ELF IFUNC Audit"
@@ -363,6 +457,29 @@ LD_DEBUG=bindings /usr/sbin/sshd -t 2>&1 | grep RSA_public_decrypt`}
               </Fragment>
 
               <Fragment index={1}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.55rem',
+                  }}
+                >
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--accent)' }}><code>@sha256:</code> Digest vs. Mutable Tag</strong> — Pinning <code>:v1.4.0</code> risks <strong>TOCTOU</strong> (Time-of-Check to Time-of-Use): someone can swap what <code>:v1.4.0</code> points to after you verify it. Pinning <code>@sha256:...</code> locks the exact bytes forever.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--teal)' }}><code>diff -rq</code> Flags</strong> — <code>-r</code> walks subfolders recursively and <code>-q</code> prints only &ldquo;brief&rdquo; lines naming extra or differing files—spotting <code>build-to-host.m4</code> instantly without noise from gzip headers.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--purple)' }}><code>nm -D</code> (<code>i</code>) &amp; <code>readelf -Ws</code> (<code>IFUNC</code>)</strong> — <code>nm -D</code> lists dynamic library symbols (type <code>i</code> marks an indirect resolver). <code>readelf -Ws</code> prints full symbol details so <code>STT_GNU_IFUNC</code> entries jump right out.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--danger)' }}><code>LD_DEBUG=bindings</code></strong> — Built-in Linux linker diagnostic flag: tells <code>ld.so</code> to print which library actually answered each symbol lookup (like <code>RSA_public_decrypt</code>) at process startup—catching runtime hijacks directly.
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
                 <Callout kind="production" title="From Reactive CVE Scanning to Proactive Provenance Gates">
                   Admission controllers (such as Kyverno or Sigstore Policy Controller in Kubernetes) enforce <code>cosign verify</code> policies at deploy time—rejecting unsigned images or builds lacking SLSA v1.0 Level 3 provenance before pods ever schedule.
                 </Callout>
@@ -372,10 +489,13 @@ LD_DEBUG=bindings /usr/sbin/sshd -t 2>&1 | grep RSA_public_decrypt`}
           notes: (
             <>
               <p>
-                Notice how <code>cosign verify</code> pins an immutable digest (<code>@sha256:...</code>) rather than a mutable container tag (<code>:v1.4.0</code>). Pinning mutable tags leaves deployments vulnerable to Time-of-Check to Time-of-Use (TOCTOU) tag swaps in the container registry.
+                Step through each of the three command blocks in <code>verify_supply_chain.sh</code>. Block 1 verifies provenance with <code>cosign verify</code>: notice the two strict identity flags (<code>--certificate-identity</code> pinning the exact GitHub workflow URI and tag, and <code>--certificate-oidc-issuer</code> pinning GitHub Actions) plus the immutable image digest <code>@sha256:8f4d9c21...</code>. Never verify a mutable tag like <code>:v1.4.0</code> alone, or an attacker can swap the image behind that tag between verification and deployment (a classic Time-of-Check to Time-of-Use, or TOCTOU, gap).
               </p>
               <p>
-                You can also enumerate Git-tracked filenames via <code>git ls-tree -r --name-only v5.6.1</code> before running <code>autoreconf</code> and diffing generated build files. On ELF systems, <code>readelf -Ws</code> flags <code>STT_GNU_IFUNC</code> symbols (reported as type <code>i</code> in <code>nm -D</code>), while <code>LD_DEBUG=bindings</code> (or <code>gdb</code> GOT inspection) reveals where <code>ld.so</code> actually points <code>RSA_public_decrypt</code> instead of inspecting static Procedure Linkage Table (<code>PLT</code>) stubs alone.
+                Block 2 checks whether a downloaded release archive matches the public Git tag. Simply running <code>sha256sum</code> on a raw <code>.tar.gz</code> versus <code>git archive</code> almost always disagrees because of harmless gzip timestamps and generated Autotools files. Instead, unpack both into separate folders and run <code>diff -rq</code> (recursive, quiet) to print a short list of files that only exist or differ inside the tarball—exactly how <code>build-to-host.m4</code> stands out immediately.
+              </p>
+              <p>
+                Block 3 hunts for hidden ELF runtime hooks like XZ Utils. Because <code>/usr/sbin/sshd</code> on disk was never modified (and modern builds compiled with <code>-fno-plt</code> or CET omit traditional <code>.plt</code> stubs), disassembling <code>.plt</code> misses the backdoor entirely. Running <code>nm -D</code> (looking for symbol type <code>i</code>) and <code>readelf -Ws</code> (grepping for <code>IFUNC</code> / <code>STT_GNU_IFUNC</code>) exposes indirect resolvers inside <code>liblzma.so.5</code>, while <code>LD_DEBUG=bindings</code> asks Linux&apos;s dynamic linker to announce exactly where <code>RSA_public_decrypt</code> resolves when <code>sshd</code> starts.
               </p>
             </>
           ),
@@ -391,7 +511,10 @@ LD_DEBUG=bindings /usr/sbin/sshd -t 2>&1 | grep RSA_public_decrypt`}
           notes: (
             <>
               <p>
-                Walk through all four presets starting at Step 0. Before advancing past Step 1, commit to a prediction distinguishing registry-layer hijacks (Dependency Confusion) from build/binary tampering (SolarWinds-style CI tampering and XZ Utils <code>IFUNC</code> injection) versus a fully verified SLSA Level 3 + Sigstore release.
+                Work through all four scenario tabs from left to right—starting at Step 1 (<em>Inspect Inputs</em>) on each tab. Before clicking <strong>Next</strong>, lock in your prediction using the three buttons on the right: is this pipeline <em>Verified Authentic</em>, a <em>Registry / Install Hijack</em>, or <em>Build / Binary Tampering</em>?
+              </p>
+              <p>
+                On Preset 1 (<strong>Dependency Confusion</strong>), notice the missing SRI lockfile hash at Step 1 and watch public <code>v99.0.1</code> outrank internal <code>v1.4.2</code> at Step 2. On Preset 2 (<strong>Tampered CI Binary</strong>), pay attention to the telemetry strip at Step 3: Git is clean, the vendor signature is valid, yet the artifact hash mismatches the reproducible rebuild! On Preset 3 (<strong>XZ IFUNC Anomaly</strong>), compare what looks clean in Git against the tarball-only <code>build-to-host.m4</code> and <code>IFUNC crc64_resolve</code> hook. Finally, run Preset 4 (<strong>SLSA L3 + Sigstore</strong>) to see all four green signals—OIDC JWT, 10-min Fulcio cert, Rekor inclusion proof, and bit-identical <code>SOURCE_DATE_EPOCH</code> digest—line up at 100%.
               </p>
             </>
           ),
@@ -432,7 +555,10 @@ LD_DEBUG=bindings /usr/sbin/sshd -t 2>&1 | grep RSA_public_decrypt`}
           notes: (
             <>
               <p>
-                Connecting the whole chapter: Ken Thompson warned in 1984 that clean source does not guarantee a clean binary if the build boundary is untrusted. SLSA Level 3 ephemeral builders, Sigstore OIDC/Fulcio/Rekor provenance, SBOM visibility, and bit-for-bit reproducible builds directly close that gap.
+                This final question ties the whole chapter back to Ken Thompson&apos;s 1984 insight. Option <strong>A</strong> is the common thread across both landmark breaches: peer reviewers only audited the upstream Git repository, while both attackers slipped their malicious payload in <em>after</em> Git—SUNSPOT swapped files during CI compilation (SolarWinds), and <code>build-to-host.m4</code> lived exclusively inside the release tarball (XZ Utils).
+              </p>
+              <p>
+                Check why the other three choices do not fit: Option <strong>B</strong> is false because no practical SHA-256 collision exists for forging Git histories; Option <strong>C</strong> is reversed—SolarWinds shipped with a completely valid Authenticode signature intact; and Option <strong>D</strong> confuses userspace build/library compromises with kernel page-cache exploits. Ephemeral SLSA L3 builders, Sigstore keyless provenance, SBOM inventories, and bit-for-bit reproducible builds directly close that post-Git gap.
               </p>
             </>
           ),

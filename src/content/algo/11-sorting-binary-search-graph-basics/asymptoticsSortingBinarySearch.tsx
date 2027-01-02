@@ -10,6 +10,124 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function CountingOpsBeforeBigOSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Side-by-side comparison of summing 4 numbers (4 steps, linear) versus checking all pairs for duplicates (6 comparisons, quadratic)"
+    >
+      <rect x="10" y="8" width="820" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+        Counting Concrete Steps on a Tiny Array: A = [3, 1, 4, 2]  (input size n = 4)
+      </text>
+
+      {/* Left card: Single loop sum */}
+      <rect x="24" y="44" width="386" height="132" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="40" y="66" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        Loop A: Add Every Number (1 loop)
+      </text>
+      <rect x="40" y="76" width="354" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="52" y="95" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        sum = 0;  for i = 0..n-1: sum += A[i]
+      </text>
+      <text x="52" y="112" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Steps: +3, +1, +4, +2  =&gt;  4 additions
+      </text>
+      <text x="40" y="142" fontSize="10" fontWeight="700" fill="var(--text)">
+        n = 4 -&gt; 4 steps  |  n = 1,000 -&gt; 1,000 steps
+      </text>
+      <text x="40" y="162" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Grows in direct proportion to n  (linear: ~n)
+      </text>
+
+      {/* Right card: Nested loop duplicates */}
+      <rect x="430" y="44" width="386" height="132" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <text x="446" y="66" fontSize="11.2" fontWeight="700" fill="var(--danger)">
+        Loop B: Check All Pairs for Duplicates (2 loops)
+      </text>
+      <rect x="446" y="76" width="354" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="458" y="95" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        for i = 0..n-1: for j = i+1..n-1: A[i]==A[j]?
+      </text>
+      <text x="458" y="112" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        (3,1) (3,4) (3,2) (1,4) (1,2) (4,2) =&gt; 6 checks
+      </text>
+      <text x="446" y="142" fontSize="10" fontWeight="700" fill="var(--text)">
+        n = 4 -&gt; 6 checks  |  n = 1,000 -&gt; 499,500 checks
+      </text>
+      <text x="446" y="162" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Grows like n(n-1)/2  (quadratic: ~n^2)
+      </text>
+    </svg>
+  );
+}
+
+function MergeVsQuickTraceSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 228"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Side-by-side concrete trace comparing MergeSort divide-and-merge with Quicksort pivot partitioning on [5, 2, 7, 3, 1, 4]"
+    >
+      <rect x="10" y="8" width="820" height="212" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+        MergeSort vs. Quicksort on [5, 2, 7, 3, 1, 4]: Where Does the Real Work Happen?
+      </text>
+
+      {/* Left: MergeSort */}
+      <rect x="24" y="44" width="386" height="164" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.5" />
+      <text x="40" y="65" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        MergeSort: Easy Split, Work Happens When Merging
+      </text>
+      <text x="40" y="88" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Start:   [5, 2, 7, 3, 1, 4]
+      </text>
+      <text x="40" y="108" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        1. Split at mid: [5, 2, 7]  |  [3, 1, 4]
+      </text>
+      <text x="40" y="128" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        2. Recurse down -&gt; [2, 5, 7]  &amp;  [1, 3, 4]
+      </text>
+      <text x="40" y="148" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--accent)">
+        3. Merge with i, j: pick smaller front item
+      </text>
+      <text x="40" y="168" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Out:     [1, 2, 3, 4, 5, 7]  (uses extra buf)
+      </text>
+      <text x="40" y="192" fontSize="9.4" fill="var(--text-muted)">
+        Variables: mid = (lo + hi)/2, i = left idx, j = right idx
+      </text>
+
+      {/* Right: Quicksort */}
+      <rect x="430" y="44" width="386" height="164" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="446" y="65" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        Quicksort: Work Happens When Partitioning Around p
+      </text>
+      <text x="446" y="88" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Start:   [5, 2, 7, 3, 1, 4]   pivot p = 4
+      </text>
+      <text x="446" y="108" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        1. Scan &amp; swap:  [2, 3, 1]  [4]  [5, 7]
+      </text>
+      <text x="446" y="128" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ok)">
+        2. Pivot 4 is NOW at its final index 3!
+      </text>
+      <text x="446" y="148" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        3. Recurse in-place on [2,3,1] and [5,7]
+      </text>
+      <text x="446" y="168" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Out:     [1, 2, 3, 4, 5, 7]  (no merge step!)
+      </text>
+      <text x="446" y="192" fontSize="9.4" fill="var(--text-muted)">
+        Variables: p = pivot value, left &lt;= p, right &gt; p
+      </text>
+    </svg>
+  );
+}
+
 function AsymptoticAndRamSvg() {
   const classes = [
     { sym: 'o(g)', rel: 'Strictly <', note: 'lim f/g = 0', tone: 'teal' },
@@ -213,7 +331,7 @@ function HeapsortCacheSvg() {
         A. Quicksort: Sequential Prefetch + ~1.39n log2 n comps
       </text>
       <rect x="40" y="80" width="354" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="217" y="100" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="217" y="100" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         [i -&gt; i+1 -&gt; i+2] ... linear 64B cache-line stream
       </text>
       <text x="40" y="132" fontSize="9.8" fill="var(--text-secondary)">
@@ -293,7 +411,7 @@ function LinearTimeSortsSvg() {
       line3: 'preserve original tie order.',
     },
     {
-      title: '2. Least/Most Significant Digit (LSD/MSD) Radix',
+      title: '2. LSD / MSD Radix Sort',
       bound: 'Theta(d(n + b)) · b = 2^8',
       tone: 'ok' as const,
       line1: 'LSD: 8-bit byte passes from',
@@ -478,6 +596,78 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
       terms: ['Big-O / Omega / Theta', 'Word-RAM Model', 'Insertion Sort', 'Inversion Count'],
       slides: [
         {
+          id: 'counting-operations-before-big-o',
+          title: 'Counting Operations Before Big-O: Loops, Input Size & Vocabulary Primer',
+          subtitle: 'Start by counting steps on a 4-item array before introducing formal asymptotic symbols',
+          tag: 'Concept · First-Principles On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Asymptotic notation is just a shorthand for how fast a loop’s step count grows as the input size n gets huge—before memorizing symbols, always count how many basic operations a concrete input triggers.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <CountingOpsBeforeBigOSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">Plain-English Vocabulary Primer</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <strong>Input size (n):</strong> how many items your function processes (e.g., <code>n = 4</code> numbers).{' '}
+                      <strong>Operation count:</strong> total simple steps executed (reads, adds, comparisons).{' '}
+                      <strong>Word-RAM:</strong> our mental CPU model where reading one slot <code>A[i]</code> or adding two
+                      normal integers counts as <strong>1 constant step</strong>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Preview of Big-O, Big-Ω &amp; Big-Θ
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Instead of writing <code>n(n - 1) / 2</code>, we drop constant factors (<code>/ 2</code>) and small
+                      terms (<code>- n/2</code>) to describe the <em>shape</em> of growth: <strong>Big-O</strong> (at most),{' '}
+                      <strong>Big-Ω</strong> (at least), and <strong>Big-Θ</strong> (matches from both sides).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Welcome to Chapter 1. Before we write a single Greek letter, let us look at two tiny loops running on
+                the four-element array <code>[3, 1, 4, 2]</code>. In this example, the <strong>input size</strong> is{' '}
+                <code>n = 4</code>. Loop A walks across the array once to compute its sum, performing exactly 4
+                additions. If you hand Loop A 1,000 numbers, it performs 1,000 additions; the work scales in direct
+                proportion to <code>n</code>.
+              </p>
+              <p>
+                Loop B solves a different question—checking whether any two elements match—by comparing every pair{' '}
+                <code>(i, j)</code> with <code>i &lt; j</code>. On 4 elements it makes 6 comparisons, which seems
+                harmless. On 1,000 elements, however, that formula <MathFormula tex="n(n-1)/2" /> explodes to 499,500
+                comparisons, nearly 500 times more work than Loop A! That gap widens dramatically as inputs grow toward
+                millions of items.
+              </p>
+              <p>
+                To compare algorithms without timing every laptop on Earth, computer scientists count basic steps under
+                the <strong>Word-RAM</strong> assumption—treating an array lookup <code>A[i]</code> or integer add as
+                one unit of work—and summarize how the count grows using Big-O, Big-Ω, and Big-Θ. Next, we turn that
+                plain-English intuition into the formal Landau hierarchy.
+              </p>
+            </>
+          ),
+          terms: ['Big-O / Omega / Theta', 'Word-RAM Model'],
+          references: [
+            {
+              label: 'Introduction to Algorithms (4th ed.), Ch. 2.2: Analyzing Algorithms',
+              authors: 'Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C.',
+              venue: 'MIT Press',
+              year: 2022,
+            },
+          ],
+        },
+        {
           id: 'asymptotic-hierarchy-word-ram',
           title: 'Asymptotic Growth Hierarchy & the Word-RAM Unit-Cost Model',
           subtitle: 'Formal Landau bounds (O, Omega, Theta, o, omega) and why array indexing costs O(1) on w-bit words',
@@ -520,10 +710,26 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Two traps frequently trip engineers in interviews and production sizing: confusing{' '}
-                <MathFormula tex="O(\cdot)" /> (an upper bound, like <MathFormula tex="n \in O(n^2)" />) with{' '}
-                <MathFormula tex="\Theta(\cdot)" /> (a tight bound), and forgetting the Word-RAM assumption that
-                indices and keys fit in a machine word of <MathFormula tex="w = \Omega(\log n)" /> bits.
+                Building on our step counts from the previous slide, the five boxes above turn informal phrases like
+                “at most,” “at least,” and “strictly slower” into the formal <strong>Landau notation</strong> used in
+                every algorithms textbook and interview. Think of <MathFormula tex="o, O, \Theta, \Omega, \omega" /> as
+                growth-rate cousins of the ordinary number comparisons <MathFormula tex="<, \le, =, \ge, >" /> as{' '}
+                <MathFormula tex="n" /> marches toward infinity.
+              </p>
+              <p>
+                Two traps trip up engineers constantly. First, <MathFormula tex="O(\cdot)" /> is only an{' '}
+                <em>upper bound</em>—saying a linear scan is <MathFormula tex="O(n^2)" /> is mathematically true, just
+                sloppy! Whenever both upper and lower bounds match, write <MathFormula tex="\Theta(n)" /> to make the
+                tightness explicit. Second, the strict relations <MathFormula tex="o" /> and <MathFormula tex="\omega" />{' '}
+                require the ratio <MathFormula tex="f(n)/g(n)" /> to approach zero or infinity, so constant multiples
+                never change strict order.
+              </p>
+              <p>
+                Finally, notice the banner along the bottom: every step count in this book assumes the{' '}
+                <strong>Word-RAM model</strong>, where integers and array indices fit inside one machine word of{' '}
+                <MathFormula tex="w \ge \log_2 n" /> bits (64 bits on modern servers). That makes <code>A[i]</code> cost{' '}
+                <MathFormula tex="O(1)" /> on paper, though we will repeatedly flag where real CPU caches break that
+                idealized cost. Next, let us plug in concrete numbers to feel how fast these curves diverge.
               </p>
             </>
           ),
@@ -594,8 +800,24 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Toggle between Log₁₀ and Linear scale in the chart: on linear scale, every sub-quadratic algorithm
-                visually collapses to zero next to <MathFormula tex="O(n^2)" /> at <MathFormula tex="n=10^6" />.
+                Abstract symbols feel much more real when you attach a clock to them. Imagine a clean CPU performing
+                one primitive operation per nanosecond (one billionth of a second), and feed it an input of one million
+                elements (<MathFormula tex="n = 10^6" />)—a completely ordinary dataset size for a log batch, search
+                index, or database query.
+              </p>
+              <p>
+                Read the chart from top to bottom. Direct array indexing takes 1 ns. Binary search halves the problem
+                each probe and finishes in about 20 ns. A linear scan takes 1 millisecond, and an{' '}
+                <MathFormula tex="O(n \log n)" /> sort finishes in roughly 20 milliseconds—still fast enough for an
+                interactive web request. Then comes the cliff: a quadratic <MathFormula tex="O(n^2)" /> loop shoots past
+                seconds and hours straight to <strong>16.7 minutes</strong>.
+              </p>
+              <p>
+                Toggle between the Log₁₀ and Linear buttons to see how extreme that separation really is: on a linear
+                axis, every bar except <MathFormula tex="O(n^2)" /> collapses into an invisible sliver. Remember, too,
+                that constant factors still matter inside the same class—two <MathFormula tex="\Theta(n \log n)" />{' '}
+                sorts can differ by 3–10× depending on cache locality. With this scale intuition in place, let us trace
+                our first real sorting algorithm: Insertion Sort.
               </p>
             </>
           ),
@@ -676,10 +898,26 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                An <strong>inversion</strong> is any pair <MathFormula tex="(i, j)" /> with <MathFormula tex="i < j" />{' '}
-                and <MathFormula tex="A[i] > A[j]" />. Since swapping adjacent out-of-order elements removes
-                exactly 1 inversion, Insertion Sort performs <MathFormula tex="\text{inv}" /> shifts plus{' '}
-                <MathFormula tex="n - 1" /> outer passes: exact <MathFormula tex="\Theta(n + \text{inv})" /> work.
+                Most people already know Insertion Sort intuitively from sorting a hand of playing cards: pick up the
+                next unsorted card (<code>key</code>), slide larger cards in your already-sorted left hand one slot
+                right to open a gap, and drop <code>key</code> in place. Walk through the four snapshots above on{' '}
+                <code>[4, 2, 5, 1, 3]</code> to watch the sorted prefix grow from index <code>[0..1]</code> to{' '}
+                <code>[0..4]</code>.
+              </p>
+              <p>
+                What makes Insertion Sort surprisingly deep is its exact cost formula. An <strong>inversion</strong> is
+                any pair of positions <MathFormula tex="(i, j)" /> that appear out of order (<MathFormula tex="i < j" />{' '}
+                with <MathFormula tex="A[i] > A[j]" />). In our example there are 6 inversions total, and notice how the
+                <code>shiftsThisStep</code> row sums to <code>1 + 0 + 3 + 2 = 6</code>. Every single shift repairs
+                exactly one inversion, so Insertion Sort always runs in{' '}
+                <MathFormula tex="\Theta(n + \text{inv})" /> time.
+              </p>
+              <p>
+                When an array is already nearly sorted (<MathFormula tex="\text{inv}" /> is tiny), Insertion Sort
+                finishes in linear <MathFormula tex="O(n)" /> time—no recursion, no extra memory, and sequential reads
+                that stay hot inside L1 CPU cache. That is why modern production sorts like Timsort and{' '}
+                <code>pdqsort</code> switch straight to Insertion Sort on small chunks. Let us test this insight with
+                a quick diagnostic check before moving to faster divide-and-conquer sorts.
               </p>
             </>
           ),
@@ -733,9 +971,9 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice Option D’s common misconception: the <MathFormula tex="\Omega(n \log n)" /> lower bound applies
-                to the worst-case across <em>all</em> <MathFormula tex="n!" /> permutations, not a restricted{' '}
-                <MathFormula tex="k" />-nearly-sorted input family.
+                Before clicking, count how far any single packet can travel left during Insertion Sort’s inner loop.
+                Think carefully about the difference between a worst-case bound over <em>arbitrary</em> inputs and a
+                worst-case bound over inputs with a structural distance guarantee.
               </p>
             </>
           ),
@@ -793,9 +1031,25 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                A subtle engineering tip: never allocate a fresh scratch buffer inside each recursive{' '}
-                <code>merge()</code> call! Pre-allocate one <MathFormula tex="O(n)" /> buffer upfront and ping-pong
-                between input and scratch arrays.
+                Insertion Sort slows to <MathFormula tex="\Theta(n^2)" /> when elements start far from home because
+                each adjacent shift only removes one inversion. To break past quadratic time, we need to move elements
+                across large distances in one step. <strong>MergeSort</strong> achieves this with divide-and-conquer:
+                split the array straight down the middle until every piece has length 1 (already sorted by definition!),
+                then zip adjacent sorted halves together.
+              </p>
+              <p>
+                Look at the recursion tree above. Each level cuts the subarray size in half, so there are{' '}
+                <MathFormula tex="\log_2 n" /> levels total. On every level, merging all the subarrays together visits
+                each of the <MathFormula tex="n" /> elements exactly once, costing <MathFormula tex="c \cdot n" /> work.
+                Multiply levels by work per level and you get a rock-solid{' '}
+                <MathFormula tex="\Theta(n \log n)" /> runtime in the best, average, and worst case alike.
+              </p>
+              <p>
+                The trade-off is extra memory: merging two contiguous halves in place is tricky, so practical
+                implementations allocate one shared <MathFormula tex="O(n)" /> scratch buffer upfront (never allocate
+                a fresh array inside each recursive call!). Also notice the stability tie-breaker: when{' '}
+                <code>left[i] == right[j]</code>, always copy from the left half first so equal records keep their
+                original order. Next, let us put MergeSort and Quicksort side by side on a tiny concrete array.
               </p>
             </>
           ),
@@ -806,6 +1060,79 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
               authors: 'Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C.',
               venue: 'MIT Press',
               year: 2022,
+            },
+          ],
+        },
+        {
+          id: 'mergesort-vs-quicksort-concrete-trace',
+          title: 'Concrete Trace: MergeSort vs. Quicksort on [5, 2, 7, 3, 1, 4]',
+          subtitle: 'Comparing where the real ordering work happens—on the way up (merge) vs. on the way down (partition)',
+          tag: 'Mechanism · Side-by-Side Trace',
+          fragments: 2,
+          takeaway:
+            'MergeSort does trivial splitting and orders elements while merging back up using an extra buffer; Quicksort orders elements on the way down by partitioning around a pivot p, leaving zero merge step afterward.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <MergeVsQuickTraceSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">MergeSort: Predictable &amp; Stable</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Splits blindly at <code>mid = (lo + hi) / 2</code>, so recursion depth is always{' '}
+                      <MathFormula tex="\lceil \log_2 n \rceil" /> regardless of input values. During merge, pointer{' '}
+                      <code>i</code> scans the left sorted half and pointer <code>j</code> scans the right sorted half;
+                      the smaller front value wins and gets copied into the output buffer.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Quicksort: In-Place &amp; Pivot-Driven
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Picks a <strong>pivot value</strong> <code>p</code> (here <code>4</code>) and rearranges elements{' '}
+                      <em>in place</em> so every value <MathFormula tex="\le p" /> sits to the left and every value{' '}
+                      <MathFormula tex="> p" /> sits to the right. Once placed between the two groups, <code>4</code>{' '}
+                      never moves again—though a bad pivot choice can create lopsided splits!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Students often memorize that both MergeSort and Quicksort are “divide-and-conquer” algorithms without
+                noticing that they are exact mirror images of each other. Trace both columns on{' '}
+                <code>[5, 2, 7, 3, 1, 4]</code> to see the contrast with your own eyes.
+              </p>
+              <p>
+                On the left, <strong>MergeSort</strong> does almost zero work while splitting: it simply slices the
+                array in half at <code>mid</code> into <code>[5, 2, 7]</code> and <code>[3, 1, 4]</code>. Once recursion
+                returns two sorted halves—<code>[2, 5, 7]</code> and <code>[1, 3, 4]</code>—the real sorting happens in
+                the merge step as two fingers <code>i</code> and <code>j</code> walk forward, always picking the smaller
+                front element (<code>1</code>, then <code>2</code>, then <code>3</code>, and so on) into a scratch
+                buffer.
+              </p>
+              <p>
+                On the right, <strong>Quicksort</strong> flips the schedule. It picks a pivot <code>p = 4</code> and
+                immediately sweeps through the array, putting everything smaller or equal (<code>[2, 3, 1]</code>) on
+                the left and everything larger (<code>[5, 7]</code>) on the right. The payoff is huge: <code>4</code> is
+                now locked in its final sorted index <code>3</code>, and no merge step is ever needed! The catch is that
+                Quicksort’s speed depends heavily on how we partition—which we examine next.
+              </p>
+            </>
+          ),
+          terms: ['MergeSort', 'Lomuto vs. Hoare Partition'],
+          references: [
+            {
+              label: 'Quicksort',
+              authors: 'Hoare, C. A. R.',
+              venue: 'The Computer Journal, 5(1), 10–16',
+              year: 1962,
             },
           ],
         },
@@ -858,9 +1185,24 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Always recurse on the smaller partition first and tail-call (loop) on the larger partition! That simple
-                trick bounds Quicksort’s call-stack depth to <MathFormula tex="O(\log n)" /> even in the worst case,
-                preventing stack overflow crashes on adversarial inputs.
+                Once you understand the idea of partitioning around a pivot <code>p</code>, the next question is{' '}
+                <em>how</em> to rearrange the subarray in place without tripping over duplicate keys. The three cards
+                above trace the classic evolution from textbook simplicity to production durability.
+              </p>
+              <p>
+                <strong>Lomuto’s scheme</strong> maintains a single boundary sweeping left to right and is easy to write
+                on a whiteboard, but it performs roughly three times as many swaps as Hoare and puts every key equal to{' '}
+                <code>p</code> into the left region. On an array full of identical values, every split leaves{' '}
+                <MathFormula tex="(n-1, 0)" />—turning Quicksort into <MathFormula tex="\Theta(n^2)" />!{' '}
+                <strong>Hoare’s two-pointer scheme</strong> marches inward from both ends and swaps elements on the
+                wrong side, meeting cleanly near the middle even when all keys match.
+              </p>
+              <p>
+                <strong>Dijkstra’s 3-way Dutch National Flag partition</strong> goes one step further by carving the
+                array into three bands: strictly less, strictly equal, and strictly greater than <code>p</code>. The
+                equal band is done immediately with zero recursive calls. As a practical habit, always recurse on the
+                smaller side first and loop on the larger side to keep call-stack depth guaranteed{' '}
+                <MathFormula tex="O(\log n)" />. Next, let us meet Quicksort’s worst-case insurance policy: Heapsort.
               </p>
             </>
           ),
@@ -915,8 +1257,24 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also that Heapsort is <strong>unstable</strong>: swapping the root with the last heap slot jumps
-                elements arbitrarily far across equal keys.
+                On paper, Heapsort sounds unbeatable: it guarantees <MathFormula tex="O(n \log n)" /> worst-case time
+                with zero extra memory (<MathFormula tex="O(1)" /> auxiliary space). Yet when engineers benchmark it
+                on a real laptop, randomized Quicksort routinely beats Heapsort by 2–3×. The diagram above explains why
+                the Word-RAM model misses this gap.
+              </p>
+              <p>
+                First, Floyd’s bottom-up <code>build_max_heap</code> arranges the array into a binary max-heap in{' '}
+                <MathFormula tex="\Theta(n)" /> time—most elements sit near the bottom leaves and only sift down one or
+                two steps. Then each <code>extract_max</code> swaps the root with the last slot and sifts downward,
+                jumping from index <code>i</code> to <code>2i + 1</code> or <code>2i + 2</code>.
+              </p>
+              <p>
+                Those doubling jumps bounce across completely unrelated 64-byte cache lines and virtual memory pages,
+                defeating CPU prefetching and triggering costly TLB misses. By contrast, Quicksort streams straight
+                forward and backward through contiguous memory. Heapsort is also <strong>unstable</strong> because root
+                swaps leap over equal keys. That is why modern libraries keep Heapsort in reserve as a worst-case safety
+                net rather than the default fast path. Next, we prove a fundamental ceiling that limits every comparison
+                sort we have seen so far.
               </p>
             </>
           ),
@@ -978,9 +1336,24 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                By convexity (Jensen’s inequality), the <em>average</em> depth over all <MathFormula tex="n!" />{' '}
-                permutations is also at least <MathFormula tex="\log_2(n!) = \Omega(n \log n)" />, and Yao’s minimax
-                principle extends this bound to randomized comparison sorts as well.
+                After seeing three different <MathFormula tex="\Theta(n \log n)" /> sorts, a natural question arises:
+                could some clever algorithm sort arbitrary elements in <MathFormula tex="O(n)" /> time using only
+                pair-by-pair comparisons? The decision-tree proof above shows the answer is <strong>no</strong>—and the
+                intuition is pure information theory.
+              </p>
+              <p>
+                Imagine watching any comparison sort run on 3 distinct numbers. Each yes/no question{' '}
+                <code>a_i &lt;= a_j</code> splits the remaining possible input orderings into at most two branches,
+                giving you at most 1 bit of information. Because there are <MathFormula tex="3! = 6" /> possible
+                permutations that must all end up at distinct leaves of this binary tree, the tree must have height at
+                least <MathFormula tex="\lceil \log_2 6 \rceil = 3" />.
+              </p>
+              <p>
+                For general <MathFormula tex="n" />, step through the derivation cards to confirm{' '}
+                <MathFormula tex="2^h \ge n!" /> implies <MathFormula tex="h = \Omega(n \log n)" />. Even the{' '}
+                <em>average</em> depth across all permutations obeys this same lower bound (and Yao’s minimax principle
+                extends it to randomized comparison sorts). That tells us MergeSort and Heapsort are already
+                asymptotically optimal—unless we stop relying purely on comparisons, which we explore in Section 1.1.3.
               </p>
             </>
           ),
@@ -1034,8 +1407,9 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Even randomized pivot selection cannot rescue 2-way Lomuto on all-equal keys! Always pair randomized or
-                median-of-3/ninther pivot selection with Hoare or 3-way equal-key partitioning.
+                Look closely at the exact inequality Lomuto uses when sweeping through keys that equal the pivot. Ask
+                yourself whether changing the pivot value helps at all when nearly every element is identical, and
+                which partition layout isolates duplicates permanently.
               </p>
             </>
           ),
@@ -1101,9 +1475,24 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>base = 256</code> (8-bit bytes) is the sweet spot for LSD Radix Sort on modern CPUs: the
-                256-entry count histogram fits cleanly inside 1 KB of L1 data cache, and bit-masking{' '}
-                <code>(x &gt;&gt; shift) &amp; 0xFF</code> eliminates expensive integer division!
+                How can an algorithm beat the <MathFormula tex="\Omega(n \log n)" /> barrier we just proved? Only by
+                breaking the proof’s assumption! Instead of treating keys as opaque boxes you can only compare two at a
+                time, imagine grading 100 quiz papers scored from 0 to 10: you simply make tally marks in eleven buckets
+                labeled <code>0..10</code> and read them back in order. You never compared two papers head-to-head.
+              </p>
+              <p>
+                That everyday trick is <strong>Counting Sort</strong>, running in <MathFormula tex="\Theta(n + k)" />{' '}
+                time where <MathFormula tex="k" /> is the range of integer keys. To keep equal keys in their original
+                order (stability), compute prefix sums over the counts and walk the input array backward while placing
+                elements. When <MathFormula tex="k" /> is huge—like 32-bit integers—<strong>LSD Radix Sort</strong>{' '}
+                applies Counting Sort one byte (8 bits, base 256) at a time from least-significant to most-significant
+                byte, finishing in just four passes!
+              </p>
+              <p>
+                Keep the trade-offs in mind: Counting Sort wastes memory if <MathFormula tex="k \gg n" />, the
+                256-entry histogram of byte-wise Radix Sort fits snugly in 1 KB of L1 CPU cache, and{' '}
+                <strong>Bucket Sort</strong> only hits expected <MathFormula tex="O(n)" /> when keys are spread evenly.
+                Next, let us see how real standard libraries blend these sorting ideas into production hybrids.
               </p>
             </>
           ),
@@ -1174,10 +1563,24 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                When stability is required (Python <code>list.sort()</code>, Java <code>Arrays.sort(Object[])</code>,
-                Rust <code>driftsort</code>), Timsort scans for already-sorted ascending or strictly descending{' '}
-                <strong>natural runs</strong>, extends short runs with binary Insertion Sort, and merges balanced run
-                lengths with a galloping exponential-search optimization.
+                Textbook courses teach Insertion Sort, Quicksort, MergeSort, and Heapsort as separate chapters. Real
+                standard libraries combine them because no single algorithm wins on every input shape and hardware
+                cache size. Walk through the four highlighted steps of Rust-style <code>pdqsort</code> above to see how
+                cleanly the pieces cooperate.
+              </p>
+              <p>
+                Small subarrays of 24 elements or fewer drop directly into Insertion Sort, where zero recursion and
+                sequential L1 cache access beat every divide-and-conquer overhead. For larger chunks, Quicksort runs
+                the fast path—guided by a median-of-3 or Tukey ninther pivot and a pattern-breaking shuffle whenever a
+                split looks skewed. If too many bad splits happen anyway (exhausting the budget <code>bad</code>),
+                Heapsort steps in as an ironclad <MathFormula tex="O(n \log n)" /> worst-case backstop.
+              </p>
+              <p>
+                When stability is required—such as Python’s <code>list.sort()</code> or Java’s object sort—{' '}
+                <strong>Timsort</strong> plays the same hybrid game around MergeSort: it detects already-sorted{' '}
+                <strong>natural runs</strong> in real data, extends short runs using binary Insertion Sort, and merges
+                balanced run lengths with galloping search. Now let us pivot from ordering arrays to finding targets
+                inside them via overflow-safe Binary Search.
               </p>
             </>
           ),
@@ -1248,9 +1651,25 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                With <code>lower_bound(target)</code> and <code>upper_bound(target)</code>, counting occurrences of{' '}
-                <code>target</code> in a sorted array takes <MathFormula tex="O(\log n)" /> via{' '}
-                <code>upper_bound(target) - lower_bound(target)</code>.
+                Binary search looks deceptively simple—just cut the search range in half!—yet off-by-one infinite loops
+                and signed integer overflows plagued real standard libraries for decades. The clean cure is to commit
+                to one exact interval convention: the <strong>half-open interval</strong> <code>[lo, hi)</code>, meaning
+                <code>lo</code> is included and <code>hi</code> is excluded.
+              </p>
+              <p>
+                Notice why <code>hi = n</code> (not <code>n - 1</code>) works so well: it never underflows when an
+                array is empty (<code>n == 0</code>), and it naturally represents “insert at the very end” when{' '}
+                <code>target</code> is larger than every element. Inside the loop,{' '}
+                <code>lo + (hi - lo) / 2</code> guarantees the midpoint stays strictly below <code>hi</code> without
+                risking <code>(lo + hi)</code> integer overflow.
+              </p>
+              <p>
+                Every iteration maintains one promise: indices strictly below <code>lo</code> are too small, and indices
+                at or above <code>hi</code> are large enough. When the loop stops with <code>lo == hi</code>, that
+                single point is the exact answer (<code>lower_bound</code>). Changing <code>&lt;</code> to{' '}
+                <code>&lt;=</code> gives <code>upper_bound</code>, letting you count duplicates in{' '}
+                <MathFormula tex="O(\log n)" />. Next, let us trace this exact loop step by step on an 8-element
+                array so you can verify the invariant by hand.
               </p>
             </>
           ),
@@ -1260,6 +1679,99 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
               authors: 'Bloch, J.',
               venue: 'Google Research Blog',
               year: 2006,
+            },
+          ],
+        },
+        {
+          id: 'binary-search-8-element-trace',
+          title: 'Worked Trace: Half-Open [lo, hi) Binary Search on 8 Elements',
+          subtitle: 'Watching lo, mid, and hi shrink [0, 8) step by step until lo == hi',
+          tag: 'Internals · Concrete Trace',
+          fragments: 0,
+          takeaway:
+            'Because lo <= mid < hi holds on every iteration, updating lo = mid + 1 or hi = mid always shrinks the window [lo, hi) and converges cleanly to the first index with a[i] >= target.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StateTrace
+                title="lower_bound on a = [3, 7, 11, 15, 22, 29, 34, 41]  (n = 8, target = 22)"
+                columns={['Step', 'Window & Midpoint', 'Decision']}
+                steps={[
+                  {
+                    label: 'Iter 1',
+                    summary: 'lo=0, hi=8 -> mid = 0 + (8-0)/2 = 4. Compare a[4]=22 < 22? FALSE -> keep mid as candidate (hi=4).',
+                    state: {
+                      activeWindow: '[0, 8)  ->  3, 7, 11, 15, 22, 29, 34, 41',
+                      midCheck: 'mid = 4, a[4] = 22  (22 < 22 is FALSE)',
+                      update: 'hi = mid = 4   (search [0, 4); discard 5..7, keep 4 as boundary)',
+                    },
+                  },
+                  {
+                    label: 'Iter 2',
+                    summary: 'lo=0, hi=4 -> mid = 0 + (4-0)/2 = 2. Compare a[2]=11 < 22? TRUE -> push lo past mid (lo=3).',
+                    state: {
+                      activeWindow: '[0, 4)  ->  3, 7, 11, 15',
+                      midCheck: 'mid = 2, a[2] = 11  (11 < 22 is TRUE)',
+                      update: 'lo = mid + 1 = 3   (discard indices 0..2)',
+                    },
+                  },
+                  {
+                    label: 'Iter 3',
+                    summary: 'lo=3, hi=4 -> mid = 3 + (4-3)/2 = 3. Compare a[3]=15 < 22? TRUE -> push lo past mid (lo=4).',
+                    state: {
+                      activeWindow: '[3, 4)  ->  15',
+                      midCheck: 'mid = 3, a[3] = 15  (15 < 22 is TRUE)',
+                      update: 'lo = mid + 1 = 4   (discard index 3)',
+                    },
+                  },
+                  {
+                    label: 'Done',
+                    summary: 'Loop condition lo < hi is FALSE (4 < 4). Return lo = 4, where a[4] = 22!',
+                    status: 'ok',
+                    state: {
+                      activeWindow: '[4, 4)  ->  empty, converged!',
+                      midCheck: 'Indices < 4 are all < 22; index 4 is >= 22',
+                      update: 'return 4  (exact match: a[4] = 22)',
+                    },
+                  },
+                ]}
+              />
+              <Callout kind="invariant" title="What If target = 20 (Missing from the Array)?">
+                Trace the exact same steps for <code>target = 20</code>: <code>a[4] = 22 &gt;= 20</code> sets{' '}
+                <code>hi = 4</code>, <code>a[2] = 11 &lt; 20</code> sets <code>lo = 3</code>, and{' '}
+                <code>a[3] = 15 &lt; 20</code> sets <code>lo = 4</code>. The loop still terminates with{' '}
+                <code>lo = 4</code>—the exact sorted <strong>insertion point</strong> where <code>20</code> belongs!
+              </Callout>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice something subtle in Iteration 1 above that surprises almost everyone the first time they trace{' '}
+                <code>lower_bound</code>: we actually <em>landed directly on</em> <code>a[4] = 22</code> on the very
+                first probe—and we still kept looping! Why? Because <code>lower_bound</code> does not merely look for{' '}
+                <em>any</em> copy of <code>22</code>; it finds the <strong>first</strong> (leftmost) index where{' '}
+                <code>a[i] &gt;= 22</code>.
+              </p>
+              <p>
+                If there had been another <code>22</code> hiding at index <code>3</code>, returning early would have
+                missed it. By setting <code>hi = mid = 4</code> instead of returning immediately, we keep checking the
+                left half <code>[0, 4)</code> until the window closes down to a single boundary. Every probe strictly
+                shrinks <code>hi - lo</code>: from 8 to 4, then 1, then 0—just 3 comparisons total for an 8-element
+                array (<MathFormula tex="\log_2 8 = 3" />).
+              </p>
+              <p>
+                Even better, if <code>target = 20</code> is missing, the identical loop returns index <code>4</code>—the
+                exact slot where <code>20</code> should be inserted to keep the array sorted. That boundary-finding
+                power sets up one of the most versatile tricks in engineering: Parametric Search.
+              </p>
+            </>
+          ),
+          references: [
+            {
+              label: 'Programming Pearls (2nd ed.), Column 4: Writing Correct Programs',
+              authors: 'Bentley, J.',
+              venue: 'Addison-Wesley',
+              year: 2000,
             },
           ],
         },
@@ -1301,9 +1813,25 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Parametric search is one of the highest-leverage algorithmic patterns in systems engineering: disk-rate
-                throttling, shard-partition minimax balancing, and memory-budgeted query planning all reduce to greedy
-                linear feasibility checks wrapped in binary search.
+                Notice how <code>lower_bound</code> never actually needed a physical array stored in RAM—it only needed
+                a yes/no question whose answers switch cleanly from <code>FALSE</code> to <code>TRUE</code> once and
+                stay <code>TRUE</code> forever. That realization unlocks <strong>Parametric Search</strong> (often
+                called “binary search on the answer”).
+              </p>
+              <p>
+                In the capacity-sizing diagram above, imagine testing candidate server capacities{' '}
+                <code>C = 10, 20, ..., 70</code>. Too little capacity misses the latency target (<code>FALSE</code>);
+                once capacity hits <code>40</code>, it meets the target (<code>TRUE</code>)—and giving the cluster even
+                more capacity certainly still meets it. Instead of trying every possible integer capacity one by one,
+                we run the exact same half-open <code>[lo, hi)</code> loop over the answer range and call a fast greedy{' '}
+                <code>feasible(mid)</code> checker each step.
+              </p>
+              <p>
+                That converts hard minimax optimization problems—balancing batch shards across workers, tuning rate
+                limits, or sizing disk bandwidth—into an <MathFormula tex="O(N \log U)" /> loop where{' '}
+                <MathFormula tex="U" /> is the capacity range. Remember the floating-point pitfall when searching real
+                numbers: run a fixed count of ~80 iterations rather than checking <code>hi - lo &gt; eps</code>, which
+                can hang forever at large magnitudes. Let us wrap up Topic 1.1 with a diagnostic check.
               </p>
             </>
           ),
@@ -1357,8 +1885,9 @@ export const asymptoticsSortingBinarySearchTopic: Topic = {
           notes: (
             <>
               <p>
-                Real-world systems like <code>ska_sort</code> and ClickHouse integer radix sorts use 8-bit or 11-bit
-                radix passes to outperform comparison-based <code>std::sort</code> by 2–4x on large integer columns.
+                Compare the key universe size (<MathFormula tex="2^{32}" /> possible IPv4 addresses) against the batch
+                size (<MathFormula tex="2 \times 10^7" /> items) and think about both memory footprint and real-world
+                key skew before locking in your answer.
               </p>
             </>
           ),

@@ -9,6 +9,86 @@ import {
 } from '@/primitives';
 import { EntropyKlDivergenceLab } from './labs/EntropyKlDivergenceLab';
 
+function KlBinaryOnRampSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 218"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Worked binary example comparing true distribution P=[0.9, 0.1] and model Q=[0.5, 0.5] to show Cross-Entropy H(P,Q) and asymmetric KL divergences D_KL(P||Q)=0.531 bits versus D_KL(Q||P)=0.737 bits"
+    >
+      {/* Left Card: Distributions & Pointwise Bit Lengths */}
+      <rect x="14" y="10" width="376" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="30" y="32" fontSize="11.6" fontWeight="700" fill="var(--accent)">
+        A. Biased Coin P vs. Fair-Coin Guess Q
+      </text>
+      <text x="30" y="49" fontSize="9.6" fill="var(--text-muted)">
+        True PMF P = [0.90, 0.10] · Model guess Q = [0.50, 0.50]
+      </text>
+
+      {/* Heads row */}
+      <rect x="30" y="64" width="344" height="58" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="44" y="84" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Heads (p = 0.90, q = 0.50)
+      </text>
+      <text x="44" y="102" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        -log₂p = 0.152b · -log₂q = 1.000b
+      </text>
+      <text x="44" y="116" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        log₂(p/q) = +0.848b · log₂(q/p) = -0.848b
+      </text>
+
+      {/* Tails row */}
+      <rect x="30" y="132" width="344" height="58" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="44" y="152" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        Tails (p = 0.10, q = 0.50)
+      </text>
+      <text x="44" y="170" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        -log₂p = 3.322b · -log₂q = 1.000b
+      </text>
+      <text x="44" y="184" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        log₂(p/q) = -2.322b · log₂(q/p) = +2.322b
+      </text>
+
+      {/* Right Card: Worked Arithmetic Showing Asymmetry */}
+      <rect x="404" y="10" width="402" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="420" y="32" fontSize="11.6" fontWeight="700" fill="var(--warn)">
+        B. Worked Bit Arithmetic: Order Matters!
+      </text>
+      <text x="420" y="49" fontSize="9.6" fill="var(--text-muted)">
+        Weighting the same log-ratio by P vs. Q gives different numbers
+      </text>
+
+      {/* H(P) and H(P, Q) */}
+      <rect x="420" y="62" width="370" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="434" y="79" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        H(P) = 0.9(0.152) + 0.1(3.322) = 0.469 bits
+      </text>
+      <text x="434" y="95" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        H(P, Q) = 0.9(1.000) + 0.1(1.000) = 1.000 bit
+      </text>
+
+      {/* Forward KL */}
+      <rect x="420" y="110" width="370" height="40" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="434" y="127" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        D_KL(P || Q) = 0.9(+0.848) + 0.1(-2.322)
+      </text>
+      <text x="434" y="143" fontSize="9.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        = +0.763 - 0.232 = 0.531 bits (= 1.000 - 0.469)
+      </text>
+
+      {/* Reverse KL */}
+      <rect x="420" y="158" width="370" height="40" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="434" y="175" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        D_KL(Q || P) = 0.5(-0.848) + 0.5(+2.322)
+      </text>
+      <text x="434" y="191" fontSize="9.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        = -0.424 + 1.161 = 0.737 bits ≠ 0.531 bits!
+      </text>
+    </svg>
+  );
+}
+
 function KlCodePenaltySvg() {
   return (
     <svg
@@ -34,16 +114,16 @@ function KlCodePenaltySvg() {
       ].map((r) => (
         <g key={r.sym}>
           <rect x="30" y={r.y} width="358" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
-          <text x="42" y={r.y + 16} fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x="42" y={r.y + 16} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {r.sym}
           </text>
-          <text x="176" y={r.y + 16} fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--accent)">
+          <text x="158" y={r.y + 16} fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--accent)">
             -log₂p: {r.opt}
           </text>
-          <text x="258" y={r.y + 16} fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--teal)">
+          <text x="246" y={r.y + 16} fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--teal)">
             -log₂q: {r.mod}
           </text>
-          <text x="344" y={r.y + 16} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill={r.tone}>
+          <text x="340" y={r.y + 16} fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill={r.tone}>
             {r.diff}
           </text>
         </g>
@@ -54,24 +134,24 @@ function KlCodePenaltySvg() {
       <text x="434" y="32" fontSize="11.8" fontWeight="700" fill="var(--warn)">
         B. Cross-Entropy = Entropy + KL Penalty
       </text>
-      <text x="434" y="49" fontSize="9.8" fill="var(--text-muted)">
-        Averaged over P, under-allocating A outweighs saving on C and D
+      <text x="434" y="49" fontSize="9.6" fill="var(--text-muted)">
+        0.5(+1) + 0.25(0) + 0.125(-1) + 0.125(-1) = +0.250 bits
       </text>
 
       {/* Stacked bar */}
-      <rect x="434" y="72" width="308" height="42" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="588" y="90" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="434" y="72" width="298" height="42" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="583" y="90" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         H(P) = 1.750 bits
       </text>
-      <text x="588" y="105" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="583" y="105" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
         irreducible source floor
       </text>
 
-      <rect x="744" y="72" width="46" height="42" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="767" y="90" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="734" y="72" width="56" height="42" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="762" y="90" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         +0.25
       </text>
-      <text x="767" y="105" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--warn)">
+      <text x="762" y="105" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--warn)">
         KL
       </text>
 
@@ -80,8 +160,8 @@ function KlCodePenaltySvg() {
       <text x="612" y="149" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         H(P, Q) = H(P) + D_KL(P || Q) = 2.000 bits
       </text>
-      <text x="612" y="169" textAnchor="middle" fontSize="9.6" fill="var(--text-secondary)">
-        Minimizing Cross-Entropy over Q equals minimizing D_KL(P || Q) ≥ 0
+      <text x="612" y="169" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
+        Note: D_KL(Q || P) = 0.250 here too (special dyadic coincidence)
       </text>
     </svg>
   );
@@ -191,38 +271,38 @@ function MutualInformationVennSvg() {
         A. Information Diagram (2 Variables)
       </text>
 
-      {/* Circle X (cx=184, cy=114, r=68) and Circle Y (cx=282, cy=114, r=68) */}
-      <circle cx="184" cy="114" r="68" fill="var(--accent-soft)" fillOpacity="0.65" stroke="var(--accent)" strokeWidth="2" />
-      <circle cx="282" cy="114" r="68" fill="var(--teal-soft)" fillOpacity="0.65" stroke="var(--teal)" strokeWidth="2" />
+      {/* Circle X and Circle Y */}
+      <circle cx="176" cy="118" r="62" fill="var(--accent-soft)" fillOpacity="0.65" stroke="var(--accent)" strokeWidth="2" />
+      <circle cx="290" cy="118" r="62" fill="var(--teal-soft)" fillOpacity="0.65" stroke="var(--teal)" strokeWidth="2" />
 
       {/* Top Labels clear of circles */}
-      <text x="150" y="44" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="150" y="48" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         H(X)
       </text>
-      <text x="316" y="44" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="316" y="48" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         H(Y)
       </text>
 
       {/* Inside regions */}
-      <text x="150" y="112" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="148" y="116" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         H(X | Y)
       </text>
-      <text x="150" y="126" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+      <text x="148" y="130" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
         unique X
       </text>
 
-      <rect x="206" y="96" width="54" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="233" y="113" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="201" y="100" width="64" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="233" y="117" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         I(X;Y)
       </text>
-      <text x="233" y="126" textAnchor="middle" fontSize="8.4" fontWeight="600" fill="var(--ok)">
+      <text x="233" y="130" textAnchor="middle" fontSize="8.4" fontWeight="600" fill="var(--ok)">
         shared
       </text>
 
-      <text x="316" y="112" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="318" y="116" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         H(Y | X)
       </text>
-      <text x="316" y="126" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
+      <text x="318" y="130" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
         unique Y
       </text>
 
@@ -252,6 +332,101 @@ function MutualInformationVennSvg() {
           </text>
         </g>
       ))}
+    </svg>
+  );
+}
+
+function BscMutualInfoWorkedSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 212"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Worked 4-outcome binary symmetric channel with 25 percent flip noise computing H(X), H(Y), H(Y|X), H(X,Y), and Mutual Information I(X;Y)=0.189 bits"
+    >
+      {/* Left Card: 2x2 Joint Table */}
+      <rect x="14" y="10" width="386" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="30" y="32" fontSize="11.6" fontWeight="700" fill="var(--accent)">
+        A. Noisy Binary Channel (25% Flip Rate)
+      </text>
+      <text x="30" y="49" fontSize="9.6" fill="var(--text-muted)">
+        {'Fair input X ∈ {0, 1}; output Y equals X with prob 0.75'}
+      </text>
+
+      <text x="146" y="72" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Y = 0
+      </text>
+      <text x="236" y="72" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Y = 1
+      </text>
+      <text x="330" y="72" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        H(Y | X=x)
+      </text>
+
+      <text x="54" y="104" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        X = 0
+      </text>
+      <rect x="106" y="82" width="80" height="34" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="146" y="103" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        0.375
+      </text>
+      <rect x="196" y="82" width="80" height="34" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="236" y="103" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        0.125
+      </text>
+      <text x="330" y="103" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        0.811 bits
+      </text>
+
+      <text x="54" y="144" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        X = 1
+      </text>
+      <rect x="106" y="122" width="80" height="34" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="146" y="143" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        0.125
+      </text>
+      <rect x="196" y="122" width="80" height="34" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="236" y="143" textAnchor="middle" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        0.375
+      </text>
+      <text x="330" y="143" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        0.811 bits
+      </text>
+
+      <rect x="30" y="164" width="354" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="207" y="182" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Independent baseline P_X ⊗ P_Y = [0.25, 0.25, 0.25, 0.25]
+      </text>
+
+      {/* Right Card: Exact Two-Way Calculation */}
+      <rect x="416" y="10" width="390" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="432" y="32" fontSize="11.6" fontWeight="700" fill="var(--ok)">
+        B. Compute I(X; Y) Two Ways (Exact Match)
+      </text>
+
+      <rect x="432" y="48" width="358" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="446" y="66" fontSize="9.5" fontWeight="700" fill="var(--accent)">
+        Method 1 — Entropy Subtraction
+      </text>
+      <text x="446" y="83" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        H(Y) - H(Y|X) = 1.000 - 0.811 = 0.189 bits
+      </text>
+
+      <rect x="432" y="100" width="358" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="446" y="118" fontSize="9.5" fontWeight="700" fill="var(--ok)">
+        Method 2 — KL Divergence From Independence
+      </text>
+      <text x="446" y="135" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        2(0.375)log₂1.5 + 2(0.125)log₂0.5 = 0.439 - 0.250 = 0.189b
+      </text>
+
+      <rect x="432" y="152" width="358" height="40" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="611" y="169" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        Extremes: 50% flip ⇒ I = 0.000 · 0% flip ⇒ I = 1.000
+      </text>
+      <text x="611" y="184" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        Joint H(X,Y) = 1.000 + 0.811 = 1.811 bits
+      </text>
     </svg>
   );
 }
@@ -346,6 +521,87 @@ export const klDivergenceAndMutualInfoTopic: Topic = {
       ],
       slides: [
         {
+          id: 'kl-divergence-on-ramp',
+          title: 'First Principles: Comparing Two Distributions With KL Divergence',
+          subtitle: 'Plain-English definition, Cross-Entropy, and a worked binary calculation proving D_KL(P || Q) ≠ D_KL(Q || P)',
+          tag: 'Concept · Opening On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Kullback–Leibler (KL) divergence D_KL(P || Q) measures the average extra bits paid when true distribution P is modeled by Q. Swapping P and Q changes the weighting, so D_KL(P || Q) ≠ D_KL(Q || P) in general.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <KlBinaryOnRampSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Plain-English Definitions</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Recalling Section 2.1, surprisal is <MathFormula tex="-\log_2 p(x)" /> bits and entropy{' '}
+                      <MathFormula tex="H(P) = \sum_x p(x)(-\log_2 p(x))" /> is its true average.{' '}
+                      <strong>Cross-Entropy</strong> <MathFormula tex="H(P, Q) = \sum_x p(x)(-\log_2 q(x))" /> averages
+                      a model’s predicted bit lengths <MathFormula tex="-\log_2 q(x)" /> over true samples{' '}
+                      <MathFormula tex="x \sim P" />.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. KL Divergence = Extra Bits &amp; Asymmetry
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <strong>KL divergence</strong>{' '}
+                      <MathFormula tex="D_{\mathrm{KL}}(P \| Q) = H(P, Q) - H(P) = \sum_x p(x)\log_2\frac{p(x)}{q(x)}" />{' '}
+                      measures the wasted bits caused by assuming <MathFormula tex="Q" /> instead of{' '}
+                      <MathFormula tex="P" />. Because the average weights errors by <MathFormula tex="P" /> (not{' '}
+                      <MathFormula tex="Q" />), our biased coin above gives{' '}
+                      <MathFormula tex="0.531 \neq 0.737\text{ bits}" />.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Section 2.1 answered how many bits a source requires when you know its <em>exact</em> probability
+                distribution <MathFormula tex="P" />. In real engineering, you almost never know <MathFormula tex="P" />:
+                your compressor, forecast, or Machine Learning (ML) model uses an approximation <MathFormula tex="Q" />{' '}
+                instead. To measure how costly that mistake is, we compare two quantities: <strong>Cross-Entropy</strong>{' '}
+                <MathFormula tex="H(P, Q)" /> (the average bit length you actually pay under <MathFormula tex="Q" />)
+                and <strong>Kullback–Leibler (KL) divergence</strong> <MathFormula tex="D_{\mathrm{KL}}(P \| Q)" />{' '}
+                (only the excess bits above the optimal floor <MathFormula tex="H(P)" />).
+              </p>
+              <p>
+                Work through the biased-coin example in the diagram step by step. The true coin lands Heads 90% of the
+                time (<MathFormula tex="P = [0.90, 0.10]" />), so its true entropy is just{' '}
+                <MathFormula tex="H(P) = 0.469\text{ bits}" />. If you mistakenly treat it as a fair coin (
+                <MathFormula tex="Q = [0.50, 0.50]" />), every flip is billed <MathFormula tex="1.000\text{ bit}" />,
+                giving Cross-Entropy <MathFormula tex="H(P, Q) = 1.000\text{ bit}" /> and KL penalty{' '}
+                <MathFormula tex="1.000 - 0.469 = 0.531\text{ bits}" />.
+              </p>
+              <p>
+                Now flip the order in Panel B to see why KL divergence is <em>not</em> a symmetric distance. The raw
+                log-ratios merely change sign (<MathFormula tex="\pm 0.848" /> and <MathFormula tex="\mp 2.322" />),
+                yet weighting them by the flat distribution <MathFormula tex="Q = [0.50, 0.50]" /> gives heavy weight
+                to the large <MathFormula tex="+2.322\text{ bit}" /> term on Tails, producing{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(Q \| P) = 0.737\text{ bits} \neq 0.531\text{ bits}" />. Next, we
+                apply this exact decomposition to a 4-symbol coding problem.
+              </p>
+            </>
+          ),
+          terms: ['Kullback–Leibler (KL) Divergence', 'Cross-Entropy H(P, Q)'],
+          references: [
+            {
+              label: 'On Information and Sufficiency',
+              authors: 'Kullback, S. & Leibler, R. A.',
+              venue: 'The Annals of Mathematical Statistics, 22(1), pp. 79–86',
+              year: 1951,
+            },
+          ],
+        },
+        {
           id: 'kl-divergence-relative-entropy',
           title: 'Kullback–Leibler (KL) Divergence: Excess Bits From Model Mismatch',
           subtitle: 'What happens when a source follows true PMF P, but we compress or predict using model Q?',
@@ -387,17 +643,30 @@ export const klDivergenceAndMutualInfoTopic: Topic = {
           notes: (
             <>
               <p>
-                Kullback and Leibler (1951) introduced <MathFormula tex="D_{\mathrm{KL}}(P \| Q)" /> (also called{' '}
-                <strong>relative entropy</strong>) as the directed divergence from prior/model <MathFormula tex="Q" />{' '}
-                to true distribution <MathFormula tex="P" />. Notice the double bar <MathFormula tex="P \| Q" />: order
-                matters!
+                Kullback and Leibler (1951) called <MathFormula tex="D_{\mathrm{KL}}(P \| Q)" />{' '}
+                <strong>relative entropy</strong> because it measures entropy relative to a reference model{' '}
+                <MathFormula tex="Q" />. Extending our binary coin example to a 4-symbol telemetry source makes the
+                coding trade-off tangible. In Panel A, the true distribution{' '}
+                <MathFormula tex="P = [0.50, 0.25, 0.125, 0.125]" /> warrants optimal lengths of 1, 2, 3, and 3 bits,
+                while a flat uniform model <MathFormula tex="Q = [0.25, 0.25, 0.25, 0.25]" /> assigns 2 bits to every
+                symbol.
               </p>
               <p>
-                In compression terms, if you build an optimal code for distribution <MathFormula tex="Q" /> (assigning
-                code length <MathFormula tex="-\log_2 q(x)" /> bits to symbol <MathFormula tex="x" />) and feed it data
-                drawn from <MathFormula tex="P" />, your average code length is <MathFormula tex="H(P, Q)" /> bits,
-                wasting exactly <MathFormula tex="D_{\mathrm{KL}}(P \| Q)" /> extra bits per symbol over Shannon’s floor{' '}
-                <MathFormula tex="H(P)" />.
+                Look at the rightmost column: using <MathFormula tex="Q" /> wastes <MathFormula tex="+1.0\text{ bit}" />{' '}
+                on the frequent symbol <code>A</code> and saves <MathFormula tex="1.0\text{ bit}" /> on each of the rare
+                symbols <code>C</code> and <code>D</code>. Because <code>A</code> arrives half the time while{' '}
+                <code>C</code> and <code>D</code> together arrive only a quarter of the time, the weighted average is{' '}
+                <MathFormula tex="0.5(+1) + 0.25(0) + 0.125(-1) + 0.125(-1) = +0.250\text{ bits}" />. Panel B visualizes
+                this exact split: <MathFormula tex="H(P, Q) = 1.750 + 0.250 = 2.000\text{ bits}" />.
+              </p>
+              <p>
+                One subtle note on this particular example: reversing the order gives{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(Q \| P) = 0.250\text{ bits}" /> too, solely as an arithmetic
+                coincidence of these dyadic powers of two—never assume symmetry in general! Notice also the support rule
+                when <MathFormula tex="q(x) = 0" />: if <MathFormula tex="p(x) &gt; 0" />, assigning zero probability
+                leaves no codeword for <MathFormula tex="x" />, driving the penalty to{' '}
+                <MathFormula tex="+\infty" />. Next, we prove that <MathFormula tex="D_{\mathrm{KL}}(P \| Q)" /> can
+                never be negative.
               </p>
             </>
           ),
@@ -444,23 +713,28 @@ export const klDivergenceAndMutualInfoTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how powerful Gibbs’ Inequality is as a master lemma—three foundational theorems drop out
-                immediately as corollaries:
+                Could a clever model <MathFormula tex="Q" /> ever shave a few bits <em>below</em>{' '}
+                <MathFormula tex="H(P)" /> by guessing slightly shorter codes for common events and longer codes for
+                rare ones? <strong>Gibbs’ Inequality</strong> proves the answer is no: averaging over the true source{' '}
+                <MathFormula tex="P" />, <MathFormula tex="D_{\mathrm{KL}}(P \| Q) \ge 0" /> always, with zero if and
+                only if <MathFormula tex="Q = P" /> everywhere.
               </p>
-              <ul>
-                <li>
-                  <strong>Cross-Entropy Floor:</strong> <MathFormula tex="H(P, Q) = H(P) + D_{\mathrm{KL}}(P \| Q) \ge H(P)" />.
-                </li>
-                <li>
-                  <strong>Uniform Maximum Entropy:</strong> Choosing <MathFormula tex="Q = U" /> (uniform) gives{' '}
-                  <MathFormula tex="D_{\mathrm{KL}}(P \| U) = \log_2 |\mathcal{X}| - H(P) \ge 0 \implies H(P) \le \log_2 |\mathcal{X}|" />.
-                </li>
-                <li>
-                  <strong>Mutual Information Non-Negativity:</strong> Setting <MathFormula tex="P = P_{XY}" /> and{' '}
-                  <MathFormula tex="Q = P_X \otimes P_Y" /> proves <MathFormula tex="I(X; Y) \ge 0" /> and therefore{' '}
-                  <MathFormula tex="H(Y \mid X) \le H(Y)" />!
-                </li>
-              </ul>
+              <p>
+                Follow the three steps above: first flip the sign so the ratio reads{' '}
+                <MathFormula tex="q(x)/p(x)" /> inside the logarithm. Next, apply <strong>Jensen’s inequality</strong>{' '}
+                (recalling from Section 2.1 that because <MathFormula tex="\log_2" /> bends strictly downward, the
+                average of logs never exceeds the log of the average). Finally, the <MathFormula tex="p(x)" /> terms
+                cancel cleanly inside the sum, leaving <MathFormula tex="\sum_{x \in A} q(x) \le 1" /> whose base-2
+                logarithm is at most <MathFormula tex="0" />. Flipping the sign back completes the proof.
+              </p>
+              <p>
+                Three major theorems fall out immediately as one-line corollaries: Cross-Entropy obeys{' '}
+                <MathFormula tex="H(P, Q) \ge H(P)" />; plugging in uniform <MathFormula tex="Q = U" /> recovers{' '}
+                <MathFormula tex="H(P) \le \log_2 |\mathcal{X}|" />; and comparing a joint distribution{' '}
+                <MathFormula tex="P_{XY}" /> to independent <MathFormula tex="P_X \otimes P_Y" /> proves Mutual
+                Information is non-negative and conditioning reduces entropy. Next, we examine what KL’s asymmetry does
+                to optimization geometry.
+              </p>
             </>
           ),
           terms: ["Gibbs' Inequality"],
@@ -513,9 +787,27 @@ export const klDivergenceAndMutualInfoTopic: Topic = {
           notes: (
             <>
               <p>
-                A true mathematical metric <MathFormula tex="d(P, Q)" /> must satisfy non-negativity, identity of
-                indiscernibles, <strong>symmetry</strong> (<MathFormula tex="d(P, Q) = d(Q, P)" />), and the{' '}
-                <strong>triangle inequality</strong>. KL divergence fails BOTH symmetry and the triangle inequality!
+                Earlier we saw numerically that <MathFormula tex="D_{\mathrm{KL}}(P \| Q)" /> and{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(Q \| P)" /> can disagree. A true mathematical distance metric must
+                be symmetric and obey the triangle inequality, and KL divergence violates <em>both</em>. In real Machine
+                Learning (ML), choosing which argument goes first completely changes what a limited model{' '}
+                <MathFormula tex="Q" /> learns when fitting a complex, multi-peaked true distribution{' '}
+                <MathFormula tex="P" />.
+              </p>
+              <p>
+                Panel A shows <strong>Forward KL</strong> <MathFormula tex="D_{\mathrm{KL}}(P \| Q)" />, which weights
+                every point by <MathFormula tex="P(x)" />. Wherever the true data has mass,{' '}
+                <MathFormula tex="Q(x)" /> cannot collapse to zero without blowing the loss up to{' '}
+                <MathFormula tex="+\infty" />. A single-bell model therefore stretches wide to cover both modes—even if
+                that puts unwanted probability mass in the empty valley between them. This is the exact objective of
+                supervised Cross-Entropy training.
+              </p>
+              <p>
+                Panel B flips the arguments to <strong>Reverse KL</strong> <MathFormula tex="D_{\mathrm{KL}}(Q \| P)" />,
+                which weights errors by <MathFormula tex="Q(x)" />. Setting <MathFormula tex="Q(x) \approx 0" /> in the
+                valley or on the second peak costs nothing, so the optimizer locks tightly onto one sharp mode and
+                quietly drops the other. That mode-seeking trade-off powers Variational Inference and Reinforcement
+                Learning from Human Feedback (RLHF). Next, we translate Cross-Entropy into numerically stable code.
               </p>
               <Callout kind="invariant" title="Symmetric Alternatives: Jensen–Shannon (JS) Divergence">
                 When you need a symmetric bounded divergence, use the <strong>Jensen–Shannon (JS) Divergence</strong>:{' '}
@@ -536,11 +828,20 @@ export const klDivergenceAndMutualInfoTopic: Topic = {
           takeaway:
             'Minimizing empirical Cross-Entropy equals Maximum Likelihood Estimation (MLE) and Forward KL minimization; production kernels fuse Log-Sum-Exp (LSE) to prevent 16-bit Floating Point (FP16) overflow.',
           visual: (
-            <CodeWalkthrough
-              title="Numerically Stable Cross-Entropy via Log-Sum-Exp (LSE) in Python"
-              filename="stable_cross_entropy.py"
-              language="python"
-              code={`import math
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ padding: '0.5rem 0.78rem' }}>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>Quick terms:</strong> <strong>Logits</strong> (<MathFormula tex="z" />) are a neural layer’s
+                  raw unnormalized scores; <strong>softmax</strong> converts logits into probabilities{' '}
+                  <MathFormula tex="q_i = e^{z_i} / \sum_j e^{z_j}" />. <strong>FP16/FP32</strong> are 16-bit and 32-bit
+                  IEEE-754 floating-point formats; <strong>MLE</strong> picks parameters maximizing dataset probability.
+                </p>
+              </div>
+              <CodeWalkthrough
+                title="Numerically Stable Cross-Entropy via Log-Sum-Exp (LSE) in Python"
+                filename="stable_cross_entropy.py"
+                language="python"
+                code={`import math
 
 def naive_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
     # DANGEROUS in FP16 (max ~ 65504) if any logit > 11.09, or FP32 if > 88.72!
@@ -554,47 +855,57 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
     sum_exp = sum(math.exp(z - m) for z in logits)
     log_z = m + math.log(sum_exp)       # Log-Sum-Exp (LSE) normalization
     return log_z - logits[target_idx]   # -log q_theta(y | x) in nats`}
-              steps={[
-                {
-                  title: '1. Why Naive Softmax Explodes in Half Precision',
-                  lines: [3, 4, 5, 6, 7],
-                  tag: 'Overflow Pitfall',
-                  explanation:
-                    'In 16-bit Floating Point (FP16), exp(12) = 162,754 overflows to +inf, producing inf / inf = NaN! Even in FP32, exp(89) overflows.',
-                },
-                {
-                  title: '2. Shift-Invariance Trick (z - max(z))',
-                  lines: [9, 10, 11, 12],
-                  tag: 'Log-Sum-Exp (LSE)',
-                  explanation:
-                    'Factoring out e^m ensures every exponent z - m ≤ 0, so exp(z - m) ∈ (0, 1] can NEVER overflow, and at least one term equals exp(0) = 1 so sum_exp ≥ 1 (no division by zero!).',
-                },
-                {
-                  title: '3. Fused Log-Softmax Cancels exp/log Round-Trip',
-                  lines: [13, 14],
-                  tag: 'Production Loss',
-                  explanation:
-                    'Computing log_z - logits[target_idx] directly avoids underflowing small target probabilities to 0 before taking -log(0) = +inf.',
-                },
-              ]}
-            />
+                steps={[
+                  {
+                    title: '1. Why Naive Softmax Explodes in Half Precision',
+                    lines: [3, 4, 5, 6, 7],
+                    tag: 'Overflow Pitfall',
+                    explanation:
+                      'In 16-bit Floating Point (FP16), exp(12) = 162,754 overflows to +inf, producing inf / inf = NaN! Even in FP32, exp(89) overflows.',
+                  },
+                  {
+                    title: '2. Shift-Invariance Trick (z - max(z))',
+                    lines: [9, 10, 11, 12],
+                    tag: 'Log-Sum-Exp (LSE)',
+                    explanation:
+                      'Factoring out e^m ensures every exponent z - m ≤ 0, so exp(z - m) ∈ (0, 1] can NEVER overflow, and at least one term equals exp(0) = 1 so sum_exp ≥ 1 (no division by zero!).',
+                  },
+                  {
+                    title: '3. Fused Log-Softmax Cancels exp/log Round-Trip',
+                    lines: [13, 14],
+                    tag: 'Production Loss',
+                    explanation:
+                      'Computing log_z - logits[target_idx] directly avoids underflowing small target probabilities to 0 before taking -log(0) = +inf.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Why does every Machine Learning (ML) classifier and autoregressive Large Language Model (LLM) optimize
-                Cross-Entropy loss? Suppose we observe <MathFormula tex="N" /> Independent and Identically Distributed
-                (i.i.d.) training samples <MathFormula tex="(x_i, y_i)" /> from empirical distribution{' '}
-                <MathFormula tex="\hat{P}" />:
+                Why do classifiers and autoregressive Large Language Models (LLMs) universally minimize Cross-Entropy
+                loss? Given <MathFormula tex="N" /> independent, identically distributed (i.i.d.) training pairs{' '}
+                <MathFormula tex="(x_i, y_i)" /> drawn from empirical distribution <MathFormula tex="\hat{P}" />, the
+                average negative log-likelihood equals the exact decomposition we just proved:
               </p>
               <MathFormula
                 display
                 tex="\frac{1}{N}\sum_{i=1}^N -\log q_\theta(y_i \mid x_i) = H(\hat{P}, Q_\theta) = H(\hat{P}) + D_{\mathrm{KL}}(\hat{P} \| Q_\theta)"
               />
               <p>
-                Minimizing empirical Cross-Entropy simultaneously: (1) maximizes the log-likelihood{' '}
-                <MathFormula tex="\sum_i \log q_\theta(y_i \mid x_i)" /> (<strong>Maximum Likelihood Estimation, MLE</strong>),
-                and (2) drives the Forward KL <MathFormula tex="D_{\mathrm{KL}}(\hat{P} \| Q_\theta)" /> toward zero!
+                Because the data entropy <MathFormula tex="H(\hat{P})" /> is fixed with respect to model weights{' '}
+                <MathFormula tex="\theta" />, minimizing Cross-Entropy simultaneously maximizes dataset likelihood (
+                <strong>Maximum Likelihood Estimation, MLE</strong>) and minimizes Forward KL{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(\hat{P} \| Q_\theta)" />.
+              </p>
+              <p>
+                In actual GPU code, however, the naive formula overflows easily: in FP16,{' '}
+                <MathFormula tex="e^{12} \approx 162{,}754" /> exceeds the maximum representable value (65,504),
+                producing <code>inf / inf = NaN</code>. Subtracting <MathFormula tex="m = \max(z)" /> leaves softmax
+                mathematically unchanged while clamping every exponent to <MathFormula tex="\le 0" />, and returning{' '}
+                <code>log_z - logits[target_idx]</code> avoids underflowing small probabilities to zero before taking a
+                logarithm.
               </p>
               <Callout kind="production" title="PyTorch F.cross_entropy &amp; Bits-to-Nats">
                 PyTorch’s <code>F.cross_entropy(logits, target)</code> operates in <strong>nats</strong> (natural log)
@@ -646,10 +957,17 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           notes: (
             <>
               <p>
-                Notice why Option C is impossible by Gibbs’ Inequality: even if you try to "cheat" by assigning zero
-                probability to rare symbols, your code can never beat <MathFormula tex="H(P)" />—any symbol with{' '}
-                <MathFormula tex="P(x) &gt; 0" /> and <MathFormula tex="Q(x) = 0" /> causes an unencodable symbol error (
-                <MathFormula tex="+\infty" /> penalty)!
+                Trace symbol <code>D</code> directly inside both KL formulas. In Forward KL{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(P \| Q)" />, the outer weight is <MathFormula tex="P(D) = 0.125" />,
+                multiplying <MathFormula tex="\log_2(0.125 / 0) = +\infty" />. That single blind spot sends both Forward
+                KL and Cross-Entropy <MathFormula tex="H(P, Q)" /> to <MathFormula tex="+\infty" />.
+              </p>
+              <p>
+                By contrast, Reverse KL <MathFormula tex="D_{\mathrm{KL}}(Q \| P)" /> weights symbol <code>D</code> by{' '}
+                <MathFormula tex="Q(D) = 0" />, and <MathFormula tex="0 \log_2(0 / 0.125) = 0" /> keeps Reverse KL
+                finite. Options C and D are both impossible by Gibbs’ Inequality, which forbids negative KL divergence
+                or Cross-Entropy below <MathFormula tex="H(P)" />. Next, Section 2.2.2 uses KL divergence to measure how
+                many bits two random variables share.
               </p>
             </>
           ),
@@ -708,9 +1026,26 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           notes: (
             <>
               <p>
-                Notice the striking contrast with Pearson correlation <MathFormula tex="\rho(X, Y)" />: if{' '}
-                <MathFormula tex="X \sim \text{Uniform}(\{-1, 0, +1\})" /> and <MathFormula tex="Y = X^2" />, linear
-                correlation is <MathFormula tex="\rho(X, Y) = 0" />, yet <MathFormula tex="I(X; Y) = H(Y) = H_2(1/3) \approx 0.918\text{ bits} &gt; 0" />!
+                Everything we built in Sections 2.1 and 2.2.1 now clicks together into one unified measure of dependence:
+                <strong>Mutual Information</strong> <MathFormula tex="I(X; Y)" />. Viewing it as{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(P_{XY} \| P_X \otimes P_Y)" /> compares the true joint distribution to
+                what it would look like if <MathFormula tex="X" /> and <MathFormula tex="Y" /> were completely
+                independent. By Gibbs’ Inequality, <MathFormula tex="I(X; Y) \ge 0" /> always, and it equals zero if and
+                only if <MathFormula tex="X" /> and <MathFormula tex="Y" /> are statistically independent.
+              </p>
+              <p>
+                Look at the overlapping Venn diagram on the left: the center lens is shared uncertainty. Subtracting it
+                from <MathFormula tex="H(X)" /> leaves <MathFormula tex="H(X \mid Y)" />, and subtracting it from{' '}
+                <MathFormula tex="H(Y)" /> leaves <MathFormula tex="H(Y \mid X)" />. That proves two big facts at once:
+                first, conditioning reduces entropy (<MathFormula tex="H(Y) - H(Y \mid X) = I(X; Y) \ge 0" />), and
+                second, <MathFormula tex="I(X; Y)" /> is strictly symmetric even when conditional entropies are not.
+              </p>
+              <p>
+                Unlike Pearson linear correlation <MathFormula tex="\rho(X, Y)" />, Mutual Information detects any
+                nonlinear relationship: if <MathFormula tex="X" /> is uniform on{' '}
+                <MathFormula tex="\{-1, 0, +1\}" /> and <MathFormula tex="Y = X^2" />, linear correlation is{' '}
+                <MathFormula tex="0" />, yet <MathFormula tex="I(X; Y) = H_2(1/3) \approx 0.918\text{ bits}" />. Next,
+                we plug concrete numbers into a 2×2 noisy channel table to verify both formulas side by side.
               </p>
               <Callout kind="pitfall" title="3-Variable Venn Diagram Warning">
                 For 2 variables, every region of the Information Diagram is non-negative. For <strong>3 or more</strong>{' '}
@@ -732,6 +1067,57 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           ],
         },
         {
+          id: 'mutual-information-worked-example',
+          title: 'Worked Example: Mutual Information on a Noisy Binary Channel',
+          subtitle: 'Hand-verifying I(X; Y) = 0.189 bits via both entropy subtraction and KL divergence from independence',
+          tag: 'Internals · Worked Calculation',
+          takeaway:
+            'A fair input X sent through a binary channel that flips bits 25% of the time shares exactly I(X; Y) = 0.189 bits between input and output—far below 1 bit, yet strictly above 0.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <BscMutualInfoWorkedSvg />
+              <div className="panel-box" style={{ padding: '0.55rem 0.8rem' }}>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <strong>Check the row math:</strong> Given <MathFormula tex="X = 0" />, output probabilities are{' '}
+                  <MathFormula tex="[0.375/0.50, 0.125/0.50] = [0.75, 0.25]" />. Its conditional entropy is{' '}
+                  <MathFormula tex="H_2(0.25) = -0.75\log_2 0.75 - 0.25\log_2 0.25 = 0.3113 + 0.5000 = 0.811\text{ bits}" />.
+                  Because the channel preserves symmetry, marginal <MathFormula tex="P_Y = [0.5, 0.5]" /> has{' '}
+                  <MathFormula tex="H(Y) = 1.000\text{ bit}" />, leaving{' '}
+                  <MathFormula tex="1.000 - 0.811 = 0.189\text{ bits}" /> of shared signal.
+                </p>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Nothing cements an identity like computing both sides by hand and watching them land on the exact same
+                decimal. In Panel A, a sender transmits a fair coin <MathFormula tex="X \in \{0, 1\}" /> across a noisy
+                wire that leaves the bit intact 75% of the time and flips it 25% of the time. That yields diagonal joint
+                probabilities <MathFormula tex="0.5 \times 0.75 = 0.375" /> and off-diagonal error probabilities{' '}
+                <MathFormula tex="0.5 \times 0.25 = 0.125" />.
+              </p>
+              <p>
+                In Panel B, Method 1 subtracts the channel’s remaining uncertainty{' '}
+                <MathFormula tex="H(Y \mid X) = H_2(0.25) = 0.811\text{ bits}" /> from the output entropy{' '}
+                <MathFormula tex="H(Y) = 1.000\text{ bit}" />, yielding <MathFormula tex="0.189\text{ bits}" />.
+                Method 2 plugs all four cells directly into{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(P_{XY} \| P_X \otimes P_Y)" /> against the independent flat baseline{' '}
+                <MathFormula tex="0.25" />: the two diagonal cells add <MathFormula tex="+0.439" />, the two error cells
+                subtract <MathFormula tex="-0.250" />, and their sum hits the exact same{' '}
+                <MathFormula tex="0.189\text{ bits}" />.
+              </p>
+              <p>
+                Notice how cleanly the extremes behave: at a 0% flip rate, the off-diagonals vanish and{' '}
+                <MathFormula tex="I(X; Y) = 1.000\text{ bit}" />; at a 50% flip rate, every cell equals{' '}
+                <MathFormula tex="0.25" /> and <MathFormula tex="I(X; Y) = 0.000\text{ bits}" />. Next, we ask whether
+                any post-processing algorithm applied to <MathFormula tex="Y" /> can ever boost that{' '}
+                <MathFormula tex="0.189\text{ bits}" /> back up.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'data-processing-inequality-proof',
           title: 'The Data Processing Inequality (DPI): Post-Processing Cannot Create Bits',
           subtitle: 'Why no clever algorithm or neural layer Z = g(Y) can extract more about X than Y already holds',
@@ -739,8 +1125,18 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           takeaway:
             'For any Markov chain X → Y → Z, the Data Processing Inequality (DPI) guarantees I(X; Z) ≤ I(X; Y) — post-processing can preserve or lose information, never create it.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <MarkovChainDpiSvg />
+              <div className="panel-box" style={{ padding: '0.45rem 0.78rem' }}>
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  <strong>Key terms:</strong> A <strong>Markov chain</strong>{' '}
+                  <MathFormula tex="X \to Y \to Z" /> means <MathFormula tex="Z" /> is conditionally independent of{' '}
+                  <MathFormula tex="X" /> given <MathFormula tex="Y" /> (it sees only <MathFormula tex="Y" />, never{' '}
+                  <MathFormula tex="X" /> directly). A <strong>sufficient statistic</strong> is a summary{' '}
+                  <MathFormula tex="Z" /> that keeps every bit <MathFormula tex="Y" /> carries about{' '}
+                  <MathFormula tex="X" /> (<MathFormula tex="I(X; Z) = I(X; Y)" />).
+                </p>
+              </div>
               <Derivation
                 title="Proof of the Data Processing Inequality (DPI): X → Y → Z ⇒ I(X; Z) ≤ I(X; Y)"
                 revealAllByDefault={false}
@@ -767,17 +1163,29 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           notes: (
             <>
               <p>
-                Notice why the Data Processing Inequality (DPI) is one of the deepest practical constraints in signal
-                processing, statistics, and deep learning: if <MathFormula tex="Y" /> is a noisy sensor image and{' '}
-                <MathFormula tex="Z = g(Y)" /> is any deterministic filter, denoiser, or feature extractor,{' '}
-                <MathFormula tex="I(X; Z) \le I(X; Y)" /> always!
+                Suppose you receive the noisy output <MathFormula tex="Y" /> from the previous slide—carrying just{' '}
+                <MathFormula tex="0.189\text{ bits}" /> about the true input <MathFormula tex="X" />—and pass{' '}
+                <MathFormula tex="Y" /> through a clever filter, compressor, or deep neural network{' '}
+                <MathFormula tex="Z = g(Y)" /> that never peeks at <MathFormula tex="X" />. Because{' '}
+                <MathFormula tex="X \to Y \to Z" /> forms a Markov chain, the{' '}
+                <strong>Data Processing Inequality (DPI)</strong> forbids creating information out of thin air:{' '}
+                <MathFormula tex="I(X; Z) \le I(X; Y)" /> always.
               </p>
               <p>
-                Wait: why do deep networks still compute representations <MathFormula tex="Z = g(Y)" /> if they cannot
-                increase mutual information about label <MathFormula tex="X" />? Because raw <MathFormula tex="Y" />{' '}
-                entangles <MathFormula tex="X" /> with irrelevant nuisance bits; a good representation discards nuisance
-                entropy <MathFormula tex="H(Z)" /> while keeping <MathFormula tex="I(X; Z) \approx I(X; Y)" />—making{' '}
-                <MathFormula tex="X" /> <em>linearly separable</em>!
+                Walk through the proof above: the Mutual Information chain rule expands{' '}
+                <MathFormula tex="I(X; Y, Z)" /> in two orders. Because <MathFormula tex="Z" /> depends on{' '}
+                <MathFormula tex="X" /> only through <MathFormula tex="Y" />, knowing <MathFormula tex="Y" /> leaves{' '}
+                <MathFormula tex="Z" /> with zero additional information about <MathFormula tex="X" /> (
+                <MathFormula tex="I(X; Z \mid Y) = 0" />). Dropping the remaining non-negative term{' '}
+                <MathFormula tex="I(X; Y \mid Z) \ge 0" /> immediately yields <MathFormula tex="I(X; Z) \le I(X; Y)" />.
+              </p>
+              <p>
+                If deep networks cannot increase mutual information about label <MathFormula tex="X" />, why do we
+                stack so many layers? Because raw inputs <MathFormula tex="Y" /> bury <MathFormula tex="X" /> inside
+                irrelevant nuisance variations. Useful representations discard nuisance entropy while preserving{' '}
+                <MathFormula tex="I(X; Z) \approx I(X; Y)" /> in a simpler, linearly separable geometry. Section 2.2.3
+                surveys how modern AI systems exploit all three Chapter 2 metrics and puts them into your hands
+                interactively.
               </p>
             </>
           ),
@@ -850,8 +1258,9 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Self-supervised Noise-Contrastive Estimation (InfoNCE) with <MathFormula tex="K" /> negatives
-                    satisfies <MathFormula tex="I(X; Y) \ge \log K - \mathcal{L}_{\text{InfoNCE}}" />. For LLM
-                    comparison across vocabularies, <strong>Bits Per Byte (BPB)</strong> converts total cross-entropy
+                    satisfies <MathFormula tex="I(X; Y) \ge \log K - \mathcal{L}_{\text{InfoNCE}}" /> (here{' '}
+                    <MathFormula tex="\mathcal{L}_{\text{InfoNCE}}" /> is the contrastive cross-entropy loss). For LLM
+                    comparison across vocabularies, <strong>Bits Per Byte (BPB)</strong> converts raw UTF-8 cross-entropy
                     nats into <MathFormula tex="\text{loss}_{\text{nats}} \cdot \frac{\text{tokens}}{\text{bytes} \cdot \ln 2}" />!
                   </p>
                 </div>
@@ -861,11 +1270,25 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           notes: (
             <>
               <p>
-                Why do foundation-model evaluations report <strong>Bits Per Byte (BPB)</strong> instead of raw token
-                perplexity when comparing two models with different tokenizers? Because changing a tokenizer changes{' '}
-                <MathFormula tex="H(X_{\text{token}})" />: larger vocabularies pack more characters per token, inflating
-                per-token cross-entropy even when compression quality is identical! Dividing total bits by UTF-8 byte
-                count normalizes by a tokenizer-invariant physical unit.
+                Every quantity from Chapter 2 sits directly inside the loss functions of frontier AI systems. In Card 1,
+                a Variational Autoencoder (VAE) balances faithful reconstruction against a KL penalty that prices how
+                many bits its latent code <MathFormula tex="z" /> uses above a simple prior <MathFormula tex="p(z)" />.
+                The Information Bottleneck generalizes that exact trade-off: squeeze out irrelevant bits{' '}
+                <MathFormula tex="I(X; Z)" /> while keeping predictive bits <MathFormula tex="I(Z; Y)" /> intact.
+              </p>
+              <p>
+                In Card 2, Reinforcement Learning from Human Feedback (RLHF) adds a <em>Reverse KL</em> penalty{' '}
+                <MathFormula tex="\beta D_{\mathrm{KL}}(\pi_\theta \| \pi_{\text{ref}})" /> to stop a fine-tuned Large
+                Language Model (LLM) from drifting off the manifold of fluent text while gaming a noisy reward model.
+                Because Reverse KL is zero-forcing, it keeps the policy firmly inside the reference model’s support.
+              </p>
+              <p>
+                In Card 3, contrastive pretraining (InfoNCE) sidesteps estimating high-dimensional Mutual Information
+                directly by turning it into a <MathFormula tex="(K+1)" />-way Cross-Entropy classification problem. And
+                when comparing two LLMs with different tokenizers, raw token perplexity is apples-to-oranges because a
+                bigger vocabulary packs more characters per token; dividing total bits by UTF-8 bytes yields{' '}
+                <strong>Bits Per Byte (BPB)</strong>, a fair tokenizer-independent compression score. Next, test all four
+                KL regimes hands-on in the interactive lab.
               </p>
               <Callout kind="research" title="Lineage: From Shannon 1948 to Modern Representation Learning">
                 Tishby, Pereira, &amp; Bialek (1999) framed representation learning as the{' '}
@@ -908,27 +1331,25 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           notes: (
             <>
               <p>
-                Work through all four presets using <strong>Predict–Observe–Explain (POE)</strong>:
+                Use this interactive lab in <strong>Predict–Observe–Explain (POE)</strong> order: pick a preset, lock
+                in a prediction while the right-hand metrics remain hidden, and then advance one step at a time to watch
+                pointwise surprisal, Cross-Entropy, Forward KL, and Reverse KL reveal themselves. Predicting before
+                clicking forces your intuition to confront where symmetry fails.
               </p>
-              <ol>
-                <li>
-                  <strong>Preset 1 (Skewed vs. Uniform):</strong> Verify numerically that{' '}
-                  <MathFormula tex="H(P, Q) = 2.000 = 1.750 + 0.250\text{ bits}" />.
-                </li>
-                <li>
-                  <strong>Preset 2 (Zero Support):</strong> Watch <MathFormula tex="Q(D) = 0" /> send{' '}
-                  <MathFormula tex="D_{\mathrm{KL}}(P \| Q) \to +\infty" /> while{' '}
-                  <MathFormula tex="D_{\mathrm{KL}}(Q \| P) = 0.250\text{ bits}" /> stays finite!
-                </li>
-                <li>
-                  <strong>Preset 3 (Mode Asymmetry):</strong> Compare how Forward KL heavily penalizes starving mode{' '}
-                  <MathFormula tex="D" /> (<MathFormula tex="1.003" /> vs. <MathFormula tex="0.606\text{ bits}" />).
-                </li>
-                <li>
-                  <strong>Preset 4 (Exact Match):</strong> Confirm Gibbs’ Equality{' '}
-                  <MathFormula tex="D_{\mathrm{KL}}(P \| Q) = D_{\mathrm{KL}}(Q \| P) = 0" />.
-                </li>
-              </ol>
+              <p>
+                Preset 1 reproduces our 4-symbol coding example (<MathFormula tex="H(P, Q) = 2.000 = 1.750 + 0.250" />),
+                and Preset 4 confirms Gibbs’ Equality when <MathFormula tex="Q = P" /> (both KL directions drop to{' '}
+                <MathFormula tex="0.000\text{ bits}" />). The sharpest surprises live in the middle two presets: in
+                Preset 2, setting <MathFormula tex="Q(D) = 0" /> explodes Forward KL to <MathFormula tex="+\infty" />{' '}
+                while Reverse KL stays calm at <MathFormula tex="0.250\text{ bits}" />.
+              </p>
+              <p>
+                In Preset 3, both distributions are strictly positive everywhere, yet starving mode{' '}
+                <code>D</code> drives Forward KL to <MathFormula tex="1.003\text{ bits}" /> versus just{' '}
+                <MathFormula tex="0.606\text{ bits}" /> for Reverse KL—a clean finite illustration of mode-covering
+                versus mode-seeking pressure. Finish the chapter with one final diagnostic check on Mutual Information
+                and the Data Processing Inequality.
+              </p>
             </>
           ),
         },
@@ -972,9 +1393,17 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           notes: (
             <>
               <p>
-                Notice why Option D is a classic confusion: <MathFormula tex="H(Z) = 3\text{ bits}" /> measures total
-                variation across the 8 clusters, which can easily come from channel noise rather than signal{' '}
-                <MathFormula tex="X" />! Always bound <MathFormula tex="I(X; Z) \le \min(H(Z), I(X; Y))" />.
+                Trace the dependency arrows carefully: <MathFormula tex="Z = f(Y)" /> sees only the noisy observation{' '}
+                <MathFormula tex="Y" /> and never touches the true label <MathFormula tex="X" /> directly, so{' '}
+                <MathFormula tex="X \to Y \to Z" /> is a Markov chain. By the Data Processing Inequality,{' '}
+                <MathFormula tex="I(X; Z) \le I(X; Y) = 1.40\text{ bits}" /> holds regardless of how deep or clever{' '}
+                <MathFormula tex="f" /> is.
+              </p>
+              <p>
+                Option D exposes a common confusion between <em>output entropy</em> and <em>shared information</em>:
+                making 8 clusters equally common maximizes <MathFormula tex="H(Z) = 3.00\text{ bits}" />, but random
+                noise fills clusters evenly too! Always bound shared signal by{' '}
+                <MathFormula tex="I(X; Z) \le \min(H(Z), I(X; Y))" />.
               </p>
             </>
           ),

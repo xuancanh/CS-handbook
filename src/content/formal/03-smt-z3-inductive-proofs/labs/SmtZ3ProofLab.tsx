@@ -86,7 +86,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'p1 ≡ (a = b),   p2 ≡ (f(a) = f(b)),   p3 ≡ (y > 0)',
       'Skeleton CNF: (p1) ∧ (¬p2) ∧ (p2 ∨ p3)',
       'CDCL Proposal: p1 = T, p2 = F, p3 = T  [Boolean SAT]',
-      'EUF T-Solver Check: a = b ∧ f(a) ≠ f(b)  [Confluence/Congruence]',
+      'EUF T-Solver Check: a = b ∧ f(a) ≠ f(b)  [Congruence Axiom]',
     ],
     stepSummaries: [
       'Examine the SMT formula and its Boolean skeleton (p1) ∧ (¬p2) ∧ (p2 ∨ p3). Predict what DPLL(T) does once CDCL finds a Boolean-satisfying assignment.',
@@ -102,7 +102,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Theory Precision Gap: Unbounded Int (LIA) vs. 32-Bit Modular BitVector',
     badgeText: 'Z3 Theories · Integer Overflow Witness',
     predictionQuestion:
-      'We ask Z3 if an attacker can pass `off < 1024`, `len > 0`, AND `off + len < 1024` while actually passing `len > 1024`. What does Z3 return under Int (LIA) vs. BitVec(32)?',
+      'We ask Z3 if an attacker can pass off < 1024, len > 0, AND off + len < 1024 while actually passing len > 1024. What does Z3 return under Int (LIA) vs. BitVec(32)?',
     options: [
       { id: 'a', label: 'UNSAT in both Int and BitVec(32)' },
       { id: 'b', label: 'SAT in Int, UNSAT in BitVec(32)' },
@@ -131,7 +131,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Inductive Crash-Safety (Crash Hoare Logic): Write-Ahead Log Ordering',
     badgeText: 'SOTA · Power-Loss Verification',
     predictionQuestion:
-      'A Write-Ahead Log (WAL) updates `hdr_len = tail + 1` BEFORE `fsync(log[tail])`. When Z3 checks `Inv ∧ CrashAfterHdrWrite ⇒ CrashInv`, what does Z3 report?',
+      'A Write-Ahead Log (WAL) updates hdr_len = tail + 1 BEFORE fsync(log[tail]). When Z3 checks Inv ∧ CrashAfterHdrWrite ⇒ CrashInv, what does Z3 report?',
     options: [
       { id: 'a', label: 'SAT counterexample: crash exposes uninitialized log[tail]' },
       { id: 'b', label: 'UNSAT: tail >= 0 proves all log slots below hdr_len are valid' },
@@ -407,8 +407,8 @@ export function SmtZ3ProofLab() {
                     </text>
 
                     {/* Conflict node */}
-                    <rect x="328" y="160" width="82" height="32" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-                    <text x="369" y="180" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                    <rect x="318" y="160" width="98" height="32" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+                    <text x="367" y="180" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
                       κ (C3 false)
                     </text>
 
@@ -463,7 +463,7 @@ export function SmtZ3ProofLab() {
                   CDCL SAT Core
                 </text>
                 <rect x="28" y="58" width="144" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-                <text x="100" y="76" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+                <text x="100" y="76" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
                   {showStep1 ? 'p1=T, p2=F, p3=T' : '(p1) ∧ (¬p2) ∧ (p2∨p3)'}
                 </text>
                 <text x="100" y="96" textAnchor="middle" fontSize="9.2" fontWeight="700" fill={showVerdict ? 'var(--danger)' : showStep1 ? 'var(--ok)' : 'var(--text-muted)'}>
@@ -621,57 +621,57 @@ export function SmtZ3ProofLab() {
                 </defs>
 
                 {/* Disk pre-state */}
-                <rect x="14" y="20" width="118" height="178" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-                <text x="73" y="42" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+                <rect x="10" y="20" width="116" height="178" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+                <text x="68" y="42" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">
                   Disk State d0
                 </text>
-                <text x="73" y="64" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+                <text x="68" y="64" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
                   hdr_len = 3
                 </text>
-                <rect x="26" y="80" width="94" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" />
-                <text x="73" y="96" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
+                <rect x="20" y="80" width="96" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" />
+                <text x="68" y="96" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
                   log[0..2] OK
                 </text>
-                <rect x="26" y="112" width="94" height="24" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
-                <text x="73" y="128" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                <rect x="20" y="112" width="96" height="24" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
+                <text x="68" y="128" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   log[3] = ∅
                 </text>
-                <text x="73" y="176" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
+                <text x="68" y="176" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
                   Inv(d0) = True
                 </text>
 
-                <line x1="132" y1="108" x2="156" y2="108" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#lab-crash-arr)" />
+                <line x1="126" y1="108" x2="146" y2="108" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#lab-crash-arr)" />
 
                 {/* Buffered writes */}
-                <rect x="162" y="20" width="110" height="178" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-                <text x="217" y="42" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--warn)">
+                <rect x="150" y="20" width="132" height="178" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+                <text x="216" y="42" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--warn)">
                   Unflushed Cache
                 </text>
-                <rect x="172" y="62" width="90" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
-                <text x="217" y="76" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                <rect x="160" y="62" width="112" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
+                <text x="216" y="76" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
                   1. hdr_len := 4
                 </text>
-                <text x="217" y="88" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
+                <text x="216" y="88" textAnchor="middle" fontSize="8.0" fill="var(--text-muted)">
                   flushed first!
                 </text>
 
-                <rect x="172" y="108" width="90" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-                <text x="217" y="122" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                <rect x="160" y="108" width="112" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+                <text x="216" y="122" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   2. log[3] := data
                 </text>
-                <text x="217" y="134" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
+                <text x="216" y="134" textAnchor="middle" fontSize="8.0" fill="var(--text-muted)">
                   lost on power cut
                 </text>
 
                 {showStep1 && (
                   <g className="smt-anim-target">
-                    <text x="217" y="176" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--danger)">
+                    <text x="216" y="176" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--danger)">
                       ⚡ POWER LOSS
                     </text>
                   </g>
                 )}
 
-                <line x1="272" y1="108" x2="296" y2="108" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#lab-crash-arr)" />
+                <line x1="282" y1="108" x2="300" y2="108" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#lab-crash-arr)" />
 
                 {/* Crash state */}
                 <rect

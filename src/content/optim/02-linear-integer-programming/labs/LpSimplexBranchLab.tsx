@@ -365,14 +365,14 @@ export function LpSimplexBranchLab() {
                     2x₁ + x₂ ≤ 6
                   </text>
 
-                  {/* Initial iso-profit line z = 0 */}
+                  {/* Subtle reference iso-profit line z = 3: 3x1 + 2x2 = 3 -> (0, 1.5) to (1, 0) */}
                   <line
                     x1={mapX(0)}
-                    y1={mapY(0)}
-                    x2={mapX(0.8)}
-                    y2={mapY(-1.2)}
+                    y1={mapY(1.5)}
+                    x2={mapX(1)}
+                    y2={mapY(0)}
                     stroke="var(--text-faint)"
-                    strokeWidth="1"
+                    strokeWidth="1.1"
                     strokeDasharray="3 3"
                   />
 
@@ -481,8 +481,8 @@ export function LpSimplexBranchLab() {
                   <text x="542" y="213" fontSize="9.8" fontWeight="700" fill={showStep2 ? 'var(--ok)' : 'var(--text-muted)'}>
                     {showStep2 ? 'Optimal Basis B = {x₁, x₂} at (2, 2)' : 'Pivot 2 Pending...'}
                   </text>
-                  <text x="542" y="230" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
-                    c̄_s₁ = −1 ≤ 0, c̄_s₂ = −1 ≤ 0  |  z* = 10 ✓
+                  <text x="542" y="230" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+                    c̄_s₁ = −1, c̄_s₂ = −1 ≤ 0 | z* = 10 ✓
                   </text>
                   <text x="542" y="246" fontSize="9.1" fill="var(--text-muted)">
                     IPM central path hits same vertex (t → ∞)
@@ -680,12 +680,12 @@ export function LpSimplexBranchLab() {
                     </g>
                   )}
 
-                  {/* Step 2+: Compare TUM matrix on right */}
+                  {/* Step 2+: Show optimal iso-profit line 2x1 + x2 = 4.5 inside plot bounds */}
                   {showStep2 && (
                     <g className="lp-anim-target">
                       <line
-                        x1={mapX(0.3)}
-                        y1={mapY(3.9)}
+                        x1={mapX(0.45)}
+                        y1={mapY(3.6)}
                         x2={mapX(2.1)}
                         y2={mapY(0.3)}
                         stroke="var(--warn)"

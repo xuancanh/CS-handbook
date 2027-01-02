@@ -238,7 +238,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       ],
     },
     afterTree: {
-      heading: 'C. Root Forced Black (bh = 3)',
+      heading: 'C. Root Forced Black (bh = 2 below root)',
       sublabel: 'Zero rotations; all 5 RBT invariants hold',
       nodes: [
         { id: 'n20', key: '20', x: 605, y: 74, color: 'black', badge: 'Root B' },
@@ -255,11 +255,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Predict the repair when both the parent (10) and uncle (30) of newly inserted Red node 5 are Red.',
       'Observe: Case 1 flips Parent (10) and Uncle (30) to Black and Grandparent (20) to Red—preserving the Black-Height count on both subtrees.',
-      'Explain: Because 20 is the root, Invariant 2 forces 20 back to Black (increasing tree Black-Height from 2 to 3 including NIL). Zero pointer rotations were needed!',
+      'Explain: Because 20 is the root, Invariant 2 forces 20 back to Black (raising CLRS bh(root) strictly below root, including NIL, from 1 to 2). Zero pointer rotations were needed!',
     ],
     metrics: {
-      heightBefore: 'bh = 2 (Red-Red on 10-5)',
-      heightAfter: 'bh = 3 (including NIL leaves)',
+      heightBefore: 'bh(root) = 1 (Red-Red on 10-5)',
+      heightAfter: 'bh(root) = 2 (below root, incl. NIL)',
       rotations: '0 rotations (recolor only)',
       invariantVerdict: 'All 5 RBT invariants satisfied ✓',
     },
@@ -306,7 +306,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     },
     afterTree: {
       heading: 'C. Swap Colors: 20->B, 30->R (Done)',
-      sublabel: 'Every root-to-NIL path has bh = 2 ✓',
+      sublabel: 'Every path below root has bh = 1 ✓',
       nodes: [
         { id: 'n20', key: '20', x: 605, y: 82, color: 'black', badge: 'B' },
         { id: 'n5', key: '5', x: 520, y: 170, color: 'red', badge: 'R' },
@@ -319,12 +319,12 @@ const PRESETS: Record<PresetId, LabPreset> = {
     },
     stepSummaries: [
       'Predict why simple recoloring fails when Uncle (30.right = NIL) is Black, and what rotation + color swap fixes the LL violation.',
-      'Observe: Simply painting 20 Black would give left paths bh = 3 while right NIL has bh = 2. Instead, Case 3 rotates Right around Grandparent 30.',
-      'Explain: Swapping Parent 20 -> Black and Grandparent 30 -> Red restores root blackness, eliminates Red-Red edges, and keeps bh = 2 on every path—terminating immediately.',
+      'Observe: Simply painting 20 Black would give left paths bh = 2 below root while right NIL stays at bh = 1. Instead, Case 3 rotates Right around Grandparent 30.',
+      'Explain: Swapping Parent 20 -> Black and Grandparent 30 -> Red restores root blackness, eliminates Red-Red edges, and keeps bh(root) = 1 below root (incl. NIL) on every path—terminating immediately.',
     ],
     metrics: {
-      heightBefore: 'bh = 2 (Red-Red 20-5)',
-      heightAfter: 'bh = 2 (h = 1 balanced)',
+      heightBefore: 'bh(root) = 1 (Red-Red 20-5)',
+      heightAfter: 'bh(root) = 1 (h = 1 balanced)',
       rotations: '1 rotation + color swap (terminates)',
       invariantVerdict: 'All 5 RBT invariants satisfied ✓',
     },

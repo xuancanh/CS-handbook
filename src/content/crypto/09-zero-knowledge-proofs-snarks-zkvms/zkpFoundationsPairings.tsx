@@ -469,7 +469,9 @@ export const zkpFoundationsPairingsTopic: Topic = {
                 <Callout kind="research" title="Succinctness vs. Sigma Protocols">
                   Schnorr proves knowledge of 1 scalar in 64 bytes, whereas proving a general <MathFormula tex="N" />-gate
                   program requires committing to the computation trace as polynomials so verifier time stays{' '}
-                  <MathFormula tex="O(1)" /> or <MathFormula tex="O(\text{polylog } N)" /> (**SNARK / STARK**).
+                  <MathFormula tex="O(1)" /> or <MathFormula tex="O(\text{polylog } N)" /> — a{' '}
+                  <strong>SNARK</strong> (<em>Succinct Non-Interactive Argument of Knowledge</em>) or{' '}
+                  <strong>STARK</strong> (<em>Scalable Transparent Argument of Knowledge</em>).
                 </Callout>
               </Fragment>
             </div>
@@ -564,17 +566,20 @@ export const zkpFoundationsPairingsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>How does Miller&apos;s algorithm compute a pairing?</strong> By Weil reciprocity / Tate-Ate pairing
-                theory, evaluating lines tangent/secant to points during a double-and-add loop over the prime subgroup order{' '}
-                <MathFormula tex="r" /> accumulates a rational function value in <MathFormula tex="\mathbb{F}_{p^{12}}" />;
-                raising to <MathFormula tex="(p^{12} - 1)/r" /> projects out coset ambiguity into the unique{' '}
-                <MathFormula tex="r" />-th roots of unity <MathFormula tex="\mathbb{G}_T" />.
+                <strong>Walk through the Bilinear Pairing diagram left to right:</strong> On the left sit two distinct
+                elliptic-curve subgroups of prime order <MathFormula tex="r" />: <code>G₁</code> (48 B compressed over{' '}
+                <MathFormula tex="\mathbb{F}_p" />) and <code>G₂</code> (96 B compressed over sextic twist{' '}
+                <MathFormula tex="\mathbb{F}_{p^2}" />). Both feed into the middle <strong>Optimal Ate Pairing</strong>{' '}
+                engine (Miller loop + final exponentiation, ~0.6–1.2 ms CPU), emitting a target element in{' '}
+                <code>G_T ⊂ F_p¹²*</code> on the right where scalars multiply in the exponent:{' '}
+                <code>e([a]G₁, [b]G₂) = e(G₁, G₂)^{'{ab}'}</code>. Notice the limitation at the bottom right: you
+                cannot feed <code>G_T</code> back into a pairing (depth-1 multiplication only!).
               </p>
               <p>
                 <strong>Type-3 Asymmetric Pairings (<MathFormula tex="\mathbb{G}_1 \neq \mathbb{G}_2" />):</strong> Production
                 SNARKs use Type-3 pairings where no efficiently computable isomorphism exists between{' '}
                 <MathFormula tex="\mathbb{G}_2" /> and <MathFormula tex="\mathbb{G}_1" />, preserving the{' '}
-                <strong>SXDH</strong> (Symmetric External Diffie–Hellman) assumption in both groups.
+                <strong>SXDH</strong> (<em>Symmetric External Diffie–Hellman</em>) assumption in both groups.
               </p>
             </>
           ),
@@ -625,11 +630,17 @@ export const zkpFoundationsPairingsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Keep the roles crisp: <strong>Simulator</strong> = privacy (Zero-Knowledge); <strong>Extractor</strong> =
-              integrity (Knowledge Soundness); <strong>Pairing</strong> = depth-1 exponent product check (sufficient for
-              quadratic R1CS/KZG openings!).
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Keep the three definitions strictly separated!
+                First, <strong>Extractor</strong> (rewinding a prover across two challenges on the same commitment{' '}
+                <MathFormula tex="R" />) proves <em>Knowledge Soundness</em>. Second, <strong>Simulator</strong>{' '}
+                (producing fake transcripts indistinguishable from real ones <em>without</em> witness{' '}
+                <MathFormula tex="w" />) proves <em>Zero-Knowledge</em>. Third, bilinear pairings map{' '}
+                <code>G₁ × G₂ → G_T</code>—allowing exactly <strong>one</strong> multiplication in the exponent, never
+                chained pairings on <code>G_T</code>.
+              </p>
+            </>
           ),
         },
       ],
@@ -802,6 +813,7 @@ export const zkpFoundationsPairingsTopic: Topic = {
                         Sumcheck &amp; GKR (FFT-Free Multilinear IOPs)
                       </div>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                        <strong>IOP</strong> = <em>Interactive Oracle Proof</em> (verifier queries committed polynomials).{' '}
                         <strong>Sumcheck (LFKN 1992):</strong> Prove <MathFormula tex="\sum_{b \in \{0,1\}^v} g(b) = H" /> in{' '}
                         <MathFormula tex="v = \log_2 N" /> rounds by sending univariate degree-<MathFormula tex="d" />{' '}
                         partials—<strong>zero <MathFormula tex="O(N \log N)" /> FFTs!</strong> <strong>GKR</strong> runs
@@ -825,10 +837,20 @@ export const zkpFoundationsPairingsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>How does LogUp turn subset membership into a sum instead of sorting?</strong> Differentiating the
-                polynomial identity <MathFormula tex="\prod_i (X + f_i)^{1} = \prod_j (X + t_j)^{m_j}" /> with respect to{' '}
-                <MathFormula tex="X" /> transforms products into rational sums: <MathFormula tex="\sum_i \frac{1}{X + f_i} = \sum_j \frac{m_j}{X + t_j}" />.
-                That avoids Plookup&apos;s expensive sorting step and handles multi-column lookups cleanly.
+                <strong>Walk through the three modern front-ends side-by-side:</strong> On the left,{' '}
+                <strong>Plonkish</strong> replaces rigid R1CS <MathFormula tex="a \cdot b = c" /> gates with selector
+                rows plus <strong>Lookups</strong> (<code>Plookup</code>, <code>LogUp</code>, <code>Lasso</code>) that
+                slash bitwise XOR/SHA-256 costs by ~100×. Top right, <strong>AIR</strong> (<em>Algebraic Intermediate
+                Representation</em>) models a CPU execution trace across <MathFormula tex="T" /> clock cycles using
+                adjacent-row transition polynomials. Bottom right, <strong>Sumcheck/GKR</strong> eliminates expensive{' '}
+                <MathFormula tex="O(N \log N)" /> FFTs via multilinear folding across <MathFormula tex="\log_2 N" />{' '}
+                rounds.
+              </p>
+              <p>
+                <strong>How LogUp works:</strong> Differentiating the polynomial identity{' '}
+                <MathFormula tex="\prod_i (X + f_i) = \prod_j (X + t_j)^{m_j}" /> with respect to{' '}
+                <MathFormula tex="X" /> turns expensive sorted multiset products into simple rational sums:{' '}
+                <MathFormula tex="\sum_i \frac{1}{X + f_i} = \sum_j \frac{m_j}{X + t_j}" />!
               </p>
             </>
           ),
@@ -971,11 +993,17 @@ export const zkpFoundationsPairingsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note that once you wrap a STARK inside Groth16/KZG for current EVM verification, the final L1 wrapper relies on
-              BN254 pairings (non-PQ), while the underlying rollup proof engine can swap out the wrapper as soon as Ethereum
-              adds post-quantum precompiles.
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Trace the two competing constraints separately:
+                500k SHA-256/RISC-V cycles need a fast, transparent, hash-friendly prover (an inner{' '}
+                <strong>AIR/Plonkish + LogUp + FRI</strong> STARK prover), whereas Ethereum L1 needs tiny{' '}
+                <code>~200 B</code> proofs cheap to verify with <code>ecPairing</code> (~220k gas). Composing both —
+                proving the STARK verifier inside a final <strong>Groth16/KZG</strong> wrapper — satisfies both goals!
+                Note that while the final L1 wrapper uses BN254 pairings (non-PQ), the inner rollup engine can swap out
+                its wrapper once Ethereum adds post-quantum precompiles.
+              </p>
+            </>
           ),
         },
       ],

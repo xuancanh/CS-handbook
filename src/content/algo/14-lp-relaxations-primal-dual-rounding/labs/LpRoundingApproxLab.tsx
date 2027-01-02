@@ -194,11 +194,11 @@ const SDP_CLOUD_PRESETS: Record<SdpCloudPresetId, SdpCloudPreset> = {
     ],
     truth: 'config-lp-rounding',
     stepSummaries: [
-      'Inspect a host (64 vCPU, 256 GiB RAM) with CPU-heavy VMs (32c, 16G) and RAM-heavy VMs (4c, 128G): naive scalar sorting strands half of CPU or RAM.',
-      'Observe: The Configuration LP assigns fractional weights x_c to whole valid host patterns c, pairing CPU-bound and memory-bound VMs on the same host. Column generation solves knapsack pricing on dual shadow prices (pi_CPU, pi_RAM) to add only profitable patterns.',
-      'Explain: Rounding floor(x_c) whole patterns and packing the small fractional remainder eliminates stranding fragmentation, slashing cloud hardware spend by 10–25% at hyperscale.',
+      'Inspect a host (64 vCPU, 256 GiB RAM) with CPU-heavy VMs (28c, 16G) and RAM-heavy VMs (4c, 112G): naive scalar sorting packs each type separately, stranding over half of one resource.',
+      'Observe: Separate packing uses 50 CPU-only + 50 RAM-only = 100 hosts. The Configuration LP prices complementary mixes via dual shadow prices (pi_CPU, pi_RAM) and finds exact pattern 2x(28c,16G) + 2x(4c,112G) = (64c, 256G) -> 50 hosts!',
+      'Explain: Rounding floor(x_c) whole patterns and packing the small fractional remainder eliminates stranding fragmentation—cutting fleet size in half on this complementary mix!',
     ],
-    verdict: 'Configuration LP + rounding pairs complementary workloads globally, beating FFD stranding',
+    verdict: 'Configuration LP discovers mixed 2A+2B pattern: 50 hosts (100% util) vs. 100 greedy hosts',
   },
 };
 
@@ -686,30 +686,30 @@ export function LpRoundingApproxLab() {
                 </text>
                 <rect x="44" y="92" width="346" height="58" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
                 <text x="217" y="113" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-                  Host: (64c, 256G) | VMs: 100x(32c,16G) + 100x(4c,128G)
+                  Host: (64c, 256G) | 100x(28c,16G) + 100x(4c,112G)
                 </text>
                 <text x="217" y="133" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  {showObserve ? 'Greedy packs CPU-only & RAM-only -> 50 + 50 = 100 hosts!' : 'Scalar sorting separates complementary types'}
+                  {showObserve ? 'Separate packing: 2 A/host (50) + 2 B/host (50) = 100!' : 'Scalar sorting separates complementary types'}
                 </text>
 
                 <rect x="44" y="162" width="346" height="78" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
                 <text x="217" y="185" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-                  {showObserve ? 'Stranded: 224G free on CPU hosts, 56c free on RAM hosts' : 'Multi-resource fragmentation loss'}
+                  {showObserve ? 'Stranded: 224G free on A-hosts, 56c free on B-hosts' : 'Multi-resource fragmentation loss'}
                 </text>
                 <text x="217" y="208" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
-                  {showObserve ? 'Uses 100 hosts instead of ~56 hosts (78% waste!)' : 'High fleet hardware over-provisioning'}
+                  {showObserve ? 'Uses 100 hosts instead of 50 exact hosts (2x waste!)' : 'High fleet hardware over-provisioning'}
                 </text>
 
                 <rect x="432" y="56" width="382" height="200" rx="8" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
                 <text x="448" y="77" fontSize="10.5" fontWeight="700" fill="var(--ok)">
-                  Gilmore–Gomory Config LP + Rounding (~56 Hosts)
+                  Gilmore–Gomory Config LP + Rounding (50 Hosts)
                 </text>
                 <rect x="450" y="92" width="346" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
                 <text x="623" y="113" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                  Pattern c*: 1x(32c,16G) + 1x(4c,128G) + ... -&gt; 94% util
+                  Pattern c*: 2x(28c,16G) + 2x(4c,112G) = (64c, 256G)
                 </text>
                 <text x="623" y="133" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  {showObserve ? 'Dual pricing discovers mixed pattern -> x_c* = 56!' : 'Column generation prices multi-resource fit'}
+                  {showObserve ? 'Dual pricing finds 100%-util mix -> x_c* = 50 hosts!' : 'Column generation prices multi-resource fit'}
                 </text>
 
                 <rect x="450" y="162" width="346" height="78" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
@@ -717,7 +717,7 @@ export function LpRoundingApproxLab() {
                   {showObserve ? 'Round floor(x_c) + pack remainder <= OPT + O(log^2 OPT)' : 'Global pattern pairing'}
                 </text>
                 <text x="623" y="208" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                  {showObserve ? 'Cuts 100 hosts down to 57 hosts (~43% server savings!)' : 'Advance to Step 1 to see Config LP gain'}
+                  {showObserve ? 'Cuts 100 hosts down to 50 hosts (50% server savings!)' : 'Advance to Step 1 to see Config LP gain'}
                 </text>
               </g>
             )}

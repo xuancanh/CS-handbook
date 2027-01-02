@@ -72,11 +72,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect the 2-component finite sum f(x) = ½(f₁(x)+f₂(x)): at the true optimum x* = 0, ∇f(0) = 0, yet ∇f₁(0) = −3 and ∇f₂(0) = +3! Predict how constant-step SGD and SVRG behave from x₀ = 2.5.',
       'Epoch 1 (t = 0..4): SGD takes raw ∇fᵢ(xₜ), while SVRG saves full-gradient snapshot ∇f(x̃) = 2.5 at x̃ = 2.5 and uses the unbiased control variate vₜ = ∇fᵢ(xₜ) − ∇fᵢ(x̃) + ∇f(x̃).',
-      'Across Epochs 2–3 (t = 5..12): SGD hits an irreducible noise floor |xₜ| ≈ 0.35–0.75 because ∇fᵢ(0) = ±3 kicks it away from x* = 0. SVRG refreshes x̃ every m = 4 steps, driving variance from 9.0 down below 0.01!',
+      'Across Epochs 2–3 (t = 5..12): SGD bounces inside the noise ball (swinging from −0.717 at t=11 to +0.302 at t=12) because ∇fᵢ(0) = ±3 kicks it away from x* = 0. SVRG refreshes x̃ every m = 4 steps, driving anchor variance proxy from 9.0 down to 0.025!',
       'Variance-Reduced Linear Convergence: SVRG restores O((n + κ) log(1/ε)) convergence without decaying η to zero, whereas constant-step SGD stalls in an O(ησ*²) noise ball.',
     ],
     verdictSummary:
-      'At t=12: SGD remains trapped near |x₁₂| ≈ 0.61 (noise floor), while SVRG reaches |x₁₂| = 0.044 with anchor variance < 0.01.',
+      'At t=12: SGD bounces across zero (x₁₁ = −0.717, x₁₂ = +0.302), while SVRG converges smoothly to x₁₂ = +0.072 (anchor variance proxy 0.025).',
     isOkVerdict: true,
   },
   'mirror-simplex': {
@@ -104,12 +104,12 @@ const PRESETS: Record<PresetId, LabPreset> = {
     truth: 'kl-interior',
     stepSummaries: [
       'Inspect the 3-category probability simplex Δ₃ starting at p₀ = (0.30, 0.35, 0.35) under loss g = (0.1, 1.2, 2.8). Predict how Euclidean PGD vs. KL Mirror Descent moves toward e₁ = (1, 0, 0).',
-      'Step 1 comparison: PGD (η = 0.15) steps to (0.285, 0.170, −0.070) and orthogonal projection hard-clips p₃ = 0 onto the boundary edge! KL Mirror Descent (η = 0.5) rescales multiplicatively pᵢ ∝ pᵢ exp(−ηgᵢ), staying strictly positive.',
-      'After 6 steps: PGD slides piecewise along the boundary edge p₃ = 0 toward e₁, while KL Mirror Descent follows a smooth interior exponential-family curve to p₆ = (0.942, 0.058, 0.0001).',
-      'Bregman Geometry Wins in High Dimensions: KL Mirror Descent matches the ℓ₁/simplex geometry, shrinking the dimension penalty from √d (PGD) to √(ln d) — e.g., 223× vs. 3.3× at d = 50,000 tokens!',
+      'Step 1–2 comparison: PGD (η = 0.15) steps raw to (0.285, 0.170, −0.070), shifting onto (0.490, 0.375, 0.135) at t=1 and hard-clipping p₃ = 0 on step 2 (0.640, 0.360, 0.000)! KL Mirror Descent (η = 0.5) rescales multiplicatively pᵢ ∝ pᵢ exp(−ηgᵢ), staying strictly positive.',
+      'After 6 steps: PGD slides piecewise along the boundary edge p₃ = 0 to (0.970, 0.030, 0.000), while KL Mirror Descent follows a smooth interior exponential-family curve to p₆ = (0.958, 0.041, 0.0003).',
+      'Bregman Geometry Wins in High Dimensions: KL Mirror Descent matches the ℓ₁/simplex geometry, shrinking the dimension penalty from √d (PGD) to √(ln d) — e.g., 223.6× vs. 3.29× at d = 50,000 tokens!',
     ],
     verdictSummary:
-      'PGD clips p₃ = 0 on step 1 and scales as √d; KL Mirror Descent stays interior via exp(−ηg) and scales as √(ln d).',
+      'PGD clips p₃ = 0 on step 2 and scales as √d; KL Mirror Descent stays interior via exp(−ηg) and scales as √(ln d).',
     isOkVerdict: true,
   },
   'strict-saddle': {
@@ -138,11 +138,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect the contour landscape of f(x₁, x₂) = ½x₁² − ½x₂² + ¼x₂⁴: (0, 0) is a strict saddle (λ₁ = +1, λ₂ = −1), while (0, ±1) are true global minima (f = −0.25). Predict how GD and Perturbed SGD behave from (1.60, 0.00).',
       'First 10 steps (η = 0.25): Both trajectories slide along the x₂ = 0 stable valley toward (0, 0). At step 10, Deterministic GD reaches (0.090, 0.000) with ‖∇f‖ = 0.090 — trapped on the measure-zero ridge!',
-      'Perturbation Trigger (Step 10): Perturbed SGD detects ‖∇f‖ ≤ 0.15 and injects small isotropic ball noise ξ = (0, 0.12). The negative eigenvalue λ₂ = −1 amplifies x₂ by (1 + η) = 1.25× per step until curvature bends into (0, 1)!',
+      'Perturbation Trigger (Step 10): Perturbed SGD detects ‖∇f‖ ≤ 0.15 and injects small isotropic ball noise ξ = (0, 0.12) before step 10. Negative curvature λ₂ = −1 amplifies x₂ by ~1.25× per step until curvature bends into (0, 1), reaching (0.003, 0.956) at t=22!',
       'Strict-Saddle Guarantee: Deterministic GD can stall for Ω(exp(d)) steps near saddles, whereas Perturbed SGD escapes every strict saddle (λ_min ≤ −γ) in polynomial time O(polylog(d)/ε²), reaching an (ε, γ)-Second-Order Stationary Point (SOSP).',
     ],
     verdictSummary:
-      'Deterministic GD stalls at f = 0.000 (strict saddle); Perturbed SGD escapes via λ_min = −1 to global minimum (0, 1) at f = −0.250.',
+      'At t=22: Deterministic GD stalls at f = 0.000 (strict saddle); Perturbed SGD escapes via λ_min = −1 to (0.003, 0.956) at f = −0.248 (near −0.250).',
     isOkVerdict: true,
   },
   'llm-optimizers-wsd': {
@@ -656,10 +656,10 @@ export function SvrgMirrorAndNonConvexLab() {
                     p₀
                   </text>
 
-                  {showStep1 && (
+                  {showStep2 && (
                     <g className="svrg-anim-target">
-                      <text x={visPgd[1][0] - 8} y={visPgd[1][1] + 12} textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
-                        PGD clips p₃=0!
+                      <text x={visPgd[2][0] - 8} y={visPgd[2][1] + 4} textAnchor="end" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--warn)">
+                        PGD clips p₃=0 (t=2)
                       </text>
                     </g>
                   )}
@@ -673,8 +673,8 @@ export function SvrgMirrorAndNonConvexLab() {
                   <text x="534" y="64" fontSize="9.5" fontWeight="700" fill="var(--warn)">
                     Euclidean PGD (ψ(p) = ½‖p‖₂²):
                   </text>
-                  <text x="534" y="81" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    p₁ = (0.315, 0.200, 0.000) [hard clipped]
+                  <text x="534" y="81" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+                    t=1: (0.49,0.38,0.14); clips p₃ at t=2
                   </text>
                   <text x="534" y="98" fontSize="8.9" fill="var(--text-muted)">
                     Regret under ‖·‖₂ scales with O(√(d T)).
@@ -691,7 +691,7 @@ export function SvrgMirrorAndNonConvexLab() {
                     Regret scales as O(√(T ln d)) — near-free in d!
                   </text>
                   <text x="534" y="185" fontSize="8.8" fill="var(--ok)">
-                    Step 6: p₆ = (0.942, 0.058, 0.0001)
+                    Step 6: p₆ = (0.958, 0.041, 0.0003)
                   </text>
 
                   {showStep2 && (

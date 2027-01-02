@@ -8,6 +8,89 @@ import {
   MathFormula,
 } from '@/primitives';
 
+function MeetingRoomPrimerSvg() {
+  const mapX = (t: number) => 56 + (t / 10) * 736;
+  const meetings = [
+    { id: 'M1 [0, 9)', s: 0, e: 9, row: 0, role: 'est' as const },
+    { id: 'M2 [1, 4)', s: 1, e: 4, row: 1, role: 'eft' as const },
+    { id: 'M3 [3, 5)', s: 3, e: 5, row: 2, role: 'short' as const },
+    { id: 'M4 [4, 7)', s: 4, e: 7, row: 1, role: 'eft' as const },
+    { id: 'M5 [7, 10)', s: 7, e: 10, row: 1, role: 'eft' as const },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 242"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Five meeting requests on a timeline from t=0 to t=10 showing why Earliest Finish Time schedules 3 meetings while Earliest Start schedules 1 and Shortest Duration schedules 2"
+    >
+      <rect x="10" y="8" width="820" height="226" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="26" y="30" fontSize="11.4" fontWeight="700" fill="var(--text)">
+        One Conference Room, Five Requests (half-open intervals [start, end))
+      </text>
+
+      {[0, 2, 4, 6, 8, 10].map((t) => (
+        <g key={t}>
+          <line x1={mapX(t)} y1={42} x2={mapX(t)} y2={176} stroke="var(--border)" strokeDasharray="3 3" />
+          <text x={mapX(t)} y={190} textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            t={t}
+          </text>
+        </g>
+      ))}
+
+      {meetings.map((m) => {
+        const x = mapX(m.s);
+        const w = mapX(m.e) - x;
+        const y = 50 + m.row * 42;
+        const fill =
+          m.role === 'eft'
+            ? 'var(--ok-soft)'
+            : m.role === 'est'
+              ? 'var(--danger-soft)'
+              : 'var(--warn-soft)';
+        const stroke =
+          m.role === 'eft'
+            ? 'var(--ok)'
+            : m.role === 'est'
+              ? 'var(--danger)'
+              : 'var(--warn)';
+        const labelColor =
+          m.role === 'eft'
+            ? 'var(--ok)'
+            : m.role === 'est'
+              ? 'var(--danger)'
+              : 'var(--warn)';
+
+        return (
+          <g key={m.id}>
+            <rect x={x} y={y} width={w} height="30" rx="6" fill={fill} stroke={stroke} strokeWidth="1.8" />
+            <text x={x + w / 2} y={y + 19} textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill={labelColor}>
+              {m.id}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Bottom 3-rule scorecard */}
+      <rect x="24" y="198" width="248" height="26" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="148" y="215" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Earliest Start: {`{M1}`} = 1
+      </text>
+
+      <rect x="296" y="198" width="248" height="26" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="420" y="215" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Shortest First: {`{M3, M5}`} = 2
+      </text>
+
+      <rect x="568" y="198" width="248" height="26" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="692" y="215" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Earliest Finish: {`{M2, M4, M5}`} = 3
+      </text>
+    </svg>
+  );
+}
+
 function GreedyVsDpSvg() {
   return (
     <svg
@@ -58,7 +141,7 @@ function GreedyVsDpSvg() {
 
       <rect x="28" y="162" width="364" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
       <text x="210" y="183" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--accent)">
-        Bottom-up decision: waits for subproblem solutions before picking
+        Bottom-up: solves subproblems before choosing
       </text>
 
       {/* Right: Greedy Paradigm */}
@@ -70,31 +153,31 @@ function GreedyVsDpSvg() {
         Picks one safe choice immediately, reducing to 1 subproblem
       </text>
 
-      <rect x="462" y="76" width="100" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="512" y="96" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="456" y="76" width="100" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="506" y="96" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         State S₀
       </text>
 
-      <line x1="562" y1="92" x2="612" y2="92" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo4-gr-arr)" />
+      <line x1="556" y1="92" x2="604" y2="92" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo4-gr-arr)" />
 
-      <rect x="618" y="76" width="100" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="668" y="96" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="610" y="76" width="116" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="668" y="96" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         S₁ (1 branch)
       </text>
 
-      <line x1="718" y1="92" x2="754" y2="92" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo4-gr-arr)" />
-      <text x="774" y="96" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="726" y1="92" x2="758" y2="92" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo4-gr-arr)" />
+      <text x="776" y="96" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         S₂ …
       </text>
 
-      <line x1="512" y1="108" x2="554" y2="138" stroke="var(--border)" strokeWidth="1.4" strokeDasharray="4 3" />
-      <text x="612" y="140" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <line x1="506" y1="108" x2="548" y2="138" stroke="var(--border)" strokeWidth="1.4" strokeDasharray="4 3" />
+      <text x="560" y="140" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Pruned alternatives (never revisited!)
       </text>
 
       <rect x="448" y="162" width="364" height="34" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="630" y="183" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--ok)">
-        Top-down commit: requires proof that some optimum contains g₁
+        Top-down: proves some optimum contains g₁
       </text>
     </svg>
   );
@@ -119,7 +202,7 @@ function GreedyCounterexamplesSvg() {
 
       <rect x="34" y="68" width="144" height="30" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
       <text x="106" y="87" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        A [0, 3] w=2 (EFT)
+        A [0, 3] w=2
       </text>
 
       <rect x="234" y="68" width="144" height="30" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
@@ -134,7 +217,7 @@ function GreedyCounterexamplesSvg() {
 
       <rect x="28" y="160" width="364" height="36" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="210" y="182" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        EFT picks &#123;A, C&#125; = 4 &lt; Optimal &#123;B&#125; = 10 → Needs DP!
+        EFT: &#123;A, C&#125; = 4 &lt; Opt &#123;B&#125; = 10 → Needs DP
       </text>
 
       {/* Right: 0/1 Knapsack vs Fractional */}
@@ -148,7 +231,7 @@ function GreedyCounterexamplesSvg() {
 
       <rect x="450" y="68" width="360" height="28" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
       <text x="630" y="86" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Item 1: w=6, v=18 (v/w = 3.0) → leaves 4 slack!
+        Item 1: w=6, v=18 (v/w=3.0) → 4 slack
       </text>
 
       <rect x="450" y="108" width="174" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
@@ -163,7 +246,89 @@ function GreedyCounterexamplesSvg() {
 
       <rect x="448" y="160" width="364" height="36" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="630" y="182" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        0/1 Greedy = 18 vs. Opt = 28 | Fractional Greedy = 18 + 11.2 = 29.2
+        0/1: 18 &lt; Opt 28  |  Fractional: 29.2
+      </text>
+    </svg>
+  );
+}
+
+function HuffmanPrimerSvg() {
+  const rows = [
+    { sym: 'A', freq: 50, fixed: '00', varCode: '0', cost: 50 },
+    { sym: 'B', freq: 25, fixed: '01', varCode: '10', cost: 50 },
+    { sym: 'C', freq: 15, fixed: '10', varCode: '110', cost: 45 },
+    { sym: 'D', freq: 10, fixed: '11', varCode: '111', cost: 30 },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 220"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Four-symbol frequency example comparing fixed 2-bit encoding at 200 bits against a variable prefix-free code at 175 bits"
+    >
+      {/* Left: Fixed 2-bit */}
+      <rect x="12" y="10" width="396" height="200" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="28" y="32" fontSize="11.5" fontWeight="700" fill="var(--text)">
+        A. Fixed-Width 2-Bit Code (100 symbols)
+      </text>
+      <text x="28" y="49" fontSize="10" fill="var(--text-muted)">
+        Common &amp; rare symbols pay the same 2 bits each
+      </text>
+
+      {rows.map((r, i) => {
+        const y = 62 + i * 26;
+        return (
+          <g key={r.sym}>
+            <rect x="28" y={y} width="364" height="22" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x="42" y={y + 15} fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {r.sym} ({r.freq})
+            </text>
+            <text x="152" y={y + 15} fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              code: {r.fixed}
+            </text>
+            <text x="378" y={y + 15} textAnchor="end" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              {r.freq}×2 = {r.freq * 2} bits
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="28" y="170" width="364" height="28" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="210" y="188" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Total = 200 bits (2.00 bits/symbol)
+      </text>
+
+      {/* Right: Variable Prefix-Free */}
+      <rect x="432" y="10" width="396" height="200" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="448" y="32" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+        B. Prefix-Free Variable Code (No Delimiters)
+      </text>
+      <text x="448" y="49" fontSize="10" fill="var(--text-muted)">
+        No codeword is the prefix of any other codeword
+      </text>
+
+      {rows.map((r, i) => {
+        const y = 62 + i * 26;
+        return (
+          <g key={r.sym}>
+            <rect x="448" y={y} width="364" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+            <text x="462" y={y + 15} fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {r.sym} ({r.freq})
+            </text>
+            <text x="568" y={y + 15} fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+              code: {r.varCode}
+            </text>
+            <text x="798" y={y + 15} textAnchor="end" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              {r.freq}×{r.varCode.length} = {r.cost} bits
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="448" y="170" width="364" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="630" y="188" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Total = 175 bits (saves 12.5%)
       </text>
     </svg>
   );
@@ -201,10 +366,10 @@ function PrefixTrieVsAmbiguousSvg() {
 
       <rect x="34" y="128" width="338" height="64" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="203" y="152" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Bitstring "0101" decodes ambiguously:
+        Bitstring &quot;0101&quot; decodes ambiguously:
       </text>
-      <text x="203" y="174" textAnchor="middle" fontSize="10.4" fontFamily="var(--font-mono)" fill="var(--text)">
-        "ABAB" (0|1|0|1)  vs.  "CC" (01|01)  vs.  "CAB"
+      <text x="203" y="174" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+        &quot;ABAB&quot; (0|1|0|1) vs. &quot;CC&quot; (01|01) vs. &quot;CAB&quot;
       </text>
 
       {/* Right: Prefix-Free Binary Trie */}
@@ -222,15 +387,15 @@ function PrefixTrieVsAmbiguousSvg() {
       <line x1="690" y1="122" x2="625" y2="174" stroke="var(--ok)" strokeWidth="1.8" />
       <line x1="690" y1="122" x2="755" y2="174" stroke="var(--ok)" strokeWidth="1.8" />
 
-      {/* Bit labels clear of nodes */}
-      <rect x="530" y="84" width="20" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="540" y="96" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">0</text>
-      <rect x="646" y="84" width="20" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="656" y="96" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">1</text>
-      <rect x="636" y="138" width="20" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="646" y="150" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">0</text>
-      <rect x="724" y="138" width="20" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="734" y="150" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">1</text>
+      {/* Bit labels with >= 12px horizontal padding */}
+      <rect x="524" y="84" width="32" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="540" y="97" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">0</text>
+      <rect x="640" y="84" width="32" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="656" y="97" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">1</text>
+      <rect x="630" y="138" width="32" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="646" y="151" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">0</text>
+      <rect x="718" y="138" width="32" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="734" y="151" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">1</text>
 
       {/* Nodes */}
       <circle cx="600" cy="72" r="12" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.6" />
@@ -283,7 +448,7 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
   number: '5.1',
   title: 'Greedy Choice, Exchange Arguments & Huffman Coding',
   summary:
-    'Formalize when irreversible local choices preserve global optimality via "stays ahead" and exchange proofs, diagnose weighted counterexamples, and construct optimal prefix-free Huffman trees.',
+    'Build intuition from a single meeting room to formal "stays ahead" and exchange proofs, diagnose weighted counterexamples, and construct optimal prefix-free Huffman trees.',
   status: 'ready',
   sections: [
     {
@@ -292,16 +457,80 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
       title: 'Greedy Choice Property, Exchange Arguments & Scheduling',
       depth: 'concept',
       summary:
-        'Contrast Dynamic Programming with greedy commitment, prove Earliest Finish Time scheduling via "stays ahead" and exchange, and pinpoint where weights break greedy rules.',
+        'Start from a concrete 5-meeting scheduling puzzle, contrast Dynamic Programming with greedy commitment, prove Earliest Finish Time scheduling, and pinpoint where weights break greedy rules.',
       prerequisites: ['Chapter 2 (algo-01-amortized)', 'Chapter 4 (algo-03-dp)'],
       terms: [
         'Greedy Choice Property',
+        'Optimal Substructure',
         'Exchange Argument',
         'Greedy Stays Ahead',
         'Earliest Finish Time (EFT)',
         'Interval Partitioning',
       ],
       slides: [
+        {
+          id: 'interval-motivating-primer',
+          title: 'One Room, Five Meetings: Why Greedy Rules Differ',
+          subtitle: 'A concrete scheduling puzzle and plain-English definitions of Greedy Choice, Optimal Substructure, and Exchange Argument',
+          tag: 'Primer · Intuitive On-Ramp',
+          fragments: 2,
+          takeaway:
+            'When fitting as many non-overlapping meetings as possible into one room, picking the meeting that finishes earliest leaves the most room time for everything that follows.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <MeetingRoomPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Greedy Choice &amp; Optimal Substructure</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <strong>Greedy Choice:</strong> pick the single option that looks best right now without
+                      backtracking (here, the earliest-finishing compatible meeting).{' '}
+                      <strong>Optimal Substructure:</strong> once you book it, the best answer overall is that pick
+                      plus the best schedule for the remaining free time.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">2. Exchange Argument (In Plain English)</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Imagine someone hands you a winning schedule that started with a <em>different</em> meeting. If
+                      you can swap their first meeting out and slide your greedy pick in without creating an overlap or
+                      shrinking the total count, your greedy choice cannot be wrong.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose you manage a single conference room and receive five meeting requests, written as half-open
+                time slots <code>[start, end)</code> so one meeting ending at <code>t=4</code> lets another start right
+                at <code>t=4</code>. Your goal is simply to fit the largest possible number of non-overlapping meetings
+                into the day.
+              </p>
+              <p>
+                A natural instinct is to pick the meeting that starts first, <code>M1 [0, 9)</code>, so the room is
+                never idle—yet that single long booking blocks all four other meetings and leaves you with a count of
+                1. Picking the shortest meeting, <code>M3 [3, 5)</code>, feels clever because it uses the least time,
+                yet it straddles the boundary between <code>M2</code> and <code>M4</code>, capping you at 2 meetings.
+                Only <strong>earliest finish</strong> (<code>M2 [1, 4)</code>) gets the room back as soon as possible,
+                leaving room for <code>M4</code> and <code>M5</code> to reach the optimal 3.
+              </p>
+              <p>
+                This example captures the three ideas behind every exact greedy algorithm in this chapter: a{' '}
+                <em>greedy choice</em> that commits right away, <em>optimal substructure</em> meaning the leftover
+                problem has the same shape, and an <em>exchange argument</em> proving you can trade any rival optimal
+                pick for your greedy one without losing ground. Next, let us compare that single-path commitment
+                against Dynamic Programming.
+              </p>
+            </>
+          ),
+          terms: ['Greedy Choice Property', 'Optimal Substructure', 'Exchange Argument'],
+        },
         {
           id: 'greedy-choice-vs-dp',
           title: 'The Greedy Paradigm: Greedy Choice vs. Optimal Substructure',
@@ -342,9 +571,20 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Every greedy proof starts by assuming an arbitrary optimal solution <MathFormula tex="O" /> exists
-                (not just one!) and showing you can swap its divergent element with the greedy choice{' '}
-                <MathFormula tex="g_1" /> without violating feasibility or objective value.
+                Dynamic Programming (DP) earns its generality by being cautious. Starting at state{' '}
+                <MathFormula tex="S_0" />, it does not guess which branch wins; it explores every legal choice{' '}
+                <MathFormula tex="c_1, c_2, c_3" /> in a Directed Acyclic Graph (DAG) of subproblems and only decides
+                after seeing the exact scores coming back from below. That caution prevents mistakes, but it costs time
+                and table space.
+              </p>
+              <p>
+                Greedy flips the order of work. It commits top-down to one local winner <MathFormula tex="g_1" />,
+                permanently prunes the alternatives, and shrinks the problem to a single remaining subproblem{' '}
+                <MathFormula tex="S_1" />. That shortcut is valid only when you can prove the{' '}
+                <strong>Greedy Choice Property</strong>—meaning you can start with <em>any</em> optimal solution{' '}
+                <MathFormula tex="O" /> (never assuming the optimum is unique!) and show either that greedy stays
+                ahead at every step or that exchanging an element of <MathFormula tex="O" /> for{' '}
+                <MathFormula tex="g_1" /> preserves both feasibility and objective value.
               </p>
               <Callout kind="pitfall" title="Heuristics vs. Exact Greedy">
                 Greedy rules are easy to invent and fast to code, which makes false positives treacherous. Always try
@@ -407,12 +647,29 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Equivalently, replacing <MathFormula tex="o_1" /> with <MathFormula tex="g_1" /> in{' '}
-              <MathFormula tex="O" /> preserves feasibility because <MathFormula tex="f(g_1) \le f(o_1) \le s(o_2)" />.
-              Competing greedy rules—Earliest Start Time (EST), Shortest Duration, and Fewest Conflicts—all fail on
-              simple 3- or 11-interval counterexamples.
-            </p>
+            <>
+              <p>
+                Walk through the four steps above one at a time and notice how the proof never tries to prove that{' '}
+                <MathFormula tex="G" /> and <MathFormula tex="O" /> pick the <em>same</em> meetings. They can differ
+                completely! Instead, it compares their finish times position by position and shows that greedy&apos;s{' '}
+                <MathFormula tex="r" />-th meeting always finishes no later than the optimal schedule&apos;s{' '}
+                <MathFormula tex="r" />-th meeting.
+              </p>
+              <p>
+                Why does the inductive step hold? By hypothesis, greedy&apos;s previous meeting{' '}
+                <MathFormula tex="g_{r-1}" /> ended at or before <MathFormula tex="o_{r-1}" />. Since{' '}
+                <MathFormula tex="o_r" /> fits after <MathFormula tex="o_{r-1}" />, it automatically fits after{' '}
+                <MathFormula tex="g_{r-1}" /> too—so <MathFormula tex="o_r" /> was sitting in the eligible pool when
+                greedy chose <MathFormula tex="g_r" />. Because greedy always takes the earliest finish time available,{' '}
+                <MathFormula tex="f(g_r) \le f(o_r)" /> follows immediately.
+              </p>
+              <p>
+                Finally, if <MathFormula tex="O" /> squeezed in even one extra meeting <MathFormula tex="o_{k+1}" />,
+                that meeting would start after <MathFormula tex="f(o_k) \ge f(g_k)" />, proving greedy stopped too
+                early—a contradiction. Equivalently, replacing <MathFormula tex="o_1" /> with <MathFormula tex="g_1" />{' '}
+                gives a clean exchange proof. Next, let us see what happens the moment meetings carry dollar values.
+              </p>
+            </>
           ),
           terms: ['Earliest Finish Time (EFT)', 'Greedy Stays Ahead'],
         },
@@ -454,10 +711,16 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the sharp contrast: Interval <em>Scheduling</em> (maximize subset on 1 machine) uses Earliest
-                Finish Time (EFT), whereas Interval <em>Partitioning</em> (schedule all intervals onto minimum
-                machines) uses Earliest Start Time (EST) and achieves the interval-graph chromatic number{' '}
-                <MathFormula tex="d" />.
+                A single tweak to a problem statement can destroy a greedy guarantee. In Panel A, we keep the exact
+                same intervals as before but attach payouts: two cheap meetings <code>A</code> and <code>C</code> worth
+                2 each, and one overlapping meeting <code>B</code> worth 10. Earliest Finish Time blindly takes{' '}
+                <code>A</code> and <code>C</code> for a total of 4, missing <code>B</code>. Because finish time ignores
+                value, we can no longer prove an exchange preserves profit—so we must fall back to Dynamic Programming.
+              </p>
+              <p>
+                Panel B shows the identical trap in 0/1 Knapsack with capacity <code>W = 10</code>. Item 1 has the
+                highest value-to-weight density (<code>3.0</code>), yet packing it whole wastes 4 units of capacity
+                that cannot fit either remaining item, trapping greedy at 18 instead of 28.
               </p>
               <Callout kind="invariant" title="Fractional vs. 0/1 Knapsack">
                 Allowing fractions makes Knapsack divisible: sorting by <MathFormula tex="v_i / w_i" /> leaves zero
@@ -508,9 +771,9 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
           ),
           notes: (
             <p>
-              Interval graphs are chordal (perfect graphs), so chromatic number equals clique size{' '}
-              <MathFormula tex="d" />. A simple sweep-line with a min-heap constructs the optimal coloring in{' '}
-              <MathFormula tex="O(n \log n)" /> time.
+              Think about what forces you to allocate a brand-new machine when a job arrives: every existing machine
+              must already be occupied at that exact instant. Compare that physical bottleneck against the maximum
+              number of overlapping intervals at any single point in time.
             </p>
           ),
         },
@@ -522,15 +785,79 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
       title: 'Huffman Prefix-Free Trees & Exchange Optimality',
       depth: 'mechanism',
       summary:
-        'Connect prefix-free binary tries to Kraft–McMillan and Shannon entropy, prove Huffman optimality by sibling exchange, and build optimal trees in O(n) when pre-sorted.',
+        'Start from a 4-symbol compression example, connect prefix-free binary tries to Kraft–McMillan and Shannon entropy, prove Huffman optimality by sibling exchange, and build optimal trees in O(n) when pre-sorted.',
       prerequisites: ['Section 5.1.1 (Exchange Arguments)'],
       terms: [
         'Prefix-Free Code',
+        'Variable-Length Encoding',
         'Weighted External Path Length',
         'Kraft–McMillan Inequality',
         'Huffman Tree',
       ],
       slides: [
+        {
+          id: 'huffman-primer-four-symbols',
+          title: 'Compressing Text: Variable-Length & Prefix-Free Codes',
+          subtitle: 'A 4-symbol frequency example explaining prefix-free codes, bit savings, and weighted path length',
+          tag: 'Primer · Intuitive On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Assigning shorter bitstrings to frequent symbols shrinks total file size, as long as no codeword is the prefix (starting slice) of another codeword so decoding needs no separators.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <HuffmanPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Variable-Length &amp; Prefix-Free Code</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      In a <strong>variable-length encoding</strong>, common letters get short bit patterns and rare
+                      ones get longer patterns. Making the code <strong>prefix-free</strong> means no codeword is the
+                      start of another (e.g., if <code>A = 0</code>, no other code may begin with <code>0</code>), so
+                      the decoder emits each symbol the instant it matches.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">2. Weighted Path Length (Total Bits)</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      If symbol <MathFormula tex="i" /> appears <MathFormula tex="f_i" /> times and its codeword has
+                      length <MathFormula tex="\ell_i" /> bits, the total message size is{' '}
+                      <MathFormula tex="\sum f_i \cdot \ell_i" />. Drawn as a binary tree where length equals depth,
+                      this sum is the <strong>weighted external path length</strong>.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Every text compressor—from classic <code>gzip</code> to modern file formats—exploits a simple
+                asymmetry: some characters appear far more often than others. Suppose a tiny 100-character message uses
+                only four letters: <code>A</code> appears 50 times, <code>B</code> 25 times, <code>C</code> 15 times,
+                and <code>D</code> just 10 times. With a fixed 2-bit code (Panel A), every letter spends 2 bits,
+                whether common or rare, costing exactly 200 bits.
+              </p>
+              <p>
+                Panel B gives the common letter <code>A</code> a 1-bit code (<code>0</code>) and pushes the rare
+                letters <code>C</code> and <code>D</code> out to 3 bits (<code>110</code> and <code>111</code>).
+                Crucially, no codeword starts with another: try decoding <code>011010111</code> from left to right. The
+                leading <code>0</code> immediately spells <code>A</code>; next <code>110</code> spells{' '}
+                <code>C</code>; <code>10</code> spells <code>B</code>; and <code>111</code> spells <code>D</code>. No
+                commas or spaces are ever needed!
+              </p>
+              <p>
+                Adding up each frequency times its codeword length yields the <strong>weighted path length</strong>: 175
+                bits instead of 200—a 12.5% savings. On the next slide, we turn these prefix-free rules into binary
+                tries and look at the hard mathematical limit on how small any code can get.
+              </p>
+            </>
+          ),
+          terms: ['Prefix-Free Code', 'Variable-Length Encoding', 'Weighted External Path Length'],
+        },
         {
           id: 'huffman-prefix-kraft-entropy',
           title: 'Prefix-Free Codes, Kraft–McMillan & Shannon Entropy',
@@ -570,9 +897,21 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that an optimal prefix-free tree for <MathFormula tex="n \ge 2" /> positive frequencies is ALWAYS
-                a <em>full</em> binary tree: if an internal node had only 1 child, splicing that child up reduces every
-                descendant depth by 1 without breaking prefix-freeness.
+                Panel A shows what goes wrong when you ignore the prefix-free rule: assigning <code>A = 0</code>,{' '}
+                <code>B = 1</code>, and <code>C = 01</code> lets the stream <code>0101</code> split in multiple valid
+                ways (<code>ABAB</code>, <code>CC</code>, or <code>CAB</code>), making lossless decoding impossible.
+                Panel B fixes this visually by placing every symbol strictly at a <em>leaf</em> of a binary trie, where
+                left edges mean <code>0</code> and right edges mean <code>1</code>. Because no leaf sits on the path to
+                another leaf, no codeword can ever be a prefix of another.
+              </p>
+              <p>
+                The <strong>Kraft–McMillan inequality</strong> formalizes the budget of a binary trie: every leaf at
+                depth <MathFormula tex="\ell_i" /> claims a fraction <MathFormula tex="2^{-\ell_i}" /> of the available
+                bitstring space, so their shares cannot exceed 1. Moreover, an optimal prefix-free tree for two or more
+                symbols is always <em>full</em>—every internal node has two children—because a lone child could be
+                pulled up one level to save 1 bit on every symbol beneath it. Shannon&apos;s bound then tells us
+                Huffman&apos;s average bit length sits within a single bit of the theoretical entropy limit{' '}
+                <MathFormula tex="H(X)" />.
               </p>
               <Callout kind="production" title="Canonical Huffman in DEFLATE, gzip & zstd">
                 Production codecs never serialize pointer trees. They transmit only codeword bit-lengths{' '}
@@ -660,11 +999,27 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              With arbitrary unsorted weights, building Huffman costs <MathFormula tex="O(n \log n)" /> using a binary
-              min-heap. When symbols are already frequency-sorted (or alphabet size <MathFormula tex="\sigma" /> allows
-              counting sort), the two-queue trick drops tree construction to strictly <MathFormula tex="O(n)" />.
-            </p>
+            <>
+              <p>
+                Huffman&apos;s algorithm builds the optimal trie <em>bottom-up</em>: repeatedly take the two rarest
+                nodes, pair them as siblings under a new parent whose weight is their sum, and repeat until one root
+                remains. Why is that greedy merge always safe? Step 1 uses a classic exchange argument: if an optimal
+                tree put a heavier symbol deeper than one of the two rarest symbols, swapping their positions makes the
+                heavy symbol shorter and the rare symbol longer, which can only lower or preserve total bits.
+              </p>
+              <p>
+                Once the two rarest symbols <MathFormula tex="x" /> and <MathFormula tex="y" /> sit as siblings at
+                maximum depth, Step 2 treats their parent <MathFormula tex="z" /> as a single combined symbol with
+                frequency <MathFormula tex="f_x + f_y" />. Every bit of cost shifts by the exact constant{' '}
+                <MathFormula tex="f_x + f_y" />, proving optimal substructure and letting induction finish the job.
+              </p>
+              <p>
+                Notice the clever implementation bonus in the Python walkthrough: for unsorted weights, we use a
+                min-heap in <MathFormula tex="O(n \log n)" /> time, but once frequencies are sorted, placing newly
+                merged parents into a second First-In, First-Out (FIFO) queue keeps both queues sorted and builds the
+                exact total cost in strictly <MathFormula tex="O(n)" /> time.
+              </p>
+            </>
           ),
           terms: ['Huffman Tree'],
         },
@@ -708,9 +1063,9 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
           ),
           notes: (
             <p>
-              Watch out for negative weights: if an algorithmic variant ever had negative weights,{' '}
-              <code>q_merged</code> would lose monotonicity and you would need a min-heap again. For standard Huffman
-              frequencies (<MathFormula tex="f_i \ge 0" />), two-queue <MathFormula tex="O(n)" /> is exact.
+              Compare the size of two consecutive sums produced by the merge loop. What does non-negativity of symbol
+              frequencies tell you about the order in which newly created parent nodes are appended to{' '}
+              <code>q_merged</code>?
             </p>
           ),
         },

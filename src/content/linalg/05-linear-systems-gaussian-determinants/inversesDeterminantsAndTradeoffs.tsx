@@ -199,12 +199,14 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Equivalent Invertibility Conditions (n × n)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <MathFormula tex="A" /> is invertible iff: <MathFormula tex="\operatorname{rank}(A) = n" />{' '}
-                      <MathFormula tex="\iff" /> RREF is <MathFormula tex="I_n" /> <MathFormula tex="\iff" />{' '}
+                      An inverse <MathFormula tex="A^{-1}" /> (matrix satisfying{' '}
+                      <MathFormula tex="A^{-1}A = AA^{-1} = I_n" />) exists iff:{' '}
+                      <MathFormula tex="\operatorname{rank}(A) = n" /> <MathFormula tex="\iff" /> Reduced Row Echelon
+                      Form (RREF) is <MathFormula tex="I_n" /> <MathFormula tex="\iff" />{' '}
                       <MathFormula tex="\mathcal{N}(A) = \{0\}" /> <MathFormula tex="\iff" />{' '}
                       <MathFormula tex="\mathcal{C}(A) = \mathbb{R}^n" /> <MathFormula tex="\iff" />{' '}
                       <MathFormula tex="\det(A) \neq 0" />!
@@ -217,12 +219,21 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Gauss–Jordan produces <MathFormula tex="A^{-1}" /> cleanly: finding <MathFormula tex="A^{-1}" />{' '}
+                Reading the 4-step Gauss–Jordan derivation above, notice that finding <MathFormula tex="A^{-1}" />{' '}
                 means simultaneously solving <MathFormula tex="n" /> systems <MathFormula tex="A x_j = e_j" /> (for the{' '}
                 <MathFormula tex="n" /> standard basis columns <MathFormula tex="e_1, \dots, e_n" /> of{' '}
-                <MathFormula tex="I_n" />). By running row reduction on <MathFormula tex="[A \mid I_n]" />, the inverse
-                product <MathFormula tex="E_{\text{total}}" /> satisfies{' '}
-                <MathFormula tex="E_{\text{total}} A = I_n \implies E_{\text{total}} = A^{-1}" />.
+                <MathFormula tex="I_n" />). By running row reduction on the augmented block{' '}
+                <MathFormula tex="[A \mid I_n]" />, the left side transforms into <MathFormula tex="I_n" /> via the
+                product of elementary matrices <MathFormula tex="E_{\text{total}} A = I_n" />, so the right side
+                automatically collects <MathFormula tex="E_{\text{total}} I_n = A^{-1}" />.
+              </p>
+              <p>
+                Double-check the final <MathFormula tex="2 \times 2" /> product by hand: row 1 of{' '}
+                <MathFormula tex="A" /> times col 1 of <MathFormula tex="A^{-1}" /> is{' '}
+                <MathFormula tex="1(4) + 2(-1.5) = 1" />; row 1 times col 2 is{' '}
+                <MathFormula tex="1(-1) + 2(0.5) = 0" />; row 2 times col 1 is{' '}
+                <MathFormula tex="3(4) + 8(-1.5) = 0" />; row 2 times col 2 is{' '}
+                <MathFormula tex="3(-1) + 8(0.5) = 1" />.
               </p>
               <Callout kind="invariant" title="Reverse-Order Rule for Product Inverses">
                 For invertible <MathFormula tex="n \times n" /> matrices <MathFormula tex="A, B" />,{' '}
@@ -282,7 +293,7 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       1. Exact 3× FLOP Penalty (2n³ vs. 2/3 n³)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -295,7 +306,7 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       2. Backward Stability Loss Under κ(A)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -382,11 +393,24 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option B is backwards: <code>A_inv @ b</code> is <MathFormula tex="O(n^2)" /> <em>only after</em>{' '}
-                you already paid <MathFormula tex="2n^3" /> to build <code>A_inv</code>—and if you have multiple{' '}
-                <MathFormula tex="b" /> vectors, <code>lu_factor</code> + <code>lu_solve</code> still beats{' '}
-                <code>inv(A)</code> by 3× upfront AND stays backward stable!
+                Remember why <strong>Option D</strong> is right and why the other three options are common traps:
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option B is backwards:</strong> <code>A_inv @ b</code> itself is{' '}
+                  <MathFormula tex="O(n^2)" />, but only <em>after</em> you paid <MathFormula tex="2n^3" /> FLOPs to
+                  build <code>A_inv</code>. Even if you solve for many right-hand sides <MathFormula tex="b" />,{' '}
+                  <code>lu_factor</code> + <code>lu_solve</code> still beats <code>inv(A)</code> by 3× upfront AND
+                  preserves backward stability.
+                </li>
+                <li>
+                  <strong>Why Options A &amp; C are wrong:</strong> Although <code>inv(A)</code> starts with{' '}
+                  <MathFormula tex="PA = LU" />, it runs <MathFormula tex="n" /> full triangular solves for{' '}
+                  <MathFormula tex="I_n" /> instead of 1 solve for <MathFormula tex="b" />. Those extra sweeps do not
+                  cancel rounding error—instead, multiplying by the approximate inverse degrades the residual bound{' '}
+                  <MathFormula tex="\|A\hat{x} - b\|" /> by up to <MathFormula tex="\kappa(A) = 10^8" />!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -454,8 +478,29 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does subtracting <MathFormula tex="\ell R_j" /> from <MathFormula tex="R_i" /> leave{' '}
-                <MathFormula tex="\det(A)" /> completely unchanged? By multilinearity and the alternating property:
+                Look across the three parallelograms in the SVG above: each panel plots the two columns{' '}
+                <MathFormula tex="a_1, a_2" /> of a <MathFormula tex="2 \times 2" /> matrix starting from the dashed
+                unit square (area 1).
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (<MathFormula tex="\det = +3" />):</strong> Moving from <MathFormula tex="a_1" /> to{' '}
+                  <MathFormula tex="a_2" /> sweeps counter-clockwise (same orientation as <MathFormula tex="e_1 \to e_2" />
+                  ), and the shaded parallelogram has area <MathFormula tex="2(2) - 1(1) = 3" />.
+                </li>
+                <li>
+                  <strong>Panel 2 (<MathFormula tex="\det = -3" />):</strong> Swapping the two columns keeps area 3
+                  but flips orientation clockwise—hence the minus sign!
+                </li>
+                <li>
+                  <strong>Panel 3 (<MathFormula tex="\det = 0" />):</strong> Parallel columns flatten the 2D square onto
+                  a 1D line of zero area. Because infinitely many points collapse onto the same line, no inverse{' '}
+                  <MathFormula tex="A^{-1}" /> can recover what was lost.
+                </li>
+              </ul>
+              <p>
+                And why does row elimination (<MathFormula tex="R_i \leftarrow R_i - \ell R_j" />) leave{' '}
+                <MathFormula tex="\det(A)" /> unchanged? By multilinearity and the alternating rule:
               </p>
               <MathFormula
                 tex="\det(\dots, r_i - \ell r_j, \dots) = \det(\dots, r_i, \dots) - \ell \underbrace{\det(\dots, r_j, \dots, r_j, \dots)}_{=\,0 \text{ (two equal rows!)}} = \det(A)."
@@ -463,7 +508,7 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
               />
               <p>
                 Geometrically, adding a multiple of one vector to another performs a <strong>shear</strong>—sliding the
-                top of a parallelogram parallel to its base, keeping base × height identical!
+                top edge parallel to its base while keeping base × height identical!
               </p>
             </>
           ),
@@ -525,7 +570,7 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Exact PA = LU Formula: (−1)ˢ ∏ Uᵢᵢ
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -543,7 +588,37 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
           notes: (
             <>
               <p>
-                Check this formula on our exact <MathFormula tex="3\times 3" /> matrix from Section 1.1.2:
+                Pause on the logarithmic bar chart above—this is one of the steepest algorithmic cliffs in all of
+                computer science. Even for a tiny <MathFormula tex="15 \times 15" /> matrix, naive{' '}
+                <strong>Laplace cofactor expansion</strong> (Panel 1) takes{' '}
+                <MathFormula tex="15! \approx 1.31 \times 10^{12}" /> operations, which is{' '}
+                <strong>580 million times slower</strong> than reading the pivot product off{' '}
+                <MathFormula tex="PA = LU" /> (<MathFormula tex="\approx \frac{2}{3}(15)^3 = 2{,}250" /> FLOPs)! By{' '}
+                <MathFormula tex="n = 25" />, <MathFormula tex="25! \approx 1.55 \times 10^{25}" /> operations outlasts
+                the universe, while LU still finishes in microseconds (~10,400 FLOPs).
+              </p>
+              <p>
+                Why does Panel 2’s formula work with zero extra cost? Take <MathFormula tex="\det" /> of both sides of{' '}
+                <MathFormula tex="PA = LU" /> using multiplicativity (<MathFormula tex="\det(XY) = \det(X)\det(Y)" />):
+              </p>
+              <ul>
+                <li>
+                  <MathFormula tex="\det(P) = (-1)^s" />, because every row swap multiplies the determinant by{' '}
+                  <MathFormula tex="-1" /> (<MathFormula tex="s" /> is the total number of swaps).
+                </li>
+                <li>
+                  <MathFormula tex="\det(L) = 1" />, because <MathFormula tex="L" /> is unit lower-triangular (all
+                  diagonal entries equal <MathFormula tex="1" />).
+                </li>
+                <li>
+                  <MathFormula tex="\det(U) = \prod_{i=1}^n U_{ii}" />, because the determinant of any triangular
+                  matrix is simply the product of its diagonal pivots!
+                </li>
+              </ul>
+              <p>
+                Dividing by <MathFormula tex="(-1)^s" /> (its own reciprocal) yields{' '}
+                <MathFormula tex="\det(A) = (-1)^s \prod_{i=1}^n U_{ii}" />. Check it on our exact{' '}
+                <MathFormula tex="3\times 3" /> matrix from Section 1.1.2:
               </p>
               <MathFormula
                 tex="A = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 5 & 4 \\ -1 & 0 & 5 \end{bmatrix} \xrightarrow{s=0} U = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 1 & 2 \\ 0 & 0 & 2 \end{bmatrix} \implies \det(A) = (-1)^0 (1 \cdot 1 \cdot 2) = +2."
@@ -551,8 +626,9 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
               />
               <p>
                 Confirm via <MathFormula tex="3\times 3" /> cofactor expansion along row 1:{' '}
-                <MathFormula tex="1(25 - 0) - 2(10 - (-4)) + 1(0 - (-5)) = 25 - 28 + 5 = +2" />! Both agree, yet LU
-                scales cleanly to <MathFormula tex="n = 10{,}000" />.
+                <MathFormula tex="1(25 - 0) - 2(10 - (-4)) + 1(0 - (-5)) = 25 - 28 + 5 = +2" />! Both agree to the
+                last digit, yet <MathFormula tex="PA = LU" /> scales effortlessly to{' '}
+                <MathFormula tex="n = 10{,}000" />.
               </p>
             </>
           ),
@@ -607,10 +683,26 @@ export const inversesDeterminantsAndTradeoffsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the two classic traps tested here: Option A forgets <MathFormula tex="\det(P) = (-1)^3 = -1" />,
-                while Option C forgets that <MathFormula tex="\det(cM) = c^n \det(M)" /> pulls out <MathFormula tex="2^4" />,
-                not <MathFormula tex="2^1" />!
+                Check why every single factor in <MathFormula tex="\det(2 A^{-1}) = 2^4 / \det(A)" /> matters:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Row swap sign):</strong> <MathFormula tex="s = 3" /> swaps is odd, so{' '}
+                  <MathFormula tex="\det(P) = (-1)^3 = -1" />. The pivot product is{' '}
+                  <MathFormula tex="2 \cdot (-2) \cdot 1 \cdot 2 = -8" />, so{' '}
+                  <MathFormula tex="\det(A) = (-1)(-8) = +8" /> (Option A forgets <MathFormula tex="(-1)^3" />!).
+                </li>
+                <li>
+                  <strong>Step 2 (Inverse rule):</strong> <MathFormula tex="\det(A^{-1}) = 1 / \det(A) = 1/8" />{' '}
+                  (Option D multiplies by <MathFormula tex="8" /> instead of dividing!).
+                </li>
+                <li>
+                  <strong>Step 3 (Row-by-row scaling):</strong> Multiplying a <MathFormula tex="4 \times 4" /> matrix
+                  by <MathFormula tex="2" /> multiplies all <strong>4 rows</strong> by <MathFormula tex="2" />, so{' '}
+                  <MathFormula tex="\det(2 A^{-1}) = 2^4 \cdot \frac{1}{8} = \frac{16}{8} = +2" /> (Option C pulls out
+                  only <MathFormula tex="2^1" />!).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -732,10 +824,21 @@ whitened = torch.linalg.solve_triangular(L, (x - mu).unsqueeze(-1), upper=False)
           notes: (
             <>
               <p>
-                Notice how <strong>triangular structure</strong> is the secret weapon of modern Normalizing Flows and
-                autoregressive generative models (2024–2026): if a transformation <MathFormula tex="f" /> has a lower- or
-                upper-triangular Jacobian <MathFormula tex="J_f" /> (or factors <MathFormula tex="W = P L U" /> in
-                invertible <MathFormula tex="1\times 1" /> convolutions as in Kingma &amp; Dhariwal 2018), then:
+                Walk through the code snippet above line by line: the first line computes the full product of 512
+                diagonal entries around <MathFormula tex="0.2" /> inside FP64, which drops below{' '}
+                <MathFormula tex="2.225 \times 10^{-308}" /> and silently rounds to <code>0.0</code>. Taking{' '}
+                <code>log(0.0)</code> then injects <code>-inf</code> and <code>NaN</code> straight into gradient
+                descent. Calling <code>torch.linalg.slogdet(J)</code> never multiplies the pivots—it runs{' '}
+                <MathFormula tex="PA = LU" /> and adds <MathFormula tex="\sum \ln |U_{ii}|" /> in log-space, landing
+                cleanly at <MathFormula tex="-824.0" />.
+              </p>
+              <p>
+                <strong>Why triangular structure is the secret weapon of modern Normalizing Flows (2024–2026):</strong>{' '}
+                a <MathFormula tex="1 \times 1" /> invertible convolution applies the same learnable{' '}
+                <MathFormula tex="C \times C" /> mixing matrix to every pixel’s channel vector. Factoring that matrix
+                as <MathFormula tex="W = P L U" /> (Kingma &amp; Dhariwal 2018) puts the diagonal strictly in{' '}
+                <MathFormula tex="U" />, so any triangular-Jacobian layer reduces log-determinant cost from{' '}
+                <MathFormula tex="O(d^3)" /> down to a single linear pass:
               </p>
               <MathFormula
                 tex="\log |\det J_f(x)| = \sum_{i=1}^d \log \left|\frac{\partial f_i}{\partial x_i}\right| \quad \text{in } O(d) \text{ time instead of } O(d^3)!"
@@ -858,11 +961,35 @@ whitened = torch.linalg.solve_triangular(L, (x - mu).unsqueeze(-1), upper=False)
           notes: (
             <>
               <p>
-                Notice why Option D fails dramatically: scaling a <MathFormula tex="512 \times 512" /> matrix by{' '}
-                <MathFormula tex="1000" /> multiplies its determinant by <MathFormula tex="1000^{512} = 10^{1536}" />,
-                instantly overflowing IEEE 754 FP64 (<MathFormula tex="\max \approx 1.8 \times 10^{308}" />) to{' '}
-                <code>+inf</code>! Logarithmic accumulation via <code>slogdet</code> is the only scale-invariant fix.
+                Remember what <code>torch.linalg.slogdet(J)</code> returns: a safe tuple{' '}
+                <code>(sign, logabsdet)</code> where <MathFormula tex="\text{sign} = (-1)^s \prod \operatorname{sign}(U_{ii})" />{' '}
+                and <MathFormula tex="\text{logabsdet} = \sum_{i=1}^d \ln|U_{ii}|" /> from <MathFormula tex="PA = LU" />{' '}
+                — it never materializes the raw product <MathFormula tex="\det(J)" />. Break down why every option
+                behaves the way it does in IEEE 754 floating point:
               </p>
+              <ul>
+                <li>
+                  <strong>Option A (correct):</strong> Multiplying 512 healthy numbers near <MathFormula tex="0.2" />{' '}
+                  produces <MathFormula tex="0.2^{512} \approx 1.3 \times 10^{-358}" />, far below FP64’s smallest
+                  normal value (<MathFormula tex="\approx 2.225 \times 10^{-308}" />), flushing to <code>0.0</code>.
+                  <code>slogdet</code> sums <MathFormula tex="\ln |U_{ii}|" /> directly, yielding a safe{' '}
+                  <MathFormula tex="\approx -824.0" />.
+                </li>
+                <li>
+                  <strong>Option B (wrong):</strong> A tiny product does <em>not</em> mean any single pivot is zero;
+                  the matrix has full rank 512!
+                </li>
+                <li>
+                  <strong>Option C (wrong):</strong> Cofactor expansion costs <MathFormula tex="512!" /> operations—more
+                  than the number of atoms in the observable universe.
+                </li>
+                <li>
+                  <strong>Option D (wrong):</strong> Scaling a <MathFormula tex="512 \times 512" /> matrix by{' '}
+                  <MathFormula tex="1000" /> multiplies its determinant by <MathFormula tex="1000^{512} = 10^{1536}" />,
+                  instantly overflowing FP64 (<MathFormula tex="\max \approx 1.8 \times 10^{308}" />) to{' '}
+                  <code>+inf</code>!
+                </li>
+              </ul>
             </>
           ),
         },

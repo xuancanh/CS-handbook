@@ -13,10 +13,10 @@ import { FlashAttentionTilingLab } from './labs/FlashAttentionTilingLab';
 function GpuMemoryHierarchySvg() {
   return (
     <svg
-      viewBox="0 0 820 250"
+      viewBox="0 0 820 312"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
-      aria-label="NVIDIA H100 GPU memory hierarchy pyramid comparing On-Chip SRAM and Registers at 33 TB per second versus L2 Cache and 80 GB HBM3 at 3.35 TB per second"
+      aria-label="NVIDIA H100 GPU memory hierarchy pyramid comparing Registers at ~1 cycle, On-Chip SRAM at ~20-30 cycles and 33 TB/s, L2 Cache at ~200 cycles, and 80 GB HBM3 at ~400+ cycles and 3.35 TB/s, with a worked 16 KB SRAM-vs-HBM byte-cost comparison"
     >
       <defs>
         <marker id="memArrowUp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -29,60 +29,88 @@ function GpuMemoryHierarchySvg() {
 
       {/* Left Side: Layered Pyramid */}
       {/* Tier 1: Registers + Tensor Cores */}
-      <rect x="210" y="12" width="230" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="325" y="30" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
-        Registers + Tensor Cores (Inside 132 SMs)
+      <rect x="175" y="12" width="300" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="325" y="30" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        Registers + Tensor Cores (132 SMs)
       </text>
-      <text x="325" y="46" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        33 MB Regs · &gt;100 TB/s · 989 TFLOP/s BF16
+      <text x="325" y="46" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        33 MB · &gt;100 TB/s · ~1 cycle · 989 TF BF16
       </text>
 
       {/* Tier 2: On-Chip SRAM (Shared Memory / L1) */}
-      <rect x="145" y="68" width="360" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
-      <text x="325" y="88" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
+      <rect x="125" y="68" width="400" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
+      <text x="325" y="88" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--accent)">
         On-Chip SRAM (Shared Memory / L1 per SM)
       </text>
-      <text x="325" y="105" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        ~33 MB H100 (~20 MB A100) · ~19–33 TB/s · 228 KB/SM
+      <text x="325" y="105" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        ~33 MB H100 (228 KB/SM) · ~19–33 TB/s · ~20–30 cycles
       </text>
 
       {/* Tier 3: On-Chip L2 Cache */}
-      <rect x="85" y="128" width="480" height="44" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <rect x="75" y="128" width="500" height="44" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
       <text x="325" y="146" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--teal)">
         On-Chip L2 Cache (Shared Across All 132 SMs)
       </text>
-      <text x="325" y="162" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="325" y="162" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         50 MB Capacity · ~12 TB/s · ~200 cycle latency
       </text>
 
       {/* Tier 4: Off-Chip HBM3 */}
       <rect x="20" y="184" width="610" height="54" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="325" y="205" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--danger)">
+      <text x="325" y="205" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         Off-Chip HBM3 (High Bandwidth Memory — GPU Main RAM)
       </text>
-      <text x="325" y="224" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        80 GB Capacity (~2,500× larger) · 3.35 TB/s (~10× SLOWER!) · ~400+ cycles
+      <text x="325" y="224" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        80 GB (~2,500× larger) · 3.35 TB/s (~10× slower) · ~400+ cycles
       </text>
 
       {/* Right Callout Column: The 10x Bandwidth Cliff */}
-      <rect x="648" y="16" width="160" height="222" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="728" y="38" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
+      <rect x="648" y="12" width="160" height="226" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="728" y="34" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
         The Hardware Cliff
       </text>
 
-      <line x1="668" y1="54" x2="668" y2="112" stroke="var(--ok)" strokeWidth="2.2" markerStart="url(#memArrowUp)" />
-      <text x="680" y="72" fontSize="9.2" fontWeight="700" fill="var(--ok)">~10× Faster</text>
-      <text x="680" y="86" fontSize="8.4" fill="var(--text-secondary)">On-Chip SRAM</text>
-      <text x="680" y="100" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">Ridge ≈ 30 FLOP/B</text>
+      <line x1="668" y1="50" x2="668" y2="110" stroke="var(--ok)" strokeWidth="2.2" markerStart="url(#memArrowUp)" />
+      <text x="680" y="68" fontSize="9.2" fontWeight="700" fill="var(--ok)">~10× Faster</text>
+      <text x="680" y="82" fontSize="8.4" fill="var(--text-secondary)">On-Chip SRAM</text>
+      <text x="680" y="96" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">Ridge ≈ 30 FLOP/B</text>
 
-      <line x1="660" y1="124" x2="796" y2="124" stroke="var(--border)" strokeDasharray="3 3" />
+      <line x1="660" y1="122" x2="796" y2="122" stroke="var(--border)" strokeDasharray="3 3" />
 
-      <line x1="668" y1="140" x2="668" y2="218" stroke="var(--danger)" strokeWidth="2.2" markerEnd="url(#memArrowDown)" />
-      <text x="680" y="156" fontSize="9.2" fontWeight="700" fill="var(--danger)">~2,500× Bigger</text>
-      <text x="680" y="170" fontSize="8.4" fill="var(--text-secondary)">Off-Chip HBM3</text>
-      <text x="680" y="185" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">Ridge ≈ 295 FLOP/B</text>
-      <text x="680" y="203" fontSize="8" fill="var(--text-muted)">Weights, KV cache,</text>
-      <text x="680" y="216" fontSize="8" fill="var(--text-muted)">&amp; activations live here</text>
+      <line x1="668" y1="138" x2="668" y2="218" stroke="var(--danger)" strokeWidth="2.2" markerEnd="url(#memArrowDown)" />
+      <text x="680" y="154" fontSize="9.2" fontWeight="700" fill="var(--danger)">~2,500× Bigger</text>
+      <text x="680" y="168" fontSize="8.4" fill="var(--text-secondary)">Off-Chip HBM3</text>
+      <text x="680" y="183" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">Ridge ≈ 295 FLOP/B</text>
+      <text x="680" y="201" fontSize="8" fill="var(--text-muted)">Weights, KV cache,</text>
+      <text x="680" y="214" fontSize="8" fill="var(--text-muted)">&amp; activations live here</text>
+
+      {/* Bottom Worked Byte-Cost Strip: SRAM-Resident vs. Unfused HBM Spills */}
+      <rect x="20" y="250" width="788" height="50" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <text x="34" y="267" fontSize="8.8" fontWeight="700" fill="var(--text)">
+        Worked Byte Cost (16 KB tile, e.g. 128×64 BF16):
+      </text>
+
+      <rect x="34" y="274" width="290" height="19" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="179" y="287" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Fused in SRAM (10 ops): 16 KB HBM read (0 spills)
+      </text>
+
+      <text x="340" y="287" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--text-muted)">
+        vs.
+      </text>
+
+      <rect x="356" y="274" width="318" height="19" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="515" y="287" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--danger)">
+        3 unfused kernels (R+W): 3 × 32 KB = 96 KB HBM
+      </text>
+
+      <rect x="686" y="262" width="108" height="27" rx="5" fill="var(--ok)" />
+      <text x="740" y="275" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="#ffffff">
+        6× Less HBM
+      </text>
+      <text x="740" y="285" textAnchor="middle" fontSize="6.9" fontFamily="var(--font-mono)" fill="#ffffff">
+        (3× w/ 16 KB write)
+      </text>
     </svg>
   );
 }
@@ -178,13 +206,13 @@ function StandardAttentionHbmWallSvg() {
 function WhyNaiveTilingFailsSoftmaxSvg() {
   return (
     <svg
-      viewBox="0 0 820 218"
+      viewBox="0 0 820 226"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Comparison showing why matrix multiply tiles cleanly via associative addition whereas softmax couples every tile through the global row maximum and denominator"
     >
       {/* Left: Matmul Tiling Works */}
-      <rect x="12" y="10" width="388" height="198" rx="10" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <rect x="12" y="10" width="388" height="206" rx="10" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="206" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         GEMM Tiling Works: Addition Is Associative
       </text>
@@ -208,17 +236,17 @@ function WhyNaiveTilingFailsSoftmaxSvg() {
       <text x="344" y="85" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="#ffffff">Exact!</text>
       <text x="344" y="100" textAnchor="middle" fontSize="8" fill="#ffffff">Zero revisit</text>
 
-      <rect x="28" y="128" width="356" height="64" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="40" y="147" fontSize="9" fontWeight="700" fill="var(--ok)">Why GEMM never needs to look back:</text>
-      <text x="40" y="164" fontSize="8.6" fill="var(--text-secondary)">
+      <rect x="28" y="128" width="356" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="40" y="147" fontSize="8.9" fontWeight="700" fill="var(--ok)">Why GEMM never needs to look back:</text>
+      <text x="40" y="165" fontSize="8.4" fill="var(--text-secondary)">
         Future columns never change the weight of earlier dot products.
       </text>
-      <text x="40" y="180" fontSize="8.6" fill="var(--text-secondary)">
+      <text x="40" y="182" fontSize="8.4" fill="var(--text-secondary)">
         You simply add each tile into an on-chip accumulator register.
       </text>
 
       {/* Right: Naive Softmax Tiling Fails */}
-      <rect x="420" y="10" width="388" height="198" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <rect x="420" y="10" width="388" height="206" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
       <text x="614" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         Naive Softmax Tiling Breaks: Global Row Coupling!
       </text>
@@ -238,13 +266,16 @@ function WhyNaiveTilingFailsSoftmaxSvg() {
       <text x="736" y="84" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#ffffff">Tile 1 Invalid!</text>
       <text x="736" y="100" textAnchor="middle" fontSize="7.9" fill="#ffffff">Wrong max &amp; sum</text>
 
-      <rect x="436" y="128" width="356" height="64" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="448" y="147" fontSize="9" fontWeight="700" fill="var(--danger)">Two blocking dependencies across all N columns:</text>
-      <text x="448" y="164" fontSize="8.6" fill="var(--text-secondary)">
-        1. Numerical stability requires global max m = max(s₁..sₙ) first (else e⁸⁹ overflows FP16!).
+      <rect x="436" y="128" width="356" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="448" y="146" fontSize="8.9" fontWeight="700" fill="var(--danger)">Two blocking dependencies across all N columns:</text>
+      <text x="448" y="162" fontSize="8.3" fill="var(--text-secondary)">
+        1. Stability needs global max m = max(s₁..sₙ) first
       </text>
-      <text x="448" y="180" fontSize="8.6" fill="var(--text-secondary)">
-        2. Denominator ℓ couples every column → naive code writes full S to HBM.
+      <text x="460" y="175" fontSize="8.1" fill="var(--text-secondary)">
+        (else e¹² overflows FP16; e⁸⁹ overflows FP32!).
+      </text>
+      <text x="448" y="191" fontSize="8.3" fill="var(--text-secondary)">
+        2. Denominator ℓ couples all cols → full S hits HBM.
       </text>
     </svg>
   );
@@ -328,11 +359,11 @@ function FlashAttentionTilingFlowSvg() {
       <text x="276" y="154" fontSize="9.6" fontWeight="700" fill="var(--ok)">
         4. Epilogue (Once After All Causal j Tiles Complete):
       </text>
-      <text x="276" y="173" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
-        Oᵢ = Õᵢ / ℓᵢ    and    Lᵢ = mᵢ + ln(ℓᵢ)    →    Store Oᵢ, Lᵢ to HBM (zero O(N²) writes!)
+      <text x="276" y="173" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text)">
+        Oᵢ = Õᵢ / ℓᵢ  and  Lᵢ = mᵢ + ln(ℓᵢ)  →  Store Oᵢ, Lᵢ to HBM (0 O(N²) writes)
       </text>
       <text x="276" y="190" fontSize="8.3" fill="var(--text-secondary)">
-        Exact bit-for-bit mathematical equivalence to Standard Attention (up to FP rounding), with O(N) auxiliary memory!
+        Exact mathematical equivalence to Standard Attention (up to FP rounding), O(N) extra memory.
       </text>
     </svg>
   );
@@ -795,7 +826,19 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                 You do not need a full GPU microarchitecture background to master AI systems kernels — you need one core physical invariant: <strong>compute FLOPs have scaled far faster than off-chip memory bandwidth</strong>. Inside every SM, three distinct compute engines compete for data: <strong>Tensor Cores</strong> (specialized 4×4 / WGMMA matrix multipliers), <strong>vector ALUs / CUDA Cores</strong> (general-purpose FP32/INT32 ops), and <strong>SFUs</strong> (Special Function Units handling transcendentals like <code>exp2</code> and <code>rsqrt</code>).
               </p>
               <p>
-                Symbolically, the Roofline ridge point is <MathFormula tex="I_{\text{ridge}} = P_{\text{peak}} / \text{BW}_{\text{mem}}" />. On an NVIDIA H100 SXM5 GPU, dense BF16 Tensor Cores deliver <MathFormula tex="P_{\text{peak}} = 989\text{ TFLOP/s}" />, while off-chip HBM3 delivers <MathFormula tex="\text{BW}_{\text{HBM}} = 3.35\text{ TB/s}" /> → <MathFormula tex="I_{\text{ridge}} \approx 295\text{ FLOP/B}" />. Any operation that reads a tensor from HBM, performs only 1–5 math ops per element (like elementwise addition, LayerNorm, or Softmax), and writes the result back to HBM leaves more than <strong>98% of the GPU’s Tensor Cores completely idle</strong>.
+                <strong>Walk the 4-tier pyramid from top (fastest/smallest) to bottom (slowest/largest):</strong>
+              </p>
+              <ol>
+                <li><strong>Registers + Tensor Cores (inside 132 SMs):</strong> 33 MB aggregate register file, <strong>&gt;100 TB/s</strong>, <strong>~1 cycle</strong> latency, feeding 989 TFLOP/s BF16 Tensor Cores. Every operand must land here before an instruction executes.</li>
+                <li><strong>On-Chip SRAM (Shared Memory / L1 per SM):</strong> ~33 MB aggregate on H100 (228 KB/SM; ~20 MB on A100), <strong>~19–33 TB/s</strong>, <strong>~20–30 cycle</strong> latency. FlashAttention and Triton kernels explicitly stage tiles here so data is reused across many ops without leaving the SM.</li>
+                <li><strong>On-Chip L2 Cache (shared across all 132 SMs):</strong> 50 MB, <strong>~12 TB/s</strong>, <strong>~200 cycle</strong> latency. Hardware-managed cache that cushions cross-SM reuse.</li>
+                <li><strong>Off-Chip HBM3 (GPU main RAM):</strong> 80 GB (~2,500× larger than SRAM), <strong>3.35 TB/s</strong> (~10× slower than SRAM), <strong>~400+ cycle</strong> latency. Model weights, activations, and KV caches reside here.</li>
+              </ol>
+              <p>
+                <strong>The right callout column (“The Hardware Cliff”)</strong> turns this hierarchy into the Roofline ridge point <MathFormula tex="I_{\text{ridge}} = P_{\text{peak}} / \text{BW}_{\text{mem}}" />. In the upper on-chip SRAM zone (~10× faster), <MathFormula tex="I_{\text{ridge}}" /> falls to <strong>~30 FLOP/B</strong>, so fused kernels easily stay compute-bound. In the lower off-chip HBM3 zone (~2,500× bigger), <MathFormula tex="I_{\text{ridge}} = 989 / 3.35 \approx 295\text{ FLOP/B}" /> — any op that streams from HBM for only 1–5 math ops per element leaves <strong>&gt;98% of Tensor Cores idle</strong>.
+              </p>
+              <p>
+                <strong>Reading the bottom byte-cost bar:</strong> A single <code>16 KB</code> tile (e.g., 128×64 BF16) kept in SRAM for 10 chained ops costs only <strong>16 KB</strong> of HBM read traffic (0 intermediate spills). By contrast, 3 separate unfused kernels that each read and write that 16 KB tile back to HBM move <code>3 × 32 KB = 96 KB</code> — <strong>6× more HBM traffic</strong> (or <strong>3× more</strong> even if the fused kernel writes a 16 KB final output back to HBM).
               </p>
               <Callout kind="invariant" title="IO-Awareness Beats FLOP-Counting">
                 In modern LLM systems, an algorithm that does <strong>more FLOPs</strong> inside on-chip SRAM while reading/writing <strong>fewer bytes</strong> to HBM almost always runs dramatically faster than an algorithm that minimizes FLOPs but spills large intermediates to HBM.
@@ -1112,9 +1155,19 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always verify the sign of the exponent: <MathFormula tex="m_{\text{new}} = \max(m_{\text{old}}, m_{\text{tile}}) \ge m_{\text{old}}" />, so <MathFormula tex="m_{\text{old}} - m_{\text{new}} \le 0" /> and <MathFormula tex="\alpha \in (0, 1]" />. If a subsequent tile has a smaller or equal maximum, <MathFormula tex="m_{\text{new}} = m_{\text{old}}" /> and <MathFormula tex="\alpha = 1" />.
-            </p>
+            <>
+              <p>
+                <strong>Why (b) is correct:</strong> The update rule is <MathFormula tex="m_2 = \max(m_1, m_{\text{tile}}) = \max(5, 5) = 5" />, so <MathFormula tex="\alpha = e^{m_1 - m_2} = e^{5 - 5} = 1.0" />. Because the running max did not increase, <MathFormula tex="\tilde{O}_1" /> and <MathFormula tex="\ell_1" /> are already centered at the true max 5; we simply add Tile 2’s contributions <MathFormula tex="e^{5-5}v_3 + e^{1-5}v_4" /> with zero rescaling and zero HBM reload.
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong>
+              </p>
+              <ul>
+                <li><strong>(a)</strong> confuses smaller logits with larger ones: a smaller logit (1 &lt; 5) cannot shift the running maximum, so earlier exponentials remain exact.</li>
+                <li><strong>(c)</strong> subtracts the tile minimum (1) instead of the new running max (5), giving <MathFormula tex="e^{4}" /> — which violates the invariant <MathFormula tex="m_1 - m_2 \le 0 \implies \alpha \in (0, 1]" /> and risks FP overflow.</li>
+                <li><strong>(d)</strong> is false: Online Softmax is an exact algebraic identity whether consecutive tiles share a max or not; equal maxima just simplify <MathFormula tex="\alpha" /> to 1.</li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -1451,9 +1504,19 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact phenomenon is why production serving engines (vLLM, SGLang, TensorRT-LLM) dispatch <strong>different attention kernels for Prefill vs. Decode</strong>: FlashAttention-2/3 (Split-Q) for long-query prefill, and FlashDecoding / PagedAttention Split-K for single-token decode!
-            </p>
+            <>
+              <p>
+                <strong>Why (c) is correct:</strong> In single-token decode (<MathFormula tex="N_q = 1, N_{kv} = 64\text{K}" />), FA-2’s Q-outer grid only launches <MathFormula tex="B \times H_{kv} = 8" /> KV-grouped blocks (or <MathFormula tex="B \times H_q = 32" /> ungrouped blocks, reading each KV head 4× redundantly). Either way, most of the H100’s 132 SMs sit idle and cannot saturate 3.35 TB/s HBM3. <strong>FlashDecoding (Split-K)</strong> slices the 64K KV cache across many SMs and merges partial <MathFormula tex="(O_p, L_p)" /> via log-sum-exp — which is why engines like vLLM and SGLang dispatch Split-Q for prefill and Split-K for decode.
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong>
+              </p>
+              <ul>
+                <li><strong>(a)</strong> confuses prefill with decode: with <MathFormula tex="N_q = 1" />, <MathFormula tex="S" /> is only <MathFormula tex="1 \times 64\text{K}" />, not <MathFormula tex="64\text{K} \times 64\text{K}" />.</li>
+                <li><strong>(b)</strong> misunderstands inference vs. training: backward recomputation never runs during inference, and even in training <MathFormula tex="L_i" /> is <MathFormula tex="O(N)" /> (a few MB), not 64 GB.</li>
+                <li><strong>(d)</strong> is wrong on SMEM sizing: a <MathFormula tex="128 \times 64" /> or <MathFormula tex="128 \times 128" /> BF16 tile fits comfortably inside H100’s 228 KB SMEM, and shrinking <MathFormula tex="B_r" /> to 16 actually increases HBM KV traffic.</li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -1823,9 +1886,22 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This orthogonal invariance (<MathFormula tex="M M^T = I" />) is also the mathematical backbone behind modern LLM rotation quantization schemes like QuaRot and SpinQuant (covered in Chapter 6).
-            </p>
+            <>
+              <p>
+                <strong>Why (d) is correct:</strong> For any matrix <MathFormula tex="M" />, <MathFormula tex="(QM)(KM)^T = Q(MM^T)K^T" />, which equals <MathFormula tex="QK^T" /> if and only if <MathFormula tex="MM^T = I" /> (orthogonal). A normalized Hadamard matrix satisfies <MathFormula tex="HH^T = I" /> while mixing every coordinate with signs <MathFormula tex="\pm 1/\sqrt{d}" />, flattening outliers in both <MathFormula tex="Q" /> and <MathFormula tex="K" /> simultaneously. A diagonal matrix <MathFormula tex="S" /> with <MathFormula tex="S_{ii} \neq 1" /> yields <MathFormula tex="QS^2K^T \neq QK^T" /> (and putting <MathFormula tex="S^{-1}" /> on <MathFormula tex="K" /> simply magnifies the outlier in <MathFormula tex="K" />).
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong>
+              </p>
+              <ul>
+                <li><strong>(a)</strong> is false: per-channel scaling is <MathFormula tex="O(d)" /> and easily fuses in registers — it fails on math, not HBM capacity.</li>
+                <li><strong>(b)</strong> invents a hardware constraint: Hopper TMA is a blind byte-copy DMA engine and does not check orthogonality.</li>
+                <li><strong>(c)</strong> forgets the transpose: <MathFormula tex="(QM)(KM)^T = QMM^TK^T" />, which only cancels when <MathFormula tex="M^T = M^{-1}" />, not for arbitrary invertible matrices.</li>
+              </ul>
+              <p>
+                This orthogonal invariance (<MathFormula tex="MM^T = I" />) also underpins rotation-based quantization methods like QuaRot and SpinQuant (Chapter 6).
+              </p>
+            </>
           ),
         },
       ],

@@ -821,7 +821,7 @@ export function TransitionInvariantLab() {
               if (node.zone === 'reachable' && !node.isInit && !showReachable) return null;
               if (node.zone === 'cti' && !showInductionCheck) return null;
 
-              const boxW = node.zone === 'cti' ? 116 : 112;
+              const boxW = node.zone === 'cti' ? 128 : 118;
               const boxH = 42;
               const x = node.cx - boxW / 2;
               const y = node.cy - boxH / 2;

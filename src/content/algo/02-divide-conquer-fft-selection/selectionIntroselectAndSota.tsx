@@ -9,6 +9,115 @@ import {
 } from '@/primitives';
 import { FftAndDivideConquerLab } from './labs/FftAndDivideConquerLab';
 
+function SelectionArrayWalkthroughSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Concrete 7-element array [19, 4, 27, 8, 12, 3, 15] partitioned around pivot 12 so elements less than 12 move left and greater move right, immediately revealing rank 4 equals 12"
+    >
+      <defs>
+        <marker
+          id="algo2-sel-arr"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect
+        x="14"
+        y="10"
+        width="812"
+        height="178"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="32" y="34" fontSize="11.8" fontWeight="700" fill="var(--text)">
+        Concrete Example: Find Rank k = 4 (Median) in [19, 4, 27, 8, 12, 3, 15] Without Sorting
+      </text>
+
+      {/* Unsorted top row */}
+      <text x="32" y="66" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Unsorted input:
+      </text>
+      {[19, 4, 27, 8, 12, 3, 15].map((val, idx) => {
+        const x = 152 + idx * 78;
+        const isPivot = val === 12;
+        return (
+          <g key={`in-${val}`}>
+            <rect
+              x={x}
+              y="46"
+              width="62"
+              height="32"
+              rx="6"
+              fill={isPivot ? 'var(--warn-soft)' : 'var(--bg-subtle)'}
+              stroke={isPivot ? 'var(--warn)' : 'var(--border-strong)'}
+              strokeWidth={isPivot ? '1.8' : '1.1'}
+            />
+            <text
+              x={x + 31}
+              y="66"
+              textAnchor="middle"
+              fontSize="11"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={isPivot ? 'var(--warn)' : 'var(--text)'}
+            >
+              {val}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Partition arrow */}
+      <line x1="420" y1="82" x2="420" y2="108" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo2-sel-arr)" />
+      <rect x="432" y="84" width="268" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="566" y="98" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Partition around pivot p = 12 (1 pass)
+      </text>
+
+      {/* Partitioned bottom row */}
+      <rect x="32" y="116" width="246" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="155" y="135" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        [4, 8, 3]  (&lt; 12)
+      </text>
+      <text x="155" y="151" textAnchor="middle" fontSize="9.0" fill="var(--text-muted)">
+        3 elements → ranks 1, 2, 3
+      </text>
+
+      <rect x="292" y="116" width="214" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="399" y="135" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        p = 12  (exact!)
+      </text>
+      <text x="399" y="151" textAnchor="middle" fontSize="9.0" fill="var(--ok)">
+        3 items left → rank 4 (done!)
+      </text>
+
+      <rect x="520" y="116" width="286" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="663" y="135" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        [19, 27, 15]  (&gt; 12)
+      </text>
+      <text x="663" y="151" textAnchor="middle" fontSize="9.0" fill="var(--text-muted)">
+        3 elements → ranks 5, 6, 7 (recurse if k &gt; 4)
+      </text>
+
+      <text x="420" y="177" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Sorted order would be [3, 4, 8, 12, 15, 19, 27] — we found rank 4 = 12 without sorting either half!
+      </text>
+    </svg>
+  );
+}
+
 function QuickselectPruneSvg() {
   return (
     <svg
@@ -80,7 +189,7 @@ function BfprtGridSvg() {
   const cols = [0, 1, 2, 3, 4, 5, 6];
   return (
     <svg
-      viewBox="0 0 840 245"
+      viewBox="0 0 840 256"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Blum-Floyd-Pratt-Rivest-Tarjan Median-of-Medians grid of columns of 5 elements showing at least 30 percent of elements guaranteed less than or equal to p* and 30 percent greater than or equal to p*"
@@ -89,7 +198,7 @@ function BfprtGridSvg() {
         x="14"
         y="10"
         width="812"
-        height="225"
+        height="236"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
@@ -208,6 +317,81 @@ export const selectionIntroselectAndSotaTopic: Topic = {
       ],
       slides: [
         {
+          id: 'selection-order-stats-primer',
+          title: 'Plain-English Primer: Order Statistics, Rank k & Selection',
+          subtitle:
+            'Answering “what is the k-th smallest value?” in one linear scan per shrink step—without paying to sort everything',
+          tag: 'Primer · Intuitive On-Ramp',
+          fragments: 0,
+          takeaway:
+            'Partitioning an unsorted array around a pivot immediately pins the pivot’s exact sorted rank k and lets us throw away the entire irrelevant side of the array.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <SelectionArrayWalkthroughSvg />
+              <div className="lab-grid-2">
+                <div className="panel-box">
+                  <div className="panel-box-title">1. Order Statistics &amp; Rank k</div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    The <strong><MathFormula tex="k" />-th order statistic</strong> is the item that sits at position{' '}
+                    <MathFormula tex="k" /> if the array were sorted. Using 1-based rank, rank 1 is the minimum, rank{' '}
+                    <MathFormula tex="n" /> is the maximum, and rank <MathFormula tex="\lceil n/2 \rceil" /> is the
+                    median. (Zero-based code like C++ <code>nth_element</code> uses <code>k − 1</code>.)
+                  </p>
+                </div>
+                <div className="panel-box">
+                  <div className="panel-box-title">2. Pivot Pruning (Not Full Sorting)</div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    Suppose you want rank 6 in our example after partitioning around 12: there are 4 values at or below
+                    12, so rank 6 <em>must</em> live in <code>[19, 27, 15]</code>. You throw away the entire left side
+                    and search only for the 2nd smallest element on the right (<code>19</code>).
+                  </p>
+                </div>
+                <div className="panel-box">
+                  <div className="panel-box-title">3. Expected vs. Worst-Case Selection</div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <strong>Expected <MathFormula tex="O(n)" /></strong> means a random pivot shrinks the array quickly
+                    on average—great in everyday workloads, though unlucky splits remain possible.{' '}
+                    <strong>Worst-case <MathFormula tex="O(n)" /></strong> guarantees linear speed on <em>every</em>{' '}
+                    possible input, even one crafted by an adversary.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    4. BFPRT Groups of 5 (Preview)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    How can we pick a guaranteed-central pivot cheaply? Chop the array into tiny groups of 5, find each
+                    group’s middle number (takes constant work!), then recursively find the middle of those middle
+                    numbers. That single pivot guarantees at least 30% of items lie on each side!
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Imagine a monitoring dashboard holding seven unsorted response-time samples:{' '}
+                <code>[19, 4, 27, 8, 12, 3, 15]</code>. If all you want is the median (rank 4) or the 99th percentile,
+                sorting all seven elements wastes work putting the left and right halves into exact order when you never
+                asked for that order.
+              </p>
+              <p>
+                Trace the single partition pass above around pivot <code>12</code>. In one quick scan, smaller values
+                move left (<code>[4, 8, 3]</code>) and larger values move right (<code>[19, 27, 15]</code>). Notice we
+                did <em>not</em> sort either side—yet we know for a fact that 3 values are smaller than <code>12</code>,
+                which locks <code>12</code> directly into rank 4! And if we had wanted rank 6 instead, we would drop{' '}
+                <code>[4, 8, 3, 12]</code> forever and search only inside the three items on the right.
+              </p>
+              <p>
+                Everything in Chapter 3.2 revolves around one question: how do we pick the pivot so we consistently
+                throw away a big chunk of the array? First we analyze random pivots (Quickselect), and then we build a
+                bulletproof pivot picker using groups of 5 (Median-of-Medians).
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'quickselect-expected-linear',
           title: 'Order Statistics & Randomized Quickselect (Expected O(n))',
           subtitle:
@@ -267,9 +451,25 @@ export const selectionIntroselectAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Tony Hoare introduced Quickselect (as <em>Algorithm 65: Find</em>) in 1961 alongside Quicksort. In
-                real systems, selection powers percentile dashboards (p50/p99 over unsorted slices), K-d tree median
-                splits, and pivot estimation.
+                Tony Hoare introduced Quickselect (originally named <em>Algorithm 65: Find</em>) in 1961 alongside
+                Quicksort. Look at the diagram above to see the single difference between the two algorithms: Quicksort
+                must recurse into <em>both</em> halves to order the entire array, paying{' '}
+                <MathFormula tex="\Theta(n \log n)" />, whereas Quickselect discards the irrelevant side and recurses
+                only once.
+              </p>
+              <p>
+                Walk through the derivation below to see why randomizing the pivot makes that single branch run in
+                expected linear time. Half of all values in any array sit between the 25th and 75th percentiles—a
+                “good” central pivot that wipes out at least 25% of the remaining array in one pass. On average you hit
+                a good pivot every two tries, so the surviving array shrinks geometrically like{' '}
+                <MathFormula tex="n, \tfrac{3}{4}n, (\tfrac{3}{4})^2 n, \dots" />, whose total work sums to a constant
+                multiple of <MathFormula tex="n" />.
+              </p>
+              <p>
+                The danger appears in the second card below: if a deterministic pivot rule lets an adversary hand you
+                the minimum or maximum element every pass, you peel off just one item per scan and collapse to{' '}
+                <MathFormula tex="\Theta(n^2)" />. Next, we defeat even an all-knowing adversary permanently with
+                BFPRT Median-of-Medians.
               </p>
               <Callout kind="pitfall" title="Equal-Key Degeneracy">
                 On arrays with many duplicate keys (e.g., all zeros), classic 2-way Lomuto partitioning places all
@@ -354,10 +554,27 @@ export const selectionIntroselectAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the two-call structure of <strong>Blum–Floyd–Pratt–Rivest–Tarjan (BFPRT)</strong>: it makes a{' '}
-                <em>first</em> recursive call to select the pivot <MathFormula tex="p^*" /> among the{' '}
-                <MathFormula tex="\lceil n/5 \rceil" /> group medians, and a <em>second</em> recursive call on at most{' '}
-                <MathFormula tex="7n/10 + 6" /> elements to find the <MathFormula tex="k" />-th key.
+                To read the grid of dots above, picture lining up all <MathFormula tex="n" /> elements into vertical
+                columns of 5, sorting each tiny column from smallest (top) to largest (bottom), and then sorting the
+                columns left-to-right by their middle dots. Notice we never actually pay to sort the columns globally—we
+                just imagine them sorted so we can count guarantees around the Median-of-Medians{' '}
+                <MathFormula tex="p^*" />!
+              </p>
+              <p>
+                Look at the blue dashed rectangle in the top-left corner. Every column to the left of{' '}
+                <MathFormula tex="p^*" /> has a middle dot smaller than <MathFormula tex="p^*" />, and the two dots
+                above that middle dot are even smaller. Together, those columns guarantee roughly{' '}
+                <MathFormula tex="3n/10" /> elements are <MathFormula tex="\le p^*" />. By symmetry, the green
+                bottom-right rectangle guarantees roughly <MathFormula tex="3n/10" /> elements are{' '}
+                <MathFormula tex="\ge p^*" />.
+              </p>
+              <p>
+                Even when an adversary picks the target rank on the larger side, at most{' '}
+                <MathFormula tex="7n/10 + 6" /> elements survive into the partition call. Add the{' '}
+                <MathFormula tex="\lceil n/5 \rceil" /> elements from the recursive call that found{' '}
+                <MathFormula tex="p^*" />: <MathFormula tex="0.2n + 0.7n = 0.9n < n" />! Because total subproblem size
+                shrinks strictly below 100% at every level, the whole algorithm finishes in guaranteed worst-case{' '}
+                <MathFormula tex="O(n)" />.
               </p>
               <Callout kind="invariant" title="Repeated-Group Trick (Floyd–Rivest / Median-of-Medians-of-3)">
                 Can you get <MathFormula tex="O(n)" /> with smaller groups using two rounds? Yes: Chen &amp; Dumitrescu
@@ -416,9 +633,10 @@ export const selectionIntroselectAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              Always check the Akra–Bazzi / recursion-tree sum <MathFormula tex="\sum a_i b_i" />: strictly below 1 gives{' '}
-              <MathFormula tex="O(n)" />, equal to 1 gives <MathFormula tex="\Theta(n \log n)" />, and strictly above 1
-              gives super-linear <MathFormula tex="\Theta(n^p)" />!
+              Sketch the exact same column-and-rectangle argument for groups of 3 instead of groups of 5. Count how
+              many elements sit in the top-left rectangle guaranteed <MathFormula tex="\le p^*" />, compute the size of
+              the surviving partition call, and add the two recursive fractions together to see whether total work
+              shrinks below <MathFormula tex="n" />.
             </p>
           ),
         },
@@ -517,10 +735,24 @@ export const selectionIntroselectAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why constant factors dictate production selection: pure BFPRT sorts <MathFormula tex="\lceil n/5 \rceil" />{' '}
-                small arrays and allocates or swaps group medians on <em>every single level</em>, executing ~10× more
-                loads/stores and branches than Quickselect. Introselect pays only a single integer depth counter on the
-                fast path!
+                Compare the four bars in the chart above and notice the dramatic gap between theory and everyday
+                hardware performance. Pure BFPRT proves worst-case <MathFormula tex="O(n)" />, yet sorting{' '}
+                <MathFormula tex="\lceil n/5 \rceil" /> tiny arrays and running two recursive passes on <em>every</em>{' '}
+                level creates ~6–10× more memory writes and branches than Quickselect—almost as slow as doing a full{' '}
+                <code>std::sort</code>!
+              </p>
+              <p>
+                That is why real standard libraries never run pure BFPRT on the hot path. Musser’s{' '}
+                <strong>Introselect</strong> (inside C++ <code>std::nth_element</code>) runs fast median-of-3
+                Quickselect while counting bad recursion steps with a single integer counter. Only if an adversarial
+                input blows past <MathFormula tex="2\lfloor \log_2 n \rfloor" /> skewed splits does it trigger the safe
+                worst-case fallback.
+              </p>
+              <p>
+                The exact same philosophy powers production FFT and NTT engines on the right card: keep memory access
+                contiguous, eliminate pointer chasing and separate permutation passes, and pack butterflies into wide
+                SIMD vector registers. On the next slide, you will test every mechanism in this chapter hands-on inside
+                the interactive lab.
               </p>
               <Callout kind="research" title="Cache-Oblivious & Vectorized FFT">
                 Standard bit-reversed iterative FFT suffers cache-line conflicts at large power-of-two strides (hitting
@@ -559,10 +791,11 @@ export const selectionIntroselectAndSotaTopic: Topic = {
           visual: <FftAndDivideConquerLab />,
           notes: (
             <p>
-              Keep the lab at <strong>Step 0 (Predict)</strong> for each preset and lock in your prediction before
-              advancing to <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. Toggle
-              between <strong>Mode A (FFT Bit-Reversal &amp; NTT)</strong> and{' '}
-              <strong>Mode B (Karatsuba, BFPRT &amp; Introselect)</strong> to inspect every mechanism from Chapter 3.
+              Try every preset using the three-step loop: start at <strong>0. Predict</strong>, commit to an option
+              before peeking, then click <strong>1. Observe Trace</strong> to watch the concrete data move and{' '}
+              <strong>2. Explain</strong> to check the underlying bound. In <strong>Mode A</strong>, trace bit-reversed
+              slot 6 and the exact mod-17 NTT convolution; in <strong>Mode B</strong>, compare Karatsuba leaf counts,
+              BFPRT group-of-5 vs. group-of-3 bounds, and the Introselect depth trigger.
             </p>
           ),
         },
@@ -606,9 +839,9 @@ export const selectionIntroselectAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              Combining fast average-case heuristics with an asymptotically safe worst-case fallback (Introsort,
-              Introselect, PDQ) is one of the most widely deployed engineering patterns across C++, Rust, and database
-              query engines.
+              Think back to the comparison chart on the first slide of this section. Weigh how often an adversarial
+              input happens in real telemetry workloads against what extra per-level work a deterministic pivot rule
+              forces you to pay on every normal input.
             </p>
           ),
         },

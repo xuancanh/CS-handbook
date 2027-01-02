@@ -8,6 +8,147 @@ import {
   MathFormula,
 } from '@/primitives';
 
+function NaiveBacktrackAndVocabSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 248"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Naive sliding-window search repeating work on AAAAAB vs AAB alongside plain-English prefix, suffix, and proper border diagram on ababa"
+    >
+      <rect x="10" y="8" width="820" height="232" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+        First Principles: Why Naive Search Repeats Work &amp; Core Vocabulary
+      </text>
+      <text x="814" y="30" textAnchor="end" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        T = &quot;AAAAAB&quot; | P = &quot;AAB&quot;
+      </text>
+
+      {/* Left: Naive Search repeating work */}
+      <rect x="24" y="44" width="392" height="182" rx="8" fill="var(--bg-subtle)" stroke="var(--danger)" strokeWidth="1.4" />
+      <text x="38" y="64" fontSize="11" fontWeight="700" fill="var(--danger)">
+        A. Naive Sliding Window Re-Reads Characters
+      </text>
+
+      <text x="38" y="90" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Text:
+      </text>
+      {['A', 'A', 'A', 'A', 'A', 'B'].map((ch, idx) => {
+        const x = 84 + idx * 44;
+        return (
+          <g key={`nv-t-${idx}`}>
+            <rect
+              x={x}
+              y="72"
+              width="38"
+              height="26"
+              rx="5"
+              fill={idx === 2 ? 'var(--danger-soft)' : 'var(--bg-elevated)'}
+              stroke={idx === 2 ? 'var(--danger)' : 'var(--border-strong)'}
+              strokeWidth="1.2"
+            />
+            <text x={x + 19} y="89" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {ch}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x="38" y="121" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        i=0:
+      </text>
+      {['A', 'A', 'B'].map((ch, idx) => {
+        const x = 84 + idx * 44;
+        return (
+          <g key={`nv-p1-${idx}`}>
+            <rect
+              x={x}
+              y="104"
+              width="38"
+              height="24"
+              rx="5"
+              fill={idx === 2 ? 'var(--danger-soft)' : 'var(--ok-soft)'}
+              stroke={idx === 2 ? 'var(--danger)' : 'var(--ok)'}
+              strokeWidth="1.2"
+            />
+            <text x={x + 19} y="120" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {ch}
+            </text>
+          </g>
+        );
+      })}
+      <text x="220" y="120" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        fail! rewind i to 1
+      </text>
+
+      <text x="38" y="154" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        i=1:
+      </text>
+      {['A', 'A', 'B'].map((ch, idx) => {
+        const x = 128 + idx * 44;
+        return (
+          <g key={`nv-p2-${idx}`}>
+            <rect
+              x={x}
+              y="137"
+              width="38"
+              height="24"
+              rx="5"
+              fill={idx === 2 ? 'var(--danger-soft)' : 'var(--warn-soft)'}
+              stroke={idx === 2 ? 'var(--danger)' : 'var(--warn)'}
+              strokeWidth="1.2"
+            />
+            <text x={x + 19} y="153" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {ch}
+            </text>
+          </g>
+        );
+      })}
+      <text x="266" y="153" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        re-reads T[1..2]!
+      </text>
+
+      <rect x="38" y="174" width="364" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="220" y="197" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Worst case: O(n * m) from throwing away matches.
+      </text>
+
+      {/* Right: Prefix, Suffix, Proper Border */}
+      <rect x="430" y="44" width="386" height="182" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="444" y="64" fontSize="11" fontWeight="700" fill="var(--accent)">
+        B. Vocabulary on One Tiny String: &quot;ababa&quot;
+      </text>
+
+      {['a', 'b', 'a', 'b', 'a'].map((ch, idx) => {
+        const x = 492 + idx * 52;
+        return (
+          <g key={`vb-${idx}`}>
+            <rect x={x} y="74" width="44" height="30" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.3" />
+            <text x={x + 22} y="94" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {ch}
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="492" y="114" width="148" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.2" />
+      <text x="566" y="129" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        prefix: &quot;aba&quot;
+      </text>
+
+      <rect x="596" y="142" width="148" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.2" />
+      <text x="670" y="157" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        suffix: &quot;aba&quot;
+      </text>
+
+      <rect x="444" y="174" width="358" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="623" y="197" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Proper border = &quot;aba&quot; (length 3, != full &quot;ababa&quot;).
+      </text>
+    </svg>
+  );
+}
+
 function KmpPrefixBorderSvg() {
   return (
     <svg
@@ -179,16 +320,16 @@ function ZBoxAndAhoCorasickSvg() {
         S[L .. k .. R] (Z-box)
       </text>
 
-      <line x1="84" y1="86" x2="84" y2="118" stroke="var(--ok)" strokeWidth="1.5" />
-      <line x1="289" y1="86" x2="289" y2="118" stroke="var(--accent)" strokeWidth="1.5" />
+      <line x1="98" y1="86" x2="98" y2="118" stroke="var(--ok)" strokeWidth="1.5" />
+      <line x1="283" y1="86" x2="283" y2="118" stroke="var(--accent)" strokeWidth="1.5" />
 
-      <rect x="34" y="122" width="100" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="84" y="142" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="34" y="122" width="128" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="98" y="142" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         idx k&apos; = k - L
       </text>
 
-      <rect x="180" y="122" width="210" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--accent)" />
-      <text x="285" y="142" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="172" y="122" width="222" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--accent)" />
+      <text x="283" y="142" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--accent)">
         Z[k] &gt;= min(R - k + 1, Z[k&apos;])
       </text>
 
@@ -238,14 +379,107 @@ function ZBoxAndAhoCorasickSvg() {
         </g>
       ))}
 
-      <rect x="658" y="111" width="80" height="17" rx="4" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1" />
+      <rect x="652" y="111" width="92" height="18" rx="4" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1" />
       <text x="698" y="123" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         fail &amp; out
       </text>
 
       <rect x="438" y="188" width="376" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="626" y="206" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        BFS computes fail(u); compressed out(u) avoids O(k) fail walks
+      <text x="626" y="206" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        BFS wires fail(u); out(u) skips non-matching hops
+      </text>
+    </svg>
+  );
+}
+
+function SuffixVocabPrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 236"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English primer on banana$ illustrating suffix, sentinel dollar sign, lexicographical sorting into Suffix Array SA, Longest Common Prefix LCP, and Finite-State Transducer FST"
+    >
+      <rect x="10" y="8" width="820" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+        First Principles: Building a Suffix Array from &quot;banana$&quot;
+      </text>
+      <text x="814" y="30" textAnchor="end" fontSize="10.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        $ &lt; &apos;a&apos; &lt; &apos;b&apos; &lt; &apos;n&apos; (unique sentinel)
+      </text>
+
+      <text x="28" y="64" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        String S (n=7):
+      </text>
+      {['b', 'a', 'n', 'a', 'n', 'a', '$'].map((ch, idx) => {
+        const x = 180 + idx * 60;
+        const isSent = ch === '$';
+        return (
+          <g key={`sv-${idx}`}>
+            <rect
+              x={x}
+              y="44"
+              width="50"
+              height="30"
+              rx="6"
+              fill={isSent ? 'var(--warn-soft)' : 'var(--bg-subtle)'}
+              stroke={isSent ? 'var(--warn)' : 'var(--border-strong)'}
+              strokeWidth="1.3"
+            />
+            <text x={x + 25} y="64" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {ch}
+            </text>
+          </g>
+        );
+      })}
+      <text x="616" y="63" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--warn)">
+        $ ends every suffix uniquely
+      </text>
+
+      {/* Left: Suffixes -> SA */}
+      <rect x="26" y="88" width="388" height="126" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="40" y="108" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        1. All 7 Suffixes -&gt; Sorted Order (SA)
+      </text>
+      <text x="40" y="128" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        0: banana$      4: na$
+      </text>
+      <text x="40" y="145" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        1: anana$       5: a$
+      </text>
+      <text x="40" y="162" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        2: nana$        6: $
+      </text>
+      <text x="40" y="179" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        3: ana$
+      </text>
+      <rect x="196" y="174" width="204" height="28" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.2" />
+      <text x="298" y="192" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        SA = [6, 5, 3, 1, 0, 4, 2]
+      </text>
+
+      {/* Right: LCP + FST */}
+      <rect x="430" y="88" width="384" height="126" rx="8" fill="var(--bg-subtle)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="444" y="108" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        2. Shared Starts (LCP) &amp; Compact Maps (FST)
+      </text>
+      <rect x="444" y="121" width="174" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="531" y="137" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        SA[2]=3: &quot;ana$&quot;
+      </text>
+      <rect x="444" y="151" width="174" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="531" y="167" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        SA[3]=1: &quot;anana$&quot;
+      </text>
+      <rect x="630" y="124" width="170" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.3" />
+      <text x="715" y="144" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        LCP[3] = 3
+      </text>
+      <text x="715" y="161" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        shared &quot;ana&quot;
+      </text>
+      <text x="444" y="199" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        FST merges common prefixes AND suffixes into a small map.
       </text>
     </svg>
   );
@@ -391,14 +625,17 @@ function FstSharedSuffixSvg() {
         { x: 368, y: 196, txt: 'ue/2', tone: 'accent' },
         { x: 598, y: 108, txt: 's/0', tone: 'ok' },
         { x: 598, y: 174, txt: 's/0 (shared!)', tone: 'ok' },
-      ].map((p) => (
-        <g key={p.txt}>
-          <rect x={p.x - 36} y={p.y - 9} width="72" height="17" rx="4" fill="var(--bg-subtle)" stroke={`var(--${p.tone})`} strokeWidth="1" />
-          <text x={p.x} y={p.y + 3} textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${p.tone})`}>
-            {p.txt}
-          </text>
-        </g>
-      ))}
+      ].map((p) => {
+        const pw = Math.max(54, Math.ceil(p.txt.length * 6.4 + 24));
+        return (
+          <g key={p.txt}>
+            <rect x={p.x - pw / 2} y={p.y - 9} width={pw} height="18" rx="4" fill="var(--bg-subtle)" stroke={`var(--${p.tone})`} strokeWidth="1" />
+            <text x={p.x} y={p.y + 3} textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${p.tone})`}>
+              {p.txt}
+            </text>
+          </g>
+        );
+      })}
 
       {/* States */}
       {[
@@ -455,6 +692,67 @@ export const stringMatchingAndSuffixIndexingTopic: Topic = {
       terms: ['Prefix Function (pi)', 'Z-Algorithm', 'Aho–Corasick Automaton'],
       slides: [
         {
+          id: 'strings-pattern-matching-onramp',
+          title: 'Why Naive String Search Wastes Work — and Four Core Terms',
+          subtitle: 'Sliding-window backtracking vs. prefix, suffix, proper border, Z-box, and failure links',
+          tag: 'On-Ramp · Plain-English Primer',
+          fragments: 2,
+          takeaway:
+            'Every linear string matcher avoids re-reading old text by naming the overlap it already matched—through a proper border, a Z-box, or a Trie failure link.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <NaiveBacktrackAndVocabSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Prefix, Suffix &amp; Proper Border (lps[i] / π[i])</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      A <strong>prefix</strong> starts at index 0; a <strong>suffix</strong> ends at the last character. A{' '}
+                      <strong>proper border</strong> is a chunk that is <em>both</em> a prefix and a suffix without being
+                      the whole string. For <code>&quot;ababa&quot;</code>, the longest proper border is{' '}
+                      <code>&quot;aba&quot;</code> (length 3), stored as <code>lps[4] = π[4] = 3</code>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      2. Z-Box [L, R] &amp; Trie Failure Link
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Z-box</strong> <code>[L, R]</code> is the rightmost slice of a string that matches the
+                      string&apos;s own opening characters. A <strong>multi-pattern trie failure link</strong> connects a
+                      dead-end word prefix in a dictionary tree straight to the longest shorter suffix that is still
+                      worth checking—so you never rewind the input.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose you search for <code>&quot;AAB&quot;</code> inside <code>&quot;AAAAAB&quot;</code> by lining up
+                the pattern at index 0 and checking left to right. You match two <code>A</code>s, trip on the third{' '}
+                <code>A</code> versus <code>B</code>, and—if you use the naive algorithm—throw away everything you just
+                learned, slide the pattern over by one slot, and re-read characters you already examined. On long
+                repetitive text, that habit turns a simple scan into slow quadratic work.
+              </p>
+              <p>
+                Every algorithm in this section eliminates that wasted re-reading using the same tiny insight: before
+                sliding forward, ask how much of the matched chunk can immediately double as the start of a new match.
+                Panel B gives plain-English names to that overlap on <code>&quot;ababa&quot;</code>. Notice why a{' '}
+                <em>proper</em> border forbids matching the whole string—otherwise every string would trivially match
+                itself and tell us nothing about how far to shift. With these four terms in hand—prefix, suffix, proper
+                border (<code>lps[i]</code> or <code>π[i]</code>), Z-box, and failure link—we are ready to watch KMP turn
+                that vocabulary into a single-pass matcher.
+              </p>
+            </>
+          ),
+          terms: ['Prefix Function (pi)', 'Z-Algorithm', 'Aho–Corasick Automaton'],
+        },
+        {
           id: 'naive-mismatch-to-kmp-prefix',
           title: 'From Naive O(n·m) Backtracking to KMP Prefix Function (π)',
           subtitle: 'Knuth–Morris–Pratt (KMP) border reuse eliminates text pointer backtracking',
@@ -497,12 +795,19 @@ export const stringMatchingAndSuffixIndexingTopic: Topic = {
           notes: (
             <>
               <p>
-                Naive brute-force resets <MathFormula tex="i" /> back to <MathFormula tex="i - j + 1" /> on mismatch,
-                degrading to <MathFormula tex="\Theta(n \cdot m)" /> on adversarial inputs like{' '}
-                <code>T = &quot;aaaa...ab&quot;</code> and <code>P = &quot;aaab&quot;</code>. KMP recognizes that the
-                matched window <MathFormula tex="T[i-j .. i-1]" /> already equals <MathFormula tex="P[0 .. j-1]" />, so
-                only proper borders of <MathFormula tex="P[0 .. j-1]" /> can possibly align at{' '}
-                <MathFormula tex="i" />.
+                At the mismatch above, we already matched <code>T[0..4] = &quot;ababa&quot;</code> against{' '}
+                <code>P[0..4]</code> before <code>T[5] = &apos;x&apos;</code> disagreed with{' '}
+                <code>P[5] = &apos;c&apos;</code>. Because those five bytes are already known, naive search wastes time
+                rewinding <code>i</code> to 1 and degrading to <MathFormula tex="\Theta(n \cdot m)" />. KMP asks
+                instead: what longest prefix of <code>P</code> matches the tail of <code>&quot;ababa&quot;</code>?
+              </p>
+              <p>
+                That proper border is <code>&quot;aba&quot;</code>, so <code>π[4] = 3</code> shifts the pattern to
+                compare <code>T[5]</code> against <code>P[3]</code> while keeping <code>i</code> at 5. With potential{' '}
+                <MathFormula tex="\Phi = j" />, each step of <code>i</code> raises <code>j</code> by at most 1 and
+                every fallback shrinks <code>j</code> without going negative—bounding total fallbacks by{' '}
+                <MathFormula tex="n" /> for <MathFormula tex="O(n + m)" /> worst-case time. Next, let us trace the C
+                implementation.
               </p>
               <Callout kind="invariant" title="Streaming Ring-Buffer Compatibility">
                 Because text pointer <MathFormula tex="i" /> never decrements, KMP scans arbitrary network streams or
@@ -593,8 +898,22 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           notes: (
             <>
               <p>
-                Notice the subtle symmetry: <code>build_pi</code> is literally KMP running <code>P</code> against{' '}
-                <code>P</code> starting at <code>i = 1</code> so a prefix never matches itself trivially.
+                Step through <code>build_pi</code> and <code>kmp_count</code> side by side and you will notice an
+                elegant symmetry: computing the prefix table is literally KMP running the pattern <code>P</code> against
+                itself, starting at <code>i = 1</code> so the full prefix never matches itself trivially. At each step
+                we ask whether the current border of length <code>j</code> can grow by one character. If{' '}
+                <code>p[i] != p[j]</code>, we do not drop straight back to zero—we hop to <code>pi[j - 1]</code>, which
+                walks through every shorter valid border in strictly decreasing order until one either extends or hits
+                zero.
+              </p>
+              <p>
+                When scanning the real text <code>T</code> in <code>kmp_count</code>, that exact same{' '}
+                <code>while</code> loop drives the matcher. Pay special attention to line 21: after finding a full match
+                at <code>j == m</code>, we do <em>not</em> reset <code>j = 0</code>. Instead, we jump to{' '}
+                <code>pi[j - 1]</code> so overlapping hits—such as finding <code>&quot;ana&quot;</code> twice inside{' '}
+                <code>&quot;banana&quot;</code>—are caught on the very next pass. Once you understand one-pattern border
+                reuse, the next slide generalizes the exact same idea in two directions: Z-boxes and multi-pattern
+                Aho–Corasick automata.
               </p>
               <Callout kind="production" title="Automaton Optimization (pi_strong)">
                 If <code>P[j] == P[pi[j - 1]]</code>, falling back to <code>pi[j - 1]</code> is guaranteed to mismatch
@@ -656,10 +975,19 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           notes: (
             <>
               <p>
-                Running KMP separately <MathFormula tex="k" /> times costs <MathFormula tex="O(k \cdot n)" />.
-                Aho–Corasick merges all <MathFormula tex="k" /> patterns into a single Deterministic Finite Automaton
-                (DFA)-like transition graph so scanning text takes time independent of <MathFormula tex="k" /> (aside
-                from emitted match count <MathFormula tex="z" />).
+                Panel A shows the Z-algorithm, a close cousin of KMP. Rather than borders, <code>Z[k]</code> records
+                how many characters starting at <code>k</code> match the front of <code>S</code>. By tracking the
+                rightmost match—the Z-box <code>[L, R]</code>—any index <code>k</code> inside it copies the earlier
+                answer at <code>k&apos; = k - L</code> up to edge <code>R</code>, spending new comparisons only past{' '}
+                <code>R</code>. On <code>P + &quot;$&quot; + T</code>, every <code>Z[i] == |P|</code> flags a match in
+                linear time.
+              </p>
+              <p>
+                Panel B tackles searching thousands of patterns at once. Running KMP <MathFormula tex="k" /> times costs{' '}
+                <MathFormula tex="O(k \cdot n)" />. Aho–Corasick merges all patterns into one Trie and wires{' '}
+                <code>fail(u)</code> via BFS to the longest shorter suffix present. Compressed output link{' '}
+                <code>out(u)</code> (dashed arrow from <code>she*</code> to <code>he*</code>) reports nested hits in a
+                single pass. Next, check why <code>out(u)</code> is essential.
               </p>
               <Callout kind="production" title="Intrusion Detection & Multi-Literal Prefilters">
                 Network intrusion scanners (such as Snort), Data Loss Prevention (DLP) filters, and{' '}
@@ -724,9 +1052,10 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           notes: (
             <>
               <p>
-                Every non-trivial string automaton pays close attention to the difference between{' '}
-                <em>per-character</em> work and <em>per-match</em> output work. With <code>out(u)</code> compressed,
-                total scan time is strictly <MathFormula tex="O(n + \sum |P_i| + z)" />.
+                Think carefully about what happens on a byte where the current state has no match itself, yet sits deep
+                inside a long dictionary word. Separate the cost paid <em>per input byte</em> from the cost paid only{' '}
+                <em>when a word actually matches</em>—which failure chain would hurt worst on 10 MB of non-matching
+                logs?
               </p>
             </>
           ),
@@ -743,6 +1072,69 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
       prerequisites: ['Section 8.1.1 (Prefix & LCP Concepts)'],
       terms: ['Suffix Array (SA)', 'SA-IS', 'Kasai LCP', 'Finite-State Transducer (FST)'],
       slides: [
+        {
+          id: 'suffix-indexing-vocab-onramp',
+          title: 'How to Index Every Substring: Vocabulary Primer on banana$',
+          subtitle: 'Suffix, sentinel $, lexicographical order, Suffix Array (SA), LCP, and FST in plain English',
+          tag: 'On-Ramp · Plain-English Primer',
+          fragments: 2,
+          takeaway:
+            'Every substring is just the beginning of some suffix; sorting all suffixes into a flat array SA turns substring search into dictionary lookup.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <SuffixVocabPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Suffix, Sentinel $ &amp; Suffix Array (SA)</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      A <strong>suffix</strong> runs from some start index all the way to the end. Adding a unique{' '}
+                      <strong>sentinel</strong> <code>$</code> (smaller than every normal letter) keeps every suffix
+                      distinct. Putting those suffixes in alphabetical (<strong>lexicographical</strong>) order and
+                      recording only their start positions gives the <strong>Suffix Array (SA)</strong>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. LCP Array &amp; Finite-State Transducer (FST)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      The <strong>Longest Common Prefix (LCP)</strong> measures how many leading letters two neighboring
+                      entries in <code>SA</code> share—for <code>&quot;ana$&quot;</code> and <code>&quot;anana$&quot;</code>,
+                      <code>LCP[3] = 3</code>. A <strong>Finite-State Transducer (FST)</strong> is a compressed
+                      dictionary graph that merges both shared word starts and shared word endings while adding up
+                      integer values along each edge.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Pattern matching from Section 8.1.1 works great when the text streams past once and the patterns stay
+                small. Now flip the problem around: suppose you hold one huge document—a genome, a codebase, or a book—
+                and thousands of different queries will arrive later. Re-scanning the entire text per query is far too
+                slow, so you index the text once upfront. The key observation is simple: every possible substring is
+                just the beginning of some suffix of the text.
+              </p>
+              <p>
+                Trace the concrete string <code>&quot;banana$&quot;</code> in the diagram above. We append a tiny
+                marker character <code>$</code> that never appears elsewhere and sorts before every normal letter, so no
+                suffix is silently swallowed as a prefix of another. Sorting the seven suffixes alphabetically groups
+                identical beginnings right next to each other—notice how <code>&quot;ana$&quot;</code> and{' '}
+                <code>&quot;anana$&quot;</code> land side by side with <code>LCP[3] = 3</code> shared letters! Instead
+                of copying the text seven times, the Suffix Array simply records the start index of each sorted suffix:{' '}
+                <code>[6, 5, 3, 1, 0, 4, 2]</code>. In the next slide, we see why this flat integer array crushes
+                pointer-heavy Suffix Trees in real hardware memory.
+              </p>
+            </>
+          ),
+          terms: ['Suffix Array (SA)', 'Finite-State Transducer (FST)'],
+        },
         {
           id: 'suffix-array-vs-suffix-tree-memory',
           title: 'Suffix Arrays (SA) vs. Suffix Trees: Cache-Friendly Lexicographic Indexing',
@@ -785,9 +1177,21 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           notes: (
             <>
               <p>
-                Notice how appending a unique sentinel <code>$</code> strictly smaller than every alphabet character
-                guarantees no suffix is a prefix of another, creating a strict total order over all{' '}
-                <MathFormula tex="n" /> suffixes.
+                Walk down the table for <code>&quot;banana$&quot;</code> row by row and watch the structure emerge.
+                Every suffix starting with <code>&quot;ana&quot;</code> occupies a contiguous vertical block—here ranks
+                2 and 3 (<code>SA[2] = 3</code> and <code>SA[3] = 1</code>). That contiguity is why binary search works:
+                searching for any pattern <MathFormula tex="P" /> finds a single contiguous interval{' '}
+                <MathFormula tex="[l, r]" /> in <MathFormula tex="SA" />, immediately reporting both whether{' '}
+                <MathFormula tex="P" /> exists and how many times it occurs.
+              </p>
+              <p>
+                Why do practitioners prefer this flat array over Ukkonen&apos;s classic Suffix Tree when both can answer
+                the same queries? Because every Suffix Tree node carries child pointers, edge bounds, and suffix links—
+                consuming roughly <MathFormula tex="20n" /> bytes and scattering reads across RAM in cache-hostile
+                pointer chases. A 32-bit Suffix Array stores only integers in one sequential slab of{' '}
+                <MathFormula tex="4n" /> bytes. Adding the matching <code>LCP</code> column even lets us count all
+                distinct substrings with the neat subtraction formula shown on the right. Next, let us see how we build
+                both <code>SA</code> and <code>LCP</code> in linear time rather than sorting strings naively.
               </p>
               <Callout kind="production" title="Bioinformatics & Full-Text Search">
                 Genomic aligners (such as Burrows–Wheeler Transform / FM-index pipelines) and code-search engines derive
@@ -861,10 +1265,17 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           notes: (
             <>
               <p>
-                Before 2009, linear-time suffix array algorithms like Karkkainen–Sanders (DC3) had high constant factors
-                and memory overhead. SA-IS achieves both <MathFormula tex="O(n)" /> worst-case bounds and tiny working
-                memory—powering production implementations like <code>libdivsufsort</code> and Rust&apos;s{' '}
-                <code>suffix</code> crates.
+                Sorting suffixes with a general sort can compare long strings in <MathFormula tex="O(n)" /> per step.
+                SA-IS avoids that cost by tagging each position S-type (smaller than its right neighbor) or L-type
+                (larger). Boundary Leftmost S-type (LMS) positions cannot sit adjacent, so at most{' '}
+                <MathFormula tex="n/2" /> exist. Sorting that reduced set recursively and sweeping L-types then S-types
+                fills every remaining bucket in <MathFormula tex="T(n) = T(n/2) + O(n) = O(n)" />.
+              </p>
+              <p>
+                Below it, walk through Kasai&apos;s matching linear-time <code>LCP</code> derivation: walking in
+                original text order <code>i = 0..n-1</code> lets each step reuse <code>h - 1</code> already-matched
+                characters. Because <code>h</code> drops by at most 1 per step, total inner-loop comparisons stay linear.
+                Next, we switch from indexing one giant text to compressing millions of dictionary keys with an FST.
               </p>
               <Callout kind="invariant" title="Why Induced Sorting Works">
                 Within any first-character bucket, all L-type suffixes precede all S-type suffixes (because an L-type
@@ -931,9 +1342,22 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           notes: (
             <>
               <p>
-                In inverted search indexes with 100M+ unique terms, storing term strings in a hash table or B-tree costs
-                gigabytes of heap RAM. An FST acts as a static, ordered key-value map supporting exact lookup, prefix
-                range scans, and Levenshtein fuzzy automaton intersection—directly in compressed memory!
+                Think of a classic Trie: it merges shared <em>prefixes</em> so <code>&quot;thurs&quot;</code> and{' '}
+                <code>&quot;tues&quot;</code> reuse the leading <code>&apos;t&apos;</code> node, yet it still allocates
+                separate ending nodes for every shared suffix like <code>&quot;-s&quot;</code>, <code>&quot;-ing&quot;</code>,
+                or <code>&quot;-tion&quot;</code>. The minimal Finite-State Transducer in the diagram goes one step
+                further: because both <code>&quot;thurs&quot;</code> and <code>&quot;tues&quot;</code> end with{' '}
+                <code>&apos;s&apos;</code> leading straight to the accepting state <code>qf</code>, the builder merges
+                identical suffix tails into one shared subgraph.
+              </p>
+              <p>
+                To attach numeric values (such as postings-list file offsets) without breaking suffix sharing, the FST
+                pushes each key&apos;s output as far left toward <code>q0</code> as possible, keeping only the
+                difference on diverging branches. Trace <code>&quot;tues&quot;</code>: edge <code>t/5</code> emits 5,
+                edge <code>ue/2</code> adds 2, and the shared tail <code>s/0</code> adds 0—summing cleanly to 7. That
+                single-pass minimization requires keys to arrive in sorted order, which is why static search indexes
+                build FSTs once per immutable segment and memory-map them directly from disk. Let us finish Section 8.1
+                with a quick diagnostic check on Kasai&apos;s drop bound.
               </p>
               <Callout kind="production" title="Apache Lucene BlockTree & Rust fst">
                 Apache Lucene stores block-tree term index prefixes in FSTs so only a tiny fraction of the term
@@ -997,9 +1421,9 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           notes: (
             <>
               <p>
-                This single-step drop bound (<MathFormula tex="h \leftarrow \max(0, h - 1)" />) is the heart of
-                Kasai&apos;s <MathFormula tex="O(n)" /> proof—mirroring the exact same amortized potential structure
-                we saw in KMP (<MathFormula tex="\Phi = j" />) and Z-algorithm (<MathFormula tex="R" />).
+                Picture two sorted strings sitting right next to each other in a dictionary and agreeing on their first
+                12 letters. Now erase the identical first letter from both strings—where must the second string sit
+                relative to the first in alphabetical order, and what happens to any string trapped between them?
               </p>
             </>
           ),

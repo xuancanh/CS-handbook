@@ -85,8 +85,8 @@ function HammingSpheresSvg() {
       <circle cx="613" cy="96" r="5" fill="var(--warn)" />
       <text x="613" y="114" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">d=2 gap!</text>
 
-      <text x="613" y="162" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        d(c₁, c₂) = 4 ⇒ 2-bit errors hit parity mismatch &amp; trigger MCE alert!
+      <text x="613" y="162" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        d(c₁, c₂) = 4 ⇒ 2-bit errors hit gap &amp; trigger MCE alert!
       </text>
     </svg>
   );
@@ -100,12 +100,6 @@ function LdpcTannerSvg() {
       role="img"
       aria-label="Sparse parity check matrix H on the left mapped to a bipartite Tanner graph of variable nodes and check nodes exchanging soft Log-Likelihood Ratio messages on the right"
     >
-      <defs>
-        <marker id="ldpc-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-        </marker>
-      </defs>
-
       {/* Left: Sparse Parity-Check Matrix H */}
       <rect x="14" y="10" width="278" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--text)">
@@ -300,6 +294,14 @@ export const errorCorrectionAndModernFecTopic: Topic = {
                   },
                 ]}
               />
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.5rem 0.8rem' }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>On-Canvas Primer:</strong> The <strong>Hamming distance</strong>{' '}
+                  <MathFormula tex="d(u, v)" /> counts how many positions two equal-length words differ in (e.g.,{' '}
+                  <MathFormula tex="d(1010, 1110) = 1" />). A code’s <strong>minimum distance</strong>{' '}
+                  <MathFormula tex="d_{\min}" /> is the smallest distance between any two distinct valid codewords.
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
@@ -331,10 +333,25 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           notes: (
             <>
               <p>
-                Server Dynamic Random-Access Memory (DRAM) scales this exact idea to{' '}
-                <strong>(72, 64) SECDED</strong>: 64 payload bits plus 8 parity bits (<MathFormula tex="7 + 1" />{' '}
-                since <MathFormula tex="2^7 - 1 = 127 \ge 71" />). One overall parity bit prevents silent double-bit
-                miscorrections—raising an OS hardware alert instead of returning corrupted database pages.
+                Shannon proved that long random codes can approach channel capacity, yet practical hardware needs
+                compact, algebraic rules that encode and decode in nanoseconds. The unifying geometric metric behind
+                every algebraic block code is <strong>minimum Hamming distance</strong> <MathFormula tex="d_{\min}" />
+                : the smallest number of bit flips required to morph one valid codeword into another.
+              </p>
+              <p>
+                Look at the two sphere-packing diagrams above. Standard Hamming (7,4) packs 16 codewords in 7-bit space
+                with <MathFormula tex="d_{\min} = 3" />, so radius-1 balls around adjacent codewords touch without
+                overlapping (Panel A). That repairs any single-bit flip, yet a 2-bit flip lands squarely inside a
+                neighbor’s ball and silently corrupts a 3rd bit. Adding one overall even-parity bit{' '}
+                <MathFormula tex="p_0" /> (shown in the interactive bit-field inspector above) stretches{' '}
+                <MathFormula tex="d_{\min}" /> from 3 to 4 (Panel B), carving a clean gap where every 2-bit error fails
+                overall parity and triggers an alert rather than silent miscorrection.
+              </p>
+              <p>
+                Server Dynamic Random-Access Memory (DRAM) scales this exact blueprint to{' '}
+                <strong>(72, 64) SECDED</strong>: 64 payload bits plus 8 check bits (<MathFormula tex="7 + 1" />, since{' '}
+                <MathFormula tex="2^7 - 1 = 127 \ge 71" />). Whenever two bits flip in a cache line, the memory
+                controller raises a Machine Check Exception (MCE) instead of feeding corrupted pages into your database.
               </p>
             </>
           ),
@@ -367,66 +384,96 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           takeaway:
             'By placing binary representations of column index j into column j of H, single-bit error e_j produces syndrome s = H·(c ⊕ e_j)ᵀ = column j of H—an O(1) XOR hardware lookup.',
           visual: (
-            <StateTrace
-              title="Hamming (7,4) Encode, 1-Bit Repair & 2-Bit Aliasing Trace"
-              columns={['Signal / Vector', 'State (positions 1..7)', 'Algebraic Effect']}
-              steps={[
-                {
-                  label: 'Encode d = [1,0,1,1]',
-                  summary:
-                    'Place data d₁..d₄ in non-power-of-2 slots {3,5,6,7} and solve Exclusive OR (XOR) parities p₁, p₂, p₄ at {1,2,4} so H·cᵀ = 0.',
-                  status: 'ok',
-                  state: {
-                    'Data d[1..4]': '[d₁=1, d₂=0, d₃=1, d₄=1]',
-                    'Parity (p₁,p₂,p₄)': 'p₁=1⊕0⊕1=0, p₂=1⊕1⊕1=1, p₄=0⊕1⊕1=0',
-                    'Codeword c': '[0, 1, 1, 0, 0, 1, 1]',
-                    'Syndrome s = H·cᵀ': '000₂ (0) — valid codeword',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.55rem 0.85rem' }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem' }}>
+                  <span>
+                    <strong>Parity-Check Matrix <MathFormula tex="H" /> (mod 2):</strong> Column <MathFormula tex="j" />{' '}
+                    is the 3-bit binary index of position <MathFormula tex="j \in \{1..7\}" />, so multiplying{' '}
+                    <MathFormula tex="s = H r^\top" /> yields the exact flipped bit address!
+                  </span>
+                  <span className="mono" style={{ fontSize: '0.76rem', color: 'var(--text)', whiteSpace: 'pre' }}>
+                    {'s₄: [0 0 0 1 1 1 1]  s₂: [0 1 1 0 0 1 1]  s₁: [1 0 1 0 1 0 1]'}
+                  </span>
+                </div>
+              </div>
+              <StateTrace
+                title="Hamming (7,4) Encode, 1-Bit Repair & 2-Bit Aliasing Trace"
+                columns={['Signal / Vector', 'State (positions 1..7)', 'Algebraic Effect']}
+                steps={[
+                  {
+                    label: 'Encode d = [1,0,1,1]',
+                    summary:
+                      'Place data d₁..d₄ in non-power-of-2 slots {3,5,6,7} and solve Exclusive OR (XOR) parities p₁, p₂, p₄ at {1,2,4} so H·cᵀ = 0.',
+                    status: 'ok',
+                    state: {
+                      'Data d[1..4]': '[d₁=1, d₂=0, d₃=1, d₄=1]',
+                      'Parity (p₁,p₂,p₄)': 'p₁=1⊕0⊕1=0, p₂=1⊕1⊕1=1, p₄=0⊕1⊕1=0',
+                      'Codeword c': '[0, 1, 1, 0, 0, 1, 1]',
+                      'Syndrome s = H·cᵀ': '000₂ (0) — valid codeword',
+                    },
                   },
-                },
-                {
-                  label: '1-Bit Flip at Pos 5',
-                  summary:
-                    'Channel flips bit 5 (d₂: 0 → 1). Parity checks s₁ (odd slots) and s₄ (slots 4..7) fail, yielding binary index 5!',
-                  status: 'fault',
-                  state: {
-                    'Received r₁': '[0, 1, 1, 0, 1*, 1, 1]  (pos 5 flipped)',
-                    's₁ {1,3,5,7}': '0 ⊕ 1 ⊕ 1 ⊕ 1 = 1',
-                    's₂ {2,3,6,7}': '1 ⊕ 1 ⊕ 1 ⊕ 1 = 0',
-                    's₄ {4,5,6,7}': '0 ⊕ 1 ⊕ 1 ⊕ 1 = 1',
-                    'Syndrome (s₄,s₂,s₁)': '101₂ = 5 ⇒ exact flipped index!',
+                  {
+                    label: '1-Bit Flip at Pos 5',
+                    summary:
+                      'Channel flips bit 5 (d₂: 0 → 1). Parity checks s₁ (odd slots) and s₄ (slots 4..7) fail, yielding binary index 5!',
+                    status: 'fault',
+                    state: {
+                      'Received r₁': '[0, 1, 1, 0, 1*, 1, 1]  (pos 5 flipped)',
+                      's₁ {1,3,5,7}': '0 ⊕ 1 ⊕ 1 ⊕ 1 = 1',
+                      's₂ {2,3,6,7}': '1 ⊕ 1 ⊕ 1 ⊕ 1 = 0',
+                      's₄ {4,5,6,7}': '0 ⊕ 1 ⊕ 1 ⊕ 1 = 1',
+                      'Syndrome (s₄,s₂,s₁)': '101₂ = 5 ⇒ exact flipped index!',
+                    },
                   },
-                },
-                {
-                  label: 'Exact 1-Bit Repair',
-                  summary:
-                    'Decoder XOR-flips bit 5 (1 → 0), restoring exact codeword c and extracting d = [1,0,1,1].',
-                  status: 'ok',
-                  state: {
-                    'Repaired ĉ': '[0, 1, 1, 0, 0, 1, 1]',
-                    'Decoded d̂': '[1, 0, 1, 1] ✓ exact match',
+                  {
+                    label: 'Exact 1-Bit Repair',
+                    summary:
+                      'Decoder XOR-flips bit 5 (1 → 0), restoring exact codeword c and extracting d = [1,0,1,1].',
+                    status: 'ok',
+                    state: {
+                      'Repaired ĉ': '[0, 1, 1, 0, 0, 1, 1]',
+                      'Decoded d̂': '[1, 0, 1, 1] ✓ exact match',
+                    },
                   },
-                },
-                {
-                  label: '2-Bit Flip (Pos 3 & 5)',
-                  summary:
-                    'If TWO bits flip (pos 3=011₂ and pos 5=101₂), linearity yields s = H·e₃ ⊕ H·e₅ = 011₂ ⊕ 101₂ = 110₂ = 6!',
-                  status: 'fault',
-                  state: {
-                    'Received r₂': '[0, 1, 0*, 0, 1*, 1, 1]  (pos 3 & 5 flipped)',
-                    'Syndrome (s₄,s₂,s₁)': '110₂ = 6 (3 ⊕ 5)',
-                    'Miscorrected word': '[0, 1, 0, 0, 1, 0*, 1] (3 bits wrong!)',
+                  {
+                    label: '2-Bit Flip (Pos 3 & 5)',
+                    summary:
+                      'If TWO bits flip (pos 3=011₂ and pos 5=101₂), linearity yields s = H·e₃ ⊕ H·e₅ = 011₂ ⊕ 101₂ = 110₂ = 6!',
+                    status: 'fault',
+                    state: {
+                      'Received r₂': '[0, 1, 0*, 0, 1*, 1, 1]  (pos 3 & 5 flipped)',
+                      'Syndrome (s₄,s₂,s₁)': '110₂ = 6 (3 ⊕ 5)',
+                      'Miscorrected word': '[0, 1, 0, 0, 1, 0*, 1] (3 bits wrong!)',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice why Hamming placed parity bits at powers of 2 (<MathFormula tex="1, 2, 4, 8, \dots" />): each
-                parity bit covers indices whose binary expansion has bit <MathFormula tex="2^i" /> set, so the
-                syndrome vector <MathFormula tex="(s_4, s_2, s_1)" /> literally <em>is</em> the 1-indexed binary address
-                of the single corrupted bit!
+                Richard Hamming’s key insight was placing parity bits at powers of two (<MathFormula tex="1, 2, 4, \dots" />)
+                so each check bit tests one binary address bit of every position in the codeword. In the compact{' '}
+                <MathFormula tex="3 \times 7" /> matrix <MathFormula tex="H" /> shown above the trace, row{' '}
+                <MathFormula tex="s_1" /> marks positions with bit 0 set, row <MathFormula tex="s_2" /> marks bit 1, and
+                row <MathFormula tex="s_4" /> marks bit 2—so column <MathFormula tex="j" /> literally spells the binary
+                number <MathFormula tex="j" />.
+              </p>
+              <p>
+                Because valid codewords satisfy <MathFormula tex="H c^\top = 0 \pmod 2" />, any single-bit error{' '}
+                <MathFormula tex="e_j" /> produces syndrome{' '}
+                <MathFormula tex="s = H(c \oplus e_j)^\top = H e_j^\top" />, which extracts column{' '}
+                <MathFormula tex="j" /> directly in one parallel XOR pass. Walk through steps 1–3 of the trace to watch
+                a flip at position 5 trigger syndrome <MathFormula tex="101_2 = 5" /> and repair itself immediately.
+              </p>
+              <p>
+                Step 4 exposes the hard limit of <MathFormula tex="d_{\min} = 3" />: flipping positions 3 (
+                <MathFormula tex="011_2" />) and 5 (<MathFormula tex="101_2" />) XORs their columns to{' '}
+                <MathFormula tex="110_2 = 6" />, fooling the single-error decoder into flipping bit 6 and producing a{' '}
+                <em>different</em> valid codeword with 3 wrong bits. Next, we jump from single-bit words to byte-level
+                polynomial codes that survive whole-disk outages in cloud object stores.
               </p>
             </>
           ),
@@ -450,6 +497,15 @@ export const errorCorrectionAndModernFecTopic: Topic = {
             'Reed–Solomon encodes k bytes into n bytes via degree-(k−1) polynomial evaluation over GF(2⁸), achieving the Singleton bound d_min = n − k + 1 so ANY k surviving shards reconstruct the data.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.52rem 0.85rem' }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>Plain-English Intuition:</strong> Two points determine a unique straight line (degree{' '}
+                  <MathFormula tex="k-1 = 1" />). If you evaluate that line at <MathFormula tex="n = 3" /> points and any{' '}
+                  <MathFormula tex="1" /> point is erased, the remaining <MathFormula tex="k = 2" /> points rebuild the
+                  exact line! Reed–Solomon scales this exact trick from lines to degree-<MathFormula tex="(k-1)" />{' '}
+                  polynomials over byte arithmetic <MathFormula tex="\mathrm{GF}(2^8)" />.
+                </div>
+              </div>
               <Derivation
                 title="Reed–Solomon (n, k) MDS Erasure Coding over GF(2⁸)"
                 revealAllByDefault={false}
@@ -470,9 +526,9 @@ export const errorCorrectionAndModernFecTopic: Topic = {
                     note: 'Two distinct degree-(k−1) polynomials intersect in at most k − 1 points! Therefore Reed–Solomon meets the Singleton bound with equality (Maximum Distance Separable, MDS) and survives ANY m = n − k simultaneous disk/rack failures.',
                   },
                   {
-                    label: 'Storage Overhead Math: Ceph/S3 RS(10, 4) vs. 3× Replication',
+                    label: 'Storage Overhead Math: Ceph/S3 RS(14, 10) [10 data + 4 parity] vs. 3× Replication',
                     tex: '\\text{RS}(14, 10): \\; \\frac{n}{k} = \\frac{14}{10} = 1.40\\times\\text{ storage}, \\quad \\text{tolerates } 4 \\text{ failures (vs. } 3.0\\times \\text{ for } 2\\text{ failures!)}',
-                    note: 'RS(10+4) cuts datacenter disk cost by more than 2× relative to 3-way replication while surviving double the simultaneous host/rack outages—at the cost of k-shard network fan-in on degraded rebuilds.',
+                    note: 'RS(14, 10) cuts datacenter disk cost by more than 2× relative to 3-way replication while surviving double the simultaneous host/rack outages—at the cost of k-shard network fan-in on degraded rebuilds.',
                   },
                 ]}
               />
@@ -490,11 +546,27 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Reed–Solomon spans both channels: as an <strong>erasure code</strong> (BEC, where HTTP/disk
-                checksums tell you which <MathFormula tex="m = n - k" /> shards are missing), solving the linear
-                system recovers up to <MathFormula tex="n - k" /> erasures. As an <strong>error-correcting code</strong>{' '}
-                (unknown error locations, e.g., QR codes, Blu-ray, 800G Ethernet KP4), Berlekamp–Massey locates and
-                fixes up to <MathFormula tex="\lfloor (n-k)/2 \rfloor" /> corrupted symbols!
+                Hamming codes work one bit at a time, which is ideal for single-cycle DRAM words, yet storage clusters
+                lose entire hard drives or network packets at once. Reed–Solomon solves this by treating each byte (8
+                bits) as a single number in the finite field <MathFormula tex="\mathrm{GF}(2^8)" />—a closed 256-element
+                number system where addition is XOR and every non-zero byte has an exact multiplicative inverse, so
+                polynomial algebra never overflows or rounds.
+              </p>
+              <p>
+                Walk through the four-step derivation above starting from the straight-line analogy: a degree-
+                <MathFormula tex="(k-1)" /> polynomial is uniquely locked down by any <MathFormula tex="k" /> distinct
+                evaluations. Encoding <MathFormula tex="k = 10" /> data shards into <MathFormula tex="n = 14" /> total
+                shards (10 data + 4 parity) hits the Singleton bound with equality (
+                <MathFormula tex="d_{\min} = 14 - 10 + 1 = 5" />), letting Ceph or S3 survive <em>any</em> 4 simultaneous
+                failures at just <MathFormula tex="1.40\times" /> raw storage cost—compared to{' '}
+                <MathFormula tex="3.0\times" /> for triple replication, which survives only 2 failures.
+              </p>
+              <p>
+                Notice how Reed–Solomon adapts effortlessly to both channel models from Section 6.1: as an{' '}
+                <strong>erasure code</strong> (BEC, where disk checksums identify missing shards), solving the linear
+                system recovers up to <MathFormula tex="n - k" /> losses; as an <strong>error-correcting code</strong>{' '}
+                (BSC, like QR codes, Blu-ray, and 800G Ethernet KP4), algebraic decoders such as Berlekamp–Massey locate
+                and repair up to <MathFormula tex="\lfloor (n-k)/2 \rfloor" /> unknown corrupted symbols.
               </p>
             </>
           ),
@@ -567,10 +639,18 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option C’s claim about syndrome <code>000₂</code> is algebraically impossible for 2-bit errors
-                in Hamming (7,4): two distinct columns <MathFormula tex="h_i \neq h_j" /> of <MathFormula tex="H" />{' '}
-                cannot sum to <MathFormula tex="0 \pmod 2" /> because all columns of <MathFormula tex="H" /> are
-                distinct non-zero 3-bit numbers! Only 3 or more errors can produce syndrome <MathFormula tex="000_2" />.
+                Compute the storage overhead directly from the stripe geometry: <MathFormula tex="k = 12" /> data shards
+                plus <MathFormula tex="m = 4" /> parity shards yields <MathFormula tex="n = 16" /> total shards, so raw
+                disk consumption is <MathFormula tex="100 \times (16/12) = 133.33\text{ TB}" />. Because Reed–Solomon
+                is Maximum Distance Separable (<MathFormula tex="d_{\min} = 16 - 12 + 1 = 5" />), losing <em>any</em> 4
+                shards—data, parity, or a mix—remains fully recoverable.
+              </p>
+              <p>
+                Meanwhile, Option C’s claim about syndrome <code>000₂</code> is algebraically impossible for any 2-bit
+                error in Hamming (7,4): two distinct columns <MathFormula tex="h_i \neq h_j" /> of{' '}
+                <MathFormula tex="H" /> can never XOR to zero, because every column is a distinct non-zero 3-bit index.
+                Instead, the sum always matches a third column, flipping a 3rd bit unless SECDED adds an overall parity
+                bit.
               </p>
             </>
           ),
@@ -608,6 +688,16 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <LdpcTannerSvg />
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.52rem 0.85rem' }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <strong>Soft Confidence — Log-Likelihood Ratio (LLR):</strong> Instead of rounding a noisy voltage
+                  straight to 0 or 1, receivers compute{' '}
+                  <MathFormula tex="L(v) = \ln\!\bigl(P(v=0)/P(v=1)\bigr)" />. Sign picks the bit (
+                  <strong>positive → 0</strong>, <strong>negative → 1</strong>), and magnitude measures confidence (
+                  <MathFormula tex="+4.0" /> strong 0, <MathFormula tex="-4.0" /> strong 1, <MathFormula tex="+0.2" />{' '}
+                  ambiguous 0).
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
@@ -641,10 +731,27 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           notes: (
             <>
               <p>
-                Robert Gallager invented LDPC codes in his 1960/1962 MIT PhD thesis, but 1960s transistors couldn’t
-                store or iterate soft LLRs across thousands of nodes. Rediscovered by MacKay and Neal in the late
-                1990s, irregular LDPC codes (with optimized degree distributions) empirically operate within{' '}
-                <strong>0.0045 dB</strong> of the Shannon limit on long blocks!
+                Algebraic codes like Reed–Solomon excel at short-to-medium blocks of hard symbols, yet Shannon’s coding
+                theorem demands <em>long</em> blocks—thousands to tens of thousands of bits—to push close to channel
+                capacity. Dense parity-check matrices become far too expensive at that scale.{' '}
+                <strong>Low-Density Parity-Check (LDPC)</strong> codes solve this by keeping almost every entry of{' '}
+                <MathFormula tex="H" /> equal to zero, so each variable participates in only a handful of parity checks
+                and decoding work grows linearly as <MathFormula tex="O(n)" /> per iteration.
+              </p>
+              <p>
+                The bipartite <strong>Tanner graph</strong> on the right turns matrix <MathFormula tex="H" /> into a
+                message-passing network: circles represent transmitted bits (variable nodes), squares represent even-parity
+                equations (check nodes), and an edge connects <MathFormula tex="v_j" /> to <MathFormula tex="c_i" />{' '}
+                whenever <MathFormula tex="H_{i,j} = 1" />. Verify in the toy graph above that no two check nodes share
+                more than one variable, so the shortest loop (e.g.,{' '}
+                <MathFormula tex="v_2\text{–}c_1\text{–}v_3\text{–}c_3\text{–}v_5\text{–}c_2\text{–}v_2" />) has length
+                6—preventing short 4-cycle echo loops during iterative decoding.
+              </p>
+              <p>
+                Robert Gallager invented LDPC codes in his 1962 MIT PhD thesis, decades before transistors could store
+                thousands of soft LLRs on a single die. Rediscovered by MacKay and Neal in the late 1990s, irregular LDPC
+                codes now operate within <strong>0.0045 dB</strong> of the Shannon limit on long blocks. Next, we step
+                through the exact Min-Sum decoding loop used inside real silicon.
               </p>
             </>
           ),
@@ -718,12 +825,26 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does the exact Sum-Product Algorithm (SPA) use{' '}
-                <MathFormula tex="2\operatorname{atanh}\!\bigl(\prod_{u \neq v}\tanh(m_{u\to c}/2)\bigr)" />, and why
-                does silicon replace it with <strong>Normalized Min-Sum</strong>? Because{' '}
-                <MathFormula tex="2\operatorname{atanh}(\prod \tanh(x_i/2)) \approx (\prod \operatorname{sgn}(x_i)) \cdot \min |x_i|" />{' '}
-                with a tiny overestimate corrected by multiplying by <MathFormula tex="\alpha \approx 0.75" />—eliminating
-                lookup tables and transcendental math from 100+ Gbps decoder ASICs!
+                Exact Belief Propagation—the <strong>Sum-Product Algorithm (SPA)</strong>—computes check-to-variable
+                messages via hyperbolic functions:{' '}
+                <MathFormula tex="2\operatorname{atanh}\!\bigl(\prod_{u \neq v}\tanh(m_{u\to c}/2)\bigr)" />. That is
+                mathematically optimal on cycle-free trees, yet evaluating transcendental <code>tanh</code> and{' '}
+                <code>atanh</code> across tens of thousands of edges per clock cycle is far too costly for 100+ Gbps
+                ASICs and flash controllers.
+              </p>
+              <p>
+                <strong>Normalized Min-Sum</strong> replaces those curves with two ultra-cheap hardware primitives. In
+                lines 8–17 above, the output sign is simply the XOR of all neighboring signs (parity must stay even),
+                while the output magnitude is capped by the <em>weakest</em> neighbor{' '}
+                <MathFormula tex="\min_{u \neq v} |m_{u\to c}|" />—just like a chain is only as strong as its weakest
+                link. Because the minimum slightly overestimates exact SPA confidence, multiplying by a damping factor{' '}
+                <MathFormula tex="\alpha \approx 0.75" /> recovers almost the full coding gain with zero lookup tables.
+              </p>
+              <p>
+                Lines 19–27 complete the feedback loop: summing channel confidence plus all incoming check messages
+                produces the posterior LLR, triggering early exit the instant every parity check equals zero. Subtracting{' '}
+                <code>m_cv[(c, v)]</code> before the next round keeps every outgoing message strictly extrinsic so no
+                check ends up believing an echo of its own previous guess.
               </p>
             </>
           ),
@@ -796,14 +917,22 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Quasi-Cyclic LDPC (QC-LDPC)</strong> dominates hardware silicon: instead of wiring
-                arbitrary random edges across 16,000 flip-flops, QC-LDPC builds <MathFormula tex="H" /> out of{' '}
-                <MathFormula tex="Z \times Z" /> identity matrices cyclically shifted by offsets. That turns irregular
-                graph routing into regular barrel-shifter lanes that process <MathFormula tex="Z" /> edges in parallel
-                every clock cycle!
+                Across modern systems, Forward Error Correction is never one-size-fits-all; architects pick the code
+                family that matches both the channel’s failure physics and the hardware’s latency budget. DRAM uses
+                single-cycle SECDED Hamming because memory reads cannot wait for iterations. Cloud object stores sit on
+                a packet/disk erasure channel where entire multi-terabyte drives disappear at once, making{' '}
+                <MathFormula tex="\mathrm{GF}(2^8)" /> Reed–Solomon accelerated with AVX-512 SIMD shuffles the ideal fit.
+              </p>
+              <p>
+                Wireless PHYs and enterprise flash controllers, by contrast, run on noisy analog voltages where soft LLR
+                margins buy huge reliability gains. To avoid routing arbitrary random wires across 16,000 flip-flops,
+                modern silicon standardizes <strong>Quasi-Cyclic LDPC (QC-LDPC)</strong>: the sparse parity matrix{' '}
+                <MathFormula tex="H" /> is assembled out of <MathFormula tex="Z \times Z" /> cyclically shifted identity
+                blocks, turning irregular Tanner edges into regular barrel-shifter lanes that process{' '}
+                <MathFormula tex="Z" /> edges in parallel every clock cycle.
               </p>
               <Callout kind="research" title="Why LRC Trades Tiny Storage for Rebuild Bandwidth">
-                Standard <MathFormula tex="\text{RS}(12, 4)" /> forces a cluster to read 12 healthy shards across the
+                Standard <MathFormula tex="\text{RS}(16, 12)" /> forces a cluster to read 12 healthy shards across the
                 datacenter just to reconstruct 1 dead disk. Microsoft Azure’s{' '}
                 <strong>Locally Repairable Code (LRC)</strong> (e.g., <MathFormula tex="(12, 2, 2)" />: 12 data shards
                 split into two groups of 6 each with a local parity + 2 global parities) recovers any single disk from
@@ -839,31 +968,28 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           notes: (
             <>
               <p>
-                Work through all four presets using the Step-0{' '}
-                <strong>Predict–Observe–Explain (POE)</strong> workflow:
+                This interactive lab ties together the entire chapter using the Step-0{' '}
+                <strong>Predict–Observe–Explain (POE)</strong> workflow. Lock in your prediction before advancing past
+                Step 1 in each preset, because confronting a wrong intuition makes the underlying capacity bound or
+                decoding rule stick far better than passively stepping forward.
               </p>
-              <ol>
-                <li>
-                  <strong>BSC vs. BEC Capacity:</strong> See why visible erasures (<MathFormula tex="1-\epsilon" />)
-                  beat silent flips (<MathFormula tex="1-H_2(p)" />) by <MathFormula tex="0.390\text{ bits/use}" /> at{' '}
-                  <MathFormula tex="11\%" /> corruption.
-                </li>
-                <li>
-                  <strong>Shannon–Hartley Trade-Off:</strong> Observe widening bandwidth from{' '}
-                  <MathFormula tex="20 \to 40\text{ MHz}" /> at fixed transmit power halve SNR (<MathFormula tex="15 \to 7.5" />)
-                  yet still lift capacity from <MathFormula tex="80 \to 123.5\text{ Mbps}" /> toward{' '}
-                  <MathFormula tex="C_\infty = 432.8\text{ Mbps}" />.
-                </li>
-                <li>
-                  <strong>Hamming (7,4) Double-Bit Trap:</strong> Watch two flips at positions 3 and 5 produce syndrome{' '}
-                  <MathFormula tex="3 \oplus 5 = 6" />, triggering a silent 3rd-bit corruption.
-                </li>
-                <li>
-                  <strong>LDPC Belief Propagation:</strong> Trace one Min-Sum pass where two satisfied neighbors pass{' '}
-                  <MathFormula tex="-4.0" /> messages into <MathFormula tex="v_3" />, rescuing its weak wrong-sign
-                  channel LLR (<MathFormula tex="+0.2 \to -7.8" />).
-                </li>
-              </ol>
+              <p>
+                In the first two presets, focus on physical ceilings: compare visible erasures (
+                <MathFormula tex="1 - \epsilon = 0.890" />) against silent flips (
+                <MathFormula tex="1 - H_2(0.11) \approx 0.500" />) at the same 11% error rate, then watch widening a
+                radio channel from <MathFormula tex="20 \to 40\text{ MHz}" /> at fixed transmit power halve SNR (
+                <MathFormula tex="15 \to 7.5" />) yet still lift capacity from{' '}
+                <MathFormula tex="80.0 \to 123.5\text{ Mbps}" /> toward the{' '}
+                <MathFormula tex="C_\infty = 432.8\text{ Mbps}" /> power wall.
+              </p>
+              <p>
+                The final two presets contrast hard algebraic limits against soft graphical decoding. Watch two bit
+                flips at positions 3 and 5 in Hamming (7,4) collide onto syndrome{' '}
+                <MathFormula tex="3 \oplus 5 = 6" /> and silently corrupt a third bit, then step through one LDPC
+                Min-Sum iteration where two confident neighbors send <MathFormula tex="-4.0" /> messages into{' '}
+                <MathFormula tex="v_3" />, rescuing its weak wrong-sign channel LLR (
+                <MathFormula tex="+0.2 \to -7.8" />) and clearing every parity check at once.
+              </p>
             </>
           ),
           terms: [
@@ -914,10 +1040,17 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the three FEC families partition modern infrastructure: <strong>Hamming/SECDED</strong>{' '}
-                for single-cycle DRAM words, <strong>Reed–Solomon / LRC</strong> over <MathFormula tex="\mathrm{GF}(2^8)" />{' '}
-                for distributed storage shards and optical packets, and <strong>QC-LDPC</strong> for soft-decision radio
-                (Wi-Fi 7 / 5G NR) and NAND flash (NVMe SSDs)!
+                Hard-slicing an analog flash voltage straight to 0 or 1 throws away the most valuable clue the receiver
+                possesses: how far the cell sat from the decision threshold. Multi-threshold soft reads restore that
+                margin as signed LLR magnitudes, letting Min-Sum belief propagation treat confident cells as anchors
+                while flipping only borderline corrupted bits along sparse parity checks.
+              </p>
+              <p>
+                Stepping back across all of Chapter 6, notice how cleanly the three FEC families divide modern
+                computing: <strong>Hamming/SECDED</strong> protects single-cycle DRAM words,{' '}
+                <strong>Reed–Solomon / LRC</strong> over <MathFormula tex="\mathrm{GF}(2^8)" /> guards distributed
+                storage shards and optical Ethernet frames, and <strong>QC-LDPC</strong> powers soft-decision wireless
+                PHYs (Wi-Fi 7, 5G NR) and NAND flash (NVMe SSDs).
               </p>
             </>
           ),

@@ -710,6 +710,27 @@ export const sparseMoeAndExpertParallelismTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>Walk the diagram left-to-right:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Left (red) — Dense Transformer monolith:</strong> One giant{' '}
+                  <code>Monolithic SwiGLU FFN</code> block lights up <strong>100% of weights</strong> on
+                  every single token—burning <code className="mono">~1,342 GFLOPs / token</code> even on{' '}
+                  <code>&quot;the&quot;</code> or <code>&quot;,&quot;</code>. The two badges on the right
+                  of that panel are locked 1:1: <code className="mono">671B</code> Knowledge Capacity forces{' '}
+                  <code className="mono">671B (100%)</code> Compute/Token.
+                </li>
+                <li>
+                  <strong>Right (green) — Sparse MoE:</strong> Splits that monolith into{' '}
+                  <strong>8 specialist slices (E0–E7)</strong>. For this token, only{' '}
+                  <strong>2 of 8 slices light up</strong> (<code>E1</code> and <code>E5</code> marked{' '}
+                  <code>RUN</code>), while the other 6 dashed slices sit <code>idle</code> at 0 FLOPs. The
+                  two badges now decouple: Total VRAM Params stays at <code className="mono">671B (100%)</code>,
+                  while Active FLOPs/Token drops to <code className="mono">37B (~5.5%)</code>!
+                </li>
+              </ul>
+              <p>
                 From Chapters 3 and 4, remember that a dense Transformer applies every weight matrix in every
                 layer to every single token. Training compute scales roughly as{' '}
                 <MathFormula tex="C \approx 6 N D" /> (Chinchilla law), and inference prefill scales as{' '}
@@ -790,6 +811,32 @@ export const sparseMoeAndExpertParallelismTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                This diagram zooms into <em>how</em> the 2-of-8 lit slices from the previous slide
+                (<code>DenseVsSparseScalingSvg</code>) actually execute for a single post-Attention token
+                vector <MathFormula tex="x \in \mathbb{R}^{d_{\text{model}}}" />:
+              </p>
+              <ul>
+                <li>
+                  <strong>Input &amp; Router (left):</strong> Token <MathFormula tex="x" /> feeds into the
+                  purple <code>Learned Router (Gate)</code> box, which computes{' '}
+                  <MathFormula tex="g(x) = \text{TopK}(\text{softmax}(x W_g))" /> in{' '}
+                  <code className="mono">&lt;0.1%</code> of one FFN&apos;s FLOPs.
+                </li>
+                <li>
+                  <strong>Sparse Expert Execution (center):</strong> Only the green selected boxes run—here{' '}
+                  <code>E₀ (Systems)</code> (<code className="mono">g₀ = 0.80</code>) and{' '}
+                  <code>E₂ (Prose)</code> (<code className="mono">g₂ = 0.20</code>). Notice the dashed arrow
+                  showing <MathFormula tex="x" /> is dispatched <em>only</em> to those Top-k experts, while
+                  dashed gray boxes <code>E₁ (Math)</code> and <code>E₃ (SQL)</code> are skipped at{' '}
+                  <code className="mono">0 FLOPs</code>.
+                </li>
+                <li>
+                  <strong>Weighted Combine (right):</strong> The two active outputs merge into{' '}
+                  <MathFormula tex="y = 0.80 \cdot E_0 + 0.20 \cdot E_2" />, then rejoin the Transformer
+                  residual stream (<code className="mono">+ x</code>).
+                </li>
+              </ul>
               <p>
                 A <strong>Sparse Mixture-of-Experts (MoE)</strong> Transformer keeps the Multi-Head /
                 Grouped-Query / Latent Attention sub-layer identical to Chapter 4, and replaces the dense
@@ -1469,17 +1516,42 @@ export const sparseMoeAndExpertParallelismTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the two mechanisms compose in modern 2024–2026 MoE stacks (DeepSeek-V3,
-                Qwen3-MoE, Llama 4 MoE):
+                Diagnose the two independent symptoms in the telemetry first:
               </p>
               <ul>
                 <li>
-                  <strong>Compute kernel layer (MegaBlocks / Grouped GEMM):</strong> Eliminates token
-                  dropping and static zero-padding.
+                  <strong>Why static <code className="mono">CF = 1.0</code> drops 8% of slots:</strong> Even
+                  when mean load across 128 experts is balanced, random micro-batch variance pushes hot
+                  experts slightly above their mean cap—and static rectangular buffers truncate every
+                  overflowing token.
                 </li>
                 <li>
-                  <strong>Routing control layer (Aux-Loss-Free Dynamic Bias):</strong> Keeps all experts
-                  balanced across GPUs without polluting backpropagation gradients.
+                  <strong>Why the distractors fail:</strong> <strong>(a)</strong> cranking{' '}
+                  <MathFormula tex="\alpha = 0.50" /> amplifies <MathFormula tex="\nabla \mathcal{L}_{\text{aux}}" />{' '}
+                  interference against cross-entropy, making validation perplexity <em>much worse</em> while
+                  still leaving discrete overflow possible at <code className="mono">CF = 1.0</code>.{' '}
+                  <strong>(b)</strong> raising static <code className="mono">CF = 3.0</code> allocates 3×
+                  buffers, wasting <strong>67% of FLOPs/VRAM</strong> on zero-padding—and removing all load
+                  balancing invites rich-get-richer collapse. <strong>(d)</strong> cutting{' '}
+                  <code className="mono">k = 2 → 1</code> does not eliminate micro-batch skew at{' '}
+                  <code className="mono">CF = 1.0</code> and still leaves the damaging{' '}
+                  <MathFormula tex="\alpha = 0.05" /> auxiliary gradient in place.
+                </li>
+              </ul>
+              <p>
+                Notice how cleanly the winning pair <strong>(c)</strong> separates concerns in modern
+                2024–2026 MoE stacks (DeepSeek-V3, Qwen3-MoE, Llama 4 MoE):
+              </p>
+              <ul>
+                <li>
+                  <strong>Compute kernel layer (MegaBlocks / Grouped GEMM):</strong> Executes ragged
+                  variable-length expert buckets with <strong>0 dropped tokens</strong> and{' '}
+                  <strong>~0 zero-padding waste</strong>.
+                </li>
+                <li>
+                  <strong>Routing control layer (Aux-Loss-Free Dynamic Bias):</strong> Adjusts per-expert
+                  selection biases <em>outside</em> the autodiff graph to keep load balanced across GPUs
+                  without polluting backpropagation gradients—recovering the 0.25 perplexity loss!
                 </li>
               </ul>
             </>

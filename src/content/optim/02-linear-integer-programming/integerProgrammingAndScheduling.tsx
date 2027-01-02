@@ -131,8 +131,8 @@ function LpRelaxationVsIntegerHullSvg() {
       <text x="472" y="118" fontSize="9.4" fontWeight="700" fill="var(--danger)">
         2. Why Naive Rounding Breaks:
       </text>
-      <text x="472" y="134" fontSize="9.1" fill="var(--text-secondary)">
-        Nearest lattice point can be infeasible OR deeply suboptimal!
+      <text x="472" y="134" fontSize="9.0" fill="var(--text-secondary)">
+        Nearest integer can be infeasible or badly suboptimal!
       </text>
 
       <rect x="460" y="152" width="330" height="36" rx="6" fill="var(--bg-subtle)" />
@@ -219,9 +219,12 @@ function NetworkFlowTumStructureSvg() {
         v₄ [  0    0    0    −1    −1  ]
       </text>
 
-      <rect x="410" y="150" width="380" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="422" y="172" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Every column has one +1 &amp; one −1 ⇒ det(any square submatrix) ∈ {'{'}−1,0,+1{'}'} ✓
+      <rect x="410" y="146" width="380" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="600" y="164" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Each column has one +1 &amp; one −1
+      </text>
+      <text x="600" y="180" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        ⇒ det(any square submatrix) ∈ {'{'}−1, 0, +1{'}'} ✓
       </text>
     </svg>
   );
@@ -298,15 +301,18 @@ function ClusterSchedulingMilpSvg() {
         With N = 50 pods, LP cheats by setting y_m = 1/50 = 0.02!
       </text>
 
-      <rect x="444" y="118" width="346" height="64" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="456" y="136" fontSize="9.5" fontWeight="700" fill="var(--ok)">
+      <rect x="444" y="114" width="346" height="72" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="456" y="132" fontSize="9.5" fontWeight="700" fill="var(--ok)">
         Strong Disaggregated Form (Tight LP Bound):
       </text>
-      <text x="456" y="153" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="456" y="149" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
         x_{'{'}i,m{'}'} ≤ y_m   ∀ i, m
       </text>
-      <text x="456" y="170" fontSize="8.9" fill="var(--text-secondary)">
-        Forces y_m ≥ max_i x_{'{'}i,m{'}'} — slashes Branch-and-Bound nodes by 10–100×
+      <text x="456" y="164" fontSize="8.8" fill="var(--text-secondary)">
+        Forces y_m ≥ max_i x_{'{'}i,m{'}'} —
+      </text>
+      <text x="456" y="177" fontSize="8.8" fill="var(--text-secondary)">
+        slashes Branch-and-Bound nodes by 10–100×
       </text>
     </svg>
   );
@@ -315,12 +321,12 @@ function ClusterSchedulingMilpSvg() {
 function BranchAndBoundPruningSvg() {
   return (
     <svg
-      viewBox="0 0 820 218"
+      viewBox="0 0 820 226"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Branch-and-Bound minimization search tree showing pruning by bound, infeasibility, and integrality"
     >
-      <rect x="14" y="10" width="792" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <rect x="14" y="10" width="792" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--text)">
         Branch-and-Bound Tree (Minimization) · Global Incumbent Upper Bound (UB) = 14
       </text>
@@ -419,7 +425,7 @@ function GomoryCutGeometrySvg() {
 
       {/* Fractional point cut off */}
       <circle cx="196" cy="62" r="5.5" fill="var(--danger)" />
-      <text x="208" y="60" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="208" y="60" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Fractional LP Vertex (Cut Off!)
       </text>
 
@@ -455,7 +461,7 @@ function GomoryCutGeometrySvg() {
       </text>
 
       <rect x="434" y="148" width="356" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="446" y="170" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="446" y="170" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         3. Valid Cut:  ∑ f_ij x_j ≥ f_i   (violated at x_N = 0!) ✓
       </text>
     </svg>
@@ -497,7 +503,30 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           takeaway:
             'Dropping x ∈ ℤ yields a polynomial LP relaxation that bounds the true ILP optimum (z_LP ≤ z_ILP for min), yet naive rounding of the fractional LP vertex can be infeasible or arbitrarily suboptimal.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--warn-border)',
+                  background: 'var(--warn-soft)',
+                  padding: '0.58rem 0.85rem',
+                }}
+              >
+                <div style={{ fontSize: '0.82rem', color: 'var(--text)', lineHeight: 1.46 }}>
+                  <strong>Why rounding breaks (tiny concrete example):</strong> Maximize{' '}
+                  <MathFormula tex="2x_1 + x_2" /> with <MathFormula tex="x_1 + x_2 \le 3" /> and{' '}
+                  <MathFormula tex="x_1 - x_2 \le 0" /> (<MathFormula tex="x_1, x_2 \ge 0" /> whole numbers). The
+                  continuous <strong>LP relaxation</strong> peaks at fractional{' '}
+                  <MathFormula tex="(1.5, 1.5)" /> with score <strong>4.5</strong>. Round up to{' '}
+                  <MathFormula tex="(2, 2)" /> → <strong>breaks</strong> <MathFormula tex="2 + 2 \le 3" /> (infeasible!).
+                  Round to <MathFormula tex="(2, 1)" /> → <strong>breaks</strong> <MathFormula tex="2 - 1 \le 0" />{' '}
+                  (infeasible!). Round down to <MathFormula tex="(1, 1)" /> → valid, but score <strong>3</strong> is{' '}
+                  <strong>25% worse</strong> than true integer optimum <MathFormula tex="(1, 2)" /> (score{' '}
+                  <strong>4</strong>). That difference (<MathFormula tex="4.5 - 4 = 0.5" />, or{' '}
+                  <MathFormula tex="z_{\text{ILP}} - z_{\text{LP}}" /> for minimization) is the{' '}
+                  <strong>integrality gap</strong>.
+                </div>
+              </div>
               <LpRelaxationVsIntegerHullSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
@@ -544,11 +573,20 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the ideal dream of polyhedral combinatorics: if you knew the exact linear inequalities defining
-                the <strong>integer hull</strong> <MathFormula tex="\operatorname{conv}(P \cap \mathbb{Z}^n)" />, then
-                solving an ordinary LP over that hull would immediately produce an exact integer optimum! For general
-                NP-hard problems (like bin-packing or Traveling Salesperson), the integer hull can have exponentially
-                many facets—which is why solvers approximate it iteratively via cutting planes and branching.
+                Notice how the concrete example at the top (<MathFormula tex="x_{\text{LP}}^* = (1.5, 1.5)" /> vs.{' '}
+                <MathFormula tex="x_{\text{ILP}}^* = (1, 2)" />) and the diagram above (
+                <MathFormula tex="x_{\text{LP}}^* = (2.5, 2.5)" /> vs. <MathFormula tex="x_{\text{ILP}}^* = (2, 2)" />)
+                share the exact same geometry: the dashed <strong>LP relaxation polytope</strong> pokes outside the
+                solid teal <strong>integer hull</strong> (the tightest polygon wrapping all valid whole-number dots).
+                Because Simplex lands on the sharpest corner of the LP polytope, it routinely picks fractional vertices
+                that sit <em>between</em> integer dots!
+              </p>
+              <p>
+                The ideal dream of polyhedral combinatorics is knowing the exact linear inequalities of the{' '}
+                <strong>integer hull</strong> <MathFormula tex="\operatorname{conv}(P \cap \mathbb{Z}^n)" />: solving
+                an ordinary LP over that hull would immediately produce an exact integer optimum! For general NP-hard
+                problems (like bin-packing or Traveling Salesperson), the integer hull can have exponentially many
+                facets—so solvers approximate it iteratively via cutting planes and branching.
               </p>
               <Callout kind="invariant" title="Quick 3-SAT Reduction to 0–1 ILP">
                 Any Boolean clause like <MathFormula tex="(x_1 \lor \neg x_2 \lor x_3)" /> becomes one linear inequality{' '}
@@ -637,8 +675,15 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           notes: (
             <>
               <p>
-                How do you recognize a TUM matrix quickly without checking exponentially many submatrices? Use the{' '}
-                <strong>Heller–Tompkins / Ghouila-Houri sufficient condition</strong>:
+                <em>Quick self-contained reminders:</em> A <strong>determinant</strong> (<MathFormula tex="\det(M)" />)
+                measures how a square matrix scales signed volume—<MathFormula tex="\det(M) \neq 0" /> means the matrix
+                is invertible (unique solution). A <strong>bipartite graph</strong> splits its nodes into two disjoint
+                groups (like Jobs and GPUs) with edges <em>only</em> crossing between the two groups (never within a
+                group, so it has no odd-length cycles).
+              </p>
+              <p>
+                How do you recognize a <strong>Totally Unimodular Matrix (TUM)</strong> quickly without checking
+                exponentially many submatrices? Use the <strong>Heller–Tompkins / Ghouila-Houri sufficient condition</strong>:
               </p>
               <ul>
                 <li>Every entry is in <MathFormula tex="\{-1, 0, +1\}" />.</li>
@@ -718,11 +763,49 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what happens if <MathFormula tex="|\det(A_B)| = 2" /> (like the non-TUM matrix{' '}
-                <MathFormula tex="\begin{bmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}" /> in our lab!): Cramer’s
-                denominator becomes <MathFormula tex="2" />, which creates half-integer vertices like{' '}
-                <MathFormula tex="(1.5, 1.5)" /> whenever <MathFormula tex="\operatorname{adj}(A_B)b" /> has odd
-                entries.
+                <em>Quick self-contained reminder:</em> <strong>Cramer’s rule</strong> gives a closed-form formula for
+                solving <MathFormula tex="A_B x_B = b" /> without guessing fractions: it writes{' '}
+                <MathFormula tex="x_B = \operatorname{adj}(A_B)\, b / \det(A_B)" />, where the{' '}
+                <strong>adjugate</strong> <MathFormula tex="\operatorname{adj}(A_B)" /> is built purely by multiplying
+                and adding entries of <MathFormula tex="A_B" /> (each entry is a signed sub-determinant called a{' '}
+                <em>cofactor</em>).
+              </p>
+              <p>Walk through the four proof steps slowly:</p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Add slacks safely):</strong> Turning <MathFormula tex="Ax \le b" /> into{' '}
+                  <MathFormula tex="[A \mid I_m][x; s] = b" /> keeps the matrix TUM because any column of{' '}
+                  <MathFormula tex="I_m" /> has a single <MathFormula tex="1" /> and all zeros—expanding a determinant
+                  along it multiplies a smaller submatrix determinant of <MathFormula tex="A" /> by{' '}
+                  <MathFormula tex="\pm 1" />.
+                </li>
+                <li>
+                  <strong>Step 2 (Pick a corner):</strong> Every LP Basic Feasible Solution (BFS) keeps{' '}
+                  <MathFormula tex="x_N = 0" /> and solves the square invertible system{' '}
+                  <MathFormula tex="A_B x_B = b" />.
+                </li>
+                <li>
+                  <strong>Step 3 (Integer numerator):</strong> Since <MathFormula tex="A_B" /> and{' '}
+                  <MathFormula tex="b" /> contain only integers, every cofactor in{' '}
+                  <MathFormula tex="\operatorname{adj}(A_B)" /> is computed purely with addition, subtraction, and
+                  multiplication—so the entire numerator <MathFormula tex="\operatorname{adj}(A_B) b" /> is guaranteed
+                  to be an exact integer vector!
+                </li>
+                <li>
+                  <strong>Step 4 (Denominator ±1):</strong> The <em>only</em> division happens when dividing by{' '}
+                  <MathFormula tex="\det(A_B)" />. Because <MathFormula tex="A_B" /> is invertible (
+                  <MathFormula tex="\det \neq 0" />) and TUM restricts determinants to{' '}
+                  <MathFormula tex="\{-1, 0, +1\}" />, we must have <MathFormula tex="\det(A_B) = \pm 1" />. Dividing
+                  integers by <MathFormula tex="+1" /> or <MathFormula tex="-1" /> never produces fractions!
+                </li>
+              </ol>
+              <p>
+                Now contrast that with a non-TUM matrix like{' '}
+                <MathFormula tex="A_B = \begin{bmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}" /> and{' '}
+                <MathFormula tex="b = [3, 0]^T" /> (which you can explore in Lab Preset 3!). Every entry is still in{' '}
+                <MathFormula tex="\{-1, 0, +1\}" />, yet <MathFormula tex="\det(A_B) = (1)(-1) - (1)(1) = -2" />.
+                Dividing the integer numerator <MathFormula tex="[-3, -3]^T" /> by <MathFormula tex="-2" /> creates
+                the fractional corner <MathFormula tex="(1.5, 1.5)" />!
               </p>
             </>
           ),
@@ -769,12 +852,36 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           notes: (
             <>
               <p>
-                Option D is a classic interview trap: bipartite graphs (even cycles only) have TUM edge–vertex matrices,
-                so minimum vertex cover and maximum matching are polynomial LPs on bipartite graphs (Kőnig’s theorem!).
-                As soon as a graph contains an odd cycle like a triangle <MathFormula tex="K_3" />, its incidence matrix
-                has <MathFormula tex="\det \begin{bmatrix} 1 &amp; 1 &amp; 0 \\ 0 &amp; 1 &amp; 1 \\ 1 &amp; 0 &amp; 1 \end{bmatrix} = 2" />,
-                producing the fractional optimum <MathFormula tex="x = (0.5, 0.5, 0.5)" />!
+                Test each workload against the two TUM requirements—(1) entries in{' '}
+                <MathFormula tex="\{-1, 0, +1\}" /> and (2) every square submatrix determinant in{' '}
+                <MathFormula tex="\{-1, 0, +1\}" />:
               </p>
+              <ul>
+                <li>
+                  <strong>Option A (YES — exact integers!):</strong> Remember a <strong>bipartite graph</strong> splits
+                  nodes into two disjoint sets (here Jobs and GPUs) with edges only crossing between them. Every edge
+                  column puts one <MathFormula tex="+1" /> in the Jobs set and one <MathFormula tex="+1" /> in the GPUs
+                  set—satisfying the Heller–Tompkins sufficient condition for Total Unimodularity! So plain LP always
+                  returns an exact 0–1 matching.
+                </li>
+                <li>
+                  <strong>Option B (NO — Knapsack):</strong> Weights <MathFormula tex="[12, 19, 27]" /> are outside{' '}
+                  <MathFormula tex="\{-1, 0, +1\}" />, so even <MathFormula tex="1 \times 1" /> submatrices violate TUM.
+                </li>
+                <li>
+                  <strong>Option C (NO — Multi-Commodity Flow):</strong> Linking two distinct traffic types on shared
+                  edges creates bundle constraints that break the two-nonzeros-per-column rule and allow half-integer
+                  flows.
+                </li>
+                <li>
+                  <strong>Option D (NO — Odd-Cycle Vertex Cover):</strong> This is a classic interview trap! On a
+                  bipartite graph (only even cycles), vertex cover is TUM and solves as an LP (Kőnig’s theorem). On a
+                  3-node triangle <MathFormula tex="K_3" /> (an odd cycle!), the incidence matrix has{' '}
+                  <MathFormula tex="\det \begin{bmatrix} 1 &amp; 1 &amp; 0 \\ 0 &amp; 1 &amp; 1 \\ 1 &amp; 0 &amp; 1 \end{bmatrix} = 2" />,
+                  giving the fractional LP optimum <MathFormula tex="x = (0.5, 0.5, 0.5)" /> (cost <MathFormula tex="1.5" />
+                  vs. true integer cover cost <MathFormula tex="2" />)!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -808,7 +915,24 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           takeaway:
             'Tightening Big-M aggregates into disaggregated indicator cuts x_{i,m} ≤ y_m and adding symmetry-breaking order y_1 ≥ y_2 ≥ … keeps LP relaxation gaps tiny in cluster schedulers.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.42,
+                }}
+              >
+                <strong>Acronym decoder:</strong> <strong>ILP</strong> = Integer Linear Program (all variables whole
+                numbers) · <strong>MILP</strong> = Mixed-Integer LP (mix of whole-number &amp; continuous variables) ·{' '}
+                <strong>TUM</strong> = Totally Unimodular Matrix (LP gives exact integers automatically) ·{' '}
+                <strong>B&amp;B</strong> = Branch-and-Bound (tree search splitting fractional variables) ·{' '}
+                <strong>B&amp;C</strong> = Branch-and-Cut (B&amp;B + cutting planes) · <strong>LB / UB</strong> =
+                Lower / Upper Bound.
+              </div>
               <ClusterSchedulingMilpSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
@@ -856,6 +980,17 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <em>Quick self-contained reminder:</em> A <strong>Big-M formulation</strong> uses a binary switch{' '}
+                <MathFormula tex="y_m \in \{0, 1\}" /> multiplied by a large constant <MathFormula tex="M" /> (here{' '}
+                <MathFormula tex="M = N" />, the total pod count) to turn a constraint &ldquo;on&rdquo; (
+                <MathFormula tex="y_m = 1" />) or &ldquo;off&rdquo; (<MathFormula tex="y_m = 0" />). Look at the
+                loophole it creates inside the continuous LP relaxation: with <MathFormula tex="N = 50" /> pods, placing
+                just <strong>1 pod</strong> on server <MathFormula tex="m" /> (<MathFormula tex="x_{1,m} = 1" />) only
+                requires <MathFormula tex="1 \le 50 y_m \implies y_m = 1/50 = 0.02" />—letting the LP pretend a server
+                is only 2% powered on! Disaggregating into <MathFormula tex="x_{i,m} \le y_m" /> forces{' '}
+                <MathFormula tex="y_m \ge 1" /> immediately.
+              </p>
               <p>
                 Notice the golden rule of MILP engineering: <strong>two formulations with identical integer solutions can
                 differ by 1000× in solve time</strong> because their LP relaxations differ! Always pick the tightest Big-M
@@ -1109,11 +1244,43 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           notes: (
             <>
               <p>
-                Look closely at line 14 vs. line 17: checking <code>lb &gt;= best_ub - 1e-9</code> <em>before</em>{' '}
-                calling <code>solve_lp</code> is called <strong>eager bound pruning</strong>—when a diving heuristic
-                discovers a good integer solution, thousands of queued nodes in the heap are discarded in{' '}
-                <MathFormula tex="O(1)" /> without running a single Simplex pivot!
+                Walk through <code>solve_cluster_milp</code> step by step to see how every piece of Chapter 3 snaps
+                together into a real solver kernel:
               </p>
+              <ol>
+                <li>
+                  <strong>Lines 5–10 (Root LP &amp; min-heap):</strong> Before any branching happens, we solve one
+                  continuous LP relaxation. If the root is infeasible, no integer solution can exist, so return
+                  immediately. Otherwise push <code>(root.obj, 0, root_bounds, root.basis)</code> into a min-heap (
+                  <code>heapq</code>) keyed by the LP <strong>lower bound</strong> <code>root.obj</code> so the solver
+                  always expands the most promising open subproblem first (<em>Best-Bound First</em>). The counter{' '}
+                  <code>next_id</code> breaks heap ties so Python never tries to compare dictionaries or basis objects!
+                </li>
+                <li>
+                  <strong>Lines 13–18 (Eager pruning &amp; Dual Simplex warm-start):</strong> Check{' '}
+                  <code>lb &gt;= best_ub - 1e-9</code> <em>before</em> calling <code>solve_lp</code>! That is{' '}
+                  <strong>eager bound pruning</strong>: whenever an integer solution lowers <code>best_ub</code>,
+                  thousands of queued nodes with worse parent bounds get discarded in <MathFormula tex="O(1)" /> time
+                  without running a single Simplex pivot. If a node survives, passing <code>warm_start=basis</code>{' '}
+                  hands Dual Simplex the parent’s already dual-feasible basis so it re-optimizes in ~5–20 pivots instead
+                  of solving from scratch. (The tiny <code>1e-9</code> tolerance guards against floating-point
+                  rounding noise.)
+                </li>
+                <li>
+                  <strong>Lines 19–22 (Integrality check):</strong> If <code>find_most_fractional</code> returns{' '}
+                  <code>None</code>, every integer-constrained variable is already whole! Because we already confirmed{' '}
+                  <code>node.obj &lt; best_ub</code>, this becomes our new best incumbent solution—and this subtree is
+                  complete (no further branching needed).
+                </li>
+                <li>
+                  <strong>Lines 24–31 (Cutting plane + floor/ceil branching):</strong> Before splitting the feasible
+                  region, <code>add_gomory_cut(node)</code> slices off the fractional corner to tighten the LP lower
+                  bound. Then we split the most fractional variable <code>val</code> into two disjoint subproblems:{' '}
+                  <code>&lt;= math.floor(val)</code> and <code>&gt;= math.ceil(val)</code>. Because no integer lives
+                  between floor and ceil, zero valid integer solutions are lost—and both children inherit{' '}
+                  <code>node.basis</code> as their warm start!
+                </li>
+              </ol>
             </>
           ),
           terms: ['Best-Bound First', 'Dual Simplex Warm-Start', 'Eager Bound Pruning'],
@@ -1205,11 +1372,38 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the cut on one more integer solution of{' '}
-                <MathFormula tex="x_1 + 1.5 x_3 + 0.75 x_4 = 3.75" />: take <MathFormula tex="(x_1 = 3, x_3 = 0, x_4 = 1)" />.
-                Then <MathFormula tex="0.5(0) + 0.75(1) = 0.75 \ge 0.75" /> holds tightly! Every nonnegative integer
-                solution survives, while the current Simplex corner <MathFormula tex="x_3 = x_4 = 0" /> is eliminated.
+                Take Node A and Node B one at a time so both pruning and Gomory arithmetic feel effortless:
               </p>
+              <ol>
+                <li>
+                  <strong>Node A (minimization bound pruning):</strong> We already hold a valid integer solution of cost{' '}
+                  <code>UB = 22</code>. Node A’s <em>relaxed</em> LP optimum is <code>23.0</code>. Since adding integer
+                  constraints can only <em>restrict</em> the feasible region (raising or keeping minimum cost), every
+                  integer descendant under Node A costs <strong>at least 23.0</strong>—it can never beat{' '}
+                  <code>22</code>! Prune Node A immediately.
+                </li>
+                <li>
+                  <strong>Node B (must explore &amp; cut!):</strong> Node B’s LP lower bound is <code>19.5 &lt; 22</code>,
+                  so a better integer solution might still hide underneath it (eliminating Option D). Split every number
+                  in the Simplex row <MathFormula tex="x_1 + 1.5x_3 + 0.75x_4 = 3.75" /> into{' '}
+                  <em>integer floor + fractional remainder</em>:{' '}
+                  <MathFormula tex="1.5 = 1 + 0.5" />, <MathFormula tex="0.75 = 0 + 0.75" />, and{' '}
+                  <MathFormula tex="3.75 = 3 + 0.75" />. Moving all integer pieces to the right shows{' '}
+                  <MathFormula tex="0.5x_3 + 0.75x_4 - 0.75" /> must be an integer; since{' '}
+                  <MathFormula tex="x_3, x_4 \ge 0" />, that expression is at least <MathFormula tex="-0.75" />, so as
+                  an integer it must be <MathFormula tex="\ge 0" />! That gives{' '}
+                  <strong><MathFormula tex="0.5x_3 + 0.75x_4 \ge 0.75" /></strong>.
+                </li>
+                <li>
+                  <strong>Sanity-check 3 points:</strong>
+                  <br />• Current fractional LP corner <MathFormula tex="(x_1=3.75, x_3=0, x_4=0)" /> gives LHS{' '}
+                  <MathFormula tex="0 &lt; 0.75" /> → <strong>cut off!</strong>
+                  <br />• Valid integer solution <MathFormula tex="(x_1=0, x_3=2, x_4=1)" /> gives LHS{' '}
+                  <MathFormula tex="0.5(2)+0.75(1) = 1.75 \ge 0.75" /> → <strong>kept!</strong>
+                  <br />• Valid integer solution <MathFormula tex="(x_1=3, x_3=0, x_4=1)" /> gives LHS{' '}
+                  <MathFormula tex="0.5(0)+0.75(1) = 0.75 \ge 0.75" /> → <strong>kept tightly!</strong>
+                </li>
+              </ol>
             </>
           ),
         },

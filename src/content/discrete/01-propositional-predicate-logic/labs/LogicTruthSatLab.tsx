@@ -133,7 +133,7 @@ const PRESETS: Record<PresetId, SatPreset> = {
         clauseStates: { C1: 'sat', C2: 'sat', C3: 'sat', C4: 'sat' },
         derivationNodes: [
           { title: 'Model Found (0 Decisions)', detail: 'Assignment: x1=T, x2=T, x3=T, x4=T.', tone: 'ok' },
-          { title: 'Horn-SAT Complexity', detail: 'Horn formulas always resolve deterministically in O(|φ|).', tone: 'ok' },
+          { title: 'Horn-SAT Complexity', detail: 'Horn formulas resolve deterministically in O(|φ|).', tone: 'ok' },
         ],
         summary:
           'SAT via Unit Propagation! Every literal was uniquely forced by unit clauses without a single speculative branch.',
@@ -263,7 +263,7 @@ const PRESETS: Record<PresetId, SatPreset> = {
         },
         clauseStates: { C1: 'sat', C2: 'sat', C3: 'sat', C4: 'sat', C5: 'sat' },
         derivationNodes: [
-          { title: 'C3 Forces x2 = False', detail: 'Unit (¬x2) assigns x2=F, satisfying C3 with zero guesses.', tone: 'ok' },
+          { title: 'C3 Forces x2 = False', detail: 'Unit (¬x2) forces x2=F, satisfying C3 (0 guesses).', tone: 'ok' },
           { title: 'Gate Consistency Check', detail: 'T ∧ F = F matches g=F; no contradiction!', tone: 'ok' },
         ],
         summary:
@@ -840,7 +840,7 @@ export function LogicTruthSatLab() {
                   <text
                     x="436"
                     y={ny + 42}
-                    fontSize="9.8"
+                    fontSize="9.2"
                     fontFamily="var(--font-mono)"
                     fill="var(--text-secondary)"
                   >

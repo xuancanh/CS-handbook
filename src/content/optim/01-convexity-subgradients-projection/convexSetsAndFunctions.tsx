@@ -50,7 +50,7 @@ function LocalVsGlobalConvexitySvg() {
         B. Convex Objective — Every Local Min Is Global
       </text>
       <text x="436" y="48" fontSize="10" fill="var(--text-muted)">
-        Single basin; global certificate via 0 ∈ ∂f(x*)
+        Single basin; zero slope always certifies the lowest point
       </text>
 
       <line x1="442" y1="158" x2="784" y2="158" stroke="var(--border-strong)" strokeWidth="1.2" />
@@ -172,12 +172,12 @@ function SeparatingHyperplaneSvg() {
       <text x="304" y="120" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         D (aᵀx ≥ b)
       </text>
-      <line x1="226" y1="48" x2="192" y2="180" stroke="var(--warn)" strokeWidth="2.6" />
-      <line x1="209" y1="114" x2="250" y2="124" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#sep-arr)" />
-      <text x="242" y="106" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <line x1="226" y1="48" x2="196" y2="168" stroke="var(--warn)" strokeWidth="2.6" />
+      <line x1="211" y1="108" x2="246" y2="117" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#sep-arr)" />
+      <text x="224" y="99" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         normal a
       </text>
-      <text x="208" y="188" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="196" y="183" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         aᵀx = b
       </text>
 
@@ -221,14 +221,14 @@ function FirstSecondOrderSvg() {
       <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         First-Order: Tangent Underestimates Globally
       </text>
-      <path d="M 54 58 Q 210 218 362 56" fill="none" stroke="var(--accent)" strokeWidth="2.6" />
-      {/* Tangent at x=142, y=126 */}
-      <line x1="56" y1="74" x2="342" y2="180" stroke="var(--ok)" strokeWidth="2.2" />
-      <circle cx="142" cy="106" r="4.5" fill="var(--ok)" />
-      <text x="142" y="94" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <path d="M 54 50 Q 207 202 360 50" fill="none" stroke="var(--accent)" strokeWidth="2.6" />
+      {/* Exact tangent at t=0.3: point (145.8, 113.8), slope 0.3974 */}
+      <line x1="54" y1="77.4" x2="286" y2="169.6" stroke="var(--ok)" strokeWidth="2.2" />
+      <circle cx="145.8" cy="113.8" r="4.5" fill="var(--ok)" />
+      <text x="145.8" y="99" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         (x, f(x))
       </text>
-      <text x="242" y="168" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="207" y="182" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         f(y) ≥ f(x) + ∇f(x)ᵀ(y − x)
       </text>
 
@@ -242,10 +242,10 @@ function FirstSecondOrderSvg() {
       {/* Strongly convex steeper bowl */}
       <path d="M 508 56 Q 613 212 718 56" fill="none" stroke="var(--purple)" strokeWidth="2.8" />
       <circle cx="613" cy="134" r="4.5" fill="var(--purple)" />
-      <text x="514" y="166" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="524" y="168" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--accent)">
         ∇²f ≽ 0 (convex)
       </text>
-      <text x="646" y="166" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="702" y="168" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         ∇²f ≽ μI (μ-strong)
       </text>
     </svg>
@@ -287,6 +287,31 @@ export const convexSetsAndFunctionsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <LocalVsGlobalConvexitySvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.65rem 0.85rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--text)' }}>
+                  Plain-English On-Ramp (Bridging from Ch 1)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  In Chapter 1, gradients (<MathFormula tex="\nabla f" />) and Hessians (<MathFormula tex="\nabla^2 f" />)
+                  helped us roll downhill — but on a wavy landscape (Panel A), where you start decides which valley traps
+                  you. A <strong>convex set</strong> <MathFormula tex="C" /> has no dents or holes (the straight segment
+                  between any two points in <MathFormula tex="C" /> stays inside <MathFormula tex="C" />). A{' '}
+                  <strong>convex function</strong> <MathFormula tex="f" /> is bowl-shaped: blending any two points with
+                  weight <MathFormula tex="\theta \in [0, 1]" /> puts the straight chord <em>at or above</em> the curve.{' '}
+                  <strong>Quick test:</strong> on <MathFormula tex="f(x)=x^2" /> at <MathFormula tex="x=-2, y=2" /> with{' '}
+                  <MathFormula tex="\theta=0.5" />, midpoint height is <MathFormula tex="f(0)=0" /> while chord height is{' '}
+                  <MathFormula tex="\frac{1}{2}(4+4)=4" /> (<MathFormula tex="0 \le 4" /> ✓, convex). On{' '}
+                  <MathFormula tex="g(x)=x^4-3x^2+2" /> at <MathFormula tex="-1, 1" />,{' '}
+                  <MathFormula tex="g(0)=2" /> sits <em>above</em> the chord height <MathFormula tex="0" /> ✗ (non-convex).
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
@@ -295,9 +320,9 @@ export const convexSetsAndFunctionsTopic: Topic = {
                     </div>
                     <MathFormula tex="\min_{x \in C} f(x) \quad \text{where } f \text{ is convex and } C \subseteq \mathbb{R}^n \text{ is a convex set}" display />
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      If <MathFormula tex="x_{\text{loc}}" /> minimizes <MathFormula tex="f" /> in an{' '}
-                      <MathFormula tex="\epsilon" />-ball, moving toward any better <MathFormula tex="y \in C" /> along
-                      the segment <MathFormula tex="(1-\theta)x_{\text{loc}} + \theta y \in C" /> strictly lowers{' '}
+                      If <MathFormula tex="x_{\text{loc}}" /> minimizes <MathFormula tex="f" /> inside a tiny neighborhood
+                      ball of radius <MathFormula tex="\epsilon" />, moving toward any better <MathFormula tex="y \in C" />{' '}
+                      along the segment <MathFormula tex="(1-\theta)x_{\text{loc}} + \theta y \in C" /> strictly lowers{' '}
                       <MathFormula tex="f" />—contradiction!
                     </p>
                   </div>
@@ -321,20 +346,29 @@ export const convexSetsAndFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Suppose <MathFormula tex="x \in C" /> is locally optimal inside a ball of radius{' '}
-                <MathFormula tex="R > 0" />, yet there existed some <MathFormula tex="y \in C" /> with{' '}
-                <MathFormula tex="f(y) < f(x)" />. Because <MathFormula tex="C" /> is convex, the point{' '}
-                <MathFormula tex="z_\theta = (1-\theta)x + \theta y" /> stays inside <MathFormula tex="C" /> for all{' '}
-                <MathFormula tex="\theta \in (0, 1]" />. Choosing <MathFormula tex="\theta" /> small enough puts{' '}
-                <MathFormula tex="z_\theta" /> inside the local ball, while convexity of <MathFormula tex="f" /> gives{' '}
-                <MathFormula tex="f(z_\theta) \le (1-\theta)f(x) + \theta f(y) < f(x)" />, contradicting local
-                optimality!
+                Walk through the two panels above slowly. In <strong>Panel A</strong>, a hiker dropped on the left slope
+                rolls downhill into the amber valley (<em>local min</em>) and sees higher ground in both directions—there
+                is no local clue that a deeper green valley waits over the ridge! In <strong>Panel B</strong>, the
+                straight dashed chord connecting any two points on the bowl never dips beneath the curve.
+              </p>
+              <p>
+                Why does that single chord rule banish local-minimum traps? Suppose <MathFormula tex="x \in C" /> looks
+                best inside a small ball of radius <MathFormula tex="R > 0" />, yet some far-off point{' '}
+                <MathFormula tex="y \in C" /> had a strictly lower value <MathFormula tex="f(y) < f(x)" />. Because{' '}
+                <MathFormula tex="C" /> is convex, the blended point <MathFormula tex="z_\theta = (1-\theta)x + \theta y" />{' '}
+                stays inside <MathFormula tex="C" /> for every <MathFormula tex="\theta \in (0, 1]" />. Pick{' '}
+                <MathFormula tex="\theta" /> small enough that <MathFormula tex="z_\theta" /> lands inside your local
+                ball (for example, if <MathFormula tex="\|y - x\| = 10" /> and <MathFormula tex="R = 0.1" />, pick{' '}
+                <MathFormula tex="\theta = 0.005" />). By convexity of <MathFormula tex="f" />,{' '}
+                <MathFormula tex="f(z_\theta) \le (1-\theta)f(x) + \theta f(y) < f(x)" />—meaning you just found a
+                strictly better neighbor right next to <MathFormula tex="x" />, contradicting local optimality!
               </p>
               <Callout kind="invariant" title="Unique Value vs. Unique Minimizer">
                 Convexity guarantees a <strong>unique optimal objective value</strong> <MathFormula tex="p^*" /> and a{' '}
                 <em>convex</em> set of optimal solutions <MathFormula tex="X^*" />. The minimizer <MathFormula tex="x^*" />{' '}
                 is guaranteed unique only when <MathFormula tex="f" /> is <em>strictly</em> or{' '}
-                <em>strongly</em> convex.
+                <em>strongly</em> convex (e.g., <MathFormula tex="f(x)=0" /> has infinitely many tied minimizers, while{' '}
+                <MathFormula tex="f(x)=x^2" /> has exactly one at <MathFormula tex="x^*=0" />).
               </Callout>
             </>
           ),
@@ -407,26 +441,35 @@ export const convexSetsAndFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the algebraic progression of linear combinations <MathFormula tex="\sum_{i=1}^k \theta_i x_i" />:
+                Read the three boxes from left to right as a sequence of rules on the blend weights{' '}
+                <MathFormula tex="\theta_1, \theta_2" /> in <MathFormula tex="\theta_1 x_1 + \theta_2 x_2" />. Test each
+                rule on the two basis points <MathFormula tex="x_1 = (1, 0)" /> and <MathFormula tex="x_2 = (0, 1)" />:
               </p>
               <ul>
                 <li>
-                  <strong>Linear subspace:</strong> unconstrained <MathFormula tex="\theta_i \in \mathbb{R}" />.
+                  <strong>Linear subspace:</strong> any weights <MathFormula tex="\theta_i \in \mathbb{R}" /> (must
+                  contain the origin <MathFormula tex="0" />).
                 </li>
                 <li>
-                  <strong>Affine set:</strong> <MathFormula tex="\sum \theta_i = 1" />,{' '}
-                  <MathFormula tex="\theta_i \in \mathbb{R}" />. Every affine set is convex, because{' '}
-                  <MathFormula tex="\theta \in [0, 1]" /> is a special case of <MathFormula tex="\theta \in \mathbb{R}" />.
+                  <strong>Affine set (Box 1):</strong> weights sum to <MathFormula tex="1" /> (<MathFormula tex="\theta_1 + \theta_2 = 1" />),
+                  signs free. Picking <MathFormula tex="\theta_1 = 2, \theta_2 = -1" /> gives <MathFormula tex="(2, -1)" />—still
+                  on the infinite line through <MathFormula tex="x_1, x_2" />!
                 </li>
                 <li>
-                  <strong>Convex set:</strong> <MathFormula tex="\sum \theta_i = 1" />,{' '}
-                  <MathFormula tex="\theta_i \ge 0" /> (closed under arbitrary finite convex combinations and arbitrary
-                  intersections!).
+                  <strong>Convex set (Box 2):</strong> weights sum to <MathFormula tex="1" /> <em>and</em> are
+                  nonnegative (<MathFormula tex="\theta_i \ge 0" />). Picking <MathFormula tex="\theta_1 = 0.4, \theta_2 = 0.6" />{' '}
+                  gives <MathFormula tex="(0.4, 0.6)" />—strictly on the segment between <MathFormula tex="x_1" /> and{' '}
+                  <MathFormula tex="x_2" />. Note that every affine set is automatically convex, and any intersection of
+                  convex sets stays convex.
                 </li>
                 <li>
-                  <strong>Convex cone:</strong> <MathFormula tex="\theta_i \ge 0" /> (closed under nonnegative scaling
-                  and addition).
-              </li>
+                  <strong>Convex cone (Box 3):</strong> weights are nonnegative (<MathFormula tex="\theta_i \ge 0" />)
+                  with no unit-sum cap. Picking <MathFormula tex="\theta_1 = 2, \theta_2 = 3" /> gives{' '}
+                  <MathFormula tex="(2, 3)" />—rays shoot outward from the origin and add together freely. (Quick linear
+                  algebra reminder: a symmetric matrix <MathFormula tex="X" /> is <em>Positive Semidefinite (PSD)</em>{' '}
+                  when <MathFormula tex="z^T X z \ge 0" /> for all vectors <MathFormula tex="z" />, equivalently when all
+                  of its eigenvalues are nonnegative.)
+                </li>
               </ul>
               <Callout kind="production" title="Convexity-Preserving Operations">
                 Because intersections of arbitrarily many convex sets are convex, complex constraints like{' '}
@@ -495,18 +538,29 @@ export const convexSetsAndFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Proof sketch of Strict Separation:</strong> If <MathFormula tex="C" /> and{' '}
-                <MathFormula tex="D" /> are closed, disjoint convex sets and at least one is bounded, the minimum
-                Euclidean distance <MathFormula tex="\|c^* - d^*\|_2 > 0" /> is attained at{' '}
-                <MathFormula tex="c^* \in C, d^* \in D" />. Setting <MathFormula tex="a = d^* - c^*" /> and{' '}
-                <MathFormula tex="b = \frac{1}{2}(\|d^*\|_2^2 - \|c^*\|_2^2)" /> strictly separates{' '}
-                <MathFormula tex="C" /> and <MathFormula tex="D" />!
+                A <strong>hyperplane</strong> <MathFormula tex="a^T x = b" /> is simply a flat wall: a line in 2D, a flat
+                sheet in 3D. The nonzero vector <MathFormula tex="a" /> is the wall’s perpendicular <em>normal</em>{' '}
+                pointing into the side where <MathFormula tex="a^T x &gt; b" />, and <MathFormula tex="b" /> shifts the
+                wall along <MathFormula tex="a" />. For a quick 2D example, take <MathFormula tex="a = (1, 0)" /> and{' '}
+                <MathFormula tex="b = 0" />: the vertical wall <MathFormula tex="x_1 = 0" /> separates{' '}
+                <MathFormula tex="C = \{x : x_1 \le -1\}" /> from <MathFormula tex="D = \{x : x_1 \ge 1\}" />.
               </p>
               <p>
-                <strong>Supporting Hyperplane Theorem:</strong> For any convex set <MathFormula tex="C" /> and any
-                boundary point <MathFormula tex="x_0 \in \partial C" />, there exists <MathFormula tex="a \ne 0" /> such
-                that <MathFormula tex="a^T x \le a^T x_0" /> for all <MathFormula tex="x \in C" />. Applied to the
-                epigraph of a convex function, this directly produces <em>subgradients</em>!
+                <strong>Proof sketch of Panel A (Strict Separation):</strong> If <MathFormula tex="C" /> and{' '}
+                <MathFormula tex="D" /> are closed, disjoint convex sets and at least one is bounded, the shortest bridge
+                between them connects some <MathFormula tex="c^* \in C" /> and <MathFormula tex="d^* \in D" /> with{' '}
+                <MathFormula tex="\|d^* - c^*\|_2 &gt; 0" />. Put the wall perpendicular to that bridge right through
+                its midpoint: set <MathFormula tex="a = d^* - c^*" /> and{' '}
+                <MathFormula tex="b = \frac{1}{2}(\|d^*\|_2^2 - \|c^*\|_2^2) = a^T \frac{c^* + d^*}{2}" />. Then{' '}
+                <MathFormula tex="a^T c^* &lt; b &lt; a^T d^*" />, and by convexity no point in <MathFormula tex="C" />{' '}
+                or <MathFormula tex="D" /> can cross onto the wrong side without making the bridge shorter!
+              </p>
+              <p>
+                <strong>Panel B (Supporting Hyperplane Theorem):</strong> Even if you only have one convex set{' '}
+                <MathFormula tex="C" /> and a boundary point <MathFormula tex="x_0 \in \partial C" />, there exists a
+                flat wall touching <MathFormula tex="x_0" /> with all of <MathFormula tex="C" /> on one side:{' '}
+                <MathFormula tex="a^T x \le a^T x_0" /> for all <MathFormula tex="x \in C" />. In Section 2.2, placing
+                that wall against the region above a convex function’s graph gives us <em>subgradients</em>!
               </p>
             </>
           ),
@@ -566,11 +620,35 @@ export const convexSetsAndFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every conic solver (like MOSEK, Clarabel, or SCS) checks membership in the three self-dual symmetric cones:{' '}
-                <MathFormula tex="\mathbb{R}_+^n" />, Second-Order Cone <MathFormula tex="\mathcal{Q}^n" />, and PSD cone{' '}
-                <MathFormula tex="\mathbb{S}_+^n" />. Remembering that <MathFormula tex="\mathbb{S}_+^n" /> is closed
-                under nonnegative scaling + addition (a convex cone), NOT subtraction or non-commuting multiplication,
-                prevents classic Semidefinite Programming (SDP) formulation bugs.
+                Quick linear algebra reminder: for a symmetric matrix <MathFormula tex="M" />, its{' '}
+                <strong>eigenvalues</strong> measure stretching along orthogonal axes, and its <strong>trace</strong>{' '}
+                <MathFormula tex="\operatorname{tr}(M)" /> equals the sum of its eigenvalues. A symmetric matrix is PSD
+                (<MathFormula tex="M \in \mathbb{S}_+^n" />) iff every eigenvalue is <MathFormula tex="\ge 0" />.
+              </p>
+              <p>
+                Work through the counterexamples by hand to lock in Option B:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option A fails:</strong> take <MathFormula tex="A = I, B = 0, \alpha = -1" />. Then{' '}
+                  <MathFormula tex="\alpha A + (1-\alpha)B = -I" />, whose eigenvalues are all <MathFormula tex="-1 &lt; 0" />.
+                </li>
+                <li>
+                  <strong>Option C fails:</strong> take <MathFormula tex="A = \operatorname{diag}(3, 0)" /> and{' '}
+                  <MathFormula tex="B = \operatorname{diag}(0, 2)" />. Although{' '}
+                  <MathFormula tex="\operatorname{tr}(A) = 3 &gt; \operatorname{tr}(B) = 2" />, the difference{' '}
+                  <MathFormula tex="A - B = \operatorname{diag}(3, -2)" /> has negative eigenvalue <MathFormula tex="-2" />.
+                </li>
+                <li>
+                  <strong>Option D fails:</strong> for <MathFormula tex="A = \begin{bmatrix}1&1\\1&1\end{bmatrix}" /> and{' '}
+                  <MathFormula tex="B = \begin{bmatrix}1&0\\0&0\end{bmatrix}" />, both are PSD, yet{' '}
+                  <MathFormula tex="AB = \begin{bmatrix}1&0\\1&0\end{bmatrix}" /> is not even symmetric!
+                </li>
+              </ul>
+              <p>
+                Conic solvers (MOSEK, Clarabel, SCS) rely on <MathFormula tex="\mathbb{R}_+^n" />, Second-Order Cone{' '}
+                <MathFormula tex="\mathcal{Q}^n" />, and PSD cone <MathFormula tex="\mathbb{S}_+^n" /> all being closed
+                under nonnegative combinations—never subtraction.
               </p>
             </>
           ),
@@ -602,46 +680,85 @@ export const convexSetsAndFunctionsTopic: Topic = {
           takeaway:
             'A function f is convex iff its epigraph epi(f) is a convex set; finite and expectation Jensen’s inequality f(E[X]) ≤ E[f(X)] powers information theory and latent-variable log-likelihood bounds.',
           visual: (
-            <div className="lab-grid-2">
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    1. Chord Definition &amp; Epigraph Bridge
-                  </div>
-                  <MathFormula tex="f(\theta x + (1-\theta)y) \le \theta f(x) + (1-\theta)f(y),\quad \theta \in [0,1]" display />
-                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                    Requires <MathFormula tex="\operatorname{dom} f" /> to be a convex set. Equivalently,{' '}
-                    <MathFormula tex="f" /> is convex iff its <strong>epigraph</strong>{' '}
-                    <MathFormula tex="\operatorname{epi} f = \{(x, t) \in \operatorname{dom} f \times \mathbb{R} : f(x) \le t\}" />{' '}
-                    is a convex set—turning function proofs into set geometry!
-                  </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.65rem 0.85rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--text)' }}>
+                  Plain-English On-Ramp: Epigraph &amp; Jensen’s Inequality with Numbers
                 </div>
-              </Fragment>
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    2. Jensen’s Inequality &amp; Log-Likelihood Bounds
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Think of a bowl filled with water: the <strong>epigraph</strong>{' '}
+                  <MathFormula tex="\operatorname{epi} f" /> (“above the graph”) is the entire region sitting on or above
+                  the curve <MathFormula tex="f(x)" />. And <strong>Jensen’s inequality</strong> says: for a convex bowl,
+                  the <em>height of the average</em> never exceeds the <em>average of the heights</em>.{' '}
+                  <strong>Concrete coin-flip example:</strong> take convex <MathFormula tex="f(x) = x^2" /> and flip a
+                  fair coin between <MathFormula tex="X = -2" /> and <MathFormula tex="X = +2" />. The average input is{' '}
+                  <MathFormula tex="\mathbb{E}[X] = 0" />, so <MathFormula tex="f(\mathbb{E}[X]) = 0^2 = 0" />; the
+                  average output is <MathFormula tex="\mathbb{E}[f(X)] = \frac{1}{2}((-2)^2 + 2^2) = 4" />. Indeed{' '}
+                  <MathFormula tex="0 \le 4" />! For a concave curve like <MathFormula tex="\ln(Z)" /> (upside-down
+                  bowl), the inequality flips: <MathFormula tex="\ln \mathbb{E}[Z] \ge \mathbb{E}[\ln Z]" />.
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Chord Definition &amp; Epigraph Bridge
+                    </div>
+                    <MathFormula tex="f(\theta x + (1-\theta)y) \le \theta f(x) + (1-\theta)f(y),\quad \theta \in [0,1]" display />
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Requires the input domain <MathFormula tex="\operatorname{dom} f" /> to be a convex set.
+                      Equivalently, <MathFormula tex="f" /> is convex iff{' '}
+                      <MathFormula tex="\operatorname{epi} f = \{(x, t) \in \operatorname{dom} f \times \mathbb{R} : f(x) \le t\}" />{' '}
+                      is a convex set—turning function proofs into set geometry!
+                    </p>
                   </div>
-                  <MathFormula tex="f(\mathbb{E}[X]) \le \mathbb{E}[f(X)] \quad (\text{and } \ln \mathbb{E}[Z] \ge \mathbb{E}[\ln Z]\text{ for } Z &gt; 0)" display />
-                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                    For <MathFormula tex="X \in \operatorname{dom} f" /> a.s. (with{' '}
-                    <MathFormula tex="\mathbb{E}[|X|], \mathbb{E}[|f(X)|] &lt; \infty" />), applying Jensen to convex{' '}
-                    <MathFormula tex="-\ln" /> proves <strong>Kullback–Leibler (KL)</strong> divergence{' '}
-                    <MathFormula tex="D_{\mathrm{KL}}(p \,\|\, q) \ge 0" /> and immediately bounds log-likelihoods{' '}
-                    <MathFormula tex="\ln \mathbb{E}_q[p(x, z)/q(z)] \ge \mathbb{E}_q[\ln(p(x, z)/q(z))]" />—the{' '}
-                    <strong>Evidence Lower Bound (ELBO)</strong>, a tractable lower bound on marginal log-likelihood.
-                  </p>
-                </div>
-              </Fragment>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Jensen’s Inequality &amp; Log-Likelihood Bounds
+                    </div>
+                    <MathFormula tex="f(\mathbb{E}[X]) \le \mathbb{E}[f(X)] \quad (\text{and } \ln \mathbb{E}[Z] \ge \mathbb{E}[\ln Z]\text{ for } Z &gt; 0)" display />
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      For <MathFormula tex="X \in \operatorname{dom} f" /> a.s. (finite expectations), applying Jensen to
+                      convex <MathFormula tex="-\ln" /> proves <strong>Kullback–Leibler (KL) divergence</strong>{' '}
+                      <MathFormula tex="D_{\mathrm{KL}}(p \,\|\, q) = \mathbb{E}_p[\ln(p/q)] \ge 0" /> (which measures
+                      how much distribution <MathFormula tex="p" /> differs from <MathFormula tex="q" />) and gives the{' '}
+                      <strong>Evidence Lower Bound (ELBO)</strong>—a tractable lower bound on marginal log-likelihood.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Derive the <strong>Evidence Lower Bound (ELBO)</strong>—a tractable surrogate that lower-bounds an
-                intractable marginal log-likelihood <MathFormula tex="\ln p_\theta(x)" /> over latent variables{' '}
-                <MathFormula tex="z" />—in two lines directly from Jensen’s inequality on{' '}
-                <MathFormula tex="\ln \mathbb{E}[Z]" /> with <MathFormula tex="Z = \frac{p_\theta(x, z)}{q_\phi(z|x)} &gt; 0" />:
+                Notice how Jensen’s inequality grows naturally from the 2-point chord rule: replacing{' '}
+                <MathFormula tex="(\theta, 1-\theta)" /> with any probability weights{' '}
+                <MathFormula tex="p_1, \dots, p_k \ge 0" /> summing to <MathFormula tex="1" /> gives{' '}
+                <MathFormula tex="f(\sum p_i x_i) \le \sum p_i f(x_i)" />, and taking a limit over draws yields the
+                expectation form <MathFormula tex="f(\mathbb{E}[X]) \le \mathbb{E}[f(X)]" />.
+              </p>
+              <p>
+                <strong>Quick numerical check for KL divergence:</strong> take two coin distributions{' '}
+                <MathFormula tex="p = (0.5, 0.5)" /> and <MathFormula tex="q = (0.2, 0.8)" />. Because{' '}
+                <MathFormula tex="-\ln" /> is convex, Jensen gives{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(p\|q) = \mathbb{E}_p[-\ln(q/p)] \ge -\ln(\mathbb{E}_p[q/p]) = -\ln(1) = 0" />.
+                Check the actual number: <MathFormula tex="0.5\ln(0.5/0.2) + 0.5\ln(0.5/0.8) = 0.5(0.9163) + 0.5(-0.4700) = +0.2231 \ge 0" />!
+              </p>
+              <p>
+                <strong>Two-line ELBO derivation:</strong> to bound an intractable marginal log-likelihood{' '}
+                <MathFormula tex="\ln p_\theta(x)" /> over hidden (latent) variables <MathFormula tex="z" />, introduce
+                an approximate distribution <MathFormula tex="q_\phi(z|x)" /> and apply Jensen to concave{' '}
+                <MathFormula tex="\ln" /> with <MathFormula tex="Z = \frac{p_\theta(x, z)}{q_\phi(z|x)} &gt; 0" />:
               </p>
               <MathFormula
                 tex="\ln p_\theta(x) = \ln \mathbb{E}_{z \sim q_\phi(z|x)}\!\left[\frac{p_\theta(x, z)}{q_\phi(z|x)}\right] \ge \mathbb{E}_{z \sim q_\phi(z|x)}\!\left[\ln \frac{p_\theta(x, z)}{q_\phi(z|x)}\right] = \text{ELBO}(\theta, \phi)."
@@ -651,7 +768,8 @@ export const convexSetsAndFunctionsTopic: Topic = {
                 Saying “<MathFormula tex="f''(x) \ge 0" />” is NOT enough if the domain isn’t convex! For example,{' '}
                 <MathFormula tex="f(x) = x^2" /> restricted to <MathFormula tex="(-2, -1) \cup (1, 2)" /> has positive
                 second derivative everywhere on its domain, yet is NOT a convex function because its domain is
-                disconnected.
+                disconnected (the midpoint between <MathFormula tex="-1.5" /> and <MathFormula tex="+1.5" /> is{' '}
+                <MathFormula tex="0" />, which isn’t even in the domain).
               </Callout>
             </>
           ),
@@ -696,7 +814,7 @@ export const convexSetsAndFunctionsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       2. Second-Order Test (∇²f ≽ 0)
                     </div>
                     <MathFormula tex="\nabla^2 f(x) \succeq 0 \iff v^T \nabla^2 f(x) v \ge 0\;\forall v" display />
@@ -710,7 +828,7 @@ export const convexSetsAndFunctionsTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       3. μ-Strong Convexity
                     </div>
                     <MathFormula tex="\nabla^2 f(x) \succeq \mu I \quad (\mu > 0)" display />
@@ -727,18 +845,40 @@ export const convexSetsAndFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the first-order condition implies the optimality criterion for <em>constrained</em> smooth
-                convex optimization over a convex set <MathFormula tex="C" />:
+                Connect both panels directly back to Chapter 1’s Taylor expansion. In the <strong>left panel</strong>,
+                the green tangent line is simply the first-order Taylor model at <MathFormula tex="x" />: convexity
+                turns a <em>local</em> slope estimate into a <em>global</em> floor sitting underneath the entire graph.
+                Sanity check on <MathFormula tex="f(x) = x^2" /> at <MathFormula tex="x = 1" />: the tangent is{' '}
+                <MathFormula tex="1 + 2(y - 1) = 2y - 1" />. Plug in <MathFormula tex="y = 3" />: the true value is{' '}
+                <MathFormula tex="f(3) = 9" />, safely above the tangent value <MathFormula tex="2(3) - 1 = 5" />!
+              </p>
+              <p>
+                In the <strong>right panel</strong>, remember what eigenvalues of the symmetric Hessian{' '}
+                <MathFormula tex="\nabla^2 f(x)" /> mean geometrically: they measure curvature along orthogonal
+                directions (positive = bending upward like a bowl, zero = flat like a trough, negative = bending downward
+                like a dome). <MathFormula tex="\nabla^2 f \succeq 0" /> says <em>no direction bends downward</em>.
+                <MathFormula tex="\mu" />-strong convexity (<MathFormula tex="\nabla^2 f \succeq \mu I" />) goes further:
+                <em>every</em> direction curves upward at least as sharply as the parabola{' '}
+                <MathFormula tex="\frac{\mu}{2}\|y - x\|_2^2" />! For example, <MathFormula tex="f(x) = x^2" /> has{' '}
+                <MathFormula tex="f''(x) = 2" /> everywhere (2-strongly convex), whereas{' '}
+                <MathFormula tex="g(x) = x^4" /> has <MathFormula tex="g''(0) = 0" /> (convex—in fact strictly convex—but
+                too flat at the origin to be strongly convex).
+              </p>
+              <p>
+                Finally, notice how the first-order condition gives the exact optimality test for <em>constrained</em>{' '}
+                smooth convex optimization over a convex set <MathFormula tex="C" />:
               </p>
               <MathFormula
                 tex="x^* \in C \text{ minimizes } f \text{ over } C \iff \nabla f(x^*)^T (y - x^*) \ge 0 \quad \forall y \in C."
                 display
               />
               <p>
-                Geometrically, <MathFormula tex="-\nabla f(x^*)" /> makes an obtuse angle with every feasible step{' '}
-                <MathFormula tex="y - x^*" />, so no feasible direction can decrease <MathFormula tex="f" />! When{' '}
-                <MathFormula tex="C = \mathbb{R}^n" /> (unconstrained), taking <MathFormula tex="y = x^* \pm \epsilon \nabla f(x^*)" />{' '}
-                forces <MathFormula tex="\nabla f(x^*) = 0" />.
+                Geometrically, the downhill arrow <MathFormula tex="-\nabla f(x^*)" /> points at an obtuse angle
+                (<MathFormula tex="\ge 90^\circ" />) against every feasible move <MathFormula tex="y - x^*" />, so no
+                legal step inside <MathFormula tex="C" /> can lower <MathFormula tex="f" />! When{' '}
+                <MathFormula tex="C = \mathbb{R}^n" /> (no constraints), moving along{' '}
+                <MathFormula tex="-\nabla f(x^*)" /> is always legal, which forces{' '}
+                <MathFormula tex="\nabla f(x^*) = 0" />.
               </p>
             </>
           ),
@@ -802,11 +942,23 @@ export const convexSetsAndFunctionsTopic: Topic = {
                 <MathFormula tex="\max_i x_i" />, and adding a linear term <MathFormula tex="-x_y" /> gives the exact
                 multiclass <strong>cross-entropy loss</strong> <MathFormula tex="-x_y + \log \sum_k e^{x_k}" />!
               </p>
+              <p>
+                <strong>Numerical sanity check:</strong> plug in <MathFormula tex="x = (0, \ln 3) \approx (0, 1.099)" />.
+                Then <MathFormula tex="e^{x_1} = 1, e^{x_2} = 3" />, sum <MathFormula tex="S = 4" />, and{' '}
+                <MathFormula tex="\operatorname{lse}(x) = \ln 4 \approx 1.386" />—cleanly sandwiched between{' '}
+                <MathFormula tex="\max = 1.099" /> and <MathFormula tex="\max + \ln 2 \approx 1.792" />. The softmax
+                gradient is <MathFormula tex="p = (0.25, 0.75)" />, and the Hessian is{' '}
+                <MathFormula tex="\operatorname{diag}(p) - pp^T = \begin{bmatrix} 0.1875 & -0.1875 \\ -0.1875 & 0.1875 \end{bmatrix}" />,
+                whose eigenvalues are <MathFormula tex="0.375 \ge 0" /> and <MathFormula tex="0" />! (Quick reminder:
+                Cauchy–Schwarz says <MathFormula tex="(a^T b)^2 \le \|a\|_2^2 \|b\|_2^2" /> for any vectors{' '}
+                <MathFormula tex="a, b" />—here with <MathFormula tex="a_i = \sqrt{p_i}" /> and{' '}
+                <MathFormula tex="b_i = \sqrt{p_i}v_i" />.)
+              </p>
               <Callout kind="invariant" title="Adding L₂ Regularization Turns Convex into μ-Strongly Convex">
                 Notice <MathFormula tex="\nabla^2 \operatorname{lse}(x) \mathbf{1} = p - p(\mathbf{1}^T p) = 0" />, so LSE
-                has a flat zero-eigenvalue direction along <MathFormula tex="\mathbf{1}" /> (shift invariance). Adding
-                weight decay <MathFormula tex="\frac{\mu}{2}\|x\|_2^2" /> lifts every eigenvalue by{' '}
-                <MathFormula tex="\mu > 0" />, making regularized logistic/softmax regression{' '}
+                has a flat zero-eigenvalue direction along <MathFormula tex="\mathbf{1}" /> (adding a constant to every
+                logit leaves softmax unchanged). Adding weight decay <MathFormula tex="\frac{\mu}{2}\|x\|_2^2" /> lifts
+                every eigenvalue by <MathFormula tex="\mu &gt; 0" />, making regularized logistic/softmax regression{' '}
                 <MathFormula tex="\mu" />-strongly convex!
               </Callout>
             </>
@@ -867,11 +1019,34 @@ export const convexSetsAndFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Checking only diagonal entries of <MathFormula tex="\nabla^2 f" /> is a classic trap: diagonal entries{' '}
-                <MathFormula tex="2, 8 > 0" /> are necessary for PSD, never sufficient! You must check all leading
-                principal minors (or eigenvalues) of <MathFormula tex="\nabla^2 f" />: here{' '}
-                <MathFormula tex="\det(H) = 2\cdot 8 - 4^2 = 0" />, revealing the zero-curvature nullspace{' '}
-                <MathFormula tex="x_1 + 2x_2 = \text{const}" />.
+                Let’s compute this <MathFormula tex="2 \times 2" /> Hessian step by step from{' '}
+                <MathFormula tex="f(x_1, x_2) = x_1^2 + 4x_1 x_2 + 4x_2^2 + 3x_1 - x_2" />:
+              </p>
+              <ul>
+                <li>
+                  <strong>First derivatives:</strong> <MathFormula tex="\frac{\partial f}{\partial x_1} = 2x_1 + 4x_2 + 3" />{' '}
+                  and <MathFormula tex="\frac{\partial f}{\partial x_2} = 4x_1 + 8x_2 - 1" />.
+                </li>
+                <li>
+                  <strong>Second derivatives (Hessian):</strong> <MathFormula tex="\frac{\partial^2 f}{\partial x_1^2} = 2" />,{' '}
+                  <MathFormula tex="\frac{\partial^2 f}{\partial x_1 \partial x_2} = 4" />, and{' '}
+                  <MathFormula tex="\frac{\partial^2 f}{\partial x_2^2} = 8" />, giving{' '}
+                  <MathFormula tex="H = \begin{bmatrix} 2 & 4 \\ 4 & 8 \end{bmatrix}" />.
+                </li>
+                <li>
+                  <strong>Eigenvalues:</strong> solve{' '}
+                  <MathFormula tex="\det(H - \lambda I) = (2-\lambda)(8-\lambda) - 16 = \lambda^2 - 10\lambda = 0" />, so{' '}
+                  <MathFormula tex="\lambda_1 = 10" /> and <MathFormula tex="\lambda_2 = 0" />.
+                </li>
+              </ul>
+              <p>
+                Checking only diagonal entries (<MathFormula tex="2, 8 &gt; 0" />) is a classic trap: positive diagonals
+                are necessary for PSD, never sufficient! Because <MathFormula tex="\lambda_2 = 0" />, the Hessian has a
+                flat zero-curvature direction <MathFormula tex="v = (-2, 1)^T" /> (check:{' '}
+                <MathFormula tex="Hv = (0, 0)^T" />). Along the line <MathFormula tex="x = (-2t, t)" />, the quadratic
+                part vanishes and <MathFormula tex="f(-2t, t) = 0 + 3(-2t) - t = -7t \to -\infty" /> as{' '}
+                <MathFormula tex="t \to +\infty" />—confirming <MathFormula tex="f" /> is convex (no negative curvature),
+                but neither strictly nor strongly convex!
               </p>
             </>
           ),

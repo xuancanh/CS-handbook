@@ -251,17 +251,6 @@ export function SwissTableControlGroupSvg() {
     >
       <defs>
         <marker
-          id="ds2-swiss-arr"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto"
-        >
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-        </marker>
-        <marker
           id="ds2-swiss-ok"
           viewBox="0 0 10 10"
           refX="8"
@@ -480,8 +469,42 @@ export const hashingAndSwissTableTopic: Topic = {
           takeaway:
             'For any fixed deterministic hash h, an adversary can find n colliding keys forcing O(n²) work; sampling h randomly from a universal family guarantees Pr[h(x) = h(y)] ≤ 1/m.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <UniversalVsHashDosSvg />
+              <div className="lab-grid-3">
+                <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.76rem' }}>
+                    Universal Family ℋ · Worked Example
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.38 }}>
+                    With <code>m = 5</code> buckets, pick random <code>a ∈ 1..6</code>,{' '}
+                    <code>b ∈ 0..6</code> for <code>h(x) = ((a·x + b) mod 7) mod 5</code>. Keys{' '}
+                    <code>1</code> and <code>3</code> collide under <code>(6,1)</code> (both{' '}
+                    <code>0</code>) but split under <code>(2,1)</code> (<code>3</code> vs.{' '}
+                    <code>0</code>): only <code>4/42 ≈ 9.5% ≤ 1/5</code> of seeds collide!
+                  </p>
+                </div>
+                <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', fontSize: '0.76rem' }}>
+                    ARX (Add-Rotate-XOR) Mixing
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.38 }}>
+                    Just three constant-time CPU ops—integer <strong>A</strong>dd, bit{' '}
+                    <strong>R</strong>otate, and <strong>X</strong>OR—with zero lookup tables.
+                    SipHash-2-4 repeats them to scramble secret key bits quickly and safely.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderColor: 'var(--border-strong)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--text)', fontSize: '0.76rem' }}>
+                    SIMD 16-Byte Lane Compare (Preview)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.38 }}>
+                    <strong>Single Instruction, Multiple Data (SIMD)</strong> packs 16 one-byte
+                    tags into one 128-bit register and checks all 16 against your key&apos;s tag in
+                    a single parallel step—how SwissTable skips empty and mismatched slots.
+                  </p>
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
@@ -489,9 +512,10 @@ export const hashingAndSwissTableTopic: Topic = {
                       Hash Denial-of-Service (HashDoS)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      By the Pigeonhole Principle, any deterministic map from a huge key space onto{' '}
-                      <code>m</code> buckets has massive collision sets. Flooding an HTTP JSON
-                      parser with <code>10⁵</code> colliding keys burns <code>O(n²)</code> Central
+                      Recall <strong>FNV-1a</strong> from Ch 3: it starts from a fixed offset basis
+                      and repeatedly multiplies by a fixed prime and XORs each byte, so every server
+                      computes the exact same bucket. Flooding an HTTP JSON parser with{' '}
+                      <code>10⁵</code> precomputed colliding keys burns <code>O(n²)</code> Central
                       Processing Unit (CPU) cycles!
                     </p>
                   </div>
@@ -503,9 +527,9 @@ export const hashingAndSwissTableTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Pick <code>h ← ℋ</code> at table startup with a secret seed so that for any{' '}
-                      <code>x ≠ y</code>, <code>Pr[h(x) = h(y)] ≤ 1/m</code>. E.g., multiply-shift{' '}
-                      <code>((a·x + b) mod p) mod m</code> keeps expected bucket length{' '}
-                      <code>≤ 1 + n/m = O(1)</code>.
+                      <code>x ≠ y</code>, <code>Pr[h(x) = h(y)] ≤ 1/m</code>. Because the attacker
+                      never sees the seed, expected bucket length stays <code>≤ 1 + n/m = O(1)</code>
+                      even on worst-case chosen inputs.
                     </p>
                   </div>
                 </Fragment>
@@ -515,26 +539,24 @@ export const hashingAndSwissTableTopic: Topic = {
           notes: (
             <>
               <p>
-                A common misconception is that “FNV-1a or MurmurHash3 distributes random keys well,
-                so hash tables are always <code>O(1)</code>.” Distribution over <em>random</em>{' '}
-                keys says nothing about <em>adversarial</em> keys: if the hash algorithm and seed
-                are fixed in source code, an attacker computes collisions offline once and replays
-                them against every server instance.
+                A deterministic hash like FNV-1a or MurmurHash3 spreads <em>random</em> keys evenly,
+                not <em>adversarial</em> ones. When the formula and seed are fixed in source code,
+                an attacker can precompute thousands of strings that all collide in bucket{' '}
+                <code>B[2]</code> and stall your server in <code>O(n²)</code> chain walks.
               </p>
-              <ul>
-                <li>
-                  <strong>Universal Hashing Guarantee:</strong> Because the table samples a fresh
-                  random function from <code>ℋ</code> (using per-process entropy at startup), the
-                  adversary does not know which keys collide—turning worst-case <code>O(n²)</code>{' '}
-                  back into expected <code>O(1)</code> over the internal seed.
-                </li>
-                <li>
-                  <strong>Fast Multiply-Shift Universal Hash:</strong> For integer keys,{' '}
-                  <code>h_a(x) = ((uint64_t)(a * x)) &gt;&gt; (64 - k)</code> (with odd random
-                  64-bit <code>a</code>) is 2-almost-universal for power-of-two table size{' '}
-                  <code>2^k</code> and executes in just 2 CPU instructions!
-                </li>
-              </ul>
+              <p>
+                Carter–Wegman universal hashing defeats that attack by picking a random function{' '}
+                <code>h</code> from a family <code>ℋ</code> at startup. In the worked example,
+                keys <code>1</code> and <code>3</code> collide under <code>(a=6, b=1)</code> yet
+                split under <code>(a=2, b=1)</code>; only 4 of 42 seeds collide (
+                <code>9.5% ≤ 20%</code>).
+              </p>
+              <p>
+                This chapter layers two more ideas previewed above: constant-time{' '}
+                <strong>ARX</strong> mixing (SipHash-2-4) hides the seed from timing leaks, and{' '}
+                <strong>SIMD</strong> 16-byte lane comparisons let SwissTable inspect 16 metadata
+                tags in parallel before touching a single key.
+              </p>
             </>
           ),
           references: [
@@ -614,25 +636,24 @@ export const hashingAndSwissTableTopic: Topic = {
           notes: (
             <>
               <p>
-                After Klink and Wälde’s 2011 HashDoS demonstrations crippled web frameworks (PHP, Java,
-                Python, Ruby, V8), Aumasson and Bernstein designed <strong>SipHash-2-4</strong>{' '}
-                specifically for <em>short hash-table keys</em> where AES-NI setup or SHA-256 is too
-                heavy.
+                Walk through <code>siphash24.c</code> from top to bottom. Lines 13–16 seed four
+                64-bit lanes (<code>v0..v3</code>) with secret key <code>(k0, k1)</code> and fixed
+                ASCII constants. Each 8-byte word is XORed into <code>v3</code>, mixed by{' '}
+                <code>c = 2</code> ARX <code>SIPROUND</code> butterflies, and XORed into{' '}
+                <code>v0</code>. Flipping <code>v2 ^= 0xff</code> separates the message phase from{' '}
+                <code>d = 4</code> finalization rounds to yield a 64-bit PRF hash.
               </p>
-              <ul>
-                <li>
-                  <strong>Why No Lookup Tables?</strong> S-box lookups in software block ciphers leak
-                  key material via L1D cache-timing side channels. Pure Add-Rotate-XOR (ARX)
-                  instructions execute in constant time per key length.
-                </li>
-                <li>
-                  <strong>When to Relax to Non-Cryptographic Hashes:</strong> For strictly internal,
-                  untrusted-free keys (e.g., compiler symbol IDs or in-process integer indices),
-                  fast mixers like <code>wyhash</code>, <code>rapidhash</code>, or Rust’s{' '}
-                  <code>FxHash</code> / <code>AHash</code> trade PRF security for ~3–5× higher
-                  throughput on 8-byte keys.
-                </li>
-              </ul>
+              <p>
+                Born after the 2011 HashDoS attacks against PHP, Python, Ruby, Java, and V8,
+                SipHash avoids slow SHA-256 setup and cache-leaking lookup tables (S-boxes). Pure
+                ARX ops run in constant time per key length at ~1–2 cycles/byte.
+              </p>
+              <p>
+                Rust and Python enable SipHash by default for untrusted inputs. For strictly
+                internal keys (e.g., compiler symbol IDs), non-cryptographic mixers like{' '}
+                <code>wyhash</code>, <code>rapidhash</code>, or <code>FxHash</code> trade PRF
+                security for 3–5× higher speed on 8-byte keys.
+              </p>
             </>
           ),
           references: [
@@ -684,11 +705,19 @@ export const hashingAndSwissTableTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note that keyed hashing does <em>not</em> eliminate collisions mathematically (no
-              many-to-one function can); rather, it denies the attacker knowledge of the secret
-              mapping so collision probability returns to uniform random chance.
-            </p>
+            <>
+              <p>
+                Read option B carefully: keyed hashing does <em>not</em> eliminate collisions
+                mathematically, because mapping arbitrarily long strings into a finite bucket array
+                always forces some distinct keys to share a slot. Instead, the secret key{' '}
+                <code>(k0, k1)</code> hides the mapping from external senders.
+              </p>
+              <p>
+                Without knowing that per-process seed, crafted HTTP headers behave like random
+                strings and spread evenly across buckets, restoring expected <code>O(1)</code>{' '}
+                inserts and lookups.
+              </p>
+            </>
           ),
         },
       ],
@@ -787,25 +816,22 @@ export const hashingAndSwissTableTopic: Topic = {
           notes: (
             <>
               <p>
-                Classic open addressing with linear probing has an asymmetric flaw: even though
-                successful lookups average <code>0.5 · (1 + 1/(1 - α))</code> probes, unsuccessful
-                lookups average <code>0.5 · (1 + 1/(1 - α)²)</code>! At <code>α = 0.85</code>, a
-                miss scans ~22 slots on average.
+                At 85% load (<code>α = 0.85</code>), separate chaining pays heap pointer-chasing
+                misses across allocator headers and <code>next</code> pointers. Standard linear
+                probing stays contiguous but clusters badly: successful hits average{' '}
+                <code>0.5 · (1 + 1/(1 - α))</code> (~3.8 slots), whereas misses jump to{' '}
+                <code>0.5 · (1 + 1/(1 - α)²)</code> (~22 slots!).
               </p>
-              <ul>
-                <li>
-                  <strong>Why Robin Hood Fixes Misses:</strong> Because entries are ordered along
-                  probe chains by distance from home, a miss can abort immediately as soon as the
-                  current slot’s PSL is strictly smaller than the probing key’s PSL—making misses
-                  almost as fast as hits.
-                </li>
-                <li>
-                  <strong>Why SwissTable Went Further:</strong> Robin Hood still loads full key
-                  structs from the main array at every probed slot (and swaps payloads on insert).
-                  SwissTable separates tiny 1-byte metadata from keys so 16 slots are filtered in
-                  parallel via SIMD before touching a single key!
-                </li>
-              </ul>
+              <p>
+                Robin Hood hashing fixes that variance by keeping entries ordered by Probe Sequence
+                Length (PSL). Misses abort immediately once <code>probe_psl &gt; slot_psl</code>,
+                and backward-shift deletion slides neighbors left to stay tombstone-free.
+              </p>
+              <p>
+                SwissTable goes one step further: instead of loading full keys on every probe, it
+                separates 1-byte tags so SIMD filters 16 slots at once before touching the data
+                array.
+              </p>
             </>
           ),
           references: [
@@ -894,26 +920,22 @@ export const hashingAndSwissTableTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the clever signed-byte encoding of <code>ctrl[i]</code>: every{' '}
-                <code>FULL</code> slot has high bit <code>0</code> (non-negative in{' '}
-                <code>int8_t</code>), while every non-full state (<code>EMPTY = -128</code>,{' '}
-                <code>DELETED = -2</code>, <code>SENTINEL = -1</code>) has high bit <code>1</code>{' '}
-                (negative).
+                SwissTable puts all 64 hash bits to work: the top 57 bits (<code>H1</code>) pick
+                the starting 16-slot group, while the low 7 bits (<code>H2</code>) live in a
+                separate 1-byte control array <code>ctrl[]</code>.
               </p>
-              <ul>
-                <li>
-                  <strong>1-Instruction Full-vs-Empty Filter:</strong> Checking which slots in a
-                  16-slot group are occupied during iteration or rehashing is literally{' '}
-                  <code>_mm_movemask_epi8(grp)</code>—because SSE2 <code>movemask</code> extracts
-                  the sign bit (bit 7) of each byte directly!
-                </li>
-                <li>
-                  <strong>Cache Density:</strong> 16 control bytes fit inside a quarter of one
-                  64-byte cache line; 64 control bytes fit inside ONE cache line. You inspect 16
-                  entries without touching a single byte of the <code>(key, value)</code> slot
-                  array unless <code>H2</code> matches!
-                </li>
-              </ul>
+              <p>
+                Notice the signed-byte trick: every <code>FULL</code> slot stores{' '}
+                <code>0x00..0x7F</code> (sign bit <code>0</code>, non-negative in{' '}
+                <code>int8_t</code>), while <code>EMPTY (0x80)</code>, <code>DELETED (0xFE)</code>,
+                and <code>SENTINEL (0xFF)</code> set sign bit <code>1</code> (negative). A single
+                SIMD sign-bit mask finds occupied slots instantly.
+              </p>
+              <p>
+                Sixteen control bytes occupy just one quarter of a 64-byte cache line (64 slots per
+                line). Even at 87.5% load (14/16 full), unrelated slots match a 7-bit{' '}
+                <code>H2</code> tag only 1 in 128 times (~0.11 false key reads per group).
+              </p>
             </>
           ),
           references: [
@@ -972,25 +994,22 @@ export const hashingAndSwissTableTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why this smart tombstone rule is so impactful in real workloads: at 87.5% max
-                load factor, most groups still contain 1–3 <code>EMPTY</code> bytes, meaning most
-                deletions leave <strong>zero tombstones</strong> behind!
+                Trace the diagram for <code>H2 = 0x3A</code>. SSE2 loads all 16 control bytes,
+                compares every lane against <code>0x3A</code> in parallel, and packs the matches
+                into bitmask <code>0x0012</code> (bits 1 and 4). <code>TZCNT</code> jumps straight
+                to slots 1 and 4, skipping 14 untouched data slots!
               </p>
-              <ul>
-                <li>
-                  <strong>Tombstone Reclaim on Insert:</strong> Both <code>EMPTY (0x80)</code> and{' '}
-                  <code>DELETED (0xFE)</code> slots are reusable by <code>insert()</code>, but{' '}
-                  <code>find()</code> only stops on <code>EMPTY</code>. If tombstones ever grow
-                  above a threshold, SwissTable runs an in-place rehash (converting{' '}
-                  <code>DELETED</code> back to <code>EMPTY</code>) without allocating a larger
-                  table.
-                </li>
-                <li>
-                  <strong>16-Byte Mirror Tail:</strong> Abseil appends a 16-byte mirror of{' '}
-                  <code>ctrl[0..15]</code> right after the sentinel byte so unaligned 16-byte SIMD
-                  loads starting at any index never read out of bounds or need wrap-around masking!
-                </li>
-              </ul>
+              <p>
+                When erasing a key, SwissTable checks if the group already contains an{' '}
+                <code>EMPTY (0x80)</code> byte (like slots 6–7). If so, no key could have
+                overflowed past this group, so <code>erase()</code> writes <code>0x80</code>{' '}
+                directly instead of a <code>DELETED (0xFE)</code> tombstone—keeping tombstones rare
+                even at 87.5% load.
+              </p>
+              <p>
+                Abseil also clones <code>ctrl[0..15]</code> right after the sentinel byte so
+                unaligned 16-byte SIMD loads never read out of bounds or need wrap-around branches.
+              </p>
             </>
           ),
           references: [
@@ -1053,11 +1072,23 @@ export const hashingAndSwissTableTopic: Topic = {
           notes: (
             <>
               <p>
-                Why triangular probing <code>g = (g + step) &amp; group_mask</code> (which visits{' '}
-                <code>g + 0, g + 1, g + 3, g + 6, ...</code>)? Because for any power-of-two number
-                of groups <code>2^k</code>, triangular numbers visit <em>every</em> group in{' '}
-                <code>[0, 2^k)</code> exactly once before repeating—guaranteeing termination
-                without quadratic prime-table modulo!
+                Walk through <code>swiss_find</code> line by line. Lines 7–10 select the starting
+                group from <code>H1</code> and broadcast both <code>h2</code> and{' '}
+                <code>0x80 (EMPTY)</code> across 128-bit registers. Lines 13–14 load 16 control
+                bytes, compare them in parallel, and compress the result into bitmask{' '}
+                <code>match</code> via <code>_mm_movemask_epi8</code>.
+              </p>
+              <p>
+                The inner loop (lines 15–20) visits only matching bits: <code>__builtin_ctz</code>{' '}
+                (<code>TZCNT</code>) jumps to the next set bit, verifies full key equality in{' '}
+                <code>keys[idx]</code>, and <code>match &amp;= match - 1</code> (<code>BLSR</code>)
+                clears that bit.
+              </p>
+              <p>
+                If no candidate matched, line 21 checks for any <code>EMPTY (0x80)</code> byte to
+                prove the key never overflowed past this group and return <code>-1</code>.
+                Otherwise lines 24–25 use triangular probing (<code>g + 1, g + 3, g + 6, ...</code>
+                ), which visits every group in a power-of-two table exactly once before repeating.
               </p>
               <Callout kind="invariant" title="Rust hashbrown Uses the Exact Same Engine">
                 Since Rust 1.36, <code>std::collections::HashMap</code> wraps{' '}
@@ -1106,11 +1137,17 @@ export const hashingAndSwissTableTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Only when all 16 control bytes in group <code>g</code> are non-empty (meaning inserts
-              might have overflowed to group <code>g + 1</code>) does <code>erase()</code> write{' '}
-              <code>DELETED (0xFE)</code>.
-            </p>
+            <>
+              <p>
+                Ask whether group <code>g</code> already holds an <code>EMPTY (0x80)</code> byte.
+                Because it does, no earlier insert ever spilled into group <code>g + 1</code>, so{' '}
+                <code>erase(k)</code> safely writes <code>0x80</code> instead of a tombstone.
+              </p>
+              <p>
+                Only a completely non-empty group needs <code>DELETED (0xFE)</code> to protect
+                overflow probe chains.
+              </p>
+            </>
           ),
         },
       ],

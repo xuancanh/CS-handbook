@@ -325,6 +325,46 @@ export const statisticalLearningTheoryTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <ErmMemorizerVsGeneralizerSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.6rem 0.85rem',
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--border)',
+                }}
+              >
+                <div className="panel-box-title" style={{ marginBottom: '0.4rem' }}>
+                  Symbol &amp; Vocabulary Legend (Plain-English Primer)
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                    gap: '0.35rem 0.9rem',
+                    fontSize: '0.78rem',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div>
+                    <MathFormula tex="\mathcal{D}" /> — <strong>Unknown data distribution</strong> generating future inputs &amp; labels.
+                  </div>
+                  <div>
+                    <MathFormula tex="\mathcal{H}" /> — <strong>Model family (hypothesis class)</strong> of candidate functions we search.
+                  </div>
+                  <div>
+                    <MathFormula tex="\ell" /> — <strong>Per-example error (loss)</strong>, e.g. 0 if right, 1 if wrong.
+                  </div>
+                  <div>
+                    <MathFormula tex="R(h)" /> — <strong>True unseen error</strong> (population risk) on fresh draws from <MathFormula tex="\mathcal{D}" />.
+                  </div>
+                  <div>
+                    <MathFormula tex="\hat{R}_n(h)" /> — <strong>Average error on n training rows</strong> (empirical risk we can measure).
+                  </div>
+                  <div>
+                    <strong>i.i.d.</strong> — <strong>Independent &amp; identically distributed</strong> draws from the same <MathFormula tex="\mathcal{D}" />.
+                  </div>
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
@@ -444,22 +484,40 @@ export const statisticalLearningTheoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the clean operational takeaway of Hoeffding’s inequality for production ML teams:
+                Walk through the three derivation steps from top to bottom before checking your intuition on production
+                test splits:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Held-out test sets restore independence:</strong> Because a frozen candidate model{' '}
-                  <MathFormula tex="\hat{h}" /> never touched the test split, it behaves like a{' '}
-                  <em>single fixed hypothesis</em> on the test split—meaning Hoeffding directly bounds your test-set
-                  confidence interval (<MathFormula tex="\pm 5\%" /> at <MathFormula tex="n=500" />,{' '}
-                  <MathFormula tex="\pm 1.5\%" /> at <MathFormula tex="n=10{,}000" />).
+                  <strong>Step 1 — Bounded per-sample loss (<MathFormula tex="Z_i \in [0, 1]" />):</strong> Pick{' '}
+                  <em>one</em> classifier <MathFormula tex="h" /> before inspecting the <MathFormula tex="n" /> held-out
+                  rows. Each 0–1 loss indicator <MathFormula tex="Z_i" /> is bounded on <MathFormula tex="[a, b] = [0, 1]" />{' '}
+                  (so <MathFormula tex="(b-a)^2 = 1" />), independent across rows, and unbiased:{' '}
+                  <MathFormula tex="\mathbb{E}[Z_i] = R(h)" />.
                 </li>
                 <li>
-                  <strong>Repeated test-set tuning destroys that guarantee:</strong> Every time engineers tweak
-                  hyperparameters after peeking at the test set, <MathFormula tex="|\mathcal{H}_{\text{tried}}|" />{' '}
-                  grows and single-hypothesis Hoeffding collapses into multiple-testing overfitting.
+                  <strong>Step 2 — Exponential tail decay (<MathFormula tex="2e^{-2n\epsilon^2}" />):</strong> The
+                  factor of <MathFormula tex="2" /> covers both tails (measured error too high <em>or</em> too low).
+                  Because tolerance <MathFormula tex="\epsilon" /> is squared inside the exponent, cutting your error
+                  bar in half (say from <MathFormula tex="\pm 5\%" /> to <MathFormula tex="\pm 2.5\%" />) forces{' '}
+                  <strong>4× more samples</strong> to maintain the same confidence.
                 </li>
-              </ul>
+                <li>
+                  <strong>Step 3 — Worked arithmetic (<MathFormula tex="n = 500, \epsilon = 0.05" />):</strong> First
+                  square the tolerance: <MathFormula tex="0.05^2 = 0.0025" />. Multiply by <MathFormula tex="2n = 1{,}000" />{' '}
+                  to get <MathFormula tex="2.5" />. Then <MathFormula tex="e^{-2.5} \approx 0.082" />, and doubling for
+                  both tails yields <MathFormula tex="2 \times 0.082 \approx 0.164" /> (a 16.4% worst-case chance of
+                  missing true error by <MathFormula tex="\ge 5\%" />, i.e., ≥ 83.6% confidence). Quadrupling to{' '}
+                  <MathFormula tex="n = 2{,}000" /> makes the exponent <MathFormula tex="-10" />, slashing failure risk
+                  to <MathFormula tex="2e^{-10} \approx 9.1\times 10^{-5}" />!
+                </li>
+              </ol>
+              <p>
+                <strong>Operational takeaway:</strong> A frozen candidate model evaluated on a fresh test split behaves
+                like a single fixed hypothesis—so Hoeffding holds directly. The moment you tweak hyperparameters after
+                peeking at the test set, <MathFormula tex="|\mathcal{H}_{\text{tried}}|" /> grows and single-hypothesis
+                Hoeffding collapses into multiple-testing overfitting.
+              </p>
             </>
           ),
           references: [
@@ -512,12 +570,28 @@ export const statisticalLearningTheoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Option A pinpoints the exact gap between single-hypothesis concentration and{' '}
-                <strong>uniform convergence</strong> (Section 2.1.2). Notice that Option B flips Hoeffding’s
-                requirement (it <em>requires</em> bounded losses like <MathFormula tex="[0, 1]" />!), and Option C is
-                false because <MathFormula tex="\mathbb{E}[\hat{R}_n(h)] = R(h)" /> is unbiased for any fixed{' '}
-                <MathFormula tex="h" />.
+                <strong>Option A is correct</strong> because single-hypothesis Hoeffding requires <MathFormula tex="h" />{' '}
+                to be frozen <em>before</em> looking at the evaluation data. Picking the best of 5,000 candidates on the
+                same 1,000 rows creates selection bias (the Winner’s Curse): you must either pay a{' '}
+                <MathFormula tex="\ln|\mathcal{H}|" /> Union Bound penalty or evaluate on a fresh held-out split.
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option B fails:</strong> It reverses Hoeffding’s assumption—Hoeffding specifically{' '}
+                  <em>requires</em> bounded random variables (like 0–1 loss in <MathFormula tex="[0, 1]" />), not
+                  unbounded Gaussians.
+                </li>
+                <li>
+                  <strong>Why Option C fails:</strong> For any fixed <MathFormula tex="h" />, empirical risk is an
+                  unbiased estimator (<MathFormula tex="\mathbb{E}[\hat{R}_n(h)] = R(h)" />). It is typically{' '}
+                  <em>optimistically lower</em> (not higher) only for the selected winner <MathFormula tex="\hat{h}" />.
+                </li>
+                <li>
+                  <strong>Why Option D fails:</strong> On an untouched held-out test split, even a complex tree ensemble
+                  acts as one fixed classifier <MathFormula tex="h" />, so <MathFormula tex="n = 1{,}000" /> gives valid
+                  Hoeffding concentration regardless of how many parameters live inside the trees.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -668,7 +742,9 @@ export const statisticalLearningTheoryTopic: Topic = {
                 <li>
                   <strong>Upper bound (<MathFormula tex="\text{VC} \lt d+1" />):</strong> You must prove that{' '}
                   <em>no placement whatsoever</em> of <MathFormula tex="d+1" /> points can be shattered (Radon’s
-                  theorem for hyperplanes; extreme-coordinate containment for rectangles).
+                  theorem—a geometry result showing any <MathFormula tex="d+2" /> points in{' '}
+                  <MathFormula tex="\mathbb{R}^d" /> can be split into two groups whose convex hulls overlap, so no
+                  single hyperplane can separate them; and extreme-coordinate containment for rectangles).
                 </li>
                 <li>
                   <strong>Why <MathFormula tex="\text{sign}(\sin(\omega x))" /> has <MathFormula tex="\text{VC} = \infty" />:</strong>{' '}
@@ -836,9 +912,33 @@ export const statisticalLearningTheoryTopic: Topic = {
           notes: (
             <>
               <p>
-                This contrast explains why kernel SVMs with infinite-dimensional Radial Basis Function (RBF) feature
-                maps generalize cleanly when regularized: capacity is governed by margin/norm ratio, not raw coordinate
-                dimension.
+                <strong>Option B is correct</strong> because VC dimension measures geometric shattering power, not raw
+                parameter count. A single frequency parameter <MathFormula tex="\omega" /> in{' '}
+                <MathFormula tex="\text{sign}(\sin(\omega x))" /> oscillates arbitrarily fast to hit any binary label
+                sequence (<MathFormula tex="\text{VC} = \infty" />). Meanwhile, bounding{' '}
+                <MathFormula tex="\|w\|_2 \le 2" /> and <MathFormula tex="\|x\|_2 \le 1" /> pins Model Y’s empirical
+                Rademacher complexity to at most <MathFormula tex="2/\sqrt{2{,}000} \approx 0.045" />—completely
+                ignoring <MathFormula tex="d = 500{,}000" />!
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Option A fails:</strong> It equates parameter count with VC dimension—both halves are
+                  wrong (Model X is unlearnably expressive despite 1 parameter, and Model Y’s norm constraint keeps
+                  effective capacity tiny).
+                </li>
+                <li>
+                  <strong>Why Option C fails:</strong> Sauer–Shelah bounds VC classes, not norm-constrained Rademacher
+                  classes; SVMs achieve dimension-free <MathFormula tex="O((B_w B_x)^2 / \epsilon^2)" /> scaling.
+                </li>
+                <li>
+                  <strong>Why Option D fails:</strong> Having <MathFormula tex="\text{VC} = \infty" /> means Model X is
+                  strictly <em>not</em> PAC-learnable, whereas Model Y has small finite Rademacher complexity.
+                </li>
+              </ul>
+              <p>
+                This exact principle explains why kernel SVMs with infinite-dimensional Radial Basis Function (RBF)
+                feature maps generalize cleanly when regularized: capacity tracks the margin/norm ratio, not ambient
+                coordinate count.
               </p>
             </>
           ),
@@ -1012,9 +1112,10 @@ export const statisticalLearningTheoryTopic: Topic = {
               <ul>
                 <li>
                   <strong>Why optimizer choice alters generalization:</strong> Even with zero explicit penalty term,
-                  SGD with small batch size and AdamW weight decay bias training toward flat, low-norm basins (the
-                  foundation of benign overfitting when signal directions carry strong eigenvalues while noise spreads
-                  across many weak directions, Bartlett et al. 2020).
+                  SGD with small batch size and AdamW (a momentum-based adaptive optimizer with decoupled weight decay,
+                  introduced in Ch 3) bias training toward flat, low-norm basins (the foundation of benign overfitting
+                  when signal directions carry strong eigenvalues while noise spreads across many weak directions,
+                  Bartlett et al. 2020).
                 </li>
                 <li>
                   <strong>Bridge to Topic 2.2:</strong> Every PAC/VC/Rademacher/Double-Descent guarantee rests on{' '}
@@ -1081,10 +1182,30 @@ export const statisticalLearningTheoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option A is false (training MSE was already 0% at <MathFormula tex="p = n = 5{,}000" />!), and
-                Option B is backwards (increasing <MathFormula tex="p" /> expands VC dimension rather than shrinking
-                it).
+                <strong>Option C is correct</strong> because both halves of the scenario follow directly from the
+                conditioning of the design matrix <MathFormula tex="X" /> and SGD’s implicit bias. Right at{' '}
+                <MathFormula tex="p = n = 5{,}000" />, <MathFormula tex="X" /> is square and nearly singular, leaving
+                only one rigid interpolator that blows up its weights to memorize label noise. At{' '}
+                <MathFormula tex="p = 40{,}000" />, infinitely many zero-loss interpolators exist, and SGD initialized
+                at <MathFormula tex="w_0 = 0" /> stays in <MathFormula tex="\text{row}(X)" /> to find the unique
+                minimum-L2-norm solution—spreading noise smoothly across extra directions.
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A fails:</strong> Training MSE was already 0% at <MathFormula tex="p = n" />, so
+                  SGD was definitely not stuck in a high training-loss saddle point.
+                </li>
+                <li>
+                  <strong>Why Option B fails:</strong> Adding parameters <em>expands</em> the hypothesis class{' '}
+                  <MathFormula tex="|\mathcal{H}|" /> and VC dimension, making classical Hoeffding/Sauer–Shelah bounds
+                  looser, not tighter.
+                </li>
+                <li>
+                  <strong>Why Option D fails:</strong> Overparameterization changes how the optimizer chooses a
+                  solution inside <MathFormula tex="\mathcal{H}" />; it has zero effect on whether train and test data
+                  are drawn i.i.d. from the same distribution.
+                </li>
+              </ul>
             </>
           ),
         },

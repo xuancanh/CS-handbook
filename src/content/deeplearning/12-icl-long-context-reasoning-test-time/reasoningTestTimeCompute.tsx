@@ -165,7 +165,7 @@ function PrmBeamTreeSvg() {
   );
 }
 
-const TEST_TIME_CODE = `import math, random
+const TEST_TIME_CODE = `# Pseudocode: model.count_tokens(s) returns token count (NOT len(s) chars)
 
 def estimate_difficulty(model, x, probe_n=8):
     # cheap pass@1 estimate from a verifier on a few samples
@@ -176,7 +176,7 @@ def compute_optimal_answer(model, x, budget):
     p_hat = estimate_difficulty(model, x)
     if p_hat > 0.6:                      # easy: sequential self-revision
         y = model.sample(x)
-        for _ in range(budget - 1):
+        for _ in range(max(0, budget - 1)):
             y = model.revise(x, y)
         return y
     # medium/hard: parallel samples + PRM re-ranking
@@ -185,10 +185,11 @@ def compute_optimal_answer(model, x, budget):
 
 def budget_forced_think(model, x, min_tokens, max_tokens):
     trace = model.think(x, stop="</think>", max_new=max_tokens)
-    while len(trace) < min_tokens:       # s1 budget forcing
+    while model.count_tokens(trace) < min(min_tokens, max_tokens):  # s1
         trace += " Wait"                 # suppress end-of-thinking
-        trace += model.think(x + trace, stop="</think>",
-                             max_new=max_tokens - len(trace))
+        rem = max_tokens - model.count_tokens(trace)
+        if rem <= 0: break
+        trace += model.think(x + trace, stop="</think>", max_new=rem)
     return model.answer(x + trace + "</think>")`;
 
 export const reasoningTestTimeComputeTopic: Topic = {
@@ -293,7 +294,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
               />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                     The Two Ways to Compute σ₄ ∘ σ₃ ∘ σ₂ ∘ σ₁
                   </div>
                   <MathFormula
@@ -301,10 +302,14 @@ export const reasoningTestTimeComputeTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Composing <MathFormula tex="n" /> elements of <MathFormula tex="S_5" /> is{' '}
-                    <MathFormula tex="\mathsf{NC}^1" />-complete (Barrington, 1989). A fixed-depth Transformer cannot do
-                    it for arbitrary <MathFormula tex="n" /> unless <MathFormula tex="\mathsf{TC}^0 = \mathsf{NC}^1" />.
-                    The scratchpad version needs only one easy update per token.
+                    <strong>Chain-of-Thought (CoT)</strong> / a <strong>scratchpad</strong> writes intermediate tokens
+                    before the final answer so each token triggers a fresh forward pass over prior state. Composing{' '}
+                    <MathFormula tex="n" /> swaps in <MathFormula tex="S_5" /> (the group of all{' '}
+                    <MathFormula tex="5! = 120" /> permutations of 5 cups) is <MathFormula tex="\mathsf{NC}^1" />
+                    -complete (Barrington, 1989): solvable in <MathFormula tex="O(\log n)" /> circuit depth, believed
+                    strictly harder than <MathFormula tex="\mathsf{TC}^0" /> (constant-depth threshold circuits, the
+                    ceiling of a fixed-layer Transformer in one pass). The scratchpad turns one hard parallel composition
+                    into <MathFormula tex="n" /> easy constant-depth updates.
                   </p>
                 </div>
               </Fragment>
@@ -313,14 +318,16 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                The terms, defined: <strong>chain-of-thought</strong> (CoT) means the model writes intermediate tokens
-                before the final answer. A <strong>scratchpad</strong> (Nye et al., 2021) is the same idea applied to
-                algorithmic traces. <strong>State tracking</strong> means maintaining a variable whose value depends on
-                the whole history, like the cup arrangement.
+                Step through the trace from <code>Start</code> to <code>swap(1,5)</code>. After each instruction, the
+                scratchpad prints the full 5-cup arrangement: <code>[A,B,C,D,E]</code> → <code>[B,A,C,D,E]</code> →{' '}
+                <code>[B,E,C,D,A]</code> → <code>[B,E,D,C,A]</code> → <code>[A,E,D,C,B]</code>. Even when{' '}
+                <code>swap(3,4)</code> ignores ball A, carrying the full state forward keeps every future swap local
+                and effortless.
               </p>
               <p>
-                The key intuition is that each emitted token is a fresh forward pass that can read every previous token.
-                The output text works as external memory, and the number of tokens works as a loop counter.
+                The key intuition is that each emitted token triggers a fresh forward pass that can attend to every
+                previous token. The output text acts as external working memory, and the number of emitted tokens acts
+                as a loop counter that unrolls parallel circuit depth into serial steps.
               </p>
             </>
           ),
@@ -362,7 +369,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                   {
                     label: '1. Circuit Class Hierarchy',
                     tex: '\\mathsf{AC}^0 \\subsetneq \\mathsf{ACC}^0 \\subseteq \\mathsf{TC}^0 \\subseteq \\mathsf{NC}^1 \\subseteq \\mathsf{L} \\subseteq \\mathsf{P}',
-                    note: 'AC⁰: constant-depth, polynomial-size AND/OR/NOT circuits with unbounded fan-in. TC⁰ adds MAJORITY gates. NC¹: O(log n)-depth, bounded fan-in. Whether TC⁰ ≠ NC¹ is open but widely believed.',
+                    note: 'AC⁰: constant-depth, poly-size AND/OR/NOT circuits with unbounded fan-in. ACC⁰ adds modular-counting gates; TC⁰ adds MAJORITY gates. NC¹: O(log n)-depth, bounded fan-in. L: log-space. P: polynomial time. Whether TC⁰ ≠ NC¹ is open but widely believed.',
                   },
                   {
                     label: '2. No-CoT Ceiling (Merrill & Sabharwal, TACL 2023)',
@@ -377,7 +384,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                   {
                     label: '4. CoT Length Determines the Class (Merrill & Sabharwal, ICLR 2024)',
                     tex: '\\mathsf{CoT}[O(\\log n)] \\subseteq \\mathsf{L}, \\quad \\mathsf{REG} \\subseteq \\mathsf{CoT}[O(n)] \\subseteq \\mathsf{CSL}, \\quad \\mathsf{CoT}[\\mathrm{poly}(n)] = \\mathsf{P}',
-                    note: 'Logarithmic CoT helps only slightly. Linear CoT captures every finite-state machine (including S₅ tracking). Polynomial CoT is exactly polynomial time.',
+                    note: 'Logarithmic CoT helps only slightly (within log-space L). Linear CoT captures every regular language / finite-state machine (REG, including S₅ tracking) while staying inside context-sensitive languages (CSL). Polynomial CoT equals exactly polynomial time (P).',
                   },
                 ]}
               />
@@ -565,8 +572,18 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                The common thread: CoT is a <em>computational</em> resource whose text happens to be human-readable. Its
-                readability is a fortunate side effect, not a guarantee. Treat it as a strong but imperfect signal.
+                Read the four cards as engineering trade-offs rather than free wins. Top-left: Turpin et al. and Chen et
+                al. prove that a readable trace is not guaranteed to be <em>faithful</em>—models often rationalize a
+                prompt bias or hint without mentioning it. Top-right: <em>overthinking</em> burns hundreds of tokens
+                double-checking trivial arithmetic, inflating latency and cost linearly with trace length{' '}
+                <MathFormula tex="T" />.
+              </p>
+              <p>
+                Bottom-left: latent reasoning (Coconut) skips discrete sampling by looping hidden states directly,
+                keeping candidate branches in continuous superposition. Bottom-right: shallow tasks already inside{' '}
+                <MathFormula tex="\mathsf{TC}^0" /> gain little from CoT. Keep the callout firmly in mind when building
+                safety pipelines—rewarding a visible CoT monitor encourages obfuscation, so test faithfulness with
+                counterfactual trace edits instead.
               </p>
             </>
           ),
@@ -701,16 +718,17 @@ export const reasoningTestTimeComputeTopic: Topic = {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Self-Consistency (Wang et al., ICLR 2023)
+                      Self-Consistency / Majority Vote (Wang et al., ICLR 2023)
                     </div>
                     <MathFormula tex="\hat{y} = \arg\max_{a} \sum_{i=1}^{N} \mathbb{1}[y_i = a] \;\xrightarrow{N \to \infty}\; \arg\max_a p(a \mid x)" display />
                     <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                      If the correct answer has 0.30 probability but one wrong answer has 0.35, majority vote converges
-                      to the <strong>wrong</strong> answer as N grows. The lab&apos;s fourth preset shows exactly this.
+                      Converges to the <em>modal</em> (most frequent) answer. If the correct answer has 0.30 probability
+                      but one wrong answer has 0.35, majority vote converges to the <strong>wrong</strong> answer as N
+                      grows. The lab&apos;s fourth preset shows exactly this.
                     </p>
                   </div>
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       Unbiased pass@k Estimator (Chen et al., 2021)
                     </div>
                     <MathFormula tex="\widehat{\text{pass@}k} = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}, \qquad n \ge k \text{ samples}, \; c \text{ correct}" display />
@@ -727,10 +745,16 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                Coverage versus precision is the central tension of test-time compute. Sampling cheaply raises the
-                ceiling (coverage); the selector decides how much of that ceiling you actually get. In domains with
-                exact verifiers, such as unit tests, proof checkers or numeric answers with ground truth, you get nearly
-                all of it. Elsewhere the verifier becomes the bottleneck.
+                Watch how fast the bars climb at per-sample accuracy <MathFormula tex="p = 0.3" />: going from{' '}
+                <MathFormula tex="N = 1" /> (30.0%) to <MathFormula tex="N = 8" /> (94.2%) to{' '}
+                <MathFormula tex="N = 16" /> (99.7%) shows that a strong solution is almost always inside a small batch
+                of samples. That upper bound is <em>coverage</em>—you only collect it if you have a reliable selector.
+              </p>
+              <p>
+                Compare the two panels below: self-consistency (majority vote) needs no verifier, yet locks onto a
+                wrong answer whenever a single distractor beats the true answer&apos;s probability. And when estimating{' '}
+                <MathFormula tex="\text{pass@}k" /> from a small pool (e.g., <MathFormula tex="n=10, c=3, k=4" />),
+                always use the unbiased combinatorial formula (giving 0.833) rather than the biased plug-in estimate.
               </p>
             </>
           ),
@@ -760,7 +784,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Derivation
-                title="ORM and PRM Objectives and Scoring"
+                title="ORM (Outcome Reward Model) and PRM (Process Reward Model) Objectives"
                 revealAllByDefault={false}
                 steps={[
                   {
@@ -787,7 +811,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
               />
               <Fragment index={1}>
                 <MetricChart
-                  title="Lightman et al. (ICLR 2024): Best-of-1860 on a representative MATH test subset (GPT-4-based generator)"
+                  title="Lightman et al. (ICLR 2024): Best-of-1860 on MATH test subset (GPT-4-based generator)"
                   defaultScale="linear"
                   allowScaleToggle={false}
                   items={[
@@ -795,7 +819,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                     { label: 'ORM best-of-N', sublabel: 'outcome supervision', value: 72.4, displayValue: '72.4%', tone: 'accent' },
                     { label: 'PRM best-of-N', sublabel: 'process supervision', value: 78.2, displayValue: '78.2%', tone: 'ok' },
                   ]}
-                  footnote="The gap widens with N: the PRM keeps finding better solutions as more samples are drawn."
+                  footnote="Best-of-N (BoN) draws N independent candidate solutions and returns the highest-scoring one under the verifier. The PRM gap widens with N."
                 />
               </Fragment>
             </div>
@@ -862,14 +886,19 @@ export const reasoningTestTimeComputeTopic: Topic = {
               <Fragment index={1}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>PUCT Selection (AlphaZero-style MCTS)</div>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      PUCT Selection (MCTS: Monte Carlo Tree Search)
+                    </div>
                     <MathFormula
                       tex="a^\star = \arg\max_a \; Q(s, a) + c_{\text{puct}}\, \pi_\theta(a \mid s)\, \frac{\sqrt{N(s)}}{1 + N(s, a)}"
                       display
                     />
                     <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                      For LLMs, a node is a reasoning prefix, an action is the next step, the prior is the policy
-                      likelihood, and Q is backed up from PRM values or verified rollouts.
+                      <strong>PUCT</strong> (Predictor + Upper Confidence bounds applied to Trees) picks the next step{' '}
+                      <MathFormula tex="a" /> from prefix <MathFormula tex="s" />: <MathFormula tex="Q(s,a)" /> is the
+                      estimated value (backed up from PRM scores or rollouts), <MathFormula tex="\pi_\theta(a \mid s)" />{' '}
+                      is the policy prior, <MathFormula tex="N(s), N(s,a)" /> are parent and edge visit counts, and{' '}
+                      <MathFormula tex="c_{\text{puct}}" /> balances exploration vs. exploitation.
                     </p>
                   </div>
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
@@ -888,13 +917,17 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                Tree-of-Thoughts (Yao et al., NeurIPS 2023) popularized search over &quot;thoughts&quot; with an LLM as
-                both proposer and evaluator, using BFS or DFS with backtracking. On Game of 24 it solved 74% of tasks,
-                against 4% for GPT-4 CoT prompting.
+                Trace the beam-search tree top-down. From the prompt, three candidate first steps are scored by the PRM:{' '}
+                <code>s1a</code> (0.82) and <code>s1c</code> (0.67) survive, while <code>s1b</code> (0.41) is pruned
+                immediately so no compute is wasted expanding it. At depth 2, each full path inherits its weakest link—
+                <code>s2a</code> scores <MathFormula tex="\min(0.82, 0.88) = 0.82" />, beating <code>s2c</code> at 0.67.
               </p>
               <p>
-                Snell et al. (2024) find PRM beam search beats best-of-N at <em>low</em> budgets and on harder
-                problems. At high budgets on easy problems it can over-optimize the PRM and fall behind.
+                PUCT generalizes beam search into Monte Carlo Tree Search (MCTS), balancing high{' '}
+                <MathFormula tex="Q" /> (exploitation) with rarely visited high-prior branches (exploration).
+                Tree-of-Thoughts applied BFS/DFS search to reach 74% on Game of 24 versus 4% for plain CoT. Still, as
+                the right card notes, DeepSeek-R1 candidly dropped MCTS and PRMs because huge branching factors and
+                reward hacking made pure RL with verifiable rules far cleaner.
               </p>
             </>
           ),
@@ -939,14 +972,14 @@ export const reasoningTestTimeComputeTopic: Topic = {
                     note: 'The selected sample is the max of N i.i.d. draws, assuming continuous, tie-free rewards.',
                   },
                   {
-                    label: '2. Closed-Form KL',
+                    label: '2. Closed-Form KL Divergence (nats)',
                     tex: '\\mathrm{KL}(\\pi_{\\text{BoN}} \\,\\|\\, \\pi) = \\ln N - \\frac{N-1}{N}',
-                    note: 'Substitute u = F(y), uniform on [0,1]: ∫₀¹ N u^{N−1} ln(N u^{N−1}) du = ln N − (N−1)/N. For N = 4 this is 0.636 nats; for N = 256, 4.55 nats.',
+                    note: 'KL measures how far the selected distribution shifts from base policy π. Substitute u = F(y), uniform on [0,1]: ∫₀¹ N u^{N−1} ln(N u^{N−1}) du = ln N − (N−1)/N. For N = 4 this is 0.636 nats; for N = 256, 4.55 nats.',
                   },
                   {
-                    label: '3. Gold-Reward Scaling Law (Gao, Schulman & Hilton)',
+                    label: '3. Gold-Reward Goodhart Law (Gao, Schulman & Hilton)',
                     tex: 'R^{\\text{gold}}_{\\text{BoN}}(d) = d\\,(\\alpha_{\\text{bon}} - \\beta_{\\text{bon}}\\, d), \\qquad d = \\sqrt{\\mathrm{KL}}',
-                    note: 'The peak is at d* = α/(2β). Past it, more samples exploit proxy errors. The coefficients improve smoothly with reward-model size.',
+                    note: 'Goodhart’s Law: optimizing an imperfect proxy reward eventually lowers true (gold) reward. Here α_bon and β_bon are fitted gain vs. over-optimization constants; the peak sits at d* = α/(2β), and larger reward models push it further out.',
                   },
                   {
                     label: '4. Hand Trace',
@@ -968,9 +1001,18 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                This connects to alignment (the RLHF/DPO/GRPO chapter): RL against a reward model also follows a gold
-                curve, <MathFormula tex="d(\alpha_{RL} - \beta_{RL} \ln d)" /> in Gao et al. Inference-time best-of-N
-                is the cheapest form of optimization against a reward model, and Goodhart&apos;s law applies to it too.
+                Walk through the four derivation steps to see why &quot;more samples&quot; is not always better. Step 1
+                writes the distribution of the winning sample out of <MathFormula tex="N" /> draws; Step 2 integrates
+                it to get the remarkably small KL shift <MathFormula tex="\ln N - (N-1)/N" /> (just 4.55 nats even at{' '}
+                <MathFormula tex="N = 256" />).
+              </p>
+              <p>
+                Yet Step 3 shows that true gold reward follows an inverted parabola in{' '}
+                <MathFormula tex="d = \sqrt{\mathrm{KL}}" />. Plugging in the hand-trace constants{' '}
+                <MathFormula tex="\alpha = 1, \beta = 0.3" /> (Step 4) puts the peak at{' '}
+                <MathFormula tex="N^\star \approx 43" />—sampling 256 times actively hurts because the max picks verifier
+                exploits. Plot gold accuracy versus <MathFormula tex="N" /> to catch this early; the same Goodhart
+                curve governs RLHF in the alignment chapter.
               </p>
             </>
           ),
@@ -1099,8 +1141,9 @@ export const reasoningTestTimeComputeTopic: Topic = {
               </div>
               <Fragment index={1}>
                 <Callout kind="research" title="Inference Scaling Laws (Wu et al., ICLR 2025)">
-                  For a fixed inference FLOP budget, a <em>smaller</em> model with a stronger inference algorithm (for
-                  example their tree-search method REBASE) often reaches the best cost–accuracy Pareto frontier.
+                  For a fixed inference <strong>FLOPs</strong> (floating-point operations) budget, a <em>smaller</em>{' '}
+                  model with a stronger inference algorithm (for example their tree-search method REBASE) often reaches
+                  the best <strong>Pareto frontier</strong> (no option improves accuracy without raising compute).
                   Compute-optimal model size at inference is not &quot;the largest you can afford&quot;. Together with
                   Snell et al., this means pretraining compute and inference compute trade off against each other.
                 </Callout>
@@ -1110,10 +1153,18 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                Snell et al. used two mechanisms: (1) searching against dense process verifiers, and (2) changing the
-                model&apos;s proposal distribution through sequential revisions. They binned problems by estimated
-                pass@1 difficulty. On the hardest bin, neither approach could beat simply using a larger pretrained
-                model, so test-time compute is <em>not</em> a universal substitute for pretraining.
+                Contrast the two cards side by side. On the left, Snell et al. define{' '}
+                <strong>compute-optimal test-time scaling</strong>: instead of picking one fixed algorithm, adapt
+                strategy <MathFormula tex="\theta^\star" /> to the prompt&apos;s estimated difficulty. Easy prompts
+                benefit most from local sequential self-revision; harder prompts need diverse parallel sampling or PRM
+                search. On the right, Brown et al. show repeated-sampling coverage keeps climbing across orders of
+                magnitude—DeepSeek-Coder-V2 jumps from 15.9% to 56% on SWE-bench Lite at 250 samples when unit tests
+                act as exact verifiers.
+              </p>
+              <p>
+                Read the callout as the big-picture synthesis with Wu et al.: pretraining parameters and inference
+                compute trade off along a Pareto frontier. Just remember that on the very hardest difficulty bin, where
+                base <MathFormula tex="\text{pass@1}" /> is near zero, a larger pretrained model still wins.
               </p>
             </>
           ),
@@ -1149,7 +1200,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <MetricChart
-                title="Reported AIME 2024 accuracy (pass@1 unless noted)"
+                title="Reported AIME 2024 competition-math accuracy (pass@1 unless noted)"
                 defaultScale="linear"
                 allowScaleToggle={false}
                 items={[
@@ -1160,12 +1211,12 @@ export const reasoningTestTimeComputeTopic: Topic = {
                   { label: 'DeepSeek-R1', sublabel: 'cold-start SFT + multi-stage RL', value: 79.8, displayValue: '79.8%', tone: 'ok' },
                   { label: 'o1 cons@64', sublabel: 'consensus of 64 samples', value: 83, displayValue: '83%', tone: 'teal' },
                 ]}
-                footnote="Sources: OpenAI 'Learning to Reason with LLMs' (Sept 2024); DeepSeek-AI R1 report (Jan 2025). R1-Zero with majority voting over 64 samples reached 86.7%."
+                footnote="AIME 2024 is a 30-problem competition-math exam; SFT = Supervised Fine-Tuning. Sources: OpenAI o1 (Sept 2024); DeepSeek-R1 (Jan 2025). R1-Zero cons@64 reached 86.7%."
               />
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    GRPO with Verifiable Rewards (Shao et al., 2024; DeepSeek-AI, 2025)
+                    GRPO: Group Relative Policy Optimization (Shao et al., 2024; DeepSeek-AI, 2025)
                   </div>
                   <MathFormula
                     tex="\hat{A}_i = \frac{r_i - \mathrm{mean}(r_1, \ldots, r_G)}{\mathrm{std}(r_1, \ldots, r_G)}, \qquad r_i = r_{\text{accuracy}}(y_i) + r_{\text{format}}(y_i)"
@@ -1184,14 +1235,17 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                Key facts from the R1 report: R1-Zero has readability and language-mixing problems, which a small
-                cold-start SFT set fixes in R1. Distillation works remarkably well: R1-Distill-Qwen-32B reaches 72.6% on
-                AIME 2024 from supervised fine-tuning on R1 traces alone. For small models, distilling from a strong
-                reasoner beats running RL on the small model directly.
+                Read the AIME 2024 bars as a story about scaling deliberate reasoning with RL. GPT-4o sits at 12% and
+                DeepSeek&apos;s base model starts at 15.6%. Pure reinforcement learning with verifiable rule-based
+                rewards pushes R1-Zero all the way to 71.0% without any supervised CoT data—self-verification and
+                longer thinking traces emerge on their own. Adding a small cold-start SFT set fixes readability and
+                language mixing, taking R1 to 79.8% (right alongside o1&apos;s 74% single-sample and 83%{' '}
+                <code>cons@64</code>).
               </p>
               <p>
-                o1 also reports 93% on AIME when re-ranking 1,000 samples with a learned scoring function. Internal
-                deliberation and external selection stack.
+                In the GRPO box below, normalizing rewards across <MathFormula tex="G" /> sampled traces eliminates the
+                need for a separate critic network and avoids neural reward hacking. Also remember distillation:
+                R1-Distill-Qwen-32B reaches 72.6% from SFT on R1 traces alone, beating direct RL on smaller models.
               </p>
             </>
           ),
@@ -1255,15 +1309,15 @@ export const reasoningTestTimeComputeTopic: Topic = {
                   },
                   {
                     title: 'Budget forcing (s1)',
-                    lines: [19, 20, 21, 22, 23, 24, 25],
+                    lines: [19, 20, 21, 22, 23, 24, 25, 26],
                     explanation:
-                      'If the model tries to stop early, append "Wait" and keep thinking; to cap length, force the end-of-thinking delimiter. s1-32B used this to scale test-time accuracy monotonically.',
+                      'Use model.count_tokens(trace) rather than len(trace) (characters ≠ subword tokens), and guard against negative max_new. Whenever the model tries to stop early, append " Wait" and keep thinking; s1-32B used this to scale accuracy monotonically.',
                     tag: 'Control',
                   },
                 ]}
               />
               <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                   s1: Simple Test-Time Scaling (Muennighoff et al., 2025)
                 </div>
                 <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
@@ -1278,9 +1332,18 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                Overthinking is the mirror image: unbounded traces on easy prompts waste money and latency. Routers
-                should cap budgets by difficulty, and length-penalized RL or long2short distillation should shorten
-                traces where accuracy saturates.
+                Walk through <code>test_time_router.py</code> from top to bottom. First,{' '}
+                <code>estimate_difficulty</code> takes a quick verifier probe to estimate{' '}
+                <MathFormula tex="\text{pass@1}" />. Next, <code>compute_optimal_answer</code> acts on that estimate:
+                if <MathFormula tex="\hat{p} > 0.6" />, it spends the budget on sequential self-revision; otherwise it
+                samples in parallel and picks the candidate with the highest minimum PRM step score.
+              </p>
+              <p>
+                In <code>budget_forced_think</code>, notice why we count real tokens with{' '}
+                <code>model.count_tokens(trace)</code> rather than Python&apos;s <code>len(trace)</code> characters, and
+                break cleanly when <code>rem &lt;= 0</code>. Appending <code>&quot; Wait&quot;</code> forces{' '}
+                <code>s1-32B</code> to re-check its work, lifting AIME24 from 50% to 57%. Pair this floor with a strict
+                difficulty cap so easy queries never suffer costly overthinking.
               </p>
             </>
           ),
@@ -1363,9 +1426,17 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                This slide brings the chapter together: ICL says the prompt can carry a task; long-context physics says
-                how much prompt the model can use; CoT expressivity says why serial tokens add computational power; and
-                test-time scaling says how to buy and select that computation economically.
+                Trace this four-step triage diagram before buying bigger GPUs or longer prompts. Step 1 compares oracle{' '}
+                <MathFormula tex="\text{pass@}N" /> against selected accuracy: a wide gap means your generator already
+                solves the problem and you need better verification (unit tests or a PRM), not a larger model. Step 2
+                handles the opposite case: if <MathFormula tex="\text{pass@}N" /> itself is flat, you need deeper
+                serial computation via reasoning RL or distillation.
+              </p>
+              <p>
+                Step 3 checks long-input tasks for positional OOD (YaRN + <code>mscale</code>), U-curve dilution
+                (layout/RAG), or multi-hop collapse (CoT over context). Step 4 closes the loop by routing by difficulty
+                and measuring dollars per solved task—tying together ICL, RoPE physics, serial CoT depth, and test-time
+                scaling from the whole chapter.
               </p>
             </>
           ),
@@ -1460,10 +1531,8 @@ export const reasoningTestTimeComputeTopic: Topic = {
           notes: (
             <>
               <p>
-                This concludes Chapter 12. We now have the full picture of how a pretrained Transformer learns from its
-                prompt, how far that prompt can reach, why serial reasoning tokens add real computational power, and
-                how test-time compute is scaled and selected. The next chapters turn to the training signals that shape
-                these behaviors, starting with alignment objectives (RLHF, DPO, GRPO).
+                Use this final check to practice separating coverage bottlenecks from search gains before jumping to
+                the next chapters on alignment objectives (RLHF, DPO, GRPO).
               </p>
             </>
           ),

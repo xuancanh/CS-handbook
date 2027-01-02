@@ -24,8 +24,8 @@ function ArithmeticIntervalSvg() {
       <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         A. Shrinking Sub-Interval [L_n, H_n) ⊂ [0, 1)
       </text>
-      <text x="30" y="48" fontSize="9.5" fill="var(--text-muted)">
-        Cumulative Distribution Function (CDF): A [0, 0.8), B [0.8, 0.95), C [0.95, 1.0)
+      <text x="30" y="48" fontSize="9.4" fill="var(--text-muted)">
+        CDF slices: A [0, 0.80), B [0.80, 0.95), C [0.95, 1.00)
       </text>
 
       {/* Level 0 */}
@@ -50,7 +50,7 @@ function ArithmeticIntervalSvg() {
       {/* Level 2: Encode A -> [0, 0.64) then B */}
       <line x1="86" y1="126" x2="86" y2="146" stroke="var(--accent)" strokeDasharray="3 2" />
       <line x1="366" y1="126" x2="442" y2="146" stroke="var(--accent)" strokeDasharray="3 2" />
-      <text x="30" y="162" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">+ "AB"</text>
+      <text x="30" y="162" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">+ &quot;AAB&quot;</text>
       <rect x="86" y="146" width="280" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <rect x="366" y="146" width="52" height="22" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2.1" />
       <text x="392" y="161" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">B</text>
@@ -65,8 +65,8 @@ function ArithmeticIntervalSvg() {
       <text x="488" y="32" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         B. Streaming Bit Renormalization
       </text>
-      <text x="488" y="48" fontSize="9.5" fill="var(--text-muted)">
-        Prevent precision underflow via Most Significant Bit (MSB) emit
+      <text x="488" y="48" fontSize="9.4" fill="var(--text-muted)">
+        Avoid underflow via Most Significant Bit (MSB) emit
       </text>
 
       <rect x="488" y="64" width="302" height="42" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
@@ -241,7 +241,8 @@ export const arithmeticCodingAndAnsTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Why Binary Midpoint Needs ≤ −log₂ W_n + 2 Bits
+                      2. Why Binary Midpoint Needs{' '}
+                      <span style={{ textTransform: 'none' }}>≤ −log₂ Wₙ + 2</span> Bits
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Any interval of width <MathFormula tex="W_n" /> contains a dyadic fraction{' '}
@@ -260,14 +261,24 @@ export const arithmeticCodingAndAnsTopic: Topic = {
                 Why couldn’t Huffman emit <MathFormula tex="0.32" /> bits for a <MathFormula tex="0.80" />-probability
                 symbol? Because a prefix-free codeword lives on a binary tree whose depths are integers.{' '}
                 <strong>Arithmetic Coding</strong> (Elias, Rissanen 1976, Pasco 1976) bypasses individual codewords
-                altogether: it encodes the <em>entire message</em> as one high-precision real number inside{' '}
-                <MathFormula tex="[L_n, H_n) \subset [0, 1)" />.
+                altogether: it encodes the <em>entire message</em> as one high-precision real number inside a nested
+                sub-interval <MathFormula tex="[L_n, H_n) \subset [0, 1)" />.
               </p>
               <p>
-                Because <MathFormula tex="W_n = \prod_{t=1}^n p(x_t)" />, the Shannon–Fano bound for the whole stream is{' '}
-                <MathFormula tex="-\log_2 W_n + 2 = \sum_{t=1}^n -\log_2 p(x_t) + 2" /> bits. Dividing by{' '}
-                <MathFormula tex="n" /> gives <MathFormula tex="\bar{L} \le H(X) + \frac{2}{n}" />—reaching Shannon
-                entropy even on a 99.9% skewed binary flag!
+                Follow the three rows in Panel A for the sequence <code>&quot;AAB&quot;</code> under CDF slices{' '}
+                <code>A [0, 0.80)</code>, <code>B [0.80, 0.95)</code>, and <code>C [0.95, 1.00)</code>. First,{' '}
+                <code>A</code> narrows the interval to <code>[0, 0.80)</code>; a second <code>A</code> shrinks it to{' '}
+                <code>[0, 0.64)</code>; finally, <code>B</code> selects the slice <code>[0.512, 0.608)</code> of width{' '}
+                <MathFormula tex="W_3 = 0.80 \times 0.80 \times 0.15 = 0.096" />. Its exact information cost is{' '}
+                <MathFormula tex="-\log_2(0.096) = 3.38" /> bits—so encoding a length-<MathFormula tex="n" /> stream
+                terminates in at most <MathFormula tex="-\log_2 W_n + 2" /> bits total, driving overhead down to{' '}
+                <MathFormula tex="2 / n \to 0" /> per symbol!
+              </p>
+              <p>
+                In practice, Panel B avoids arbitrary-precision floating point by emitting settled Most Significant Bits
+                (MSBs) whenever the interval lies strictly below or above <code>0.5</code> (rules E1 and E2), while
+                tracking straddles around <code>0.5</code> via a pending carry counter (rule E3). Next, we trace those
+                updates inside fixed-width integer registers.
               </p>
               <Callout kind="invariant" title="Streaming Renormalization (MSB Flush)">
                 Real implementations never use arbitrary-precision floats! Whenever <MathFormula tex="[L, H)" /> falls
@@ -356,25 +367,27 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice three subtle costs inside a fixed-point Range Coder:
+                In the 8-bit toy Range Coder trace above, quantized frequencies sum to{' '}
+                <MathFormula tex="M = 16" /> (<code>A:[0,12)</code>, <code>B:[12,15)</code>, <code>C:[15,16)</code>).
+                Encoding <code>A</code> sets <code>r_step = 256 / 16 = 16</code> and narrows the interval to{' '}
+                <code>[0, 192)</code>; encoding <code>B</code> sets <code>r_step = 192 / 16 = 12</code> and shifts{' '}
+                <code>low</code> to <code>144 (0x90)</code> with <code>range = 36</code>. When <code>C</code> shrinks{' '}
+                <code>range</code> to <code>2 &lt; 16</code> at <code>low = 174 (0xAE)</code>, the top nibble{' '}
+                <code>0xA</code> flushes out and both registers shift left by 4 bits to restore precision.
               </p>
-              <ol>
-                <li>
-                  <strong>Carry propagation:</strong> Adding to <code>low</code> can overflow into already-settled
-                  top bits if <code>low + range</code> crosses a byte boundary (e.g. <code>0xFF → 0x00</code>), requiring
-                  a pending-carry counter or a delayed cache byte.
-                </li>
-                <li>
-                  <strong>Decode division / search:</strong> The decoder only sees the compressed value{' '}
-                  <code>code</code> inside <code>[low, low + range)</code>. Finding which symbol contains{' '}
-                  <code>(code − low) / (range / M)</code> requires an integer division (10–20 cycles) plus a CDF scan!
-                </li>
-                <li>
-                  <strong>Serial state dependency:</strong> Every symbol modifies both <code>low</code> and{' '}
-                  <code>range</code>, capping throughput around ~100–300 MB/s per core (versus &gt;1,500 MB/s for
-                  Canonical Huffman).
-                </li>
-              </ol>
+              <p>
+                Despite achieving near-entropy compression, fixed-point Range Coders pay three hardware costs that
+                limit single-core decoding to ~100–300 MB/s. First, adding to <code>low</code> can cause{' '}
+                <strong>carry propagation</strong> across a settled <code>0xFF → 0x00</code> byte boundary, requiring a
+                pending-carry counter. Second, the decoder must compute{' '}
+                <code>(code − low) / (range / M)</code>—an expensive integer division plus a CDF search on every symbol.
+                Third, both <code>low</code> and <code>range</code> mutate serially on every step, throttling CPU
+                instruction-level parallelism.
+              </p>
+              <p>
+                Before seeing how Asymmetric Numeral Systems (ANS) eliminates both carries and dual-register state,
+                test your grasp of Arithmetic Coding’s asymptotic rate on a skewed binary stream.
+              </p>
               <Callout kind="production" title="Where Range / Binary Arithmetic Coding Still Shines">
                 Video and image codecs like <strong>Context-Adaptive Binary Arithmetic Coding (CABAC)</strong> in
                 H.264/H.265 and multi-symbol CDF range coding in <strong>AOMedia Video 1 (AV1)</strong> still use
@@ -433,10 +446,16 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Arithmetic Coding achieves the exact Shannon rate <MathFormula tex="0.469" /> bits/symbol without
-                building a giant <MathFormula tex="2^k" />-leaf block tree. Next, we see how{' '}
-                <strong>Asymmetric Numeral Systems (ANS)</strong> keeps that exact <MathFormula tex="471" />-bit
-                compression ratio while decoding at Canonical Huffman’s single-LUT speed!
+                The exact information content of 900 <code>&apos;0&apos;</code>s and 100 <code>&apos;1&apos;</code>s is{' '}
+                <MathFormula tex="900(-\log_2 0.90) + 100(-\log_2 0.10) = 136.8 + 332.2 = 469.0" /> bits. Arithmetic
+                Coding represents that entire sequence inside one sub-interval and emits at most 2 termination bits
+                (~471 bits total), cutting the stream size by more than <MathFormula tex="2\times" /> compared to
+                single-symbol Huffman’s hard 1,000-bit floor.
+              </p>
+              <p>
+                That completes the compression-ratio story, leaving one final systems question: can we keep
+                Arithmetic Coding’s exact 471-bit precision while running at Canonical Huffman’s single-LUT decode speed?
+                Section 4.2.2 introduces Jarek Duda’s breakthrough—<strong>Asymmetric Numeral Systems (ANS)</strong>.
               </p>
             </>
           ),
@@ -476,7 +495,10 @@ export const arithmeticCodingAndAnsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. From Symmetric Base-b to Asymmetric p_s</div>
+                    <div className="panel-box-title">
+                      1. From Symmetric <span style={{ textTransform: 'none' }}>base-b</span> to Asymmetric{' '}
+                      <span style={{ textTransform: 'none' }}>pₛ</span>
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       In ordinary base-10, appending digit <MathFormula tex="s \in \{0..9\}" /> computes{' '}
                       <MathFormula tex="x' = 10x + s" /> (increasing information by <MathFormula tex="\log_2 10" /> bits).
@@ -505,17 +527,23 @@ export const arithmeticCodingAndAnsTopic: Topic = {
             <>
               <p>
                 Jarek Duda invented <strong>Asymmetric Numeral Systems (ANS)</strong> between 2009 and 2014 at
-                Jagiellonian University, solving a 40-year-old bottleneck in data compression. Why did Arithmetic
-                Coding need two registers (<code>low</code> and <code>range</code>)? Because it emitted output from the
-                top (MSB) while adding information at the bottom (LSB), forcing it to track the exact sub-interval
-                width!
+                Jagiellonian University, resolving a 40-year trade-off in entropy coding. Compare Panels A and B above:
+                Arithmetic Coding tracks <em>two</em> registers (<code>low</code> and <code>range</code>) because it adds
+                precision at the Least Significant Bit (LSB) while flushing output from the Most Significant Bit (MSB),
+                acting like a First-In, First-Out (FIFO) queue that forces carry handling.
               </p>
               <p>
-                ANS drops the interval completely: all accumulated entropy lives inside <strong>one natural number</strong>{' '}
-                <MathFormula tex="x" />. When <MathFormula tex="x" /> grows too large for a machine word (e.g.,{' '}
-                <MathFormula tex="x \ge 2M" />), we simply spill its Least Significant Bits (LSBs) to the bitstream,
-                keeping <MathFormula tex="x \in [M, 2M - 1]" />. Because information enters and exits from the{' '}
-                <em>same end</em> of <MathFormula tex="x" />, there is <strong>zero carry propagation</strong>!
+                ANS collapses both registers into <strong>one natural integer state</strong> <MathFormula tex="x" />.
+                Whereas ordinary base-10 appends digit <MathFormula tex="s" /> via{' '}
+                <MathFormula tex="x' = 10x + s" /> (adding <MathFormula tex="\log_2 10" /> bits regardless of frequency),
+                ANS scales <MathFormula tex="x" /> asymmetrically by <MathFormula tex="1/p_s" />, increasing{' '}
+                <MathFormula tex="\log_2 x" /> by exact surprisal <MathFormula tex="-\log_2 p_s" /> bits. When{' '}
+                <MathFormula tex="x" /> exceeds the normalization bound <MathFormula tex="bM - 1" />, it simply spills
+                LSBs—adding and removing information at the <em>same end</em> of the register with zero carries.
+              </p>
+              <p>
+                That single-ended design turns encoding into a Last-In, First-Out (LIFO) stack, which the next slide
+                turns into exact, carry-free integer arithmetic formulas for Range ANS (<code>rANS</code>).
               </p>
               <Callout kind="invariant" title="Encoding Backwards for Forward Decoding">
                 Because ANS behaves like a Last-In, First-Out (LIFO) stack, an encoder simply loops from index{' '}
@@ -550,7 +578,7 @@ export const arithmeticCodingAndAnsTopic: Topic = {
               steps={[
                 {
                   label: 'Quantize symbol probabilities to integer counts summing to M = 2^R',
-                  tex: '\\sum_{s \\in \\mathcal{X}} F_s = M = 2^R, \\qquad C_s = \\sum_{j &lt; s} F_j \\in [0, M).',
+                  tex: '\\sum_{s \\in \\mathcal{X}} F_s = M = 2^R, \\qquad C_s = \\sum_{j < s} F_j \\in [0, M).',
                   note: 'Choose table scale M = 2^R (e.g. R = 12 ⇒ M = 4096). Every non-zero symbol gets quantized probability F_s / M.',
                 },
                 {
@@ -565,7 +593,7 @@ export const arithmeticCodingAndAnsTopic: Topic = {
                 },
                 {
                   label: 'Stream renormalization maintains x ∈ [L, bL) with zero carry',
-                  tex: '\\text{Encode: while } x \\ge b \\cdot (L/M)\\cdot F_s:\\; \\text{emit } x \\bmod b,\\; x \\leftarrow \\lfloor x / b \\rfloor. \\quad \\text{Decode: while } x &lt; L:\\; x \\leftarrow b\\,x + \\text{read}().',
+                  tex: '\\text{Encode: while } x \\ge b \\cdot (L/M)\\cdot F_s:\\; \\text{emit } x \\bmod b,\\; x \\leftarrow \\lfloor x / b \\rfloor. \\quad \\text{Decode: while } x < L:\\; x \\leftarrow b\\,x + \\text{read}().',
                   note: 'Keeping x inside [L, bL) ensures log₂(x_new / x) ≈ log₂(M / F_s) = −log₂(F_s / M) bits per symbol, hitting Shannon entropy!',
                 },
               ]}
@@ -574,21 +602,25 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify Step 2 and Step 3 on a concrete example! Suppose <MathFormula tex="M = 8" />,{' '}
-                <MathFormula tex="F_A = 5, C_A = 0" />, and <MathFormula tex="x = 9" />.
+                Verify the bijection in Steps 2–3 on a concrete small example. Suppose table scale{' '}
+                <MathFormula tex="M = 8" /> (<MathFormula tex="R = 3" />), symbol <code>A</code> has quantized count{' '}
+                <MathFormula tex="F_A = 5" /> and cumulative offset <MathFormula tex="C_A = 0" />, and current state is{' '}
+                <MathFormula tex="x = 9" />. To encode <code>A</code>, compute <MathFormula tex="\lfloor 9/5 \rfloor = 1" />{' '}
+                and <MathFormula tex="9 \bmod 5 = 4" />, yielding{' '}
+                <MathFormula tex="x_{\text{new}} = 1 \cdot 8 + 0 + 4 = 12" />.
               </p>
-              <ul>
-                <li>
-                  <strong>Encode <code>A</code>:</strong> <MathFormula tex="\lfloor 9/5 \rfloor = 1" />,{' '}
-                  <MathFormula tex="9 \bmod 5 = 4" />, so <MathFormula tex="x_{\text{new}} = 1 \cdot 8 + 0 + 4 = 12" />.
-                </li>
-                <li>
-                  <strong>Decode from <code>12</code>:</strong> <MathFormula tex="\text{slot} = 12 \& 7 = 4 \in [0, 5)" />{' '}
-                  identifies symbol <code>A</code>! Then{' '}
-                  <MathFormula tex="x = 5 \cdot (12 \gg 3) + (4 - 0) = 5 \cdot 1 + 4 = 9" />—exact recovery with just
-                  one multiply, one shift, and one mask!
-                </li>
-              </ul>
+              <p>
+                Now invert from <MathFormula tex="x_{\text{new}} = 12" /> with zero hardware division: mask the low{' '}
+                <MathFormula tex="R = 3" /> bits to find <MathFormula tex="\text{slot} = 12 \,\&\, 7 = 4 \in [0, 5)" />,
+                which uniquely identifies symbol <code>A</code>. Then multiply and shift to recover{' '}
+                <MathFormula tex="x = 5 \cdot (12 \gg 3) + (4 - 0) = 5 \cdot 1 + 4 = 9" />—exact recovery!
+              </p>
+              <p>
+                Next, we push one step further: when the alphabet and state window <MathFormula tex="[M, 2M - 1]" /> are
+                small enough, we can precompute every single <code>rANS</code> transition into a flat array and
+                eliminate even that single integer multiplication—yielding Tabled ANS (<code>tANS</code> /{' '}
+                <code>zstd FSE</code>).
+              </p>
               <Callout kind="research" title="Interleaved SIMD rANS (Fabian Giesen, 2014)">
                 Because an <code>rANS</code> decoder uses no branch-heavy bitstream prefix trees, Fabian Giesen
                 demonstrated running <strong>4 or 8 independent <code>rANS</code> states in parallel</strong> inside
@@ -659,23 +691,30 @@ export const arithmeticCodingAndAnsTopic: Topic = {
             <>
               <p>
                 How does <strong>Tabled Asymmetric Numeral Systems (tANS)</strong> eliminate even the single integer
-                multiplication of <code>rANS</code>? By picking a small normalized window{' '}
+                multiplication of <code>rANS</code>? By picking a compact normalized window{' '}
                 <MathFormula tex="x \in [M, 2M - 1]" /> (with <MathFormula tex="b = 2" /> bit-renormalization) and
-                precomputing the entire finite-state automaton at header load time!
+                precomputing the entire finite-state automaton at block-header load time into the 4-byte{' '}
+                <code>FSE_decode_t</code> structs shown above. At decode time, every symbol takes just one L1 cache
+                lookup, one bit-read of <code>nbBits</code> (which can legally be <code>0</code>!), and one integer add.
               </p>
               <p>
-                Notice also how <strong>Zstandard (zstd) Finite State Entropy (FSE)</strong> assigns symbols across
-                the <MathFormula tex="M" /> table slots: rather than packing all <MathFormula tex="F_A" /> slots
-                contiguously, <code>FSE</code> uses a coprime <em>symbol-spread</em> stride (step{' '}
-                <MathFormula tex="(M \gg 1) + (M \gg 3) + 3" />) to distribute each symbol evenly across{' '}
-                <MathFormula tex="[0, M - 1]" />—maximizing precision across states so average bits match{' '}
-                <MathFormula tex="H(X)" /> to within <MathFormula tex="&lt; 0.01" /> bits/symbol even for tiny tables (
-                <MathFormula tex="M = 64" /> or <MathFormula tex="512" />)!
+                Notice how <strong>Zstandard (zstd) Finite State Entropy (FSE)</strong> assigns symbols across the{' '}
+                <MathFormula tex="M" /> table slots (<MathFormula tex="M \in [32, 512]" /> for sequences): rather than
+                packing all <MathFormula tex="F_A" /> slots contiguously, <code>FSE</code> uses an odd coprime{' '}
+                <em>symbol-spread</em> stride <MathFormula tex="(M \gg 1) + (M \gg 3) + 3" /> (guaranteed coprime to
+                every power of two <MathFormula tex="M \ge 16" />). Spreading symbols evenly across{' '}
+                <MathFormula tex="[0, M - 1]" /> keeps precision uniform so average bits match{' '}
+                <MathFormula tex="H(X)" /> to within <MathFormula tex="&lt; 0.01" /> bits/symbol even for tiny tables.
+              </p>
+              <p>
+                In Section 4.2.3, we put Canonical Huffman, Arithmetic/CABAC, SIMD <code>rANS</code>, and{' '}
+                <code>tANS / FSE</code> side by side to see why modern compressors blend them—and then hand you the
+                controls in <code>AnsHuffmanCodingLab</code>.
               </p>
               <Callout kind="production" title="Instruction-Level Parallelism (ILP) in zstd">
-                Just like Zstandard’s 4-stream Huffman decoder, `zstd` interleaves multiple independent FSE states (e.g.,
-                literal length, match length, and offset sequences share one bitstream in reverse order, updating 3
-                independent state variables per sequence!) so modern out-of-order CPU cores execute multiple{' '}
+                Just like Zstandard’s 4-stream Huffman decoder, <code>zstd</code> interleaves multiple independent FSE
+                states (literal length, match length, and offset sequences share one bitstream in reverse order,
+                updating 3 independent state variables per sequence) so modern out-of-order CPU cores execute multiple{' '}
                 <code>dt[state]</code> lookups in parallel via Instruction-Level Parallelism (ILP).
               </Callout>
             </>
@@ -733,7 +772,7 @@ export const arithmeticCodingAndAnsTopic: Topic = {
               items={[
                 {
                   label: '4-Stream Canonical Huffman (zstd literals)',
-                  sublabel: '256 symbols, 2 KB LUT, limited at +1 bit floor if p > 0.5',
+                  sublabel: '256 symbols, 4 KB LUT, limited at +1 bit floor if p > 0.5',
                   value: 1800,
                   displayValue: '~1,800 MB/s',
                   tone: 'accent',
@@ -773,33 +812,25 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why doesn’t <strong>Zstandard (zstd)</strong> use FSE for <em>everything</em>? Look closely at the
-                alphabet size <MathFormula tex="|\mathcal{X}|" /> and table construction cost:
+                Why doesn’t <strong>Zstandard (zstd)</strong> use FSE for <em>everything</em>? The throughput chart
+                reveals a crisp engineering split driven by alphabet size <MathFormula tex="|\mathcal{X}|" /> and table
+                construction cost. For LZ77 sequence tokens (literal lengths, match lengths, and offsets), alphabets are
+                small (36–53 codes) and heavily skewed (<MathFormula tex="p_{\max} &gt; 0.5" />). Building a
+                64-to-512-state <code>FSE</code> table is cheap, and fractional-bit precision saves substantial bits
+                over Huffman at ~1,200 MB/s per core.
               </p>
-              <ul>
-                <li>
-                  <strong>LZ77 Sequences (literal lengths, match lengths, offsets):</strong> Small alphabets (36–53
-                  codes) that are often heavily skewed (<MathFormula tex="p_{\max} &gt; 0.5" />). Building a 64-to-512
-                  state <code>FSE</code> table is negligible, and fractional-bit encoding saves substantial bits over
-                  Huffman!
-                </li>
-                <li>
-                  <strong>Raw Byte Literals (256 symbols):</strong> Encoding raw text or binaries has 256 possible
-                  symbols; a <code>tANS</code> table would need <MathFormula tex="M \ge 2048" /> states to resolve rare
-                  symbols cleanly, increasing header and L1 cache footprint, whereas 4-stream Canonical Huffman (with{' '}
-                  <MathFormula tex="H \approx 4\text{–}6" /> bits/byte) hits near-entropy at peak CPU speed!
-                </li>
-                <li>
-                  <strong>Joint Photographic Experts Group XL (JPEG XL) &amp; Bioinformatics (CRAM):</strong> Large or
-                  per-context probability tables favor <strong>rANS</strong> (or SIMD-interleaved rANS), which needs no
-                  big state-transition precomputation when distributions change across contexts.
-                </li>
-                <li>
-                  <strong>Adaptive Video (H.265 / AV1):</strong> Per-pixel context models update probabilities on the
-                  fly every symbol—where <strong>Range / Binary Arithmetic Coding</strong> stays undefeated because{' '}
-                  <code>tANS</code> tables are expensive to rebuild mid-stream.
-                </li>
-              </ul>
+              <p>
+                Raw byte literals span 256 symbols with higher entropy (<MathFormula tex="H \approx 4\text{–}6" />{' '}
+                bits/byte), where a <code>tANS</code> table would require <MathFormula tex="M \ge 2048" /> states to
+                resolve rare bytes cleanly; 4-stream Canonical Huffman with a 4 KB LUT already nears entropy at ~1,800
+                MB/s. Meanwhile, codecs with large or per-context tables such as JPEG XL and CRAM favor interleaved
+                SIMD <code>rANS</code> (~1,600 MB/s) to avoid rebuilding big transition tables.
+              </p>
+              <p>
+                Finally, adaptive video codecs (H.265 and AV1) update symbol probabilities after every bit or pixel,
+                keeping Range and Binary Arithmetic Coding (CABAC, ~95 MB/s) indispensable despite serial latency. Next,
+                experiment directly with all four mechanisms in <code>AnsHuffmanCodingLab</code>.
+              </p>
               <Callout kind="research" title="2024–2026 Frontier: Neural Compression + Parallel rANS">
                 Modern learned image/LLM weight compressors (e.g., neural autoencoders and quantization-aware token
                 compressors) output dynamic per-element probability tensors on GPUs. Because GPU warps cannot execute
@@ -843,30 +874,21 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Step through all four presets in <code>AnsHuffmanCodingLab</code> using the{' '}
-                <strong>Predict–Observe–Explain (POE)</strong> loop:
+                Work through all four presets in <code>AnsHuffmanCodingLab</code> using the{' '}
+                <strong>Predict–Observe–Explain (POE)</strong> loop: lock in your prediction before stepping past Step
+                0 so misconceptions surface immediately. Start with <strong>Kraft–McMillan Budget</strong> to watch{' '}
+                <code>A = 0</code> prune half the tree and fill <code>0.50</code> of the unit interval, then switch to{' '}
+                <strong>Huffman Dyadic Gap</strong> to see how lengths <code>(1, 2, 2)</code> force an implied dyadic
+                model <MathFormula tex="Q = (0.50, 0.25, 0.25)" /> adding <MathFormula tex="+0.143" /> bits/symbol above{' '}
+                <MathFormula tex="H(X) = 1.157" />.
               </p>
-              <ol>
-                <li>
-                  <strong>Kraft–McMillan Budget:</strong> Watch how choosing <code>A = 0</code> prunes half the binary
-                  tree and fills <code>0.50</code> of the unit interval, leaving zero room once <code>B</code> and{' '}
-                  <code>C</code> spend <code>0.25 + 0.25</code>.
-                </li>
-                <li>
-                  <strong>Huffman Dyadic Gap:</strong> Observe why integer lengths <code>(1, 2, 2)</code> force an
-                  implied dyadic model <MathFormula tex="Q = (0.50, 0.25, 0.25)" />, adding exact KL divergence{' '}
-                  <MathFormula tex="+0.143" /> bits/symbol above <MathFormula tex="H(X)" />.
-                </li>
-                <li>
-                  <strong>Arithmetic Interval:</strong> Follow recursive zooming on <code>"AAB"</code> down to width{' '}
-                  <MathFormula tex="W_3 = 0.098" /> (<MathFormula tex="3.351" /> bits vs. Huffman’s 4 bits).
-                </li>
-                <li>
-                  <strong>tANS / FSE State Machine:</strong> Watch state <MathFormula tex="x_0 = 8" /> encode{' '}
-                  <code>'A'</code> by transitioning <MathFormula tex="8 \to 11" /> while emitting{' '}
-                  <strong>0 bits</strong> to the output stream!
-                </li>
-              </ol>
+              <p>
+                Next, step through <strong>Arithmetic Interval</strong> to watch <code>&quot;AAB&quot;</code> nest down
+                to width <MathFormula tex="W_3 = 0.098" /> (<MathFormula tex="3.351" /> bits vs. Huffman’s 4 bits), and
+                finish on the <strong>tANS / FSE State Machine</strong> where state <MathFormula tex="x_0 = 8" />{' '}
+                encodes <code>&apos;A&apos;</code> via <MathFormula tex="8 \to 11" /> while flushing{' '}
+                <strong>0 bits</strong>—storing ~0.46 bits directly inside the integer state register.
+              </p>
             </>
           ),
           terms: ['Predict–Observe–Explain (POE)', 'Finite State Entropy (FSE)'],
@@ -911,14 +933,20 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 4 closes the loop on lossless source coding: Shannon Entropy <MathFormula tex="H(X)" />{' '}
-                (Chapter 2) isn’t just an abstract bound—Kraft–McMillan explains why prefix codes hit a dyadic ceiling,
-                Huffman nails the optimal integer tree, Arithmetic Coding breaks into fractional bits, and Asymmetric
-                Numeral Systems (ANS) delivers fractional-bit compression at hardware-friendly table-lookup speed. Next,
-                Chapter 5 extends single-symbol i.i.d. coding to correlated streams via Markov entropy rates, universal
-                Lempel–Ziv (LZ77/LZ78), BWT+MTF, and LLM arithmetic compression—before Chapter 6 flips from{' '}
-                <em>removing redundancy</em> (source coding) to <em>adding structured redundancy</em> for noisy channels
-                (channel capacity &amp; forward error correction).
+                Option <code>d</code> captures both halves of the ANS breakthrough. Because a symbol with probability{' '}
+                <MathFormula tex="0.85" /> carries just <MathFormula tex="-\log_2 0.85 = 0.234" /> bits of surprisal,
+                Canonical Huffman loses over <MathFormula tex="4\times" /> efficiency to the 1-bit integer floor, while
+                Arithmetic Coding pays carries and division latency. Compiling transitions into a tiny flat{' '}
+                <code>tANS / FSE</code> table lets most <code>&apos;0&apos;</code> steps emit 0 bits and accumulate
+                fractional information inside one LIFO integer state.
+              </p>
+              <p>
+                Chapter 4 thus turns Shannon entropy <MathFormula tex="H(X) = -\sum p_i \log_2 p_i" /> from an abstract
+                bound into deployable bitstreams: Kraft–McMillan fixes the prefix-code budget, Huffman hits the optimal
+                integer tree, Arithmetic Coding breaks into fractional bits, and ANS delivers fractional compression at
+                lookup-table speed. Next, Chapter 5 extends i.i.d. coding to correlated streams via Markov entropy rates,
+                Lempel–Ziv (LZ77/LZ78), and BWT+MTF—before Chapter 6 flips to adding structured redundancy for noisy
+                channels.
               </p>
             </>
           ),

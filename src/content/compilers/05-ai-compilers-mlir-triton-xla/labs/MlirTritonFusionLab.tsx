@@ -595,22 +595,22 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
       {
         cursorIdx: 3,
         activeBadge: 'Stage 2: Triton Synthesizes XOR Swizzled Shared Layout',
-        ruleBadge: 'swizzle = col ^ (row & mask) spreads rows to banks',
+        ruleBadge: 'bank = c_word ^ (r & 31) spreads rows across banks',
         leftTitle: 'TRITON COMPILER & SRAM BANK GEOMETRY',
         leftCards: [
           {
             title: 'Compiler Pass: TritonGPUPipeline',
-            detail: 'Sets #triton_gpu.shared<vec=8, perPhase=1, max=8>',
+            detail: 'Sets swizzled #triton_gpu.shared layout attribute',
             tone: 'purple',
           },
           {
             title: 'XOR Bank Swizzle Formula',
-            detail: 'Bank(r,c) = (c_word ^ (r % 8)) % 32 (zero pad!)',
+            detail: 'bank(r, c_word) = c_word ^ (r & 31) (0 padding!)',
             tone: 'ok',
           },
           {
             title: '128-bit Vector Coalescing Kept',
-            detail: 'Contiguous 16B chunks stay aligned for cp.async',
+            detail: '16B chunks stay aligned for cp.async HBM loads',
             tone: 'ok',
           },
         ],
@@ -618,8 +618,8 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightMode: 'slots',
         rightSlots: [
           {
-            title: 'Row 0..7 Column 0 Mapping',
-            detail: 'Spread across Banks 0, 2, 4, 6, 8, 10, 12, 14',
+            title: 'Rows 0..31 Column 0 Mapping',
+            detail: 'Bijection maps rows 0..31 -> Banks 0..31!',
             tone: 'ok',
           },
           {
@@ -1119,9 +1119,9 @@ export function MlirTritonFusionLab() {
             {/* Active Status Pill strictly below ribbon & strictly above panels */}
             <g className="ai-comp-lab-anim">
               <rect
-                x={190}
+                x={140}
                 y={52}
-                width={460}
+                width={560}
                 height={22}
                 rx={11}
                 fill="var(--accent)"
@@ -1428,6 +1428,49 @@ export function MlirTritonFusionLab() {
               )}
             </g>
           </svg>
+        </div>
+
+        {/* Compact Legend & Inline Glossary */}
+        <div
+          className="panel-box"
+          style={{
+            padding: '0.45rem 0.75rem',
+            background: 'var(--bg-subtle)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.45rem 0.9rem',
+            fontSize: '0.72rem',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.6rem' }}>
+            <span style={{ fontWeight: 700, color: 'var(--text)' }}>Color Legend:</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
+              <span style={{ width: 9, height: 9, borderRadius: 2, background: 'var(--accent)', display: 'inline-block' }} />
+              Active / Focus
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
+              <span style={{ width: 9, height: 9, borderRadius: 2, background: 'var(--ok)', display: 'inline-block' }} />
+              Done / Safe / Fast
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
+              <span style={{ width: 9, height: 9, borderRadius: 2, background: 'var(--purple)', display: 'inline-block' }} />
+              Intermediate / Guard
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
+              <span style={{ width: 9, height: 9, borderRadius: 2, background: 'var(--warn)', display: 'inline-block' }} />
+              Bottleneck
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.28rem' }}>
+              <span style={{ width: 9, height: 9, borderRadius: 2, background: 'var(--danger)', display: 'inline-block' }} />
+              Conflict / Fault
+            </span>
+          </div>
+          <span className="mono" style={{ fontSize: '0.69rem', color: 'var(--text-muted)' }}>
+            HBM=off-chip RAM · SRAM=on-chip scratchpad · VA=virtual addr · MMU=page-table hw · PROT_NONE=no-access page · SIGSEGV=page fault
+          </span>
         </div>
 
         {/* Step Observation & Verdict Banner */}

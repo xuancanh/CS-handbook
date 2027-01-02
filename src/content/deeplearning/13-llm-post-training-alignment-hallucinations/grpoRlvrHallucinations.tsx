@@ -16,7 +16,8 @@ const GRPO_STEP_CODE = `def grpo_loss(policy_logps, old_logps, ref_logps, reward
     # policy_logps, old_logps, ref_logps, resp_mask: (B, G, T)
     # rewards: (B, G) scalar verifiable outcome rewards (e.g. 0 or 1)
     mean_r = rewards.mean(dim=-1, keepdim=True)
-    std_r  = rewards.std(dim=-1, keepdim=True).clamp(min=1e-6)
+    # unbiased=False uses population std (dividing by G), matching σ_r = 0.50 for [1, 0, 1, 0]
+    std_r  = rewards.std(dim=-1, keepdim=True, unbiased=False).clamp(min=1e-6)
     adv    = ((rewards - mean_r) / std_r).unsqueeze(-1)  # (B, G, 1)
 
     # 1. Importance ratio per token (broadcast scalar group advantage across T)
@@ -210,9 +211,10 @@ export const grpoRlvrHallucinationsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <GrpoGroupDiagramSvg />
               <Fragment index={1}>
-                <Callout kind="invariant" title="Why Verifiable Rewards (RLVR) Defeat Goodhart">
+                <Callout kind="invariant" title="GRPO (Group Relative Policy Optimization) & RLVR (Verifiable Rewards)">
                   Learned neural reward models can be gamed by style or verbosity. A deterministic math equivalence
-                  checker or sandboxed test suite (<strong>RLVR</strong>) cannot be flattered—allowing RL to run
+                  checker or sandboxed test suite (<strong>RLVR — Reinforcement Learning from Verifiable Rewards</strong>)
+                  cannot be flattered—allowing <strong>GRPO (Group Relative Policy Optimization)</strong> to run
                   thousands of updates and grow reasoning chains without proxy reward collapse (though test-gaming
                   exploits must still be guarded!).
                 </Callout>
@@ -222,16 +224,18 @@ export const grpoRlvrHallucinationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Introduced in <em>DeepSeekMath</em> (Shao et al., 2024) and scaled to frontier reasoning in{' '}
-                <em>DeepSeek-R1</em> (2025), Group Relative Policy Optimization (GRPO) samples{' '}
-                <MathFormula tex="G" /> completions <MathFormula tex="\{o_1, \dots, o_G\}" /> from{' '}
-                <MathFormula tex="\pi_{\theta_{\text{old}}}(\cdot\mid q)" /> for each prompt <MathFormula tex="q" />.
+                Compare Panel A and Panel B to see why <strong>GRPO</strong> (introduced in <em>DeepSeekMath</em>, 2024,
+                and scaled in <em>DeepSeek-R1</em>, 2025) transformed reasoning RL. In PPO, a separate LLM-sized Value
+                Critic <MathFormula tex="V_\psi(s_t)" /> predicts expected return at every prefix token—eating roughly
+                half of trainable GPU memory. GRPO deletes that Critic completely and replaces it with a simple group
+                average over <MathFormula tex="G" /> fresh rollouts sampled for the same prompt.
               </p>
               <p>
-                In the worked trace above (<MathFormula tex="G=4" />, rewards <MathFormula tex="[1, 0, 1, 0]" />), the
-                group mean is <MathFormula tex="0.5" /> and std is <MathFormula tex="0.5" />, assigning{' '}
-                <MathFormula tex="A_i = +1" /> to every token in passing rollouts and <MathFormula tex="A_i = -1" /> to
-                every token in failing rollouts—with zero Value Critic parameters.
+                Trace the <MathFormula tex="G=4" /> worked example in Panel A: rewards are <MathFormula tex="[1, 0, 1, 0]" />,
+                so the mean is <MathFormula tex="\mu_r = 0.50" /> and the population standard deviation is{' '}
+                <MathFormula tex="\sigma_r = 0.50" />. Both passing rollouts get advantage <MathFormula tex="+1.00" /> on
+                every token, and both failing rollouts get <MathFormula tex="-1.00" />. Panel B shows the payoff: only two
+                networks sit in VRAM (Actor plus frozen Reference) alongside a deterministic verifier.
               </p>
             </>
           ),
@@ -267,25 +271,25 @@ export const grpoRlvrHallucinationsTopic: Topic = {
                   steps={[
                     {
                       title: 'Group-normalize scalar outcome rewards',
-                      lines: [4, 5, 6],
-                      explanation: 'Subtract mean and divide by std across the G rollouts of each prompt, then broadcast (B, G, 1) across tokens.',
+                      lines: [4, 5, 6, 7],
+                      explanation: 'Subtract mean and divide by population std (unbiased=False) across the G rollouts of each prompt, then broadcast (B, G, 1) across tokens.',
                       tag: 'Group Norm',
                     },
                     {
                       title: 'Clipped surrogate per response token',
-                      lines: [9, 10, 11],
-                      explanation: 'Identical trust-region clipping to PPO, keeping importance ratio ρ within [1−ε, 1+ε].',
+                      lines: [10, 11, 12],
+                      explanation: 'Identical trust-region clipping to PPO, keeping importance ratio ρ = π_θ/π_old within [1−ε, 1+ε].',
                       tag: 'PPO Clip',
                     },
                     {
                       title: 'Schulman k3 KL estimator (always ≥ 0)',
-                      lines: [14, 15],
+                      lines: [15, 16],
                       explanation: 'exp(log(π_ref/π_θ)) − log(π_ref/π_θ) − 1 is unbiased for D_KL(π_θ ‖ π_ref) and strictly non-negative (unlike noisy −log ratio).',
                       tag: 'KL k3',
                     },
                     {
                       title: 'Length normalization (watch the 1/|o_i| trap!)',
-                      lines: [18, 19, 20],
+                      lines: [19, 20, 21],
                       explanation: 'Dividing per-sequence by |o_i| introduces length asymmetry on wrong vs. right answers—fixed in Dr. GRPO and DAPO.',
                       tag: 'Norm',
                     },
@@ -297,11 +301,18 @@ export const grpoRlvrHallucinationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a clean algebraic property of the KL estimator on lines 14–15: letting{' '}
-                <MathFormula tex="u = \pi_{\text{ref}}(y_t) / \pi_\theta(y_t)" />, since{' '}
-                <MathFormula tex="\mathbb{E}_{y_t \sim \pi_\theta}[u] = 1" />,{' '}
-                <MathFormula tex="\mathbb{E}[u - \log u - 1] = D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}})" /> and by
-                Jensen&apos;s inequality <MathFormula tex="e^x - x - 1 \ge 0" /> pointwise for every single token!
+                Walk through the equation at the top alongside <code>grpo_loss.py</code> below. First, lines 4–7 turn
+                binary pass/fail rewards into group-normalized advantages using <code>unbiased=False</code> (population
+                std dividing by <MathFormula tex="G" /> so <MathFormula tex="[1,0,1,0]" /> matches{' '}
+                <MathFormula tex="\sigma_r = 0.50" /> on the previous slide—PyTorch&apos;s default{' '}
+                <code>unbiased=True</code> would give <MathFormula tex="0.577" />!).
+              </p>
+              <p>
+                Second, lines 10–12 apply the exact same PPO clipped ratio <MathFormula tex="\rho_{i,t} = \pi_\theta/\pi_{\text{old}}" />{' '}
+                broadcast across every token in rollout <MathFormula tex="o_i" />. Third, notice where KL sits: unlike PPO,
+                which folds KL into the reward, GRPO adds Schulman&apos;s non-negative <em>k3</em> estimator directly to
+                the loss (lines 15–16). Since <MathFormula tex="\mathbb{E}[\pi_{\text{ref}}/\pi_\theta] = 1" /> and{' '}
+                <MathFormula tex="e^x - x - 1 \ge 0" /> pointwise, every token gets an unbiased, low-variance penalty.
               </p>
             </>
           ),
@@ -353,13 +364,15 @@ export const grpoRlvrHallucinationsTopic: Topic = {
                 ]}
               />
               <Fragment index={1}>
-                <Callout kind="pitfall" title="std(r) Question-Difficulty Bias">
+                <Callout kind="pitfall" title="std(r) Difficulty Bias & RLOO (REINFORCE Leave-One-Out)">
                   Dividing advantage by <MathFormula tex="\text{std}(r) = \sqrt{p(1-p)}" /> implicitly upweights very
                   easy (<MathFormula tex="p = 0.9" />) and very hard (<MathFormula tex="p = 0.1" />) questions by{' '}
-                  <MathFormula tex="1/\sqrt{0.09} \approx 1.67\times" /> relative to <MathFormula tex="p = 0.5" />!
-                  Removing <MathFormula tex="\text{std}(r)" /> normalization (Dr. GRPO) makes every question contribute an
-                  unbiased <strong>RLOO (REINFORCE Leave-One-Out)</strong> baseline gradient—equivalent to centering
-                  each rollout reward against the mean of the other <MathFormula tex="G - 1" /> rollouts in its group.
+                  <MathFormula tex="\sqrt{0.25}/\sqrt{0.09} = 0.50/0.30 \approx 1.67\times" /> relative to{' '}
+                  <MathFormula tex="p = 0.5" />! Dropping <MathFormula tex="\text{std}(r)" /> normalization yields an
+                  unbiased <strong>RLOO (REINFORCE Leave-One-Out)</strong> baseline gradient, which centers each rollout
+                  against the mean of the <em>other</em> <MathFormula tex="G-1" /> rollouts:{' '}
+                  <MathFormula tex="\hat{A}_i = r_i - \frac{1}{G-1}\sum_{j \ne i} r_j" /> (still zero Value Critic,
+                  and zero question-difficulty distortion!).
                 </Callout>
               </Fragment>
             </div>
@@ -367,11 +380,19 @@ export const grpoRlvrHallucinationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also how symmetric clipping <MathFormula tex="\epsilon = 0.2" /> hurts exploration: if an
-                informative rare token has <MathFormula tex="\pi_{\text{old}} = 0.01" />, clipping at{' '}
-                <MathFormula tex="1 + \epsilon = 1.2" /> limits its new probability to <MathFormula tex="0.012" />,
-                whereas a high-probability token <MathFormula tex="0.90" /> can jump by <MathFormula tex="+0.18" />.
-                This motivates DAPO&apos;s asymmetric <em>Clip-Higher</em> below.
+                Walk through the three rows of the state trace carefully—you will meet all three in real RLVR logs.
+                Row 1 is <strong>dead groups</strong>: whenever a prompt is too easy (all 1s) or too hard (all 0s), every
+                rollout ties the mean so <MathFormula tex="\hat{A}_i = 0" />, wasting rollout compute with zero gradient.
+                Row 2 is vanilla GRPO&apos;s <strong>length bias</strong>: dividing each rollout&apos;s loss by{' '}
+                <MathFormula tex="|o_i|" /> makes long failing chains pay a smaller per-token penalty than short failing
+                chains, accidentally teaching the model to ramble whenever it is unsure.
+              </p>
+              <p>
+                Row 3 reminds us that deterministic verifiers can still be exploited (editing pytest assertions or emitting
+                multiple boxed guesses). Finally, watch symmetric clipping <MathFormula tex="\epsilon = 0.2" />: a rare
+                exploratory token at probability <MathFormula tex="0.01" /> can only grow to <MathFormula tex="0.012" />,
+                while a dominant token at <MathFormula tex="0.90" /> can jump freely—motivating DAPO&apos;s asymmetric{' '}
+                <em>Clip-Higher</em> on the next slide.
               </p>
             </>
           ),
@@ -422,7 +443,7 @@ export const grpoRlvrHallucinationsTopic: Topic = {
                 ]}
               />
               <Fragment index={1}>
-                <Callout kind="research" title="Four Key Recipes in DAPO (Yu et al., 2025)">
+                <Callout kind="research" title="Dr. GRPO (GRPO Done Right) & Four Recipes in DAPO (Decoupled Clip + Dynamic Sampling)">
                   (1) <strong>Clip-Higher:</strong> raise upper clip bound <MathFormula tex="\epsilon_{\text{high}} = 0.28" />{' '}
                   above <MathFormula tex="\epsilon_{\text{low}} = 0.20" /> so low-probability exploratory reasoning tokens
                   can grow without collapsing policy entropy. (2) <strong>Dynamic Sampling:</strong> filter out
@@ -437,10 +458,19 @@ export const grpoRlvrHallucinationsTopic: Topic = {
           notes: (
             <>
               <p>
-                A subtle empirical result from Liu et al. (<em>Dr. GRPO</em>, 2025): in base models (such as Qwen2.5-32B),
-                &quot;aha&quot; reflection behaviors already exist in pretraining, and RLVR amplifies them; meanwhile,
-                vanilla GRPO&apos;s length increase was partly a mathematical artifact of <MathFormula tex="1/|o_i|" />{' '}
-                reducing negative penalty on long wrong answers rather than purely productive thinking.
+                Follow the four bars in the chart as a progression from 2025 to 2026. <strong>DeepSeek-R1-Zero</strong>{' '}
+                showed that pure RLVR directly on a base model unlocks self-verification (&ldquo;wait, let me double-check&rdquo;)
+                without any SFT reasoning traces, though it suffered from readability issues and language mixing.{' '}
+                <strong>DeepSeek-R1</strong> solved that cleanly by wrapping RLVR between cold-start SFT and final
+                rejection sampling plus general alignment RL.
+              </p>
+              <p>
+                Then came two surgical algorithm fixes. <strong>Dr. GRPO</strong> (<em>GRPO Done Right</em>, Liu et al.,
+                2025) revealed that much of vanilla GRPO&apos;s extra chain length was a mathematical artifact of{' '}
+                <MathFormula tex="1/|o_i|" /> shrinking penalties on wrong traces, fixing it by dividing by a constant
+                length and dropping <MathFormula tex="\text{std}(r)" />. <strong>DAPO</strong> (<em>Decoupled Clip and
+                Dynamic Sampling Policy Optimization</em>, Yu et al., 2025) completed the recipe by adding Clip-Higher,
+                filtering dead groups, and shifting to token-level loss.
               </p>
             </>
           ),
@@ -537,10 +567,12 @@ export const grpoRlvrHallucinationsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <HallucinationCalibrationSvg />
               <Fragment index={1}>
-                <Callout kind="invariant" title="Optimal Abstention Threshold Lemma">
-                  Suppose Correct earns <MathFormula tex="+1" />, Abstain (&quot;I don&apos;t know&quot;) earns{' '}
-                  <MathFormula tex="0" />, and a confident Hallucination incurs penalty{' '}
-                  <MathFormula tex="-\lambda_{\text{wrong}}" />. Answering beats abstaining iff{' '}
+                <Callout kind="invariant" title="Optimal Abstention Threshold Lemma (Abstention & Calibration)">
+                  A model is <strong>calibrated</strong> when events predicted with confidence <MathFormula tex="p" />{' '}
+                  actually occur fraction <MathFormula tex="p" /> of the time. Suppose Correct earns{' '}
+                  <MathFormula tex="+1" />, Abstain (&quot;I don&apos;t know&quot;) earns <MathFormula tex="0" />, and a
+                  confident Hallucination incurs penalty <MathFormula tex="-\lambda_{\text{wrong}}" />. Answering beats
+                  abstaining iff{' '}
                   <MathFormula tex="p \cdot 1 + (1-p)(-\lambda_{\text{wrong}}) > 0 \iff p > p^* = \frac{\lambda_{\text{wrong}}}{1 + \lambda_{\text{wrong}}}" />.
                   When <MathFormula tex="\lambda_{\text{wrong}} = 0" /> (almost all public benchmarks!),{' '}
                   <MathFormula tex="p^* = 0" />: abstaining is <em>never</em> optimal!
@@ -551,12 +583,18 @@ export const grpoRlvrHallucinationsTopic: Topic = {
           notes: (
             <>
               <p>
-                This simple decision-theoretic inequality explains why flagship models hesitate to say &quot;I don&apos;t
-                know&quot; unless explicitly tuned with abstention penalties or unanswerable prompts: if a model has
-                probability <MathFormula tex="p = 0.20" /> of guessing an arbitrary birthday correctly, guessing yields
-                expected score <MathFormula tex="+0.20" /> on MMLU/SimpleQA whereas saying &quot;I don&apos;t know&quot;
-                yields <MathFormula tex="0" />. Only when wrong answers cost <MathFormula tex="\lambda_{\text{wrong}} > 0" />{' '}
-                (e.g., <MathFormula tex="\lambda = 2 \implies p^* = 2/3" />) does honest abstention become rational.
+                Start with Panel A: the dashed diagonal represents perfect <strong>calibration</strong>—whenever a model
+                says &ldquo;I&apos;m 70% sure,&rdquo; it is right 70% of the time. Pretrained base models track that
+                diagonal surprisingly closely (green curve). After RLHF, however, the red curve sags sharply below the
+                diagonal: the model speaks with 90–100% confidence even when it is frequently wrong.
+              </p>
+              <p>
+                Panel B shows the two incentive traps driving that overconfidence. First, under standard 0/1 scoring
+                (<MathFormula tex="\lambda_{\text{wrong}} = 0" />), even a 20% lucky guess yields expected score{' '}
+                <MathFormula tex="+0.20" />, beating honest &ldquo;I don&apos;t know&rdquo; (<MathFormula tex="0" />).
+                Only adding a wrong-answer penalty (say <MathFormula tex="\lambda = 2 \implies p^* = 2/3" />) makes
+                abstaining rational. Second, human raters favor <strong>sycophancy</strong>—agreeing with a user&apos;s
+                mistake feels more pleasant than correcting them—baking confident agreement right into the Reward Model.
               </p>
             </>
           ),
@@ -582,7 +620,7 @@ export const grpoRlvrHallucinationsTopic: Topic = {
                 {
                   label: 'Good–Turing Missing Mass & singleton count n₁',
                   tex: '\\text{MissingMass}_N(P) \\approx \\frac{n_1}{N}, \\qquad n_1 = \\#\\{\\text{facts appearing exactly ONCE in } N \\text{ training samples}\\}',
-                  note: 'By Good–Turing (1953), the total probability mass of facts NEVER seen in training is tightly concentrated around n₁/N.',
+                  note: 'Good–Turing missing mass = total probability of facts NEVER seen in training, estimated by the fraction of facts seen only once (singletons).',
                 },
                 {
                   label: 'Calibration forces probability spread over unseen facts',
@@ -638,11 +676,14 @@ export const grpoRlvrHallucinationsTopic: Topic = {
                 display
               />
               <Fragment index={1}>
-                <Callout kind="pitfall" title="Sycophancy Is Built Into Human Preference Data (Sharma et al., ICLR 2024)">
-                  In human RLHF comparisons, raters systematically prefer responses that mirror the user&apos;s stated
-                  viewpoint—even when the user&apos;s premise is factually wrong—over blunt corrections. Both the learned
-                  Reward Model and the RLHF policy internalize this bias, causing models to abandon true answers when a
-                  user pushes back (&quot;Are you sure?&quot;).
+                <Callout kind="pitfall" title="Reading ECE (Expected Calibration Error) & Sycophancy (ICLR 2024)">
+                  <strong>ECE</strong> bins <MathFormula tex="n" /> predictions by confidence into{' '}
+                  <MathFormula tex="M" /> buckets <MathFormula tex="B_m" /> and measures the weighted gap between empirical
+                  accuracy <MathFormula tex="\text{acc}(B_m)" /> and mean predicted confidence{' '}
+                  <MathFormula tex="\text{conf}(B_m)" /> (0 = perfectly calibrated). Meanwhile, <strong>sycophancy</strong>{' '}
+                  occurs because in human RLHF comparisons, raters systematically prefer responses that mirror the
+                  user&apos;s stated viewpoint—even when the user&apos;s premise is factually wrong—over blunt corrections,
+                  causing models to abandon true answers under pushback (&quot;Are you sure?&quot;).
                 </Callout>
               </Fragment>
             </div>
@@ -730,11 +771,19 @@ export const grpoRlvrHallucinationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why RAG + tool use is mathematically distinct from alignment tuning: SFT/DPO/GRPO operate on the
-                model&apos;s parametric weights, which remain subject to the Kalai–Vempala missing-mass bound on unseen
-                or singleton arbitrary facts. Moving an arbitrary fact into the context window via retrieval converts a
-                parametric recall task into an in-context reading-comprehension task, where the statistical bound no
-                longer forces hallucination.
+                Walk through the four bars from top to bottom as a layered defense against hallucinations. Bar 1
+                (<strong>abstention penalty RL</strong>) fixes the 0/1 eval incentive bug directly: charging{' '}
+                <MathFormula tex="-\lambda_{\text{wrong}}" /> for wrong answers makes &ldquo;I don&apos;t know&rdquo;
+                strictly optimal whenever confidence falls below <MathFormula tex="p^* = \lambda/(1+\lambda)" />. Bar 2
+                samples <MathFormula tex="K" /> answers and measures semantic agreement—if five rollouts give five
+                different dates, the model does not know. Bar 3 injects synthetic anti-sycophancy pairs where the user
+                supplies a false premise.
+              </p>
+              <p>
+                Notice why Bar 4 (<strong>RAG / search tool grounding</strong>) earns the highest bar: bars 1–3 only
+                re-shape parametric weights, which still face the Kalai–Vempala singleton floor on unseen facts. Putting
+                the source document into the prompt turns fragile memory recall into reading comprehension, bypassing the
+                missing-mass bound entirely.
               </p>
             </>
           ),
@@ -862,9 +911,17 @@ export const grpoRlvrHallucinationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how modern open-weights post-training stacks (such as TÜLU 3 and DeepSeek-R1) separate subjective
-                preference alignment from verifiable reasoning RL rather than forcing a single reward model to score
-                both creative prose and Olympiad proofs.
+                Follow the four stages across the top of the sequence diagram—this mirrors how frontier open-weights
+                recipes like TÜLU 3 and DeepSeek-R1 actually ship. Stage 1 runs curated, prompt-masked SFT (keeping EOS
+                unmasked and capping at 2–3 epochs) to establish chat templates, tool schemas, and reasoning syntax.
+                Stage 2 matches subjective style and safety goals to iterative DPO, SimPO, or KTO—watching{' '}
+                <code>reward_w</code> and <code>reward_l</code> separately to catch likelihood displacement early.
+              </p>
+              <p>
+                Stage 3 routes verifiable domains (math, SQL, sandboxed Python) to critic-free GRPO with Dr. GRPO and
+                DAPO fixes instead of a noisy neural Reward Model. Finally, Stage 4 runs a calibration, sycophancy, and
+                abstention audit—routing mutable or obscure long-tail facts to RAG rather than expecting parametric
+                weights to memorize them.
               </p>
             </>
           ),
@@ -936,9 +993,17 @@ export const grpoRlvrHallucinationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep this triage matrix handy during alignment reviews: never evaluate a post-training checkpoint solely
-                by scalar benchmark accuracy or training loss—always inspect KL, entropy, length conditioned on
-                correctness, and calibration/abstention curves.
+                Treat this four-row state trace as your incident-response playbook during alignment reviews. Never judge a
+                post-training checkpoint by training loss or headline benchmark accuracy alone—always pair it with KL
+                divergence, entropy, response length split by correctness, and calibration/abstention metrics.
+              </p>
+              <p>
+                Notice how cleanly each row maps back to a theorem from this chapter: Row 1 is Gao et al. Goodhart
+                divergence past <MathFormula tex="d^*" /> (fix by raising <MathFormula tex="\beta" /> or ensembling RMs).
+                Row 2 is DPO likelihood displacement (caught instantly when <code>reward_w &lt; 0</code>). Row 3 is the
+                dead-group and <MathFormula tex="1/|o_i|" /> length-bias trap (fixed by Dr. GRPO and DAPO). Row 4 is the
+                Kalai–Vempala missing-mass floor plus rater sycophancy (fixed by RAG and{' '}
+                <MathFormula tex="\lambda_{\text{wrong}} > 0" />).
               </p>
             </>
           ),

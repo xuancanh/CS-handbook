@@ -564,9 +564,9 @@ export function OAuthPkceAndWebAuthnLab() {
                     markerEnd={markerId}
                   />
                   <rect
-                    x={midX - 185}
+                    x={midX - 202}
                     y={msg.y - 21}
-                    width="370"
+                    width="404"
                     height="17"
                     rx="4"
                     fill="var(--bg-elevated)"

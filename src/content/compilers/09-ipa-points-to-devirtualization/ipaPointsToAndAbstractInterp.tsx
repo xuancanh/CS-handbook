@@ -129,6 +129,119 @@ export function IntraproceduralWallSvg() {
   );
 }
 
+export function IpaMentalModelMapSvg() {
+  const pillars = [
+    {
+      title: '1. Call Graph',
+      sub: 'Who can call whom?',
+      detail: 'Direct calls + indirect/virtual targets',
+      ladder: 'CHA → RTA → VTA',
+      x: 24,
+      y: 50,
+      fill: 'var(--accent-soft)',
+      stroke: 'var(--accent)',
+    },
+    {
+      title: '2. Points-To & Aliasing',
+      sub: 'Which memory can p touch?',
+      detail: 'pts(p) sets answer No/May/MustAlias',
+      ladder: 'Andersen ⊆  vs.  Steensgaard =',
+      x: 428,
+      y: 50,
+      fill: 'var(--ok-soft)',
+      stroke: 'var(--ok)',
+    },
+    {
+      title: '3. Sensitivity Axes',
+      sub: 'How fine is each bucket?',
+      detail: 'Order (flow), caller (context), offset (field)',
+      ladder: '0-CFA, k-CFA, Object, Field',
+      x: 24,
+      y: 162,
+      fill: 'var(--warn-soft)',
+      stroke: 'var(--warn)',
+    },
+    {
+      title: '4. Abstract Interpretation',
+      sub: 'Why is the summary safe?',
+      detail: 'Finite lattice over-approximates all runs',
+      ladder: 'Galois (α, γ) + Widening ∇',
+      x: 428,
+      y: 162,
+      fill: 'var(--purple-soft)',
+      stroke: 'var(--purple)',
+    },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 278"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Four-pillar mental model map introducing Call Graph, Points-To and Alias Analysis, Sensitivity Axes, and Abstract Interpretation before formal definitions"
+    >
+      <rect
+        x="8"
+        y="8"
+        width="824"
+        height="262"
+        rx="12"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="24" y="32" fontSize="11" fontWeight="700" fill="var(--text)">
+        The Four Questions Every Interprocedural Analysis Must Answer
+      </text>
+
+      {pillars.map((p) => (
+        <g key={p.title}>
+          <rect
+            x={p.x}
+            y={p.y}
+            width={388}
+            height={98}
+            rx={10}
+            fill={p.fill}
+            stroke={p.stroke}
+            strokeWidth="1.5"
+          />
+          <text x={p.x + 18} y={p.y + 24} fontSize="10.2" fontWeight="700" fill="var(--text)">
+            {p.title}
+          </text>
+          <text x={p.x + 370} y={p.y + 24} textAnchor="end" fontSize="8.6" fontWeight="700" fill={p.stroke}>
+            {p.sub}
+          </text>
+          <text x={p.x + 18} y={p.y + 48} fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+            {p.detail}
+          </text>
+          <rect
+            x={p.x + 18}
+            y={p.y + 62}
+            width={352}
+            height={24}
+            rx={6}
+            fill="var(--bg-elevated)"
+            stroke={p.stroke}
+            strokeWidth="1"
+          />
+          <text
+            x={p.x + 194}
+            y={p.y + 77.5}
+            textAnchor="middle"
+            fontSize="8.2"
+            fontWeight="700"
+            fontFamily="var(--font-mono)"
+            fill="var(--text)"
+          >
+            {p.ladder}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function ChaRtaVtaSvg() {
   const tiers = [
     {
@@ -144,7 +257,7 @@ export function ChaRtaVtaSvg() {
     {
       name: '2. RTA (Rapid Type)',
       scope: 'CHA ∩ Instantiated Types',
-      example: 'Prunes Triangle (0 `new` calls)',
+      example: 'Prunes Triangle (0 new calls)',
       cost: 'O(|Types| + |New|)',
       x: 296,
       w: 248,
@@ -219,7 +332,7 @@ export function ChaRtaVtaSvg() {
           <text x={t.x + t.w / 2} y={122} textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             {t.example}
           </text>
-          <rect x={t.x + 48} y={138} width={t.w - 96} height={22} rx={6} fill="var(--bg-elevated)" stroke={t.stroke} strokeWidth="1" />
+          <rect x={t.x + 30} y={138} width={t.w - 60} height={22} rx={6} fill="var(--bg-elevated)" stroke={t.stroke} strokeWidth="1" />
           <text x={t.x + t.w / 2} y={152.5} textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             Cost: {t.cost}
           </text>
@@ -272,7 +385,7 @@ export function AndersenVsSteensgaardSvg() {
         strokeWidth="1.5"
       />
       <text x="24" y="30" fontSize="11" fontWeight="700" fill="var(--text)">
-        Points-To Constraint Graphs for: `p = &amp;a; q = &amp;b; p = q;`
+        Points-To Constraint Graphs for: p = &amp;a; q = &amp;b; p = q;
       </text>
 
       {/* Andersen Left */}
@@ -298,6 +411,8 @@ export function AndersenVsSteensgaardSvg() {
       <line x1="154" y1="106" x2="264" y2="106" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#comp09-as-ok)" />
       <line x1="154" y1="112" x2="264" y2="168" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#comp09-as-ok)" />
       <line x1="154" y1="174" x2="264" y2="174" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#comp09-as-ok)" />
+      <text x="210" y="99" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--ok)">direct</text>
+      <text x="206" y="152" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--ok)">via p = q</text>
 
       {/* Steensgaard Right */}
       <rect x="430" y="44" width="386" height="176" rx="10" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
@@ -322,6 +437,7 @@ export function AndersenVsSteensgaardSvg() {
       </text>
 
       <line x1="586" y1="140" x2="656" y2="140" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#comp09-as-warn)" />
+      <text x="621" y="131" textAnchor="middle" fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">unify</text>
     </svg>
   );
 }
@@ -428,7 +544,7 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
   number: '6.1',
   title: 'Interprocedural Analysis, Points-To Aliasing & Abstract Interpretation',
   summary:
-    'See why single-function SSA stalls across calls and heap pointers, build call graphs with CHA/RTA/VTA, compare Andersen O(N^3) inclusion vs. Steensgaard O(N alpha(N)) unification points-to lattices, bridge compiler analyses via Cousot Abstract Interpretation (lattices, Galois connections, widening/narrowing), and reason about context/field sensitivity.',
+    'See why single-function SSA stalls across calls and heap pointers, map the four questions of whole-program analysis, build call graphs with CHA/RTA/VTA, compare Andersen O(N³) inclusion vs. Steensgaard O(N α(N)) unification points-to lattices, bridge compiler analyses via Cousot Abstract Interpretation (lattices, Galois connections, widening/narrowing), and reason about context/field sensitivity.',
   status: 'ready',
   sections: [
     {
@@ -437,14 +553,15 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
       title: 'Why Intraprocedural SSA Stalls & Call-Graph Construction (CHA, RTA, VTA)',
       depth: 'concept',
       summary:
-        'Diagnose how opaque function calls and indirect pointers halt intraprocedural SSA optimizations, then trace Class Hierarchy Analysis (CHA), Rapid Type Analysis (RTA), and Variable Type Analysis (VTA) on a concrete virtual dispatch example.',
+        'Start with a concrete two-function example showing how opaque calls halt single-function SSA optimizations, map the four core IPA concepts in plain English, and trace Class Hierarchy Analysis (CHA), Rapid Type Analysis (RTA), and Variable Type Analysis (VTA) on a virtual dispatch example.',
       prerequisites: [
-        'Chapter 4 (comp-02-ssa-opt: SSA IR, SCCP, GVN & MemorySSA)',
-        'Chapter 5 (comp-08-loop-polyhedral: Alias Guards & Loop Dependence)',
+        'SSA IR (Static Single Assignment) & local dataflow passes (SCCP, GVN, DSE, LICM)',
+        'Basic pointers, stack vs. heap memory, and virtual method dispatch (vtables)',
       ],
       terms: [
-        'Interprocedural Analysis (IPA)',
+        'Interprocedural Analysis (IPA) & IPO',
         'Call Graph & Indirect Dispatch',
+        'Points-To & Alias Analysis',
         'Class Hierarchy Analysis (CHA)',
         'Rapid Type Analysis (RTA)',
         'Variable Type Analysis (VTA)',
@@ -454,37 +571,76 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
           id: 'why-intraprocedural-stalls',
           title: 'Why Intraprocedural SSA Stalls Across Calls & Heap Pointers',
           subtitle:
-            'Every unknown call or pointer store acts as a dataflow barrier until Interprocedural Analysis (IPA) summarizes callees and proves alias disjointness',
+            'A concrete two-function example showing why every unknown call acts as a memory barrier until Interprocedural Analysis (IPA) proves what the callee touches',
           tag: 'Concept · Whole-Program Scope',
           fragments: 2,
           takeaway:
-            'Single-function SSA optimizations (SCCP, GVN, DSE, LICM) stall at unknown calls and heap aliases unless IPA proves what callees read/modify (ModRef) and which pointers are disjoint.',
+            'Single-function SSA optimizations (SCCP, GVN, DSE, LICM) stall at unknown calls and heap aliases unless IPA summarizes callee Mod/Ref behavior and IPO exploits those summaries across functions.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <IntraproceduralWallSvg />
+              <CodeWalkthrough
+                title="Two-Function Motivating Example: Why Local SSA Gives Up"
+                filename="call_barrier_demo.c"
+                language="c"
+                code={`void log_metric(const int *q) {
+  emit_counter(*q); // only READS *q; never stores or saves q
+}
+
+int compute(int *p, int *q) {
+  *p = 42;          // local SSA knows value 42 was stored to *p
+  log_metric(q);    // opaque call boundary when compiled alone!
+  return *p;        // can we fold to 42, or must we reload *p?
+}`}
+                steps={[
+                  {
+                    title: 'Callee Behavior (Hidden Alone)',
+                    lines: [1, 2, 3],
+                    tag: 'Mod/Ref',
+                    explanation:
+                      'Reading log_metric directly, we see it only reads *q (readonly) and never leaks q to a global (nocapture).',
+                  },
+                  {
+                    title: 'The Optimization Cliff',
+                    lines: [6, 7],
+                    tag: 'Barrier',
+                    explanation:
+                      'If the compiler analyzes compute() in isolation, log_metric(q) is a black box: it might overwrite *p through q or a global pointer.',
+                  },
+                  {
+                    title: 'Reload vs. Fold',
+                    lines: [8],
+                    tag: 'IPA + IPO',
+                    explanation:
+                      'With IPA proving ModRef(log_metric) = read-only (or disjoint points-to sets pts(p) ∩ pts(q) = ∅), IPO folds return *p straight to return 42!',
+                  },
+                ]}
+              />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. The Call-Site Optimization Cliff</div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      In Chapter 4, SSA tracked scalars inside one Control-Flow Graph. The instant a
-                      loop calls an external function <code>log_metric(q)</code>, local SSA must
-                      assume the callee might mutate any escaped pointer or global—killing Dead
-                      Store Elimination (DSE), LICM hoisting, and constant folding across the call.
+                    <div className="panel-box-title">1. IPA vs. IPO Defined</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <strong>Interprocedural Analysis (IPA)</strong> gathers facts across function
+                      boundaries (call targets, pointer targets, and <strong>Mod/Ref</strong>{' '}
+                      summaries—which memory a callee modifies or reads).{' '}
+                      <strong>Interprocedural Optimization (IPO)</strong> uses those facts to
+                      transform code—folding constants, dropping dead stores, and inlining calls.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. What IPA Unlocks Together
+                      2. Attributes That Break the Wall
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      By analyzing the whole program&apos;s <strong>Call Graph</strong> alongside{' '}
-                      <strong>Points-To Sets</strong> and callee <strong>Mod/Ref</strong> summaries
-                      (<code>readonly</code>, <code>nocapture</code>), the optimizer proves{' '}
-                      <code>pts(p) ∩ pts(q) = ∅</code>, keeps <code>*p</code> in a register, and
-                      folds constants across translation-unit boundaries!
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Two compact callee summary tags do most of the heavy lifting:{' '}
+                      <code>readonly</code> (the callee never writes memory through this pointer)
+                      and <code>nocapture</code> (the callee never copies the pointer into a global
+                      or return value so it cannot outlive the call). Together they unlock{' '}
+                      <strong>DSE</strong> (Dead Store Elimination), <strong>LICM</strong>{' '}
+                      (Loop-Invariant Code Motion), and <strong>SCCP</strong> (constant propagation).
                     </p>
                   </div>
                 </Fragment>
@@ -494,26 +650,120 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
           notes: (
             <>
               <p>
-                Consider a tiny 4-line example: <code>*p = 42; log_metric(q); return *p;</code>.
-                Even if <code>log_metric</code> only reads <code>q-&gt;id</code>, an
-                intraprocedural optimizer compiling the caller in isolation cannot know whether{' '}
-                <code>q</code> aliases <code>p</code> or whether <code>log_metric</code> writes to
-                global memory.
+                Walk through the diagram from left to right alongside the two-function C snippet
+                below it. On the red left half of the SVG, an{' '}
+                <em>intraprocedural</em> optimizer can only see inside <code>compute()</code>. It
+                knows line 6 wrote the constant <code>42</code> to <code>*p</code>, but the instant
+                execution hits <code>log_metric(q)</code> on line 7, local SSA (Static Single
+                Assignment) hits a brick wall. Because the callee could be compiled in another file,
+                the compiler must assume the worst: maybe <code>q</code> points to the exact same
+                address as <code>p</code>, or maybe <code>log_metric</code> writes to a global that
+                aliases <code>p</code>.
+              </p>
+              <p>
+                To stay sound (never produce wrong machine code), the compiler throws away its
+                knowledge of <code>*p == 42</code> and emits a fresh memory load for{' '}
+                <code>return *p</code>. Now look at the green right half of the SVG: once{' '}
+                <strong>IPA</strong> inspects <code>log_metric</code> and computes two small facts—a{' '}
+                <code>ModRef = read</code> summary (<code>readonly</code> / <code>nocapture</code>)
+                or disjoint points-to sets (<code>pts(p) ∩ pts(q) = ∅</code>)—the optimizer knows
+                nothing can overwrite <code>*p</code> during the call. <strong>IPO</strong> then
+                collapses <code>return *p</code> straight into <code>return 42</code>, keeping the
+                value in a register with zero memory traffic.
               </p>
               <Callout kind="invariant" title="Soundness Requires Conservative Fallbacks">
-                When call targets or points-to sets are unknown, a sound compiler MUST assume the
-                worst case: every reachable function could be called, and every address-taken
-                variable could be read or overwritten. IPA shrinks that conservative over-approximation!
+                Whenever call targets or pointer targets are unknown, a sound compiler must assume
+                the worst case: every reachable function could be called, and every address-taken
+                variable could be read or overwritten. Every pass in this chapter exists to shrink
+                that conservative over-approximation safely.
               </Callout>
             </>
           ),
-          terms: ['Interprocedural Analysis (IPA)', 'Call Graph & Indirect Dispatch'],
+          terms: ['Interprocedural Analysis (IPA) & IPO', 'Call Graph & Indirect Dispatch'],
+        },
+        {
+          id: 'ipa-vocabulary-map',
+          title: 'Zero-Jargon Map: Call Graph, Points-To, Sensitivity & Abstract Interpretation',
+          subtitle:
+            'Defining all four pillars of whole-program analysis in plain English before introducing formal constraint rules or lattices',
+          tag: 'Concept · Mental Model Map',
+          fragments: 2,
+          takeaway:
+            'Every whole-program compiler analysis combines a Call Graph, Points-To/Alias sets, chosen Sensitivity Axes (flow/context/field), and an Abstract Interpretation lattice that guarantees safe termination.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <IpaMentalModelMapSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Call Graph &amp; Points-To / Alias Answers</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Call Graph</strong> draws an edge from every call site to every
+                      function it might invoke—trivial for direct calls like <code>foo()</code>,
+                      hard for indirect function pointers or C++/Java virtual calls.{' '}
+                      <strong>Points-To Analysis</strong> estimates the set <code>pts(p)</code> of
+                      memory locations pointer <code>p</code> may hold, so{' '}
+                      <strong>Alias Analysis</strong> can answer three queries:{' '}
+                      <code>NoAlias</code> (guaranteed disjoint—safe to optimize!),{' '}
+                      <code>MustAlias</code> (always identical address), or <code>MayAlias</code>{' '}
+                      (might overlap—must be conservative).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      2. Sensitivity Axes &amp; Abstract Interpretation
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <strong>Flow sensitivity</strong> tracks statement order (updates overwrite
+                      older pointer values rather than unioning everything).{' '}
+                      <strong>Context sensitivity</strong> separates different callers of a shared
+                      helper like <code>id(x)</code>. <strong>Field sensitivity</strong> keeps{' '}
+                      <code>s.a</code> separate from <code>s.b</code>. Finally,{' '}
+                      <strong>Abstract Interpretation</strong> is the mathematical safety harness
+                      behind all of them: instead of simulating infinitely many concrete runs, the
+                      compiler runs on finite summary values (a <em>lattice</em>) that safely
+                      over-approximate every possible execution.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before we touch a single Greek symbol or constraint rule, pause and anchor all four
+                boxes in the diagram above. Think of them as four sliders that every real compiler
+                (LLVM, GCC, HotSpot JVM, Go) must set. Top-left, the <strong>Call Graph</strong>{' '}
+                maps control flow across functions: without knowing which callee a virtual call{' '}
+                <code>s-&gt;area()</code> can reach, the compiler cannot propagate facts into or out
+                of that call.
+              </p>
+              <p>
+                Top-right, <strong>Points-To &amp; Alias Analysis</strong> map memory: given any
+                pointer <code>p</code>, compute the set <code>pts(p)</code> of stack variables or
+                heap allocation sites it could hold. When the optimizer asks whether two pointers{' '}
+                <code>p</code> and <code>q</code> collide, it only needs <code>NoAlias</code> to
+                unlock reordering, register promotion, and dead-store elimination;{' '}
+                <code>MayAlias</code> forces a safe conservative fallback. Bottom-left, the three{' '}
+                <strong>Sensitivity Axes</strong> control precision versus compile time—more
+                sensitivity splits merged buckets apart so unrelated code stops polluting each
+                other, at higher memory cost. Bottom-right, <strong>Abstract Interpretation</strong>{' '}
+                explains why all these simplified summaries stay 100% sound and guaranteed to finish
+                even on programs with loops. Next, we zoom into Pillar 1: building the Call Graph
+                with CHA, RTA, and VTA.
+              </p>
+            </>
+          ),
+          terms: ['Call Graph & Indirect Dispatch', 'Points-To & Alias Analysis'],
         },
         {
           id: 'call-graph-cha-rta-vta',
           title: 'Call-Graph Construction: CHA, RTA & VTA Precision Ladder',
           subtitle:
-            'Resolving virtual and indirect calls before full points-to solving—without falling into the chicken-and-egg cycle',
+            'Resolving virtual and indirect calls in stages—before full points-to solving—to break the call-graph vs. points-to cycle',
           tag: 'Concept · Call Graph Resolution',
           fragments: 2,
           takeaway:
@@ -534,7 +784,7 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
                   },
                   {
                     label: 'RTA (Rapid Type Analysis)',
-                    sublabel: 'Restricts CHA to types actually constructed with `new` / stack ctor',
+                    sublabel: 'Restricts CHA to types actually constructed with new or stack constructors',
                     value: 48,
                     displayValue: '~48% edges',
                     tone: 'accent',
@@ -552,12 +802,13 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
                     <div className="panel-box-title">1. From CHA to RTA</div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <strong>CHA</strong> builds edges solely from declared types: if{' '}
-                      <code>Triangle</code> inherits from <code>Shape</code>, CHA assumes{' '}
-                      <code>s-&gt;area()</code> can call <code>Triangle::area</code>.{' '}
-                      <strong>RTA</strong> walks reachable code and collects the global set{' '}
-                      <code>I</code> of allocated types—pruning uninstantiated classes like{' '}
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <strong>CHA</strong> (Class Hierarchy Analysis) reads only the inheritance
+                      tree: if <code>Triangle</code> inherits from <code>Shape</code>, CHA assumes{' '}
+                      <code>s-&gt;area()</code> can call <code>Triangle::area</code> even if no{' '}
+                      <code>Triangle</code> is ever created. <strong>RTA</strong> (Rapid Type
+                      Analysis) scans reachable code to collect the single global set <code>I</code>{' '}
+                      of actually instantiated types—immediately pruning dead subclasses like{' '}
                       <code>Triangle</code>.
                     </p>
                   </div>
@@ -567,12 +818,13 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Why VTA Beats RTA on Mixed Workloads
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      If another module instantiates <code>Square</code>, RTA keeps{' '}
-                      <code>{'{Circle, Square}'}</code> at every <code>Shape*</code> call site.{' '}
-                      <strong>VTA</strong> builds a directed type-propagation graph along variable
-                      assignments (<code>s = &amp;c</code>) and merges strongly connected
-                      components—proving <code>types(s) = {'{Circle}'}</code>!
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      If another module instantiates <code>Square</code>, RTA&apos;s global set
+                      keeps <code>{'{Circle, Square}'}</code> alive at every <code>Shape*</code>{' '}
+                      call site. <strong>VTA</strong> (Variable Type Analysis) builds a directed
+                      type-propagation graph along variable assignments (<code>s = &amp;c</code>)
+                      and collapses cycles (strongly connected components)—proving{' '}
+                      <code>types(s) = {'{Circle}'}</code> and enabling a direct call!
                     </p>
                   </div>
                 </Fragment>
@@ -582,12 +834,29 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the fundamental chicken-and-egg problem in IPA: to compute accurate
-                points-to sets across calls, you need the call graph; yet to resolve function
-                pointers and virtual calls into a call graph, you need points-to / type flow!
-                Compilers break this cycle either in stages (<code>CHA → RTA → VTA</code>) or
-                simultaneously via <strong>on-the-fly call-graph construction</strong> inside
-                Andersen&apos;s solver.
+                Read the three-stage ladder SVG from left to right. Every stage strictly narrows
+                the set of possible targets at a virtual call site <code>s-&gt;area()</code> while
+                spending slightly more analysis time. On the left, <strong>CHA</strong> only walks
+                the static class hierarchy diagram: if three subclasses override{' '}
+                <code>Shape::area()</code>, it adds three outgoing call edges in{' '}
+                <code>O(|Types|)</code> time. In the middle, <strong>RTA</strong> adds one smart
+                filter—intersecting CHA&apos;s candidate list with the set <code>I</code> of types
+                that are actually constructed via <code>new</code> or stack allocation somewhere in
+                reachable code. As the bar chart shows, this simple filter often cuts spurious
+                virtual edges roughly in half on real object-oriented codebases.
+              </p>
+              <p>
+                RTA hits a wall as soon as two subclasses are both instantiated anywhere in the
+                program: one <code>new Square()</code> inside a rare debug helper pollutes every{' '}
+                <code>Shape*</code> call site in the hot loop. On the right, <strong>VTA</strong>{' '}
+                fixes that by tracking which concrete types actually <em>flow</em> into each pointer
+                variable along assignments (<code>s = &amp;c</code>), leaving roughly a fifth of the
+                baseline edges and isolating singleton targets so they can be devirtualized and
+                inlined. Notice also the fundamental chicken-and-egg cycle noted at the bottom of
+                the SVG: accurate points-to sets need the call graph, while virtual call-graph edges
+                need points-to/type flow! Real compilers break that cycle either in passes (
+                <code>CHA → RTA → VTA</code>) or simultaneously via on-the-fly call-graph discovery
+                inside Andersen&apos;s solver.
               </p>
             </>
           ),
@@ -623,39 +892,43 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
             'CHA considers all linked subclasses; RTA eliminates classes never instantiated anywhere; VTA isolates per-variable type flow.',
           visual: (
             <CheckQuestion
-              scenario="A C++ binary defines `Base::run()` and three overrides: `Fast::run()`, `Slow::run()`, and `Mock::run()`. `Mock` is never instantiated anywhere in the program; `Slow` is instantiated in `debug_dump()`; and `hot_loop()` creates `Fast f; Base *b = &f; b->run();`."
-              prompt="Which call-graph analysis is the FIRST (cheapest) tier that proves `b->run()` only targets `Fast::run()`, and why do the earlier tiers fail?"
+              scenario="A C++ binary defines Base::run() and three overrides: Fast::run(), Slow::run(), and Mock::run(). Mock is never instantiated anywhere in the program; Slow is instantiated in debug_dump(); and hot_loop() creates Fast f; Base *b = &f; b->run();."
+              prompt="Which call-graph analysis is the FIRST (cheapest) tier that proves b->run() only targets Fast::run(), and why do the earlier tiers fail?"
               options={[
                 {
                   id: 'a',
-                  label: 'VTA proves `{Fast}` by tracking `b <- &f`; CHA includes all 3 overrides and RTA still includes `{Fast, Slow}`',
-                  detail: 'RTA maintains one global instantiated set I, so `Slow` in `debug_dump()` pollutes `hot_loop()`.',
+                  label: 'VTA proves {Fast} by tracking b <- &f; CHA includes all 3 overrides and RTA still includes {Fast, Slow}',
+                  detail: 'RTA maintains one global instantiated set I, so Slow in debug_dump() pollutes hot_loop().',
                 },
                 {
                   id: 'b',
-                  label: 'RTA proves `{Fast}` because `Slow` is instantiated in a different function than `hot_loop()`',
+                  label: 'RTA proves {Fast} because Slow is instantiated in a different function than hot_loop()',
                   detail: 'RTA computes per-function instantiated sets rather than a whole-program set.',
                 },
                 {
                   id: 'c',
-                  label: 'CHA proves `{Fast}` as soon as `b` is initialized on the same basic block as `&f`',
+                  label: 'CHA proves {Fast} as soon as b is initialized on the same basic block as &f',
                   detail: 'CHA performs local dataflow propagation across pointer assignments.',
                 },
                 {
                   id: 'd',
-                  label: 'None of CHA/RTA/VTA can prune `Mock::run()` without runtime profiling',
-                  detail: 'Static type analyses ignore `new` / stack constructor call sites.',
+                  label: 'None of CHA/RTA/VTA can prune Mock::run() without runtime profiling',
+                  detail: 'Static type analyses ignore new and stack constructor call sites.',
                 },
               ]}
               correctId="a"
-              explanation="CHA inspects only the inheritance graph, returning {Fast, Slow, Mock}. RTA filters out uninstantiated classes globally, pruning `Mock` to leave {Fast, Slow}—still unable to devirtualize `b->run()` because `Slow` is constructed elsewhere. VTA propagates concrete types along assignment edges (`b <- &f`), proving `types(b) = {Fast}`."
+              explanation="CHA inspects only the inheritance graph, returning {Fast, Slow, Mock}. RTA filters out uninstantiated classes globally, pruning Mock to leave {Fast, Slow}—still unable to devirtualize b->run() because Slow is constructed elsewhere. VTA propagates concrete types along assignment edges (b <- &f), proving types(b) = {Fast}."
             />
           ),
           notes: (
             <p>
-              With call-graph pruning clear, Section 6.1.2 turns to general pointer aliasing
-              (Andersen vs. Steensgaard) and the formal Abstract Interpretation lattice framework
-              underlying all static analyses.
+              Test your mental model of the precision ladder by asking one question at each tier:
+              what exact information does this pass record? Remember that CHA sees only class
+              declarations, RTA adds a single global bucket of constructed types (never separated
+              per function or per variable), and VTA is the first tier that tracks assignment edges
+              from allocation sites into individual pointer variables. Once you can explain why
+              Slow leaks into RTA&apos;s answer for b, move on to Section 6.1.2 where we generalize
+              type flow into full pointer alias analysis and Abstract Interpretation.
             </p>
           ),
         },
@@ -667,7 +940,7 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
       title: 'Andersen vs. Steensgaard Points-To, Abstract Interpretation & Context Sensitivity',
       depth: 'mechanism',
       summary:
-        'Derive Andersen O(N^3) subset inclusion vs. Steensgaard O(N alpha(N)) Union-Find unification, formalize Abstract Interpretation (complete lattices, Galois connections, widening/narrowing), and compare k-CFA call-string vs. object context sensitivity.',
+        'Derive Andersen O(N³) subset inclusion vs. Steensgaard O(N α(N)) Union-Find unification, formalize Abstract Interpretation (complete lattices, Galois connections, widening/narrowing), and compare k-CFA call-string vs. object context sensitivity.',
       prerequisites: ['Section 6.1.1 (Call-Graph Construction CHA/RTA/VTA)'],
       terms: [
         "Andersen's Inclusion Analysis",
@@ -685,7 +958,7 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
           tag: 'Mechanism · Points-To Algorithms',
           fragments: 2,
           takeaway:
-            'Andersen models assignments as directional inclusions pts(q) ⊆ pts(p) in O(N³) worst-case time; Steensgaard unifies pts(p) = pts(q) symmetrically via Union-Find in O(N α(N)) time.',
+            'Andersen models assignments as directional inclusions pts(q) ⊆ pts(p) in O(N³) worst-case time; Steensgaard unifies pts(p) = pts(q) symmetrically via Union-Find in O(N α(N)) time, where α(N) is the inverse Ackermann function.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <AndersenVsSteensgaardSvg />
@@ -709,7 +982,7 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
                       {
                         label: 'Copy (Inclusion vs Unification)',
                         tex: 'p = q \\implies \\text{pts}(q) \\subseteq \\text{pts}(p) \\quad \\text{vs.} \\quad \\text{ECR}(p) \\equiv \\text{ECR}(q)',
-                        note: 'Andersen propagates one-way subsets; Steensgaard merges Equivalence Class Representatives.',
+                        note: 'Andersen propagates one-way subsets; Steensgaard merges Equivalence Class Representatives (ECRs).',
                       },
                       {
                         label: 'Load & Store (Complex Edges)',
@@ -726,13 +999,13 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
                         1. Why Andersen Takes O(N³) Worst-Case Time
                       </div>
                       <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                        There are <span className="mono">N</span> nodes, each holding up to{' '}
-                        <span className="mono">N</span> points-to targets. Each complex edge{' '}
+                        There are <span className="mono">N</span> pointer nodes, each holding up to{' '}
+                        <span className="mono">N</span> targets. Every complex constraint{' '}
                         <code>*p = q</code> can add <span className="mono">O(N)</span> subset edges
                         whenever <span className="mono">pts(p)</span> grows—yielding{' '}
-                        <span className="mono">O(N³)</span> total edge updates (actually{' '}
-                        <span className="mono">~O(N²·k)</span> in sparse programs using wave
-                        propagation and cycle elimination!).
+                        <span className="mono">O(N³)</span> total updates in the worst case (often{' '}
+                        <span className="mono">~O(N²·k)</span> in sparse code with wave propagation
+                        and online cycle elimination!).
                       </p>
                     </div>
                   </Fragment>
@@ -742,11 +1015,13 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
                         2. Why Steensgaard Runs in O(N α(N))
                       </div>
                       <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                        By replacing <span className="mono">⊆</span> with symmetric equality{' '}
-                        <span className="mono">=</span>, each variable has at most ONE outgoing
-                        points-to edge to an Equivalence Class Representative (ECR). Disjoint-set{' '}
-                        <code>union</code> + path compression merges classes in near-linear{' '}
-                        <span className="mono">O(N α(N))</span> time—scaling to 10M+ LOC kernels!
+                        By replacing one-way <span className="mono">⊆</span> with symmetric equality{' '}
+                        <span className="mono">=</span>, each variable points to exactly ONE{' '}
+                        <strong>ECR</strong> (Equivalence Class Representative—a merged bucket of
+                        alias-equivalent nodes). Disjoint-set (Union-Find) merges buckets with path
+                        compression in <span className="mono">O(N α(N))</span> time, where{' '}
+                        <span className="mono">α(N)</span> (inverse Ackermann) is ≤ 5 for any
+                        realistic program size!
                       </p>
                     </div>
                   </Fragment>
@@ -757,12 +1032,31 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle trade-off: in real C/C++ codebases, a single global utility like{' '}
-                <code>memcpy(dst, src, n)</code> or a polymorphic list container can cause
-                Steensgaard&apos;s symmetric Union-Find to collapse huge fractions of the heap into
-                one giant equivalence class! Production frameworks like SVF (Static Value-Flow) use
-                Andersen with online cycle elimination (<code>HCD</code> / <code>LCD</code>) to
-                collapse pointer cycles without collapsing acyclic directional assignments.
+                Compare the green left box and red right box in the SVG for the tiny three-line
+                program <code>p = &amp;a; q = &amp;b; p = q;</code>. Notice what happens in real
+                memory: copying <code>q</code> into <code>p</code> makes <code>p</code> point to{' '}
+                <code>b</code> as well as <code>a</code>, while <code>q</code> never changes—it
+                still points only to <code>b</code>. <strong>Andersen&apos;s inclusion analysis</strong>{' '}
+                (left) preserves that one-way direction using subset constraints{' '}
+                <code>pts(q) ⊆ pts(p)</code>. In the graph, <code>p</code> gains an extra edge to{' '}
+                <code>loc(b)</code>, while <code>q</code> stays strictly pointing to{' '}
+                <code>loc(b)</code>.
+              </p>
+              <p>
+                Now step through the <code>Derivation</code> box below: notice how the third rule
+                for loads (<code>p = *q</code>) and stores (<code>*p = q</code>) creates new edges
+                dynamically as points-to sets grow—that dynamic feedback loop is what drives
+                Andersen&apos;s <code>O(N³)</code> worst-case bound. <strong>Steensgaard&apos;s
+                unification analysis</strong> (right) avoids that entire cubic cost by turning{' '}
+                <code>⊆</code> into symmetric equality (<code>=</code>) inside a Union-Find
+                structure. The moment it sees <code>p = q</code>, it merges <code>ECR(p)</code> and{' '}
+                <code>ECR(q)</code> into one bucket whose target set is{' '}
+                <code>{'{loc(a), loc(b)}'}</code>. That runs in near-linear{' '}
+                <code>O(N α(N))</code> time, but now <code>*q</code> falsely appears to alias{' '}
+                <code>a</code>! In giant C/C++ repos, one shared utility like <code>memcpy</code>{' '}
+                can collapse huge portions of the heap inside Steensgaard, which is why precision
+                tools like SVF prefer Andersen paired with online cycle elimination (collapsing
+                only true pointer cycles without merging acyclic assignments).
               </p>
             </>
           ),
@@ -788,11 +1082,11 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
           id: 'abstract-interpretation-lattices',
           title: 'Abstract Interpretation Bridge: Lattices, Galois Connections & Widening',
           subtitle:
-            'The formal Cousot & Cousot foundation uniting points-to sets, SCCP constants, intervals, and pointer nullability',
+            'The formal Cousot & Cousot foundation uniting points-to sets, constant propagation, intervals, and pointer nullability',
           tag: 'Mechanism · Formal Theory',
           fragments: 2,
           takeaway:
-            'Abstract Interpretation guarantees soundness via Galois connections (α, γ) between concrete states and an abstract lattice; widening (∇) forces finite-step termination on infinite-height domains.',
+            'Abstract Interpretation guarantees soundness via Galois connections (α, γ) between the concrete domain C and an abstract lattice A; widening (∇) forces termination on infinite-height domains and narrowing (Δ) recovers precision.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <AbstractInterpWideningSvg />
@@ -811,17 +1105,17 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
                       {
                         label: 'Galois Connection (Abstraction α & Concretization γ)',
                         tex: '\\alpha(C) \\sqsubseteq A \\iff C \\subseteq \\gamma(A), \\quad C \\subseteq \\gamma(\\alpha(C))',
-                        note: 'Every concrete execution set C is safely over-approximated by γ(α(C)).',
+                        note: 'C is the concrete domain (sets of actual runtime states); A is the abstract domain (summaries). Every concrete set C is safely over-approximated by γ(α(C)).',
                       },
                       {
                         label: 'Local Soundness of Abstract Transformer f#',
                         tex: 'f(\\gamma(A)) \\subseteq \\gamma(f^\\#(A))',
-                        note: 'Running the abstract transfer function f# never misses any concrete runtime state.',
+                        note: 'Running the abstract transfer rule f# on summary A never misses any state produced by running the real program step f.',
                       },
                       {
                         label: 'Widening (∇) & Narrowing (Δ)',
-                        tex: 'x \\sqsubseteq x \\nabla y \\;\\land\\; y \\sqsubseteq x \\nabla y, \\quad \\text{chains } x_{k+1} = x_k \\nabla f^\\#(x_k) \\text{ stabilize finitely}',
-                        note: 'Widening guarantees termination on infinite lattices (e.g., intervals); narrowing refines bounds afterward.',
+                        tex: 'x \\sqsubseteq x \\nabla y \\;\\land\\; y \\sqsubseteq x \\nabla y, \\quad x_{k+1} = x_k \\nabla f^\\#(x_k) \\text{ stabilizes finitely}',
+                        note: 'Widening guarantees finite-step convergence on infinite-height lattices (like intervals); narrowing Δ then tightens the result using loop guards.',
                       },
                     ]}
                   />
@@ -829,29 +1123,33 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
                 <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                   <Fragment index={1} focusMode="highlight">
                     <div className="panel-box">
-                      <div className="panel-box-title">1. Unifying Every Compiler Lattice</div>
+                      <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                        1. Concrete Domain C vs. Abstract Domain A
+                      </div>
                       <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                        Notice how Chapter 4&apos;s dataflow lattices (<span className="mono">SCCP</span>{' '}
+                        The <strong>concrete domain</strong> <span className="mono">C</span> is the
+                        set of all actual runtime states (e.g., <code>{'{0, 1, 2, ..., 9}'}</code>).
+                        The <strong>abstract domain</strong> <span className="mono">A</span>{' '}
+                        replaces that huge set with a compact summary—like constant propagation (
                         <code>⊤ → const → ⊥</code>), points-to powersets (<span className="mono">𝒫(Loc)</span>),
-                        and interval bounds (<code>[lo, hi]</code>) are all instances of{' '}
-                        <strong>Abstract Interpretation</strong>. Whenever two CFG paths merge,{' '}
-                        <code>⊔</code> (join) computes their least upper bound in the abstract
-                        domain!
+                        or intervals (<code>[0, 9]</code>). At every CFG join, <code>⊔</code> (least
+                        upper bound) merges incoming summaries safely.
                       </p>
                     </div>
                   </Fragment>
                   <Fragment index={2} focusMode="highlight">
                     <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                      <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                         2. Why Finite-Height vs. Infinite-Height Matters
                       </div>
                       <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                        Constant propagation has lattice height <code>2</code> (terminates without
-                        widening). Integer intervals <code>[lo, hi]</code> have infinite ascending
-                        chains—so bounds-check eliminators MUST apply widening <code>∇</code> after{' '}
-                        <code>k</code> iterations (jumping to <code>+∞</code>) followed by{' '}
-                        <strong>narrowing</strong> <code>Δ</code> against the loop condition{' '}
-                        <code>i &lt; N</code>.
+                        Constant propagation has lattice height <code>2</code>, so naive Kleene
+                        fixed-point iteration stops quickly on its own. Integer intervals{' '}
+                        <code>[lo, hi]</code> allow infinite climbing chains{' '}
+                        <code>[0,0] → [0,1] → [0,2] → …</code>—so bounds-check eliminators apply{' '}
+                        <strong>widening</strong> <code>∇</code> (jumping an unstable bound to{' '}
+                        <code>+∞</code>) and then <strong>narrowing</strong> <code>Δ</code> against
+                        the loop guard <code>i &lt; 10</code>!
                       </p>
                     </div>
                   </Fragment>
@@ -862,12 +1160,31 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
           notes: (
             <>
               <p>
-                Patrick and Radhia Cousot (1977) proved that you do not need to re-prove soundness
-                for each optimization from scratch: if your abstract domain forms a Galois
-                connection <code>(α, γ)</code> with the concrete semantics and every transfer
-                function is locally sound (<code>f(γ(A)) ⊆ γ(f#(A))</code>), then any fixed point
-                reached by Kleene iteration + widening is guaranteed to safely over-approximate ALL
-                possible runtime executions.
+                Patrick and Radhia Cousot&apos;s 1977 framework answers a deep question: how do we
+                prove that points-to analysis, SCCP constant propagation, nullability checks, and
+                interval bounds analysis are all <em>provably sound</em> without writing a brand-new
+                proof for every pass? Reveal the <code>Derivation</code> steps one by one. Step 1
+                defines a <strong>Galois connection</strong> <code>(α, γ)</code> linking the{' '}
+                <strong>concrete domain</strong> <code>C</code> (every real runtime state) to the{' '}
+                <strong>abstract domain</strong> <code>A</code> (compact compiler summaries).{' '}
+                <code>α</code> abstracts a set of concrete states into its tightest summary (for
+                example, <code>α({'{2, 5, 7}'}) = [2, 7]</code>), and <code>γ</code> expands a
+                summary back into every concrete value it represents (<code>γ([2, 7]) = {'{2..7}'}</code>).
+                The law <code>C ⊆ γ(α(C))</code> simply guarantees our summary never drops a real
+                value.
+              </p>
+              <p>
+                Step 2 requires each statement&apos;s abstract transfer rule <code>f#</code> to be
+                locally sound: abstracting after running a concrete step is always contained in
+                running <code>f#</code> directly. Now look across the three boxes of the SVG to see
+                why Step 3 matters for loops. On the left, naive Kleene iteration on integer
+                intervals climbs <code>[0,0], [0,1], [0,2], ...</code> forever because the interval
+                lattice has infinite height. In the middle, <strong>widening</strong> (<code>∇</code>)
+                sees the upper bound growing and jumps straight to <code>+∞</code> in one step—safe
+                and guaranteed to terminate, though overly loose. On the right,{' '}
+                <strong>narrowing</strong> (<code>Δ</code>) intersects that loose fixpoint with the
+                loop guard <code>i &lt; 10</code>, recovering the exact tight interval{' '}
+                <code>[0, 10]</code> so array bounds checks can be eliminated!
               </p>
             </>
           ),
@@ -890,7 +1207,7 @@ export const ipaPointsToAndAbstractInterpTopic: Topic = {
           tag: 'Mechanism · Precision Axes',
           fragments: 2,
           takeaway:
-            'Context-insensitive points-to merges all callers of helper functions; k-CFA tags contexts by call sites while Object-Sensitivity tags by receiver allocation site—outperforming k-CFA on OOP heaps.',
+            'Context-insensitive points-to merges all callers of helper functions; k-CFA tags contexts by the last k call sites while Object-Sensitivity tags by receiver allocation site—outperforming k-CFA on OOP heaps.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <CodeWalkthrough
@@ -915,35 +1232,38 @@ void run(int a, int b) {
                     lines: [3, 6, 7],
                     tag: '0-CFA Collapse',
                     explanation:
-                      'Without context sensitivity, `id(&a)` and `id(&b)` merge inside `arg`, causing `id()` to return `{&a, &b}` to BOTH `p` and `q`.',
+                      'Without context sensitivity (0-CFA), calls id(&a) and id(&b) merge inside arg, so id() returns {&a, &b} to BOTH p and q.',
                   },
                   {
                     title: '1-CFA Call-String Fix',
                     lines: [6, 7],
                     tag: 'Call-Site Tag',
                     explanation:
-                      '1-CFA clones `id` per call site (`[C1]`, `[C2]`): `pts(p) = {&a}` and `pts(q) = {&b}` stay cleanly separated.',
+                      '1-CFA (1-limited call-string Control-Flow Analysis) clones id per call site ([C1], [C2]): pts(p) = {&a} and pts(q) = {&b} stay disjoint.',
                   },
                   {
                     title: 'Field-Sensitive Offset Separation',
                     lines: [9, 10, 11],
                     tag: 'Field Offset',
                     explanation:
-                      'Field-sensitive points-to tracks `(alloc_site, byte_offset)` so `pair.first` (+0) and `pair.second` (+8) never alias.',
+                      'Field-sensitive points-to tracks (alloc_site, byte_offset) so pair.first (+0) and pair.second (+8) never alias.',
                   },
                 ]}
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. k-CFA vs. Object-Sensitivity</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. k-CFA vs. Object-Sensitivity
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>k-CFA</strong> distinguishes calls by the last <code>k</code> call
-                      sites on the stack. In OOP languages (Java/C++), factory wrappers like{' '}
-                      <code>vec.get()</code> share one call-site to an internal buffer—so{' '}
-                      <code>1-CFA</code> fails! <strong>Object-sensitivity</strong> (Milanova et
-                      al.) tags contexts by the receiver object&apos;s allocation site, separating{' '}
-                      <code>vec1.buf</code> from <code>vec2.buf</code> cleanly.
+                      <strong>k-CFA</strong> (<em>k</em>-limited Control-Flow Analysis) labels each
+                      function&apos;s context by the last <code>k</code> call sites on the call
+                      stack. In OOP code (Java/C++), wrapper methods like <code>vec.get()</code>{' '}
+                      funnel through one shared internal call site—defeating <code>1-CFA</code>!{' '}
+                      <strong>Object-sensitivity</strong> instead tags contexts by the receiver
+                      object&apos;s allocation site, cleanly separating <code>vec1.buf</code> from{' '}
+                      <code>vec2.buf</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -953,11 +1273,12 @@ void run(int a, int b) {
                       2. Exponential Blowup &amp; Field Arrays
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Even <code>2-CFA</code> explodes exponentially on deep call graphs. Production
-                      solvers bound context depth selectively (e.g., <strong>zipper</strong> /{' '}
-                      <strong>demand-driven</strong> context sensitivity) and collapse array elements{' '}
-                      <code>arr[i]</code> into one field-insensitive summary node while tracking
-                      fixed struct offsets <code>+0, +8, +16</code> separately.
+                      Even <code>2-CFA</code> explodes exponentially on deep call graphs because
+                      every caller pair spawns a separate clone. Production solvers apply{' '}
+                      <strong>selective / demand-driven</strong> context sensitivity only to
+                      value-flowing wrappers, track fixed struct offsets (<code>+0, +8, +16</code>)
+                      with field sensitivity, and intentionally collapse dynamic array elements{' '}
+                      <code>arr[i]</code> into one summary node.
                     </p>
                   </div>
                 </Fragment>
@@ -965,13 +1286,34 @@ void run(int a, int b) {
             </div>
           ),
           notes: (
-            <p>
-              Field-based vs. field-sensitive: field-based merges <code>first</code> across all{' '}
-              <code>Pair</code> instances globally; field-sensitive tracks{' '}
-              <code>(Pair_alloc_site, offset)</code> per allocation site! For C/C++ with pointer
-              arithmetic (<code>(char*)p + 8</code>), LLVM&apos;s alias analysis models byte
-              offsets directly rather than only high-level struct field names.
-            </p>
+            <>
+              <p>
+                Walk through the 12-line snippet in the <code>CodeWalkthrough</code> above—it
+                exposes the two most common ways a points-to analysis loses almost all its precision
+                on real code. First, look at lines 3–7: the tiny identity helper{' '}
+                <code>id(int *arg)</code> does literally nothing except return its argument. Yet a
+                context-insensitive solver (<code>0-CFA</code>) merges every call into one shared{' '}
+                <code>arg</code> node: <code>&amp;a</code> flows in from call site <code>C1</code>,{' '}
+                <code>&amp;b</code> flows in from <code>C2</code>, and both callers receive{' '}
+                <code>{'{&a, &b}'}</code> back! Tagging the analysis with the last{' '}
+                <code>k = 1</code> call site (<code>1-CFA</code>) clones <code>id</code> virtually
+                into <code>id[C1]</code> and <code>id[C2]</code>, restoring exact disjointness.
+              </p>
+              <p>
+                Notice why object-oriented languages prefer <strong>object-sensitivity</strong> over
+                call-string <code>k-CFA</code>: when two <code>Vector</code> instances both call{' '}
+                <code>get()</code> which internally calls <code>storage.read()</code>, the last call
+                site inside <code>read()</code> is identical for both vectors, so <code>1-CFA</code>{' '}
+                collides again. Tagging by the receiver allocation site (<code>vec1</code> vs.{' '}
+                <code>vec2</code>) keeps their backing buffers separated even across several helper
+                hops! Finally, look at lines 9–11 for <strong>field sensitivity</strong>: a
+                field-insensitive solver treats all of <code>pair</code> as one blob, whereas a{' '}
+                <em>field-based</em> solver merges <code>first</code> across all <code>Pair</code>{' '}
+                instances globally. Only <em>field-sensitive</em> tracking—keying by{' '}
+                <code>(alloc_site, byte_offset)</code>—keeps <code>pair.first</code> (+0) and{' '}
+                <code>pair.second</code> (+8) distinct while also handling C/C++ pointer arithmetic.
+              </p>
+            </>
           ),
           terms: ['k-CFA vs. Object Sensitivity', 'Field Sensitivity'],
         },
@@ -985,17 +1327,17 @@ void run(int a, int b) {
             'Andersen preserves directional subsets pts(q) ⊆ pts(p) in O(N³), whereas Steensgaard unifies pts(p) = pts(q) in O(N α(N)), introducing symmetric false aliases.',
           visual: (
             <CheckQuestion
-              scenario="A static points-to solver processes four C statements: `p = &a; q = &b; r = &c; p = q;` and is queried for `MayAlias(*q, a)` and `MayAlias(*r, a)`."
-              prompt="How do Andersen's inclusion analysis and Steensgaard's unification analysis answer `MayAlias(*q, a)`?"
+              scenario="A static points-to solver processes four C statements: p = &a; q = &b; r = &c; p = q; and is queried for MayAlias(*q, a) and MayAlias(*r, a)."
+              prompt="How do Andersen's inclusion analysis and Steensgaard's unification analysis answer MayAlias(*q, a)?"
               options={[
                 {
                   id: 'a',
-                  label: 'Both answer Yes (`MayAlias`) because `p = q` creates an undirected alias edge between `p` and `q`',
+                  label: 'Both answer Yes (MayAlias) because p = q creates an undirected alias edge between p and q',
                   detail: 'Inclusion constraints propagate bidirectionally across assignment edges.',
                 },
                 {
                   id: 'b',
-                  label: 'Andersen answers No (`pts(q) = {b}` only), whereas Steensgaard answers Yes (`pts(p) = pts(q) = {a, b}`)',
+                  label: 'Andersen answers No (pts(q) = {b} only), whereas Steensgaard answers Yes (pts(p) = pts(q) = {a, b})',
                   detail: 'Andersen applies pts(q) ⊆ pts(p) one-way; Steensgaard merges ECR(p) and ECR(q) via Union-Find.',
                 },
                 {
@@ -1005,19 +1347,23 @@ void run(int a, int b) {
                 },
                 {
                   id: 'd',
-                  label: 'Both answer No because flow-insensitive analysis ignores `p = q` after initialization',
+                  label: 'Both answer No because flow-insensitive analysis ignores p = q after initialization',
                   detail: 'Only flow-sensitive analysis tracks pointer assignments.',
                 },
               ]}
               correctId="b"
-              explanation="In `p = q`, Andersen enforces the directional subset constraint `pts(q) ⊆ pts(p)`, updating `pts(p)` to `{a, b}` while leaving `pts(q) = {b}` intact—so `*q` never aliases `a`. Steensgaard replaces subset inclusion with symmetric equality `ECR(p) = ECR(q)`, merging `{a}` and `{b}` into one equivalence class so `*q` falsely appears to alias `a`."
+              explanation="In p = q, Andersen enforces the directional subset constraint pts(q) ⊆ pts(p), updating pts(p) to {a, b} while leaving pts(q) = {b} intact—so *q never aliases a. Steensgaard replaces subset inclusion with symmetric equality ECR(p) = ECR(q), merging {a} and {b} into one equivalence class so *q falsely appears to alias a."
             />
           ),
           notes: (
             <p>
-              Topic 6.2 now moves from analysis theory into whole-program transformations (IPCP,
-              inlining cost models, whole-program devirtualization, escape analysis), ThinLTO
-              summary limits, and 2024–2026 MLGO/FatLTO SOTA.
+              Trace the single statement <code>p = q</code> carefully before picking: ask whether
+              information flows strictly from right to left (<code>⊆</code>) or gets fused
+              symmetrically into a single Equivalence Class Representative (<code>=</code>). Notice
+              that <code>r = &amp;c</code> is untouched by both algorithms—a good sanity check for
+              whether you are tracking actual edges rather than guessing globally. Next, Topic 6.2
+              turns these analysis foundations into real whole-program optimizations: IPCP, inlining
+              cost models, devirtualization, escape analysis, ThinLTO, and MLGO.
             </p>
           ),
         },

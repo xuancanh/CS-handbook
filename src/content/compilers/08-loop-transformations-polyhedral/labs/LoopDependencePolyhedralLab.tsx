@@ -54,6 +54,8 @@ interface StepSnapshot {
   gridTitle: string;
   rowLabel: string;
   colLabel: string;
+  rowTicks?: string[];
+  colTicks?: string[];
   cells: CellVis[];
   arrows: DepArrowVis[];
   rightTitle: string;
@@ -105,7 +107,7 @@ const PRESETS: Record<PresetId, LoopPreset> = {
     correctOptionId: 'stride-1-legal',
     steps: [
       {
-        ruleBadge: 'Step 0 · Column-major walk over row-major matrix — predict transform impact',
+        ruleBadge: 'Step 0 · Column walk on row-major array — predict swap impact',
         gridTitle: 'MEMORY LAYOUT A[row][col] (1 ROW = 1 CACHE LINE)',
         rowLabel: 'row',
         colLabel: 'col',
@@ -159,7 +161,7 @@ const PRESETS: Record<PresetId, LoopPreset> = {
           'Unimodular legality requires |det(U)| = 1 (a bijection on Z^2) and U*d ≻ 0 for every loop-carried dependence d. Here D = ∅ on A, so interchange is valid!',
       },
       {
-        ruleBadge: 'Step 2 · Apply Interchange U = [[0,1],[1,0]]: Inner Loop Walks Row-Wise',
+        ruleBadge: 'Step 2 · Swap U = [[0,1],[1,0]]: Inner Loop Walks Row-Wise',
         gridTitle: 'TRANSFORMED WALK ON MEMORY A[j\'][i\'] (STRIDE-1)',
         rowLabel: 'i\'=j',
         colLabel: 'j\'=i',
@@ -206,7 +208,7 @@ const PRESETS: Record<PresetId, LoopPreset> = {
         ],
         codeLines: [
           '// clang -O3 -Rpass=loop-vectorize:',
-          '// remark: vectorized loop (vectorization width: 8, interleaved count: 2)',
+          '// remark: vectorized loop (width: 8, interleaved count: 2)',
           '// Inner loop is now unit-stride (SCEV {base, +, 4}<inner>)',
         ],
         summary:
@@ -232,7 +234,7 @@ const PRESETS: Record<PresetId, LoopPreset> = {
     correctOptionId: 'breaks-raw',
     steps: [
       {
-        ruleBadge: 'Step 0 · Inspect Iteration Space (i, j) — predict legality of interchange',
+        ruleBadge: 'Step 0 · Inspect (i, j) space — predict legality of swap',
         gridTitle: 'ORIGINAL EXECUTION ORDER: ROW i THEN COL j',
         rowLabel: 'i',
         colLabel: 'j',
@@ -286,12 +288,12 @@ const PRESETS: Record<PresetId, LoopPreset> = {
           'Because the first non-zero entry of d = (1, -1) is +1 > 0, the original loop executes W(1, 2) before R(2, 1). Notice the negative -1 in the j component!',
       },
       {
-        ruleBadge: 'Step 2 · Apply Interchange U = [[0,1],[1,0]] -> New Distance (-1, +1)',
-        gridTitle: 'AFTER INTERCHANGE (j OUTER, i INNER): SINK RUNS BEFORE SRC!',
+        ruleBadge: 'Step 2 · Swap U = [[0,1],[1,0]] -> d\' = (-1, +1) (VIOLATION)',
+        gridTitle: 'AFTER SWAP (j OUTER): CONSUMER RUNS FIRST!',
         rowLabel: 'j\'=j',
         colLabel: 'i\'=i',
         cells: build4x4Grid((j, i) => ({
-          order: j === 1 && i === 2 ? '1st!' : j === 2 && i === 1 ? '2nd!' : `${j},${i}`,
+          order: j === 1 && i === 2 ? 'R:1st' : j === 2 && i === 1 ? 'W:2nd' : `${j},${i}`,
           tone: j === 1 && i === 2 ? 'danger' : j === 2 && i === 1 ? 'warn' : 'neutral',
         })),
         arrows: [
@@ -302,7 +304,7 @@ const PRESETS: Record<PresetId, LoopPreset> = {
           { key: 'U * d', value: '[[0,1],[1,0]] * (1, -1)^T = (-1, +1)^T', tone: 'danger' },
           { key: 'New Dir δ\'', value: '(>, <) — first non-zero entry is < 0!', tone: 'danger' },
           { key: 'Run Order', value: 'j=1: (i=2,j=1) runs BEFORE j=2: (i=1,j=2)', tone: 'danger' },
-          { key: 'Bug', value: 'Reads uninitialized/stale A[1][2]!', tone: 'danger' },
+          { key: 'Bug', value: 'Reads stale A[1][2] before W:2nd writes', tone: 'danger' },
         ],
         codeLines: [
           'for (int j = 0; j < 3; j++)       // j=1 runs BEFORE j=2!',
@@ -310,7 +312,7 @@ const PRESETS: Record<PresetId, LoopPreset> = {
           '    A[i][j] = A[i - 1][j + 1] + 1; // BUG: reads stale A[1][2]!',
         ],
         summary:
-          'Swapping rows and columns transforms d = (1, -1) into (-1, +1). When j = 1, iteration (i=2, j=1) reads A[1][2] before j = 2 ever writes it!',
+          'Swapping rows and columns transforms d = (1, -1) into (-1, +1). The arrow points backward in time from W:2nd (at j=2, i=1) to R:1st (at j=1, i=2)—reading stale data!',
       },
       {
         ruleBadge: 'Step 3 · Compiler Rejects Interchange — Must Skew First!',
@@ -346,136 +348,159 @@ const PRESETS: Record<PresetId, LoopPreset> = {
 
   'wavefront-skew': {
     id: 'wavefront-skew',
-    shortLabel: '3. Wavefront Skewing',
-    title: 'Loop Skewing: Unlocking Anti-Diagonal Wavefront Parallelism',
+    shortLabel: '3. Skewing & Parallelism',
+    title: 'Loop Skewing: Turning Diagonal Chains into SIMD & Threads',
     specLine: 'A[i][j] = A[i-1][j+1] + 1  |  U = [[1, 0], [1, 1]]  (det = +1)',
     question:
-      'For A[i][j] = A[i-1][j+1] + 1 with d = (1, -1), what does unimodular skewing U = [[1, 0], [1, 1]] (i\' = i, j\' = i + j) produce?',
+      'For A[i][j] = A[i-1][j+1] + 1 with RAW distance d = (1, -1), what does unimodular skewing U = [[1, 0], [1, 1]] (i\' = i, j\' = i + j) produce?',
     options: [
-      { id: 'skew-par', label: 'U*d = (1, 0), dir (<, =): inner loop j\' has 0 dep and runs in parallel!' },
+      { id: 'skew-par', label: 'U*d = (1, 0), dir (<, =): inner j\' is SIMD-parallel & swappable!' },
       { id: 'skew-breaks', label: 'U*d = (1, 2): makes dependence worse and blocks vectorization' },
       { id: 'skew-det', label: 'Illegal because det(U) = 2 creates integer holes in the lattice' },
     ],
     correctOptionId: 'skew-par',
     steps: [
       {
-        ruleBadge: 'Step 0 · Both original loops carry dependences (outer: <, inner: >) — predict skewing',
-        gridTitle: 'ORIGINAL (i, j): NO PARALLEL LOOP IN RAW COORDINATES',
+        ruleBadge: 'Step 0 · Diagonal RAW chains d=(1,-1) prevent direct loop swap',
+        gridTitle: 'ORIGINAL (i, j): CHAINS LIE ON c = i + j',
         rowLabel: 'i',
         colLabel: 'j',
-        cells: build4x4Grid((i, j) => ({
-          order: `i+j=${i + j}`,
-          tone: i + j === 3 ? 'purple' : i + j === 2 ? 'accent' : 'neutral',
-        })),
+        cells: build4x4Grid((i, j) => {
+          const valid = i >= 1 && i <= 3 && j >= 0 && j <= 2;
+          return {
+            order: valid ? `c=${i + j}` : '·',
+            tone: !valid ? 'neutral' : i + j === 3 ? 'purple' : i + j === 2 ? 'accent' : 'ok',
+          };
+        }),
         arrows: [
           { fromI: 1, fromJ: 2, toI: 2, toJ: 1, label: '(1,-1)', tone: 'warn' },
+          { fromI: 2, fromJ: 1, toI: 3, toJ: 0, label: '(1,-1)', tone: 'warn' },
         ],
         rightTitle: 'ORIGINAL DEPENDENCE PROFILE',
         rows: [
           { key: 'Distance d', value: '(1, -1)  |  Direction: (<, >)', tone: 'warn' },
-          { key: 'Outer i Parallel?', value: 'No (d_i = 1 != 0)', tone: 'danger' },
-          { key: 'Inner j Parallel?', value: 'No (d_j = -1 != 0 along row)', tone: 'warn' },
+          { key: 'Chain Invariant', value: '(i-1) + (j+1) = i + j (same sum c!)', tone: 'purple' },
+          { key: 'Can Swap Now?', value: 'No — (<, >) flips to illegal (>, <)', tone: 'danger' },
           { key: 'Predict Skew U', value: 'U = [[1, 0], [1, 1]] -> U * (1, -1)^T = ?' },
         ],
         codeLines: [
           'for (int i = 1; i < 4; i++)',
           '  for (int j = 0; j < 3; j++)',
-          '    A[i][j] = A[i - 1][j + 1] + 1; // Wavefronts lie on i+j = const',
+          '    A[i][j] = A[i - 1][j + 1] + 1; // Dep chains share c = i+j',
         ],
         summary:
-          'Predict first! Cells with equal (i + j) depend only on earlier anti-diagonals. What happens when we set j\' = i + j via U = [[1, 0], [1, 1]]?',
+          'Predict first! Each dependence chain keeps i + j constant (e.g. c=3 links (1,2) -> (2,1) -> (3,0)). Setting j\' = i + j straightens every chain!',
       },
       {
-        ruleBadge: 'Step 1 · Multiply Unimodular Skew Matrix U = [[1,0],[1,1]] by d = (1, -1)',
-        gridTitle: 'ANTI-DIAGONAL WAVEFRONTS: i + j = 1, 2, 3, 4...',
+        ruleBadge: 'Step 1 · Multiply Skew U = [[1,0],[1,1]] by d = (1,-1) -> (1,0)',
+        gridTitle: 'SKEW FORMULA: i\' = i, j\' = i + j (det = +1)',
         rowLabel: 'i',
         colLabel: 'j',
-        cells: build4x4Grid((i, j) => ({
-          order: `w${i + j}`,
-          tone: i + j === 2 ? 'ok' : i + j === 3 ? 'accent' : 'neutral',
-        })),
+        cells: build4x4Grid((i, j) => {
+          const valid = i >= 1 && i <= 3 && j >= 0 && j <= 2;
+          return {
+            order: valid ? `${i},${i + j}` : '·',
+            tone: !valid ? 'neutral' : i + j === 3 ? 'purple' : i + j === 2 ? 'accent' : 'neutral',
+          };
+        }),
         arrows: [
-          { fromI: 1, fromJ: 1, toI: 2, toJ: 0, label: 'same w2', tone: 'ok' },
-          { fromI: 1, fromJ: 2, toI: 2, toJ: 1, label: 'same w3', tone: 'accent' },
+          { fromI: 1, fromJ: 2, toI: 2, toJ: 1, label: 'j\'=3', tone: 'accent' },
+          { fromI: 2, fromJ: 1, toI: 3, toJ: 0, label: 'j\'=3', tone: 'accent' },
         ],
         rightTitle: 'ALGEBRAIC SKEW TRANSFORMATION',
         rows: [
           { key: 'Skew Matrix U', value: '[[1, 0], [1, 1]], det(U) = 1*1 - 0 = +1', tone: 'ok' },
           { key: 'Coord Map', value: 'i\' = i,   j\' = i + j   (so j = j\' - i\')', tone: 'accent' },
           { key: 'New Distance d\'', value: 'U * (1, -1)^T = (1, 1 + (-1))^T = (1, 0)', tone: 'ok' },
-          { key: 'New Dir δ\'', value: '(<, =) — inner loop has ZERO dep!', tone: 'ok' },
+          { key: 'New Dir δ\'', value: '(<, =) — inner j\' has ZERO dependence!', tone: 'ok' },
         ],
         codeLines: [
-          '// [1 0] [ 1]   [1]   (outer i\' carries all dependence)',
-          '// [1 1] [-1] = [0]   (inner j\' is completely independent!)',
-          '// Because det(U) = +1, every integer (i,j) maps 1-to-1 to (i\',j\').',
+          '// [1 0] [ 1]   [1]   (outer i\' steps sequentially: d_1\' = 1)',
+          '// [1 1] [-1] = [0]   (inner j\' is 100% independent: d_2\' = 0)',
+          '// Because det(U) = +1, U^(-1) = [[1,0],[-1,1]] has integer entries.',
         ],
         summary:
-          'U*d = (1, 0) turns direction (<, >) into (<, =)! Every point with the same i\' = i? Wait: outer i\' steps 1..3, and wait — to parallelize along wavefronts we now interchange (i\', j\')!',
+          'U * d = (1, 0) turns (<, >) into (<, =). Points in the same diagonal chain now share the exact same column coordinate j\' = i + j!',
       },
       {
-        ruleBadge: 'Step 2 · Interchange Skewed Loops (j\' Outer Wavefront? Wait: Check Both!)',
-        gridTitle: 'SKEWED + INTERCHANGED: j\' = i+j OUTER, i\' = i INNER!',
-        rowLabel: 'w=i+j',
-        colLabel: 'i',
-        cells: build4x4Grid((wIdx, i) => {
-          const w = wIdx + 1;
-          const j = w - i;
+        ruleBadge: 'Step 2 · Skewed (i\', j\'): Straight-Down Arrows -> Inner SIMD!',
+        gridTitle: 'SKEWED (i\' OUTER, j\'=i+j INNER): ARROWS DOWN',
+        rowLabel: 'i\'',
+        colLabel: 'j\'',
+        rowTicks: ['0', '1', '2', '3'],
+        colTicks: ['1', '2', '3', '4'],
+        cells: build4x4Grid((i, col) => {
+          const jp = col + 1;
+          const j = jp - i;
           const valid = i >= 1 && i <= 3 && j >= 0 && j <= 2;
           return {
             order: valid ? `${i},${j}` : '·',
-            tone: !valid ? 'neutral' : w === 2 ? 'ok' : w === 3 ? 'accent' : 'purple',
+            tone: !valid ? 'neutral' : i === 2 ? 'ok' : i === 1 ? 'accent' : 'purple',
           };
         }),
         arrows: [
-          { fromI: 1, fromJ: 1, toI: 1, toJ: 2, label: 'PAR!', tone: 'ok' },
+          { fromI: 1, fromJ: 1, toI: 2, toJ: 1, label: '(1,0)', tone: 'accent' },
+          { fromI: 1, fromJ: 2, toI: 2, toJ: 2, label: '(1,0)', tone: 'accent' },
+          { fromI: 2, fromJ: 2, toI: 3, toJ: 2, label: '(1,0)', tone: 'accent' },
+          { fromI: 2, fromJ: 3, toI: 3, toJ: 3, label: '(1,0)', tone: 'accent' },
         ],
-        rightTitle: 'SKEW + INTERCHANGE PIPELINE',
+        rightTitle: 'INNER-LOOP SIMD PARALLELISM (j\' = i+j)',
         rows: [
-          { key: 'After Skew U_s', value: 'd\' = (1, 0), dir (<, =) — NO (<, >)!', tone: 'ok' },
-          { key: 'Swap U_swap', value: '[[0,1],[1,0]] * (1,0) = (0, 1) -> (=, <)?', tone: 'warn' },
-          { key: 'Wait — Look!', value: 'In (i\', j\'): d\'=(1,0) => j\'=i+j is (=) only', tone: 'accent' },
-          { key: 'Careful!', value: 'On i\'=i, j\'=i+j: A[i][j] = A[i-1][j+1]', tone: 'purple' },
-        ],
-        codeLines: [
-          '// Check A[i][j] = A[i-1][j+1] in (w = i+j, i):',
-          '// (i-1) + (j+1) = i + j = w! Same w reads SAME w!',
-          '// Wait: (1, 2) -> w=3; (2, 1) -> w=3! Both sit on w=3!',
-        ],
-        summary:
-          'Aha! Look carefully at the math: A[i-1][j+1] has (i-1)+(j+1) = i+j = w! So d\' = (1, 0) means w = i+j does NOT change between (1,2) and (2,1) — wait: in (i\', j\')=(i, i+j), i\'=1..3 is SEQUENTIAL, and j\'=i+j is PARALLEL across different w!',
-      },
-      {
-        ruleBadge: 'Step 3 · Verify Skewed Coordinates: Parallelize j\' = i+j Inside Each i\'!',
-        gridTitle: 'SKEWED LOOP (i\' OUTER, j\' = i+j INNER PARALLEL SIMD)',
-        rowLabel: 'i\'=i',
-        colLabel: 'j\'=i+j',
-        cells: build4x4Grid((i, jp) => ({
-          order: i >= 1 && jp >= i && jp <= i + 2 ? `(${i},${jp - i})` : '·',
-          tone: i === 2 && jp >= 2 && jp <= 4 ? 'ok' : i === 1 && jp >= 1 && jp <= 3 ? 'accent' : 'neutral',
-        })),
-        arrows: [
-          { fromI: 1, fromJ: 2, toI: 2, toJ: 2, label: 'd=(1,0)', tone: 'accent' },
-        ],
-        rightTitle: 'FINAL PARALLELISM & VECTORIZATION',
-        rows: [
-          { key: 'Outer Loop i\'', value: 'Sequential steps i\' = 1..N-1 (d_1 = 1)', tone: 'accent' },
-          { key: 'Inner Loop j\'', value: 'd_2 = 0 (=) -> 100% PARALLEL / SIMD!', tone: 'ok' },
-          { key: 'Why it Works', value: 'All j\' at fixed i\' read row i\'-1, write row i\'', tone: 'ok' },
-          { key: 'Bonus: Swap?', value: 'No swap needed for inner SIMD; swap only if', tone: 'purple' },
+          { key: 'Outer Loop i\'', value: 'Sequential rows i\' = 1..N-1 (d_1\' = +1)', tone: 'accent' },
+          { key: 'Inner Loop j\'', value: 'd_2\' = 0 (=) -> ZERO cross-col dep!', tone: 'ok' },
+          { key: 'Visual Proof', value: 'All arrows point straight DOWN (same j\')', tone: 'ok' },
+          { key: 'Vectorize', value: 'All j\' at row i\' run in parallel / SIMD', tone: 'ok' },
         ],
         codeLines: [
           'for (int i = 1; i < N; i++)',
-          '  #pragma omp simd   // j\' = i + j has dependence distance 0!',
+          '  #pragma omp simd    // d_2\' = 0: every j\' reads row i-1 only!',
           '  for (int jp = i; jp < i + M; jp++)',
           '    A[i][jp - i] = A[i - 1][jp - i + 1] + 1;',
         ],
         summary:
-          'Skewing U=[[1,0],[1,1]] maps d=(1,-1) to (1,0), giving direction (<, =). Now inner loop j\' has zero loop-carried dependence and vectorizes cleanly across SIMD lanes!',
+          'In skewed (i\', j\') coordinates, every arrow points straight down (d\' = (1, 0)). Zero horizontal arrows exist, so every iteration across j\' for fixed i\' runs in parallel!',
+      },
+      {
+        ruleBadge: 'Step 3 · Optional Swap (j\', i\'): Arrows Right -> Parallel Threads',
+        gridTitle: 'SWAP (j\' OUTER, i\' INNER): INDEPENDENT CHAINS',
+        rowLabel: 'j\'',
+        colLabel: 'i\'',
+        rowTicks: ['1', '2', '3', '4'],
+        colTicks: ['0', '1', '2', '3'],
+        cells: build4x4Grid((row, i) => {
+          const jp = row + 1;
+          const j = jp - i;
+          const valid = i >= 1 && i <= 3 && j >= 0 && j <= 2;
+          return {
+            order: valid ? `${i},${j}` : '·',
+            tone: !valid ? 'neutral' : jp === 3 ? 'ok' : jp === 2 ? 'accent' : 'purple',
+          };
+        }),
+        arrows: [
+          { fromI: 1, fromJ: 1, toI: 1, toJ: 2, label: '(0,1)', tone: 'ok' },
+          { fromI: 2, fromJ: 1, toI: 2, toJ: 2, label: '(0,1)', tone: 'ok' },
+          { fromI: 2, fromJ: 2, toI: 2, toJ: 3, label: '(0,1)', tone: 'ok' },
+          { fromI: 3, fromJ: 2, toI: 3, toJ: 3, label: '(0,1)', tone: 'ok' },
+        ],
+        rightTitle: 'OUTER-LOOP THREAD PARALLELISM (j\' OUTER)',
+        rows: [
+          { key: 'Swap Legal?', value: 'Yes! (<, =) has no >, flips to (=, <)', tone: 'ok' },
+          { key: 'Final Dist d\'\'', value: 'U_swap * (1, 0)^T = (0, 1)^T (same row)', tone: 'ok' },
+          { key: 'Visual Proof', value: 'All arrows stay INSIDE one row j\'!', tone: 'ok' },
+          { key: 'Multi-Core', value: 'Assign each chain j\' to its own CPU core', tone: 'purple' },
+        ],
+        codeLines: [
+          '#pragma omp parallel for  // Each chain j\' is 100% independent!',
+          'for (int jp = 1; jp < N + M - 1; jp++)',
+          '  for (int i = max(1, jp - M + 1); i <= min(N - 1, jp); i++)',
+          '    A[i][jp - i] = A[i - 1][jp - i + 1] + 1;',
+        ],
+        summary:
+          'Because (<, =) contains no >, swapping (i\', j\') to (j\', i\') is now legal! Arrows become horizontal (0, 1)—each row j\' is a self-contained thread chain (j\'=5 omitted in 4x4 view).',
         bannerTone: 'ok',
       },
     ],
-    verdict: 'Skewing U=[[1,0],[1,1]] maps d=(1,-1) to (1,0) (<, =), exposing inner-loop parallelism (d_2 = 0).',
+    verdict: 'Skewing U=[[1,0],[1,1]] maps d=(1,-1) to (1,0) (<,=), giving inner SIMD; swapping then yields (0,1) (=,<) for outer threads.',
   },
 
   'tiling-blocking': {
@@ -493,8 +518,8 @@ const PRESETS: Record<PresetId, LoopPreset> = {
     correctOptionId: 'thrash-guards',
     steps: [
       {
-        ruleBadge: 'Step 0 · Untiled GEMM & Aliased Pointers — predict cache + alias bottlenecks',
-        gridTitle: 'UNTILED 4x4 B[k][j] STREAMING EVICTS L1 BEFORE REUSE',
+        ruleBadge: 'Step 0 · Untiled GEMM & MayAlias pointers — predict bottlenecks',
+        gridTitle: 'UNTILED 4x4 B[k][j]: EVICTS L1 EARLY',
         rowLabel: 'k',
         colLabel: 'j',
         cells: build4x4Grid((k, j) => ({
@@ -522,14 +547,14 @@ const PRESETS: Record<PresetId, LoopPreset> = {
           'Predict first! Each outer iteration i streams the entire N x N matrix B through 32 KiB L1d, evicting B[0][0] before i+1 needs it again.',
       },
       {
-        ruleBadge: 'Step 1 · Strip-Mine + Permute: 6-Loop Tiled GEMM (2x2 Tile Fits in L1)',
+        ruleBadge: 'Step 1 · Strip-Mine + Swap: 2x2 Tile Fits Inside 32 KiB L1d',
         gridTitle: 'STRIP-MINED 2x2 TILE RESIDENT IN L1 CACHE',
         rowLabel: 'k',
         colLabel: 'j',
         cells: build4x4Grid((k, j) => {
           const inTile00 = k < 2 && j < 2;
           return {
-            order: inTile00 ? 'L1-HOT' : 'next',
+            order: inTile00 ? 'L1' : 'next',
             tone: inTile00 ? 'ok' : 'neutral',
           };
         }),
@@ -554,7 +579,7 @@ const PRESETS: Record<PresetId, LoopPreset> = {
       },
       {
         ruleBadge: 'Step 2 · Eliminate Runtime Alias Guard Explosion with `__restrict__`',
-        gridTitle: 'WITH __restrict__: ZERO RUNTIME POINTER-OVERLAP CHECKS',
+        gridTitle: 'WITH __restrict__: ZERO RUNTIME ALIAS CHECKS',
         rowLabel: 'tile',
         colLabel: 'lane',
         cells: build4x4Grid((r, c) => ({
@@ -668,7 +693,7 @@ export function LoopDependencePolyhedralLab() {
   return (
     <CustomLab
       title="Interactive Lab: Iteration Spaces, Dependence Vectors & Polyhedral Tiling"
-      badge="POE Simulator"
+      badge="Predict -> Observe -> Explain"
       actions={
         <>
           <button
@@ -810,7 +835,7 @@ export function LoopDependencePolyhedralLab() {
                 fontFamily="var(--font-mono)"
                 fill="var(--text-muted)"
               >
-                {current.colLabel}={col}
+                {current.colLabel}={current.colTicks ? current.colTicks[col] : col}
               </text>
             ))}
 
@@ -826,7 +851,7 @@ export function LoopDependencePolyhedralLab() {
                 fontFamily="var(--font-mono)"
                 fill="var(--text-muted)"
               >
-                {current.rowLabel}={row}
+                {current.rowLabel}={current.rowTicks ? current.rowTicks[row] : row}
               </text>
             ))}
 
@@ -897,9 +922,9 @@ export function LoopDependencePolyhedralLab() {
                     markerEnd={`url(#loop-lab-arr-${arr.tone})`}
                   />
                   <rect
-                    x={mx - 24}
+                    x={mx - 29}
                     y={my - 9}
-                    width={48}
+                    width={58}
                     height={16}
                     rx={6}
                     fill="var(--bg-elevated)"

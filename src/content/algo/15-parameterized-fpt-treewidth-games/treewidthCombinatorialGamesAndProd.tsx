@@ -368,6 +368,24 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             'Treewidth tw(G) = min(max|X_t| - 1) captures the minimum separator bottleneck along a tree of bags; running intersection ensures forgotten vertices never reappear elsewhere.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Primer — Width Benchmarks on 4 Nodes:</strong> A{' '}
+                <strong>bag</strong> <MathFormula tex="X_t" /> is a small overlapping group of vertices arranged into a
+                tree <MathFormula tex="T" />. Bag <strong>width</strong> is <MathFormula tex="|X_t| - 1" /> (subtracting
+                1 so trees score <MathFormula tex="1" />!). On 4 nodes: a <strong>4-node tree</strong> has{' '}
+                <MathFormula tex="\mathrm{tw} = 1" /> (bags of size 2), a <strong>4-node cycle <MathFormula tex="C_4" /></strong>{' '}
+                has <MathFormula tex="\mathrm{tw} = 2" /> (bags of size 3), and the complete graph{' '}
+                <MathFormula tex="K_4" /> has <MathFormula tex="\mathrm{tw} = 3" /> (one bag holding all 4 nodes).
+              </div>
               <TreeDecompositionSvg />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
                 <Fragment index={1} focusMode="highlight">
@@ -377,7 +395,8 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                       <li>
-                        <strong>Vertex Coverage:</strong> <MathFormula tex="\bigcup_{t} X_t = V(G)" />.
+                        <strong>Vertex Coverage:</strong> <MathFormula tex="\bigcup_{t} X_t = V(G)" /> (every vertex
+                        appears in at least one bag).
                       </li>
                       <li>
                         <strong>Edge Coverage:</strong> Every edge <MathFormula tex="(u,v) \in E(G)" /> lies inside at
@@ -398,12 +417,11 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                       Because <MathFormula tex="\{t : v \in X_t\}" /> is connected in <MathFormula tex="T" />, each bag{' '}
-                      <MathFormula tex="X_t" /> is a <strong>graph separator</strong> between the subtree below{' '}
+                      <MathFormula tex="X_t" /> acts as a <strong>wall (separator)</strong> between the subtree below{' '}
                       <MathFormula tex="t" /> and the rest of <MathFormula tex="G" />: any vertex <em>forgotten</em>{' '}
                       below <MathFormula tex="t" /> has zero edges to vertices outside <MathFormula tex="t" />’s subtree!
-                      Trees have <MathFormula tex="\mathrm{tw}=1" />, series-parallel graphs{' '}
-                      <MathFormula tex="\mathrm{tw}=2" />, and <MathFormula tex="K_n" /> has{' '}
-                      <MathFormula tex="\mathrm{tw}=n-1" />.
+                      That lets bottom-up DP remember only the <MathFormula tex="\mathrm{tw}+1" /> vertices inside{' '}
+                      <MathFormula tex="X_t" />.
                     </p>
                   </div>
                 </Fragment>
@@ -411,12 +429,35 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Computing exact <MathFormula tex="\mathrm{tw}(G)" /> is NP-complete in general, yet Bodlaender’s theorem
-              computes an exact tree decomposition of width <MathFormula tex="k" /> in{' '}
-              <MathFormula tex="O(2^{O(k^3)} n)" /> FPT time—and Korhonen (2021) gave a simple single-exponential{' '}
-              <MathFormula tex="2^{O(k)} n" /> <MathFormula tex="2" />-approximation!
-            </p>
+            <>
+              <p>
+                So far in Chapter 14, our parameter <MathFormula tex="k" /> measured the <em>size of the answer</em> we
+                wanted to find. Now we switch to a structural parameter: <strong>treewidth</strong>, which measures how
+                closely a graph resembles a tree. Trees are a dream for algorithms because simple bottom-up dynamic
+                programming solves even NP-hard problems like Maximum Independent Set in linear time. Treewidth asks:
+                &ldquo;what is the smallest group of vertices I have to bundle together into overlapping bags so the
+                bundles themselves form a tree?&rdquo;
+              </p>
+              <p>
+                Trace the five-node graph on the left of the diagram above. Two triangles share the edge{' '}
+                <MathFormula tex="B\text{--}C" />, with a dangling edge <MathFormula tex="D\text{--}E" />. Bundling it
+                into three bags—<MathFormula tex="\{A,B,C\}" />, <MathFormula tex="\{B,C,D\}" />, and{' '}
+                <MathFormula tex="\{D,E\}" />—satisfies all three axioms: every node appears, every edge lives inside
+                some bag, and every node’s bags touch continuously (for example, <MathFormula tex="B" /> and{' '}
+                <MathFormula tex="C" /> appear only in the first two adjacent bags). The biggest bag has size 3, so the
+                width is <MathFormula tex="3 - 1 = 2" />.
+              </p>
+              <p>
+                That third axiom—<em>running intersection</em>—is the secret sauce. Once you climb past bag{' '}
+                <MathFormula tex="X_1" /> into <MathFormula tex="X_2" />, vertex <MathFormula tex="A" /> never shows up
+                again, and it cannot secretly connect to <MathFormula tex="D" /> or <MathFormula tex="E" /> because that
+                edge would have needed a bag containing both <MathFormula tex="A" /> and <MathFormula tex="D" />. So
+                our DP only tracks decisions on the tiny active bag, completely forgetting past vertices! While finding
+                the exact optimum treewidth is NP-complete, Bodlaender’s FPT algorithm computes width{' '}
+                <MathFormula tex="k" /> in linear time in <MathFormula tex="n" />, and Korhonen (2021) gives a practical{' '}
+                <MathFormula tex="2^{O(k)} n" /> 2-approximation.
+              </p>
+            </>
           ),
         },
         {
@@ -463,13 +504,14 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
-                      Courcelle’s Theorem (1990): <MathFormula tex="\mathrm{MSO}_2" /> Meta-FPT
+                      Courcelle’s Theorem (1990): Write a Logic Rule, Get FPT Automatically
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      Any graph property expressible in <strong>Monadic Second-Order Logic</strong> (
-                      <MathFormula tex="\mathrm{MSO}_2" />, quantifying over vertex sets and edge sets—such as{' '}
-                      <MathFormula tex="3" />-Colorability, Hamiltonicity, or Vertex Cover) is decidable in{' '}
-                      <MathFormula tex="O(f(\mathrm{tw}, |\varphi|) \cdot n)" /> linear time!
+                      Any graph property you can express in <strong>Monadic Second-Order Logic</strong> (
+                      <MathFormula tex="\mathrm{MSO}_2" />, a compact logic letting you quantify &ldquo;there exists a
+                      set of vertices or edges&rdquo;—covering <MathFormula tex="3" />-Colorability, Hamiltonicity, and
+                      Vertex Cover) is automatically solvable in{' '}
+                      <MathFormula tex="O(f(\mathrm{tw}, |\varphi|) \cdot n)" /> linear time in <MathFormula tex="n" />!
                     </p>
                   </div>
                 </Fragment>
@@ -486,12 +528,31 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              For <MathFormula tex="q" />-Coloring, bag DP runs in <MathFormula tex="O(q^{\mathrm{tw}} n)" />; for
-              connectivity problems (Hamiltonian Cycle, Steiner Tree), naive subset/partition DP takes{' '}
-              <MathFormula tex="\mathrm{tw}^{O(\mathrm{tw})} n" />, while Cut&amp;Count (Cygan et al., 2011) improves it
-              to single-exponential <MathFormula tex="O(4^{\mathrm{tw}} n)" />!
-            </p>
+            <>
+              <p>
+                Raw tree decompositions can add or drop many vertices at once across neighboring bags, which makes DP
+                code messy. Converting any decomposition into a <strong>nice tree decomposition</strong> splits every
+                step into just four tidy operations: <em>Leaf</em> (empty bag), <em>Introduce</em> (add one vertex),{' '}
+                <em>Forget</em> (drop one vertex), and <em>Join</em> (merge two identical bags).
+              </p>
+              <p>
+                Walk through the Maximum Independent Set code above to see how clean each case becomes. At an{' '}
+                <code>INTRODUCE</code> node, the new vertex <MathFormula tex="v" /> can only have edges to vertices
+                currently sitting in the same bag—thanks to running intersection, we just check conflicts inside the
+                bag. At a <code>FORGET</code> node, <MathFormula tex="v" /> disappears permanently, so we take the max
+                score over keeping or dropping <MathFormula tex="v" />. At a <code>JOIN</code> node, the left and right
+                subtrees overlap <em>only</em> on the current bag <MathFormula tex="S" />, so adding their scores and
+                subtracting <MathFormula tex="|S|" /> prevents double-counting.
+              </p>
+              <p>
+                <strong>Courcelle’s Theorem</strong> elevates that recipe into a sweeping meta-theorem: if a graph
+                question fits in <MathFormula tex="\mathrm{MSO}_2" /> logic, a linear-time algorithm in{' '}
+                <MathFormula tex="n" /> is guaranteed to exist for bounded treewidth. Treat Courcelle as a fast
+                feasibility beacon rather than production code—its hidden constant is a tower of exponentials—and then
+                hand-write a crisp single-exponential DP like the one above (or Cut&amp;Count for connectivity problems).
+                Next, we see which real-world graphs break treewidth completely!
+              </p>
+            </>
           ),
           references: [
             {
@@ -567,12 +628,29 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Real-world social networks, P2P overlays, and neural/expander topologies typically have a giant{' '}
-              <em>expander core</em> with <MathFormula tex="\mathrm{tw} = \Omega(n)" /> (often{' '}
-              <MathFormula tex="\mathrm{tw} \approx 0.1n\text{–}0.3n" />). Before deploying treewidth DP in production,
-              always check a fast greedy min-degree / min-fill upper bound on <MathFormula tex="\mathrm{tw}" />!
-            </p>
+            <>
+              <p>
+                Newcomers often assume that &ldquo;sparse graph&rdquo; means &ldquo;small treewidth.&rdquo; This slide
+                shows why that intuition can wreck a production rollout. Look across the four cards at the top: trees
+                sit comfortably at <MathFormula tex="\mathrm{tw} = 1" />, and structured program control-flow graphs stay
+                at <MathFormula tex="\mathrm{tw} \le 6" />—both run blazingly fast.
+              </p>
+              <p>
+                Step to the right and trouble starts. A <MathFormula tex="\sqrt{n} \times \sqrt{n}" /> 2D grid is
+                perfectly planar and has degree at most 4, yet slicing it in half always cuts at least{' '}
+                <MathFormula tex="\sqrt{n}" /> vertices, forcing <MathFormula tex="\mathrm{tw} = \sqrt{n}" />. On a{' '}
+                <MathFormula tex="100 \times 100" /> grid, <MathFormula tex="2^{100}" /> bag states is already out of
+                reach.
+              </p>
+              <p>
+                The derivation on the left explains the underlying law: every tree decomposition gives you a balanced
+                vertex separator right inside one of its bags, so <MathFormula tex="\mathrm{tw}(G) + 1" /> can never be
+                smaller than the graph’s tightest balanced cut. Constant-degree <strong>expanders</strong>—and social
+                networks or datacenter Clos fabrics built to maximize connectivity—have <MathFormula tex="\Omega(n)" />{' '}
+                balanced cuts despite tiny degree. Always run a quick greedy <code>min-fill</code> treewidth estimate
+                before trusting bag DP in production!
+              </p>
+            </>
           ),
         },
         {
@@ -615,9 +693,9 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              With treewidth internals and structural limits clear, Section 14.2.2 pivots to the verified combinatorial
-              game theory gap: impartial two-player games, <code>N</code>/<code>P</code> positions, and the{' '}
-              <strong>Sprague–Grundy Theorem</strong>!
+              Resist equating &ldquo;small vertex degree&rdquo; with &ldquo;small treewidth.&rdquo; Remember that
+              treewidth tracks how tightly a graph can be sliced into two balanced halves—and ask what datacenter
+              fabrics are engineered to maximize!
             </p>
           ),
         },
@@ -655,6 +733,23 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             'In any finite acyclic impartial game under normal play, every state is uniquely either a P-position (all moves go to N; terminal is P) or an N-position (at least one move goes to P).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Primer — Three Game Labels:</strong> An{' '}
+                <strong>impartial game</strong> gives both players the exact same legal moves from any board state (no
+                white vs. black pieces). Under <strong>normal play</strong> (last move wins), a state is a{' '}
+                <strong style={{ color: 'var(--danger)' }}>P-position</strong> (<em>Previous</em> player wins — losing
+                for whoever moves next!) or an <strong style={{ color: 'var(--ok)' }}>N-position</strong> (<em>Next</em>{' '}
+                player wins — at least one move lands on a P-position).
+              </div>
               <StateTrace
                 title="Hand-Traceable Backward Induction: Subtraction S = {1, 3, 4} (Normal Play)"
                 columns={['Heap Size n', 'Legal Next States', 'Classification (N / P)']}
@@ -722,11 +817,32 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Backward induction runs in linear <MathFormula tex="O(|V_{\mathrm{game}}| + |E_{\mathrm{game}}|)" /> time on
-              a single small game DAG. The real magic starts when you combine <em>multiple</em> independent games into a
-              disjunctive sum!
-            </p>
+            <>
+              <p>
+                Now let us pivot to a completely different way of conquering huge exponential state spaces: analyzing
+                two-player <strong>impartial games</strong>. In games like Nim or our subtraction game above, there is
+                no hidden information, no luck, and no asymmetry between players—whoever sits at a given state sees the
+                exact same legal moves. Under <em>normal play</em>, the player who cannot make a move loses.
+              </p>
+              <p>
+                Because the game has no cycles, we can classify every single state from the bottom up as either{' '}
+                <strong>P</strong> (<em>Previous</em> player wins—meaning it is a trap for the player about to move) or{' '}
+                <strong>N</strong> (<em>Next</em> player wins—meaning the current player has a winning move). The rule
+                is delightfully simple: an empty terminal state is <strong>P</strong> because the current player
+                immediately loses; any state with <em>at least one</em> arrow pointing to a <strong>P</strong>-state is{' '}
+                <strong>N</strong> (just hand that trap to your opponent!); and any state where <em>every</em> arrow
+                leads to an <strong>N</strong>-state is <strong>P</strong>.
+              </p>
+              <p>
+                Trace the subtraction table for <MathFormula tex="S = \{1, 3, 4\}" /> step by step: <MathFormula tex="0" />{' '}
+                is <strong>P</strong>; <MathFormula tex="1" /> steps to <MathFormula tex="0" /> so it is{' '}
+                <strong>N</strong>; <MathFormula tex="2" /> can only step to <MathFormula tex="1" /> (<strong>N</strong>),
+                making <MathFormula tex="2" /> a <strong>P</strong>-trap! States 3 through 6 can all jump straight to 0
+                or 2, so they are all <strong>N</strong>. At <MathFormula tex="n = 7" />, every move lands in{' '}
+                <MathFormula tex="\{6, 4, 3\}" /> (all <strong>N</strong>), revealing a repeating period of 7. Next, we
+                see what happens when a player faces <em>multiple</em> independent games at the same time!
+              </p>
+            </>
           ),
         },
         {
@@ -740,6 +856,27 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             'The Sprague–Grundy Theorem assigns every impartial state a Nimber G(G) = mex{G(G\')} such that disjunctive sums satisfy G(G_1 + G_2) = G(G_1) XOR G(G_2), winning iff the XOR-sum is nonzero.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Primer — mex, Grundy Value &amp; Nim-Sum XOR:</strong>{' '}
+                <strong>mex</strong> (<em>minimum excluded</em>) is the smallest non-negative integer missing from a set
+                (e.g., <MathFormula tex="\operatorname{mex}(\{0,1,3\}) = 2" />,{' '}
+                <MathFormula tex="\operatorname{mex}(\{1,2\}) = 0" />,{' '}
+                <MathFormula tex="\operatorname{mex}(\emptyset) = 0" />). A state’s <strong>Grundy value</strong>{' '}
+                <MathFormula tex="g(u)" /> is the <MathFormula tex="\operatorname{mex}" /> of its reachable children—it
+                acts like a single Nim heap of size <MathFormula tex="g(u)" />! For independent games, the{' '}
+                <strong>Sprague–Grundy Theorem</strong> says the combined outcome depends only on their{' '}
+                <strong>Nim-sum XOR</strong> (<MathFormula tex="g_1 \oplus g_2 \oplus \dots \oplus g_m" />): win iff{' '}
+                <MathFormula tex="\text{XOR} \neq 0" />!
+              </div>
               <SpragueGrundySumSvg />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
                 <Fragment index={1} focusMode="highlight">
@@ -800,13 +937,32 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Watch that subtlety in Step 3 of the code: why are we guaranteed a transition{' '}
-              <MathFormula tex="h_i \to nh" /> with <MathFormula tex="\mathcal{G}(nh) = \mathcal{G}(h_i) \oplus \text{nim\_sum}" />?
-              Because whenever <MathFormula tex="\text{target} &lt; \mathcal{G}(h_i)" />, the definition of{' '}
-              <MathFormula tex="\operatorname{mex}" /> guarantees that every integer strictly smaller than{' '}
-              <MathFormula tex="\mathcal{G}(h_i)" /> appears as the Grundy value of at least one legal child!
-            </p>
+            <>
+              <p>
+                Suppose you play three independent games side by side—on each turn you pick <em>one</em> game and make
+                one legal move inside it. Building the combined DAG naively multiplies all state counts together,
+                quickly exploding into billions of states. The <strong>Sprague–Grundy Theorem</strong> rescues you with
+                one of the crown jewels of discrete math: every finite normal-play impartial game is completely
+                equivalent to a single heap of Nim!
+              </p>
+              <p>
+                To find which Nim heap size matches state <MathFormula tex="u" />, we compute its{' '}
+                <strong>Grundy value</strong> <MathFormula tex="\mathcal{G}(u)" /> using{' '}
+                <MathFormula tex="\operatorname{mex}" />—the smallest non-negative integer missing from the Grundy
+                values of its children. For example, if a state can reach children valued{' '}
+                <MathFormula tex="\{0, 1, 3\}" />, then <MathFormula tex="\operatorname{mex}(\{0,1,3\}) = 2" />. A
+                value of 0 means it is a <strong>P</strong>-position (no move can reach another 0).
+              </p>
+              <p>
+                Once you replace each independent subgame by its Grundy number, Bouton’s theorem for Nim tells you the
+                whole story in one bitwise XOR: the combined game is losing if and only if{' '}
+                <MathFormula tex="g_1 \oplus g_2 \oplus \dots \oplus g_m = 0" />. When the XOR is nonzero, Step 3 of the
+                Python code picks any component where{' '}
+                <MathFormula tex="g_i \oplus \text{nim\_sum} &lt; g_i" /> and drops it down to that target—which the{' '}
+                <MathFormula tex="\operatorname{mex}" /> definition guarantees is always reachable! Next, we examine
+                the exact rule tweaks that break this beautiful theorem.
+              </p>
+            </>
           ),
           references: [
             {
@@ -898,11 +1054,30 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the clean bridge to Chapter 15: Generalized Geography and Hex are canonical{' '}
-              <MathFormula tex="\mathbf{PSPACE}" />-complete problems via alternating <MathFormula tex="\exists / \forall" />{' '}
-              quantifiers matching <MathFormula tex="\mathrm{TQBF}" />.
-            </p>
+            <>
+              <p>
+                Because Sprague–Grundy feels almost magical, it is vital to know the exact three walls where it stops
+                working. First, flip the winning rule from <em>normal play</em> (last move wins) to{' '}
+                <strong>misère play</strong> (last move loses). Suddenly the empty terminal state 0 is a win instead of
+                a loss, which breaks the inductive proof behind XOR. In pure misère Nim you get lucky—just play normal
+                XOR until your move would leave only heaps of size 1, then leave an odd count of them—but for general
+                impartial game sums, equal normal Grundy numbers no longer behave alike under misère rules.
+              </p>
+              <p>
+                Second, real board games like Chess, Go, and Domineering are <strong>partizan</strong>: White and Black
+                have different legal moves, so a single non-negative integer cannot summarize who is ahead. John Conway
+                extended Nimbers into rich surreal numbers and switches <MathFormula tex="\{G^L \mid G^R\}" /> to track
+                asymmetric advantages.
+              </p>
+              <p>
+                Third, even impartial normal-play games can hit a complexity wall when moves cannot be split into
+                independent regions. In <strong>Generalized Geography</strong>, players walk a token along a directed
+                graph without revisiting nodes; remembering the visited subset creates <MathFormula tex="2^n" /> states
+                and directly encodes alternating <MathFormula tex="\exists/\forall" /> quantifiers from{' '}
+                <MathFormula tex="\mathrm{TQBF}" />, making the problem <strong>PSPACE-complete</strong> (a major theme
+                of Chapter 15).
+              </p>
+            </>
           ),
         },
         {
@@ -920,8 +1095,8 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'XOR = 5 ^ 3 ^ 7 = 1 != 0; Player 1 wins by reducing g_1 = 5 down to 5 ^ 1 = 4 (or g_2 = 3 down to 2? Wait: 3^1=2 < 3, 7^1=6 < 7 too!)',
-                  detail: 'Wait: let us check carefully! 5^3^7 = (101)^(011)^(111) = 001 = 1. Since bit 0 is set in 5, 3, and 7, ALL three satisfy (g_i ^ 1) < g_i!',
+                  label: 'Nim-sum = 5 ^ 3 ^ 7 = 1 != 0; ONLY reducing g_1 = 5 down to 4 works because g_1 must be changed first',
+                  detail: 'Any component i with (g_i ^ 1) < g_i works—not just the first component! Here 3 ^ 1 = 2 < 3 and 7 ^ 1 = 6 < 7 also win.',
                 },
                 {
                   id: 'b',
@@ -945,9 +1120,9 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              Wait—look at Option A vs Option B: Option B states the clean, unambiguous mathematical rule (all three
-              odd Grundy values have a winning reduction!). Now let’s move to Stage 5 &amp; Stage 6 in Section 14.2.3:
-              2024–2026 SOTA, production bottleneck engineering, and our interactive lab!
+              Write all three Grundy numbers in 3-bit binary (<MathFormula tex="5=101, 3=011, 7=111" />) and XOR column
+              by column. Then check which components actually shrink when XORed with the resulting Nim-sum—remember the{' '}
+              <MathFormula tex="\operatorname{mex}" /> rule guarantees a move only when going <em>down</em>.
             </p>
           ),
         },
@@ -1040,12 +1215,26 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how parameterized structure bridges theory and systems: <strong>PACE</strong> proves exponential FPT
-              branch-and-reduce solves real-world graphs with thousands of vertices; <strong>Yannakakis/WCOJ</strong>{' '}
-              brings hypertreewidth into production SQL planners; and <strong>Thorup’s theorem</strong> explains why
-              modern structured IRs optimize register spilling so cleanly!
-            </p>
+            <>
+              <p>
+                Far from staying locked inside theory papers, parameterized algorithms quietly power some of the fastest
+                solvers and data engines built today. On the left, the annual <strong>PACE Challenge</strong> pits
+                kernelization rules, branch-and-reduce heuristics, and treewidth DP against giant real-world benchmarks—
+                from crossing minimization (2024) and <MathFormula tex="\mathbf{W[2]}" />-hard Dominating/Hitting Set
+                (2025) to phylogenetic Maximum-Agreement Forests (2026). Many industrial solvers regularly crush graphs
+                with tens of thousands of nodes once safe reduction rules strip the trivial bulk.
+              </p>
+              <p>
+                On the right, database systems and compilers exploit tiny treewidth natively. Pairwise hash joins often
+                blow up on cycles—think of a triangle query generating <MathFormula tex="\Theta(N^2)" /> temporary rows
+                just to emit <MathFormula tex="O(N)" /> final answers. Combining <strong>Yannakakis</strong> semijoin
+                passes (engineered without constant-factor regret in VLDB 2025’s <em>Shredded Yannakakis</em>) with{' '}
+                <strong>Worst-Case Optimal Joins</strong> on cyclic tree-decomposition bags eliminates that quadratic
+                intermediate cliff. Meanwhile, Thorup’s theorem proves that structured <code>if</code>/<code>while</code>{' '}
+                control-flow graphs have treewidth at most 6, giving compilers a structural fast lane for exact register
+                allocation.
+              </p>
+            </>
           ),
           references: [
             {
@@ -1152,10 +1341,30 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              With the production diagnostics in place, step into the interactive{' '}
-              <strong>FPT Kernelization, Treewidth DP &amp; Sprague–Grundy Lab</strong> on the next slide!
-            </p>
+            <>
+              <p>
+                When a production service suddenly blows past its latency or memory budget on a graph or combinatorial
+                problem, pause before reaching for an approximate heuristic or a bigger machine. Use the three-lane
+                triage diagram above to probe for a hidden small parameter first. Is a multi-way SQL join spilling
+                quadratic intermediates? Check whether the query hypergraph is acyclic or has tiny fractional
+                hypertreewidth, and push semijoin filtering through Yannakakis or WCOJ.
+              </p>
+              <p>
+                Are you searching for a minimal rollback across 150,000 feature flags or CI rules where only a handful
+                are broken? Run linear-time Buss, Crown, or unit-propagation kernelization before calling either a
+                custom <MathFormula tex="1.2738^k" /> search or an off-the-shelf SAT/ILP solver—stripping 90% of dead
+                constraints upfront is often the single highest-leverage optimization in production. And if a game or
+                puzzle splits into independent regions, cache <MathFormula tex="\operatorname{mex}" /> Grundy numbers
+                per region and XOR them instead of searching the Cartesian product.
+              </p>
+              <p>
+                Finally, guard against <strong>parameter drift</strong>. Instrument telemetry for remaining kernel
+                size, estimated treewidth via <code>min-fill</code>, and maximum coupled component size—and wire an
+                automatic fallback to approximation (Chapters 12–13) if <MathFormula tex="k" /> or{' '}
+                <MathFormula tex="\mathrm{tw}" /> ever crosses your safe latency budget. Next, test every idea hands-on
+                in our interactive lab!
+              </p>
+            </>
           ),
         },
         {
@@ -1170,10 +1379,12 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
           visual: <FptTreewidthGamesLab />,
           notes: (
             <p>
-              Commit your prediction at <strong>Step 0 (Predict)</strong> for each preset before advancing to{' '}
-              <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain &amp; Verify)</strong>. Toggle
-              between <strong>Mode A (FPT, Kernels &amp; Treewidth)</strong> and{' '}
-              <strong>Mode B (N/P, Sprague–Grundy &amp; PSPACE)</strong>.
+              Switch between <strong>Mode A (FPT, Kernels &amp; Treewidth)</strong> and{' '}
+              <strong>Mode B (N/P, Sprague–Grundy &amp; PSPACE)</strong> and try all six presets. At{' '}
+              <strong>Step 0 (Predict)</strong>, commit to an answer before peeking. Advance to{' '}
+              <strong>Step 1 (Observe Trace)</strong> to watch Buss/Crown reductions, rainbow DP masks, treewidth
+              cliffs, subtraction tables, and Nim XOR-sums unfold, then check <strong>Step 2 (Explain &amp; Verify)</strong>{' '}
+              to compare your intuition against the exact invariant.
             </p>
           ),
         },
@@ -1217,11 +1428,10 @@ export const treewidthCombinatorialGamesAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              This concludes Chapter 14 (Parameterized Complexity, Kernelization, Treewidth &amp; Combinatorial Games).
-              Next, Chapter 15 dives into formal Complexity Theory: Hierarchies, Space Bounds,{' '}
-              <MathFormula tex="\mathbf{PH}" />, <MathFormula tex="\mathbf{IP}=\mathbf{PSPACE}" />,{' '}
-              <MathFormula tex="\mathbf{PCP}" />, and Fine-Grained <MathFormula tex="\mathrm{ETH}/\mathrm{SETH}" />{' '}
-              lower bounds!
+              Match each of the three engineering scenarios to the exact structural assumption it satisfies: acyclicity
+              in SQL joins, a tiny conflict budget <MathFormula tex="k \le 8" />, and independent normal-play impartial
+              sub-boards. Notice which distractors trigger hidden blowups like tower-of-2 constants or{' '}
+              <MathFormula tex="\mathbf{W[1]}" /> hardness.
             </p>
           ),
         },

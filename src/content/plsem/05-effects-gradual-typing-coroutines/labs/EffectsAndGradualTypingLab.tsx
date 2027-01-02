@@ -116,7 +116,7 @@ apply_inc(f, 41)`,
   'gradual-erasure-unsound': {
     id: 'gradual-erasure-unsound',
     shortLabel: '3. Unsound Erasure (TS)',
-    title: 'Structural Type Erasure: TypeScript `any` Escape Hatch',
+    title: 'Structural Type Erasure: TypeScript any Escape Hatch',
     modelTag: 'TypeScript / Python · Zero Wrapper Tax',
     codeSnippet: `// Unsound compatibility boundary via \`any\`
 function parseCount(raw: any): number { return raw; }
@@ -141,7 +141,7 @@ const total = n + 10; // Emitted JS has zero runtime checks!`,
   'rust-stackless-fsm': {
     id: 'rust-stackless-fsm',
     shortLabel: '4. Stackless Async FSM',
-    title: 'Stackless Coroutine: Rust `async fn` Finite-State Machine (FSM)',
+    title: 'Stackless Coroutine: Rust async fn Finite-State Machine (FSM)',
     modelTag: 'Rust Future::poll · Zero-Stack Suspend',
     codeSnippet: `async fn fetch_sum(sock: &Socket) -> i32 {
   let a = sock.read().await; // Yield point 0

@@ -107,25 +107,25 @@ const PRESETS: Record<PresetId, LinkPreset> = {
     title: 'Dynamic Linking: Lazy PLT Binding vs. -fno-plt + RELRO',
     specLine: 'call printf@PLT  vs.  call *printf@GOTPCREL(%rip)',
     question:
-      'On the 1st call to `printf()` in a dynamically linked ELF binary with lazy binding, where does `jmp *printf@GOT(%rip)` land?',
+      'On the 1st call to printf() in a dynamically linked ELF binary with lazy binding, where does jmp *printf@GOT(%rip) land?',
     options: [
       {
         id: 'plt0-resolver',
-        label: 'Back into the PLT stub -> `_dl_runtime_resolve`, which patches `.got.plt` for future calls',
+        label: 'Back into the PLT stub -> _dl_runtime_resolve, which patches .got.plt for future calls',
       },
       {
         id: 'direct-libc',
-        label: 'Directly into `libc.so` `printf` because the static linker pre-fills ASLR addresses',
+        label: 'Directly into libc.so printf because the static linker pre-fills ASLR addresses',
       },
       {
         id: 'kernel-trap',
-        label: 'Raises `SIGSEGV` so the Linux kernel patches `.text` instructions in-place',
+        label: 'Raises SIGSEGV so the Linux kernel patches .text instructions in-place',
       },
     ],
     correctOptionId: 'plt0-resolver',
     steps: [
       {
-        ruleBadge: 'Step 0 · Predict initial state of .got.plt slot before first call',
+        ruleBadge: 'Step 0 · Predict initial .got.plt slot before first call',
         leftTitle: 'SHARED LIBRARY CALL PATH',
         boxes: [
           { id: 'caller', label: '.text: call', sub: 'printf@PLT', x: 32, y: 54, w: 128, tone: 'accent' },
@@ -150,10 +150,10 @@ const PRESETS: Record<PresetId, LinkPreset> = {
           '          pushq $reloc_idx       ; -> jumps to PLT[0] -> ld.so',
         ],
         summary:
-          'Predict first! Because `.text` is read-only and `libc.so` moves under ASLR, `call printf` cannot patch `.text`. How does the first call resolve `printf`?',
+          'Predict first! Because .text is read-only and libc.so moves under ASLR, call printf cannot patch .text. How does the first call resolve printf?',
       },
       {
-        ruleBadge: 'Step 1 · Call #1 enters PLT -> pushes reloc_idx -> _dl_runtime_resolve',
+        ruleBadge: 'Step 1 · Call #1 enters PLT -> _dl_runtime_resolve',
         leftTitle: 'CALL #1: LAZY RESOLVER SLOW PATH',
         boxes: [
           { id: 'plt', label: '.plt stub', sub: 'push $3; jmp PLT0', x: 32, y: 54, w: 138, tone: 'warn' },
@@ -179,11 +179,11 @@ const PRESETS: Record<PresetId, LinkPreset> = {
           '// and tail-jumps to libc printf!',
         ],
         summary:
-          'On the first invocation, the PLT stub falls through to `_dl_runtime_resolve`, which resolves `"printf"` and overwrites `.got.plt[3]` with the true ASLR address.',
+          'On the first invocation, the PLT stub falls through to _dl_runtime_resolve, which resolves "printf" and overwrites .got.plt[3] with the true ASLR address.',
         bannerTone: 'warn',
       },
       {
-        ruleBadge: 'Step 2 · Call #2 takes 1 indirect jump via patched .got.plt[3]',
+        ruleBadge: 'Step 2 · Call #2 takes 1 indirect jump via .got.plt[3]',
         leftTitle: 'CALL #2: WARM PLT FAST PATH (2 JUMPS)',
         boxes: [
           { id: 'caller', label: '.text: call', sub: 'printf@PLT', x: 32, y: 54, w: 128, tone: 'accent' },
@@ -201,18 +201,18 @@ const PRESETS: Record<PresetId, LinkPreset> = {
           { key: 'Control Flow', value: 'call PLT -> indirect jmp *GOT (2 hops)', tone: 'warn' },
           { key: 'I-Cache / BTB', value: 'Extra 16B PLT stub + extra BTB entry', tone: 'warn' },
           { key: 'Lazy GOT', value: 'Still writable at runtime unless BIND_NOW', tone: 'danger' },
-          { key: 'Modern Fix', value: 'Use `-fno-plt` + `-Wl,-z,relro,-z,now`', tone: 'ok' },
+          { key: 'Modern Fix', value: 'Use -fno-plt + -Wl,-z,relro,-z,now', tone: 'ok' },
         ],
         codeLines: [
           '// Warm call still hops through the PLT trampoline:',
           '// call printf@PLT -> jmp *GOT[3](%rip) -> libc::printf',
-          '// Two branch predictor entries consumed per external function!',
+          '// Two branch predictor entries consumed per external fn!',
         ],
         summary:
-          'Even after lazy resolution, every PLT call pays an extra direct jump into the `.plt` stub before the indirect jump through `.got.plt`.',
+          'Even after lazy resolution, every PLT call pays an extra direct jump into the .plt stub before the indirect jump through .got.plt.',
       },
       {
-        ruleBadge: 'Step 3 · -fno-plt + Full RELRO: 1 indirect call + Read-Only GOT!',
+        ruleBadge: 'Step 3 · -fno-plt + Full RELRO: 1-hop call + RO GOT!',
         leftTitle: '-fno-plt + FULL RELRO (BIND_NOW)',
         boxes: [
           { id: 'caller', label: '.text: call', sub: '*printf@GOTPCREL', x: 28, y: 66, w: 148, tone: 'ok' },
@@ -225,21 +225,22 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         ],
         rightTitle: '-fno-plt + RELRO WINS',
         rows: [
-          { key: 'Instruction', value: '`call *printf@GOTPCREL(%rip)` (1 hop)', tone: 'ok' },
+          { key: 'Instruction', value: 'call *printf@GOTPCREL(%rip) (1 hop)', tone: 'ok' },
           { key: 'PLT Stub', value: 'Eliminated (saves .plt size & BTB slots)', tone: 'ok' },
-          { key: 'Full RELRO', value: 'ld.so binds at startup, then `mprotect RO`', tone: 'ok' },
-          { key: 'Trade-off', value: 'Slightly slower process startup if 10K+ syms', tone: 'warn' },
+          { key: 'Full RELRO', value: 'ld.so binds at startup, then mprotect RO', tone: 'ok' },
+          { key: 'Trade-off', value: 'Slightly slower startup if 10K+ symbols', tone: 'warn' },
         ],
         codeLines: [
           'clang -O2 -fPIC -fno-plt -Wl,-z,relro,-z,now app.c -o app',
-          '// Result: 1-hop `call *GOT(%rip)`, zero PLT stubs, RO GOT!',
+          '// Result: 1-hop call *GOT(%rip), zero PLT stubs, RO GOT!',
         ],
         summary:
-          '`-fno-plt` removes the PLT trampoline via a single memory-indirect `call *printf@GOTPCREL(%rip)`, and Full RELRO hardens the GOT as read-only before `main()` runs.',
+          '-fno-plt removes the PLT trampoline via a single memory-indirect call *printf@GOTPCREL(%rip), and Full RELRO hardens the GOT as read-only before main() runs.',
         bannerTone: 'ok',
       },
     ],
-    verdict: 'Lazy PLT binding uses `.got.plt` initially pointing back to the PLT stub to invoke `_dl_runtime_resolve`; `-fno-plt` + Full RELRO drops the PLT hop and locks the GOT read-only.',
+    verdict:
+      'Lazy PLT binding uses .got.plt initially pointing back to the PLT stub to invoke _dl_runtime_resolve; -fno-plt + Full RELRO drops the PLT hop and locks the GOT read-only.',
   },
   'gc-sections-comdat': {
     id: 'gc-sections-comdat',
@@ -247,25 +248,25 @@ const PRESETS: Record<PresetId, LinkPreset> = {
     title: 'Dead-Section GC, COMDAT Deduplication & lld/mold Parallel Link',
     specLine: '-ffunction-sections -Wl,--gc-sections  +  SHT_GROUP COMDAT',
     question:
-      'Why does `-Wl,--gc-sections` fail to strip an unused helper function `dead_fn()` if you compile WITHOUT `-ffunction-sections`?',
+      'Why does -Wl,--gc-sections fail to strip an unused helper function dead_fn() if you compile WITHOUT -ffunction-sections?',
     options: [
       {
         id: 'whole-text-atom',
-        label: 'Without `-ffunction-sections`, all functions share one monolithic `.text` section so live `main` keeps `dead_fn` alive',
+        label: 'Without -ffunction-sections, all functions share one monolithic .text section so live main keeps dead_fn alive',
       },
       {
         id: 'comdat-pins',
-        label: 'Every static function automatically enters a `COMDAT` group pinned by `_start`',
+        label: 'Every static function automatically enters a COMDAT group pinned by _start',
       },
       {
         id: 'lld-disables',
-        label: '`lld` and `mold` ignore `--gc-sections` during parallel symbol resolution',
+        label: 'lld and mold ignore --gc-sections during parallel symbol resolution',
       },
     ],
     correctOptionId: 'whole-text-atom',
     steps: [
       {
-        ruleBadge: 'Step 0 · Monolithic .text vs. per-function sections + COMDAT groups',
+        ruleBadge: 'Step 0 · Monolithic .text vs. per-function sections',
         leftTitle: 'INPUT OBJECT SECTIONS (a.o & b.o)',
         boxes: [
           { id: 'main', label: '.text.main', sub: 'Root (_start)', x: 28, y: 54, w: 142, tone: 'ok' },
@@ -279,20 +280,20 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         rightTitle: 'SECTION GC GRAPH UNIT',
         rows: [
           { key: 'GC Atom', value: 'ELF Section (not symbol!)', tone: 'accent' },
-          { key: 'Without Flag', value: '1 giant `.text` per `.o` file', tone: 'danger' },
-          { key: 'With Flag', value: '`-ffunction-sections` -> `.text.<fn>`', tone: 'ok' },
+          { key: 'Without Flag', value: '1 giant .text per .o file', tone: 'danger' },
+          { key: 'With Flag', value: '-ffunction-sections -> .text.<fn>', tone: 'ok' },
           { key: 'COMDAT', value: 'Duplicate template instantiations', tone: 'warn' },
         ],
         codeLines: [
           '// Compile with: -ffunction-sections -fdata-sections',
-          '// Every function gets its own ELF section (.text.main, .text.dead_fn)',
+          '// Each function gets its own section (.text.main, .text.dead_fn)',
           '// C++ templates emit SHT_GROUP (COMDAT) signature sections.',
         ],
         summary:
-          'Predict first! Linker GC operates at the granularity of ELF sections, not individual symbols inside a merged `.text`.',
+          'Predict first! Linker GC operates at the granularity of ELF sections, not individual symbols inside a merged .text.',
       },
       {
-        ruleBadge: 'Step 1 · COMDAT / ODR Deduplication drops duplicate template groups',
+        ruleBadge: 'Step 1 · COMDAT / ODR drops duplicate template groups',
         leftTitle: 'COMDAT DEDUP (KEEP FIRST, DROP DUPS)',
         boxes: [
           { id: 'main', label: '.text.main', sub: 'Root live', x: 28, y: 54, w: 142, tone: 'ok' },
@@ -311,15 +312,15 @@ const PRESETS: Record<PresetId, LinkPreset> = {
           { key: 'Next Step', value: 'Mark-Sweep GC from entry roots', tone: 'ok' },
         ],
         codeLines: [
-          '// Linker sees group signature `_ZN3VecIiE4pushEi`:',
+          '// Linker sees group signature _ZN3VecIiE4pushEi:',
           '// Keeps a.o copy, discards b.o copy, redirects relocs.',
           '// WARNING: Silent miscompile if ODR definitions differed!',
         ],
         summary:
-          'COMDAT deduplication merges identical C++ template/inline instantiations across `.o` files—assuming the One Definition Rule (ODR) holds.',
+          'COMDAT deduplication merges identical C++ template/inline instantiations across .o files—assuming the One Definition Rule (ODR) holds.',
       },
       {
-        ruleBadge: 'Step 2 · Mark-Sweep Reachability from `_start` & exported dynamic symbols',
+        ruleBadge: 'Step 2 · Mark-Sweep GC from _start & exported symbols',
         leftTitle: 'MARK-SWEEP REACHABILITY GRAPH',
         boxes: [
           { id: 'root', label: '_start / main', sub: 'MARKED LIVE', x: 28, y: 54, w: 142, tone: 'ok' },
@@ -332,19 +333,19 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         rightTitle: 'GC-SECTIONS EDGE CASES',
         rows: [
           { key: 'Roots', value: '_start, .init_array, --export-dynamic', tone: 'accent' },
-          { key: 'Reachable', value: 'BFS/DFS along `.rela.*` section edges', tone: 'ok' },
-          { key: 'Swept', value: '`.text.dead_fn` + its `.eh_frame` FDE!', tone: 'ok' },
-          { key: 'Trap', value: 'Missing `SHF_GNU_RETAIN` can drop custom hooks', tone: 'warn' },
+          { key: 'Reachable', value: 'BFS/DFS along .rela.* section edges', tone: 'ok' },
+          { key: 'Swept', value: '.text.dead_fn + its .eh_frame FDE!', tone: 'ok' },
+          { key: 'Trap', value: 'Missing SHF_GNU_RETAIN can drop custom hooks', tone: 'warn' },
         ],
         codeLines: [
           'ld.lld --gc-sections --print-gc-sections a.o b.o -o app',
           '// removing unused section a.o:(.text.dead_fn)',
         ],
         summary:
-          'Mark-sweep traces relocation edges from `_start` and `.init_array` roots, discarding unreachable `.text.*` sections and shrinking final binary size.',
+          'Mark-sweep traces relocation edges from _start and .init_array roots, discarding unreachable .text.* sections and shrinking final binary size.',
       },
       {
-        ruleBadge: 'Step 3 · Parallel Linkers (lld / mold): Concurrent Tables & Parallel Relocs',
+        ruleBadge: 'Step 3 · lld / mold: Concurrent Maps & Parallel Relocs',
         leftTitle: 'MOLD / LLD PARALLEL LINK ARCHITECTURE',
         boxes: [
           { id: 'parse', label: 'Parallel Parse', sub: 'All .o in T threads', x: 26, y: 54, w: 146, tone: 'accent' },
@@ -360,18 +361,20 @@ const PRESETS: Record<PresetId, LinkPreset> = {
           { key: 'GNU ld.bfd', value: 'Single-threaded, ~18s on 2 GiB binary', tone: 'danger' },
           { key: 'LLVM lld', value: 'Parallel sections/relocs, ~2.8s', tone: 'accent' },
           { key: 'mold', value: 'Lock-free concurrent map + CoW, ~0.8s', tone: 'ok' },
-          { key: 'ICF Bonus', value: '`--icf=safe` folds identical machine code', tone: 'ok' },
+          { key: 'ICF Bonus', value: '--icf=safe folds identical machine code', tone: 'ok' },
         ],
         codeLines: [
-          'clang++ -fuse-ld=mold -ffunction-sections -Wl,--gc-sections -Wl,--icf=safe ...',
-          '// Fast parallel link + dead-section GC + Identical Code Folding!',
+          'clang++ -fuse-ld=mold -ffunction-sections \\',
+          '  -Wl,--gc-sections -Wl,--icf=safe a.o b.o -o app',
+          '// Parallel link + dead-section GC + Identical Code Folding!',
         ],
         summary:
-          'Parallel linkers like `lld` and `mold` replace serial symbol resolution with concurrent hash tables and multi-threaded relocation patching—slashing link times by 5–20x.',
+          'Parallel linkers like lld and mold replace serial symbol resolution with concurrent hash tables and multi-threaded relocation patching—slashing link times by 5–20x.',
         bannerTone: 'ok',
       },
     ],
-    verdict: 'Linker `--gc-sections` works per ELF section: without `-ffunction-sections`, live functions in `.text` pin dead neighbors.',
+    verdict:
+      'Linker --gc-sections works per ELF section: without -ffunction-sections, live functions in .text pin dead neighbors.',
   },
   'ehframe-lsda-unwind': {
     id: 'ehframe-lsda-unwind',
@@ -379,15 +382,15 @@ const PRESETS: Record<PresetId, LinkPreset> = {
     title: 'Itanium C++ ABI Two-Phase Unwinding & .eh_frame Cost',
     specLine: 'throw Err{};  ->  _Unwind_RaiseException (Phase 1 Search + Phase 2 Cleanup)',
     question:
-      'Why does C++ "zero-cost" exception handling execute zero extra instructions on the `try` non-throw path, yet inflate binary size and take microseconds when thrown?',
+      'Why does C++ zero-cost exception handling execute zero extra instructions on the try non-throw path, yet inflate binary size and take microseconds when thrown?',
     options: [
       {
         id: 'pc-tables-dwarf',
-        label: 'PC-to-stack/handler maps sit off-line in `.eh_frame` + LSDA; throwing binary-searches FDEs and interprets DWARF CFI twice',
+        label: 'PC-to-stack/handler maps sit off-line in .eh_frame + LSDA; throwing binary-searches FDEs and interprets DWARF CFI twice',
       },
       {
         id: 'setjmp-longjmp',
-        label: 'The compiler inserts `setjmp` buffers on every `try` entry and `longjmp` on `throw`',
+        label: 'The compiler inserts setjmp buffers on every try entry and longjmp on throw',
       },
       {
         id: 'eh-free-throw',
@@ -397,7 +400,7 @@ const PRESETS: Record<PresetId, LinkPreset> = {
     correctOptionId: 'pc-tables-dwarf',
     steps: [
       {
-        ruleBadge: 'Step 0 · Happy path inside `try { work(); }` executes zero setup ops',
+        ruleBadge: 'Step 0 · Happy path in try executes zero setup ops',
         leftTitle: 'RUNTIME CODE vs. OFFLINE TABLES',
         boxes: [
           { id: 'txt', label: '.text: work()', sub: '0 try-enter instrs!', x: 28, y: 54, w: 146, tone: 'ok' },
@@ -410,10 +413,10 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         ],
         rightTitle: 'TABLE LAYOUT (10-25% BLOAT)',
         rows: [
-          { key: 'Happy Path', value: '0 extra instructions on `try` entry', tone: 'ok' },
+          { key: 'Happy Path', value: '0 extra instructions on try entry', tone: 'ok' },
           { key: '.eh_frame', value: 'DWARF CFI bytecode restoring SP & callee regs', tone: 'accent' },
           { key: 'LSDA', value: 'Call-site table -> Landing Pad + TypeInfo', tone: 'warn' },
-          { key: 'Predict', value: 'What happens during `throw Err{}`?', tone: 'purple' },
+          { key: 'Predict', value: 'What happens during throw Err{}?', tone: 'purple' },
         ],
         codeLines: [
           'void outer() { try { mid(); } catch (Err &e) { handle(e); } }',
@@ -421,10 +424,10 @@ const PRESETS: Record<PresetId, LinkPreset> = {
           'void inner() { throw Err{}; }      // -> __cxa_throw()',
         ],
         summary:
-          'Predict first! The happy path pays zero runtime instructions on `try` entry because all frame-unwinding metadata lives off-line in `.eh_frame` and LSDA.',
+          'Predict first! The happy path pays zero runtime instructions on try entry because all frame-unwinding metadata lives off-line in .eh_frame and LSDA.',
       },
       {
-        ruleBadge: 'Step 1 · Phase 1 (Search): Find matching `catch` without running destructors',
+        ruleBadge: 'Step 1 · Phase 1 (Search): Find catch read-only',
         leftTitle: 'PHASE 1: SEARCH STACK (READ-ONLY)',
         boxes: [
           { id: 'f1', label: 'inner() FDE', sub: 'No catch -> step up', x: 28, y: 54, w: 146, tone: 'warn' },
@@ -439,19 +442,19 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         rows: [
           { key: 'Binary Search', value: 'Finds FDE for each return PC in .eh_frame', tone: 'warn' },
           { key: 'DWARF Eval', value: 'Interprets CFI bytecode to virtualize regs', tone: 'warn' },
-          { key: 'Personality', value: '`__gxx_personality_v0` checks LSDA types', tone: 'accent' },
-          { key: 'No Catch?', value: 'Calls `std::terminate()` BEFORE destructors!', tone: 'danger' },
+          { key: 'Personality', value: '__gxx_personality_v0 checks LSDA types', tone: 'accent' },
+          { key: 'No Catch?', value: 'Calls std::terminate() BEFORE destructors!', tone: 'danger' },
         ],
         codeLines: [
-          '// Phase 1 inspects frames top-down without modifying stack:',
-          '// inner: no handler -> mid: cleanup-only (continue) -> outer: catch(Err) MATCH!',
+          '// Phase 1 inspects frames top-down (read-only):',
+          '// inner: none -> mid: cleanup -> outer: catch(Err) MATCH!',
           '// Records target frame SP & stops Phase 1.',
         ],
         summary:
-          'Phase 1 walks frames non-destructively to confirm a matching `catch` exists (preserving crash state for `std::terminate` if uncaught!).',
+          'Phase 1 walks frames non-destructively to confirm a matching catch exists (preserving crash state for std::terminate if uncaught!).',
       },
       {
-        ruleBadge: 'Step 2 · Phase 2 (Cleanup): Re-walk stack executing destructors -> catch pad',
+        ruleBadge: 'Step 2 · Phase 2 (Cleanup): Run destructors -> catch',
         leftTitle: 'PHASE 2: CLEANUP & LANDING PADS',
         boxes: [
           { id: 'f1', label: 'inner() frame', sub: 'Popped', x: 28, y: 54, w: 138, tone: 'neutral' },
@@ -465,20 +468,20 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         rightTitle: 'WHY THROW COSTS MICROSECONDS',
         rows: [
           { key: '2x Stack Walk', value: 'Phase 1 Search + Phase 2 Cleanup', tone: 'danger' },
-          { key: 'Global Lock', value: '`dl_iterate_phdr` lock in older glibc!', tone: 'danger' },
+          { key: 'Global Lock', value: 'dl_iterate_phdr lock in older glibc!', tone: 'danger' },
           { key: 'Cold Cache', value: '.eh_frame pages faulted from disk/DRAM', tone: 'warn' },
-          { key: 'Total Latency', value: '~1,500 - 10,000 ns per `throw`!', tone: 'danger' },
+          { key: 'Total Latency', value: '~1,500 - 10,000 ns per throw!', tone: 'danger' },
         ],
         codeLines: [
-          '// Phase 2 jumps to mid()\'s landing pad -> ~Guard() runs,',
-          '// then calls `_Unwind_Resume` to reach outer()\'s catch block!',
+          '// Phase 2 jumps to mid() landing pad -> ~Guard() runs,',
+          '// then calls _Unwind_Resume to reach outer() catch block!',
         ],
         summary:
-          'Phase 2 re-walks frames from `throw` down to `outer()`, restoring callee-saved registers and transferring control to each `~Guard()` cleanup landing pad.',
+          'Phase 2 re-walks frames from throw down to outer(), restoring callee-saved registers and transferring control to each ~Guard() cleanup landing pad.',
         bannerTone: 'warn',
       },
       {
-        ruleBadge: 'Step 3 · Production Trade-off: -fno-exceptions vs. SFrame Unwinding',
+        ruleBadge: 'Step 3 · Trade-off: -fno-exceptions vs. SFrame Unwind',
         leftTitle: 'UNWIND BLOAT VS. -fno-exceptions / SFRAME',
         boxes: [
           { id: 'cpp', label: 'C++ Exceptions', sub: '+15% .eh_frame+LSDA', x: 28, y: 54, w: 148, tone: 'warn' },
@@ -492,20 +495,21 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         rightTitle: 'STAFF DESIGN GUIDANCE',
         rows: [
           { key: '-fno-exceptions', value: 'Drops LSDA + unlocks code motion/tail calls', tone: 'ok' },
-          { key: '-fno-asynchronous', value: 'Or `-fno-unwind-tables` if no unwind/perf', tone: 'accent' },
+          { key: '-fno-asynchronous', value: 'Or -fno-unwind-tables if no unwind/perf', tone: 'accent' },
           { key: '.sframe (2024+)', value: 'Fixed-layout stack unwind without FP/DWARF', tone: 'ok' },
           { key: 'Golden Rule', value: 'Never use exceptions for expected control flow', tone: 'warn' },
         ],
         codeLines: [
           '// Hot error paths use expected<T, Err> / StatusOr<T>;',
-          '// Embedded/kernel/LLVM itself build with `-fno-exceptions`!',
+          '// Embedded/kernel/LLVM itself build with -fno-exceptions!',
         ],
         summary:
-          '"Zero-cost" means zero instructions on the happy path—at the price of `.eh_frame`/LSDA size bloat, restricted code motion, and microsecond throw latency.',
+          'Zero-cost means zero instructions on the happy path—at the price of .eh_frame/LSDA size bloat, restricted code motion, and microsecond throw latency.',
         bannerTone: 'ok',
       },
     ],
-    verdict: 'Itanium C++ ABI stores PC-to-CFA/landing-pad maps offline in `.eh_frame` + LSDA; throwing runs two stack walks interpreting DWARF CFI.',
+    verdict:
+      'Itanium C++ ABI stores PC-to-CFA/landing-pad maps offline in .eh_frame + LSDA; throwing runs two stack walks interpreting DWARF CFI.',
   },
   'corosplit-halo-cliff': {
     id: 'corosplit-halo-cliff',
@@ -513,7 +517,7 @@ const PRESETS: Record<PresetId, LinkPreset> = {
     title: 'LLVM CoroSplit State Machine & HALO Heap-Elision Cliffs',
     specLine: 'task<int> f(int x) { int y = co_await g(); co_return x + y; }',
     question:
-      'What forces LLVM `CoroSplit` to allocate the coroutine frame `{resume_fn, state, x}` on the heap via `operator new`, and when can HALO elide it?',
+      'What forces LLVM CoroSplit to allocate the coroutine frame {resume_fn, state, x} on the heap via operator new, and when can HALO elide it?',
     options: [
       {
         id: 'halo-lifetime',
@@ -521,17 +525,17 @@ const PRESETS: Record<PresetId, LinkPreset> = {
       },
       {
         id: 'os-stack',
-        label: 'C++20 stackless coroutines allocate a 2 MiB OS thread stack per `co_await`',
+        label: 'C++20 stackless coroutines allocate a 2 MiB OS thread stack per co_await',
       },
       {
         id: 'always-elided',
-        label: 'HALO elides heap allocation even when `coroutine_handle` is pushed into a global `epoll` queue',
+        label: 'HALO elides heap allocation even when coroutine_handle is pushed into a global epoll queue',
       },
     ],
     correctOptionId: 'halo-lifetime',
     steps: [
       {
-        ruleBadge: 'Step 0 · Coroutine `f(x)` suspends across `co_await`—stack frame cannot survive!',
+        ruleBadge: 'Step 0 · Coroutine suspends—ephemeral stack pops!',
         leftTitle: 'SOURCE COROUTINE BEFORE COROSPLIT',
         boxes: [
           { id: 'f', label: 'task<int> f(x)', sub: 'Live across suspend: x', x: 28, y: 54, w: 148, tone: 'accent' },
@@ -544,10 +548,10 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         ],
         rightTitle: 'STACKLESS COROUTINE PROBLEM',
         rows: [
-          { key: 'Live Across', value: '`x` is needed AFTER `co_await g()` resumes', tone: 'accent' },
-          { key: 'Caller Stack', value: '`f()` returns on suspend -> stack pops!', tone: 'danger' },
-          { key: 'LLVM Intrinsic', value: '`@llvm.coro.begin` / `@llvm.coro.suspend`', tone: 'purple' },
-          { key: 'Predict', value: 'Where does `x` live, and when is heap elided?', tone: 'warn' },
+          { key: 'Live Across', value: 'x is needed AFTER co_await g() resumes', tone: 'accent' },
+          { key: 'Caller Stack', value: 'f() returns on suspend -> stack pops!', tone: 'danger' },
+          { key: 'LLVM Intrinsic', value: '@llvm.coro.begin / @llvm.coro.suspend', tone: 'purple' },
+          { key: 'Predict', value: 'Where does x live, and when is heap elided?', tone: 'warn' },
         ],
         codeLines: [
           'task<int> f(int x) {',
@@ -556,10 +560,10 @@ const PRESETS: Record<PresetId, LinkPreset> = {
           '}',
         ],
         summary:
-          'Predict first! Because a stackless coroutine returns to its caller when suspending, variables live across `co_await` cannot remain on `f()`\'s ephemeral stack frame.',
+          "Predict first! Because a stackless coroutine returns to its caller when suspending, variables live across co_await cannot remain on f()'s ephemeral stack frame.",
       },
       {
-        ruleBadge: 'Step 1 · LLVM CoroSplit outlines `f.resume()` + builds state struct',
+        ruleBadge: 'Step 1 · CoroSplit outlines f.resume() + state struct',
         leftTitle: 'COROSPLIT STATE MACHINE LOWERING',
         boxes: [
           { id: 'hdr', label: 'CoroFrame (32B)', sub: '{resume,destroy,idx,x}', x: 28, y: 54, w: 156, tone: 'accent' },
@@ -575,14 +579,16 @@ const PRESETS: Record<PresetId, LinkPreset> = {
           { key: 'Slot 0-15B', value: 'void (*resume)(frame*); void (*destroy)', tone: 'accent' },
           { key: 'Slot 16B', value: 'uint8_t suspend_idx (0, 1, ...)', tone: 'ok' },
           { key: 'Slot 20B', value: 'int x (spilled cross-suspend local)', tone: 'warn' },
-          { key: 'Default Alloc', value: '`operator new(32)` unless HALO fires!', tone: 'danger' },
+          { key: 'Default Alloc', value: 'operator new(32) unless HALO fires!', tone: 'danger' },
         ],
         codeLines: [
-          'struct f_frame { void (*resume)(void*); void (*destroy)(void*); int idx; int x; };',
-          '// Ramp f(x) runs until first suspend; f.resume() jumps to `case 1`!',
+          'struct f_frame {',
+          '  void (*resume)(void*); void (*destroy)(void*);',
+          '  int idx; int x;  // ramp inits; resume jumps to case 1!',
+          '};',
         ],
         summary:
-          '`LLVM CoroSplit` splits `f()` into a Ramp function, a `f.resume()` switch state machine, and a compact frame struct holding cross-suspend locals (`x`).',
+          'LLVM CoroSplit splits f() into a Ramp function, a f.resume() switch state machine, and a compact frame struct holding cross-suspend locals (x).',
       },
       {
         ruleBadge: 'Step 2 · HALO Success vs. Heap-Elision Cliff',
@@ -600,20 +606,20 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         rows: [
           { key: 'HALO Fires', value: 'Caller inlines Ramp + proves destroy before ret', tone: 'ok' },
           { key: 'Cliff #1', value: 'No inlining (separate TU without ThinLTO)', tone: 'danger' },
-          { key: 'Cliff #2', value: 'Storing `task` in `std::vector` or epoll queue', tone: 'danger' },
-          { key: 'Cliff #3', value: 'Loop creating `N` tasks -> dynamic lifetime!', tone: 'warn' },
+          { key: 'Cliff #2', value: 'Storing task in std::vector or epoll queue', tone: 'danger' },
+          { key: 'Cliff #3', value: 'Loop creating N tasks -> dynamic lifetime!', tone: 'warn' },
         ],
         codeLines: [
-          '// HALO succeeds: int r = sync_wait(f(5));  // frame = stack alloca!',
-          '// HALO FAILS:   tasks.push_back(f(5));    // escapes -> operator new!',
+          '// HALO succeeds: int r = sync_wait(f(5));  // stack alloca!',
+          '// HALO FAILS:   tasks.push_back(f(5));    // operator new!',
         ],
         summary:
-          'HALO replaces `coro.alloc` with a caller stack `alloca` ONLY when the ramp is inlined and escape analysis proves `coro.destroy` completes before the caller returns!',
+          'HALO replaces coro.alloc with a caller stack alloca ONLY when the ramp is inlined and escape analysis proves coro.destroy completes before the caller returns!',
         bannerTone: 'warn',
       },
       {
-        ruleBadge: 'Step 3 · Symmetric Transfer (musttail): O(1) Stack Across Chained co_awaits',
-        leftTitle: 'SYMMETRIC TRANSFER (`musttail` RETURN)',
+        ruleBadge: 'Step 3 · Symmetric Transfer (musttail): O(1) stack',
+        leftTitle: 'SYMMETRIC TRANSFER (musttail RETURN)',
         boxes: [
           { id: 'c1', label: 'coro_A.resume', sub: 'await_suspend()', x: 28, y: 66, w: 144, tone: 'accent' },
           { id: 'c2', label: 'coro_B.resume', sub: 'musttail jmp!', x: 208, y: 66, w: 144, tone: 'ok' },
@@ -626,21 +632,22 @@ const PRESETS: Record<PresetId, LinkPreset> = {
         rightTitle: 'WHY SYMMETRIC TRANSFER MATTERS',
         rows: [
           { key: 'Naive Resume', value: 'A calls B.resume() -> B calls A -> stack O(N)!', tone: 'danger' },
-          { key: 'Sym Transfer', value: 'Returns `coroutine_handle<>` -> `jmp` tailcall', tone: 'ok' },
+          { key: 'Sym Transfer', value: 'Returns coroutine_handle<> -> jmp tailcall', tone: 'ok' },
           { key: 'Stack Depth', value: 'Constant O(1) even for 1,000,000 hops', tone: 'ok' },
-          { key: 'ABI Guard', value: 'All `.resume()` share uniform `void(void*)` ABI', tone: 'accent' },
+          { key: 'ABI Guard', value: 'All .resume() share uniform void(void*) ABI', tone: 'accent' },
         ],
         codeLines: [
-          'std::coroutine_handle<> await_suspend(std::coroutine_handle<> h) noexcept {',
-          '  return next_coro; // Lowered to `musttail call next.resume` (jmp)!',
+          'coroutine_handle<> await_suspend(coroutine_handle<> h) {',
+          '  return next_coro; // lowered to musttail jmp next.resume!',
           '}',
         ],
         summary:
-          'Symmetric transfer lets `await_suspend` return the next `coroutine_handle<>` so LLVM emits a `musttail` jump—eliminating recursive stack overflow across chained `co_await` loops.',
+          'Symmetric transfer lets await_suspend return the next coroutine_handle<> so LLVM emits a musttail jump—eliminating recursive stack overflow across chained co_await loops.',
         bannerTone: 'ok',
       },
     ],
-    verdict: 'LLVM `CoroSplit` turns coroutines into `{resume, destroy, idx, locals}` frames; HALO elides heap `new` when local & inlined, and symmetric transfer uses `musttail` jumps for O(1) stack.',
+    verdict:
+      'LLVM CoroSplit turns coroutines into {resume, destroy, idx, locals} frames; HALO elides heap new when local & inlined, and symmetric transfer uses musttail jumps for O(1) stack.',
   },
 };
 
@@ -817,6 +824,7 @@ export function LinkingCoroLoweringLab() {
                   : 'var(--accent)';
               const mx = (arr.fromX + arr.toX) / 2;
               const my = (arr.fromY + arr.toY) / 2;
+              const pillW = Math.max(58, Math.round(arr.label.length * 4.8 + 18));
               return (
                 <g key={`arr-${idx}`} className="link-lab-anim">
                   <line
@@ -829,9 +837,9 @@ export function LinkingCoroLoweringLab() {
                     markerEnd={`url(#link-lab-arr-${arr.tone})`}
                   />
                   <rect
-                    x={mx - 34}
+                    x={mx - pillW / 2}
                     y={my - 9}
-                    width={68}
+                    width={pillW}
                     height={16}
                     rx={5}
                     fill="var(--bg-elevated)"
@@ -962,8 +970,8 @@ export function LinkingCoroLoweringLab() {
               <text
                 key={`${line}-${idx}`}
                 x={410}
-                y={224 + idx * 16}
-                fontSize="8.2"
+                y={224 + idx * 15}
+                fontSize="8.1"
                 fontFamily="var(--font-mono)"
                 fill="var(--text)"
                 className="link-lab-anim"

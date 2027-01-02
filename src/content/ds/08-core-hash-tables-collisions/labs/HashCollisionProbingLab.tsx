@@ -670,12 +670,12 @@ export function HashCollisionProbingLab() {
                     x={x + boxW / 2}
                     y={boxY + 51}
                     textAnchor="middle"
-                    fontSize="9"
+                    fontSize="8.5"
                     fontFamily="var(--font-mono)"
                     fill="var(--text-muted)"
                   >
                     {cell.state === 'occupied'
-                      ? `h₁=${cell.homeIdx} · d=${cell.dist}`
+                      ? `h₁=${cell.homeIdx}, d=${cell.dist}`
                       : cell.state === 'deleted'
                       ? 'tombstone'
                       : 'free'}
@@ -685,7 +685,7 @@ export function HashCollisionProbingLab() {
             })}
 
             {/* Legend / Invariant footer inside SVG */}
-            <text x="28" y={svgH - 22} fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="28" y={svgH - 22} fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               Notation: h₁ = home slot · d = probe distance (idx − h₁) mod m · DEL = tombstone sentinel
             </text>
           </svg>

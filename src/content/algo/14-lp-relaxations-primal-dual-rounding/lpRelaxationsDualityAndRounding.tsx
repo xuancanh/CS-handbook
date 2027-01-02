@@ -23,7 +23,7 @@ const WEIGHTED_VC_LP_CODE = `def weighted_vc_lp_round(vertices, edges, weights):
 function IlpVsLpPolytopeSvg() {
   return (
     <svg
-      viewBox="0 0 840 220"
+      viewBox="0 0 840 232"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Comparison of NP-Hard Integer Linear Programming on K3 triangle versus polynomial-time Linear Programming relaxation showing the 4/3 integrality gap"
@@ -32,52 +32,80 @@ function IlpVsLpPolytopeSvg() {
         x="10"
         y="8"
         width="820"
-        height="204"
+        height="216"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
         strokeWidth="1.5"
       />
       <text x="26" y="31" fontSize="11.5" fontWeight="700" fill="var(--text)">
-        Integer Programming Hardness vs. Fractional LP Relaxation on Triangle K_3
+        Motivating Example: Cover Every Edge of Triangle K_3 at Minimum Total Vertex Cost
       </text>
 
       {/* Left: ILP */}
-      <rect x="24" y="46" width="388" height="150" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
-      <text x="40" y="68" fontSize="11" fontWeight="700" fill="var(--danger)">
-        Integer Linear Program (ILP): x_v in {'{'}0, 1{'}'} (NP-Hard)
+      <rect x="24" y="44" width="388" height="166" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <text x="40" y="65" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+        Integer Program (ILP): x_v in {'{'}0, 1{'}'} (NP-Hard)
       </text>
-      <rect x="40" y="80" width="356" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="218" y="97" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="40" y="75" width="356" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="218" y="91" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         min x_A + x_B + x_C  s.t.  x_u + x_v &gt;= 1,  x_v in {'{'}0,1{'}'}
       </text>
-      <text x="40" y="125" fontSize="9.8" fill="var(--text-secondary)">
-        Discrete lattice points only: picking 1 node leaves opposite edge uncovered.
+      {/* Mini K_3 ILP triangle */}
+      <line x1="92" y1="122" x2="58" y2="174" stroke="var(--danger)" strokeWidth="2" />
+      <line x1="92" y1="122" x2="126" y2="174" stroke="var(--danger)" strokeWidth="2" />
+      <line x1="58" y1="174" x2="126" y2="174" stroke="var(--danger)" strokeWidth="2" />
+      <circle cx="92" cy="122" r="13" fill="var(--danger)" />
+      <text x="92" y="126" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="#fff">1</text>
+      <circle cx="58" cy="174" r="13" fill="var(--danger)" />
+      <text x="58" y="178" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="#fff">1</text>
+      <circle cx="126" cy="174" r="13" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="126" y="178" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">0</text>
+
+      <text x="152" y="126" fontSize="9.2" fill="var(--text-secondary)">
+        Yes/no choices only (pick whole nodes).
       </text>
-      <text x="40" y="144" fontSize="9.8" fill="var(--text-secondary)">
-        Must pick at least 2 vertices (e.g. x_A=1, x_B=1, x_C=0): OPT_ILP = 2.
+      <text x="152" y="144" fontSize="9.2" fill="var(--text-secondary)">
+        1 node leaves the opposite edge uncovered.
       </text>
-      <text x="40" y="166" fontSize="8.5" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Disjoint discrete feasible set -&gt; NP-Hard (Karp 1972)
+      <text x="152" y="162" fontSize="9.2" fill="var(--text-secondary)">
+        Best valid cover picks 2 nodes: OPT_ILP = 2.
+      </text>
+      <text x="152" y="184" fontSize="8.4" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Hard on large graphs (Karp 1972)
       </text>
 
       {/* Right: LP */}
-      <rect x="428" y="46" width="388" height="150" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="444" y="68" fontSize="11" fontWeight="700" fill="var(--ok)">
-        LP Relaxation: x_v in [0, 1] (Poly-Time via IPM!)
+      <rect x="428" y="44" width="388" height="166" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="444" y="65" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        LP Relaxation: x_v in [0, 1] (Poly-Time Solver!)
       </text>
-      <rect x="444" y="80" width="356" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="622" y="97" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="444" y="75" width="356" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="622" y="91" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         x*_A = 0.5,  x*_B = 0.5,  x*_C = 0.5  =&gt;  OPT_LP = 1.5
       </text>
-      <text x="444" y="125" fontSize="9.8" fill="var(--text-secondary)">
-        Continuous convex polytope solved in poly time (Ellipsoid / IPM).
+      {/* Mini K_3 LP triangle */}
+      <line x1="496" y1="122" x2="462" y2="174" stroke="var(--ok)" strokeWidth="2" />
+      <line x1="496" y1="122" x2="530" y2="174" stroke="var(--ok)" strokeWidth="2" />
+      <line x1="462" y1="174" x2="530" y2="174" stroke="var(--ok)" strokeWidth="2" />
+      <circle cx="496" cy="122" r="14" fill="var(--ok)" />
+      <text x="496" y="125" textAnchor="middle" fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="#fff">0.5</text>
+      <circle cx="462" cy="174" r="14" fill="var(--ok)" />
+      <text x="462" y="177" textAnchor="middle" fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="#fff">0.5</text>
+      <circle cx="530" cy="174" r="14" fill="var(--ok)" />
+      <text x="530" y="177" textAnchor="middle" fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="#fff">0.5</text>
+
+      <text x="556" y="126" fontSize="9.2" fill="var(--text-secondary)">
+        Allow fractional &ldquo;half-picked&rdquo; nodes in [0, 1].
       </text>
-      <text x="444" y="144" fontSize="9.8" fill="var(--text-secondary)">
-        Half-integer fractional vertex cheats integer cost (1.5 &lt; 2), certifying
+      <text x="556" y="144" fontSize="9.2" fill="var(--text-secondary)">
+        Every edge sums to 0.5 + 0.5 = 1 (valid!).
       </text>
-      <text x="444" y="166" fontSize="8.5" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Lower bound OPT_LP &lt;= OPT_ILP + Integrality Gap = 2/1.5 = 4/3!
+      <text x="556" y="162" fontSize="9.2" fill="var(--text-secondary)">
+        Cheats integer cost (1.5 &lt; 2) as lower bound.
+      </text>
+      <text x="556" y="184" fontSize="8.4" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Integrality Gap = 2 / 1.5 = 4/3!
       </text>
     </svg>
   );
@@ -120,8 +148,53 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
           takeaway:
             'Relaxing x_v in {0, 1} to 0 <= x_v <= 1 transforms a discrete NP-hard search into a convex polyhedron solvable in polynomial time, supplying an explicit OPT_LP <= OPT_ILP benchmark.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <IlpVsLpPolytopeSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', borderColor: 'var(--border)' }}
+              >
+                <div
+                  style={{
+                    fontSize: '0.73rem',
+                    fontWeight: 700,
+                    color: 'var(--text)',
+                    marginBottom: '0.28rem',
+                    textTransform: 'none',
+                  }}
+                >
+                  Plain-English Vocabulary Primer (Zero External Lookup Needed)
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.22rem 0.9rem',
+                    fontSize: '0.74rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.38,
+                  }}
+                >
+                  <div>
+                    <strong>ILP:</strong> Optimization with yes/no integer variables (<MathFormula tex="x \in \{0,1\}" />).
+                  </div>
+                  <div>
+                    <strong>LP Relaxation:</strong> Drop the integer rule so <MathFormula tex="x \in [0,1]" /> can be fractional.
+                  </div>
+                  <div>
+                    <strong>Feasible Region:</strong> All variable settings that satisfy every constraint at once.
+                  </div>
+                  <div>
+                    <strong>Weak / Strong Duality:</strong> Buyer&rsquo;s cover cost vs. seller&rsquo;s valid edge prices (always <MathFormula tex="\le" />; equal at optimum).
+                  </div>
+                  <div>
+                    <strong>Integrality Gap:</strong> Worst ratio <MathFormula tex="\mathrm{OPT}_{\mathrm{ILP}} / \mathrm{OPT}_{\mathrm{LP}}" /> measuring fractional cheating.
+                  </div>
+                  <div>
+                    <strong>TUM Matrix:</strong> Every square sub-determinant lies in <MathFormula tex="\{-1, 0, +1\}" />, forcing whole-number corners.
+                  </div>
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
@@ -158,12 +231,24 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Think of LP relaxation as replacing a jagged set of discrete lattice points with a smooth convex tent
-              wrapped around them: Khachiyan’s Ellipsoid method (1979) and Karmarkar’s Interior-Point Method (1984)
-              find optimal fractional vertices in polynomial time—and modern fast solvers push huge structured LPs to
-              near-linear runtime!
-            </p>
+            <>
+              <p>
+                Suppose you want to place cameras on street intersections (vertices) so every street (edge) is watched
+                using as few cameras as possible. On a triangle of three intersections, one camera always leaves the
+                opposite street uncovered, so any yes/no solution needs two cameras. Allow &ldquo;half a camera&rdquo;
+                at each corner, however, and every street sees 0.5 + 0.5 = 1 camera for just 1.5 total!
+              </p>
+              <p>
+                That trick powers this entire chapter. Optimizing over discrete {'{'}0, 1{'}'} choices is NP-Hard, yet
+                relaxing variables to [0, 1] creates a smooth convex feasible region that polynomial-time solvers
+                handle easily. Because every valid integer answer stays feasible, OPT_LP gives a guaranteed floor
+                below OPT_ILP.
+              </p>
+              <p>
+                The integrality gap (2 / 1.5 = 4/3 here, climbing toward 2 on cliques) bounds how tightly any algorithm
+                using this LP can round. Next, we connect that floor to duality prices and Total Unimodularity.
+              </p>
+            </>
           ),
           references: [
             {
@@ -212,7 +297,7 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Total Unimodularity (`TUM`) Exactness Boundary
+                      Total Unimodularity (TUM) Exactness Boundary
                     </div>
                     <p style={{ margin: '0 0 0.45rem 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       An integer matrix <MathFormula tex="A" /> is <strong>Totally Unimodular (TUM)</strong> if every
@@ -245,11 +330,25 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how TUM explains <em>why</em> Bipartite Matching and Min-Cut sit in <MathFormula tex="\mathbf{P}" />{' '}
-              while General Graph Vertex Cover and 3-D Matching jump to <MathFormula tex="\mathbf{NP}" />-Hard:
-              orientation/bipartiteness keeps every subdeterminant in <MathFormula tex="\{-1, 0, +1\}" />!
-            </p>
+            <>
+              <p>
+                Think of LP duality as a buyer versus a seller. The primal buyer minimizes the vertex cost needed to
+                cover every edge; the dual seller assigns nonnegative prices to edges without exceeding any
+                vertex&rsquo;s weight. Weak duality says valid seller prices never exceed the buyer&rsquo;s cost,
+                giving a certified lower bound immediately.
+              </p>
+              <p>
+                Strong duality guarantees those two optima meet with zero gap. Complementary slackness then locks them
+                together: you only pay for vertices with tight incident prices, and only price edges covered tightly.
+                Section 13.2 relaxes this rule to build fast combinatorial algorithms.
+              </p>
+              <p>
+                Total Unimodularity (TUM) explains when LPs return exact integers. By Cramer&rsquo;s Rule, solving a
+                basis divides by its determinant; when every square submatrix has determinant in {'{'}-1, 0, +1{'}'},
+                fractions never appear—making bipartite matching and network flow exact. One odd triangle creates a
+                3&times;3 determinant of 2, allowing half-integral 0.5 vertices.
+              </p>
+            </>
           ),
           references: [
             {
@@ -300,8 +399,10 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
           ),
           notes: (
             <p>
-              Whenever your production ILP happens to be a bipartite matching, assignment, or min-cost network flow,
-              you get <strong>exact</strong> integer optimality for free just by running an LP or flow solver!
+              Ask two separate questions before choosing an answer. First, does either graph contain odd cycles that
+              break Total Unimodularity? Second, remember what Strong Duality actually equates: it matches the primal
+              LP optimum to the dual LP optimum—it does not by itself force fractional LP values to equal the integer
+              optimum.
             </p>
           ),
         },
@@ -336,7 +437,19 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
           takeaway:
             'Rounding every variable with x*_v >= 1/2 preserves feasibility on every edge (since x*_u + x*_v >= 1) and scales each vertex cost by at most 2, yielding a 2-approximation for Weighted Vertex Cover.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.72rem', background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                  <strong style={{ color: 'var(--accent)' }}>Plain-English Rule (Threshold Rounding):</strong> Once the LP
+                  gives each vertex a fraction <MathFormula tex="x_v^* \in [0, 1]" />, simply round every node with{' '}
+                  <MathFormula tex="x_v^* \ge 1/2" /> up to <strong>1</strong> and the rest down to <strong>0</strong>.
+                  (On a weighted star with center weight 100 and leaves weight 1, greedy maximal matching can pick the
+                  heavy center first and pay 100 instead of 1 per leaf—whereas LP rounding pays at most 2&times; optimal!)
+                </p>
+              </div>
               <CodeWalkthrough
                 title="2-Approximation for Weighted Vertex Cover via Threshold Rounding"
                 filename="weighted_vc_lp_round.py"
@@ -396,17 +509,31 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
                   },
                 ]}
               />
-            </div>
-          ),
-          notes: (
-            <>
               <Callout kind="invariant" title="Nemhauser–Trotter Kernelization Persistence">
                 In fact, Nemhauser &amp; Trotter (1975) proved something even stronger: if <MathFormula tex="x^*" /> is
                 an optimal basic LP solution in <MathFormula tex="\{0, 1/2, 1\}^n" />, then there exists an{' '}
                 <strong>exact optimal integer cover</strong> <MathFormula tex="S^*" /> containing all{' '}
-                <MathFormula tex="x_v^* = 1" /> vertices and excluding all <MathFormula tex="x_v^* = 0" /> vertices! This
-                reduces exact fixed-parameter Weighted Vertex Cover to only the <MathFormula tex="x_v^* = 1/2" /> core!
+                <MathFormula tex="x_v^* = 1" /> vertices and excluding all <MathFormula tex="x_v^* = 0" /> vertices!
               </Callout>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                For unweighted Vertex Cover, maximal matching already achieves factor 2. Add vertex weights, however,
+                and greedy matching breaks down if it picks one heavy center vertex. Threshold rounding solves that in
+                three lines because the LP optimizes against the real weights first.
+              </p>
+              <p>
+                Two inequalities finish the proof. Because x*_u + x*_v &ge; 1 on every edge, at least one endpoint is
+                &ge; 0.5, so rounding up covers every edge. Because every kept vertex had x*_v &ge; 0.5, rounding it to
+                1 at most doubles its cost, guaranteeing w(S) &le; 2 &middot; OPT_LP &le; 2 &middot; OPT_ILP.
+              </p>
+              <p>
+                In the 4-node trace, center A costs 10 while leaves cost 4 each: OPT_ILP is 12, OPT_LP is 11, and
+                threshold rounding pays 22 &le; 24. Nemhauser&ndash;Trotter even lets exact solvers freeze every 0 and
+                1 decision permanently.
+              </p>
             </>
           ),
           references: [
@@ -428,7 +555,19 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
           takeaway:
             'Sampling each set independently with probability x*_S across t = 2 ln(n) rounds yields a valid Set Cover with probability >= 1 − 1/n and cost <= O(log n)·OPT_LP via Chernoff bounds—matching Dinur–Steurer ln(n) hardness.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.72rem', background: 'var(--bg-subtle)', borderColor: 'var(--ok-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                  <strong style={{ color: 'var(--ok)' }}>Plain-English Intuition (Randomized Rounding &amp; Chernoff):</strong>{' '}
+                  Treat each fractional answer <MathFormula tex="x_S^*" /> as a coin-flip probability—if{' '}
+                  <MathFormula tex="x_S^* = 0.25" />, include set <MathFormula tex="S" /> with a 25% chance!{' '}
+                  <strong>Chernoff bound in one sentence:</strong> when you add up many independent coin flips, the
+                  total almost never wanders far from its average, because the odds of a big spike shrink exponentially.
+                </p>
+              </div>
               <Derivation
                 title="Set Cover Randomized Rounding: Union Bound + Chernoff Tail Proof"
                 revealAllByDefault={false}
@@ -446,12 +585,12 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
                   {
                     label: 'Repeat independently for t = ceil(2 ln n) rounds + Union Bound',
                     tex: '\\Pr[\\exists e \\text{ uncovered after } t \\text{ rounds}] \\le n \\cdot \\left(e^{-1}\\right)^{2 \\ln n} = n \\cdot \\frac{1}{n^2} = \\frac{1}{n}',
-                    note: 'Wait: With probability >= 1 − 1/n, EVERY single element in U is covered!',
+                    note: 'With probability >= 1 − 1/n, every single element in U is covered.',
                   },
                   {
                     label: 'Expected Cost + Chernoff Concentration',
                     tex: '\\mathbb{E}[\\mathrm{Cost}] \\le t \\cdot \\mathrm{OPT}_{\\mathrm{LP}} = O(\\log n) \\cdot \\mathrm{OPT}_{\\mathrm{LP}}, \\quad \\Pr[\\mathrm{Cost} > (1+\\delta)\\mu] \\le e^{-\\delta^2 \\mu / 3}',
-                    note: 'Note: By Dinur–Steurer (STOC 2014), approximating Set Cover within (1 − o(1)) ln n is NP-Hard!',
+                    note: 'By Dinur–Steurer (STOC 2014), approximating Set Cover within (1 − o(1)) ln n is NP-Hard.',
                   },
                 ]}
               />
@@ -487,11 +626,23 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the beautiful symmetry: Greedy Set Cover gives <MathFormula tex="H_n \approx \ln n + 1" />{' '}
-              without solving an LP, while Randomized Rounding + Chernoff matches <MathFormula tex="O(\log n)" /> and
-              extends effortlessly to multi-criteria / packing-covering LPs where simple greedy stalls!
-            </p>
+            <>
+              <p>
+                A fixed 0.5 threshold fails on Set Cover because an element can lie inside dozens of sets. If each
+                carries tiny weight 0.05, a 0.5 cutoff picks nothing and leaves elements uncovered.
+              </p>
+              <p>
+                Randomized rounding treats each fraction x*_S as a coin probability. In one pass, each element still
+                escapes with probability at most 1/e (&approx; 36.8%). Repeating t = ceil(2 ln n) independent passes
+                drives that miss probability down to 1/n&sup2;, so a union bound over all n elements certifies complete
+                coverage with probability at least 1 &minus; 1/n.
+              </p>
+              <p>
+                Expected cost multiplies by t = O(log n), and Chernoff bounds ensure the actual cost stays tightly
+                clustered around that average. That matches Dinur&ndash;Steurer&rsquo;s (1 &minus; o(1)) ln n
+                hardness—and next we apply coin-flip rounding to MAX-SAT.
+              </p>
+            </>
           ),
           references: [
             {
@@ -540,13 +691,20 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
                   },
                   {
                     label: 'k -> ∞ Long Clauses (Pure LP Only Trap)',
-                    sublabel: 'Pure LP drops to 1 − 1/e = 0.632 | Uniform -> 1.00 | GW Hybrid -> 0.816',
+                    sublabel: 'Pure LP drops to 1 − 1/e = 0.632 (loses to 0.75 target!)',
                     value: 0.632,
-                    displayValue: '0.632 Pure LP vs 0.816 GW',
+                    displayValue: '0.632 (Pure LP)',
                     tone: 'warn',
                   },
+                  {
+                    label: 'k -> ∞ Long Clauses (GW Hybrid Rescue)',
+                    sublabel: 'Uniform -> 1.00 | Hybrid = 0.5*(1.00 + 0.632) = 0.816',
+                    value: 0.816,
+                    displayValue: '0.816 (GW Hybrid)',
+                    tone: 'ok',
+                  },
                 ]}
-                footnote="MAX-SAT LP: max sum_j w_j z_j s.t. sum_{i in C_j^+} y_i + sum_{i in C_j^-} (1 - y_i) >= z_j, with y_i, z_j in [0, 1]."
+                footnote="Numeric check (k=10): Pure LP = 1 − 0.9^10 = 0.651, Uniform = 1 − 2^-10 = 0.999, Hybrid = 0.5*(0.651+0.999) = 0.825."
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -580,12 +738,23 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Wait: remember Chapter 15’s PCP hardness for MAX-3SAT (<MathFormula tex="7/8 + \varepsilon" />)? With pure
-              3-clauses, random coin flips already hit <MathFormula tex="7/8 = 0.875" />! It is <em>general</em>{' '}
-              MAX-SAT (mixing 1-clauses, 2-clauses, and <MathFormula tex="k" />-clauses) that needs LP/SDP rounding—and
-              Goemans–Williamson later pushed general MAX-SAT to <MathFormula tex="\approx 0.796" /> via SDP!
-            </p>
+            <>
+              <p>
+                Two simple strategies for MAX-SAT fail in opposite directions. Uniform fair coins hit 99.9% of
+                10-literal clauses, yet miss half of all single-literal clauses. Pure LP randomized rounding nails
+                1-clauses (100% of z*&#8337;), yet slides down toward 1 &minus; 1/e &approx; 0.632 on long clauses.
+              </p>
+              <p>
+                Goemans and Williamson combined both with one fair coin flip: on k = 1 you average 0.50 and 1.00 to get
+                0.75; on k = 2 both methods hit 0.75; on k = 3 you hit 0.789; and as k grows large, uniform&rsquo;s 1.00
+                pulls pure LP&rsquo;s 0.632 up to 0.816.
+              </p>
+              <p>
+                Clearing 3/4 on every clause size guarantees expected weight at least 0.75 &middot; OPT. Note that for
+                pure 3-SAT, coin flips alone hit 7/8 = 0.875 (matching PCP hardness), while general MAX-SAT mixes
+                clause sizes together.
+              </p>
+            </>
           ),
           references: [
             {
@@ -636,9 +805,9 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
           ),
           notes: (
             <p>
-              Topic 13.1 established LP relaxations, TUM exactness, and deterministic/randomized LP rounding. Next,
-              Topic 13.2 explores the combinatorial Primal-Dual schema, Goemans–Williamson <MathFormula tex="0.878" />{' '}
-              SDP hyperplane rounding, SoS/Sherali–Adams hierarchies, 2024–2026 fast rounding, and cloud cluster packing!
+              Focus on how the two candidate rounding strategies behave specifically when clause length k = 10 is
+              large. One strategy degrades toward 1 &minus; 1/e while the other gets exponentially close to 1.00—ask
+              how combining them fixes the worst case without modifying the LP.
             </p>
           ),
         },

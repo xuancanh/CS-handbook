@@ -61,8 +61,8 @@ function LikelihoodVsProbabilitySvg() {
         </g>
       ))}
       <rect x="46" y="180" width="334" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="213" y="193.5" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        ∑_k P(X = k | θ) = 1.0  (Generative distribution over data)
+      <text x="213" y="193.5" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        ∑_k P(X = k | θ) = 1.0  (Generative distribution)
       </text>
 
       {/* Right Panel: Likelihood */}
@@ -318,6 +318,15 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through the two panels of the diagram above with a tiny coin-flip example: suppose you flip a coin
+                4 times and observe <strong>3 Heads, 1 Tail</strong>. <em>Probability</em> fixes the coin fairness (say{' '}
+                <MathFormula tex="p = 0.5" />) and asks "what data might occur?" <strong>Likelihood</strong>{' '}
+                <MathFormula tex="\mathcal{L}(p; \text{HHHT}) = p^3(1-p)" /> freezes the observed data (HHHT) and sweeps{' '}
+                <MathFormula tex="p \in [0, 1]" /> to ask "which parameter makes our observed data most plausible?"
+                Checking <MathFormula tex="p = 0.25 \to 0.012" />, <MathFormula tex="p = 0.50 \to 0.063" />, and{' '}
+                <MathFormula tex="p = 0.75 \to 0.105" /> peaks right at <MathFormula tex="\hat{p}_{\text{MLE}} = 3/4" />!
+              </p>
+              <p>
                 A frequent point of confusion is treating <MathFormula tex="\mathcal{L}(\theta; x)" /> as a probability
                 distribution over <MathFormula tex="\theta" />. It is <strong>not</strong>: integrating{' '}
                 <MathFormula tex="\mathcal{L}(\theta; x)" /> over <MathFormula tex="\theta" /> does not equal 1. Instead,
@@ -566,11 +575,21 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of <MathFormula tex="\alpha" /> (Type I error, false alarm rate) and <MathFormula tex="\beta" />{' '}
-                (Type II error, missed win rate) as a seesaw for a fixed sample size <MathFormula tex="n" />: tightening{' '}
-                <MathFormula tex="\alpha" /> from <MathFormula tex="0.05" /> to <MathFormula tex="0.001" /> shifts the
-                critical threshold rightward, reducing false positives but increasing <MathFormula tex="\beta" /> (costing
-                power <MathFormula tex="1-\beta" />).
+                Read the two overlapping bell curves in the diagram above carefully: the <strong>left curve</strong> is
+                the world where the feature has <em>zero real effect</em> (<MathFormula tex="H_0: \Delta = 0" />), and
+                the <strong>right curve</strong> is the world where it has a true lift{' '}
+                <MathFormula tex="\Delta &gt; 0" /> (<MathFormula tex="H_1" />). Drawing a vertical decision bar splits
+                both curves into four outcomes: the shaded red tail under <MathFormula tex="H_0" /> is the{' '}
+                <strong>false-alarm rate</strong> <MathFormula tex="\alpha" /> (Type I error), the shaded orange tail
+                under <MathFormula tex="H_1" /> is the <strong>missed-win rate</strong> <MathFormula tex="\beta" /> (Type
+                II error), and the remaining bulk under <MathFormula tex="H_1" /> is{' '}
+                <strong>statistical power</strong> <MathFormula tex="1 - \beta" />!
+              </p>
+              <p>
+                Think of <MathFormula tex="\alpha" /> and <MathFormula tex="\beta" /> as a seesaw for a fixed sample
+                size <MathFormula tex="n" />: tightening <MathFormula tex="\alpha" /> from <MathFormula tex="0.05" /> to{' '}
+                <MathFormula tex="0.001" /> shifts the critical threshold rightward, reducing false positives but
+                increasing <MathFormula tex="\beta" /> (costing power <MathFormula tex="1-\beta" />).
               </p>
               <Callout kind="pitfall" title="Statistical Significance ≠ Practical Significance">
                 With <MathFormula tex="n = 10{,}000{,}000" /> users per arm, a microscopic{' '}
@@ -643,7 +662,9 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Quadratic 1/Δ² Scaling</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Quadratic 1/Δ² Scaling
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Detecting a <MathFormula tex="0.5\%" /> lift instead of a <MathFormula tex="1.0\%" /> lift
                       requires <MathFormula tex="4\times" /> the users (or <MathFormula tex="4\times" /> runtime).

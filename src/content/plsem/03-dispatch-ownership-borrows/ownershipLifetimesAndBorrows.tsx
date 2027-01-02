@@ -518,6 +518,12 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk left-to-right across the exclusivity diagram above: on the left, any number of shared immutable
+                references (<code>&amp;T</code>) may alias the same memory safely because none of them can mutate or
+                reallocate it. On the right, a single mutable reference (<code>&amp;mut T</code>) holds exclusive
+                access—preventing iterator invalidation, union tag tearing, and data races simultaneously.
+              </p>
+              <p>
                 Think of <code>&amp;T</code> and <code>&amp;mut T</code> as compile-time reader–writer locks with zero
                 runtime atomic instructions! When a type implements <code>UnsafeCell&lt;T&gt;</code> (e.g.,{' '}
                 <code>Cell</code>, <code>RefCell</code>, <code>Mutex</code>, <code>AtomicUsize</code>), it opts out of
@@ -551,7 +557,7 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Strict Linear types — because Weakening drops `File` implicitly on early return',
+                  label: 'Strict Linear types — because Weakening drops File implicitly on early return',
                   detail: 'Linear types allow implicit dropping while preventing duplication.',
                 },
                 {
@@ -561,12 +567,12 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: 'Relevant types — allowing Contraction so multiple owners can free `File` concurrently',
+                  label: 'Relevant types — allowing Contraction so multiple owners can free File concurrently',
                   detail: 'Relevant types forbid Weakening and encourage shared aliasing.',
                 },
                 {
                   id: 'd',
-                  label: 'Unrestricted types with `#[must_use]` — because ownership is purely a runtime check',
+                  label: 'Unrestricted types with #[must_use] — because ownership is purely a runtime check',
                   detail: 'Unrestricted types prevent double-free without removing Contraction.',
                 },
               ]}
@@ -779,17 +785,17 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Polonius lowers `&mut HashMap` into a runtime `RefCell` borrow guard exclusively on the `None` fallthrough',
+                  label: 'Polonius lowers &mut HashMap into a runtime RefCell borrow guard exclusively on the None fallthrough',
                   detail: 'Polonius inserts runtime borrow counters on fallthrough.',
                 },
                 {
                   id: 'c',
-                  label: 'NLL forbids returning `&mut` references from any `match` arm once a fallback `None` branch also exists',
+                  label: 'NLL forbids returning &mut references from any match arm once a fallback None branch also exists',
                   detail: 'Any match returning a mutable reference is invalid in NLL.',
                 },
                 {
                   id: 'd',
-                  label: 'NLL leaks return-region `\'ret` across `None`, whereas Polonius tracks per-edge loans so `L0` dies before `m.insert`',
+                  label: 'NLL leaks return-region \'ret across None, whereas Polonius tracks per-edge loans so L0 dies before m.insert',
                   detail: 'Polonius separates the Some(v) return edge from the None fallthrough edge.',
                 },
               ]}
@@ -1033,22 +1039,22 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Both programs pass Miri cleanly because `unsafe` blocks disable aliasing checks on `*mut i32`',
+                  label: 'Both programs pass Miri cleanly because unsafe blocks disable aliasing checks on *mut i32',
                   detail: 'Raw pointers have no provenance tags once cast from &mut.',
                 },
                 {
                   id: 'b',
-                  label: '`*p1 = 10` is valid under Stacked Borrows, while `v.push(v.len())` triggers UB in Tree Borrows',
+                  label: '*p1 = 10 is valid under Stacked Borrows, while v.push(v.len()) triggers UB in Tree Borrows',
                   detail: 'Stacked Borrows allows interleaved raw &mut derivations, and Tree Borrows forbids two-phase borrows.',
                 },
                 {
                   id: 'c',
-                  label: '`*p1 = 10` triggers Miri UB (`p2` invalidates `p1`), while Tree Borrows keeps `v.push` in `Reserved`',
+                  label: '*p1 = 10 triggers Miri UB (p2 invalidates p1), while Tree Borrows keeps v.push in Reserved',
                   detail: 'Both models catch the overlapping &mut x reborrow UB, and Tree Borrows’ Reserved state resolves the two-phase borrow.',
                 },
                 {
                   id: 'd',
-                  label: 'Polonius statically rejects `v.push(v.len())` during MIR borrow checking before Miri executes',
+                  label: 'Polonius statically rejects v.push(v.len()) during MIR borrow checking before Miri executes',
                   detail: 'Two-phase borrows are rejected statically by Polonius.',
                 },
               ]}

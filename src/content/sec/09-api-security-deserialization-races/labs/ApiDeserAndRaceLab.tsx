@@ -30,7 +30,8 @@ type PredictionChoice = 'exploited' | 'blocked-hardened';
 interface StageNode {
   title: string;
   subtitle: string;
-  detail: string;
+  detailLine1: string;
+  detailLine2: string;
   tone: 'neutral' | 'accent' | 'warn' | 'danger' | 'ok';
 }
 
@@ -65,43 +66,47 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     specTag: 'Taint = TOP -> Sink = pickle.loads() / merge(dst, body)',
     truth: 'exploited',
     telemetryAKey: 'TAINT SOURCE:',
-    telemetryAVal: 'HTTP POST body / model blob (taint = TOP)',
+    telemetryAVal: 'HTTP POST body / model blob (taint = TOP, untrusted)',
     telemetryBKey: 'PARSER TYPE:',
-    telemetryBVal: 'Untyped dynamic instantiation (__reduce__)',
+    telemetryBVal: 'Untyped dynamic instantiation (__reduce__ / __proto__)',
     telemetryCKey: 'SANITIZER:',
     telemetryCVal: 'Missing — no schema allowlist or ObjectInputFilter',
     telemetryDKey: 'SINK IMPACT:',
-    telemetryDVal: 'RCE via os.system / Object.prototype.shell',
+    telemetryDVal: 'RCE via os.system("id") or Object.prototype.shell',
     verdictLabel: 'COMPROMISED — Arbitrary Code Execution During Parse',
     assurancePct: 8,
     stages: [
       {
         title: '1. Tainted Payload',
         subtitle: 'POST /import | __reduce__',
-        detail: 'Untrusted bytes carry type/proto tags',
+        detailLine1: 'Untrusted wire bytes',
+        detailLine2: 'carry type / proto tags',
         tone: 'warn',
       },
       {
         title: '2. Bypassed AuthZ',
-        subtitle: 'Valid user JWT (AuthN OK)',
-        detail: 'Outside browser SOP; parser runs pre-app',
+        subtitle: 'Valid JWT (AuthN OK)',
+        detailLine1: 'No browser SOP here;',
+        detailLine2: 'parser runs pre-app',
         tone: 'accent',
       },
       {
         title: '3. Gadget / Proto',
         subtitle: 'REDUCE / __proto__.env',
-        detail: 'Instantiates callable before validation',
+        detailLine1: 'Calls gadget / mutates',
+        detailLine2: 'Object.prototype early',
         tone: 'danger',
       },
       {
         title: '4. Sink RCE',
-        subtitle: 'os.system() / EJS eval()',
-        detail: 'Side-effect fires during deserialization',
+        subtitle: 'os.system() / EJS eval',
+        detailLine1: 'Side effect fires',
+        detailLine2: 'during deserialization',
         tone: 'danger',
       },
     ],
     stepSummaries: [
-      'Inspect the endpoint: an authenticated API endpoint accepts a serialized payload (or deep-merges raw JSON into a config object) without schema allowlisting. Predict the outcome at Step 0.',
+      'Inspect the endpoint: an authenticated API endpoint accepts a serialized payload (or deep-merges raw JSON into a config object) without schema allowlisting. Pick a prediction above before stepping forward.',
       'Request crosses the boundary: because API calls arrive directly over TLS without browser Same-Origin Policy (SOP), a valid user JSON Web Token (JWT) passes authentication and delivers tainted input straight to the parser.',
       'Parser executes embedded instructions: Python pickle executes the REDUCE opcode on __reduce__(), or recursive JSON merge mutates Object.prototype.shell / NODE_OPTIONS before business-logic checks ever run.',
       'Explanation — Compromised: untyped deserialization evaluates control gadgets during object hydration. Replacing pickle with JSON Schema / safetensors and blocking __proto__ / constructor keys removes the sink entirely.',
@@ -117,38 +122,42 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     specTag: 'Duplicate JSON Keys + Regex WAF vs. Strict Schema Gateway',
     truth: 'exploited',
     telemetryAKey: 'WIRE PAYLOAD:',
-    telemetryAVal: '{"role":"viewer","role":"admin"}',
+    telemetryAVal: '{"role":"viewer","role":"admin"} (duplicate key)',
     telemetryBKey: 'WAF / GATEWAY:',
-    telemetryBVal: 'First-key parser reads role="viewer" -> PASS',
+    telemetryBVal: 'First-key parser reads role="viewer" -> PASS (200)',
     telemetryCKey: 'APP BACKEND:',
     telemetryCVal: 'Last-key json.loads() reads role="admin"',
     telemetryDKey: 'AUTHZ CHECK:',
-    telemetryDVal: 'Mass assignment escalates privileges',
+    telemetryDVal: 'Mass Assignment escalates user to admin role',
     verdictLabel: 'BYPASSED — Parser Differential Defeats Edge WAF',
     assurancePct: 16,
     stages: [
       {
         title: '1. Polyglot JSON',
         subtitle: 'Duplicate "role" key',
-        detail: 'RFC 8259 leaves duplicate keys undefined',
+        detailLine1: 'RFC 8259 leaves dup',
+        detailLine2: 'keys ambiguous',
         tone: 'warn',
       },
       {
         title: '2. Edge WAF',
         subtitle: 'First-wins / regex',
-        detail: 'Sees "role":"viewer" -> 200 OK forward',
+        detailLine1: 'Sees "role":"viewer"',
+        detailLine2: 'and forwards raw bytes',
         tone: 'accent',
       },
       {
         title: '3. Origin Parser',
         subtitle: 'Last-wins dictionary',
-        detail: 'Overwrites role = "admin" in ORM DTO',
+        detailLine1: 'Overwrites role="admin"',
+        detailLine2: 'inside ORM model DTO',
         tone: 'danger',
       },
       {
         title: '4. PrivEsc',
         subtitle: 'Admin role persisted',
-        detail: 'Signature WAF blind to semantic drift',
+        detailLine1: 'Signature WAF blind',
+        detailLine2: 'to semantic drift',
         tone: 'danger',
       },
     ],
@@ -169,11 +178,11 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     specTag: 'OWASP API1 & API3 · AuthN != Object-Scoped AuthZ',
     truth: 'exploited',
     telemetryAKey: 'CALLER IDENTITY:',
-    telemetryAVal: 'user_id=42 (valid OAuth bearer token)',
+    telemetryAVal: 'user_id=42 (valid OAuth / JWT bearer token)',
     telemetryBKey: 'TARGET OBJECT:',
-    telemetryBVal: 'PATCH /api/v1/invoices/1089 (owner=99)',
+    telemetryBVal: 'PATCH /api/v1/invoices/1089 (owner_id=99)',
     telemetryCKey: 'OBJECT CHECK:',
-    telemetryCVal: 'Missing WHERE owner_id = caller.sub',
+    telemetryCVal: 'Missing WHERE owner_id = caller.sub predicate',
     telemetryDKey: 'FIELD BINDING:',
     telemetryDVal: 'Raw req.body overwrites discount_pct=100',
     verdictLabel: 'EXPLOITED — Cross-Tenant Tampering via BOLA',
@@ -182,25 +191,29 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Valid Token',
         subtitle: 'JWT sub = user_42',
-        detail: 'Passes JWT signature & role="user" check',
+        detailLine1: 'Passes JWT signature',
+        detailLine2: 'and role="user" check',
         tone: 'ok',
       },
       {
         title: '2. ID Swapped',
         subtitle: 'invoice_id = 1089',
-        detail: 'Endpoint trusts URL ID without owner join',
+        detailLine1: 'Endpoint trusts URL ID',
+        detailLine2: 'without owner check',
         tone: 'warn',
       },
       {
         title: '3. Extra Fields',
         subtitle: '{"discount_pct": 100}',
-        detail: 'ORM binds unallowlisted body fields',
+        detailLine1: 'ORM binds unallowlisted',
+        detailLine2: 'request body fields',
         tone: 'danger',
       },
       {
         title: '4. Tenant Breach',
         subtitle: 'Mutates user_99 row',
-        detail: 'Cross-tenant read/write succeeds (200 OK)',
+        detailLine1: 'Cross-tenant write',
+        detailLine2: 'succeeds (200 OK)',
         tone: 'danger',
       },
     ],
@@ -208,7 +221,7 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       'Inspect the REST handler: middleware verifies the caller’s JWT signature and role ("customer"), then runs Invoice.findById(req.params.id).update(req.body). Predict what happens when user_42 requests invoice 1089 owned by user_99.',
       'Authentication succeeds: JWT verification proves the caller is user_42, but role-based middleware cannot see whether invoice 1089 belongs to user_42.',
       'Missing object predicate + Mass Assignment: the query omits AND tenant_id = req.auth.tenant_id and blindly merges req.body fields like status="paid" or discount_pct=100.',
-      'Explanation — Exploited: BOLA (API1) and Mass Assignment (API3) require binding every object query to the authenticated principal (or Zanzibar/Cedar policy) and mapping inputs through an explicit field allowlist DTO.',
+      'Explanation — Exploited: BOLA (API1) and Mass Assignment (API3) require binding every object query to the authenticated principal (or centralized ReBAC/OPA policy) and mapping inputs through an explicit field allowlist DTO.',
     ],
     verdictDetail:
       'Role checks alone never stop BOLA/IDOR. Every data-access query must enforce object ownership or relationship checks against the verified principal, and mutations must bind only explicitly allowlisted DTO fields.',
@@ -221,9 +234,9 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     specTag: 'Kettle (2023) · 20 H2 Streams in 1 TCP Packet (<0.4 ms Skew)',
     truth: 'exploited',
     telemetryAKey: 'WIRE ARRIVAL:',
-    telemetryAVal: '20 multiplexed H2 POST /redeem in 1 TCP seg',
+    telemetryAVal: '20 multiplexed H2 POST /redeem in 1 TCP segment',
     telemetryBKey: 'CHECK WINDOW:',
-    telemetryBVal: '8 threads read coupon_used=false (READ COMMITTED)',
+    telemetryBVal: '8 threads read used=false (READ COMMITTED)',
     telemetryCKey: 'POD MUTEX:',
     telemetryCVal: 'In-memory lock bypassed across 4 API pods',
     telemetryDKey: 'DB STATE:',
@@ -233,26 +246,30 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     stages: [
       {
         title: '1. H2 Pre-Stage',
-        subtitle: '20 frames w/o END_STREAM',
-        detail: 'Server holds incomplete HTTP/2 streams',
+        subtitle: '20 frames, no END',
+        detailLine1: 'Server buffers 20',
+        detailLine2: 'incomplete H2 streams',
         tone: 'accent',
       },
       {
         title: '2. 1-Packet Flush',
-        subtitle: 'All 20 END_STREAMs',
-        detail: 'Arrives in 1 TCP packet (<0.4 ms jitter)',
+        subtitle: '20x END_STREAM flag',
+        detailLine1: 'All land in 1 TCP pkt',
+        detailLine2: '(<0.4 ms jitter)',
         tone: 'warn',
       },
       {
         title: '3. Parallel Check',
-        subtitle: 'SELECT used FROM coupons',
-        detail: '8 workers read used=false concurrently',
+        subtitle: 'SELECT used FROM DB',
+        detailLine1: '8 workers read',
+        detailLine2: 'used=false together',
         tone: 'danger',
       },
       {
         title: '4. Over-Credit',
-        subtitle: '8x UPDATE balance += 50',
-        detail: 'In-pod mutex useless across replicas',
+        subtitle: '8x balance += $50',
+        detailLine1: 'In-pod mutex useless',
+        detailLine2: 'across API replicas',
         tone: 'danger',
       },
     ],
@@ -269,7 +286,7 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     id: 'atomic-db-and-schema',
     mode: 'race-authz',
     shortLabel: '5. Hardened API + Atomic DB',
-    title: 'Hardened Stack: OpenAPI Strict DTO + Zanzibar/Tenant Predicate + Atomic SQL',
+    title: 'Hardened Stack: OpenAPI Strict DTO + Tenant Predicate + Atomic SQL',
     specTag: 'CodeQL/Semgrep Gate · JSON Schema strict + Atomic UPDATE',
     truth: 'blocked-hardened',
     telemetryAKey: 'SCHEMA GATEWAY:',
@@ -279,32 +296,36 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     telemetryCKey: 'OBJECT AUTHZ:',
     telemetryCVal: 'tenant_id = jwt.tid AND owner_id = jwt.sub',
     telemetryDKey: 'RACE CONTROL:',
-    telemetryDVal: '1st UPDATE claims row; 19 others get 0 rows -> 409',
+    telemetryDVal: '1st UPDATE claims row; 19 others get 0 rows (409)',
     verdictLabel: 'BLOCKED — Structural Allowlist & Atomic Invariant Held',
     assurancePct: 99,
     stages: [
       {
         title: '1. Schema DTO',
-        subtitle: 'additionalProperties:false',
-        detail: 'Rejects __proto__, dup keys & extra fields',
+        subtitle: 'extra="forbid" / strict',
+        detailLine1: 'Rejects __proto__, dup',
+        detailLine2: 'keys & extra fields',
         tone: 'ok',
       },
       {
         title: '2. Typed AuthZ',
         subtitle: 'Object + Tenant Scoped',
-        detail: 'Binds query predicate to verified JWT sub',
+        detailLine1: 'Binds query predicate',
+        detailLine2: 'to verified JWT sub',
         tone: 'ok',
       },
       {
         title: '3. Atomic SQL',
-        subtitle: 'UPDATE ... WHERE used=false',
-        detail: 'Row lock serializes 20 H2 streams in DB',
+        subtitle: 'WHERE used = false',
+        detailLine1: 'Row lock serializes',
+        detailLine2: '20 H2 streams in DB',
         tone: 'ok',
       },
       {
         title: '4. 1x OK / 19x 409',
         subtitle: 'Zero Double-Spend',
-        detail: 'Semgrep/CodeQL CI guards sink regressions',
+        detailLine1: 'Semgrep / CodeQL CI',
+        detailLine2: 'blocks sink regressions',
         tone: 'ok',
       },
     ],
@@ -393,15 +414,16 @@ export function ApiDeserAndRaceLab() {
     (id) => SCENARIOS[id].mode === mode
   );
 
-  const boxX = [18, 220, 422, 624];
-  const boxW = [174, 174, 174, 198];
+  // Equal 190px cards with 16px gaps and 16px side margins: 16 + 190*4 + 16*3 + 16 = 840
+  const boxX = [16, 222, 428, 634];
+  const boxW = 190;
   const predictionMatched = prediction !== null && prediction === scenario.truth;
   const bannerClass = !showVerdict ? '' : isSuccess ? 'lab-banner--ok' : 'lab-banner--danger';
 
   return (
     <CustomLab
       title="API Deserialization, Parser Differential & H2 Race Simulator"
-      badge="Ch 7 · API Security POE"
+      badge="Ch 7 · Predict–Observe–Explain Lab"
       actions={
         <>
           <button
@@ -430,14 +452,14 @@ export function ApiDeserAndRaceLab() {
               setStep(0);
               setPrediction(null);
             }}
-            title="Reset to Step 0"
+            title="Reset to Step 1"
           >
             <RotateCcw size={13} /> Reset
           </button>
         </>
       }
     >
-      <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+      <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
         <div
           style={{
             display: 'flex',
@@ -549,7 +571,7 @@ export function ApiDeserAndRaceLab() {
           </div>
 
           <svg
-            viewBox="0 0 840 284"
+            viewBox="0 0 840 326"
             style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
             role="img"
             aria-label={`Interactive API security trace for ${scenario.title}`}
@@ -570,7 +592,7 @@ export function ApiDeserAndRaceLab() {
               x="6"
               y="6"
               width="828"
-              height="272"
+              height="314"
               rx="10"
               fill="var(--bg-elevated)"
               stroke="var(--border)"
@@ -578,7 +600,6 @@ export function ApiDeserAndRaceLab() {
 
             {scenario.stages.map((stage, idx) => {
               const x = boxX[idx];
-              const w = boxW[idx];
               const active =
                 idx === 0 ||
                 (idx === 1 && showStage2) ||
@@ -589,22 +610,22 @@ export function ApiDeserAndRaceLab() {
                 <g key={stage.title} className="api-lab-node">
                   <rect
                     x={x}
-                    y="24"
-                    width={w}
-                    height="128"
+                    y="22"
+                    width={boxW}
+                    height="130"
                     rx="8"
                     fill={colors.fill}
                     stroke={colors.stroke}
                     strokeWidth={active ? '1.9' : '1.2'}
                   />
-                  <text x={x + w / 2} y="48" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--text)">
+                  <text x={x + boxW / 2} y="46" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--text)">
                     {stage.title}
                   </text>
                   <text
-                    x={x + w / 2}
-                    y="70"
+                    x={x + boxW / 2}
+                    y="67"
                     textAnchor="middle"
-                    fontSize="9.1"
+                    fontSize="8.8"
                     fontWeight="650"
                     fontFamily="var(--font-mono)"
                     fill={colors.text}
@@ -612,16 +633,19 @@ export function ApiDeserAndRaceLab() {
                     {stage.subtitle}
                   </text>
                   <rect
-                    x={x + 10}
-                    y="88"
-                    width={w - 20}
-                    height="48"
+                    x={x + 12}
+                    y="82"
+                    width={boxW - 24}
+                    height="56"
                     rx="5"
                     fill="var(--bg-elevated)"
                     stroke="var(--border)"
                   />
-                  <text x={x + w / 2} y="116" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
-                    {stage.detail}
+                  <text x={x + boxW / 2} y="106" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
+                    {stage.detailLine1}
+                  </text>
+                  <text x={x + boxW / 2} y="122" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
+                    {stage.detailLine2}
                   </text>
                 </g>
               );
@@ -629,10 +653,10 @@ export function ApiDeserAndRaceLab() {
 
             {showStage2 && (
               <line
-                x1={boxX[0] + boxW[0]}
-                y1="88"
+                x1={boxX[0] + boxW}
+                y1="87"
                 x2={boxX[1] - 2}
-                y2="88"
+                y2="87"
                 stroke={scenario.stages[1].tone === 'danger' ? 'var(--danger)' : isSuccess ? 'var(--ok)' : 'var(--accent)'}
                 strokeWidth="2.2"
                 markerEnd={
@@ -647,10 +671,10 @@ export function ApiDeserAndRaceLab() {
             )}
             {showStage3 && (
               <line
-                x1={boxX[1] + boxW[1]}
-                y1="88"
+                x1={boxX[1] + boxW}
+                y1="87"
                 x2={boxX[2] - 2}
-                y2="88"
+                y2="87"
                 stroke={isSuccess ? 'var(--ok)' : 'var(--danger)'}
                 strokeWidth="2.2"
                 markerEnd={isSuccess ? 'url(#api-arr-ok)' : 'url(#api-arr-danger)'}
@@ -659,10 +683,10 @@ export function ApiDeserAndRaceLab() {
             )}
             {showVerdict && (
               <line
-                x1={boxX[2] + boxW[2]}
-                y1="88"
+                x1={boxX[2] + boxW}
+                y1="87"
                 x2={boxX[3] - 2}
-                y2="88"
+                y2="87"
                 stroke={isSuccess ? 'var(--ok)' : 'var(--danger)'}
                 strokeWidth="2.2"
                 markerEnd={isSuccess ? 'url(#api-arr-ok)' : 'url(#api-arr-danger)'}
@@ -670,29 +694,30 @@ export function ApiDeserAndRaceLab() {
               />
             )}
 
+            {/* Full-width 4-row telemetry box: generous horizontal room eliminates any clipping */}
             <rect
-              x="18"
-              y="170"
-              width="804"
-              height="92"
+              x="16"
+              y="168"
+              width="808"
+              height="140"
               rx="8"
               fill="var(--bg-subtle)"
               stroke="var(--border-strong)"
             />
 
-            <text x="32" y="192" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="32" y="191" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               {scenario.telemetryAKey}
             </text>
-            <text x="148" y="192" fontSize="9.5" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="166" y="191" fontSize="9.5" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
               {scenario.telemetryAVal}
             </text>
 
-            <text x="32" y="213" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="32" y="212" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               {scenario.telemetryBKey}
             </text>
             <text
-              x="148"
-              y="213"
+              x="166"
+              y="212"
               fontSize="9.5"
               fontFamily="var(--font-mono)"
               fill={showStage2 ? (isSuccess ? 'var(--ok)' : 'var(--warn)') : 'var(--text-muted)'}
@@ -700,52 +725,52 @@ export function ApiDeserAndRaceLab() {
               {showStage2 ? scenario.telemetryBVal : 'Advance to Step 2 to inspect parse / dispatch'}
             </text>
 
-            <text x="448" y="192" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="32" y="233" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               {scenario.telemetryCKey}
             </text>
             <text
-              x="560"
-              y="192"
+              x="166"
+              y="233"
               fontSize="9.5"
               fontFamily="var(--font-mono)"
               fill={showStage3 ? (isSuccess ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'}
             >
-              {showStage3 ? scenario.telemetryCVal : 'Pending sink / authz check'}
+              {showStage3 ? scenario.telemetryCVal : 'Advance to Step 3 to inspect sanitizer / object check'}
             </text>
 
-            <text x="448" y="213" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="32" y="254" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               {scenario.telemetryDKey}
             </text>
             <text
-              x="560"
-              y="213"
+              x="166"
+              y="254"
               fontSize="9.5"
               fontWeight="650"
               fontFamily="var(--font-mono)"
               fill={showVerdict ? (isSuccess ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'}
             >
-              {showVerdict ? scenario.telemetryDVal : 'Pending final state'}
+              {showVerdict ? scenario.telemetryDVal : 'Advance to Step 4 to inspect final impact'}
             </text>
 
-            <text x="32" y="236" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="32" y="276" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               VERDICT:
             </text>
             <text
-              x="148"
-              y="236"
+              x="166"
+              y="276"
               fontSize="9.8"
               fontWeight="700"
               fontFamily="var(--font-mono)"
               fill={!showVerdict ? 'var(--text-muted)' : isSuccess ? 'var(--ok)' : 'var(--danger)'}
             >
-              {showVerdict ? scenario.verdictLabel : 'Advance to Step 4 to evaluate invariant & verdict'}
+              {showVerdict ? scenario.verdictLabel : 'Pick a prediction above, then step forward to verify'}
             </text>
 
-            <rect x="32" y="246" width="776" height="8" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+            <rect x="32" y="288" width="776" height="8" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
             {showVerdict && (
               <rect
                 x="32"
-                y="246"
+                y="288"
                 width={Math.max(18, (scenario.assurancePct / 100) * 776)}
                 height="8"
                 rx="4"

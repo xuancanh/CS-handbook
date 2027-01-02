@@ -9,6 +9,117 @@ import {
   MetricChart,
 } from '@/primitives';
 
+function EverydayAsymptoticsPrimerSvg() {
+  const rows = [
+    { n: '5', fast: '60', slow: '2.5', winner: 'B (24× faster)', tone: 'warn' as const },
+    { n: '10', fast: '70', slow: '10', winner: 'B (7× faster)', tone: 'warn' as const },
+    { n: '50', fast: '150', slow: '250', winner: 'A (1.7× faster)', tone: 'ok' as const },
+    { n: '100', fast: '250', slow: '1,000', winner: 'A (4× faster)', tone: 'ok' as const },
+    { n: '1,000', fast: '2,050', slow: '100,000', winner: 'A (49× faster)', tone: 'ok' as const },
+  ];
+
+  const terms = [
+    { sym: 'O, Ω, Θ', desc: 'Upper (≤), lower (≥), and tight (=) growth bounds' },
+    { sym: 'o, ω', desc: 'Strictly slower (<) or strictly faster (>) growth' },
+    { sym: 'c', desc: 'Positive constant multiplier scaling g(n)' },
+    { sym: 'n₀', desc: 'Crossover input size where the bound holds (∀n ≥ n₀)' },
+    { sym: 'lim sup/inf', desc: 'Upper / lower tail bounds even when ratios oscillate' },
+    { sym: 'f ~ g', desc: 'Asymptotically equal: ratio f(n)/g(n) → 1' },
+    { sym: 'T(n)', desc: 'Recurrence: e.g. T(n) = 2T(n/2) + n, base T(1) = 1' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 262"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison table showing algorithm A (50 + 2n) overtaking algorithm B (0.1n²) after n ≈ 34.5, paired with a plain-English glossary of asymptotic symbols and recurrence relations"
+    >
+      {/* Left: Concrete Crossover Table */}
+      <rect x="12" y="10" width="386" height="242" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="28" y="34" fontSize="11.6" fontWeight="700" fill="var(--accent)">
+        Why Growth Rate Crushes Constant Factors
+      </text>
+      <text x="28" y="51" fontSize="9.6" fill="var(--text-muted)">
+        Algo A: 50 + 2n (big setup)   vs.   Algo B: 0.1n² (tiny constant)
+      </text>
+
+      {/* Header */}
+      <rect x="24" y="62" width="362" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="58" y="78" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        n
+      </text>
+      <text x="132" y="78" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        A: 50+2n
+      </text>
+      <text x="218" y="78" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        B: 0.1n²
+      </text>
+      <text x="322" y="78" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--text-muted)">
+        Faster Algo
+      </text>
+
+      {rows.map((r, idx) => {
+        const y = 92 + idx * 25;
+        return (
+          <g key={r.n}>
+            <rect
+              x="24"
+              y={y}
+              width="362"
+              height="21"
+              rx="4"
+              fill={r.tone === 'ok' ? 'var(--ok-soft)' : 'var(--warn-soft)'}
+              stroke={r.tone === 'ok' ? 'var(--ok-border)' : 'var(--warn-border)'}
+            />
+            <text x="58" y={y + 14} textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {r.n}
+            </text>
+            <text x="132" y={y + 14} textAnchor="middle" fontSize="9.8" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
+              {r.fast}
+            </text>
+            <text x="218" y={y + 14} textAnchor="middle" fontSize="9.8" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
+              {r.slow}
+            </text>
+            <text x="322" y={y + 14} textAnchor="middle" fontSize="9.2" fontWeight="700" fill={`var(--${r.tone})`}>
+              {r.winner}
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="24" y="218" width="362" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="205" y="233.5" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--accent)">
+        Exact crossover: 50 + 2n = 0.1n² ⇒ n ≈ 34.5 (so n₀ = 35)
+      </text>
+
+      {/* Right: Plain-English Symbol Primer */}
+      <rect x="412" y="10" width="396" height="242" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="428" y="34" fontSize="11.6" fontWeight="700" fill="var(--ok)">
+        Plain-English Vocabulary Primer
+      </text>
+      <text x="428" y="51" fontSize="9.6" fill="var(--text-muted)">
+        Every symbol you will meet in Module 9, decoded once
+      </text>
+
+      {terms.map((t, idx) => {
+        const y = 62 + idx * 26;
+        return (
+          <g key={t.sym}>
+            <rect x="424" y={y} width="84" height="21" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+            <text x="466" y={y + 14} textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+              {t.sym}
+            </text>
+            <text x="518" y={y + 14} fontSize="9.3" fill="var(--text-secondary)">
+              {t.desc}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function AsymptoticFamilySvg() {
   const rows = [
     {
@@ -56,7 +167,7 @@ function AsymptoticFamilySvg() {
       aria-label="Asymptotic notation comparison showing Big-O, Big-Omega, Big-Theta, Little-o, and Little-omega limit rules and inequality analogies"
     >
       {/* Left: 5-row Limit & Quantifier Table */}
-      <rect x="12" y="10" width="496" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <rect x="12" y="10" width="494" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
       <text x="28" y="33" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         A. Asymptotic Relations as Growth Inequalities (as n → ∞)
       </text>
@@ -65,18 +176,18 @@ function AsymptoticFamilySvg() {
         const y = 46 + idx * 32;
         return (
           <g key={r.sym}>
-            <rect x="24" y={y} width="472" height="26" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-            <rect x="28" y={y + 3} width="76" height="20" rx="4" fill={`var(--${r.tone}-soft)`} stroke={`var(--${r.tone})`} strokeWidth="1.1" />
-            <text x="66" y={y + 16.5} textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <rect x="24" y={y} width="470" height="26" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <rect x="28" y={y + 3} width="72" height="20" rx="4" fill={`var(--${r.tone}-soft)`} stroke={`var(--${r.tone})`} strokeWidth="1.1" />
+            <text x="64" y={y + 16.5} textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               {r.sym}
             </text>
-            <text x="126" y={y + 16.5} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${r.tone})`}>
+            <text x="122" y={y + 16.5} textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${r.tone})`}>
               {r.ineq}
             </text>
-            <text x="252" y={y + 16.5} textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="246" y={y + 16.5} textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text)">
               {r.limit}
             </text>
-            <text x="488" y={y + 16.5} textAnchor="end" fontSize="9.4" fill="var(--text-secondary)">
+            <text x="482" y={y + 16.5} textAnchor="end" fontSize="9.0" fill="var(--text-secondary)">
               {r.meaning}
             </text>
           </g>
@@ -84,26 +195,26 @@ function AsymptoticFamilySvg() {
       })}
 
       {/* Right: Growth Ladder */}
-      <rect x="522" y="10" width="286" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="538" y="33" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+      <rect x="520" y="10" width="288" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="536" y="33" fontSize="11.5" fontWeight="700" fill="var(--ok)">
         B. Standard Growth Hierarchy (o)
       </text>
-      <text x="538" y="50" fontSize="9.8" fill="var(--text-muted)">
+      <text x="536" y="50" fontSize="9.6" fill="var(--text-muted)">
         Each class is strictly little-o of the next
       </text>
 
       {[
-        { label: 'Θ(1) ≺ Θ(log log n) ≺ Θ(log n)', note: 'Sub-linear (hash, binary search)', y: 74 },
-        { label: '≺ Θ(n^ε) ≺ Θ(n) ≺ Θ(n log n)', note: 'Linearithmic (Merge Sort, Fast Fourier Transform)', y: 112 },
-        { label: '≺ Θ(n²) ≺ Θ(n³) ≺ Θ(2^n)', note: 'Polynomial vs. Exponential', y: 150 },
+        { label: 'Θ(1) ≺ Θ(log log n) ≺ Θ(log n)', note: 'Sub-linear (hash lookup, binary search)', y: 74 },
+        { label: '≺ Θ(n^ε) ≺ Θ(n) ≺ Θ(n log n)', note: 'Linearithmic (Merge Sort)', y: 112 },
+        { label: '≺ Θ(n²) ≺ Θ(n³) ≺ Θ(2^n)', note: 'Polynomial vs. exponential', y: 150 },
         { label: '≺ Θ(n!) ≺ Θ(n^n)', note: 'Stirling: n! ~ √(2πn)·(n/e)^n', y: 188 },
       ].map((step) => (
         <g key={step.label}>
-          <rect x="536" y={step.y - 14} width="258" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-          <text x="546" y={step.y} fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <rect x="534" y={step.y - 14} width="260" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+          <text x="548" y={step.y} fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {step.label}
           </text>
-          <text x="546" y={step.y + 12} fontSize="8.8" fill="var(--text-muted)">
+          <text x="548" y={step.y + 12} fontSize="8.8" fill="var(--text-muted)">
             {step.note}
           </text>
         </g>
@@ -123,10 +234,10 @@ function CharacteristicPolynomialSvg() {
       x: 16,
     },
     {
-      step: '2. Ansatz aₙ = rⁿ',
+      step: '2. Try aₙ = rⁿ',
       title: 'Characteristic Polynomial',
       expr: 'rᵏ + c₁rᵏ⁻¹ + … + cₖ = 0',
-      sub: 'Factor into roots r₁, …, rₘ',
+      sub: 'Ansatz (trial guess) finds roots rᵢ',
       tone: 'teal',
       x: 216,
     },
@@ -206,7 +317,7 @@ function CharacteristicPolynomialSvg() {
             x={b.x + 93}
             y="92"
             textAnchor="middle"
-            fontSize="10"
+            fontSize="8.9"
             fontWeight="700"
             fontFamily="var(--font-mono)"
             fill="var(--text)"
@@ -281,6 +392,76 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
       ],
       slides: [
         {
+          id: 'everyday-growth-crossover-and-symbol-primer',
+          title: 'Why Asymptotics Matter: Growth Rates vs. Constant Factors',
+          subtitle: 'A plain-English starter guide comparing 50 + 2n against 0.1n², decoding every symbol before the formal limits',
+          tag: 'Foundations · Zero-Jargon Start',
+          fragments: 2,
+          takeaway:
+            'Constant factors only win for small inputs; past the crossover point n₀, the faster-growing shape (like n² vs. n) always loses—and asymptotic notation captures that long-run winner cleanly.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <EverydayAsymptoticsPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Everyday Algorithm Comparison</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Algorithm A takes <code>50 + 2n</code> steps (heavy setup, linear scaling). Algorithm B takes{' '}
+                      <code>0.1n²</code> steps (tiny constant, quadratic scaling). For small inputs like{' '}
+                      <code>n = 5</code> or <code>n = 10</code>, B looks 7×–24× faster. Once{' '}
+                      <code>n ≥ 35</code>, A overtakes B permanently—and by <code>n = 1,000</code>, A is{' '}
+                      <strong>49× faster</strong>!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Three Symbols Decoded Before We Formalize
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <strong>(a)</strong> <code>lim sup / lim inf</code> track the highest and lowest peaks in the tail
+                      when a ratio wobbles instead of settling to one number.{' '}
+                      <strong>(b)</strong> <code>f ~ g</code> is stronger than <code>Θ</code>: even the leading constant
+                      matches (<code>f/g → 1</code>).{' '}
+                      <strong>(c)</strong> A <strong>recurrence relation</strong> defines runtime on <code>n</code> from
+                      smaller calls, like <code>T(n) = 2T(n/2) + n</code> with base case <code>T(1) = 1</code>.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Welcome to Module 9! Think of asymptotic analysis as zooming out on a graph until small startup costs
+                fade into the background and only the <em>shape</em> of growth remains visible. Look at the left table:
+                at <code>n = 5</code>, Algorithm B (<code>0.1n² = 2.5</code>) crushes Algorithm A (
+                <code>50 + 2n = 60</code>). Even at <code>n = 10</code>, B is still 7× faster.
+              </p>
+              <p>
+                Set them equal to find the exact crossover: <MathFormula tex="50 + 2n = 0.1n^2" /> rearranges to{' '}
+                <MathFormula tex="n^2 - 20n - 500 = 0" />, whose positive root is{' '}
+                <MathFormula tex="n = 10 + \sqrt{600} \approx 34.5" />. From <MathFormula tex="n_0 = 35" /> onward,
+                linear growth beats quadratic growth forever—by <code>n = 1,000</code>, the quadratic algorithm takes
+                nearly 50× more work!
+              </p>
+              <p>
+                Before flipping to the formal limit table, read the right card aloud once: <code>O, Ω, Θ</code> act like{' '}
+                <code>≤, ≥, =</code> up to a constant factor <code>c</code> past threshold <code>n₀</code>;{' '}
+                <code>o, ω</code> act like strict <code>&lt;, &gt;</code>; <code>lim sup</code> and{' '}
+                <code>lim inf</code> bound oscillating ratios; <code>f ~ g</code> says the ratio literally converges to{' '}
+                <code>1</code>; and a <strong>recurrence relation</strong> such as{' '}
+                <MathFormula tex="T(n) = 2T(n/2) + n" /> (with stopping rule <MathFormula tex="T(1) = 1" />) lets us
+                express the runtime of recursive algorithms.
+              </p>
+            </>
+          ),
+          terms: ['Big-O / Big-Omega / Big-Theta', 'Little-o / Little-omega'],
+        },
+        {
           id: 'asymptotic-notation-limits',
           title: 'Asymptotic Families: Big-O, Omega, Theta, Little-o & Little-omega',
           subtitle: 'Abstracting away hardware Central Processing Unit (CPU) constants to classify long-run algorithm scaling',
@@ -346,17 +527,28 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Every limit rule has an edge case worth remembering: if <MathFormula tex="f(n)/g(n)" /> oscillates
-                without converging—for instance <MathFormula tex="f(n) = n(2 + \sin n)" /> and{' '}
-                <MathFormula tex="g(n) = n" />—the limit does not exist, yet <MathFormula tex="f(n) = \Theta(n)" />{' '}
-                still holds because <MathFormula tex="1 \le 2 + \sin n \le 3" />! That is why formal definitions use{' '}
-                <MathFormula tex="\exists c, n_0" /> (or <MathFormula tex="\limsup / \liminf" />).
+                Walk left to right across Table A row by row: the badge gives the notation, the second column shows its
+                plain inequality analogy (<MathFormula tex="&lt;, \le, =, \ge, &gt;" />), the third column states the
+                ratio limit as <MathFormula tex="n \to \infty" />, and the last column translates it into{' '}
+                <MathFormula tex="c" /> and <MathFormula tex="n_0" /> quantifiers. Here{' '}
+                <MathFormula tex="\forall" /> means &quot;for every&quot; and <MathFormula tex="\exists" /> means
+                &quot;there exists at least one.&quot;
+              </p>
+              <p>
+                Why do the <MathFormula tex="O" /> and <MathFormula tex="\Omega" /> rows use{' '}
+                <MathFormula tex="\limsup" /> (limit superior, the eventual ceiling) and{' '}
+                <MathFormula tex="\liminf" /> (limit inferior, the eventual floor)? Consider{' '}
+                <MathFormula tex="f(n) = n(2 + \sin n)" /> compared to <MathFormula tex="g(n) = n" />. The ratio{' '}
+                <MathFormula tex="f(n)/g(n) = 2 + \sin n" /> oscillates forever between <MathFormula tex="1" /> and{' '}
+                <MathFormula tex="3" />, so no single limit exists! Yet <MathFormula tex="\liminf = 1 &gt; 0" /> and{' '}
+                <MathFormula tex="\limsup = 3 &lt; \infty" />, so <MathFormula tex="f(n) = \Theta(n)" /> still holds
+                with <MathFormula tex="c_1 = 1, c_2 = 3, n_0 = 1" />.
               </p>
               <Callout kind="pitfall" title="Do Not Confuse O() with Worst-Case">
                 Big-<MathFormula tex="O" /> is an upper bound on a <em>function</em>, not a synonym for worst-case
                 runtime. Merge Sort has worst-case runtime <MathFormula tex="\Theta(n \log n)" />, best-case runtime{' '}
-                <MathFormula tex="\Theta(n \log n)" />, and is also <MathFormula tex="O(n^2)" /> (valid upper bound,
-                just not tight).
+                <MathFormula tex="\Theta(n \log n)" />, and is also <MathFormula tex="O(n^2)" /> (a true upper bound,
+                just not a tight one).
               </Callout>
             </>
           ),
@@ -403,13 +595,13 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
                     },
                     {
                       label: 'Evaluate ∫ ln x dx = x ln x − x',
-                      tex: '\\ln(n!) = n\\ln n - n + \\Theta(\\ln n)',
-                      note: 'Base-2 logarithm immediately satisfies log₂(n!) = n log₂ n − n log₂ e + O(log n) = Θ(n log n).',
+                      tex: '\\ln(n!) = n\\ln n - n + 1 + O(\\ln n) = n\\ln n - n + \\Theta(\\ln n)',
+                      note: 'Base-2 logarithm gives log₂(n!) = n log₂ n − n log₂ e + O(log n) = Θ(n log n).',
                     },
                     {
                       label: 'Stirling’s Tight Asymptotic',
-                      tex: 'n! = \\sqrt{2\\pi n}\\left(\\frac{n}{e}\\right)^n \\left(1 + \\Theta\\!\\left(\\frac{1}{n}\\right)\\right)',
-                      note: 'Sharp constant √(2πn) comes from Euler–Maclaurin summation; gives n! = ω(cⁿ) and n! = o(nⁿ).',
+                      tex: 'n! \\sim \\sqrt{2\\pi n}\\left(\\frac{n}{e}\\right)^n \\quad\\bigl(\\text{error } 1 + \\Theta(1/n)\\bigr)',
+                      note: 'Here ~ means ratio → 1 as n → ∞; gives n! = ω(cⁿ) (faster than any exponential) and n! = o(nⁿ).',
                     },
                   ]}
                 />
@@ -434,17 +626,27 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does Stirling’s formula matter in systems and algorithms? A comparison-based sorting algorithm
-                distinguishes among all <MathFormula tex="n!" /> input permutations using binary yes/no comparisons. A
-                decision tree of height <MathFormula tex="h" /> has at most <MathFormula tex="2^h" /> leaves, so{' '}
-                <MathFormula tex="2^h \ge n! \implies h \ge \log_2(n!) = \Omega(n \log n)" />!
+                Walk through the derivation on the left step by step. Taking logarithms converts the product{' '}
+                <MathFormula tex="n! = 1 \cdot 2 \cdots n" /> into a sum of heights <MathFormula tex="\ln k" />. Picture
+                unit-width rectangles drawn under and over the smooth curve <MathFormula tex="y = \ln x" /> from{' '}
+                <MathFormula tex="x = 1" /> to <MathFormula tex="n" />: because <MathFormula tex="\ln x" /> rises
+                monotonically, the area under the curve (<MathFormula tex="[x \ln x - x]_1^n = n \ln n - n + 1" />)
+                squeezes <MathFormula tex="\ln(n!)" /> within <MathFormula tex="\ln n" />!
+              </p>
+              <p>
+                Why does Stirling&apos;s formula matter so much in computer science? A comparison-based sorting
+                algorithm distinguishes among all <MathFormula tex="n!" /> possible input orders using yes/no
+                comparisons. A binary decision tree of height <MathFormula tex="h" /> has at most{' '}
+                <MathFormula tex="2^h" /> leaves, so <MathFormula tex="2^h \ge n!" /> forces{' '}
+                <MathFormula tex="h \ge \log_2(n!) = \Omega(n \log n)" /> comparisons in the worst case!
               </p>
               <Callout kind="invariant" title="Handy Polynomial vs. Polylog Rule">
-                Any positive polynomial beats any polylogarithm:{' '}
+                Any positive power of <MathFormula tex="n" /> beats any power of <MathFormula tex="\log n" />:{' '}
                 <MathFormula tex="\log^k n = o(n^\varepsilon)" /> for every <MathFormula tex="k &gt; 0" /> and{' '}
-                <MathFormula tex="\varepsilon &gt; 0" /> (prove via L’Hôpital’s rule after substituting{' '}
-                <MathFormula tex="u = \ln n" />). Similarly, <MathFormula tex="n^k = o(c^n)" /> for all{' '}
-                <MathFormula tex="c &gt; 1" />.
+                <MathFormula tex="\varepsilon &gt; 0" /> (substitute <MathFormula tex="u = \ln n" /> and differentiate
+                numerator and denominator repeatedly via L&apos;Hôpital&apos;s rule until{' '}
+                <MathFormula tex="u^k" /> becomes a constant while <MathFormula tex="e^{\varepsilon u}" /> stays
+                exponential). Similarly, <MathFormula tex="n^k = o(c^n)" /> for every <MathFormula tex="c &gt; 1" />.
               </Callout>
             </>
           ),
@@ -503,12 +705,20 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In asymptotic analysis, never compare <MathFormula tex="(\log n)^k" /> against <MathFormula tex="n^\varepsilon" />{' '}
-              by plugging in small <MathFormula tex="n" /> like <MathFormula tex="n = 1000" />! At <MathFormula tex="n = 1000" />,{' '}
-              <MathFormula tex="(\log_2 n)^{10} \approx 10^{10}" /> while <MathFormula tex="n^{0.01} \approx 1.07" />,
-              yet as <MathFormula tex="n \to \infty" /> the polynomial factor <MathFormula tex="n^{0.01}" /> always wins.
-            </p>
+            <>
+              <p>
+                In asymptotic analysis, never compare <MathFormula tex="(\log n)^k" /> against{' '}
+                <MathFormula tex="n^\varepsilon" /> by plugging in a small number like <MathFormula tex="n = 1000" />!
+                At <MathFormula tex="n = 1000" />, <MathFormula tex="(\log_2 n)^{10} \approx 10^{10}" /> while{' '}
+                <MathFormula tex="n^{0.01} \approx 1.07" />, yet past a giant crossover <MathFormula tex="n_0" /> the
+                polynomial factor <MathFormula tex="n^{0.01}" /> always wins.
+              </p>
+              <p>
+                Also notice <MathFormula tex="f_4(n) = 2^{\log_2 n}" />: by the definition of logarithm, raising 2 to
+                the power <MathFormula tex="\log_2 n" /> gives back <MathFormula tex="n" /> identically, so{' '}
+                <MathFormula tex="f_4(n) = \Theta(n)" />—ruling out Option D right away.
+              </p>
+            </>
           ),
         },
       ],
@@ -595,17 +805,24 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does multiplying by <MathFormula tex="n" /> work for a double root <MathFormula tex="r_0" />?
-                Differentiating <MathFormula tex="P(r) \cdot r^{n-k} = 0" /> with respect to <MathFormula tex="r" />{' '}
-                shows that when both <MathFormula tex="P(r_0) = 0" /> and <MathFormula tex="P'(r_0) = 0" />, the sequence{' '}
-                <MathFormula tex="n r_0^n" /> automatically annihilates the linear recurrence operator!
+                The four-stage pipeline above turns a recursive sequence into ordinary algebra. In Stage 2, the word{' '}
+                <strong>ansatz</strong> simply means &quot;an educated trial guess&quot;: we try{' '}
+                <MathFormula tex="a_n = r^n" /> because each shift step multiplies a geometric sequence by{' '}
+                <MathFormula tex="r" />.
+              </p>
+              <p>
+                Why does multiplying by <MathFormula tex="n" /> fix a repeated root <MathFormula tex="r_0" />? Test it
+                directly without calculus on <MathFormula tex="a_n = 4a_{n-1} - 4a_{n-2}" /> (double root{' '}
+                <MathFormula tex="r_0 = 2" />): plug in <MathFormula tex="a_n = n \cdot 2^n" /> to get{' '}
+                <MathFormula tex="4(n-1)2^{n-1} - 4(n-2)2^{n-2} = (2n - 2 - n + 2)2^n = n \cdot 2^n" />! It works
+                automatically whenever a root repeats.
               </p>
               <Callout kind="invariant" title="Resonance in Non-Homogeneous Recurrences">
                 Consider <MathFormula tex="a_n = 2a_{n-1} + 2^n" />. The homogeneous root is <MathFormula tex="r = 2" />,
-                which collides with the forcing term <MathFormula tex="2^n" />. Guessing <MathFormula tex="a_n^{(p)} = C \cdot 2^n" />{' '}
-                gives <MathFormula tex="0 = 2^n" />, so you promote the particular guess to{' '}
-                <MathFormula tex="a_n^{(p)} = C n \cdot 2^n" />, yielding <MathFormula tex="C = 1" /> and{' '}
-                <MathFormula tex="a_n = (a_0 + n)2^n" />.
+                which collides with the forcing term <MathFormula tex="2^n" />. Guessing{' '}
+                <MathFormula tex="a_n^{(p)} = C \cdot 2^n" /> cancels out to <MathFormula tex="0 = 2^n" />, so you
+                promote the particular guess to <MathFormula tex="a_n^{(p)} = C n \cdot 2^n" />, yielding{' '}
+                <MathFormula tex="C = 1" /> and <MathFormula tex="a_n = (a_0 + n)2^n" />.
               </Callout>
             </>
           ),
@@ -704,15 +921,23 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                In practice, Binet’s formula breaks down around <MathFormula tex="n \ge 71" /> in 64-bit IEEE-754
+                Verify the transition matrix <MathFormula tex="Q = [[1, 1], [1, 0]]" /> on small powers: at{' '}
+                <MathFormula tex="n = 1" />, <MathFormula tex="Q^1[0][1] = 1 = F_1" />; at <MathFormula tex="n = 2" />,{' '}
+                <MathFormula tex="Q^2 = [[2, 1], [1, 1]]" /> gives <MathFormula tex="Q^2[0][1] = 1 = F_2" />; at{' '}
+                <MathFormula tex="n = 3" />, <MathFormula tex="Q^3 = [[3, 2], [2, 1]]" /> gives{' '}
+                <MathFormula tex="Q^3[0][1] = 2 = F_3" />.
+              </p>
+              <p>
+                In practice, Binet&apos;s formula breaks down around <MathFormula tex="n \ge 71" /> in 64-bit IEEE-754
                 floating-point because <MathFormula tex="\varphi^{71}/\sqrt{5}" /> exceeds 53 bits of significand
-                precision. Companion-matrix binary exponentiation works for arbitrary <MathFormula tex="n" /> (say{' '}
-                <MathFormula tex="n = 10^{18}" /> mod <MathFormula tex="10^9+7" />) in ~60 loop iterations!
+                precision. Companion-matrix binary exponentiation stays exact for huge <MathFormula tex="n" /> (say{' '}
+                <MathFormula tex="n = 10^{18}" /> mod <MathFormula tex="10^9 + 7" />) in only ~60 loop iterations!
               </p>
               <Callout kind="invariant" title="Generalizing Companion Matrices to Order k">
                 Any order-<MathFormula tex="k" /> Linear Homogeneous Recurrence (LHR) maps to a{' '}
-                <MathFormula tex="k \times k" /> companion matrix whose eigenvalues are precisely the roots of its
-                characteristic polynomial, yielding an <MathFormula tex="O(k^3 \log n)" /> exact algorithm.
+                <MathFormula tex="k \times k" /> companion matrix whose eigenvalues (growth multipliers) are precisely
+                the roots of its characteristic polynomial, giving an <MathFormula tex="O(k^3 \log n)" /> exact
+                algorithm.
               </Callout>
             </>
           ),

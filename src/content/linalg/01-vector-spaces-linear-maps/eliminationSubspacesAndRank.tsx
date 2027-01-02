@@ -154,8 +154,8 @@ function FourSubspacesBigPictureSvg() {
 
       {/* Middle Action Arrows */}
       <line x1="340" y1="87" x2="478" y2="87" stroke="var(--ok)" strokeWidth="2.4" markerEnd="url(#bp-arr-ok)" />
-      <rect x="348" y="54" width="124" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="410" y="70" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="342" y="54" width="136" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="410" y="70" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         A: 1-to-1 &amp; onto!
       </text>
       <text x="410" y="104" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
@@ -339,7 +339,7 @@ export const eliminationSubspacesAndRankTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       1. Why L Keeps Clean Multipliers (Unlike E⁻¹ Order)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -492,17 +492,58 @@ export const eliminationSubspacesAndRankTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the structure of the nullspace basis matrix <MathFormula tex="N = [s_1 \mid s_2]" /> extracted
-                from <MathFormula tex="R" />:
+                Walk step by step through all five snapshots of the <code>StateTrace</code> table above so the entire
+                algorithm clicks without guesswork:
+              </p>
+              <ol>
+                <li>
+                  <strong>Initial <MathFormula tex="[A \mid b]" />:</strong> We have 3 equations in 4 unknowns (
+                  <MathFormula tex="x_1 \dots x_4" />). With fewer rows than columns (<MathFormula tex="m=3 &lt; n=4" />),
+                  at least one variable will have no pivot and remain free.
+                </li>
+                <li>
+                  <strong>Forward Elim (Col 1):</strong> Pivot <MathFormula tex="a_{11} = 1" /> clears column 1 below
+                  it (<MathFormula tex="R_2 \leftarrow R_2 - 2R_1" />, <MathFormula tex="R_3 \leftarrow R_3 - R_1" />).
+                  By coincidence, column 2 also becomes zero below row 1—so column 2 has no pivot and{' '}
+                  <MathFormula tex="x_2" /> becomes our first <strong>free variable</strong>.
+                </li>
+                <li>
+                  <strong>Echelon <MathFormula tex="U" /> (Col 3):</strong> Moving right, the next nonzero entry sits
+                  in column 3 (<MathFormula tex="1" /> in Row 2). Subtracting <MathFormula tex="R_2" /> from{' '}
+                  <MathFormula tex="R_3" /> turns Row 3 into <MathFormula tex="[0, 0, 0, 0 \mid 0]" />. Because the
+                  right-hand entry is also <MathFormula tex="0" />, the system is <em>consistent</em> (if it had been
+                  nonzero, no solution would exist!). That leaves rank <MathFormula tex="r = 2" /> pivots (
+                  <MathFormula tex="x_1, x_3" />) and <MathFormula tex="n - r = 2" /> free variables (
+                  <MathFormula tex="x_2, x_4" />).
+                </li>
+                <li>
+                  <strong>Back-Elim → RREF <MathFormula tex="[R \mid d]" />:</strong> Clearing <em>above</em> pivot 2 (
+                  <MathFormula tex="R_1 \leftarrow R_1 - R_2" />) puts a single <MathFormula tex="1" /> in each pivot
+                  column with zeros everywhere else, letting us read <MathFormula tex="x_1 = -1 - 2x_2 + x_4" /> and{' '}
+                  <MathFormula tex="x_3 = 3 - 2x_4" /> straight off the rows!
+                </li>
+                <li>
+                  <strong>Extract <MathFormula tex="x = x_p + x_n" />:</strong> Setting both free variables to{' '}
+                  <MathFormula tex="(x_2, x_4) = (0, 0)" /> gives one particular solution{' '}
+                  <MathFormula tex="x_p = [-1, 0, 3, 0]^T" />. To capture every vector in the nullspace{' '}
+                  <MathFormula tex="\ker(A)" />, solve <MathFormula tex="Rx = 0" /> (ignoring <MathFormula tex="d" />)
+                  twice: once with <MathFormula tex="(x_2, x_4) = (1, 0) \Rightarrow s_1 = [-2, 1, 0, 0]^T" />, and once
+                  with <MathFormula tex="(0, 1) \Rightarrow s_2 = [1, 0, -2, 1]^T" />.
+                </li>
+              </ol>
+              <p>
+                Stacking <MathFormula tex="s_1, s_2" /> into the nullspace basis matrix{' '}
+                <MathFormula tex="N = [s_1 \mid s_2]" /> lets us verify <MathFormula tex="RN = 0" /> in one glance:
               </p>
               <MathFormula
                 tex="R = \begin{bmatrix} 1 & 2 & 0 & -1 \\ 0 & 0 & 1 & 2 \\ 0 & 0 & 0 & 0 \end{bmatrix} \implies N = \begin{bmatrix} -2 & 1 \\ 1 & 0 \\ 0 & -2 \\ 0 & 1 \end{bmatrix} \quad\text{satisfies } R N = 0."
                 display
               />
               <p>
-                If we permute columns so pivot columns come first, <MathFormula tex="R = \begin{bmatrix} I_r & F \\ 0 & 0 \end{bmatrix}" />{' '}
-                and the nullspace matrix takes the famous block form{' '}
-                <MathFormula tex="N = \begin{bmatrix} -F \\ I_{n-r} \end{bmatrix}" />, because{' '}
+                In general, if you group pivot columns first as{' '}
+                <MathFormula tex="R = \begin{bmatrix} I_r & F \\ 0 & 0 \end{bmatrix}" />, the special-solution matrix
+                takes the classic block form{' '}
+                <MathFormula tex="N = \begin{bmatrix} -F \\ I_{n-r} \end{bmatrix}" />—because{' '}
                 <MathFormula tex="I_r(-F) + F(I_{n-r}) = 0" />!
               </p>
             </>
@@ -690,7 +731,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
         {
           id: 'four-subspaces-big-picture',
           title: 'The Big Picture: Four Fundamental Subspaces of Any Matrix A',
-          subtitle: 'How every A ∈ ℝ^{m×n} splits domain ℝⁿ and codomain ℝᵐ into orthogonal pairs with equal rank r',
+          subtitle: 'How every A ∈ ℝ^(m×n) splits domain ℝⁿ and codomain ℝᵐ into orthogonal pairs with equal rank r',
           tag: 'Internals · Fundamental Theorem',
           fragments: 3,
           takeaway:
@@ -701,33 +742,36 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      1. Domain Split: C(Aᵀ) ⊥ N(A)
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      1. Domain Split: row(A) = C(Aᵀ) ⊥ ker(A) = N(A)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Every equation in <MathFormula tex="Ax = 0" /> says{' '}
-                      <MathFormula tex="(\text{row } i \text{ of } A) \cdot x = 0" />. Hence every vector in{' '}
-                      <MathFormula tex="\mathcal{N}(A)" /> is orthogonal to every vector in the Row Space{' '}
-                      <MathFormula tex="\mathcal{C}(A^T)" />!
+                      <MathFormula tex="(\text{row } i \text{ of } A) \cdot x = 0" />. Hence every vector in the{' '}
+                      <strong>Nullspace / Kernel</strong> <MathFormula tex="\mathcal{N}(A) = \ker(A)" /> is orthogonal
+                      to every vector in the <strong>Row Space</strong>{' '}
+                      <MathFormula tex="\operatorname{row}(A) = \mathcal{C}(A^T)" />!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      2. Codomain Split: C(A) ⊥ N(Aᵀ)
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                      2. Codomain Split: col(A) = C(A) ⊥ ker(Aᵀ) = N(Aᵀ)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Applying the same rule to <MathFormula tex="A^T" /> says{' '}
                       <MathFormula tex="A^T y = 0 \iff y^T A = 0^T" />: every vector{' '}
-                      <MathFormula tex="y \in \mathcal{N}(A^T)" /> is perpendicular to every column of{' '}
-                      <MathFormula tex="A" />, and therefore to all of <MathFormula tex="\mathcal{C}(A)" />!
+                      <MathFormula tex="y" /> in the <strong>Left Nullspace</strong>{' '}
+                      <MathFormula tex="\mathcal{N}(A^T) = \ker(A^T)" /> is perpendicular to every column of{' '}
+                      <MathFormula tex="A" />, and therefore to the whole <strong>Column Space</strong>{' '}
+                      <MathFormula tex="\operatorname{col}(A) = \mathcal{C}(A)" />!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       3. Bijective Core: A : C(Aᵀ) → C(A)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
@@ -739,22 +783,59 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                   </div>
                 </Fragment>
               </div>
+              <div className="panel-box" style={{ borderColor: 'var(--border-strong)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--text)', textTransform: 'none' }}>
+                  Worked 2×3 Example: A = [[1, 2, 3], [2, 4, 6]] &nbsp;(m = 2, n = 3, rank r = 1)
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.5rem 1rem',
+                    fontSize: '0.78rem',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--ok)' }}>Domain ℝ³ (1 + 2 = 3):</strong>{' '}
+                    <MathFormula tex="\operatorname{row}(A) = \operatorname{Span}\{[1,2,3]^T\}" /> (dim 1) &nbsp;⊥&nbsp;{' '}
+                    <MathFormula tex="\ker(A) = \operatorname{Span}\{[-2,1,0]^T,\; [-3,0,1]^T\}" /> (dim 2).{' '}
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      Check: <MathFormula tex="[1,2,3]\cdot[-2,1,0] = 0" />,{' '}
+                      <MathFormula tex="[1,2,3]\cdot[-3,0,1] = 0" />.
+                    </span>
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--accent)' }}>Codomain ℝ² (1 + 1 = 2):</strong>{' '}
+                    <MathFormula tex="\operatorname{col}(A) = \operatorname{Span}\{[1,2]^T\}" /> (dim 1) &nbsp;⊥&nbsp;{' '}
+                    <MathFormula tex="\ker(A^T) = \operatorname{Span}\{[-2,1]^T\}" /> (dim 1).{' '}
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      Check: <MathFormula tex="[1,2]\cdot[-2,1] = 0" />.
+                    </span>
+                  </div>
+                </div>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Gilbert Strang calls these two coupled theorems—the dimension counts plus the orthogonality pairs{' '}
-                <MathFormula tex="\mathcal{C}(A^T) = \mathcal{N}(A)^\perp" /> and{' '}
-                <MathFormula tex="\mathcal{C}(A) = \mathcal{N}(A^T)^\perp" />—the{' '}
-                <strong>Fundamental Theorem of Linear Algebra</strong>.
+                Trace the Big Picture SVG from left to right: the left square is the <strong>input space</strong>{' '}
+                <MathFormula tex="\mathbb{R}^n" />, split at a 90° corner into Row Space{' '}
+                <MathFormula tex="\mathcal{C}(A^T)" /> (dimension <MathFormula tex="r" />) and Nullspace / Kernel{' '}
+                <MathFormula tex="\mathcal{N}(A) = \ker(A)" /> (dimension <MathFormula tex="n - r" />). The right
+                square is the <strong>output space</strong> <MathFormula tex="\mathbb{R}^m" />, split at a 90° corner
+                into Column Space <MathFormula tex="\mathcal{C}(A)" /> (dimension <MathFormula tex="r" />) and Left
+                Nullspace <MathFormula tex="\mathcal{N}(A^T)" /> (dimension <MathFormula tex="m - r" />).
               </p>
               <p>
-                Why is Part 3 (invertibility on the row space) so profound? Even when <MathFormula tex="A" /> is
-                singular or rectangular, restricting <MathFormula tex="A" /> to <MathFormula tex="\mathcal{C}(A^T)" />{' '}
-                gives an invertible <MathFormula tex="r \times r" /> map onto <MathFormula tex="\mathcal{C}(A)" />—which
-                is the geometric foundation of the Moore–Penrose pseudoinverse <MathFormula tex="A^+" /> and Singular
-                Value Decomposition (Chapter 6)!
+                Test this on the tiny <MathFormula tex="2 \times 2" /> matrix{' '}
+                <MathFormula tex="A = [[1, 2], [2, 4]]" /> (<MathFormula tex="r = 1" />): its Row Space is spanned by{' '}
+                <MathFormula tex="[1, 2]^T" />, its Nullspace by <MathFormula tex="[-2, 1]^T" /> (check dot product:{' '}
+                <MathFormula tex="1(-2) + 2(1) = 0" />!). Every input vector in <MathFormula tex="\mathcal{N}(A)" />{' '}
+                collapses straight to <MathFormula tex="0" />, while the Row Space maps one-to-one and onto the Column
+                Space—the exact geometric engine behind the Moore–Penrose pseudoinverse <MathFormula tex="A^+" /> and
+                SVD in Chapter 6!
               </p>
             </>
           ),
@@ -860,7 +941,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       1. Rank–Nullity &amp; Row Rank = Column Rank
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -968,11 +1049,27 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
           notes: (
             <>
               <p>
-                Notice Option A swaps <MathFormula tex="m" /> and <MathFormula tex="n" /> in the two nullspace formulas
-                and falls into the RREF column-space trap! Always check both sums:{' '}
-                <MathFormula tex="\dim \mathcal{C}(A^T) + \dim \mathcal{N}(A) = n" /> and{' '}
-                <MathFormula tex="\dim \mathcal{C}(A) + \dim \mathcal{N}(A^T) = m" />.
+                Always run two quick arithmetic sanity checks on any Four-Subspaces question:
               </p>
+              <ul>
+                <li>
+                  <strong>Domain sum (<MathFormula tex="\mathbb{R}^n = \mathbb{R}^6" />):</strong>{' '}
+                  <MathFormula tex="\dim \mathcal{C}(A^T) + \dim \mathcal{N}(A) = 3 + 3 = 6" /> ✓. Option A gets{' '}
+                  <MathFormula tex="3 + 1 = 4 \neq 6" /> because it subtracted <MathFormula tex="r" /> from{' '}
+                  <MathFormula tex="m" /> instead of <MathFormula tex="n" />!
+                </li>
+                <li>
+                  <strong>Codomain sum (<MathFormula tex="\mathbb{R}^m = \mathbb{R}^4" />):</strong>{' '}
+                  <MathFormula tex="\dim \mathcal{C}(A) + \dim \mathcal{N}(A^T) = 3 + 1 = 4" /> ✓.
+                </li>
+                <li>
+                  <strong>Why original <MathFormula tex="A" />, never <MathFormula tex="R" />:</strong> Row
+                  operations preserve row space and nullspace, <em>not</em> column space (row reduction zeroes out row
+                  4 of <MathFormula tex="R" />, whereas <MathFormula tex="A" />’s columns can have nonzero row-4
+                  entries!). So pivot indices &#123;1, 3, 5&#125; identify which columns of the <strong>original</strong>{' '}
+                  matrix <MathFormula tex="A" /> form a basis for <MathFormula tex="\mathcal{C}(A)" />.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1054,7 +1151,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       2. LoRA: Column–Row Rank-r Factorization
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -1208,12 +1305,28 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
           notes: (
             <>
               <p>
-                Notice why Option A is a subtle trap: "more unknowns than equations (<MathFormula tex="n &gt; m" />)
-                guarantees infinitely many solutions" is ONLY true for <strong>homogeneous</strong> systems (
-                <MathFormula tex="Ax = 0" />) or when <MathFormula tex="A" /> has <strong>full row rank</strong> (
-                <MathFormula tex="r = m" />)! Whenever <MathFormula tex="r &lt; m" />, <MathFormula tex="\mathcal{N}(A^T)" />{' '}
-                is nontrivial and blocks any <MathFormula tex="b" /> with <MathFormula tex="y^T b \neq 0" />.
+                Walk through the two checks in <strong>Option B</strong>:
               </p>
+              <ul>
+                <li>
+                  <strong>Nullspace dimension:</strong> By Rank–Nullity,{' '}
+                  <MathFormula tex="\dim \mathcal{N}(A) = n - r = 4 - 2 = 2" /> (ruling out Option C, which confuses{' '}
+                  <MathFormula tex="n" /> with <MathFormula tex="m" />).
+                </li>
+                <li>
+                  <strong>Solvability witness:</strong> Compute the dot product{' '}
+                  <MathFormula tex="y^T b = 1(3) + (-2)(1) + 1(0) = 3 - 2 + 0 = 1 \neq 0" />. Because{' '}
+                  <MathFormula tex="y \in \mathcal{N}(A^T)" /> is perpendicular to every column of <MathFormula tex="A" />,
+                  if <MathFormula tex="Ax = b" /> existed then <MathFormula tex="y^T b = y^T(Ax) = (A^T y)^T x = 0" />—contradiction!
+                </li>
+                <li>
+                  <strong>Why Option A is a trap:</strong> “More unknowns than equations (<MathFormula tex="n &gt; m" />)
+                  guarantees infinitely many solutions” holds <em>only</em> for homogeneous systems (
+                  <MathFormula tex="Ax = 0" />) or full row rank (<MathFormula tex="r = m" />). Here{' '}
+                  <MathFormula tex="r = 2 &lt; m = 3" />, so <MathFormula tex="\mathcal{N}(A^T)" /> is nontrivial and
+                  blocks <MathFormula tex="b" />.
+                </li>
+              </ul>
             </>
           ),
         },

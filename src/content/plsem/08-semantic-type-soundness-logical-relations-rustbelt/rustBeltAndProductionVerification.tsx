@@ -548,9 +548,16 @@ fn choose_mut(b: bool, x: &mut u32, y: &mut u32) -> &mut u32 {
             <>
               <p>
                 Notice the deep unification with everything we learned in Chapters 4–6: <strong>Aeneas</strong> turns
-                safe Rust’s substructural borrow guarantees into a <em>pure functional theorem-proving bridge</em>, while{' '}
-                <strong>Verus</strong> turns Rust’s affine type checker into a linear proof checker for{' '}
-                <em>ghost separation permissions</em>!
+                safe Rust’s substructural borrow guarantees into a <em>pure functional theorem-proving bridge</em>,
+                eliminating heap separation logic for pure algorithmic crates, while <strong>Verus</strong> turns
+                Rust’s affine type checker into a linear proof checker for <em>ghost separation permissions</em> (like{' '}
+                <code>PointsTo&lt;T&gt;</code>) that vanish completely at compile time.
+              </p>
+              <p>
+                Trace the three steps in the walkthrough above: forward execution computes the chosen mutable slot,
+                Aeneas&apos;s backward closure applies the caller&apos;s mutation back to the original tuple{' '}
+                <code>(x&apos;, y&apos;)</code> purely, and Verus handles the unsafe/raw-pointer layer when aliasing
+                leaves safe Rust&apos;s borrow rules.
               </p>
             </>
           ),
@@ -697,10 +704,16 @@ unsafe impl Send for FfiPacketBuf {} // ONLY if ffi_free is thread-safe!
           notes: (
             <>
               <p>
-                When auditing C/C++ FFI boundaries where Miri cannot execute foreign C assembly directly, isolate the C
-                ABI behind a minimal shim, fuzz the safe Rust wrapper with <code>cargo-fuzz</code> + AddressSanitizer
-                (<code>-Zsanitizer=address</code>), and test all pure-Rust pointer/slice logic under{' '}
-                <code>MIRIFLAGS=&quot;-Zmiri-tree-borrows&quot;</code>!
+                Walk through the 4-step audit on the code listing above whenever reviewing an <code>unsafe</code> PR:
+                (1) keep raw pointers private so callers cannot violate the module&apos;s safety invariant; (2) check
+                alignment, initialization, and <strong>panic/unwind safety</strong> before handing mutable references to
+                user closures; (3) justify every <code>unsafe impl Send/Sync</code> explicitly (remembering #41622); and
+                (4) run pure-Rust logic under <code>MIRIFLAGS=&quot;-Zmiri-tree-borrows&quot;</code> in CI.
+              </p>
+              <p>
+                For C/C++ FFI boundaries where Miri cannot execute foreign assembly directly, isolate the C ABI behind
+                a minimal shim, fuzz the safe Rust wrapper with <code>cargo-fuzz</code> + AddressSanitizer (
+                <code>-Zsanitizer=address</code>), and pair concurrency tests with Loom!
               </p>
             </>
           ),
@@ -768,23 +781,23 @@ unsafe impl Send for FfiPacketBuf {} // ONLY if ffi_free is thread-safe!
               options={[
                 {
                   id: 'a',
-                  label: 'Because `ptr::read` is only allowed inside `async` functions under Tree Borrows',
-                  detail: 'Tree Borrows permits `ptr::read` in synchronous functions when aliasing & initialization hold.',
+                  label: 'Because ptr::read is only allowed inside async functions under Tree Borrows',
+                  detail: 'Tree Borrows permits ptr::read in synchronous functions when aliasing & initialization hold.',
                 },
                 {
                   id: 'b',
-                  label: 'Because `T` must implement `Sync` before `ptr::write` can compile',
-                  detail: '`ptr::write` has no `Sync` requirement.',
+                  label: 'Because T must implement Sync before ptr::write can compile',
+                  detail: 'ptr::write has no Sync requirement.',
                 },
                 {
                   id: 'c',
-                  label: 'Because if user closure `f(old)` panics, stack unwinding drops `old` AND then the caller drops `slot` (which still holds a bitwise copy of `old`), causing a double-free in 100% safe client code!',
-                  detail: 'Panic unwinding leaves `slot` logically uninitialized yet still droppable—classic unwind unsoundness!',
+                  label: 'Because if user closure f(old) panics, stack unwinding drops old AND then the caller drops slot (which still holds a bitwise copy of old), causing a double-free in 100% safe client code!',
+                  detail: 'Panic unwinding leaves slot logically uninitialized yet still droppable—classic unwind unsoundness!',
                 },
                 {
                   id: 'd',
-                  label: 'Because `FnOnce` is always Rank-2 polymorphic and hits Wells (1999) undecidability',
-                  detail: '`FnOnce(T) -> T` is standard Rank-1 trait polymorphism.',
+                  label: 'Because FnOnce is always Rank-2 polymorphic and hits Wells (1999) undecidability',
+                  detail: 'FnOnce(T) -> T is standard Rank-1 trait polymorphism.',
                 },
               ]}
               correctId="c"

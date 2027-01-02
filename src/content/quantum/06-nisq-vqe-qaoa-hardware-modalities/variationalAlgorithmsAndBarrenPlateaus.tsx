@@ -241,7 +241,7 @@ function BarrenPlateauLandscapeSvg() {
       <rect x="440" y="64" width="346" height="112" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
       {/* Shot noise band */}
       <rect x="440" y="96" width="346" height="22" fill="var(--danger-soft)" />
-      <text x="778" y="90" textAnchor="end" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="774" y="90" textAnchor="end" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Shot-Noise Floor ±1/√S
       </text>
       {/* Flat curve with tiny narrow gorge */}
@@ -632,11 +632,21 @@ export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This phase-versus-amplitude duality mirrors Grover’s algorithm (Chapter 3): oracle phase kickback does
-              nothing to measurement probabilities until the non-diagonal diffusion/mixer step converts phase into
-              amplitude.
-            </p>
+            <>
+              <p>
+                Notice the exact parallel between QAOA and Grover’s algorithm (Chapter 3): applying a diagonal cost
+                unitary <MathFormula tex="U_C(\gamma) = e^{-i\gamma H_C}" /> only tags each computational basis state{' '}
+                <MathFormula tex="|z\rangle" /> with a relative phase <MathFormula tex="e^{-i\gamma C(z)}" />. Measuring
+                immediately in the <MathFormula tex="Z" />-basis ignores those phases completely and yields uniform
+                random bitstrings (<MathFormula tex="1/2^n" /> each) for every angle <MathFormula tex="\gamma" />!
+              </p>
+              <p>
+                Only the non-commuting transverse-field mixer <MathFormula tex="U_B(\beta) = e^{-i\beta\sum X_i}" />{' '}
+                mixes amplitudes across bitstrings so constructive interference concentrates probability onto high-cut
+                solutions. That phase-marking followed by non-diagonal mixing is the universal heartbeat of quantum
+                algorithms.
+              </p>
+            </>
           ),
           terms: ['Quantum Approximate Optimization Algorithm (QAOA)', 'Rayleigh–Ritz Variational Principle'],
         },
@@ -866,9 +876,16 @@ export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
           notes: (
             <>
               <p>
-                In 2024–2026 production quantum pipelines, <strong>QEM</strong> and early <strong>QEC</strong> are
-                increasingly combined: e.g., applying ZNE or Symmetry Verification on top of small distance-3 or
-                iceberg-code logical qubits to squeeze out residual logical bias before full fault tolerance arrives.
+                In 2024–2026 production quantum pipelines, <strong>Quantum Error Mitigation (QEM)</strong> and early{' '}
+                <strong>Quantum Error Correction (QEC)</strong> are increasingly stacked together rather than treated as
+                opposites: teams run Zero-Noise Extrapolation (ZNE) or symmetry post-selection on top of small
+                distance-3 or iceberg-code logical patches to shave off residual bias before full fault tolerance scales.
+              </p>
+              <p>
+                Always remember the hard ceiling shown in the right card above: QEM repairs expectation averages{' '}
+                <MathFormula tex="\langle O \rangle" /> at exponential shot-overhead cost (<MathFormula tex="\gamma^{2G}" />{' '}
+                for PEC), whereas full QEC repairs individual single-shot outputs deterministically in polynomial time
+                below threshold.
               </p>
             </>
           ),
@@ -931,10 +948,20 @@ export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always diagnose trainability first: check whether the ideal noiseless ansatz has polynomial gradient
-              variance before spending QPU time on expensive error mitigation.
-            </p>
+            <>
+              <p>
+                Treat this as a permanent diagnostic checklist when reviewing any variational quantum workload:
+                <strong>always verify ideal noiseless trainability first</strong> before spending scarce QPU time on
+                error mitigation.
+              </p>
+              <p>
+                A deep unstructured 30-qubit Hardware-Efficient Ansatz forms an approximate unitary 2-design whose
+                ideal gradient variance already vanishes as <MathFormula tex="O(2^{-30})" />—drowned out by{' '}
+                <MathFormula tex="1/\sqrt{S}" /> shot noise even on a zero-noise simulator. Enabling Probabilistic Error
+                Cancellation (PEC) removes bias only by multiplying shot variance by <MathFormula tex="\gamma^{2G}" />,
+                making the signal-to-noise ratio exponentially worse rather than better!
+              </p>
+            </>
           ),
           terms: ['Barren Plateau', 'Probabilistic Error Cancellation (PEC)', 'Shot-Noise Overhead O(1/ε²)'],
         },

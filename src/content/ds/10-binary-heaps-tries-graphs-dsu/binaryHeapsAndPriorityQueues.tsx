@@ -207,8 +207,8 @@ function BinaryHeapImplicitArraySvg() {
       </text>
 
       <rect x="392" y="186" width="398" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="591" y="205" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        parent(i) = floor((i - 1) / 2) · left(i) = 2i + 1 · right(i) = 2i + 2
+      <text x="591" y="205" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        parent(i)=floor((i-1)/2) · left(i)=2i+1 · right(i)=2i+2
       </text>
     </svg>
   );
@@ -387,33 +387,47 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           takeaway:
             'A Binary Heap packs a Complete Binary Tree into a flat contiguous array via parent(i) = floor((i-1)/2) and children 2i+1, 2i+2 with zero pointer overhead.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--border-strong)', padding: '0.55rem 0.78rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--text)' }}>
+                  Why Start Here? Urgency Over Arrival Order
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  Imagine an operating-system scheduler or emergency-room desk: you do not want the
+                  oldest waiting item—you always want the <em>most urgent</em> one next. A{' '}
+                  <strong>priority queue</strong> solves this exact problem: inserting{' '}
+                  <code>push(7), push(3), push(5)</code> lets <code>peek_min()</code> read{' '}
+                  <code>3</code> immediately and <code>pop_min()</code> remove <code>3</code> first.
+                </p>
+              </div>
               <BinaryHeapImplicitArraySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Heap-Order Property (Partial Order Only)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      In a <strong>Min-Heap</strong>, every node satisfies{' '}
-                      <MathFormula tex="A[\text{parent}(i)] \le A[i]" /> (symmetric{' '}
-                      <MathFormula tex="\ge" /> for Max-Heap). Unlike a BST, siblings have{' '}
-                      <strong>no horizontal order</strong> (e.g., <code>A[1]=7 &gt; A[2]=5</code>{' '}
-                      is valid!), which makes repair <MathFormula tex="O(\log n)" /> without rotations.
+                      In a <strong>Min-Heap</strong>, every node obeys{' '}
+                      <MathFormula tex="A[\text{parent}(i)] \le A[i]" /> (flip to{' '}
+                      <MathFormula tex="\ge" /> for a Max-Heap). Unlike a BST, siblings have{' '}
+                      <strong>no left-to-right order</strong>—so <code>A[1]=7 &gt; A[2]=5</code> is
+                      completely valid—making repair <MathFormula tex="O(\log n)" /> with no
+                      rotations.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Complete Binary Tree (CBT) Shape Invariant
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      All levels <MathFormula tex="0 \dots h-1" /> are full and level{' '}
-                      <MathFormula tex="h" /> fills strictly left-to-right. That caps height at{' '}
-                      <MathFormula tex="\lfloor \log_2 n \rfloor" /> and eliminates all child/parent
-                      pointers—saving <strong>16–24 B per node</strong> vs. a balanced BST.
+                      Every level <MathFormula tex="0 \dots h-1" /> is full and the bottom level{' '}
+                      <MathFormula tex="h" /> fills strictly left-to-right with zero gaps. That caps
+                      height at <MathFormula tex="\lfloor \log_2 n \rfloor" /> and lets the tree
+                      live in a flat array with zero child pointers—saving{' '}
+                      <strong>16–24 B per node</strong> vs. a balanced BST.
                     </p>
                   </div>
                 </Fragment>
@@ -423,24 +437,26 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>Priority Queue (PQ)</strong> is an <strong>Abstract Data Type (ADT)</strong>{' '}
-                supporting three core operations: <code>peek_min()</code> in <MathFormula tex="O(1)" />,{' '}
-                <code>push(x)</code> in <MathFormula tex="O(\log n)" />, and <code>pop_min()</code> in{' '}
-                <MathFormula tex="O(\log n)" />.
+                Think of a <strong>Priority Queue (PQ)</strong> as the simplest possible contract
+                for urgency-based dispatch: peek at the smallest key in{' '}
+                <MathFormula tex="O(1)" />, insert a new key in <MathFormula tex="O(\log n)" />,
+                and remove the smallest key in <MathFormula tex="O(\log n)" />. If you try to fake
+                that with a sorted array, one of those two updates has to shift all{' '}
+                <MathFormula tex="n" /> elements. If you use a balanced Binary Search Tree like a
+                Red-Black tree, you pay for full sorted order, left/right/parent pointers, and
+                allocator fragmentation even though you only ever ask for the single minimum key.
               </p>
-              <ul>
-                <li>
-                  <strong>Why not a sorted array?</strong> <code>pop_min()</code> from index 0 shifts{' '}
-                  <MathFormula tex="n" /> elements (<MathFormula tex="O(n)" />), or from the tail
-                  leaves <code>push(x)</code> at <MathFormula tex="O(n)" />.
-                </li>
-                <li>
-                  <strong>Why not a Red-Black BST?</strong> A BST maintains full sorted order across
-                  all <MathFormula tex="n" /> keys, paying 24–48 B per node for pointers + color bits
-                  plus heap-allocator fragmentation—when a scheduler or Dijkstra only ever asks for
-                  the single minimum key!
-                </li>
-              </ul>
+              <p>
+                Look at the diagram above to see how a Binary Heap cheats both drawbacks. Panel A
+                draws the logical tree of seven numbers, where the only rule is vertical:{' '}
+                <code>3</code> sits above <code>7</code> and <code>5</code>, <code>7</code> sits
+                above <code>12</code> and <code>9</code>, and so on. Because there are no holes in
+                any row before the last, Panel B can lay those exact seven values side by side in{' '}
+                <code>A[0..6]</code> in breadth-first order. When you step from node{' '}
+                <code>i = 1</code> (value <code>7</code>) to its children, you never chase a memory
+                address—you simply jump to index <code>2(1) + 1 = 3</code> (<code>12</code>) and{' '}
+                <code>2(1) + 2 = 4</code> (<code>9</code>).
+              </p>
               <Callout kind="invariant" title="Partial vs. Total Order">
                 Because a Binary Heap enforces <em>parent &lt;= child</em> without ordering left vs.
                 right siblings, searching for an arbitrary non-minimum key requires{' '}
@@ -528,10 +544,22 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           notes: (
             <>
               <p>
-                Standard libraries (<code>std::priority_queue</code>, Rust{' '}
-                <code>BinaryHeap</code>, Python <code>heapq</code>, Go <code>container/heap</code>)
-                almost universally choose <strong>0-indexed arrays</strong> because they match slice
-                backing buffers with zero sentinel wasted at slot 0.
+                Compare the two cards side by side: 1-indexed heaps leave slot <code>A[0]</code>{' '}
+                empty so that parent lookup shrinks to a single right-shift <code>i &gt;&gt; 1</code>,
+                which makes pseudocode look tidy on a whiteboard. Production libraries—including
+                C++ <code>std::priority_queue</code>, Rust <code>BinaryHeap</code>, Python{' '}
+                <code>heapq</code>, and Go <code>container/heap</code>—almost always choose the
+                0-indexed formulas on the left because they sit directly on top of a caller&apos;s
+                existing slice or vector without wasting an element at index zero.
+              </p>
+              <p>
+                The two highlighted boxes below the formulas prevent the two most common heap
+                bugs. First, the leaf-range rule tells you that as soon as an index reaches{' '}
+                <code>floor(n / 2)</code>, its left child <code>2i + 1</code> lands at or past{' '}
+                <code>n</code>, meaning it has zero children and never needs sifting. Second, in
+                unsigned languages like C and Rust, always guard <code>while (i &gt; 0)</code>{' '}
+                before computing <code>(i - 1) &gt;&gt; 1</code>; subtracting one from zero wraps
+                straight around to <code>SIZE_MAX</code> and crashes on the very next array read.
               </p>
               <Callout kind="pitfall" title="2*i + 1 Integer Overflow on Huge 32-Bit Indices">
                 On 32-bit signed <code>int</code> indexes near <MathFormula tex="2^{30}" />,{' '}
@@ -580,11 +608,21 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Verifying the boundary <code>floor(n/2)</code> is essential for Floyd&apos;s{' '}
-              <code>build_heap</code> loop: starting at <code>floor(n/2) - 1</code> guarantees every
-              single iteration visits an internal node with at least one child.
-            </p>
+            <>
+              <p>
+                Work out the boundary formula <code>floor(n / 2)</code> on small numbers first: for
+                15 elements indexed <code>0..14</code>, half rounded down is <code>7</code>. Double
+                check both neighbors: <code>A[6]</code> has children at <code>13</code> and{' '}
+                <code>14</code> (both in bounds), while <code>A[7]</code> would need{' '}
+                <code>15</code> (one slot past the end).
+              </p>
+              <p>
+                Keep that exact split in mind as you move to the next section. Floyd&apos;s linear
+                time <code>build_heap</code> loop starts at <code>floor(n / 2) - 1</code> so it
+                never wastes an iteration visiting a leaf that already satisfies heap order on its
+                own.
+              </p>
+            </>
           ),
         },
       ],
@@ -624,26 +662,30 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the symmetry between the two repairs:
+                Step through the trace from top to bottom and watch how both heap invariants take
+                turns doing the work. On <code>push(2)</code>, we first protect the Complete Binary
+                Tree shape by dropping <code>2</code> into the very next open slot{' '}
+                <code>A[7]</code>. That momentarily breaks heap order against parent{' '}
+                <code>A[3] = 12</code>, so <code>sift_up</code> walks upward—swapping past{' '}
+                <code>12</code>, then <code>7</code>, then <code>3</code>—until <code>2</code>{' '}
+                reaches the root at index <code>0</code>.
               </p>
-              <ul>
-                <li>
-                  <code>push(x)</code> preserves the <strong>Complete Binary Tree (CBT)</strong>{' '}
-                  shape first (by appending at <code>A[n]</code>), then repairs the{' '}
-                  <strong>Heap-Order Property</strong> upward via <code>sift_up</code>.
-                </li>
-                <li>
-                  <code>pop_min()</code> preserves the CBT shape first (by moving the final leaf{' '}
-                  <code>A[n-1]</code> into root hole <code>A[0]</code> so no hole remains at the
-                  root), then repairs Heap-Order downward via <code>sift_down</code>.
-                </li>
-                <li>
-                  <strong>Why swap with the SMALLER child in a Min-Heap?</strong> If{' '}
-                  <code>A[0] = 12</code> has children <code>3</code> and <code>5</code>, promoting{' '}
-                  <code>5</code> would make <code>5 &gt; 3</code>—immediately breaking the new root!
-                  Promoting <code>min(3, 5) = 3</code> guarantees <code>3 &lt;= 5</code>.
-                </li>
-              </ul>
+              <p>
+                On <code>pop_min()</code>, we reverse the choreography. We cannot simply erase{' '}
+                <code>A[0]</code> and leave a hole at the top, so we immediately overwrite the root
+                with the final leaf <code>A[7] = 12</code> and shrink <code>n</code> back to{' '}
+                <code>7</code>. Now the shape is perfect again, and only the root violates heap
+                order. <code>sift_down</code> compares children <code>A[1] = 3</code> and{' '}
+                <code>A[2] = 5</code>, and must promote the <em>smaller</em> one (<code>3</code>):
+                promoting <code>5</code> would leave <code>5 &gt; 3</code> and break the heap right
+                at the new root!
+              </p>
+              <p>
+                After one more hop past <code>A[3] = 7</code>, <code>12</code> lands at index{' '}
+                <code>3</code>. Checking <code>2 * 3 + 1 = 7 &gt;= n</code> tells us we hit a
+                leaf, so <code>pop_min()</code> finishes in just two swaps and returns the exact
+                starting array we began with.
+              </p>
             </>
           ),
         },
@@ -668,10 +710,22 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           notes: (
             <>
               <p>
-                In naive textbook code, each level of <code>sift_down</code> performs a full 3-write{' '}
-                <code>swap(a[i], a[c])</code>. On large structs or comparator-heavy types, hoisting{' '}
-                <code>key = a[i]</code> into a local register and shifting only 1 element per hop{' '}
-                cuts memory writes from <MathFormula tex="3h" /> to <MathFormula tex="h + 2" />!
+                Walk through the code steps to see why this small C file feels much faster than a
+                textbook swap loop. Naive <code>sift_up</code> and <code>sift_down</code> call a
+                three-assignment <code>swap(a[i], a[c])</code> on every level. Here, hoisting{' '}
+                <code>int key = a[i]</code> into a local register creates an empty hole at index{' '}
+                <code>i</code>: each loop iteration pulls one parent or child into the hole with a
+                single write, cutting total writes from <MathFormula tex="3h" /> down to{' '}
+                <MathFormula tex="h + 2" /> before dropping <code>key</code> into its final home.
+              </p>
+              <p>
+                Also notice how clean the bounds check is in <code>sift_down</code>. Computing{' '}
+                <code>half = n &gt;&gt; 1</code> upfront guarantees that every loop iteration has a
+                valid left child <code>c = (i &lt;&lt; 1) + 1 &lt; n</code>, so only the right
+                child <code>r = c + 1</code> needs a branch to check <code>r &lt; n</code>. Then{' '}
+                <code>build_min_heap</code> simply counts backward from <code>n &gt;&gt; 1</code>{' '}
+                using <code>--i</code>, calling <code>sift_down</code> on every internal node while
+                never touching a single leaf or underflowing <code>size_t</code>.
               </p>
               <Callout kind="production" title="Rust BinaryHeap PeekMut & Hole RAII">
                 Rust&apos;s <code>alloc::collections::BinaryHeap</code> implements this exact
@@ -722,22 +776,30 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           notes: (
             <>
               <p>
-                This distinction between <strong>top-down</strong> (<MathFormula tex="O(n \log n)" />)
-                and <strong>bottom-up Floyd</strong> (<MathFormula tex="O(n)" />) is one of the
-                sharpest real-world optimizations in priority queues:
+                At first glance, calling an <MathFormula tex="O(\log n)" /> function{' '}
+                <code>sift_down</code> roughly <MathFormula tex="n / 2" /> times sounds like{' '}
+                <MathFormula tex="O(n \log n)" />. Reveal the derivation step by step to watch the
+                worst-case cost shrink to linear time. The secret is that work depends on a
+                node&apos;s <em>height above the leaves</em>, not its depth below the root: over
+                half the nodes are leaves (height 0, zero swaps), a quarter sit one edge above the
+                leaves (at most 1 swap), an eighth sit two edges up (at most 2 swaps), and only the
+                single root can travel all <MathFormula tex="\lfloor \log_2 n \rfloor" /> edges.
               </p>
-              <ul>
-                <li>
-                  In C++ <code>std::priority_queue</code>, constructing from an existing{' '}
-                  <code>vector</code> runs <code>std::make_heap</code> (Floyd&apos;s{' '}
-                  <MathFormula tex="O(n)" />), which is <strong>3–5× faster</strong> at{' '}
-                  <MathFormula tex="n = 10^6" /> than calling <code>push()</code> in a loop!
-                </li>
-                <li>
-                  In Python, <code>heapq.heapify(arr)</code> mutates the list in-place in{' '}
-                  <MathFormula tex="O(n)" /> time and <MathFormula tex="O(1)" /> extra memory.
-                </li>
-              </ul>
+              <p>
+                When you multiply each layer&apos;s node count by its maximum height and factor out{' '}
+                <MathFormula tex="n / 2" />, you are left with the series{' '}
+                <MathFormula tex="\sum h / 2^h" />, which converges neatly to <code>2</code>—even
+                if the tree grew infinitely tall. That leaves at most <code>n</code> swaps (and{' '}
+                <code>2n</code> comparisons) in the worst case.
+              </p>
+              <p>
+                In practice, whenever you already hold an array of keys, reach for Floyd&apos;s
+                bottom-up builder instead of calling <code>push()</code> in a loop. C++{' '}
+                <code>std::make_heap</code> runs 3–5× faster than repeated pushes at{' '}
+                <MathFormula tex="n = 10^6" />, and Python&apos;s <code>heapq.heapify(arr)</code>{' '}
+                converts a list into a valid min-heap in-place in <MathFormula tex="O(n)" /> time
+                with zero extra memory.
+              </p>
             </>
           ),
           references: [
@@ -826,14 +888,24 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Why does Quicksort beat Heapsort in general sorting?</strong> Even though both
-                are <MathFormula tex="O(n \log n)" />, Quicksort scans contiguous sequential memory
-                slices (hardware prefetcher friendly, ~1× cache misses), whereas Heapsort&apos;s{' '}
-                <code>sift_down</code> jumps exponentially across indices <code>i -&gt; 2i+1</code>{' '}
-                and touches cold cache lines on every swap. However, C++ <code>std::sort</code>{' '}
-                (Introsort) still switches to Heapsort when recursion depth exceeds{' '}
-                <MathFormula tex="2 \lfloor \log_2 n \rfloor" /> to prevent adversarial{' '}
-                <MathFormula tex="O(n^2)" /> Quicksort blowups!
+                Read the three cards left to right as a progression in how tightly you bound the
+                heap&apos;s capacity. Heapsort puts all <code>n</code> items inside a Max-Heap to
+                guarantee worst-case <MathFormula tex="O(n \log n)" /> in{' '}
+                <MathFormula tex="O(1)" /> extra space. In everyday benchmarks, Quicksort beats it
+                because scanning contiguous slices pleases the CPU prefetcher, while{' '}
+                <code>sift_down</code> jumps exponentially from <code>i</code> to{' '}
+                <code>2i + 1</code> across cold cache lines. Even so, C++{' '}
+                <code>std::sort</code> (Introsort) keeps Heapsort in its pocket as a fallback
+                whenever recursion exceeds <MathFormula tex="2 \lfloor \log_2 n \rfloor" />.
+              </p>
+              <p>
+                Streaming Top-K and Merge-K unlock the real speedup by shrinking the heap to size{' '}
+                <code>K</code>. For Top-K largest, a <em>Min-Heap</em> of size <code>K</code> keeps
+                the weakest winner at root <code>A[0]</code>, letting you discard most incoming
+                values in one comparison. For Merge-K sorted streams—such as merging sorted SSTable
+                files during LSM database compaction—a size-<code>K</code> Min-Heap always holds
+                one head item per file and yields the globally next record in{' '}
+                <MathFormula tex="O(\log K)" />.
               </p>
               <Callout kind="production" title="Common Interview & Production Bug in Top-K">
                 Do not use a Max-Heap of size <MathFormula tex="n" /> for streaming Top-K! That takes{' '}
@@ -893,12 +965,20 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Think of the root <code>A[0]</code> of the size-<MathFormula tex="K" /> Min-Heap as the{' '}
-              <strong>admission threshold</strong>: any new value smaller than the weakest member of
-              the top-<MathFormula tex="K" /> club cannot possibly belong in the top{' '}
-              <MathFormula tex="K" />!
-            </p>
+            <>
+              <p>
+                If you caught yourself reaching for a Max-Heap here, that is the classic trap this
+                question tests. Think of root <code>A[0]</code> of a size-<code>K</code> Min-Heap
+                as the <strong>bouncer at the door</strong>: it holds the smallest member currently
+                inside the top-1,000 club.
+              </p>
+              <p>
+                Whenever a new latency sample arrives and is smaller than or equal to{' '}
+                <code>A[0]</code>, it cannot possibly beat the 1,000th-largest value, so you ignore
+                it in <MathFormula tex="O(1)" /> without touching the rest of the heap. Only rare
+                outliers larger than <code>A[0]</code> replace the root and sift down.
+              </p>
+            </>
           ),
         },
       ],

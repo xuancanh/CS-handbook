@@ -145,8 +145,8 @@ function TrieVsRadixSvg() {
       <text x="432" y="29" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         B. Radix Trie (6 nodes, path-compressed edges)
       </text>
-      <text x="432" y="45" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Collapses single-child chains (&quot;ca&quot;, &quot;dog&quot;) -&gt; &lt;= 2N nodes
+      <text x="432" y="45" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Merges unary chains (&quot;ca&quot;, &quot;dog&quot;) · &lt;= 2N nodes
       </text>
 
       {radixEdges.map(([a, b, str]) => {
@@ -320,7 +320,7 @@ function GraphRepresentationsSvg() {
           })}
         </g>
       ))}
-      <text x="300" y="205" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="300" y="205" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Scan row u: O(V) even if deg(u)=1
       </text>
 
@@ -479,11 +479,25 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           takeaway:
             'A Prefix Trie resolves lookups and prefix checks in O(L) time independent of N keys, but fixed 256-pointer byte arrays blow up memory without edge compression.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--border-strong)', padding: '0.55rem 0.78rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--text)' }}>
+                  Why Start Here? Autocomplete &amp; Prefix Routing
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  Think of typing <code>&quot;ca&quot;</code> into a search bar or matching packet{' '}
+                  <code>10.42.9.1</code> against router rules <code>10.0.0.0/8</code> and{' '}
+                  <code>10.42.0.0/16</code>. A <strong>prefix trie</strong> stores strings one
+                  shared prefix path at a time; <strong>radix compression</strong> collapses
+                  single-child chains (<code>c→a</code> becomes <code>&quot;ca&quot;</code>) to save
+                  nodes; and <strong>Longest Prefix Match (LPM)</strong> picks the deepest matching
+                  rule along that walk (<code>10.42.0.0/16</code>).
+                </p>
+              </div>
               <TrieVsRadixSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. O(L) Search, Prefix Check &amp; Lexicographic Order
                     </div>
@@ -497,7 +511,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       2. Node Child-Table Blowup (|Σ| × 8 B)
                     </div>
@@ -515,26 +529,23 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare searching for a length-<MathFormula tex="L" /> string among{' '}
-                <MathFormula tex="N" /> strings across three core structures:
+                Look at the two trees in the diagram above and trace the key{' '}
+                <code>&quot;card&quot;</code>. In a Hash Table, you could confirm{' '}
+                <code>&quot;card&quot;</code> exists in <MathFormula tex="O(L)" /> expected time,
+                but asking for every word starting with <code>&quot;ca&quot;</code> would force you
+                to scan every single bucket in memory. In a Balanced BST, every comparison re-reads
+                shared prefixes from byte zero, costing <MathFormula tex="O(L \log N)" />.
               </p>
-              <ul>
-                <li>
-                  <strong>Hash Table:</strong> <MathFormula tex="O(L)" /> expected exact match, but{' '}
-                  <em>zero</em> prefix support—<code>starts_with(&quot;tcp_&quot;)</code> forces a
-                  full <MathFormula tex="O(N \cdot L)" /> table scan.
-                </li>
-                <li>
-                  <strong>Balanced BST (Red-Black):</strong> <MathFormula tex="O(L \log N)" />{' '}
-                  because each of the <MathFormula tex="\log N" /> node comparisons re-compares
-                  shared prefixes from byte 0.
-                </li>
-                <li>
-                  <strong>Prefix Trie:</strong> <MathFormula tex="O(L)" /> worst-case lookup and{' '}
-                  <MathFormula tex="O(L + \text{output})" /> prefix enumeration, because every edge
-                  consumes one character/byte without ever re-reading earlier bytes.
-                </li>
-              </ul>
+              <p>
+                A Prefix Trie flips that trade-off: Panel A consumes one character per edge, so both
+                exact lookup and <code>starts_with(&quot;ca&quot;)</code> take{' '}
+                <MathFormula tex="O(L)" /> regardless of how many millions of keys you store. The
+                hidden catch is memory. Every single circle in Panel A might carry a fixed array of
+                26 or 256 child pointers—mostly empty <code>NULL</code>s. Panel B previews the cure:
+                merging non-branching chains like <code>c → a</code> into a single edge{' '}
+                <code>&quot;ca&quot;</code> cuts node count from 9 down to 6 while preserving exact
+                prefix semantics.
+              </p>
             </>
           ),
           references: [
@@ -613,12 +624,24 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Radix Tries bridge to <strong>Chapter 7</strong>: a Radix Trie
-                still wastes space if every node holds a 256-entry pointer table for bytes.{' '}
-                <strong>Adaptive Radix Trees (ART)</strong> (Leis et al. 2013) keep Radix path
-                compression while dynamically sizing each node&apos;s fanout across{' '}
-                <code>Node4</code>, <code>Node16</code>, <code>Node48</code>, and{' '}
-                <code>Node256</code>!
+                Trace the two cards above to see how a Radix Trie stays compact even when keys grow
+                huge. Whenever a new key like <code>&quot;cargo&quot;</code> diverges midway through
+                an existing compressed label <code>&quot;cart&quot;</code>, you split only at the
+                first mismatching byte (<code>&quot;car&quot;</code>) and hang two short leaf edges
+                (<code>&quot;t&quot;</code> and <code>&quot;go&quot;</code>) off the new branch
+                point. Because every non-terminal internal node now has at least two children, a
+                tree of <code>N</code> keys can never hold more than <code>2N</code> nodes—even for
+                1,000-byte URLs.
+              </p>
+              <p>
+                That exact walk powers router forwarding tables: walking the bits of an incoming IP
+                address and remembering the last <code>is_terminal</code> route you passed gives
+                you <strong>Longest Prefix Match (LPM)</strong> in one pass. And notice how this
+                bridges directly to <strong>Chapter 7</strong>: an{' '}
+                <strong>Adaptive Radix Tree (ART)</strong> keeps the exact same compressed-edge
+                logic while dynamically resizing each node between <code>Node4</code>,{' '}
+                <code>Node16</code>, <code>Node48</code>, and <code>Node256</code> so a node with
+                three children occupies ~48 bytes instead of a wasteful 2,048-byte pointer array.
               </p>
               <Callout kind="production" title="Linux Kernel & Envoy Routing Tries">
                 Linux IPv4 FIB (Forwarding Information Base) uses an <strong>LPC-trie</strong>{' '}
@@ -667,12 +690,21 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always watch the two dimensions of Trie cost: <strong>lookup time</strong>{' '}
-              (<MathFormula tex="O(L)" />, independent of <MathFormula tex="N" />) and{' '}
-              <strong>alphabet/node overhead</strong> (<MathFormula tex="|\Sigma|" /> pointers per
-              node), which Radix + adaptive node sizing directly solves.
-            </p>
+            <>
+              <p>
+                Whenever you evaluate a trie problem, separate its cost into two independent axes:{' '}
+                <strong>time</strong> (<MathFormula tex="O(L)" />, determined by key length rather
+                than total key count <MathFormula tex="N" />) and <strong>space</strong> (driven by
+                how many pointers each node allocates across alphabet size{' '}
+                <MathFormula tex="|\Sigma|" />).
+              </p>
+              <p>
+                A Hash Table cannot match arbitrary prefixes without probing every cut point, while
+                an uncompressed 256-way Trie explodes on long shared segments. Radix edge
+                compression collapses those unary segments so total nodes stay bounded by{' '}
+                <code>2N</code>, solving both axes cleanly at once.
+              </p>
+            </>
           ),
         },
       ],
@@ -697,11 +729,25 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           takeaway:
             'Adjacency Matrix trades O(V^2) space for O(1) edge checks; Adjacency List hits O(V+E) space and O(deg(u)) traversal; Edge List stores flat (u,v,w) tuples in O(E) for Kruskal/Bellman-Ford.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--border-strong)', padding: '0.55rem 0.78rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--text)' }}>
+                  Why Start Here? Modeling Networks, Maps &amp; Dependencies
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  Road maps, social graphs, and build pipelines are all graphs{' '}
+                  <MathFormula tex="G = (V, E)" />, where <strong>V</strong> is the set of vertices
+                  (nodes like intersections or packages) and <strong>E</strong> is the set of edges
+                  (directed or undirected links). A graph is <strong>sparse</strong> when most
+                  vertices have only a few neighbors (e.g., 1M intersections with ~4 roads each), and{' '}
+                  <strong>dense</strong> when nearly every pair connects (
+                  <MathFormula tex="|E| \approx |V|^2" />).
+                </p>
+              </div>
               <GraphRepresentationsSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Sparse (|E| = O(|V|)) vs. Dense (|E| = Θ(|V|²)) Rule
                     </div>
@@ -715,7 +761,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       2. Edge List (MST) &amp; Compressed Sparse Row (CSR) Bridge
                     </div>
@@ -723,9 +769,9 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                       <strong>Kruskal&apos;s MST</strong> sorts all edges by weight, and{' '}
                       <strong>Bellman-Ford</strong> relaxes all edges—both prefer a flat{' '}
                       <strong>Edge List</strong> (<MathFormula tex="O(E)" />). For static read-heavy
-                      graphs, flattening <code>Vec&lt;Vec&lt;u32&gt;&gt;</code> into{' '}
-                      <strong>Compressed Sparse Row (CSR)</strong> (Ch 12) eliminates{' '}
-                      <MathFormula tex="V" /> separate heap allocations!
+                      graphs, <strong>Compressed Sparse Row (CSR)</strong> (Ch 12) packs all
+                      neighbor IDs into one flat <code>col_idx[E]</code> array indexed by{' '}
+                      <code>row_ptr[V+1]</code>—removing <MathFormula tex="V" /> heap allocations.
                     </p>
                   </div>
                 </Fragment>
@@ -735,28 +781,24 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep this exact complexity table memorized for any graph algorithm design:
+                Follow the exact same 4-vertex, 5-edge graph across all four columns above to see
+                why no single memory layout wins every workload. Column 2 (Adjacency Matrix) gives
+                you instant <MathFormula tex="O(1)" /> edge checks—just read cell{' '}
+                <code>M[u][v]</code>—so it shines for small dense graphs (roughly{' '}
+                <MathFormula tex="V \le 5{,}000" />), Floyd-Warshall, or SIMD bitset operations. Its
+                weakness shows up the moment a graph is sparse: asking for vertex <code>3</code>&apos;s
+                neighbors forces you to scan an entire row of infinity cells.
               </p>
-              <ul>
-                <li>
-                  <strong>Adjacency Matrix:</strong> Space <MathFormula tex="O(V^2)" />, edge test{' '}
-                  <code>has_edge(u, v)</code> in <MathFormula tex="O(1)" />, enumerate neighbors of{' '}
-                  <MathFormula tex="u" /> in <MathFormula tex="O(V)" />. Best when{' '}
-                  <MathFormula tex="V \le 5{,}000" /> dense, or for Floyd-Warshall / bitset-SIMD
-                  reachability.
-                </li>
-                <li>
-                  <strong>Adjacency List:</strong> Space <MathFormula tex="O(V + E)" />,{' '}
-                  <code>has_edge(u, v)</code> in <MathFormula tex="O(\deg(u))" /> (or{' '}
-                  <MathFormula tex="O(\log \deg(u))" /> if neighbor list sorted), enumerate neighbors
-                  in <MathFormula tex="O(\deg(u))" />.
-                </li>
-                <li>
-                  <strong>Edge List:</strong> Space <MathFormula tex="O(E)" />,{' '}
-                  <code>has_edge(u, v)</code> in <MathFormula tex="O(E)" />, linear scan over all
-                  edges in <MathFormula tex="O(E)" />.
-                </li>
-              </ul>
+              <p>
+                Column 3 (Adjacency List) fixes that waste by storing only the edges that actually
+                exist, dropping space to <MathFormula tex="O(V + E)" /> and neighbor iteration to{' '}
+                <MathFormula tex="O(\deg(u))" />—the natural home for BFS, DFS, and Dijkstra.
+                Finally, Column 4 (Edge List) drops even the per-vertex grouping and stores a flat
+                list of <code>(u, v, w)</code> tuples in <MathFormula tex="O(E)" /> space, which is
+                ideal when an algorithm like Kruskal&apos;s Minimum Spanning Tree wants to sort
+                every edge globally by weight or when Bellman-Ford sweeps through every edge in
+                turn.
+              </p>
             </>
           ),
         },
@@ -807,12 +849,25 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Even on an unweighted graph where you pack 1 bit per potential edge,{' '}
-              <MathFormula tex="(10^6)^2 / 8 = 125\text{ GB}" /> exceeds typical single-machine RAM,
-              and 99.9996% of those bits are zero! Always check <MathFormula tex="|V|^2" /> before
-              allocating a matrix.
-            </p>
+            <>
+              <p>
+                Because the chart above uses a logarithmic scale, every equal step to the right
+                represents a <strong>tenfold</strong> jump in memory—so do not let the bars fool
+                your eye. The green Edge List bar stores 4 million compact 12-byte tuples in a
+                single flat array for 48 MB, and the blue Adjacency List adds per-vertex headers and
+                small allocation slack to land around 88 MB. Both fit effortlessly inside a modest
+                laptop&apos;s RAM.
+              </p>
+              <p>
+                Now look at the bottom two bars. Even if you strip away edge weights and pack a
+                single bit per possible pair of vertices, a million squared bits still adds up to{' '}
+                <MathFormula tex="(10^6)^2 / 8 = 125\text{ GB}" />—and 99.9996% of those bits are
+                zeros! Switching to 4-byte <code>i32</code> weights pushes the matrix straight to
+                4 TB, causing an instant out-of-memory crash. Always multiply{' '}
+                <MathFormula tex="|V|^2 \times \text{cell\_bytes}" /> in your head before ever
+                allocating an Adjacency Matrix.
+              </p>
+            </>
           ),
         },
         {
@@ -854,11 +909,21 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              If the graph is static (road map snapshots loaded once), flattening the Adjacency List
-              into a <strong>Compressed Sparse Row (CSR)</strong> array cuts allocator overhead even
-              further—explored in depth in Chapter 11!
-            </p>
+            <>
+              <p>
+                Road networks are classic sparse graphs: two million intersections with only about
+                2.5 outgoing segments each make an Adjacency Matrix hopelessly huge, while an Edge
+                List would force Dijkstra to rescan millions of unrelated streets on every pop. An
+                Adjacency List hits the sweet spot at <MathFormula tex="O(V + E)" /> space.
+              </p>
+              <p>
+                When the map is loaded once as a static snapshot, you can take this one step
+                further with <strong>Compressed Sparse Row (CSR)</strong> (covered in{' '}
+                <strong>Chapter 12</strong>): two flat arrays—<code>row_ptr[V+1]</code> marking
+                where each vertex&apos;s slice begins and <code>col_idx[E]</code> packing all
+                neighbor IDs contiguously—eliminate millions of separate heap allocations.
+              </p>
+            </>
           ),
         },
       ],
@@ -888,23 +953,28 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           takeaway:
             'Combining Union by Rank/Size with Path Compression collapses tree depth so m operations on n elements run in O(m * alpha(n)), where alpha(n) <= 4 in practice.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                 <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                  Disjoint-Set Union (DSU / Union-Find) Contract
+                  Why Start Here? Dynamic Groups &amp; Equivalence Classes
                 </div>
                 <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  Partition <MathFormula tex="\{0, \dots, n-1\}" /> into disjoint equivalence
-                  classes, each represented by a rooted parent-pointer tree: <code>find(x)</code>{' '}
-                  returns the canonical root ID of <code>x</code>&apos;s component, and{' '}
-                  <code>union(u, v)</code> merges the two trees (or detects a cycle if{' '}
-                  <code>find(u) == find(v)</code>).
+                  Suppose you wire servers together one cable at a time and ask: <em>are A and B
+                  already in the same network, or will this cable create a redundant loop?</em> A{' '}
+                  <strong>Disjoint-Set Union (DSU / Union-Find)</strong> partitions{' '}
+                  <MathFormula tex="\{0, \dots, n-1\}" /> into non-overlapping{' '}
+                  <strong>equivalence classes</strong> (groups where every member counts as
+                  connected, such as <code>&#123;0, 1, 2&#125;</code> and{' '}
+                  <code>&#123;3, 4&#125;</code>). Each group is one parent-pointer tree:
+                  <code>find(x)</code> returns its group&apos;s canonical root, and{' '}
+                  <code>union(u, v)</code> merges two groups (or flags a cycle if they already share
+                  a root).
                 </p>
               </div>
 
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Naive Quick-Union Collapse: O(n) Chain
                     </div>
@@ -917,17 +987,20 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Union by Rank/Size + Path Compression: O(alpha(n))
+                      2. Union by Rank/Size + Path Compression: O(α(n))
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>Union by Rank/Size</strong> attaches the shallower/smaller tree under
-                      the deeper/larger root (bounding height to <MathFormula tex="\le \log_2 n" />
-                      ). <strong>Path Compression</strong> rewires visited nodes directly to the
+                      <strong>Union by Rank/Size</strong> hangs the shallower/smaller tree under the
+                      deeper/larger root (keeping height <MathFormula tex="\le \log_2 n" />).{' '}
+                      <strong>Path Compression</strong> rewires every visited node straight to the
                       root during <code>find</code>. Together, Tarjan (1975) proved{' '}
-                      <MathFormula tex="O(\alpha(n))" /> amortized time (<MathFormula tex="\alpha(n) \le 4" />{' '}
-                      for <MathFormula tex="n \le 2^{65536}" />!).
+                      <MathFormula tex="O(\alpha(n))" /> amortized time, where the{' '}
+                      <strong>inverse Ackermann function</strong> <MathFormula tex="\alpha(n)" />{' '}
+                      grows so absurdly slowly that <MathFormula tex="\alpha(n) \le 4" /> for every{' '}
+                      <MathFormula tex="n \le 2^{65536}" /> (vastly larger than atoms in the
+                      universe).
                     </p>
                   </div>
                 </Fragment>
@@ -937,22 +1010,28 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           notes: (
             <>
               <p>
-                Two subtleties frequently tested in Staff/Systems interviews:
+                Notice how little machinery DSU needs to answer dynamic connectivity queries in
+                effectively constant time. Every element starts as its own singleton group, pointing
+                to itself as root. Whenever two elements merge, the only danger is creating a tall
+                skewed stick like the red warning box describes—where walking upward to the root
+                turns into a linked-list scan.
               </p>
-              <ul>
-                <li>
-                  <strong>Why is it called &quot;rank&quot; and not &quot;height&quot;?</strong>{' '}
-                  Because path compression shrinks the true height of a subtree without updating{' '}
-                  <code>rank[root]</code>! Thus <code>rank</code> is an <em>upper bound</em> on
-                  height that only increments by +1 when merging two roots of equal rank.
-                </li>
-                <li>
-                  <strong>Can we skip Union by Rank and use Path Compression alone?</strong> Tarjan
-                  &amp; van Leeuwen (1984) showed Path Compression alone degrades worst-case to{' '}
-                  <MathFormula tex="\Theta(m \log_{1 + m/n} n)" />—still fast, but strictly slower
-                  than <MathFormula tex="O(\alpha(n))" />! Keeping both costs 3 lines of code.
-                </li>
-              </ul>
+              <p>
+                Combining two three-line rules eliminates that stick permanently. First,{' '}
+                <strong>union by rank</strong> (or size) ensures trees grow shallow by always
+                attaching the smaller tree under the larger one. Note why it is called{' '}
+                <em>rank</em> and not <em>height</em>: once path compression starts flattening
+                branches underneath, the true height drops, so <code>rank</code> remains an upper
+                bound that only increments by 1 when two equal-rank roots merge.
+              </p>
+              <p>
+                Second, <strong>path compression</strong> flattens every path you walk during{' '}
+                <code>find(x)</code> so future lookups jump straight to the root in one hop.
+                Skipping union by rank and keeping only compression still works, though Tarjan and
+                van Leeuwen (1984) proved its worst case softens to{' '}
+                <MathFormula tex="\Theta(m \log_{1 + m/n} n)" />—keeping both rules costs just three
+                lines and locks in <MathFormula tex="O(\alpha(n))" />.
+              </p>
             </>
           ),
           references: [
@@ -993,12 +1072,23 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an even faster single-pass variant called <strong>Path Halving</strong>:{' '}
-                <code>while parent[x] &gt;= 0 &#123; parent[x] = grandparent; x = grandparent; &#125;</code>{' '}
-                (when using a separate <code>rank[]</code> or sentinel). Tarjan &amp; van Leeuwen
-                (1984) proved that single-pass path halving and path splitting achieve the exact
-                same <MathFormula tex="O(\alpha(n))" /> asymptotic bound as two-pass full
-                compression, with fewer memory writes!
+                Step through the Rust implementation above with an eye on cache behavior. Standard
+                textbooks allocate two separate arrays—one for <code>parent</code> and one for{' '}
+                <code>size</code> or <code>rank</code>—meaning every <code>union</code> touches two
+                different cache lines. By storing <code>-size</code> at every root and a
+                non-negative parent index at every non-root, this single <code>Vec&lt;isize&gt;</code>{' '}
+                cuts memory in half and keeps the entire lookup hot in L1D cache. Just watch the
+                flipped sign in <code>union</code>: because <code>-4 &lt; -2</code>, the comparison{' '}
+                <code>parent[ra] &gt; parent[rb]</code> detects when <code>ra</code> is the{' '}
+                <em>smaller</em> set and swaps it into <code>rb</code>.
+              </p>
+              <p>
+                Also look at the two-pass iterative loop inside <code>find()</code>. First it walks
+                to the root; second it walks the same path again rewriting every pointer straight to{' '}
+                <code>root</code>. An even tighter single-pass variant called{' '}
+                <strong>path halving</strong> rewires every node to its grandparent in one loop,
+                achieving the exact same <MathFormula tex="O(\alpha(n))" /> bound with fewer memory
+                writes.
               </p>
               <Callout kind="pitfall" title="Recursive find() Stack Overflow">
                 In C/Rust/Python, writing recursive <code>return parent[x] = find(parent[x])</code>{' '}
@@ -1048,12 +1138,20 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Watch the sign convention carefully: when roots store <code>-size</code>, a{' '}
-              <em>larger</em> set has a <em>more negative</em> integer (<code>-5 &lt; -2</code>).
-              Reversing the inequality attaches the big tree under the small tree, destroying the
-              balance invariant!
-            </p>
+            <>
+              <p>
+                Read negative entries as your signposts: <code>parent[0] = -4</code> marks a root
+                holding 4 nodes, and <code>parent[4] = -2</code> marks a second root holding 2
+                nodes. Follow <code>find(2)</code> step by step from <code>2 → 1 → 0</code>, and
+                notice how path compression flattens <code>parent[2]</code> directly to{' '}
+                <code>0</code> on the way back.
+              </p>
+              <p>
+                Then double-check the negative-size comparison during <code>union</code>: a larger
+                component stores a <em>more negative</em> number (<code>-4 &lt; -2</code>), so root{' '}
+                <code>4</code> attaches beneath root <code>0</code>, never the other way around.
+              </p>
+            </>
           ),
         },
       ],
@@ -1144,29 +1242,26 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how every structure in Chapter 8 evolves cleanly into the specialized
-                SOTA chapters:
+                Every foundational structure you mastered in Chapter 8 hits the same physical wall
+                in production: modern CPUs fetch memory in 64-byte cache lines, not individual
+                fields. Read the three-line bridge in the code block as your roadmap forward. First,{' '}
+                <strong>Chapter 9</strong> widens the Binary Heap into <strong>4-ary and 8-ary
+                heaps</strong>—packing all children of a node into one 64-byte line to halve tree
+                height and slash <strong>Last-Level Cache (LLC)</strong> misses—alongside{' '}
+                <strong>timing wheels</strong> that bucket future timer events for{' '}
+                <MathFormula tex="O(1)" /> timer ticks.
               </p>
-              <ul>
-                <li>
-                  <strong>Binary Heap → <MathFormula tex="d" />-ary Heap &amp; Timing Wheels (Ch 9):</strong>{' '}
-                  In a 4-ary or 8-ary heap of 64-bit keys, all children of a node sit inside a
-                  single 64-byte cache line—halving tree height (<MathFormula tex="\log_4 n" /> vs.{' '}
-                  <MathFormula tex="\log_2 n" />) and reducing <strong>Last-Level Cache (LLC)</strong>{' '}
-                  misses during <code>sift_down</code>.
-                </li>
-                <li>
-                  <strong>Prefix/Radix Trie → Adaptive Radix Tree (Ch 7):</strong> Replaces
-                  256-entry arrays with <strong>Single Instruction, Multiple Data (SIMD)</strong>{' '}
-                  16-way <code>Node16</code> scans so byte-level tries stay inside{' '}
-                  <strong>Level-1 Data Cache (L1D)</strong>.
-                </li>
-                <li>
-                  <strong>Adjacency List → Compressed Sparse Row (Ch 12):</strong> Eliminates{' '}
-                  <MathFormula tex="V" /> heap allocations and enables zero-copy memory-mapped
-                  graph analytics.
-                </li>
-              </ul>
+              <p>
+                Second, <strong>Chapter 7</strong> upgrades Pointer and Radix Tries into{' '}
+                <strong>Adaptive Radix Trees (ART)</strong>, sizing each node dynamically across{' '}
+                <code>Node4</code>, <code>Node16</code> (with <strong>SIMD</strong> 16-byte
+                scans), <code>Node48</code>, and <code>Node256</code> so nodes stay compact inside{' '}
+                <strong>Level-1 Data Cache (L1D)</strong>. Third, <strong>Chapter 12</strong>{' '}
+                flattens nested adjacency lists into <strong>Compressed Sparse Row (CSR)</strong>—two
+                contiguous arrays, <code>row_ptr[V+1]</code> for vertex offsets and{' '}
+                <code>col_idx[E]</code> for packed neighbor IDs—ready for zero-copy memory-mapped
+                analytics.
+              </p>
               <Callout kind="research" title="Parallel Priority Queues: MultiQueues">
                 Because every <code>pop_min()</code> mutates root <code>A[0]</code>, a single mutex
                 around a Binary Heap caps multi-core throughput. Modern parallel graph engines
@@ -1204,13 +1299,22 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
             'Stepping through heap sifting, Floyd bottom-up pass boundaries, Radix chain collapse, and DSU path compression builds exact array-and-pointer intuition.',
           visual: <HeapTrieDsuBasicsLab />,
           notes: (
-            <p>
-              For every preset, lock in your <strong>Step 1 (Predict)</strong> choice before advancing
-              to <strong>Observe</strong> and <strong>Explain</strong>: pay special attention to why
-              Floyd <code>build_heap</code> starts at <code>floor(n/2) - 1</code> and why DSU
-              path compression rewires <code>parent[3] = 0</code> directly during{' '}
-              <code>find(3)</code>.
-            </p>
+            <>
+              <p>
+                Work through all four presets in order and resist peeking ahead: commit to a{' '}
+                <strong>Step 1 (Predict)</strong> button before clicking <strong>Next</strong> to
+                reveal <strong>Observe</strong> and <strong>Explain</strong>. Making a concrete
+                prediction first—even when you guess wrong—forces your brain to update the exact
+                mental rule that slipped.
+              </p>
+              <p>
+                Pay special attention to the array strips underneath Presets 1, 2, and 4: watch why
+                Floyd&apos;s <code>build_heap</code> skips every leaf and begins at{' '}
+                <code>floor(n/2) - 1</code>, how Radix compression collapses <code>o → o → n</code>{' '}
+                into one edge label <code>&quot;oon&quot;</code>, and how <code>find(3)</code>{' '}
+                flattens <code>parent[3]</code> straight to <code>0</code>.
+              </p>
+            </>
           ),
         },
         {
@@ -1252,12 +1356,20 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              You now have the complete foundational toolkit—from implicit array heaps and Floyd&apos;s
-              proof through Radix Tries, Graph representations, and DSU—ready for hardware-tuned{' '}
-              <MathFormula tex="d" />-ary heaps, Fenwick/Segment trees (Chapter 9), and CSR graphs
-              (Chapter 11).
-            </p>
+            <>
+              <p>
+                Nice work finishing Chapter 8! You now hold the complete foundational toolkit—from
+                implicit array heaps and Floyd&apos;s linear-time proof through Radix Tries, graph
+                memory trade-offs, and near-constant Disjoint-Set Union.
+              </p>
+              <p>
+                Next up, <strong>Chapter 9</strong> tunes heaps for 64-byte cache lines with{' '}
+                <MathFormula tex="d" />-ary heaps and adds Fenwick/Segment trees for range queries,
+                while <strong>Chapter 12</strong> introduces <strong>Compressed Sparse Row (CSR)</strong>{' '}
+                graphs—packing vertex offsets into <code>row_ptr[V+1]</code> and contiguous neighbor
+                IDs into <code>col_idx[E]</code>—for large-scale static analytics.
+              </p>
+            </>
           ),
         },
       ],

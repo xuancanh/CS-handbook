@@ -109,7 +109,7 @@ function BstInvariantPitfallSvg() {
 function AvlFourRotationsSvg() {
   return (
     <svg
-      viewBox="0 0 820 248"
+      viewBox="0 0 820 250"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Four AVL tree rotation cases: LL single right, RR single left, LR left-then-right double rotation, and RL right-then-left double rotation"
@@ -140,17 +140,17 @@ function AvlFourRotationsSvg() {
           </text>
         </g>
       ))}
-      <line x1="142" y1="70" x2="188" y2="70" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds9-avl-arr)" />
-      <text x="165" y="62" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <line x1="132" y1="70" x2="176" y2="70" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds9-avl-arr)" />
+      <text x="154" y="62" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
         R(z)
       </text>
       {/* After LL */}
-      <line x1="274" y1="48" x2="232" y2="88" stroke="var(--ok)" strokeWidth="1.8" />
-      <line x1="274" y1="48" x2="316" y2="88" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="256" y1="48" x2="218" y2="88" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="256" y1="48" x2="294" y2="88" stroke="var(--ok)" strokeWidth="1.8" />
       {[
-        { x: 274, y: 48, k: 'y' },
-        { x: 232, y: 88, k: 'x' },
-        { x: 316, y: 88, k: 'z' },
+        { x: 256, y: 48, k: 'y' },
+        { x: 218, y: 88, k: 'x' },
+        { x: 294, y: 88, k: 'z' },
       ].map((n) => (
         <g key={`ll2-${n.k}`}>
           <circle cx={n.x} cy={n.y} r="12" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
@@ -159,8 +159,8 @@ function AvlFourRotationsSvg() {
           </text>
         </g>
       ))}
-      <text x="348" y="88" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        y.R -&gt; z.L
+      <text x="352" y="88" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        y.R → z.L
       </text>
 
       {/* Panel 2: RR -> Left Rotation */}
@@ -182,16 +182,16 @@ function AvlFourRotationsSvg() {
           </text>
         </g>
       ))}
-      <line x1="548" y1="70" x2="594" y2="70" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds9-avl-arr)" />
-      <text x="571" y="62" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <line x1="538" y1="70" x2="582" y2="70" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds9-avl-arr)" />
+      <text x="560" y="62" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
         L(z)
       </text>
-      <line x1="680" y1="48" x2="638" y2="88" stroke="var(--ok)" strokeWidth="1.8" />
-      <line x1="680" y1="48" x2="722" y2="88" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="662" y1="48" x2="624" y2="88" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="662" y1="48" x2="700" y2="88" stroke="var(--ok)" strokeWidth="1.8" />
       {[
-        { x: 680, y: 48, k: 'y' },
-        { x: 638, y: 88, k: 'z' },
-        { x: 722, y: 88, k: 'x' },
+        { x: 662, y: 48, k: 'y' },
+        { x: 624, y: 88, k: 'z' },
+        { x: 700, y: 88, k: 'x' },
       ].map((n) => (
         <g key={`rr2-${n.k}`}>
           <circle cx={n.x} cy={n.y} r="12" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
@@ -200,21 +200,21 @@ function AvlFourRotationsSvg() {
           </text>
         </g>
       ))}
-      <text x="752" y="88" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        y.L -&gt; z.R
+      <text x="758" y="88" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        y.L → z.R
       </text>
 
       {/* Panel 3: LR -> Left(y) then Right(z) */}
-      <rect x="12" y="128" width="390" height="114" rx="9" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
-      <text x="24" y="146" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+      <rect x="12" y="130" width="390" height="114" rx="9" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="24" y="148" fontSize="10.8" fontWeight="700" fill="var(--purple)">
         3. Left-Right (LR): L(y) then R(z) [x rises]
       </text>
-      <line x1="108" y1="164" x2="66" y2="190" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <line x1="66" y1="190" x2="96" y2="218" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="108" y1="166" x2="66" y2="192" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="66" y1="192" x2="96" y2="220" stroke="var(--border-strong)" strokeWidth="1.6" />
       {[
-        { x: 108, y: 164, k: 'z' },
-        { x: 66, y: 190, k: 'y' },
-        { x: 96, y: 218, k: 'x' },
+        { x: 108, y: 166, k: 'z' },
+        { x: 66, y: 192, k: 'y' },
+        { x: 96, y: 220, k: 'x' },
       ].map((n) => (
         <g key={`lr1-${n.k}`}>
           <circle cx={n.x} cy={n.y} r="11" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
@@ -223,16 +223,16 @@ function AvlFourRotationsSvg() {
           </text>
         </g>
       ))}
-      <line x1="142" y1="192" x2="188" y2="192" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds9-avl-arr)" />
-      <text x="165" y="184" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <line x1="132" y1="194" x2="176" y2="194" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds9-avl-arr)" />
+      <text x="154" y="186" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
         L(y)+R(z)
       </text>
-      <line x1="274" y1="170" x2="232" y2="210" stroke="var(--ok)" strokeWidth="1.8" />
-      <line x1="274" y1="170" x2="316" y2="210" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="256" y1="172" x2="218" y2="212" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="256" y1="172" x2="294" y2="212" stroke="var(--ok)" strokeWidth="1.8" />
       {[
-        { x: 274, y: 170, k: 'x' },
-        { x: 232, y: 210, k: 'y' },
-        { x: 316, y: 210, k: 'z' },
+        { x: 256, y: 172, k: 'x' },
+        { x: 218, y: 212, k: 'y' },
+        { x: 294, y: 212, k: 'z' },
       ].map((n) => (
         <g key={`lr2-${n.k}`}>
           <circle cx={n.x} cy={n.y} r="12" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
@@ -241,21 +241,21 @@ function AvlFourRotationsSvg() {
           </text>
         </g>
       ))}
-      <text x="348" y="210" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="352" y="212" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         y &lt; x &lt; z
       </text>
 
       {/* Panel 4: RL -> Right(y) then Left(z) */}
-      <rect x="418" y="128" width="390" height="114" rx="9" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
-      <text x="430" y="146" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+      <rect x="418" y="130" width="390" height="114" rx="9" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="430" y="148" fontSize="10.8" fontWeight="700" fill="var(--purple)">
         4. Right-Left (RL): R(y) then L(z) [x rises]
       </text>
-      <line x1="454" y1="164" x2="496" y2="190" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <line x1="496" y1="190" x2="466" y2="218" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="454" y1="166" x2="496" y2="192" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="496" y1="192" x2="466" y2="220" stroke="var(--border-strong)" strokeWidth="1.6" />
       {[
-        { x: 454, y: 164, k: 'z' },
-        { x: 496, y: 190, k: 'y' },
-        { x: 466, y: 218, k: 'x' },
+        { x: 454, y: 166, k: 'z' },
+        { x: 496, y: 192, k: 'y' },
+        { x: 466, y: 220, k: 'x' },
       ].map((n) => (
         <g key={`rl1-${n.k}`}>
           <circle cx={n.x} cy={n.y} r="11" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
@@ -264,16 +264,16 @@ function AvlFourRotationsSvg() {
           </text>
         </g>
       ))}
-      <line x1="548" y1="192" x2="594" y2="192" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds9-avl-arr)" />
-      <text x="571" y="184" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <line x1="538" y1="194" x2="582" y2="194" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds9-avl-arr)" />
+      <text x="560" y="186" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
         R(y)+L(z)
       </text>
-      <line x1="680" y1="170" x2="638" y2="210" stroke="var(--ok)" strokeWidth="1.8" />
-      <line x1="680" y1="170" x2="722" y2="210" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="662" y1="172" x2="624" y2="212" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="662" y1="172" x2="700" y2="212" stroke="var(--ok)" strokeWidth="1.8" />
       {[
-        { x: 680, y: 170, k: 'x' },
-        { x: 638, y: 210, k: 'z' },
-        { x: 722, y: 210, k: 'y' },
+        { x: 662, y: 172, k: 'x' },
+        { x: 624, y: 212, k: 'z' },
+        { x: 700, y: 212, k: 'y' },
       ].map((n) => (
         <g key={`rl2-${n.k}`}>
           <circle cx={n.x} cy={n.y} r="12" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
@@ -282,7 +282,7 @@ function AvlFourRotationsSvg() {
           </text>
         </g>
       ))}
-      <text x="752" y="210" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="758" y="212" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         z &lt; x &lt; y
       </text>
     </svg>
@@ -340,8 +340,8 @@ function RbtInvariantsSvg() {
       <rect x="320" y="156" width="36" height="24" rx="4" fill="var(--bg-muted)" stroke="var(--text)" strokeWidth="1.6" />
       <text x="338" y="172" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">NIL</text>
 
-      <text x="205" y="201" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
-        All simple paths to NIL leaves cross exactly 2 Black nodes below root
+      <text x="205" y="201" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--ok)">
+        All root-to-NIL paths cross 2 Black nodes below root
       </text>
 
       {/* Right Panel: The 5 Formal Invariants */}
@@ -488,23 +488,32 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>Binary Search Tree (BST)</strong> turns a rooted binary tree into a
-                dynamic ordered dictionary supporting <code>search</code>, <code>insert</code>,{' '}
-                <code>delete</code>, <code>min</code>, <code>max</code>, and range queries{' '}
-                <code>[a, b]</code> in <MathFormula tex="O(h)" /> time.
+                A Binary Search Tree (BST) turns a rooted binary tree into a dynamic ordered
+                dictionary by linking structure directly to key comparisons. At every node, search
+                compares the target against the current key and discards one entire half of the
+                remaining tree in a single step. Finding the minimum simply walks left until NULL,
+                and finding the next larger key (the in-order successor) either takes the minimum
+                of the right subtree or climbs to the lowest ancestor entered from the left.
               </p>
               <p>
-                Every node <MathFormula tex="u" /> enforces a <strong>global</strong> partition over
-                its entire subtrees:
+                The catch sits in Panel B above: the BST rule is a global interval constraint, not a
+                local parent-child check. Node 5 passes the naive check 5 &lt; 20 against its parent,
+                yet breaks the root’s requirement that every key in the right subtree of 10 remain
+                strictly greater than 10.
               </p>
               <MathFormula
                 tex="\forall x \in \text{subtree}(u.\text{left}),\; \forall y \in \text{subtree}(u.\text{right}): x.\text{key} < u.\text{key} < y.\text{key}"
                 display
               />
+              <p>
+                Read Panel A from the root down to feel how valid bounds narrow at every turn:
+                entering the right branch tightens the lower bound to 10, then entering the left
+                branch tightens the upper bound to 20, locking key 14 cleanly inside (10, 20).
+              </p>
               <Callout kind="invariant" title="Two Equivalent Ways to Validate a BST in O(n)">
-                (1) Pass narrowing range bounds <code>validate(u, min_k, max_k)</code> top-down,
-                or (2) execute an In-order Depth-First Search (DFS) and assert every emitted key is
-                strictly greater than the previously visited key (<code>prev &lt; u-&gt;key</code>).
+                Pass explicit narrowing bounds (min_k, max_k) down every recursive edge, or run an
+                In-order Depth-First Search (DFS) and confirm each emitted key is strictly greater
+                than the previous one.
               </Callout>
             </>
           ),
@@ -598,31 +607,29 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Hibbard’s 1962 deletion algorithm</strong> works in three clean cases:
+                Step through the state trace above to see why Hibbard’s 1962 deletion algorithm
+                handles all three shapes cleanly. Deleting a leaf simply unlinks it, and deleting a
+                one-child node splices the parent straight to the lone child. Only a two-child node
+                like 20 cannot be spliced directly without leaving a gap.
               </p>
-              <ul>
-                <li>
-                  <strong>0 children (leaf):</strong> Unlink from parent and free.
-                </li>
-                <li>
-                  <strong>1 child:</strong> Splice parent pointer directly to the lone child.
-                </li>
-                <li>
-                  <strong>2 children:</strong> Replace <code>u</code> with its{' '}
-                  <strong>in-order successor</strong> <code>s = min(u-&gt;right)</code> (or
-                  predecessor <code>max(u-&gt;left)</code>). Because <code>s</code> is the minimum
-                  of a subtree, <code>s-&gt;left</code> is guaranteed <code>NULL</code>, reducing
-                  removal of <code>s</code> to Case 0 or Case 1!
-                </li>
-              </ul>
+              <p>
+                The trick is to locate the in-order successor—step once right to 25, then walk left
+                as far as possible to reach 22. Because 22 is the smallest key in that right
+                subtree, its left pointer is guaranteed to be NULL, which reduces removing 22 from
+                its old spot to an easy zero- or one-child splice while preserving sorted order
+                across the entire tree.
+              </p>
+              <p>
+                Now glance at the log-scale chart below the trace. Plain BSTs do nothing to control
+                height: monotonic inputs such as timestamps or auto-increment IDs collapse one
+                million keys into a million-hop linked list. Even under random inserts, always
+                picking the right successor skews average depth upward over heavy churn.
+              </p>
               <Callout kind="pitfall" title="Two Production Disasters of Unbalanced BSTs">
-                (1) <strong>Sorted-Input Collapse:</strong> Inserting monotonic keys (UUIDv7,
-                timestamps, auto-increment IDs) turns an unbalanced BST into a linked list of
-                height <MathFormula tex="n - 1" />. (2){' '}
-                <strong>Culberson–Munro Hibbard Drift:</strong> Always picking the right successor
-                without alternating predecessor/successor makes trees progressively left-skewed
-                under heavy churn, degrading average lookup from <MathFormula tex="\Theta(\log n)" />{' '}
-                toward <MathFormula tex="\Theta(\sqrt{n})" />!
+                Sorted-input collapse degrades O(log n) lookups to O(n) and overflows recursive
+                traversals. Separately, Culberson–Munro Hibbard drift shows that asymmetric
+                successor-only deletion pushes random-tree depth from O(log n) toward O(sqrt(n))
+                after long insert/delete workloads.
               </Callout>
             </>
           ),
@@ -677,10 +684,11 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           ),
           notes: (
             <p>
-              Note also why in C++ <code>std::set</code> / <code>std::map</code>, implementations
-              re-link node pointers rather than overwriting <code>u-&gt;key = s-&gt;key</code>:{' '}
-              that way, external pointers and iterators to <code>50</code> remain valid across{' '}
-              <code>erase(40)</code>!
+              Whenever a two-child deletion looks intimidating, follow the same mechanical recipe:
+              step right once, then hug left until NULL to find the successor. In production C++
+              standard library maps and sets, implementations re-link node pointers rather than
+              copying key fields so that external pointers and iterators referencing key 50 stay
+              valid even after key 40 is erased.
             </p>
           ),
         },
@@ -769,21 +777,29 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           notes: (
             <>
               <p>
-                Invented in 1962 by Georgy Adelson-Velsky and Evgenii Landis, the{' '}
-                <strong>AVL tree</strong> was the world’s first self-balancing Binary Search Tree.
+                Invented in 1962 by Georgy Adelson-Velsky and Evgenii Landis, the AVL tree was the
+                first data structure to enforce automatic self-balancing after every update. Every
+                node tracks a tiny cached height so it can evaluate its Balance Factor—left height
+                minus right height—in constant time and forbid either side from outrunning the other
+                by more than one level.
               </p>
               <p>
-                By bounding the <strong>Balance Factor (BF)</strong> of every node to{' '}
-                <MathFormula tex="\{-1, 0, +1\}" />, AVL trees maintain a height strictly tighter
-                than Red-Black trees (<MathFormula tex="1.44 \log_2 n" /> vs.{' '}
-                <MathFormula tex="2 \log_2 n" />), making AVL faster for{' '}
-                <strong>read-dominated</strong> in-memory indexes where fewer pointer hops cut
-                cache misses.
+                To prove why that simple rule prevents skew, imagine building the sparsest legal
+                AVL tree of height h. You place one minimally packed subtree of height h - 1 on one
+                side and height h - 2 on the other, which creates the shifted Fibonacci recurrence
+                stepped through in the derivation above. Because Fibonacci numbers grow
+                exponentially at the golden ratio, even the most lopsided AVL tree of one million
+                keys cannot exceed height 28.
+              </p>
+              <p>
+                That tight height ceiling (roughly 1.44 log2 n versus 2 log2 n for Red-Black trees)
+                makes AVL trees especially attractive for read-heavy in-memory indexes where shaving
+                a few pointer hops directly reduces cache misses during lookups.
               </p>
               <Callout kind="invariant" title="Local Check, Global Balance">
-                Notice the magic: unlike global BST key range checks, an AVL tree’s height balance
-                is maintained purely by checking <code>|BF(u)| &lt;= 1</code> along the single
-                root-to-node insertion/deletion ancestor path!
+                Unlike global BST key-range validation, AVL height balance is enforced purely by
+                checking |BF(u)| &lt;= 1 along the single ancestor path touched by an insertion or
+                deletion.
               </Callout>
             </>
           ),
@@ -875,29 +891,83 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           notes: (
             <>
               <p>
-                Every BST rotation is an <MathFormula tex="O(1)" /> local pointer reassignment that
-                changes subtree depths while leaving the <strong>In-order traversal</strong>{' '}
-                completely untouched:
+                Every rotation in the four-panel diagram is a local O(1) pointer shuffle that alters
+                subtree depths while leaving the sorted In-order sequence untouched. Trace a single
+                right rotation (Panel 1) with concrete numbers: suppose root z = 30 has left child
+                y = 20, and y has left child x = 10 plus middle child T3 = 25. Rotating right lifts
+                20 to the root, drops 30 to 20’s right, and moves the middle key 25 to 30’s left.
+                The sorted order stays 10, 20, 25, 30, yet the tall left edge shrinks immediately.
               </p>
-              <ul>
-                <li>
-                  <strong>LL / RR (Single Rotation):</strong> Outer grandchild is deepest; 2 pointer
-                  writes fix imbalance.
-                </li>
-                <li>
-                  <strong>LR / RL (Double Rotation):</strong> Inner grandchild <code>x</code> is
-                  deepest; first rotate child to align <code>x</code> into the outer lane, then
-                  rotate grandparent so <code>x</code> rises to the local root.
-                </li>
-              </ul>
+              <p>
+                Panels 3 and 4 show the zig-zag cases (LR and RL), where the newly inserted key x
+                sits on the inner side between y and z. A single rotation on z would simply flip the
+                zig-zag to the mirror side without shrinking height. Instead, the first rotation on
+                child y straightens the path into an outer line, and the second rotation on z lifts
+                x into the local root.
+              </p>
+              <p>
+                Walk through the C rebalancer step by step and compare the two fragments below:
+                insertion stops after at most one single or double rotation because restoring z’s
+                height protects every ancestor above it, whereas deletion can shrink z by one and
+                cascade up to O(log n) rotations toward the root.
+              </p>
               <Callout kind="pitfall" title="Stale Height After Rotation">
-                In <code>rotate_right(z)</code>, forgetting to recompute <code>z-&gt;height</code>{' '}
-                <em>before</em> <code>y-&gt;height</code> leaves parent <code>y</code> holding a
-                height computed from the old <code>z</code>—corrupting every upstream balance factor.
+                In rotate_right(z), z becomes a child of y. Always recompute z’s height before y’s
+                height; reversing those two lines leaves y holding a stale value computed from z’s
+                old subtree and silently corrupts upstream balance checks.
               </Callout>
             </>
           ),
           terms: ['Tree Rotation (LL/RR/LR/RL)'],
+        },
+        {
+          id: 'check-avl-balance-and-rotations',
+          title: 'Diagnostic Check: AVL Balance Factors & Rotation Cases',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 5.2.2',
+          fragments: 0,
+          takeaway:
+            'Compute BF(u) = h(left) - h(right) bottom-up; matching signs (LL/RR) need one rotation, while opposite signs (LR/RL) need a double rotation that transfers the inner child’s subtree cleanly.',
+          visual: (
+            <CheckQuestion
+              scenario="A valid AVL tree has root 20, left leaf 10, and right child 40 (which has left child 30 and right leaf 50). You insert 35, attaching it as 30->right."
+              prompt="Which ancestor first violates |BF| <= 1, which rotation case applies, and where does key 35 end up?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Node 40 hits BF = +2 (LL); single rotateRight(40) leaves 35 at 30->right',
+                  detail: 'Only the right subtree rotates around 40 without touching root 20.',
+                },
+                {
+                  id: 'b',
+                  label: 'Node 20 hits BF = -2 with BF(40) = +1 (RL double); rotateRight(40) then rotateLeft(20) promotes 30 to root and places 35 at 40->left',
+                  detail: 'Opposite signs trigger RL straightening first, transferring 30’s old right child 35 to 40->left.',
+                },
+                {
+                  id: 'c',
+                  label: 'Node 20 hits BF = -2 (RR); single rotateLeft(20) promotes 40 to root with 35 at 20->right',
+                  detail: 'A single left rotation on root 20 rebalances the entire tree.',
+                },
+                {
+                  id: 'd',
+                  label: 'Node 30 hits BF = -2 (RR); single rotateLeft(30) resolves all imbalances without touching 20',
+                  detail: 'The parent of the inserted leaf is always the first unbalanced ancestor.',
+                },
+              ]}
+              correctId="b"
+              explanation="Recomputing heights bottom-up after inserting 35 gives h(35)=0, h(30)=1 (BF=-1), and h(40)=2 (BF=1-0=+1, still legal). Root 20 becomes h(left)=0, h(right)=2, so BF(20)=-2! Because BF(20)=-2 and BF(40)=+1 have opposite signs, it is a Right-Left (RL) case: rotateRight(40) moves 30 up and shifts 30’s right child 35 to 40->left; rotateLeft(20) then promotes 30 to root (left=20 owning 10, right=40 owning 35 and 50). Root height returns to 2, matching its pre-insert height!"
+            />
+          ),
+          notes: (
+            <p>
+              Use the sign-matching shortcut whenever you diagnose an AVL imbalance: compute BF from
+              the inserted leaf upward until you hit plus or minus two, then check that node’s
+              taller child. Same signs (both positive or both negative) mean a straight outer line
+              fixed by one rotation. Opposite signs mean an inner zig-zag requiring two rotations,
+              and watching middle key 35 slide cleanly to 40’s left proves in-order sorting stayed
+              intact.
+            </p>
+          ),
         },
       ],
     },
@@ -956,22 +1026,30 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>Red-Black Tree (RBT)</strong> (Bayer 1972 symmetric binary B-trees;
-                formalized by Guibas &amp; Sedgewick 1978) encodes a <strong>2-3-4 B-Tree</strong>{' '}
-                inside a binary tree: Black nodes act as 2-3-4 node roots, while Red children act as
-                keys packed horizontally into the same 2-3-4 node!
+                A Red-Black Tree relaxes AVL’s strict height rule using just a single bit of color
+                metadata per node. Historically (Bayer 1972; Guibas and Sedgewick 1978), it acts as
+                a binary encoding of a 2-3-4 B-Tree: Black nodes represent node boundaries, while
+                Red children behave like extra keys tucked horizontally inside the same logical
+                node.
               </p>
               <p>
-                Why did standard libraries (C++ <code>std::map</code>, Java <code>TreeMap</code>,
-                Linux kernel <code>rbtree</code>) standardize on Red-Black trees over AVL? Because
-                relaxing <MathFormula tex="1.44 \log_2 n" /> to <MathFormula tex="2 \log_2 n" />{' '}
-                cuts structural rotations to <strong>at most 2 on insert and at most 3 on delete</strong>{' '}
-                (versus <MathFormula tex="O(\log n)" /> rotations on AVL delete)!
+                Trace Panel A alongside the five invariants on the right. Every path starting below
+                root 20 and ending at a Black NIL sentinel crosses exactly two Black nodes (the
+                Black-Height). Because Rule 4 forbids two consecutive Red nodes, the longest
+                possible path simply alternates Black and Red—making it at most twice as long as
+                the shortest all-Black path. Step through the derivation to see how that forces
+                height below 2 log2(n + 1).
+              </p>
+              <p>
+                Production libraries such as C++ std::map, Java TreeMap, and the Linux kernel
+                rbtree favor Red-Black trees over AVL trees because that small height slack cuts
+                worst-case rotations to at most two on insert and at most three on delete, instead
+                of cascading up the tree during deletions.
               </p>
               <Callout kind="invariant" title="Left-Leaning Red-Black (LLRB) Trade-off">
-                Sedgewick’s 2008 <strong>Left-Leaning Red-Black (LLRB)</strong> variant adds a 6th
-                rule forbidding right-leaning Red edges (modeling 2-3 trees instead of 2-3-4),
-                halving code size at the cost of extra rotations under mixed workloads.
+                Sedgewick’s 2008 Left-Leaning Red-Black variant adds a sixth rule forbidding
+                right-leaning Red edges (modeling 2-3 trees instead of 2-3-4 trees). It cuts code
+                length dramatically while performing slightly more rotations on mixed write loads.
               </Callout>
             </>
           ),
@@ -1089,17 +1167,27 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through the symmetry carefully: Case 1 can repeat up to{' '}
-                <MathFormula tex="O(\log n)" /> times up the tree, but it executes{' '}
-                <strong>zero rotations</strong> (just bit flips!). The instant it hits a{' '}
-                <strong>Black Uncle</strong> (Cases 2 and 3), at most two rotations settle the
-                subtree root as Black and the loop terminates permanently.
+                Walk through the four-step state machine above from top to bottom. Every newly
+                inserted key starts colored Red so it never alters the Black-Height count along any
+                root-to-NIL path. If its parent is already Black (Case 0), all five invariants still
+                hold and insertion finishes immediately with zero extra work.
+              </p>
+              <p>
+                When the parent is also Red, the fix-up inspects the uncle’s color. If the uncle is
+                Red (Case 1), no pointers move at all: flip both parent and uncle to Black, paint
+                the grandparent Red to preserve Black-Height, and continue checking upward. That
+                recolor loop can climb up to O(log n) levels, yet performs zero rotations.
+              </p>
+              <p>
+                The moment the uncle is Black, the algorithm finishes for good. An inner triangle
+                zig-zag (Case 2) takes one rotation on the parent to straighten into an outer line
+                (Case 3), and one final rotation plus color swap on the grandparent puts a Black node
+                on top and terminates immediately—capping every insertion at two rotations total.
               </p>
               <Callout kind="production" title="Amortized O(1) Rebalance Work">
-                In fact, over any sequence of <MathFormula tex="m" /> insertions and deletions on an
-                initially empty Red-Black tree, the <em>amortized</em> number of structural fixes
-                (recolors + rotations) is <MathFormula tex="O(1)" /> per operation—why Linux and C++
-                standard libraries favor Red-Black trees under heavy mutation.
+                Across any sequence of inserts and deletes starting from an empty Red-Black tree,
+                the amortized structural repair work (recolors plus rotations) is O(1) per operation,
+                which keeps lock-hold and cache-write overhead low under heavy mutation.
               </Callout>
             </>
           ),
@@ -1154,9 +1242,11 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           ),
           notes: (
             <p>
-              Both structures are <MathFormula tex="O(\log n)" /> in time; the difference is
-              write-amplification (fewer pointer rotations in RBT, also cleaner under lock coupling)
-              versus read depth (fewer tree levels in AVL).
+              Both AVL and Red-Black trees guarantee O(log n) worst-case time, so the choice comes
+              down to workload mix and pointer-mutation cost. Pick AVL when lookups dominate and
+              shaving extra levels matters; pick Red-Black when inserts and deletes dominate, where
+              capping deletions at three rotations reduces write amplification and simplifies
+              concurrent lock coupling around modified subtrees.
             </p>
           ),
         },
@@ -1240,7 +1330,8 @@ struct rb_root_cached { struct rb_root rb_root; struct rb_node *rb_leftmost; };
                       misprediction—stalling at <strong>Last-Level Cache (LLC)</strong> / DRAM
                       latency (~400–900 ns at <MathFormula tex="10^6" /> keys). That is why Linux
                       6.1+ replaced <strong>Virtual Memory Area (VMA)</strong> RBTs with{' '}
-                      <strong>Read-Copy-Update (RCU)</strong> Maple Trees (Chapter 7)!
+                      <strong>Read-Copy-Update (RCU)</strong> Maple Trees—multi-key, cache-line-sized
+                      B-Tree nodes covered in Chapter 7!
                     </p>
                   </div>
                 </Fragment>
@@ -1250,39 +1341,33 @@ struct rb_root_cached { struct rb_root rb_root; struct rb_node *rb_leftmost; };
           notes: (
             <>
               <p>
-                Notice how every detail of Chapter 5 connects directly to production kernels and
-                Chapter 7:
+                Look at the C struct at the top of the slide to see how Linux squeezes maximum
+                density out of a Red-Black tree. Because pointers on 64-bit Linux (LP64) are 8-byte
+                aligned, their bottom three bits are always zero. The kernel packs the 1-bit
+                Red/Black color right into bit 0 of the parent pointer, shrinking struct rb_node
+                from 32 bytes to 24 bytes and embedding it directly inside task_struct with zero
+                extra heap allocation.
               </p>
-              <ul>
-                <li>
-                  <strong>Least Significant Bit (LSB) Color Packing:</strong> Because pointers on
-                  64-bit Linux (<code>LP64</code>) are 8-byte aligned, their bottom 3 bits are
-                  always zero. Linux stores the 1-bit Red/Black flag in bit 0 of{' '}
-                  <code>__rb_parent_color</code>, shrinking <code>struct rb_node</code> from 32 B to{' '}
-                  <strong>24 B</strong> and embedding it directly inside <code>task_struct</code>{' '}
-                  or <code>sched_entity</code> without extra heap allocations.
-                </li>
-                <li>
-                  <strong>Augmented RBTs in Linux 6.6+ EEVDF:</strong> Linux replaced CFS with the{' '}
-                  <strong>Earliest Eligible Virtual Deadline First (EEVDF)</strong> scheduler in
-                  v6.6—which still uses an <em>augmented</em> Red-Black tree (storing subtree{' '}
-                  <code>min_vruntime</code> in each node!) plus <code>rb_leftmost</code> caching for{' '}
-                  <MathFormula tex="O(1)" /> next-task dispatch.
-                </li>
-                <li>
-                  <strong>When NOT to use a Binary Tree:</strong> In user-space databases or large{' '}
-                  <code>10^6</code>-key maps, pointer-chasing 1-key-per-node RBTs waste ~75–87.5% of
-                  each 64 B cache line and suffer <strong>Level-1 Data Cache (L1D)</strong> and{' '}
-                  <strong>LLC</strong> misses—solved by Rust <code>BTreeMap</code>,{' '}
-                  <code>absl::btree_map</code>, and Adaptive Radix Trees in Chapter 7!
-                </li>
-              </ul>
+              <p>
+                In Linux 6.6+, the Earliest Eligible Virtual Deadline First (EEVDF) CPU scheduler
+                pairs that intrusive tree with two upgrades: each node caches the minimum deadline
+                of its subtree, and rb_root_cached caches the leftmost pointer so picking the next
+                runnable task happens in O(1) time.
+              </p>
+              <p>
+                Still, binary trees hit a hardware wall at large scale because each node holds only
+                one key per 64-byte cache line, triggering pointer-chasing stalls in the L1D and
+                Last-Level Cache. That is why Linux 6.1+ moved Virtual Memory Area tracking to Maple
+                Trees—RCU-safe B-Tree variants that pack dozens of range entries per cache line—and
+                why modern user-space maps favor B-Trees or Adaptive Radix Trees (prefix-branching
+                byte trees that index key bits instead of comparing whole keys), both explored in
+                Chapter 7.
+              </p>
               <Callout kind="production" title="C++ std::map Memory & Iterator Sizing">
-                On 64-bit Linux, a single <code>std::map&lt;int64_t, int64_t&gt;</code> entry
-                allocates a 48 B <code>_Rb_tree_node</code> (color + 3 pointers + key + value) plus
-                ~16 B malloc header = <strong>64 B per entry</strong> (4× raw array size!). Keep{' '}
-                <code>std::map</code> only when you genuinely need guaranteed iterator/reference
-                stability across inserts and erases.
+                On 64-bit Linux, a single std::map int64-to-int64 entry allocates a 48-byte node
+                plus roughly 16 bytes of allocator metadata (64 bytes total, four times the raw key
+                and value size). Reserve std::map for workloads that genuinely require strict
+                iterator and reference stability across inserts and erases.
               </Callout>
             </>
           ),
@@ -1321,10 +1406,13 @@ struct rb_root_cached { struct rb_root rb_root; struct rb_node *rb_leftmost; };
           visual: <BstAvlRedBlackRotationLab />,
           notes: (
             <p>
-              Start every preset at <strong>Step 1 (Predict)</strong> before advancing: compare why
-              plain BSTs collapse on sorted input, why AVL <code>LR</code> requires two rotations,
-              and how Red-Black repair uses Uncle color to decide between 0-rotation recoloring
-              (Case 1) and <MathFormula tex="O(1)" /> rotation + color swap (Case 3).
+              Work through all four presets in order and lock in your prediction at Step 1 before
+              clicking Next. Watch how sorted inserts flatten an ordinary BST into a linked list
+              (Preset 1), why an AVL zig-zag needs two rotations to lift the middle key cleanly
+              (Preset 2), and how Red-Black repair uses the uncle’s color to choose between zero
+              rotations (Preset 3) and a single terminating rotation with a color swap (Preset 4).
+              By the final step of each scenario, verify both the height metric and invariant
+              verdict in the summary banner.
             </p>
           ),
         },
@@ -1368,10 +1456,13 @@ struct rb_root_cached { struct rb_root rb_root; struct rb_node *rb_leftmost; };
           ),
           notes: (
             <p>
-              With Binary Trees, Traversals, BSTs, AVL Trees, and Red-Black Trees mastered, you are
-              ready for <strong>Chapter 6</strong> (Skip Lists, Treaps &amp; Splay Trees) and{' '}
-              <strong>Chapter 7</strong>—where cache-conscious in-RAM B-Trees, branchless
-              Eytzinger arrays, and Adaptive Radix Trees eliminate pointer-chasing cache misses!
+              With classic binary trees, traversals, BSTs, AVL trees, and Red-Black trees under your
+              belt, the next two chapters expand the design space in two directions. Chapter 6
+              introduces Skip Lists, Treaps, and Splay Trees—randomized and self-adjusting ordered
+              structures that trade strict worst-case balancing rules for simpler code or faster
+              hot-key access. Chapter 7 then tackles the pointer-chasing cache wall directly with
+              multi-key in-RAM B-Trees, cache-friendly Eytzinger array layouts, and prefix-branching
+              Adaptive Radix Trees.
             </p>
           ),
         },

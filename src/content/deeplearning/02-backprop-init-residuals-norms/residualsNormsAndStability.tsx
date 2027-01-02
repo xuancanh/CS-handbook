@@ -86,13 +86,13 @@ function ResidualHighwayComparisonSvg() {
       <line x1="314" y1="104" x2="340" y2="104" stroke="var(--danger)" strokeWidth="1.6" markerEnd="url(#res-arr-red)" />
 
       <text x="206" y="164" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Every gradient must pass through ALL layer weights (0.5^L → 0)
+        Every gradient must pass through ALL layer weights (0.5<tspan baselineShift="super" fontSize="6.0">L</tspan> → 0)
       </text>
 
       {/* Right: Residual Highway */}
       <rect x="420" y="10" width="388" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="436" y="32" fontSize="10.2" fontWeight="700" fill="var(--ok)">
-        B. Residual Identity Highway: x_(ℓ+1) = x_ℓ + F_ℓ(x_ℓ)
+        B. Residual Identity Highway: x<tspan baselineShift="sub" fontSize="7.2">ℓ+1</tspan> = x<tspan baselineShift="sub" fontSize="7.2">ℓ</tspan> + F<tspan baselineShift="sub" fontSize="7.2">ℓ</tspan>(x<tspan baselineShift="sub" fontSize="7.2">ℓ</tspan>)
       </text>
       <text x="436" y="48" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         ∂x₂/∂x₀ = (1 + w₂)(1 + w₁) = 1 + w₁ + w₂ + w₁w₂ = 2.25
@@ -126,7 +126,7 @@ function ResidualHighwayComparisonSvg() {
       <text x="784" y="78" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">x₂</text>
 
       <text x="614" y="164" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Even if F_ℓ ≈ 0, gradient 1·∂L/∂x_L flows straight back to x₀ ✓
+        Even if F<tspan baselineShift="sub" fontSize="6.0">ℓ</tspan> ≈ 0, gradient 1·∂L/∂x<tspan baselineShift="sub" fontSize="6.0">L</tspan> flows straight back to x₀ ✓
       </text>
     </svg>
   );
@@ -145,7 +145,7 @@ function ResidualTopologiesSvg() {
         1. ResNet v1 (Post-Activation)
       </text>
       <text x="26" y="48" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_(ℓ+1) = ReLU(x_ℓ + F_ℓ(x_ℓ))
+        x<tspan baselineShift="sub" fontSize="5.8">ℓ+1</tspan> = ReLU(x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan> + F<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>(x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>))
       </text>
       <rect x="26" y="62" width="224" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="38" y="82" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -166,7 +166,7 @@ function ResidualTopologiesSvg() {
         2. ResNet v2 / Pre-LN (Clean Identity)
       </text>
       <text x="298" y="48" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_(ℓ+1) = x_ℓ + F_ℓ(Norm(x_ℓ))
+        x<tspan baselineShift="sub" fontSize="5.8">ℓ+1</tspan> = x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan> + F<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>(Norm(x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>))
       </text>
       <rect x="298" y="62" width="224" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="310" y="82" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -191,13 +191,13 @@ function ResidualTopologiesSvg() {
       </text>
       <rect x="570" y="62" width="224" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="582" y="82" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
-        • Learned gate T(x) ∈ (0, 1)^d
+        • Learned gate T(x) ∈ (0, 1)<tspan baselineShift="super" fontSize="5.8">d</tspan>
       </text>
       <text x="582" y="100" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
         • Interpolates skip vs. transform
       </text>
       <text x="582" y="118" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--purple)">
-        • Extra gate params; mHC generalizes
+        • Extra gate; mHC (next slide) generalizes
       </text>
       <text x="682" y="158" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--purple)">
         Adaptive routing per coordinate
@@ -219,7 +219,7 @@ function NormAxesSlicesSvg() {
         1. BatchNorm: Reduce (B, T) per d
       </text>
       <text x="26" y="47" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        μ_j, σ_j computed across all tokens/batch
+        μ<tspan baselineShift="sub" fontSize="5.8">j</tspan>, σ<tspan baselineShift="sub" fontSize="5.8">j</tspan> computed across all tokens/batch
       </text>
       {/* 2x3 grid representing (B*T rows x d cols), highlight column */}
       {[0, 1, 2].map((col) => (
@@ -321,7 +321,7 @@ function NormPlacementSvg() {
         A. Post-LN (Original Vaswani 2017)
       </text>
       <text x="26" y="49" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_(ℓ+1) = LN(x_ℓ + F_ℓ(x_ℓ))
+        x<tspan baselineShift="sub" fontSize="5.8">ℓ+1</tspan> = LN(x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan> + F<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>(x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>))
       </text>
       <rect x="26" y="64" width="224" height="110" rx="6" fill="var(--danger-soft)" />
       <text x="38" y="84" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -345,7 +345,7 @@ function NormPlacementSvg() {
         B. Pre-LN (GPT-2 / Llama Default)
       </text>
       <text x="298" y="49" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_(ℓ+1) = x_ℓ + F_ℓ(LN(x_ℓ))
+        x<tspan baselineShift="sub" fontSize="5.8">ℓ+1</tspan> = x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan> + F<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>(LN(x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>))
       </text>
       <rect x="298" y="64" width="224" height="110" rx="6" fill="var(--warn-soft)" />
       <text x="310" y="84" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -355,7 +355,7 @@ function NormPlacementSvg() {
         + Trains stably with minimal warmup
       </text>
       <text x="310" y="122" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--warn)">
-        − ||x_ℓ|| grows as √ℓ ("Pre-LN Curse")
+        − ||x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>|| grows as √ℓ (&quot;Pre-LN Curse&quot;)
       </text>
       <text x="310" y="141" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--warn)">
         − Deep blocks diluted: ||F|| ≪ ||x||
@@ -369,11 +369,11 @@ function NormPlacementSvg() {
         C. DeepNorm / Peri-LN Hybrid
       </text>
       <text x="570" y="49" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        LN(α·x_ℓ + F_ℓ(x_ℓ)) · α=(2N)^¼
+        LN(α·x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan> + F<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>(x<tspan baselineShift="sub" fontSize="5.8">ℓ</tspan>)) · α=(2N)<tspan baselineShift="super" fontSize="5.8">¼</tspan>
       </text>
       <rect x="570" y="64" width="224" height="110" rx="6" fill="var(--ok-soft)" />
       <text x="582" y="84" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
-        + DeepNorm: α skip + β=(8N)^-¼ init
+        + DeepNorm: α skip + β=(8N)<tspan baselineShift="super" fontSize="5.8">−¼</tspan> init
       </text>
       <text x="582" y="103" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
         + Bounds step update ||ΔF|| = O(1)
@@ -456,11 +456,21 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                He et al. (2016) originally noticed a striking paradox: adding layers to a plain 20-layer ConvNet
-                degraded <em>training</em> error—not overfitting, pure optimization failure! Even though a 56-layer
-                network can trivially represent a 20-layer solution by setting the extra 36 layers to the identity map,
-                SGD struggles to drive nonlinear weight matrices to <MathFormula tex="I" />. Putting{' '}
-                <MathFormula tex="x_\ell" /> in explicitly makes identity the zero-weight default!
+                Compare Panel A and Panel B side by side with the concrete weights{' '}
+                <MathFormula tex="w_1 = w_2 = 0.5" />. On the left, every signal and gradient must multiply straight
+                through both blocks, shrinking sensitivity to <MathFormula tex="0.5 \times 0.5 = 0.25" /> (and{' '}
+                <MathFormula tex="0.5^L \to 0" /> across depth). On the right, the thick green top line is an
+                unobstructed <strong>residual highway</strong>: each block reads from the bus, computes a small
+                correction <MathFormula tex="F_\ell(x_\ell)" />, and adds it back with a <code className="mono">+</code>{' '}
+                junction. That turns <MathFormula tex="w_2 w_1" /> into{' '}
+                <MathFormula tex="(1 + w_2)(1 + w_1) = 2.25" />!
+              </p>
+              <p>
+                This explains the famous paradox from He et al. (2016): deeper plain ConvNets actually scored{' '}
+                <em>worse</em> on training error than shallower ones—not because of overfitting, but because SGD
+                struggles to make nonlinear weight matrices behave like the identity map. Explicitly adding{' '}
+                <MathFormula tex="x_\ell" /> makes identity the effortless zero-weight starting point, so even when{' '}
+                <MathFormula tex="w_1 = w_2 = 0.05" />, the derivative stays safely above <MathFormula tex="1.0" />.
               </p>
             </>
           ),
@@ -505,10 +515,20 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Veit, Wilber, &amp; Belongie (2016) verified this <MathFormula tex="2^L" />-path picture empirically by
-                dropping single residual blocks at test time: plain networks collapse completely when any single layer is
-                removed, whereas ResNets degrade gracefully because information flows across an ensemble of parallel
-                paths!
+                Walk through Steps 1 to 3 to see the exact algebra behind the green highway in the previous diagram.
+                Because the trunk only adds vectors without any squashing nonlinearity in between, Step 2 telescopes
+                all the way from any early layer <MathFormula tex="\ell" /> to the final layer{' '}
+                <MathFormula tex="L" /> as one big sum. Differentiating that sum in Step 3 produces two terms inside
+                the parentheses: a clean identity matrix <MathFormula tex="I" /> and the sum of branch derivatives.
+                Even if those branch derivatives shrink or fluctuate wildly, the <MathFormula tex="I" /> term delivers
+                the exact top-layer gradient straight down to layer <MathFormula tex="\ell" />.
+              </p>
+              <p>
+                Step 4 reveals a second remarkable consequence: expanding the product{' '}
+                <MathFormula tex="\prod(I + J_{F_i})" /> yields <MathFormula tex="2^L" /> distinct paths of length{' '}
+                <MathFormula tex="0" /> through <MathFormula tex="L" />! Veit, Wilber, &amp; Belongie (2016) confirmed
+                this ensemble view empirically—dropping a single block at test time crashes a plain network, yet a
+                ResNet degrades gracefully because traffic simply reroutes across the remaining paths.
               </p>
             </>
           ),
@@ -542,8 +562,8 @@ export const residualsNormsAndStabilityTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Why Multiplicative Trunk Scaling Fails: x_{'{ℓ+1}'} = λ x_ℓ + F(x_ℓ)
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
+                      Why Multiplicative Trunk Scaling Fails: x<sub>ℓ+1</sub> = λ x<sub>ℓ</sub> + F(x<sub>ℓ</sub>)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       He et al. (2016) tested multiplying the skip by <MathFormula tex="\lambda = 0.5" /> (or gating
@@ -572,9 +592,20 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                In mechanistic interpretability (Chapter 14), this clean additive bus structure is why researchers model
-                the Transformer hidden state as a <strong>residual stream</strong> where attention heads and MLP layers
-                read subspaces and write additive linear updates.
+                Inspect the three card designs from left to right and watch where the nonlinearity sits. In Card 1
+                (ResNet v1), the ReLU sits <em>directly on the skip trunk</em> after the addition. Every time the sum
+                turns negative, ReLU clamps it to zero—breaking the clean identity Jacobian <MathFormula tex="I" /> and
+                hurting trainability past 100 layers. Card 2 (ResNet v2 / Pre-LN) fixes that by moving both
+                normalization and activation <em>inside</em> the side branch <MathFormula tex="F_\ell" />, leaving the
+                main trunk purely linear from input to output.
+              </p>
+              <p>
+                Card 3 introduces gated Highway routing, where a learned sigmoid gate <MathFormula tex="T(x)" />{' '}
+                blends skip and branch per coordinate. While expressive, extra multiplicative gates can attenuate long
+                paths unless constrained carefully (which we solve next with mHC). In mechanistic interpretability
+                (Chapter 14), Card 2&apos;s clean additive bus is the exact reason researchers view a Transformer&apos;s
+                hidden state as a shared <strong>residual stream</strong> where attention heads and MLPs read and write
+                linear updates.
               </p>
             </>
           ),
@@ -604,7 +635,7 @@ export const residualsNormsAndStabilityTopic: Topic = {
                 </div>
 
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                     Stage 5: Hyper-Connections (ICLR 2025) &amp; mHC
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -630,11 +661,21 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how mHC resolves the 2016 <MathFormula tex="\lambda x_\ell" /> trade-off: naive learned scalar or
-                unconstrained matrix multipliers on the residual trunk break identity conservation (
-                <MathFormula tex="\prod \lambda_\ell" /> explodes or vanishes), whereas constraining{' '}
-                <MathFormula tex="H_{\text{res}}" /> via Sinkhorn–Knopp iterations to be doubly stochastic guarantees
-                non-expansive norm preservation at arbitrary depth.
+                Pause on the left amber card first: even a clean identity skip has a subtle side effect at high depth.
+                If every block adds a unit-sized branch onto the running vector, the total stream norm grows roughly as{' '}
+                <MathFormula tex="\sqrt{\ell}" /> (like a random walk!). That means layer 64&apos;s update is tiny
+                compared to the accumulated vector (<MathFormula tex="\propto 1/\sqrt{64} = 1/8" />), diluting deep
+                layers into gentle nudges unless branches scale up or streams are re-balanced.
+              </p>
+              <p>
+                The right purple card introduces a 2025 architectural upgrade called <strong>Hyper-Connections</strong>{' '}
+                (and its stabilized version, <strong>mHC</strong>, Manifold-Constrained Hyper-Connections): instead of
+                one single residual lane, keep <MathFormula tex="n = 4" /> parallel lanes mixed by an{' '}
+                <MathFormula tex="n \times n" /> matrix <MathFormula tex="H_{\text{res}}" />. Naive unconstrained
+                mixing repeats the <MathFormula tex="\lambda^L" /> failure mode from earlier! Projecting{' '}
+                <MathFormula tex="H_{\text{res}}" /> via Sinkhorn–Knopp iterations onto <strong>doubly-stochastic
+                matrices</strong> (non-negative rows and columns summing to <MathFormula tex="1" />) pins its spectral
+                norm at <MathFormula tex="\le 1" />, preserving exact signal conservation across arbitrary depth.
               </p>
             </>
           ),
@@ -723,10 +764,17 @@ export const residualsNormsAndStabilityTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <NormAxesSlicesSvg />
+              <div className="panel-box" style={{ fontSize: '0.78rem', padding: '0.5rem 0.8rem', background: 'var(--bg-subtle)' }}>
+                <strong>Tensor Axes &amp; Notation:</strong> <code className="mono">(B, T, d)</code> denotes batch size{' '}
+                <MathFormula tex="B" /> (sequences), sequence length <MathFormula tex="T" /> (tokens per sequence), and
+                feature width <MathFormula tex="d" /> (channels per token). <strong>EMA</strong> is the exponential
+                moving average of training stats saved for BatchNorm evaluation, and <MathFormula tex="\varepsilon" />{' '}
+                (e.g. <code className="mono">1e-5</code>) guards against dividing by zero.
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       Hand-Traceable Token Vector x = [3.0, 1.0, −1.0] (d = 3)
                     </div>
                     <div className="kv-list mono" style={{ fontSize: '0.77rem' }}>
@@ -754,11 +802,22 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why both LayerNorm and RMSNorm yield vectors of exact Euclidean norm{' '}
-                <MathFormula tex="\sqrt{d} = \sqrt{3} \approx 1.732" /> (before learned scale <MathFormula tex="\gamma" />
-                )! LayerNorm additionally forces the entries to sum to zero (lying on the intersection of the sphere and
-                the zero-mean hyperplane), whereas RMSNorm drops mean subtraction—saving one global reduction pass and
-                matching LayerNorm perplexity in Transformers (Zhang &amp; Sennrich 2019).
+                Look at which cells light up inside the three grids above—rows represent individual tokens across the
+                batch (<MathFormula tex="B \times T" />), and columns represent feature dimensions (<MathFormula tex="d" />
+                ). <strong>BatchNorm</strong> highlights one vertical <em>column</em>, averaging the same feature across
+                different sentences; that couples tokens together and requires stored running EMA statistics at
+                inference, which breaks down on variable-length sequences and tiny micro-batches.{' '}
+                <strong>LayerNorm</strong> and <strong>RMSNorm</strong> both highlight a single horizontal{' '}
+                <em>row</em>, normalizing each token independently!
+              </p>
+              <p>
+                Now check the worked numbers for <MathFormula tex="x = [3, 1, -1]" /> (<MathFormula tex="d = 3" />).
+                LayerNorm subtracts mean <MathFormula tex="1.0" /> and divides by <MathFormula tex="\sigma = 1.633" />,
+                giving <MathFormula tex="[1.225, 0, -1.225]" />. RMSNorm skips subtracting the mean and simply divides
+                by root-mean-square <MathFormula tex="1.915" />, giving <MathFormula tex="[1.567, 0.522, -0.522]" />.
+                Check both lengths: <MathFormula tex="\|\mathrm{LN}(x)\|_2 = \|\mathrm{RMSNorm}(x)\|_2 = \sqrt{3}" />!
+                Dropping mean subtraction cuts memory traffic in half (one reduction pass instead of two) while matching
+                Transformer quality, which is why Llama, Gemma, and Qwen standardize on RMSNorm.
               </p>
             </>
           ),
@@ -817,12 +876,22 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                This orthogonal-projection property explains a classic mystery: why do weights in normalized layers often
-                drift outward in norm under SGD without weight decay? Because <MathFormula tex="x^T \nabla_x L = 0" />,
-                every gradient step on <MathFormula tex="W" /> satisfies <MathFormula tex="W \cdot \nabla_W L = 0" />—it
-                is strictly orthogonal to <MathFormula tex="W" />, so by Pythagoras{' '}
-                <MathFormula tex="\|W - \eta \nabla_W L\|_F^2 = \|W\|_F^2 + \eta^2 \|\nabla_W L\|_F^2 > \|W\|_F^2" />!
-                Decoupled weight decay (AdamW) is required to keep weight norms bounded.
+                Step 1 gives the geometric intuition: ignoring tiny <MathFormula tex="\varepsilon" />, RMSNorm pushes
+                every vector straight onto the sphere of radius <MathFormula tex="\sqrt{d}" />. Scaling the input by{' '}
+                <MathFormula tex="10\times" /> changes the output by exactly zero! Steps 2 and 3 compute the backward
+                Jacobian of that projection, revealing two beautiful facts: first, the matrix{' '}
+                <MathFormula tex="I - \frac{1}{d}\hat{x}\hat{x}^T" /> removes any gradient component pointing radially
+                along <MathFormula tex="x" />; second, the prefactor <MathFormula tex="1/\mathrm{RMS}(x)" /> shrinks
+                gradients automatically whenever activation norms grow large.
+              </p>
+              <p>
+                Step 4 explains a classic mystery in deep learning: why do weights right before a LayerNorm or RMSNorm
+                slowly drift outward in magnitude without weight decay? Because scale invariance forces{' '}
+                <MathFormula tex="x^T \nabla_x L = 0" />, the weight gradient <MathFormula tex="\nabla_W L" /> is
+                strictly perpendicular to <MathFormula tex="W" />! By the Pythagorean theorem,{' '}
+                <MathFormula tex="\|W - \eta \nabla_W L\|_F^2 = \|W\|_F^2 + \eta^2 \|\nabla_W L\|_F^2" />, so every
+                update lengthens <MathFormula tex="W" /> slightly. That is one reason modern LLM recipes rely on
+                decoupled weight decay (AdamW).
               </p>
             </>
           ),
@@ -880,10 +949,22 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Pre-LN ALWAYS needs one final <code className="mono">RMSNorm</code> right before the
-                unembedding/LM head: because the residual stream <MathFormula tex="x_L" /> has grown to norm{' '}
-                <MathFormula tex="\Theta(\sqrt{L})" />, projecting unnormalized <MathFormula tex="x_L" /> onto vocabulary
-                logits would blow up softmax temperatures!
+                Compare the three block layouts across the top of the diagram—the only difference is <em>where</em>{' '}
+                <code className="mono">LN</code> (LayerNorm/RMSNorm) sits relative to the <code className="mono">+</code>{' '}
+                skip addition! In Panel A (<strong>Post-LN</strong>, after the addition), every block resets the stream
+                norm cleanly to <MathFormula tex="\sqrt{d}" />, giving strong expressivity. However, Xiong et al.
+                (2020) proved that putting <code className="mono">LN</code> on the trunk forces each block to shrink
+                backward gradients, starving early layers unless you use a careful learning-rate warmup.
+              </p>
+              <p>
+                Panel B (<strong>Pre-LN</strong>, inside the branch before <MathFormula tex="F_\ell" />) fixes early
+                gradients immediately because the skip trunk is untouched identity. Yet recall the trade-off we saw in
+                Section 2.2.1: summing unnormalized branches drives <MathFormula tex="\|x_\ell\|_2 \propto \sqrt{\ell}" />
+                —the &ldquo;Pre-LN Curse&rdquo;—and requires one final <code className="mono">RMSNorm</code> before the
+                LM head so output logits do not explode. Panel C (<strong>DeepNorm</strong>) restores Post-LN&apos;s
+                bounded stream while keeping updates <MathFormula tex="\Theta(1)" /> at 1,000+ layers by scaling the
+                skip by <MathFormula tex="\alpha = (2N)^{1/4}" /> and shrinking branch init by{' '}
+                <MathFormula tex="\beta = (8N)^{-1/4}" />.
               </p>
             </>
           ),
@@ -939,7 +1020,7 @@ export const residualsNormsAndStabilityTopic: Topic = {
                 </div>
 
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                     3. Dynamic Tanh (DyT, CVPR 2025)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -962,10 +1043,20 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Note an important nuance on <strong>DyT (Zhu et al., CVPR 2025)</strong>: while DyT removes per-token
-                mean/variance reductions at inference and training, it still relies on careful initialization of the
-                learnable slope <MathFormula tex="\alpha_0" /> (smaller <MathFormula tex="\alpha_0" /> in deeper/wider
-                LLMs) so <MathFormula tex="\tanh(\alpha x)" /> stays inside its non-saturated regime!
+                These three cards capture how frontier training teams responded once models crossed tens of billions of
+                parameters. Card 1 tackles attention specifically: <strong>QK-Norm</strong> applies RMSNorm to every
+                query and key vector right before their dot product <MathFormula tex="q^T k / \sqrt{d_k}" />. Without
+                it, growing weight norms push attention logits past <MathFormula tex="50" />, turning softmax into a
+                brittle one-hot spike with near-zero gradients—one of the top causes of late-run loss spikes.
+              </p>
+              <p>
+                Card 2 (<strong>Peri-LN / Sandwich Norm</strong>, used in Gemma 2 and OLMo 2) applies RMSNorm to branch
+                outputs as well as inputs, preventing the Pre-LN residual norm from ballooning while keeping training
+                smooth. Card 3 highlights an intriguing 2025 discovery called <strong>Dynamic Tanh (DyT)</strong>:
+                trained normalization layers map extreme outliers along an S-shaped curve much like{' '}
+                <MathFormula tex="\tanh" />, so replacing mean/variance reductions with{' '}
+                <MathFormula tex="\gamma \odot \tanh(\alpha x) + \beta" /> matches LayerNorm accuracy—provided the
+                learnable slope <MathFormula tex="\alpha_0" /> is initialized small enough to avoid immediate saturation.
               </p>
             </>
           ),
@@ -1054,10 +1145,20 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also how <strong>FP32 accumulation inside RMSNorm/LayerNorm</strong> interacts with BF16 weights:
-                summing <MathFormula tex="d = 8192" /> squared activations in 16-bit precision risks catastrophic
-                rounding or overflow, so frameworks upcast the norm reduction slice to FP32 and cast back to BF16 after
-                multiplying by <MathFormula tex="\gamma" />.
+                Scan this bar chart from top to bottom on the linear 0–100 index to synthesize every architectural
+                choice in Section 2.2.2. At the top, a plain 48-layer network without skips or norms collapses almost to
+                zero early gradient flow (<MathFormula tex="\sim 0.001\times" />). Standard Post-LN improves matters
+                slightly (<MathFormula tex="0.12\times" />), yet still leaves early blocks badly starved without a
+                carefully tuned warmup. The bottom three regimes all cross <MathFormula tex="0.90\times" />—Pre-LN
+                reaches <MathFormula tex="0.94\times" />, DeepNorm hits <MathFormula tex="0.92\times" />, and Peri-LN
+                paired with QK-Norm tops out at <MathFormula tex="0.97\times" /> by bounding both the residual stream and
+                attention logits.
+              </p>
+              <p>
+                Keep one practical systems detail from the callout in mind when coding this yourself: modern training
+                runs in BF16/FP16 to double throughput, yet squaring and summing <MathFormula tex="d = 8192" /> elements
+                inside RMSNorm or LayerNorm in 16-bit precision invites rounding error or overflow. Always upcast the
+                normalization reduction to <strong>FP32</strong>, then cast back after applying <MathFormula tex="\gamma" />.
               </p>
             </>
           ),
@@ -1132,41 +1233,59 @@ export const residualsNormsAndStabilityTopic: Topic = {
           takeaway:
             'Global L₂ clipping projects the full parameter gradient onto the Euclidean τ-ball, preserving exact descent direction and acting as a radial step-size brake; elementwise value clipping distorts the gradient angle toward hypercube corners.',
           visual: (
-            <Derivation
-              title="Geometric Comparison of Gradient Clipping Operators (Pascanu et al. 2013)"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Global Parameter Gradient Vector',
-                  tex: String.raw`g = \nabla_\theta \mathcal{L}(\theta) \in \mathbb{R}^P, \qquad \|g\|_2 = \sqrt{\sum_{p=1}^{M} \|g^{(p)}\|_2^2}`,
-                  note: 'Norm MUST be computed globally across ALL parameter tensors together—clipping each tensor independently changes layer-to-layer relative scale!',
-                },
-                {
-                  label: 'Global L₂ Norm Clipping (Euclidean Projection)',
-                  tex: String.raw`\tilde{g}_{L_2} = \Pi_{B_2(\tau)}(g) = \min\!\left(1,\, \frac{\tau}{\|g\|_2}\right) g \implies \cos\angle(\tilde{g}_{L_2}, g) = 1`,
-                  note: 'Zero angular distortion! Geometrically equivalent to temporarily reducing learning rate to η_eff = η · (τ / ||g||₂) when crossing a cliff.',
-                },
-                {
-                  label: 'Elementwise Value Clipping (L∞ Hypercube Projection)',
-                  tex: String.raw`\tilde{g}_{\text{val}, i} = \mathrm{clip}(g_i, -\tau, +\tau) \implies \tilde{g}_{\text{val}} \not\parallel g`,
-                  note: 'Whenever |g₁| > τ > |g₂|, g₁ is shrunk more than g₂, rotating the update toward diagonal corners (±1, …, ±1) and breaking alignment with −∇L.',
-                },
-                {
-                  label: 'Descent Condition Guarantee',
-                  tex: String.raw`g^T \tilde{g}_{L_2} = \min\!\left(1, \frac{\tau}{\|g\|_2}\right) \|g\|_2^2 > 0 \quad \forall g \neq 0`,
-                  note: 'For small steps, −η g̃_L2 remains a strict descent direction along the true negative gradient ray.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ fontSize: '0.78rem', padding: '0.5rem 0.8rem', background: 'var(--bg-subtle)' }}>
+                <strong>Key Terms:</strong> <MathFormula tex="\tau" /> is the clip threshold (radius of the allowed
+                Euclidean <MathFormula tex="L_2" /> ball). <MathFormula tex="L_\infty" /> box clipping clamps every
+                coordinate independently to <MathFormula tex="[-\tau, +\tau]" />. <strong>Global</strong> means one
+                shared norm computed across <em>every</em> parameter tensor at once.
+              </div>
+              <Derivation
+                title="Geometric Comparison of Gradient Clipping Operators (Pascanu et al. 2013)"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Global Parameter Gradient Vector',
+                    tex: String.raw`g = \nabla_\theta \mathcal{L}(\theta) \in \mathbb{R}^P, \qquad \|g\|_2 = \sqrt{\sum_{p=1}^{M} \|g^{(p)}\|_2^2}`,
+                    note: 'Norm MUST be computed globally across ALL parameter tensors together—clipping each tensor independently changes layer-to-layer relative scale!',
+                  },
+                  {
+                    label: 'Global L₂ Norm Clipping (Euclidean Projection)',
+                    tex: String.raw`\tilde{g}_{L_2} = \Pi_{B_2(\tau)}(g) = \min\!\left(1,\, \frac{\tau}{\|g\|_2}\right) g \implies \cos\angle(\tilde{g}_{L_2}, g) = 1`,
+                    note: 'Zero angular distortion! Geometrically equivalent to temporarily reducing learning rate to η_eff = η · (τ / ||g||₂) when crossing a cliff.',
+                  },
+                  {
+                    label: 'Elementwise Value Clipping (L∞ Hypercube Projection)',
+                    tex: String.raw`\tilde{g}_{\text{val}, i} = \mathrm{clip}(g_i, -\tau, +\tau) \implies \tilde{g}_{\text{val}} \not\parallel g`,
+                    note: 'Whenever |g₁| > τ > |g₂|, g₁ is shrunk more than g₂, rotating the update toward diagonal corners (±1, …, ±1) and breaking alignment with −∇L.',
+                  },
+                  {
+                    label: 'Descent Condition Guarantee',
+                    tex: String.raw`g^T \tilde{g}_{L_2} = \min\!\left(1, \frac{\tau}{\|g\|_2}\right) \|g\|_2^2 > 0 \quad \forall g \neq 0`,
+                    note: 'For small steps, −η g̃_L2 remains a strict descent direction along the true negative gradient ray.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice an often-missed engineering pitfall: <strong>per-tensor norm clipping</strong> is NOT global
-                clipping! If layer 1 has <MathFormula tex="\|g_1\|_2 = 5" /> and layer 2 has{' '}
-                <MathFormula tex="\|g_2\|_2 = 0.2" />, clipping each tensor separately to <MathFormula tex="\tau = 1" />{' '}
-                distorts the relative update ratio between layers by <MathFormula tex="5\times" />. Always compute the
-                single global Euclidean norm across all parameters.
+                Walk through these four steps to see why almost every optimizer pipeline picks{' '}
+                <strong>Global L₂ norm clipping</strong> over elementwise value clipping. Step 1 concatenates every
+                parameter tensor&apos;s gradient into one giant vector <MathFormula tex="g" /> and computes a single
+                Euclidean norm. In Step 2, whenever <MathFormula tex="\|g\|_2 > \tau" />, we multiply the entire vector
+                by the same positive scalar <MathFormula tex="\tau / \|g\|_2" />. Because every coordinate shrinks by
+                the exact same ratio, the angle stays untouched (<MathFormula tex="\cos\theta = 1" />)—it behaves just
+                like tapping the learning-rate brake on a steep cliff!
+              </p>
+              <p>
+                Contrast that with Step 3: clamping each coordinate individually onto a square{' '}
+                <MathFormula tex="L_\infty" /> box shrinks big components harder than small ones, twisting your update
+                toward the diagonal corners and drifting off the true steepest-descent path. Watch out for one sneaky
+                bug too: <em>per-tensor</em> norm clipping is not global clipping. If layer 1 spikes to norm{' '}
+                <MathFormula tex="5" /> while layer 2 sits at <MathFormula tex="0.2" />, clipping each separately to{' '}
+                <MathFormula tex="\tau = 1" /> scrambles their relative learning speeds by <MathFormula tex="5\times" />.
               </p>
             </>
           ),
@@ -1302,9 +1421,23 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                In PyTorch, <code className="mono">torch.nn.utils.clip_grad_norm_</code> returns the{' '}
-                <em>pre-clip</em> total norm—make sure your training loop logs that returned scalar directly rather than
-                re-computing the post-clip norm (which would always look flat at <MathFormula tex="\le \tau" />!).
+                Read these three short code blocks carefully—they implement the exact global clipping math safely in
+                mixed-precision training. First, notice line 6: <code className="mono">sq_sum</code> is explicitly
+                allocated in <code className="mono">torch.float32</code>, and each gradient is cast via{' '}
+                <code className="mono">.detach().float()</code> before squaring. Why? Squaring a spike of value{' '}
+                <MathFormula tex="300" /> produces <MathFormula tex="90{,}000" />, which overflows FP16&apos;s ceiling
+                (<MathFormula tex="65{,}504" />) straight into <code className="mono">inf</code> and{' '}
+                <code className="mono">NaN</code>. Tracking <code className="mono">max_layer_rms</code> in the same loop
+                tells you immediately <em>which</em> block misbehaved.
+              </p>
+              <p>
+                Second, line 14 computes one uniform radial factor <code className="mono">clip_coef</code> (with{' '}
+                <code className="mono">1e-6</code> guarding division by zero) and multiplies every gradient in place.
+                Third, notice the return dictionary logs the <em>pre-clip</em> <code className="mono">total_norm</code>{' '}
+                and <code className="mono">was_clipped</code>. In PyTorch,{' '}
+                <code className="mono">torch.nn.utils.clip_grad_norm_</code> already returns that pre-clip norm—always
+                log it directly, because measuring the post-clip norm will always look deceptively healthy at{' '}
+                <MathFormula tex="\le \tau" />!
               </p>
             </>
           ),

@@ -65,8 +65,8 @@ function LiftedDomainsAndDInfSvg() {
       </text>
 
       <rect x="24" y="156" width="364" height="50" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="36" y="176" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        JS/Haskell `seq`: (λ_. 1) (λx. ⊥) = 1, whereas (λ_. 1) ⊥ = ⊥ in CBV!
+      <text x="36" y="176" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        JS/Haskell seq: (λ_. 1) (λx. ⊥) = 1, vs. (λ_. 1) ⊥ = ⊥ in CBV!
       </text>
       <text x="36" y="194" fontSize="8.2" fill="var(--text-muted)">
         Lifting (·)_⊥ adds a fresh bottom below λ-values so convergence is observable
@@ -668,7 +668,7 @@ define i32 @hoist_div(i32 %x, i32 %y, i1 %cond) {
                   },
                   {
                     lines: [14, 15, 16],
-                    title: 'Rewrite 3: The `freeze` Instruction (LLVM 10+)',
+                    title: 'Rewrite 3: The freeze Instruction (LLVM 10+)',
                     explanation:
                       'When a pass like loop unswitching wants to branch on a potentially-poison condition without introducing immediate UB, it inserts `freeze %cond`, collapsing `poison` into a single consistent arbitrary bit.',
                   },

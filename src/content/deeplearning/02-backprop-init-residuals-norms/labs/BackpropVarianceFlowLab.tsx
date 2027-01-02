@@ -485,7 +485,7 @@ export function BackpropVarianceFlowLab() {
                           fontFamily="var(--font-mono)"
                           fill={exp === 0 ? 'var(--ok)' : 'var(--text-muted)'}
                         >
-                          10^{exp}
+                          10<tspan baselineShift="super" fontSize="6.1">{exp}</tspan>
                         </text>
                       </g>
                     );
@@ -540,7 +540,7 @@ export function BackpropVarianceFlowLab() {
                     Xavier (g = 1.0, σ² = 1/n)
                   </text>
                   <text x="528" y="61" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    0.5^{depth} = {xavEnd.toExponential(2)}
+                    0.5<tspan baselineShift="super" fontSize="6.2">{depth}</tspan> = {xavEnd.toExponential(2)}
                   </text>
                   <text x="528" y="77" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--danger)">
                     {showStep1 ? 'Exponential signal collapse!' : 'Advance to Step 2 to inspect'}
@@ -551,7 +551,7 @@ export function BackpropVarianceFlowLab() {
                     Kaiming He (g = √2, σ² = 2/n)
                   </text>
                   <text x="528" y="137" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    (0.5 × 2)^{depth} = 1.00 (unit variance)
+                    (0.5 × 2)<tspan baselineShift="super" fontSize="6.2">{depth}</tspan> = 1.00 (unit variance)
                   </text>
                   <text x="528" y="153" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--ok)">
                     {showStep2 ? 'Exact variance preservation ✓' : 'Advance to Step 3 to compare'}
@@ -565,7 +565,7 @@ export function BackpropVarianceFlowLab() {
                     Layer mult = {(0.5 * paramVal * paramVal).toFixed(3)}×
                   </text>
                   <text x="528" y="229" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--purple)">
-                    Var(h_{depth}) = {custEnd >= 1e4 ? '> 1.0e+4 (Exploded)' : custEnd.toExponential(2)}
+                    Var(h<tspan baselineShift="sub" fontSize="6.0">{depth}</tspan>) = {custEnd >= 1e4 ? '> 1.0e+4 (Exploded)' : custEnd.toExponential(2)}
                   </text>
                 </>
               );
@@ -604,7 +604,7 @@ export function BackpropVarianceFlowLab() {
                           strokeWidth="1"
                         />
                         <text x={x0 - 8} y={y + 3} textAnchor="end" fontSize="8.2" fontFamily="var(--font-mono)" fill={exp === 0 ? 'var(--ok)' : 'var(--text-muted)'}>
-                          10^{exp}
+                          10<tspan baselineShift="super" fontSize="6.1">{exp}</tspan>
                         </text>
                       </g>
                     );
@@ -644,7 +644,7 @@ export function BackpropVarianceFlowLab() {
 
                   <rect x="514" y="24" width="290" height="68" rx="8" fill={showStep1 ? 'var(--danger-soft)' : 'var(--bg-elevated)'} stroke="var(--danger-border)" />
                   <text x="528" y="44" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-                    Plain Chain: ∏ J_ℓ
+                    Plain Chain: ∏ J<tspan baselineShift="sub" fontSize="7.0">ℓ</tspan>
                   </text>
                   <text x="528" y="61" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
                     Layer-0 grad ratio = {plainL1.toExponential(2)}
@@ -655,7 +655,7 @@ export function BackpropVarianceFlowLab() {
 
                   <rect x="514" y="102" width="290" height="68" rx="8" fill={showStep2 ? 'var(--ok-soft)' : 'var(--bg-elevated)'} stroke="var(--ok-border)" />
                   <text x="528" y="122" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                    Residual: I + ∑ ∂F_i/∂x_ℓ
+                    Residual: I + ∑ ∂F<tspan baselineShift="sub" fontSize="7.0">i</tspan>/∂x<tspan baselineShift="sub" fontSize="7.0">ℓ</tspan>
                   </text>
                   <text x="528" y="139" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
                     Layer-0 grad ratio = {resL1.toFixed(3)} (O(1))
@@ -669,7 +669,7 @@ export function BackpropVarianceFlowLab() {
                     1/√(2L) Branch Scaling Check
                   </text>
                   <text x="528" y="217" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    β = {(1 / Math.sqrt(2 * depth)).toFixed(3)} ⇒ Var(x_{depth}) = {residualCurves.resFwdVar[depth].toFixed(2)}
+                    β = {(1 / Math.sqrt(2 * depth)).toFixed(3)} ⇒ Var(x<tspan baselineShift="sub" fontSize="6.1">{depth}</tspan>) = {residualCurves.resFwdVar[depth].toFixed(2)}
                   </text>
                   <text x="528" y="232" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                     Bounded forward variance (no depth blow-up)
@@ -708,7 +708,7 @@ export function BackpropVarianceFlowLab() {
                   <line x1={x0} y1={yBot} x2={x1 + 8} y2={yBot} stroke="var(--border-strong)" strokeWidth="1.2" />
                   <line x1={x0} y1={yTop - 6} x2={x0} y2={yBot} stroke="var(--border-strong)" strokeWidth="1.2" />
                   <text x={(x0 + x1) / 2} y={yBot + 16} textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                    Transformer Block ℓ (0 → {depth}): Forward RMS ||x_ℓ|| &amp; Early Grad Survival
+                    Transformer Block ℓ (0 → {depth}): Forward RMS ||x<tspan baselineShift="sub" fontSize="6.1">ℓ</tspan>|| &amp; Early Grad Survival
                   </text>
 
                   {/* Post-LN grad decay */}
@@ -754,10 +754,10 @@ export function BackpropVarianceFlowLab() {
 
                   <rect x="514" y="100" width="290" height="68" rx="8" fill={showStep2 ? 'var(--warn-soft)' : 'var(--bg-elevated)'} stroke="var(--warn-border)" />
                   <text x="528" y="120" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-                    Pre-LN Stream ||x_ℓ|| (Amber)
+                    Pre-LN Stream ||x<tspan baselineShift="sub" fontSize="6.8">ℓ</tspan>|| (Amber)
                   </text>
                   <text x="528" y="137" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    ||x_{depth}|| = {normCurves.preLnFwd[depth].toFixed(2)} (grows as √ℓ)
+                    ||x<tspan baselineShift="sub" fontSize="6.1">{depth}</tspan>|| = {normCurves.preLnFwd[depth].toFixed(2)} (grows as √ℓ)
                   </text>
                   <text x="528" y="153" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--accent)">
                     Grad (dashed blue) ≈ 1.0, branch ratio diluted
@@ -765,7 +765,7 @@ export function BackpropVarianceFlowLab() {
 
                   <rect x="514" y="178" width="290" height="66" rx="8" fill={showVerdict ? 'var(--ok-soft)' : 'var(--bg-elevated)'} stroke="var(--ok-border)" />
                   <text x="528" y="198" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                    DeepNorm α=(2N)^¼ (Green)
+                    DeepNorm α=(2N)<tspan baselineShift="super" fontSize="6.8">¼</tspan> (Green)
                   </text>
                   <text x="528" y="215" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
                     α = {Math.pow(2 * depth, 0.25).toFixed(2)}, β = {Math.pow(8 * depth, -0.25).toFixed(3)}
@@ -898,7 +898,7 @@ export function BackpropVarianceFlowLab() {
                     Elementwise Value Clip (L∞ Box)
                   </text>
                   <text x="528" y="61" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    g_val = ({valx.toFixed(2)}, {valy.toFixed(2)})
+                    g<tspan baselineShift="sub" fontSize="6.1">val</tspan> = ({valx.toFixed(2)}, {valy.toFixed(2)})
                   </text>
                   <text x="528" y="77" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--danger)">
                     Angle error: +{(valAngle - trueAngle).toFixed(1)}° distortion!
@@ -909,7 +909,7 @@ export function BackpropVarianceFlowLab() {
                     Global L₂ Clip: g · min(1, τ/||g||₂)
                   </text>
                   <text x="528" y="139" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    g_L2 = ({l2x.toFixed(2)}, {l2y.toFixed(2)}), scale = {l2Scale.toFixed(3)}
+                    g<tspan baselineShift="sub" fontSize="6.1">L2</tspan> = ({l2x.toFixed(2)}, {l2y.toFixed(2)}), scale = {l2Scale.toFixed(3)}
                   </text>
                   <text x="528" y="155" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--ok)">
                     Angle error: 0.0° (true steepest direction ✓)
@@ -920,7 +920,7 @@ export function BackpropVarianceFlowLab() {
                     Effective Step-Size Equivalence
                   </text>
                   <text x="528" y="217" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                    η_eff = η · (τ / ||g||₂) = {(l2Scale * 100).toFixed(1)}% of η
+                    η<tspan baselineShift="sub" fontSize="6.1">eff</tspan> = η · (τ / ||g||₂) = {(l2Scale * 100).toFixed(1)}% of η
                   </text>
                   <text x="528" y="232" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                     Acts as radial brake on steep loss cliffs

@@ -337,19 +337,19 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
                   </div>
                 </div>
 
-                <div className="panel-box" style={{ borderColor: 'var(--border-strong)' }}>
-                  <div className="panel-box-title">Public Inputs vs. Secrets</div>
-                  <div className="kv-list" style={{ fontSize: '0.8rem' }}>
-                    <div>
-                      <strong>Allowed to affect timing:</strong> Public lengths (<MathFormula tex="|m|" />), algorithm
-                      IDs, and public keys.
-                    </div>
-                    <div>
-                      <strong>Forbidden to affect timing:</strong> Private keys, nonces, plaintext bytes, MAC mismatch
-                      positions, and padding validity bits.
+                  <div className="panel-box" style={{ borderColor: 'var(--border-strong)' }}>
+                    <div className="panel-box-title">Public Inputs vs. Secrets</div>
+                    <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                      <div>
+                        <strong>Allowed to affect timing:</strong> Public lengths (<MathFormula tex="|m|" />), algorithm
+                        IDs, and public keys.
+                      </div>
+                      <div>
+                        <strong>Forbidden to affect timing:</strong> Private keys, nonces, plaintext bytes, MAC mismatch
+                        positions, and padding validity bits.
+                      </div>
                     </div>
                   </div>
-                </div>
               </div>
 
               <Fragment index={1}>
@@ -368,8 +368,9 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
                         cache line loads, leaking via Flush+Reload or Prime+Probe.
                       </div>
                       <div>
-                        <strong>3. Variable-Latency ALUs:</strong> Hardware <code>DIV</code> / <code>IDIV</code> (e.g.,
-                        KyberSlash <code>t / 3329</code>) and older multipliers exit early on leading zeros.
+                        <strong>3. Variable-Latency ALUs:</strong> Hardware <code>DIV</code> / <code>IDIV</code> (
+                        <strong>ALU</strong> = <em>Arithmetic Logic Unit</em>; e.g., KyberSlash <code>t / 3329</code>)
+                        and older multipliers exit early on leading zeros.
                       </div>
                     </div>
                   </div>
@@ -428,11 +429,20 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           notes: (
             <>
               <p>
-                Flush+Reload (Yarom &amp; Falkner, 2014) exploits shared read-only pages (such as shared libraries{' '}
-                <code>libcrypto.so</code> mapped with page deduplication or container image overlays) via{' '}
-                <code>clflush</code>. Even when pages are not shared, <strong>Prime+Probe</strong> (Osvik, Shamir,
-                Tromer, 2006) evicts entire L1D or LLC cache sets without needing shared memory. Both are defeated
-                completely by eliminating secret-dependent addresses.
+                <strong>Walk through both panels of the cache-timing diagram:</strong> In <strong>Panel A</strong>{' '}
+                (left), a 1,024-byte AES lookup table (<code>Te0</code>) spans sixteen 64-byte L1D cache lines (
+                <code>L0..L15</code>). Indexing <code>Te0[pᵢ ⊕ kᵢ]</code> brings line <code>L6</code> (highlighted red)
+                into cache whenever the top 4 bits equal <code>0x6</code>. In <strong>Panel B</strong> (right), trace
+                the 3-phase <strong>Flush+Reload</strong> loop: (1) attacker runs <code>clflush</code> to evict{' '}
+                <code>L6</code> to DRAM, (2) victim runs AES, and (3) attacker times a reload with <code>rdtsc</code> —
+                ~42 cycles (hit!) proves <code>L6</code> was used, while ~265 cycles (miss) rules it out!
+              </p>
+              <p>
+                Flush+Reload (Yarom &amp; Falkner, 2014) exploits shared read-only pages (such as{' '}
+                <code>libcrypto.so</code>). Even when pages are not shared, <strong>Prime+Probe</strong> (Osvik,
+                Shamir, Tromer, 2006) evicts entire cache sets on shared <strong>SMT</strong> (<em>Simultaneous
+                Multithreading</em>) cores or <strong>LLC</strong> (<em>Last-Level Cache</em>) slices. Both collapse
+                completely once secret-indexed table lookups are replaced by <code>AES-NI</code> or bitsliced logic.
               </p>
             </>
           ),
@@ -607,9 +617,12 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           notes: (
             <>
               <p>
-                Defense-in-depth requires both algorithmic hygiene (AES-NI or bitsliced AES, XOR-accumulate{' '}
-                <code>CRYPTO_memcmp</code>) and toolchain hardening (<code>subtle::Choice</code>, inline asm barriers,
-                and post-compile assembly/statistical checks).
+                <strong>How to read this retrieval check:</strong> Walk through the two components the team deployed.
+                First, their branchless C XOR loop looks safe in source code, yet without a compiler barrier (
+                <code>__asm__ volatile</code> or Rust <code>subtle::Choice</code>), LLVM/GCC can infer value ranges and
+                emit a secret-dependent branch. Second, pure-C lookup-table AES indexes memory with{' '}
+                <code>p_i ⊕ k_i</code>, leaking 64-byte cache lines under Flush+Reload / Prime+Probe on multi-tenant
+                VMs. Option B flags both real risks cleanly.
               </p>
             </>
           ),
@@ -853,7 +866,8 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
                   <Callout kind="production" title="RSA Blinding & Rowhammer">
                     Compute <MathFormula tex="m' = r^e \cdot m \bmod N" /> with fresh random <MathFormula tex="r" />,
                     sign <MathFormula tex="m'" />, and unblind by <MathFormula tex="r^{-1} \bmod N" />. This defeats
-                    timing and power analysis; ECC/DRAM Rowhammer mitigations add ECC memory, TRR, and double-checks.
+                    timing and power analysis; hardware mitigations add <strong>ECC</strong> (<em>Error-Correcting
+                    Code</em>) memory, <strong>TRR</strong> (<em>Target Row Refresh</em>), and double-checks.
                   </Callout>
                 </div>
               </Fragment>
@@ -914,10 +928,13 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why RSA blinding alone does <em>not</em> stop the Bellcore attack: blinding multiplies the input by{' '}
-                <MathFormula tex="r^e" /> and unblinds by <MathFormula tex="r^{-1}" /> afterward, so a fault inside{' '}
-                <MathFormula tex="s_q" /> still leaves <MathFormula tex="\tilde{s} \equiv m^d \pmod p" /> and{' '}
-                <MathFormula tex="\tilde{s} \not\equiv m^d \pmod q" />! Verify-after-sign is mandatory.
+                <strong>How to read this retrieval check:</strong> Trace the algebra of a single corrupted{' '}
+                <code>s_q</code> branch: because <code>s_p</code> succeeded, <code>s̃^e − m</code> equals{' '}
+                <code>0 (mod p)</code> yet is nonzero <code>(mod q)</code>—so <code>gcd(s̃^e − m, N)</code> pops out
+                prime factor <code>p</code> immediately! Notice why RSA blinding alone does <em>not</em> stop the
+                Bellcore attack: blinding multiplies input by <MathFormula tex="r^e" /> and unblinds by{' '}
+                <MathFormula tex="r^{-1}" /> afterward, preserving the mod-<code>p</code> vs. mod-<code>q</code> split.
+                Always re-verify <MathFormula tex="s^e \equiv m \pmod N" /> before releasing any CRT-RSA signature.
               </p>
             </>
           ),
@@ -1044,8 +1061,13 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           notes: (
             <>
               <p>
-                This exact gap is why modern constant-time verification combines symbolic/taint tools (catching every
-                branch and cache index deterministically) with hardware cycle measurement via <code>dudect</code>.
+                <strong>How to read this retrieval check:</strong> Separate <em>taint tracking</em> from{' '}
+                <em>silicon timing</em>. Valgrind <code>ctgrind</code> checks whether any tainted secret reaches a
+                conditional jump or memory address—it catches branches and T-tables with zero false negatives, yet
+                treats an instruction like hardware <code>DIV</code> as a valid single step. On real ARM Cortex-M
+                silicon where divider cycle counts depend on the dividend (like KyberSlash), <code>dudect</code>{' '}
+                measures wall-clock cycles directly and catches <MathFormula tex="|t| = 14.8 \gg 4.5" />. That exact
+                gap is why CI pipelines pair both tools!
               </p>
             </>
           ),

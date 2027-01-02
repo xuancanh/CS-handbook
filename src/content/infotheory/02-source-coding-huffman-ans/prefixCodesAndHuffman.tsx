@@ -119,8 +119,8 @@ function HuffmanExchangeSvg() {
       <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         A. Bottom-Up Greedy Merge (4 Symbols)
       </text>
-      <text x="30" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Always merge the 2 lowest-probability subtrees: O(n log n) heap or O(n) 2-queue
+      <text x="30" y="48" fontSize="9.4" fill="var(--text-muted)">
+        Merge 2 lowest-probability nodes: O(n log n) heap or O(n) 2-queue
       </text>
 
       {/* Root 1.0 */}
@@ -140,8 +140,8 @@ function HuffmanExchangeSvg() {
       <text x="294" y="121" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">0.50</text>
 
       {/* B (0.25) */}
-      <rect x="184" y="158" width="96" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="232" y="176" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">B (0.25) → 10</text>
+      <rect x="179" y="158" width="106" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="232" y="176" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">B (0.25) → 10</text>
 
       {/* Merge C+D (0.25) */}
       <line x1="344" y1="170" x2="314" y2="188" stroke="var(--teal)" strokeWidth="1.5" />
@@ -149,8 +149,8 @@ function HuffmanExchangeSvg() {
       <rect x="314" y="154" width="60" height="20" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="344" y="168" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">0.25</text>
 
-      <text x="304" y="199" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">C(0.15):110</text>
-      <text x="366" y="199" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">D(0.10):111</text>
+      <text x="300" y="199" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">C(0.15):110</text>
+      <text x="362" y="199" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">D(0.10):111</text>
 
       {/* Right: Exchange Optimality Proof */}
       <rect x="420" y="10" width="386" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
@@ -173,8 +173,8 @@ function HuffmanExchangeSvg() {
       <text x="613" y="158" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--ok)">
         Swapping Never Increases Average Length!
       </text>
-      <text x="613" y="177" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Induction on n−1 nodes ⇒ Huffman minimizes Σ pᵢℓᵢ over all prefix codes
+      <text x="613" y="177" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Induction on n−1 ⇒ Huffman minimizes Σ pᵢℓᵢ over prefix codes
       </text>
     </svg>
   );
@@ -221,7 +221,9 @@ export const prefixCodesAndHuffmanTopic: Topic = {
       depth: 'concept',
       summary:
         'Why self-delimiting codes require prefix freedom, why non-prefix uniquely decodable codes gain zero extra length capacity (Kraft–McMillan), and how dyadic distributions nail Shannon’s entropy bound within 1 bit.',
-      prerequisites: ['Chapter 2 (infotheory-01-entropy: Shannon Entropy H(X) & KL Divergence)'],
+      prerequisites: [
+        'Surprisal (−log₂ p), Shannon Entropy H(X), and KL Divergence D_KL(P ‖ Q) (recapped inline)',
+      ],
       terms: [
         'Prefix-Free (Instantaneous) Code',
         'Uniquely Decodable Code',
@@ -259,8 +261,9 @@ export const prefixCodesAndHuffmanTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Choosing a short codeword of length <MathFormula tex="\ell" /> prunes an entire subtree of{' '}
-                      <MathFormula tex="2^{\ell_{\max} - \ell}" /> descendants. Prefix-freedom turns code design into
-                      budgeting a fixed binary tree!
+                      <MathFormula tex="2^{\ell_{\max} - \ell}" /> descendants. For example, assigning{' '}
+                      <code>A = 0, B = 10, C = 110, D = 111</code> decodes <code>011010111</code> unambiguously as{' '}
+                      <code>0|110|10|111 → ACBD</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -271,16 +274,25 @@ export const prefixCodesAndHuffmanTopic: Topic = {
             <>
               <p>
                 Fixed-length codes assign <MathFormula tex="\lceil \log_2 |\mathcal{X}| \rceil" /> bits to every
-                symbol regardless of frequency—wasting bandwidth whenever some symbols occur far more often than
-                others. Variable-length codes beat fixed-length codes by giving common symbols short bitstrings and rare
-                symbols long ones.
+                symbol regardless of frequency—wasting bandwidth whenever some symbols appear far more often than
+                others. Variable-length codes beat fixed-length encoding by giving frequent symbols short bitstrings and
+                rare symbols long ones, much like Morse code gives the letter <code>E</code> a single dot while rare
+                letters receive four signals.
               </p>
               <p>
-                However, omitting explicit separators between codewords creates a parsing trap: if{' '}
-                <code>A = 0</code>, <code>B = 1</code>, and <code>C = 01</code>, the concatenation{' '}
-                <code>01</code> is ambiguous (<code>AB</code> vs. <code>C</code>). Requiring{' '}
-                <strong>prefix-freedom</strong> ensures that as bits stream into a state machine from the root of a
-                binary trie, reaching any leaf uniquely identifies the symbol immediately.
+                Omitting explicit separators between codewords creates a parsing hazard, which the three panels above
+                contrast directly. In Panel A (non-singular but ambiguous), <code>A = 0</code>, <code>B = 1</code>, and{' '}
+                <code>C = 01</code> let <code>01</code> decode as either <code>AB</code> or <code>C</code>. In Panel B
+                (uniquely decodable with delay), <code>A = 0, B = 01, C = 011</code> parses uniquely once the next{' '}
+                <code>0</code> arrives, forcing unbounded lookahead. In Panel C (prefix-free / instantaneous), every
+                codeword sits strictly at a leaf of a binary tree, so a 4-symbol code like{' '}
+                <code>A = 0, B = 10, C = 110, D = 111</code> parses <code>011010111</code> immediately left-to-right as{' '}
+                <code>ACBD</code> with zero buffering.
+              </p>
+              <p>
+                Next, we formalize the exact mathematical budget governing how short those tree leaves can be—and prove
+                the surprising result that delayed uniquely decodable codes like Panel B buy zero compression gain over
+                instantaneous prefix-free trees.
               </p>
               <Callout kind="invariant" title="Strict Containment Hierarchy">
                 All <em>Prefix-Free</em> codes are <em>Uniquely Decodable</em>, and all <em>Uniquely Decodable</em>{' '}
@@ -327,7 +339,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
                 {
                   label: 'Divide by 2^(ℓ_max) to recover the Kraft sum',
                   tex: '\\sum_{i=1}^m 2^{\\ell_{\\max} - \\ell_i} \\le 2^{\\ell_{\\max}} \\iff \\sum_{i=1}^m 2^{-\\ell_i} \\le 1.',
-                  note: 'Conversely, sorting lengths ℓ₁ ≤ ℓ₂ ≤ … ≤ ℓ_m and assigning disjoint dyadic sub-intervals of width 2^(−ℓᵢ) inside [0, 1) constructively builds a valid prefix-free code.',
+                  note: 'Conversely, sorting lengths ℓ₁ ≤ ℓ₂ ≤ … ≤ ℓ_m and assigning disjoint dyadic sub-intervals of width 2^(−ℓᵢ) inside [0, 1) builds a valid prefix-free code. Sanity check: lengths (1, 2, 3, 3) spend 0.5 + 0.25 + 0.125 + 0.125 = 1.00 exactly.',
                 },
                 {
                   label: 'McMillan (1956) — Expand k-th power for ANY uniquely decodable code',
@@ -347,16 +359,26 @@ export const prefixCodesAndHuffmanTopic: Topic = {
               <p>
                 Think of <MathFormula tex="2^{-\ell_i}" /> as the <strong>dyadic area</strong> (or probability budget)
                 spent by assigning a codeword of length <MathFormula tex="\ell_i" /> bits. A 1-bit codeword spends half
-                of the entire binary code space (<MathFormula tex="2^{-1} = 0.5" />); a 2-bit codeword spends a quarter
-                (<MathFormula tex="2^{-2} = 0.25" />).
+                of the entire binary code space (<MathFormula tex="2^{-1} = 0.50" />); a 2-bit codeword spends a quarter
+                (<MathFormula tex="2^{-2} = 0.25" />). Thus a 4-symbol code with lengths <code>(1, 2, 3, 3)</code>{' '}
+                spends <MathFormula tex="0.50 + 0.25 + 0.125 + 0.125 = 1.00" />—filling the entire unit interval with
+                zero leftover leaves—whereas <code>(1, 1, 3, 3)</code> overspends at{' '}
+                <MathFormula tex="1.25 &gt; 1" /> and is impossible.
               </p>
               <p>
-                McMillan’s polynomial trick in Step 4 is one of the cleanest arguments in theoretical computer science:
-                even if a clever non-prefix code somehow cheated on single symbols, repeating it <MathFormula tex="k" />{' '}
-                times would cause its Kraft power <MathFormula tex="K^k" /> to explode exponentially while the total
-                number of distinct bitstrings of length <MathFormula tex="\le k\ell_{\max}" /> only grows linearly in{' '}
-                <MathFormula tex="k" />. Therefore, <strong>prefix-free codes are universally optimal</strong> among
-                all uniquely decodable codes!
+                McMillan’s polynomial trick in Steps 3–4 is one of the cleanest arguments in theoretical computer
+                science. Even if a clever non-prefix uniquely decodable code somehow cheated on single symbols,
+                concatenating <MathFormula tex="k" /> symbols causes its Kraft power <MathFormula tex="K^k" /> to grow
+                exponentially while the number of distinct bitstrings of length at most{' '}
+                <MathFormula tex="k\ell_{\max}" /> only bounds <MathFormula tex="N(L) D^{-L} \le 1" /> linearly in{' '}
+                <MathFormula tex="k\ell_{\max}" />. Taking the <MathFormula tex="k" />-th root as{' '}
+                <MathFormula tex="k \to \infty" /> forces <MathFormula tex="K \le 1" />.
+              </p>
+              <p>
+                Because every length tuple satisfying <MathFormula tex="\sum D^{-\ell_i} \le 1" /> can be realized by
+                a prefix-free tree, non-prefix uniquely decodable codes offer zero compression advantage over
+                instantaneous trees. Next, we pair Kraft’s length budget with Shannon entropy to derive the exact lower
+                and upper bounds on optimal expected codeword length.
               </p>
               <Callout kind="pitfall" title="Incomplete vs. Complete Codes">
                 If <MathFormula tex="\sum 2^{-\ell_i} &lt; 1" />, the binary tree has unused leaf capacity—you can always
@@ -385,7 +407,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
         {
           id: 'shannon-source-coding-bound',
           title: 'Shannon Source Coding Theorem: H(X) ≤ L̄* < H(X) + 1',
-          subtitle: 'Connecting Chapter 2 Kullback–Leibler (KL) divergence directly to optimal prefix-free codeword lengths',
+          subtitle: 'Linking Shannon entropy H(X) and Kullback–Leibler (KL) divergence directly to optimal prefix-free lengths',
           tag: 'Concept · Entropy Limit',
           fragments: 0,
           takeaway:
@@ -403,7 +425,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
                 {
                   label: 'Compute expected length L̄ as Entropy + KL Divergence + Slack',
                   tex: '\\bar{L} = \\sum_{i=1}^m p_i \\ell_i = \\sum_{i=1}^m p_i \\log_2 \\frac{1}{p_i} + \\sum_{i=1}^m p_i \\log_2 \\frac{p_i}{q_i} + \\log_2 \\frac{1}{Z} = H(X) + D_{\\mathrm{KL}}(P \\| Q) + \\log_2 \\frac{1}{Z}.',
-                  note: 'By Gibbs’ inequality (Chapter 2), D_KL(P ‖ Q) ≥ 0, and Z ≤ 1 implies log₂(1/Z) ≥ 0—proving the universal converse L̄ ≥ H(X)!',
+                  note: 'Here H(X) = −∑ pᵢ log₂ pᵢ is Shannon entropy and D_KL(P ‖ Q) = ∑ pᵢ log₂(pᵢ / qᵢ) is KL divergence. By Gibbs’ inequality (D_KL(P ‖ Q) ≥ 0, with equality iff P = Q) and Z ≤ 1 ⇒ log₂(1/Z) ≥ 0, we obtain the universal converse L̄ ≥ H(X).',
                 },
                 {
                   label: 'Achieve upper bound via Shannon–Fano lengths ℓᵢ = ⌈−log₂ pᵢ⌉',
@@ -421,18 +443,29 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Step 2 unifies Chapters 2 and 4 into a single identity:{' '}
-                <MathFormula tex="\bar{L} - H(X) = D_{\mathrm{KL}}(P \| Q) + \log_2(1/Z)" />. A prefix-free code with
-                integer lengths <MathFormula tex="\ell_i" /> is literally forced to bet on a <strong>dyadic model</strong>{' '}
-                <MathFormula tex="q_i = 2^{-\ell_i}" />!
+                Step 2 binds entropy, mismatch cost, and tree completeness into a single identity:{' '}
+                <MathFormula tex="\bar{L} - H(X) = D_{\mathrm{KL}}(P \| Q) + \log_2(1/Z)" />. Here{' '}
+                <MathFormula tex="H(X) = -\sum p_i \log_2 p_i" /> measures the true average surprisal of the source,
+                and the Kullback–Leibler (KL) divergence <MathFormula tex="D_{\mathrm{KL}}(P \| Q) \ge 0" /> (always
+                non-negative by Gibbs’ inequality, vanishing if and only if <MathFormula tex="P = Q" />) measures the
+                extra bits paid because integer lengths <MathFormula tex="\ell_i" /> force a{' '}
+                <strong>dyadic model</strong> <MathFormula tex="q_i = 2^{-\ell_i} / Z" />.
               </p>
               <p>
-                Notice that the <code>+1</code> bit penalty comes entirely from integer ceiling rounding{' '}
-                <MathFormula tex="\lceil -\log_2 p_i \rceil &lt; -\log_2 p_i + 1" />. For high-entropy alphabets (like
-                uniform bytes where <MathFormula tex="H(X) \approx 7.5" /> bits), <MathFormula tex="+1" /> bit is at most
-                a 13% tax; for binary or highly skewed sources (<MathFormula tex="H(X) = 0.1" /> bits), a{' '}
-                <MathFormula tex="+0.9" /> bit rounding floor is a <strong>10× disaster</strong>—which motivates
-                Arithmetic Coding and Asymmetric Numeral Systems (`ANS`) in Topic 3.2!
+                Plug in a concrete 4-symbol dyadic source <MathFormula tex="P = (0.50, 0.25, 0.125, 0.125)" />: its
+                exact surprisals are <MathFormula tex="(1, 2, 3, 3)" />, so <MathFormula tex="H(X) = 1.75" /> bits,
+                lengths <MathFormula tex="(1, 2, 3, 3)" /> yield <MathFormula tex="Q = P" />, and{' '}
+                <MathFormula tex="D_{\mathrm{KL}} = 0" /> hits <MathFormula tex="\bar{L}^* = 1.75" /> bits exactly.
+                Whenever probabilities are not powers of <MathFormula tex="1/2" />, rounding{' '}
+                <MathFormula tex="\lceil -\log_2 p_i \rceil &lt; -\log_2 p_i + 1" /> adds a strictly sub-1-bit penalty
+                per symbol.
+              </p>
+              <p>
+                For high-entropy alphabets (like text bytes where <MathFormula tex="H(X) \approx 5\text{–}7" /> bits),
+                a fraction of a bit is modest; for skewed binary streams (<MathFormula tex="H(X) = 0.286" /> bits), a{' '}
+                <MathFormula tex="+0.714" />-bit floor is disastrous—motivating Arithmetic Coding and Asymmetric Numeral
+                Systems (<code>ANS</code>) in Topic 4.2. First, let us test your intuition with a quick diagnostic
+                check on Kraft–McMillan.
               </p>
               <Callout kind="invariant" title="Asymptotic Block Limit">
                 Applying a symbol-by-symbol prefix code to <MathFormula tex="n" />-symbol blocks{' '}
@@ -498,10 +531,18 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Every valid dyadic probability distribution <MathFormula tex="P = (2^{-1}, 2^{-2}, 2^{-3}, 2^{-3})" />{' '}
-                already hits the Kraft equality <MathFormula tex="\sum 2^{-\ell_i} = 1" /> with zero slack. Trying to
-                shrink the second symbol from length 2 to length 1 immediately breaks both Kraft–McMillan and Shannon’s
-                entropy floor.
+                Every valid dyadic distribution <MathFormula tex="P = (2^{-1}, 2^{-2}, 2^{-3}, 2^{-3})" /> already hits
+                the Kraft equality <MathFormula tex="\sum 2^{-\ell_i} = 1" /> with zero slack. Trying to shorten the
+                second symbol from length 2 to length 1 pushes the Kraft–McMillan sum to{' '}
+                <MathFormula tex="0.5 + 0.5 + 0.125 + 0.125 = 1.25 &gt; 1" /> and drops expected length to{' '}
+                <MathFormula tex="1.50 &lt; H(X) = 1.75" />—violating both McMillan’s theorem and Shannon’s converse
+                simultaneously.
+              </p>
+              <p>
+                Notice that the feasible dyadic assignment <code>(1, 2, 3, 3)</code> achieves exact{' '}
+                <MathFormula tex="\bar{L}^* = 1.75" /> bits/event. In Section 4.1.2, we move from testing candidate
+                length vectors to <em>constructing</em> the provably optimal prefix tree automatically for any
+                arbitrary probability distribution using Huffman’s greedy algorithm.
               </p>
             </>
           ),
@@ -565,18 +606,30 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                In 1951, David Huffman solved a term paper problem posed by Robert Fano—who had proposed top-down{' '}
+                In 1951, David Huffman solved a term paper problem posed by Robert Fano, who had proposed top-down{' '}
                 <em>Shannon–Fano</em> splitting (partitioning probabilities into nearly 50/50 halves). Top-down
-                splitting can be strictly suboptimal (e.g., on <MathFormula tex="(0.35, 0.17, 0.17, 0.16, 0.15)" />).
-                Huffman flipped the direction to <strong>bottom-up</strong>: lock in the two rarest symbols as siblings
-                at the deepest level first!
+                splitting can be strictly suboptimal: on <MathFormula tex="(0.35, 0.17, 0.17, 0.16, 0.15)" />, a 50/50
+                split gives lengths <code>(2, 2, 2, 3, 3)</code> (<MathFormula tex="\bar{L} = 2.31" /> bits), whereas
+                Huffman’s bottom-up merge produces <code>(1, 3, 3, 3, 3)</code> (<MathFormula tex="\bar{L} = 2.30" />{' '}
+                bits).
+              </p>
+              <p>
+                Trace the 4-symbol merge in Panel A above step by step: <code>C (0.15)</code> and <code>D (0.10)</code>{' '}
+                merge into <code>0.25</code>; next, <code>B (0.25)</code> merges with <code>0.25</code> into{' '}
+                <code>0.50</code>; finally, <code>A (0.50)</code> merges with <code>0.50</code> at the root. The
+                resulting expected length is <MathFormula tex="0.50(1)+0.25(2)+0.15(3)+0.10(3)=1.750" /> bits/symbol—just{' '}
+                <MathFormula tex="0.007" /> bits above <MathFormula tex="H(X) = 1.743" />! Panel B shows why greedy
+                merging is optimal by induction: swapping a heavier symbol up and a rarer symbol down never increases{' '}
+                <MathFormula tex="\sum p_i \ell_i" />.
               </p>
               <p>
                 In 1978, Robert Gallager proved an even tighter redundancy bound than <MathFormula tex="H(X) + 1" />:
-                single-symbol Huffman overhead never exceeds <MathFormula tex="p_{\max} + 1 - \log_2(e) \approx p_{\max} + 0.086" />{' '}
-                bits when <MathFormula tex="p_{\max} &lt; 0.5" />—and when <MathFormula tex="p_{\max} \ge 0.5" />, the
-                redundancy is bounded by <MathFormula tex="2 - H(p_{\max}) - p_{\max}" /> (approaching 1 bit as{' '}
-                <MathFormula tex="p_{\max} \to 1" />).
+                single-symbol Huffman overhead never exceeds{' '}
+                <MathFormula tex="p_{\max} + 1 + \log_2(\log_2 e) - \log_2 e \approx p_{\max} + 0.086" /> bits when{' '}
+                <MathFormula tex="p_{\max} &lt; 0.5" />, and <MathFormula tex="2 - H(p_{\max}) - p_{\max}" /> when{' '}
+                <MathFormula tex="p_{\max} \ge 0.5" /> (approaching 1 full bit as{' '}
+                <MathFormula tex="p_{\max} \to 1" />). Next, we see how real codecs serialize and decode Huffman trees
+                at gigabytes per second without pointer chasing.
               </p>
               <Callout kind="invariant" title="Length-Bounded Huffman (Package-Merge)">
                 Production codecs like DEFLATE (RFC 1951) and Zstandard (zstd) cap maximum codeword length at{' '}
@@ -630,7 +683,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
                   lines: [9, 10, 11, 12, 13],
                   tag: 'Canonical Rule',
                   explanation:
-                    'Sorting numerically orders codewords lexicographically within each depth. When bit_len increases by Δ = bit_len − prev_len, shifting left by Δ moves past all used subtrees before assigning the next leaf.',
+                    'Sorting numerically orders codewords lexicographically within each depth. When bit_len increases by Δ = bit_len − prev_len, shifting left by Δ moves past all used subtrees before assigning the next leaf. Example (A:1, B:2, C:3, D:3): A→0, B→(1≪1)=10, C→(11≪1)=110, D→111.',
                 },
                 {
                   title: '3. Replicate suffixes into a flat 2^max_len Lookup Table',
@@ -645,22 +698,29 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Bit-by-bit tree traversal of a Huffman tree is catastrophic on modern superscalar Central Processing
-                Units (CPUs): every random bit triggers an unpredictable branch (<code>if (bit) node = node-&gt;right</code>),
-                flushing the pipeline ~15 cycles per bit!
+                Bit-by-bit traversal of a pointer-based Huffman tree is catastrophic on modern superscalar Central
+                Processing Units (CPUs): every random compressed bit triggers an unpredictable branch (
+                <code>if (bit) node = node-&gt;right</code>), flushing the pipeline roughly 15 cycles per bit.{' '}
+                <strong>Canonical Huffman</strong> fixes both header size and decode speed by reconstructing
+                deterministic codewords purely from sorted bit-lengths.
               </p>
               <p>
-                <strong>Canonical Huffman</strong> + flat <strong>Lookup Tables (LUTs)</strong> eliminate branches
-                completely. In <strong>Zstandard (zstd)</strong>, Huffman weights are capped at{' '}
-                <MathFormula tex="\ell_{\max} \le 11" /> bits, so the entire decode LUT holds{' '}
-                <MathFormula tex="2^{11} = 2048" /> entries (just 4 KB—fits comfortably inside L1 data cache!). Each
-                symbol decode reduces to:
+                Trace <code>build_canonical_huffman</code> on our 4-symbol lengths{' '}
+                <code>{'{A: 1, B: 2, C: 3, D: 3}'}</code>: <code>A</code> starts at <code>0</code> and increments{' '}
+                <code>code</code> to <code>1</code>; <code>B</code> shifts left by <code>2 − 1 = 1</code> to become{' '}
+                <code>10₂</code> (then <code>code = 11₂</code>); <code>C</code> shifts left to <code>110₂</code>; and{' '}
+                <code>D</code> takes <code>111₂</code>. With <code>max_len = 3</code>, <code>build_decode_lut</code>{' '}
+                replicates <code>A</code> across all 4 slots <code>000..011</code> and <code>B</code> across{' '}
+                <code>100..101</code>, producing a flat 8-entry table.
               </p>
-              <ol>
-                <li>Peek 11 bits from the register bit-accumulator.</li>
-                <li>Read <code>(symbol, nbits) = LUT[peek11]</code> in one L1 cache hit.</li>
-                <li>Consume <code>nbits</code> and refill the bit-accumulator branchlessly when needed.</li>
-              </ol>
+              <p>
+                In <strong>Zstandard (zstd)</strong>, weights are capped at <MathFormula tex="\ell_{\max} \le 11" />{' '}
+                bits, so the full decode LUT holds <MathFormula tex="2^{11} = 2048" /> two-byte entries (just 4 KB—hot
+                inside L1 data cache). Each symbol decode reduces to three branchless steps: peek 11 bits from the
+                bit-buffer, read <code>(symbol, nbits) = LUT[peek11]</code> in one L1 hit, and advance the buffer by{' '}
+                <code>nbits</code>. Yet even with O(1) decoding, Huffman hits a fundamental compression wall on skewed
+                sources, as the next slide quantifies.
+              </p>
               <Callout kind="production" title="Multi-Stream Huffman in Zstandard (zstd)">
                 Even with a branchless LUT, sequential bit consumption creates a loop-carried data dependency (the next
                 peek offset depends on the previous <code>nbits</code>). So Zstandard splits literal blocks into{' '}
@@ -721,16 +781,16 @@ export const prefixCodesAndHuffmanTopic: Topic = {
                 },
                 {
                   label: '4-Symbol Block Huffman (2⁴=16 leaves)',
-                  sublabel: 'L̄₄ / 4 reduces +1/4 slack, 16-entry code',
-                  value: 0.431,
-                  displayValue: '0.431 bits/sym',
+                  sublabel: 'L̄₄ / 4 = 1.469 / 4 reduces +1/4 slack, 16-entry code',
+                  value: 0.3672,
+                  displayValue: '0.367 bits/sym',
                   tone: 'accent',
                 },
                 {
                   label: '2-Symbol Block Huffman (2²=4 leaves)',
-                  sublabel: 'L̄₂ / 2 = (1.145) / 2 bits per symbol',
-                  value: 0.573,
-                  displayValue: '0.573 bits/sym',
+                  sublabel: 'L̄₂ / 2 = 1.1475 / 2 bits per symbol',
+                  value: 0.5738,
+                  displayValue: '0.574 bits/sym',
                   tone: 'purple',
                 },
                 {
@@ -741,33 +801,35 @@ export const prefixCodesAndHuffmanTopic: Topic = {
                   tone: 'danger',
                 },
               ]}
-              footnote="Even at 4-symbol blocking on a tiny 2-symbol alphabet, Huffman still pays +50% redundancy (0.431 vs. 0.286). On a 256-byte alphabet, 2-symbol blocking requires 256² = 65,536 leaves!"
+              footnote="Even at 4-symbol blocking on a tiny 2-symbol alphabet, Huffman still pays +28.2% redundancy (0.367 vs. 0.286). On a 256-byte alphabet, 2-symbol blocking requires 256² = 65,536 leaves!"
             />
           ),
           notes: (
             <>
               <p>
-                Consider a sparse binary flag stream or Lempel–Ziv 1977 (LZ77) match-type stream where <code>A</code> occurs{' '}
-                <MathFormula tex="95\%" /> of the time (<MathFormula tex="-\log_2 0.95 = 0.074" /> bits of information)
-                and <code>B</code> occurs <MathFormula tex="5\%" /> of the time (<MathFormula tex="-\log_2 0.05 = 4.322" />{' '}
-                bits).
+                Consider a sparse binary flag stream or Lempel–Ziv 1977 (LZ77) match-type stream where <code>A</code>{' '}
+                occurs <MathFormula tex="95\%" /> of the time (<MathFormula tex="-\log_2 0.95 = 0.074" /> bits of
+                surprisal) and <code>B</code> occurs <MathFormula tex="5\%" /> of the time (
+                <MathFormula tex="-\log_2 0.05 = 4.322" /> bits). Its exact Shannon entropy is{' '}
+                <MathFormula tex="H(0.95, 0.05) = 0.95(0.074) + 0.05(4.322) = 0.2864" /> bits/symbol, yet single-symbol
+                Huffman assigns <code>A → 0</code> and <code>B → 1</code>—burning a full <MathFormula tex="1.000" />{' '}
+                bit/symbol for zero compression.
               </p>
-              <ul>
-                <li>
-                  <strong>Exact Shannon Entropy:</strong>{' '}
-                  <MathFormula tex="H(0.95, 0.05) = 0.95(0.074) + 0.05(4.322) = 0.2864" /> bits/symbol.
-                </li>
-                <li>
-                  <strong>Single-symbol Huffman:</strong> Assigns <code>A → 0</code> (1 bit) and <code>B → 1</code> (1
-                  bit), achieving <MathFormula tex="\bar{L} = 1.000" /> bit/symbol—zero compression!
-                </li>
-                <li>
-                  <strong>Block Huffman (<MathFormula tex="k = 2" />):</strong> Pairs <code>AA</code> (0.9025 → 1 bit),{' '}
-                  <code>AB</code> (0.0475 → 2 bits), <code>BA</code> (0.0475 → 3 bits), <code>BB</code> (0.0025 → 3
-                  bits) give <MathFormula tex="\bar{L}_2 = 1.145" /> bits per pair = <MathFormula tex="0.573" />{' '}
-                  bits/symbol—still double Shannon’s limit!
-                </li>
-              </ul>
+              <p>
+                Grouping symbols into blocks amortizes the integer rounding floor, as the bars illustrate. At{' '}
+                <MathFormula tex="k = 2" />, the pair probabilities <code>AA (0.9025)</code>, <code>AB (0.0475)</code>,{' '}
+                <code>BA (0.0475)</code>, and <code>BB (0.0025)</code> receive Huffman lengths <code>(1, 2, 3, 3)</code>,
+                giving <MathFormula tex="\bar{L}_2 = 1.1475" /> bits per pair, or <MathFormula tex="0.574" />{' '}
+                bits/symbol—still double Shannon’s limit. Expanding to <MathFormula tex="k = 4" /> (16 leaves) lowers
+                the rate to <MathFormula tex="\bar{L}_4 / 4 = 1.469 / 4 = 0.367" /> bits/symbol, which is still{' '}
+                <MathFormula tex="+28.2\%" /> above entropy.
+              </p>
+              <p>
+                While blocking works on a tiny 2-symbol toy alphabet, it explodes exponentially as{' '}
+                <MathFormula tex="|\mathcal{X}|^k" /> on real byte alphabets. Before breaking that 1-bit ceiling with
+                Arithmetic Coding and Asymmetric Numeral Systems in Topic 4.2, pause to verify Canonical Huffman and
+                length-bounded coding in the diagnostic check next.
+              </p>
               <Callout kind="research" title="Why Block Coding Fails on Large Alphabets">
                 To eliminate the integer rounding tax via blocking, you would need block size{' '}
                 <MathFormula tex="k \ge 10" />. On a 256-symbol alphabet, <MathFormula tex="256^{10} = 2^{80}" />{' '}
@@ -818,7 +880,15 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly this sets up Topic 3.2: whenever a data stream has one dominant symbol (such as zeros,
+                Length-bounded algorithms like Package-Merge enforce the maximum depth constraint{' '}
+                <MathFormula tex="\ell_i \le 11" /> so the Canonical Huffman decode table stays compact at{' '}
+                <MathFormula tex="2^{11} = 2048" /> entries (4 KB in L1 cache) and reconstructs deterministically from{' '}
+                <code>L[0..255]</code> alone. However, every prefix codeword must still emit at least 1 full integer
+                bit, leaving <code>0x00</code> (<MathFormula tex="-\log_2 0.90 = 0.152" /> bits) overpriced by{' '}
+                <MathFormula tex="6.6\times" />.
+              </p>
+              <p>
+                Notice how cleanly this sets up Topic 4.2: whenever a data stream has one dominant symbol (such as zeros,
                 spaces, or small LZ77 match-length bins with <MathFormula tex="p &gt; 0.5" />), Huffman hits a hard
                 1-bit wall. Arithmetic Coding and Asymmetric Numeral Systems (ANS) break straight through that wall!
               </p>

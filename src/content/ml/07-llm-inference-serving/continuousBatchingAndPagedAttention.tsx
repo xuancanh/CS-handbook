@@ -653,7 +653,30 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
           takeaway:
             'An LLM request is a stateful, variable-duration process whose output length (10 vs. 4,000 tokens) and HBM footprint are unknown until it emits <EOS>.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
+              <div className="panel-box" style={{ padding: '0.46rem 0.68rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.28rem', fontSize: '0.7rem' }}>
+                  4-Term Serving Vocabulary Primer (Self-Contained From Slide 1)
+                </div>
+                <div className="lab-grid-4" style={{ gap: '0.42rem', fontSize: '0.72rem', lineHeight: 1.35 }}>
+                  <div style={{ background: 'var(--bg-subtle)', padding: '0.34rem 0.48rem', borderRadius: '5px' }}>
+                    <div className="mono" style={{ fontWeight: 700, color: 'var(--accent)' }}>Prefill</div>
+                    <div style={{ color: 'var(--text-secondary)' }}>Parallel read of the whole input prompt in 1 compute-heavy pass to build the initial KV-cache.</div>
+                  </div>
+                  <div style={{ background: 'var(--bg-subtle)', padding: '0.34rem 0.48rem', borderRadius: '5px' }}>
+                    <div className="mono" style={{ fontWeight: 700, color: 'var(--ok)' }}>Decode</div>
+                    <div style={{ color: 'var(--text-secondary)' }}>Serial output loop emitting 1 token per step until <code className="mono">&lt;EOS&gt;</code>; memory-BW bound.</div>
+                  </div>
+                  <div style={{ background: 'var(--bg-subtle)', padding: '0.34rem 0.48rem', borderRadius: '5px' }}>
+                    <div className="mono" style={{ fontWeight: 700, color: 'var(--warn)' }}>TTFT</div>
+                    <div style={{ color: 'var(--text-secondary)' }}>Time To First Token: queue wait + Prefill latency before the user sees any reply.</div>
+                  </div>
+                  <div style={{ background: 'var(--bg-subtle)', padding: '0.34rem 0.48rem', borderRadius: '5px' }}>
+                    <div className="mono" style={{ fontWeight: 700, color: 'var(--purple)' }}>TPOT / ITL</div>
+                    <div style={{ color: 'var(--text-secondary)' }}>Time Per Output Token / Inter-Token Latency: gap between consecutive streamed tokens.</div>
+                  </div>
+                </div>
+              </div>
               <ClassicalVsLlmServingSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -695,10 +718,13 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 4, we derived the single most important hardware law of LLM inference: generating one token for a single request (<code>B = 1</code>) requires streaming the entire model weights from HBM for just one vector-matrix multiply (GEMV), leaving 99% of GPU Tensor Core FLOPs idle. The only way to climb the Roofline and make serving economically viable is <strong>batching</strong> — multiplying the loaded weight matrices against <code>B</code> concurrent requests at once.
+                Start with the four-term vocabulary strip at the top so every metric in Chapter 10 is self-contained: a request first runs <strong>Prefill</strong> (reading the prompt in parallel to fill its KV-cache, governing <strong>TTFT</strong> — Time To First Token), then enters <strong>Decode</strong> (generating one token per sequential forward pass, governing <strong>TPOT / ITL</strong> — Time Per Output Token / Inter-Token Latency). Because batch-1 decode streams the entire 140 GB of 70B BF16 weights from HBM for just one vector-matrix multiply (arithmetic intensity ≈ 1), leaving ~99% of Tensor Core FLOPs idle, an LLM engine <em>must</em> batch dozens to hundreds of requests together.
               </p>
               <p>
-                Classical ML serving frameworks like TensorFlow Serving, TorchServe, and early <strong>NVIDIA Triton Inference Server</strong> (the serving orchestrator — not to be confused with <em>OpenAI Triton</em>, the GPU kernel DSL from Chapter 5!) use <strong>dynamic request-level batching</strong>: wait up to a few milliseconds to gather <code>B</code> incoming requests, pad them into a single rectangular tensor, execute the model, and return all <code>B</code> responses together. That works beautifully for image classifiers and encoder models (BERT) because every item executes in a single pass with identical duration.
+                <strong>Walking the diagram (<code>ClassicalVsLlmServingSvg</code>):</strong> On the left, classical ML serving frameworks (TensorFlow Serving, TorchServe, and early <strong>NVIDIA Triton Inference Server</strong> — the orchestrator, not <em>OpenAI Triton</em>, the GPU kernel DSL!) execute a single stateless forward pass over a fixed tensor like <code>[32, 3, 224, 224]</code>. All four items finish together at <code>t = 8 ms</code> with zero pinned HBM state. On the right, an autoregressive LLM batch pairs <code>Req A</code> (10 tokens), <code>Req B</code> (180 tokens), and <code>Req C</code> (4,000-token straggler). The dashed boxes show wasted padding bubbles after <code>Req A</code> and <code>Req B</code> emit <code>&lt;EOS&gt;</code>, while the bottom bar flags Head-of-Line starvation for newly queued requests waiting behind <code>Req C</code>.
+              </p>
+              <p>
+                <strong>Previewing Slide 2 (<code>StaticBatchingBubblesSvg</code>):</strong> Next, we quantify that exact failure mode on a concrete Gantt chart (<code>t = 0</code> to <code>2,000</code> tokens): three short requests finishing at tokens 120, 380, and 210 leave their slots idle behind a 2,000-token straggler, collapsing useful GPU slot utilization to just <code>(120 + 380 + 210 + 2,000) / 8,000 = 33.9%</code> while blocking <code>Req 5</code> and <code>Req 6</code> in the HTTP queue.
               </p>
               <Callout kind="invariant" title="Two Structural Properties Unique to LLM Serving">
                 <p>
@@ -748,7 +774,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Static Batching</strong> (also called <em>request-level scheduling</em>) binds the lifetime of all requests in a batch together: no request leaves early, and no new request enters until the slowest straggler emits <code>&lt;EOS&gt;</code> or hits <code>max_tokens</code>.
+                <strong>Static Batching</strong> (also called <em>request-level scheduling</em>) binds the lifetime of all requests in a batch together: no request leaves early, and no new request enters until the slowest straggler emits <code>&lt;EOS&gt;</code> or hits <code>max_tokens</code>. In <code>StaticBatchingBubblesSvg</code>, <code>Req 1</code> (120 tok), <code>Req 2</code> (380 tok), and <code>Req 3</code> (210 tok) finish early and sit inside dashed red GPU bubbles until <code>Req 4</code> (2,000 tok) exits — yielding just <code>(120 + 380 + 210 + 2,000) / 8,000 = 33.9%</code> useful slot utilization while <code>Req 5</code> and <code>Req 6</code> starve at the bottom of the queue.
               </p>
               <p>
                 In real production chat and coding distributions, output lengths follow a heavy-tailed distribution (e.g., median ~150 tokens, p99 &gt; 2,000 tokens). With batch size <code>B = 32</code>, the probability that at least one request in the batch is a long tail straggler approaches <code>1 - (0.9)^32 ≈ 96.6%</code>! As a result, almost <em>every</em> static batch is dragged out to near-maximum length while the other 31 slots sit empty as <strong>GPU bubbles</strong>.
@@ -976,9 +1002,14 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact progression mirrors the historical evolution of LLM serving: Orca (2022) solved <em>compute-slot bubbles</em> via iteration-level continuous batching, which immediately exposed <em>contiguous KV-cache HBM fragmentation</em> as the primary bottleneck solved by vLLM PagedAttention (2023) in Section 10.1.2.
-            </p>
+            <>
+              <p>
+                Read the telemetry pair as a classic systems diagnostic: <strong>94% HBM allocated</strong> paired with just <strong>12% Tensor Core utilization</strong> proves the GPU is <em>capacity-bound</em>, not compute-bound. Switching to Orca-style iteration-level continuous batching eliminates idle straggler slots immediately, yet it does not change how KV-cache memory is allocated. Each admitted request still reserves a contiguous 8,192-token slab (2.5 GiB) despite generating a median of only 180 tokens, so HBM fills up around <code>B ≈ 16</code> and stalls admission.
+              </p>
+              <p>
+                Option A confuses scheduling granularity with memory compression; Option C mistakes decode at <code>B = 16</code> for compute-bound GEMM (still far below the H100 BF16 ridge point of ~295 FLOPs/byte); Option D forgets that Orca&apos;s Selective Batching handles ragged lengths natively in linear/MLP layers. This exact progression mirrors history: Orca (2022) solved <em>compute-slot bubbles</em>, which immediately exposed <em>contiguous KV-cache HBM fragmentation</em> as the primary bottleneck solved by vLLM PagedAttention (2023) in Section 10.1.2.
+              </p>
+            </>
           ),
         },
       ],
@@ -1323,9 +1354,14 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice the subtle boundary case in distractor D: in production, system prompts are often padded or aligned to multiples of the KV block size (16 or 32 tokens) specifically to guarantee <strong>zero Copy-on-Write boundary copies</strong> when requests fork from a shared system prompt prefix!
-            </p>
+            <>
+              <p>
+                Walk the block-table math in three quick steps: (1) divide the prompt by the block size — <code>1,024 ÷ 16 = 64</code> exact full physical blocks, shared by all <code>n = 4</code> completions at <code>refcount = 4</code>; (2) check whether token #1,025 mutates any existing block — because block #63 is already 16/16 full, every branch allocates a fresh block immediately, triggering <strong>0 Copy-on-Write copies</strong>; and (3) add the unique output blocks — <code>64 ÷ 16 = 4</code> blocks per completion × 4 completions = 16 blocks, for <code>64 + 16 = 80</code> total physical blocks (saving 192 blocks, or 70.6%, vs. Option B&apos;s 272).
+              </p>
+              <p>
+                Option A mistakenly assumes writing a new token copies earlier read-only prompt blocks. Notice the subtle boundary case in Option D: had the prompt been 1,020 tokens (4 slots remaining in block #63), writing token #1,021 would trigger <code>n − 1 = 3</code> CoW copies of that single tail block. That is why production deployments often pad shared system prompts to exact multiples of <code>block_size</code> (16 or 32 tokens)!
+              </p>
+            </>
           ),
         },
       ],
@@ -1571,9 +1607,14 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In modern Hopper/Blackwell GPUs with FP8 KV-caches (1 byte/element instead of 2), many production deployments actually move <em>up</em> from <code>B = 16</code> to <code>B = 32</code> or <code>64</code> so each physical block stays large enough for optimal TMA (Tensor Memory Accelerator) async bulk copies!
-            </p>
+            <>
+              <p>
+                Eliminate each distractor from first principles: Option A fails because any <em>uniform</em> fixed block size — whether <code>B = 2</code>, <code>16</code>, or <code>64</code> — guarantees zero external fragmentation. Option B fails because Copy-on-Write reference counting works identically at any positive integer block size. Option C misunderstands vLLM&apos;s runtime allocator: the HBM pool is pre-allocated once at server boot via a single tensor, so grabbing or returning a block during decode is an <code>O(1)</code> CPU stack pop/push, never a <code>cudaMalloc</code> call.
+              </p>
+              <p>
+                Option D captures the real hardware penalty: shrinking <code>B</code> from 16 to 2 shrinks each contiguous physical block 8×, starving warps of long coalesced 128-byte HBM burst reads and multiplying block-table indirection lookups 8× per sequence — trading massive decode bandwidth loss to reclaim only ~1.3% internal waste. In fact, on modern Hopper/Blackwell GPUs with <strong>FP8 KV-caches</strong> (1 byte/element instead of 2), production engines frequently move <em>up</em> to <code>B = 32</code> or <code>64</code> so each block stays large enough for optimal TMA (Tensor Memory Accelerator) async bulk copies!
+              </p>
+            </>
           ),
         },
       ],

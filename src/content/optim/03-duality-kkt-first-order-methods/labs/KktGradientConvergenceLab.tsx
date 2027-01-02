@@ -30,6 +30,7 @@ interface LabPreset {
   shortLabel: string;
   title: string;
   subtitle: string;
+  hint: string;
   predictionPrompt: string;
   options: PredictionOption[];
   truth: string;
@@ -44,6 +45,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '1. KKT Active Set',
     title: 'Karush–Kuhn–Tucker (KKT) Stationarity & Complementary Slackness',
     subtitle: 'min ½‖x − (2, 2)‖²  s.t.  g₁(x) = x₁ + x₂ − 2 ≤ 0,  g₂(x) = x₁ − 1.5 ≤ 0',
+    hint: 'Plain-English tip: gᵢ ≤ 0 marks a fence (gᵢ = 0 means touching; gᵢ < 0 means an air gap). λᵢ ≥ 0 is how hard fence i pushes back.',
     predictionPrompt:
       'Projecting target c = (2, 2) onto x₁ + x₂ ≤ 2 (g₁) and x₁ ≤ 1.5 (g₂), which Karush–Kuhn–Tucker (KKT) multiplier pair (λ₁*, λ₂*) certifies the constrained optimum x*?',
     options: [
@@ -67,6 +69,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '2. Weak vs. Strong Duality',
     title: 'Lagrangian Dual Lower Bound & Strict Duality Gap',
     subtitle: 'Primal min_{x ∈ {0, 1}} x  s.t.  0.3 − x ≤ 0  vs.  Dual g(λ) = min(0.3λ, 1 − 0.7λ)',
+    hint: 'Plain-English tip: p* is the best true allowed score; d* is the highest lower bound obtained by tuning the soft toll λ ≥ 0.',
     predictionPrompt:
       'For the non-convex binary problem min_{x ∈ {0, 1}} x subject to x ≥ 0.3, primal optimum p* = 1.0 and dual function g(λ) = min(0.3λ, 1 − 0.7λ) for λ ≥ 0. What is the dual optimum d*?',
     options: [
@@ -90,6 +93,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '3. Condition κ & Momentum',
     title: 'Condition Number κ = L/μ Zig-Zagging vs. Nesterov Acceleration',
     subtitle: 'f(x₁, x₂) = ½(x₁² + 25x₂²)  (μ = 1, L = 25, κ = 25) from x₀ = (2.0, 0.4)',
+    hint: 'Plain-English tip: κ = L/μ is the canyon stretch ratio (steep wall 25 ÷ flat floor 1). α is step size; β is how much past velocity NAG carries forward.',
     predictionPrompt:
       'On f(x) = ½(x₁² + 25x₂²) (κ = 25), why does Gradient Descent (GD) with step α = 0.075 (just under stability limit 2/L = 0.08) still converge slowly to (0, 0)?',
     options: [
@@ -100,9 +104,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     truth: 'zigzag',
     stepSummaries: [
       'Inspect the elongated elliptical contours of f(x) = ½(x₁² + 25x₂²) (κ = 25:1) starting from x₀ = (2.0, 0.4). Predict why near-maximal GD step α = 0.075 struggles.',
-      'Trace the first 4 steps: GD bounces across the steep x₂ walls (1 − 0.075·25 = −0.875 per step!) while Nesterov Accelerated Gradient (NAG) with α = 1/L = 0.04, β = (√κ−1)/(√κ+1) = 2/3 damps x₂ immediately.',
-      'Run 12 iterations: GD remains stuck at x₁₂ ≈ (0.79, −0.08) because α < 2/L caps progress along x₁ to O(1/κ) per step. NAG’s lookahead momentum shoots along the flat valley to x₁₂ ≈ (0.04, 0.00)!',
-      'Condition-Number Bottleneck: GD needs O(κ log(1/ε)) steps, whereas Nesterov Accelerated Gradient (NAG) improves the dependence from κ to √κ = 5—cutting iterations roughly 5× here!',
+      'Trace the first 4 steps: GD bounces across the steep x₂ walls (1 − 0.075·25 = −0.875 per step!) while Nesterov Accelerated Gradient (NAG) with α = 1/L = 0.04, β = (√κ−1)/(√κ+1) = 2/3 damps x₂ to 0.00 immediately.',
+      'Run 12 iterations: GD remains stuck at x₁₂ ≈ (0.79, +0.08) because α < 2/L caps progress along x₁ to O(1/κ) per step. NAG’s lookahead momentum glides straight along the flat valley to x₁₂ ≈ (0.47, 0.00) with zero bounce!',
+      'Condition-Number Bottleneck: GD needs O(κ log(1/ε)) steps, whereas Nesterov Accelerated Gradient (NAG) improves the dependence from κ to √κ = 5—cutting asymptotic iterations roughly 5× here!',
     ],
     verdictSummary:
       'GD at α = 0.075 oscillates at (−0.875)^k in x₂ and crawls at (0.925)^k in x₁; NAG achieves O(√κ log(1/ε)) convergence.',
@@ -113,6 +117,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '4. Muon vs. AdamW & L-BFGS',
     title: 'Diagonal (AdamW) vs. Orthogonal Spectral Preconditioning (Muon)',
     subtitle: 'Rotated 2×2 matrix gradient M with singular values σ₁ = 10.0, σ₂ = 0.2 (50:1 anisotropy)',
+    hint: 'Plain-English tip: Singular values σ₁, σ₂ measure how stretched a 2D matrix is along its hidden rotated axes. Goal: push σ₁ and σ₂ close together!',
     predictionPrompt:
       'A weight-matrix momentum M ∈ ℝ^{m×n} has singular values σ₁ = 10.0 and σ₂ = 0.2 along rotated (non-axis-aligned) directions. What does Muon’s 5-step Newton–Schulz update achieve that diagonal AdamW cannot?',
     options: [
@@ -315,6 +320,9 @@ export function KktGradientConvergenceLab() {
           <div style={{ fontSize: '0.83rem', fontWeight: 600, color: 'var(--text)' }}>
             {preset.predictionPrompt}
           </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            {preset.hint}
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
             <span
               className="mono"
@@ -379,6 +387,9 @@ export function KktGradientConvergenceLab() {
               <marker id="kkt-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
               </marker>
+              <clipPath id="kkt-lab-left-clip">
+                <rect x="14" y="34" width="492" height="244" rx="8" />
+              </clipPath>
             </defs>
 
             {/* Left & Right Panel Containers */}
@@ -424,8 +435,10 @@ export function KktGradientConvergenceLab() {
                   </text>
 
                   {/* Level set contours around c = (2, 2) */}
-                  <ellipse cx={mapX(2)} cy={mapY(2)} rx={140 * 1.414} ry={76 * 1.414} fill="none" stroke="var(--accent)" strokeWidth="1.3" strokeDasharray="4 3" opacity="0.7" />
-                  <ellipse cx={mapX(2)} cy={mapY(2)} rx={140 * 0.85} ry={76 * 0.85} fill="none" stroke="var(--accent)" strokeWidth="1.1" strokeDasharray="3 3" opacity="0.45" />
+                  <g clipPath="url(#kkt-lab-left-clip)">
+                    <ellipse cx={mapX(2)} cy={mapY(2)} rx={140 * 1.414} ry={76 * 1.414} fill="none" stroke="var(--accent)" strokeWidth="1.3" strokeDasharray="4 3" opacity="0.7" />
+                    <ellipse cx={mapX(2)} cy={mapY(2)} rx={140 * 0.85} ry={76 * 0.85} fill="none" stroke="var(--accent)" strokeWidth="1.1" strokeDasharray="3 3" opacity="0.45" />
+                  </g>
 
                   {/* Target c = (2, 2) */}
                   <circle cx={mapX(2)} cy={mapY(2)} r="5" fill="var(--warn)" />
@@ -636,9 +649,11 @@ export function KktGradientConvergenceLab() {
                   <line x1={mapX(0)} y1="46" x2={mapX(0)} y2="264" stroke="var(--border-strong)" strokeWidth="1.2" />
 
                   {/* Elliptical contours */}
-                  <ellipse cx={mapX(0)} cy={mapY(0)} rx={168 * 2.1} ry={160 * 0.42} fill="none" stroke="var(--border)" strokeWidth="1.2" />
-                  <ellipse cx={mapX(0)} cy={mapY(0)} rx={168 * 1.4} ry={160 * 0.28} fill="none" stroke="var(--border)" strokeWidth="1.2" />
-                  <ellipse cx={mapX(0)} cy={mapY(0)} rx={168 * 0.7} ry={160 * 0.14} fill="none" stroke="var(--border)" strokeWidth="1.2" />
+                  <g clipPath="url(#kkt-lab-left-clip)">
+                    <ellipse cx={mapX(0)} cy={mapY(0)} rx={168 * 2.1} ry={160 * 0.42} fill="none" stroke="var(--border)" strokeWidth="1.2" />
+                    <ellipse cx={mapX(0)} cy={mapY(0)} rx={168 * 1.4} ry={160 * 0.28} fill="none" stroke="var(--border)" strokeWidth="1.2" />
+                    <ellipse cx={mapX(0)} cy={mapY(0)} rx={168 * 0.7} ry={160 * 0.14} fill="none" stroke="var(--border)" strokeWidth="1.2" />
+                  </g>
 
                   {/* Origin */}
                   <circle cx={mapX(0)} cy={mapY(0)} r="5" fill="var(--ok)" />
@@ -719,7 +734,7 @@ export function KktGradientConvergenceLab() {
                         ‖x₁₂‖ GD = {Math.hypot(lastGd[0], lastGd[1]).toFixed(3)} vs. NAG = {Math.hypot(lastNag[0], lastNag[1]).toFixed(3)}
                       </text>
                       <text x="548" y="256" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--ok)">
-                        NAG reduces residual {Math.round(Math.hypot(lastGd[0], lastGd[1]) / Math.max(Math.hypot(lastNag[0], lastNag[1]), 1e-4))}× further!
+                        NAG reduces residual {(Math.hypot(lastGd[0], lastGd[1]) / Math.max(Math.hypot(lastNag[0], lastNag[1]), 1e-4)).toFixed(2)}× further!
                       </text>
                     </g>
                   )}

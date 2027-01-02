@@ -388,17 +388,35 @@ export const syntaxBnfAndInductiveJudgmentsTopic: Topic = {
           id: 'concrete-vs-abstract-syntax',
           title: 'From Character Streams to Abstract Syntax Trees (ASTs)',
           subtitle:
-            'Why Programming Language (PL) semantics discards whitespace and parentheses to reason over tree structure',
+            'Why Programming Language (PL) semantics strips whitespace and parentheses to reason over tree structure',
           tag: 'Concept · Syntax Foundations',
           fragments: 2,
           takeaway:
             'Concrete syntax is how humans serialize code as text; the Abstract Syntax Tree (AST) strips formatting noise and encodes operator grouping directly in tree nesting.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Start Here · Vocabulary Primer (Why Text Is Not Enough)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  Suppose a programmer writes <code>(1 + 2) * 3</code> while another writes <code>((1+2))*3</code>. Both
+                  strings look different character-by-character, yet both mean <em>&ldquo;add 1 and 2 first, then multiply by 3.&rdquo;</em>{' '}
+                  A language front-end separates <strong>Syntax</strong> (which character strings are well-formed) from{' '}
+                  <strong>Semantics</strong> (what meaning an expression computes) in two steps: a <strong>Lexer</strong>{' '}
+                  groups characters into words (<em>tokens</em> like <code>(</code>, <code>1</code>, <code>+</code>), and a{' '}
+                  <strong>Parser</strong> builds a tree using grammar labels (like <code>Term</code> and{' '}
+                  <code>Factor</code>)—first a full <strong>Concrete Syntax Tree (CST)</strong>, then a clean{' '}
+                  <strong>Abstract Syntax Tree (AST)</strong>.
+                </p>
+              </div>
               <ConcreteVsAstSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Concrete Syntax Tree (CST) = Textual Fidelity</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       A Concrete Syntax Tree (CST) records every token, parenthesis, semicolon, and intermediate
@@ -408,7 +426,7 @@ export const syntaxBnfAndInductiveJudgmentsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Abstract Syntax Tree (AST) = Semantic Truth
                     </div>
@@ -425,16 +443,28 @@ export const syntaxBnfAndInductiveJudgmentsTopic: Topic = {
           notes: (
             <>
               <p>
-                A common beginner mistake is thinking a compiler executes or type-checks source strings character by
-                character. In reality, strings like <code>(1 + 2) * 3</code>, <code>(1+2)*3</code>, and{' '}
-                <code>((1 + 2)) * 3</code> all represent the <strong>exact same mathematical program</strong>.
+                Walk left-to-right across the diagram above to see how a compiler turns raw text into a clean mathematical
+                object:
               </p>
-              <p>
-                The parser’s job is to convert linear characters into a hierarchical{' '}
-                <strong>Abstract Syntax Tree (AST)</strong>. Once the AST is constructed, surface details like
-                parentheses, indentation (in Python, converted into <code>INDENT</code>/<code>DEDENT</code> tokens by
-                the lexer), and comments are gone from core semantic rules.
-              </p>
+              <ol>
+                <li>
+                  <strong>Panel 1 (Concrete Source Text):</strong> The input <code>( 1 + 2 ) * 3</code> is just 11 flat
+                  characters. Equivalent texts like <code>(1+2)*3</code> or <code>((1 + 2)) * 3</code> differ in spaces
+                  and redundant parentheses, so we cannot define execution rules directly on characters.
+                </li>
+                <li>
+                  <strong>Panel 2 (Concrete Syntax Tree, CST):</strong> After the Lexer turns characters into tokens, the
+                  Parser applies grammar rules (using intermediate labels like <code>Term</code> and <code>Factor</code>{' '}
+                  that we formalize on Slide 2) and keeps <em>every</em> token—including the orange <code>(</code> and{' '}
+                  <code>)</code> leaves—so an editor formatter could print the exact original source back.
+                </li>
+                <li>
+                  <strong>Panel 3 (Abstract Syntax Tree, AST):</strong> Semantics discards punctuation and wrapper labels.
+                  Because <code>Add(+)</code> sits directly underneath the left child of <code>Mul(*)</code>, the tree
+                  structure itself guarantees <code>1 + 2</code> is evaluated before multiplying by <code>3</code>—no
+                  parentheses needed!
+                </li>
+              </ol>
             </>
           ),
           terms: ['Concrete Syntax Tree (CST)', 'Abstract Syntax Tree (AST)'],
@@ -567,10 +597,26 @@ export const syntaxBnfAndInductiveJudgmentsTopic: Topic = {
           notes: (
             <>
               <p>
-                Students often assume a parser rejects nonsense like <code>1 + true</code> or{' '}
-                <code>if 42 then 1 else 2</code>. Actually, separating <strong>grammar</strong> (what trees exist) from{' '}
-                <strong>semantics</strong> (which trees have types and values) keeps grammars small and modular.
+                Trace the three pipeline boxes in the diagram left-to-right to pinpoint where each bug strikes:
               </p>
+              <ol>
+                <li>
+                  <strong>1. Lexer (Tokens):</strong> Scans characters into valid words. Input <code>123@abc</code> fails
+                  here because <code>@</code> is not a recognized token. Input <code>1 + true</code> passes cleanly as
+                  three valid tokens: <code>[1, +, true]</code>.
+                </li>
+                <li>
+                  <strong>2. Parser (BNF Grammar):</strong> Checks whether the token stream fits the Context-Free Grammar
+                  (CFG) shapes <code>e ::= n | b | e + e</code>. Input <code>1 + * 2</code> fails here because two
+                  binary operators sit adjacent. Input <code>1 + true</code> matches <code>e + e</code> with{' '}
+                  <code>e₁ = 1</code> and <code>e₂ = true</code>, building the AST <code>Add(Int(1), Bool(true))</code>!
+                </li>
+                <li>
+                  <strong>3. Static / Dynamic Semantics:</strong> Only now do type rules or an evaluator inspect what the
+                  AST <em>means</em>—discovering that <code>+</code> requires two integers and flagging{' '}
+                  <code>Int + Bool</code> as a semantic error.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Silent Coercion vs. Stuck Error in Production Languages">
                 Notice how different languages give <em>different semantics</em> to the exact same valid AST{' '}
                 <code>Add(1, true)</code>:
@@ -641,11 +687,21 @@ export const syntaxBnfAndInductiveJudgmentsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Also observe that the grammar <code>e ::= n | true | false | e + e | e * e</code> is{' '}
-              <strong>ambiguous</strong> on inputs like <code>1 + 2 * 3</code> unless stratified into separate
-              precedence nonterminals or paired with operator-precedence rules.
-            </p>
+            <>
+              <p>
+                Walk through why Option C is right step by step: a parser only checks whether tokens fit the BNF
+                grammar productions <code>e ::= n | true | false | e + e | e * e</code>. Because <code>1</code> and{' '}
+                <code>true</code> are both valid base expressions, <code>1 + true</code> cleanly builds the AST node{' '}
+                <code>Add(Int(1), Bool(true))</code>—and fails only later during type checking or evaluation (a semantic
+                error). By contrast, <code>1 + * 2</code> puts two binary operators back-to-back, which matches no BNF
+                production and fails immediately in the parser.
+              </p>
+              <p>
+                Also observe that the grammar <code>e ::= n | true | false | e + e | e * e</code> is{' '}
+                <strong>ambiguous</strong> on inputs like <code>1 + 2 * 3</code> unless stratified into separate
+                precedence nonterminals or paired with operator-precedence rules.
+              </p>
+            </>
           ),
         },
       ],
@@ -742,25 +798,28 @@ export const syntaxBnfAndInductiveJudgmentsTopic: Topic = {
               <InferenceRuleAnatomySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
-                    <div className="panel-box-title">1. Horizontal Bar = Logical Implication</div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. How to Read the Horizontal Bar</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <MathFormula tex="\frac{P_1 \quad P_2}{C}" /> means &ldquo;<em>if</em> <MathFormula tex="P_1" />{' '}
-                      and <MathFormula tex="P_2" /> hold, <em>then</em> <MathFormula tex="C" /> holds.&rdquo; Rules with
-                      nothing above the bar are <strong>axioms</strong>—unconditional base facts like{' '}
-                      <MathFormula tex="\Gamma \vdash n : \text{Int}" />.
+                      In <MathFormula tex="\frac{P_1 \quad P_2}{C}" />, read top-to-bottom as{' '}
+                      <em>&ldquo;IF <MathFormula tex="P_1" /> and <MathFormula tex="P_2" /> above the bar hold, THEN{' '}
+                      <MathFormula tex="C" /> below the bar holds.&rdquo;</em> The label in brackets (like{' '}
+                      <code>[T-Add]</code>) names the rule. A bar with <strong>nothing above it</strong> is an{' '}
+                      <strong>axiom</strong> (always true, like <MathFormula tex="\Gamma \vdash n : \text{Int}" />).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Turnstile Context (Γ ⊢ e : τ)
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Turnstile Context (Γ ⊢ e : τ) &amp; Proof Trees
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      The symbol <MathFormula tex="\vdash" /> (turnstile) separates assumptions on the left (environment{' '}
-                      <MathFormula tex="\Gamma" /> mapping variables to types or values) from the claim on the right. A
-                      judgment is proved when every branch terminates at an axiom!
+                      The symbol <MathFormula tex="\vdash" /> (turnstile) separates assumptions on the left—the
+                      environment <MathFormula tex="\Gamma" /> (e.g., <MathFormula tex="\{x : \text{Int}\}" />)—from the
+                      claim <MathFormula tex="e : \tau" /> (&ldquo;expression <MathFormula tex="e" /> has type{' '}
+                      <MathFormula tex="\tau" />&rdquo;) on the right. To prove a root claim, apply rules bottom-up until
+                      every top branch ends in an axiom!
                     </p>
                   </div>
                 </Fragment>
@@ -770,9 +829,28 @@ export const syntaxBnfAndInductiveJudgmentsTopic: Topic = {
           notes: (
             <>
               <p>
-                Inference rules are the universal notation of PL papers, type systems, and operational semantics. Look
-                how compactly they express rules without prose ambiguity:
+                Inference rules are the universal notation of PL papers, type systems, and operational semantics. Walk
+                through both panels of the diagram above slowly:
               </p>
+              <ol>
+                <li>
+                  <strong>Panel A (Single Rule Anatomy):</strong> Rule <code>[T-Add]</code> has two blue premises side by
+                  side above the horizontal bar (<MathFormula tex="\Gamma \vdash e_1 : \text{Int}" /> and{' '}
+                  <MathFormula tex="\Gamma \vdash e_2 : \text{Int}" />) and one green conclusion below the bar (
+                  <MathFormula tex="\Gamma \vdash e_1 + e_2 : \text{Int}" />). Read it aloud as: <em>&ldquo;Under
+                  assumptions Γ, if e₁ has type Int and e₂ has type Int, then e₁ + e₂ has type Int.&rdquo;</em> Notice
+                  the axiom <code>[T-Int]</code> at the bottom: its top is blank because every integer literal{' '}
+                  <code>n</code> unconditionally has type <code>Int</code>.
+                </li>
+                <li>
+                  <strong>Panel B (Stacked Derivation Tree for <code>⊢ 1 + (2 + 3) : Int</code>):</strong> Start at the
+                  green root goal at the bottom (<code>⊢ 1 + (2 + 3) : Int</code>) and work <em>upward</em>. Matching{' '}
+                  <code>[T-Add]</code> splits the goal into two subgoals: <code>⊢ 1 : Int</code> (closed immediately by{' '}
+                  <code>[T-Int]</code>) and <code>⊢ (2 + 3) : Int</code>. Applying <code>[T-Add]</code> again splits{' '}
+                  <code>2 + 3</code> into <code>⊢ 2 : Int</code> and <code>⊢ 3 : Int</code>, both closed by{' '}
+                  <code>[T-Int]</code>!
+                </li>
+              </ol>
               <MathFormula
                 tex="\frac{}{\Gamma \vdash n : \text{Int}}\;\text{[T-Int]} \qquad \frac{\Gamma \vdash e_1 : \text{Int} \quad \Gamma \vdash e_2 : \text{Int}}{\Gamma \vdash e_1 + e_2 : \text{Int}}\;\text{[T-Add]}"
                 display
@@ -911,11 +989,21 @@ export const syntaxBnfAndInductiveJudgmentsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how clean that algebra is: <MathFormula tex="2^{d_1} + 2^{d_2} \le 2^{\max(d_1,d_2)} + 2^{\max(d_1,d_2)} = 2^{1 + \max(d_1, d_2)}" />.
-              Notice also that inference-rule derivation proofs use the exact same idea—called{' '}
-              <strong>rule induction</strong> (induction on the height of a derivation tree).
-            </p>
+            <>
+              <p>
+                Trace the bound precisely: in the base case <code>e = n</code>, <code>leaves(n) = 1</code> and{' '}
+                <code>2^depth(n) = 2^0 = 1</code>, so <code>1 ≤ 1</code> holds. In the compound step{' '}
+                <code>e = e₁ + e₂</code>, the Inductive Hypothesis (IH) gives{' '}
+                <MathFormula tex="\text{leaves}(e_1) \le 2^{d_1}" /> and{' '}
+                <MathFormula tex="\text{leaves}(e_2) \le 2^{d_2}" />. Summing yields{' '}
+                <MathFormula tex="2^{d_1} + 2^{d_2} \le 2^{\max(d_1,d_2)} + 2^{\max(d_1,d_2)} = 2^{1 + \max(d_1, d_2)}" />
+                .
+              </p>
+              <p>
+                Inference-rule derivation proofs use the exact same mechanism—called <strong>rule induction</strong>{' '}
+                (structural induction on the height of a derivation tree).
+              </p>
+            </>
           ),
         },
       ],

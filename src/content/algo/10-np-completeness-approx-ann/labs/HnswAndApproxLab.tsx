@@ -631,13 +631,13 @@ export function HnswAndApproxLab() {
                       <text x="60" y={y + 19} fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
                         {r.item}
                       </text>
-                      <text x="170" y={y + 19} fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+                      <text x="156" y={y + 19} fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
                         {r.raw}
                       </text>
-                      <text x="370" y={y + 19} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                      <text x="330" y={y + 19} fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                         {r.scaled}
                       </text>
-                      <text x="600" y={y + 19} fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--warn)">
+                      <text x="546" y={y + 19} fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--warn)">
                         {r.loss}
                       </text>
                     </g>

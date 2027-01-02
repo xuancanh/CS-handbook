@@ -239,8 +239,8 @@ function CryoControlPipelineSvg() {
       <text x="614" y="163" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
         Pipelined FPGA Union-Find / Parallel-Window MWPM prevents backlog
       </text>
-      <text x="614" y="177" textAnchor="middle" fontSize="8.7" fill="var(--text-muted)">
-        Critical for conditional Pauli corrections after non-Clifford T-gate magic injection
+      <text x="614" y="177" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        Needed for conditional Pauli fixups after T-gate injection
       </text>
     </svg>
   );
@@ -613,10 +613,20 @@ export const hardwareModalitiesAndCryocontrolTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note that superconducting roadmaps are actively adding multi-layer flip-chip couplers and short coaxial
-              bus bridges specifically to support Bivariate Bicycle qLDPC codes without needing atom motion.
-            </p>
+            <>
+              <p>
+                Match the physical qubit connectivity directly to the error-correcting code geometry. Fixed 2D
+                nearest-neighbor superconducting transmons excel at planar Surface Codes because every stabilizer check
+                only touches 4 immediate neighbors at ~20–50 ns gate speed—yet adding long-range qLDPC checks forces
+                heavy SWAP depth unless multi-layer flip-chip couplers or short coaxial bus bridges are engineered.
+              </p>
+              <p>
+                Conversely, neutral-atom Rydberg arrays use movable Acousto-Optic Deflector (AOD) optical tweezers to
+                shuttle whole rows of atoms in parallel, implementing sparse long-range qLDPC parity checks and
+                transversal logical CNOTs natively without planar SWAP chains—trading faster gate clocks for flexible
+                non-local connectivity.
+              </p>
+            </>
           ),
           terms: ['Acousto-Optic Deflector (AOD)', 'Quantum Low-Density Parity-Check (qLDPC)'],
         },
@@ -913,11 +923,21 @@ export const hardwareModalitiesAndCryocontrolTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Real-time FPGA decoding is where classical computer architecture (low-latency pipelined datapaths,
-              high-speed transceivers, parallel-window graph matching) directly gates the scalability of fault-tolerant
-              quantum computing.
-            </p>
+            <>
+              <p>
+                Notice why classical hardware engineering directly gates fault-tolerant quantum scaling here. During
+                pure Clifford idle memory tests, syndrome bits can be logged to disk and decoded offline in milliseconds
+                because Pauli errors commute straight past Clifford gates into a virtual software Pauli frame.
+              </p>
+              <p>
+                The moment a real algorithm executes non-Clifford <MathFormula tex="T" /> gates via magic-state
+                teleportation, each gate needs a conditional <MathFormula tex="S = T^2" /> fixup pulse whose sign
+                depends on the live decoded parity. If classical decoding latency exceeds the{' '}
+                <MathFormula tex="1.0\,\mu\text{s}" /> superconducting cycle time, un-decoded rounds pile up
+                exponentially (Terhal’s decoding backlog)—making pipelined sub-microsecond FPGA Union-Find /
+                Parallel-Window MWPM decoders mandatory!
+              </p>
+            </>
           ),
           terms: ['Field-Programmable Gate Array (FPGA)', 'Decoding Backlog Problem', 'Minimum-Weight Perfect Matching (MWPM)'],
         },

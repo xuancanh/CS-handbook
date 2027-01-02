@@ -56,12 +56,12 @@ function MarkovIndicatorSvg() {
         a · 1&#123;X ≥ a&#125;
       </text>
 
-      <rect x="58" y="80" width="140" height="36" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="128" y="96" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
+      <rect x="52" y="80" width="152" height="36" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="128" y="96" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
         a · 1&#123;X ≥ a&#125; ≤ X
       </text>
-      <text x="128" y="110" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        take E[·] → a·P(X≥a) ≤ E[X]
+      <text x="128" y="110" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        E[·] → a·P(X≥a) ≤ E[X]
       </text>
 
       {/* Right Card: Seesaw / Mass Budget Intuition */}
@@ -402,10 +402,11 @@ export const markovChebyshevAndMgfTopic: Topic = {
             <>
               <p>
                 Watch the common off-center error in Option A: Chebyshev ALWAYS measures distance{' '}
-                <MathFormula tex="t = |a - \mu|" /> from the <em>mean</em>, never from <MathFormula tex="0" />. And
-                remember from Chapter 3 that a Pareto distribution with <MathFormula tex="\alpha \in (1, 2]" /> has
-                finite mean <MathFormula tex="\mu &lt; \infty" /> (Markov still works!) yet infinite variance{' '}
-                <MathFormula tex="\sigma^2 = \infty" /> (Chebyshev becomes vacuous!).
+                <MathFormula tex="t = |a - \mu|" /> from the <em>mean</em>, never from <MathFormula tex="0" />. Recall
+                from Chapter 3 (Heavy Tails) that a Pareto power-law distribution{' '}
+                <MathFormula tex="P(X &gt; x) = (x_{\min}/x)^\alpha" /> with <MathFormula tex="\alpha \in (1, 2]" />{' '}
+                has a finite mean <MathFormula tex="\mu &lt; \infty" /> (so Markov still applies) yet infinite variance{' '}
+                <MathFormula tex="\sigma^2 = \infty" /> (making Chebyshev completely vacuous!).
               </p>
             </>
           ),
@@ -544,7 +545,7 @@ export const markovChebyshevAndMgfTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       2. Polynomial vs. Exponential at 4σ (n = 100)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>

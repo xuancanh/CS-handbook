@@ -710,8 +710,8 @@ export function KvCacheRooflineLab() {
           </svg>
 
           {/* Compact Telemetry Readouts */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.4rem' }}>
-            <div style={{ padding: '0.35rem 0.5rem', borderRadius: 'var(--radius-xs)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.4rem' }}>
+            <div style={{ minWidth: 0, padding: '0.35rem 0.5rem', borderRadius: 'var(--radius-xs)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>Decode Util</div>
               <div className="mono" style={{ fontSize: '0.88rem', fontWeight: 750, color: decodeColor }}>
                 {metrics.decodeUtilPct < 1
@@ -719,7 +719,7 @@ export function KvCacheRooflineLab() {
                   : `${metrics.decodeUtilPct.toFixed(1)}%`}
               </div>
             </div>
-            <div style={{ padding: '0.35rem 0.5rem', borderRadius: 'var(--radius-xs)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+            <div style={{ minWidth: 0, padding: '0.35rem 0.5rem', borderRadius: 'var(--radius-xs)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>Ideal TPOT</div>
               <div className="mono" style={{ fontSize: '0.88rem', fontWeight: 750, color: 'var(--text)' }}>
                 {metrics.tpotMs < 100
@@ -727,7 +727,7 @@ export function KvCacheRooflineLab() {
                   : `${metrics.tpotMs.toFixed(0)} ms`}
               </div>
             </div>
-            <div style={{ padding: '0.35rem 0.5rem', borderRadius: 'var(--radius-xs)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
+            <div style={{ minWidth: 0, padding: '0.35rem 0.5rem', borderRadius: 'var(--radius-xs)', background: 'var(--bg-subtle)', border: '1px solid var(--border)' }}>
               <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>Throughput / GPU</div>
               <div className="mono" style={{ fontSize: '0.88rem', fontWeight: 750, color: 'var(--ok)' }}>
                 {Math.round(metrics.tokPerSecPerGpu).toLocaleString()} tok/s

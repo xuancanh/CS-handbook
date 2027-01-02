@@ -64,25 +64,25 @@ const PRESETS: Record<PresetId, ProvenancePreset> = {
       {
         title: '1. Source & Lockfile',
         subtitle: 'acme-auth-core@^1.4',
-        detail: 'Unscoped name, no SHA-512 pin',
+        detail: 'Unscoped, no SHA-512 pin',
         tone: 'warn',
       },
       {
         title: '2. Registry Resolver',
         subtitle: 'Public v99.0.1 > v1.4.2',
-        detail: 'Public registry wins precedence',
+        detail: 'Public registry wins tie',
         tone: 'danger',
       },
       {
         title: '3. Install Hook Gate',
         subtitle: 'npm postinstall runs',
-        detail: 'Exfiltrates CI env & NPM_TOKEN',
+        detail: 'Steals CI env & NPM_TOKEN',
         tone: 'danger',
       },
       {
         title: '4. Policy Verdict',
         subtitle: 'Reject & Scope @acme/*',
-        detail: 'Use npm ci --ignore-scripts',
+        detail: 'Run npm ci --ignore-scripts',
         tone: 'danger',
       },
     ],
@@ -111,25 +111,25 @@ const PRESETS: Record<PresetId, ProvenancePreset> = {
       {
         title: '1. Clean Git Commit',
         subtitle: 'git: 7c19a0 (reviewed)',
-        detail: 'Source passes PR code review',
+        detail: 'Source passes PR review',
         tone: 'ok',
       },
       {
         title: '2. Persistent CI Host',
         subtitle: 'File-watcher active',
-        detail: 'Swaps source during MSBuild',
+        detail: 'Swaps source in MSBuild',
         tone: 'danger',
       },
       {
         title: '3. Provenance & Rekor',
         subtitle: 'sha256:e4b8 != 7c19',
-        detail: 'Reproducible rebuild diverges',
+        detail: 'Clean rebuild hash differs',
         tone: 'danger',
       },
       {
         title: '4. Policy Verdict',
         subtitle: 'Quarantine Artifact',
-        detail: 'Require SLSA L3 + rebuild',
+        detail: 'Enforce SLSA L3 + rebuild',
         tone: 'danger',
       },
     ],
@@ -164,19 +164,19 @@ const PRESETS: Record<PresetId, ProvenancePreset> = {
       {
         title: '2. Release Tarball',
         subtitle: 'bad-3-corrupt_lzma2.xz',
-        detail: 'M4 macro unpacks .o in DEB/RPM',
+        detail: 'M4 unpacks .o in DEB/RPM',
         tone: 'danger',
       },
       {
         title: '3. ELF Symbol Audit',
         subtitle: 'IFUNC crc64_resolve',
-        detail: 'Hooks sshd RSA_public_decrypt',
+        detail: 'Hooks RSA_public_decrypt',
         tone: 'danger',
       },
       {
         title: '4. Policy Verdict',
         subtitle: 'Block & Pin Git Source',
-        detail: 'Audit IFUNC & tarball parity',
+        detail: 'Check IFUNC & tarball diff',
         tone: 'danger',
       },
     ],
@@ -197,7 +197,7 @@ const PRESETS: Record<PresetId, ProvenancePreset> = {
     truth: 'verified-pass',
     artifactDigest: 'sha256:8f4d...a19c',
     provenanceDigest: 'sha256:8f4d...a19c (MATCH)',
-    rekorStatus: 'Verified · Rekor Log Index #94812034',
+    rekorStatus: 'Verified · Rekor Index #94812034',
     binaryCheck: 'SOURCE_DATE_EPOCH bit-identical',
     trustScorePct: 100,
     verdictLabel: 'PASSED — Authentic SLSA L3 Provenance & Sigstore Proof',
@@ -205,25 +205,25 @@ const PRESETS: Record<PresetId, ProvenancePreset> = {
       {
         title: '1. Ephemeral Runner',
         subtitle: 'GitHub OIDC JWT',
-        detail: 'Isolated build, zero static keys',
+        detail: 'Isolated, zero static keys',
         tone: 'accent',
       },
       {
         title: '2. Fulcio X.509 CA',
         subtitle: '10-min Ephemeral Cert',
-        detail: 'Binds ECDSA key to repo & tag',
+        detail: 'Binds key to repo & tag',
         tone: 'ok',
       },
       {
         title: '3. Rekor Merkle Log',
         subtitle: 'Inclusion Proof #9481',
-        detail: 'Append-only CT-style timestamp',
+        detail: 'Public append-only proof',
         tone: 'ok',
       },
       {
         title: '4. cosign verify',
         subtitle: 'Bit-Identical Digest',
-        detail: 'SBOM + Provenance verified',
+        detail: 'SBOM & provenance match',
         tone: 'ok',
       },
     ],
@@ -308,8 +308,8 @@ export function SupplyChainProvenanceLab() {
 
   const predictionMatched = prediction !== null && prediction === preset.truth;
 
-  const boxX = [18, 220, 422, 624];
-  const boxW = [174, 174, 174, 198];
+  const boxX = [18, 232, 446, 660];
+  const boxW = [186, 186, 186, 182];
 
   return (
     <CustomLab
@@ -350,7 +350,7 @@ export function SupplyChainProvenanceLab() {
         </>
       }
     >
-      <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+      <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
         {/* Scenario Presets */}
         <div className="step-pills">
           {(Object.keys(PRESETS) as PresetId[]).map((id) => (
@@ -363,6 +363,23 @@ export function SupplyChainProvenanceLab() {
               {PRESETS[id].shortLabel}
             </button>
           ))}
+        </div>
+
+        {/* Inline Plain-English Acronym Key */}
+        <div
+          style={{
+            fontSize: '0.73rem',
+            color: 'var(--text-muted)',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border)',
+            borderRadius: '6px',
+            padding: '0.32rem 0.55rem',
+            lineHeight: 1.38,
+          }}
+        >
+          <strong>Key:</strong> <strong>SRI</strong> = lockfile SHA-512 hash · <strong>OIDC</strong> = short-lived CI ID badge ·{' '}
+          <strong>Fulcio</strong> = 10-min cert CA · <strong>Rekor</strong> = public append-only log ·{' '}
+          <strong>IFUNC</strong> = ELF startup hook before <code>main()</code>
         </div>
 
         {/* Step Pills & POE Prediction Row */}
@@ -436,8 +453,8 @@ export function SupplyChainProvenanceLab() {
           </div>
 
           <svg
-            viewBox="0 0 840 284"
-            style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+            viewBox="0 0 860 288"
+            style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 860, margin: '0 auto' }}
             role="img"
             aria-label={`Supply chain provenance and integrity verification trace for ${preset.title}`}
           >
@@ -456,8 +473,8 @@ export function SupplyChainProvenanceLab() {
             <rect
               x="6"
               y="6"
-              width="828"
-              height="272"
+              width="848"
+              height="276"
               rx="10"
               fill="var(--bg-elevated)"
               stroke="var(--border)"
@@ -489,7 +506,7 @@ export function SupplyChainProvenanceLab() {
                     x={x + w / 2}
                     y="48"
                     textAnchor="middle"
-                    fontSize="10.8"
+                    fontSize="10.4"
                     fontWeight="700"
                     fill="var(--text)"
                   >
@@ -497,9 +514,9 @@ export function SupplyChainProvenanceLab() {
                   </text>
                   <text
                     x={x + w / 2}
-                    y="70"
+                    y="71"
                     textAnchor="middle"
-                    fontSize="9.5"
+                    fontSize="9"
                     fontWeight="650"
                     fontFamily="var(--font-mono)"
                     fill={colors.text}
@@ -507,9 +524,9 @@ export function SupplyChainProvenanceLab() {
                     {stage.subtitle}
                   </text>
                   <rect
-                    x={x + 10}
+                    x={x + 8}
                     y="88"
-                    width={w - 20}
+                    width={w - 16}
                     height="48"
                     rx="5"
                     fill="var(--bg-elevated)"
@@ -519,7 +536,7 @@ export function SupplyChainProvenanceLab() {
                     x={x + w / 2}
                     y="116"
                     textAnchor="middle"
-                    fontSize="9.2"
+                    fontSize="8.8"
                     fill="var(--text-secondary)"
                   >
                     {stage.detail}
@@ -570,53 +587,53 @@ export function SupplyChainProvenanceLab() {
             <rect
               x="18"
               y="170"
-              width="804"
-              height="92"
+              width="824"
+              height="94"
               rx="8"
               fill="var(--bg-subtle)"
               stroke="var(--border-strong)"
             />
 
-            <text x="32" y="192" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="32" y="193" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               ARTIFACT HASH:
             </text>
-            <text x="144" y="192" fontSize="10" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="148" y="193" fontSize="9.6" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
               {preset.artifactDigest}
             </text>
 
-            <text x="32" y="213" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="32" y="214" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               PROVENANCE:
             </text>
             <text
-              x="144"
-              y="213"
-              fontSize="10"
+              x="148"
+              y="214"
+              fontSize="9.6"
               fontFamily="var(--font-mono)"
               fill={showProofStage ? (preset.truth === 'verified-pass' ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'}
             >
               {showProofStage ? preset.provenanceDigest : 'Advance to Step 3 to inspect'}
             </text>
 
-            <text x="448" y="192" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="458" y="193" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               REKOR LOG:
             </text>
             <text
-              x="546"
-              y="192"
-              fontSize="10"
+              x="556"
+              y="193"
+              fontSize="9.6"
               fontFamily="var(--font-mono)"
               fill={showProofStage ? (preset.truth === 'verified-pass' ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'}
             >
               {showProofStage ? preset.rekorStatus : 'Pending log lookup'}
             </text>
 
-            <text x="448" y="213" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="458" y="214" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               ELF / HOOK:
             </text>
             <text
-              x="546"
-              y="213"
-              fontSize="10"
+              x="556"
+              y="214"
+              fontSize="9.6"
               fontWeight="650"
               fontFamily="var(--font-mono)"
               fill={showProofStage ? (preset.truth === 'verified-pass' ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'}
@@ -624,13 +641,13 @@ export function SupplyChainProvenanceLab() {
               {showProofStage ? preset.binaryCheck : 'Pending binary / hook check'}
             </text>
 
-            <text x="32" y="236" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="32" y="237" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               ADMISSION:
             </text>
             <text
-              x="144"
-              y="236"
-              fontSize="10.2"
+              x="148"
+              y="237"
+              fontSize="9.9"
               fontWeight="700"
               fontFamily="var(--font-mono)"
               fill={!showVerdict ? 'var(--text-muted)' : preset.truth === 'verified-pass' ? 'var(--ok)' : 'var(--danger)'}
@@ -639,12 +656,12 @@ export function SupplyChainProvenanceLab() {
             </text>
 
             {/* Trust assurance meter bar */}
-            <rect x="32" y="246" width="776" height="8" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+            <rect x="32" y="248" width="796" height="8" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
             {showVerdict && (
               <rect
                 x="32"
-                y="246"
-                width={Math.max(18, (preset.trustScorePct / 100) * 776)}
+                y="248"
+                width={Math.max(18, (preset.trustScorePct / 100) * 796)}
                 height="8"
                 rx="4"
                 fill={preset.truth === 'verified-pass' ? 'var(--ok)' : 'var(--danger)'}

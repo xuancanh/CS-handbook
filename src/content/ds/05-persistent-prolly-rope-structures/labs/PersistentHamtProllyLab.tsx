@@ -578,7 +578,7 @@ export function PersistentHamtProllyLab() {
                     slot {hamtPreset.slotIdx} -&gt; compact idx {hamtPreset.popcntMaskPopcnt}
                   </text>
                   {hamtPreset.arrayAfter.map((item, i) => {
-                    const slotW = Math.min(68, Math.floor(286 / hamtPreset.arrayAfter.length) - 5);
+                    const slotW = Math.min(180, Math.floor(286 / hamtPreset.arrayAfter.length) - 5);
                     const sx = 510 + i * (slotW + 5);
                     const isModified = item !== hamtPreset.arrayBefore[i];
                     return (
@@ -796,12 +796,21 @@ export function PersistentHamtProllyLab() {
               })}
 
               {/* Bottom Telemetry Strip */}
-              <rect x="26" y="180" width="788" height="38" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-              <text x="40" y="203" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-                {showTrace
-                  ? `${prollyPreset.rehashedChunks} | ${prollyPreset.syncCost}`
-                  : 'Choose a prediction above and advance to Step 2 to inspect Merkle hashes.'}
-              </text>
+              <rect x="26" y="176" width="788" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+              {showTrace ? (
+                <>
+                  <text x="40" y="194" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                    {prollyPreset.rehashedChunks}
+                  </text>
+                  <text x="40" y="210" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                    {prollyPreset.syncCost}
+                  </text>
+                </>
+              ) : (
+                <text x="40" y="202" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                  Choose a prediction above and advance to Step 2 to inspect Merkle hashes.
+                </text>
+              )}
             </svg>
           </div>
         )}

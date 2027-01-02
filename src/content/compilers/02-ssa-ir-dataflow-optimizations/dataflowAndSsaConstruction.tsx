@@ -8,6 +8,137 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function MotivatingDataflowCfgSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 242"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="A tiny 4-block Control-Flow Graph asking two concrete compiler questions: which assignment to x can reach return x, and is y = 9 ever read again"
+    >
+      <defs>
+        <marker
+          id="comp02-mot-arr"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="5.5"
+          markerHeight="5.5"
+          orient="auto"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+        </marker>
+      </defs>
+
+      {/* Left panel: 4-block CFG */}
+      <rect
+        x="14"
+        y="10"
+        width="438"
+        height="222"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="28" y="31" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        A. Tiny 4-Block Control-Flow Graph (CFG)
+      </text>
+
+      {/* Edges */}
+      <line x1="196" y1="84" x2="124" y2="114" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#comp02-mot-arr)" />
+      <line x1="270" y1="84" x2="342" y2="114" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#comp02-mot-arr)" />
+      <line x1="124" y1="158" x2="196" y2="180" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#comp02-mot-arr)" />
+      <line x1="342" y1="158" x2="270" y2="180" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#comp02-mot-arr)" />
+
+      {/* Edge labels */}
+      <rect x="114" y="88" width="42" height="16" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="135" y="99.5" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">true</text>
+      <rect x="310" y="88" width="44" height="16" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="332" y="99.5" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">false</text>
+
+      {/* B0 */}
+      <rect x="150" y="42" width="166" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="233" y="59" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        B0: d1: x = 0
+      </text>
+      <text x="233" y="75" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        if (flag) goto B1 else B2
+      </text>
+
+      {/* B1 */}
+      <rect x="36" y="116" width="162" height="42" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="117" y="133" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        B1: d2: x = 1
+      </text>
+      <text x="117" y="149" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--warn)">
+        overwrites x (kills d1!)
+      </text>
+
+      {/* B2 */}
+      <rect x="268" y="116" width="162" height="42" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="349" y="133" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        B2: d3: y = 9
+      </text>
+      <text x="349" y="149" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        y is never read below!
+      </text>
+
+      {/* B3 */}
+      <rect x="150" y="180" width="166" height="40" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="233" y="197" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        B3 (Join Block)
+      </text>
+      <text x="233" y="212" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--purple)">
+        return x;
+      </text>
+
+      {/* Right panel: Two everyday compiler questions */}
+      <rect
+        x="468"
+        y="10"
+        width="358"
+        height="222"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="484" y="31" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        B. Two Questions the Compiler Must Answer
+      </text>
+
+      <rect x="484" y="46" width="326" height="80" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
+      <text x="498" y="66" fontSize="10.4" fontWeight="700" fill="var(--teal)">
+        Q1 (Forward): Which writes reach return x?
+      </text>
+      <text x="498" y="84" fontSize="9.5" fill="var(--text)">
+        • If flag is true: B1 runs, so d2 (x=1) arrives.
+      </text>
+      <text x="498" y="100" fontSize="9.5" fill="var(--text)">
+        • If flag is false: B2 runs, so d1 (x=0) survives.
+      </text>
+      <text x="498" y="116" fontSize="9.3" fontWeight="700" fill="var(--teal)">
+        → Answer: {'{d1, d2}'} (cannot fold x to 1 constant!)
+      </text>
+
+      <rect x="484" y="138" width="326" height="80" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="498" y="158" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        Q2 (Backward): Is y = 9 still needed at B2?
+      </text>
+      <text x="498" y="176" fontSize="9.5" fill="var(--text)">
+        • Look forward from B2 into B3: only x is read.
+      </text>
+      <text x="498" y="192" fontSize="9.5" fill="var(--text)">
+        • Variable y is dead on EVERY path leaving B2.
+      </text>
+      <text x="498" y="208" fontSize="9.3" fontWeight="700" fill="var(--ok)">
+        → Answer: Dead store! Compiler safely deletes y=9.
+      </text>
+    </svg>
+  );
+}
+
 function DataflowLatticeSvg() {
   return (
     <svg
@@ -44,13 +175,13 @@ function DataflowLatticeSvg() {
       <text x="28" y="32" fontSize="11.5" fontWeight="700" fill="var(--text)">
         A. Monotone Meet Semilattice (Height = 2)
       </text>
-      <text x="28" y="48" fontSize="9.8" fill="var(--text-muted)">
+      <text x="28" y="48" fontSize="9.6" fill="var(--text-muted)">
         Values move monotonically downward (x ⊓ y ⊑ x, y) until fixed point
       </text>
 
       {/* Top node */}
-      <rect x="135" y="60" width="150" height="32" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="210" y="80" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="115" y="60" width="190" height="32" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="210" y="80" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         ⊤ (Undef / All Exprs)
       </text>
 
@@ -59,17 +190,17 @@ function DataflowLatticeSvg() {
       <line x1="210" y1="92" x2="210" y2="118" stroke="var(--text-muted)" strokeWidth="1.4" markerEnd="url(#comp02-lat-arr)" />
       <line x1="245" y1="92" x2="324" y2="118" stroke="var(--text-muted)" strokeWidth="1.4" markerEnd="url(#comp02-lat-arr)" />
 
-      <rect x="46" y="120" width="94" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <rect x="44" y="120" width="98" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
       <text x="93" y="139" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Const(1)
       </text>
 
-      <rect x="163" y="120" width="94" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <rect x="161" y="120" width="98" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
       <text x="210" y="139" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Const(2)
       </text>
 
-      <rect x="280" y="120" width="94" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <rect x="278" y="120" width="98" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
       <text x="327" y="139" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Const(k)
       </text>
@@ -79,8 +210,8 @@ function DataflowLatticeSvg() {
       <line x1="210" y1="150" x2="210" y2="176" stroke="var(--text-muted)" strokeWidth="1.4" markerEnd="url(#comp02-lat-arr)" />
       <line x1="324" y1="150" x2="245" y2="176" stroke="var(--text-muted)" strokeWidth="1.4" markerEnd="url(#comp02-lat-arr)" />
 
-      <rect x="125" y="178" width="170" height="32" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="210" y="198" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="100" y="178" width="220" height="32" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="210" y="198" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         ⊥ (Overdefined / Non-Const)
       </text>
 
@@ -98,29 +229,29 @@ function DataflowLatticeSvg() {
       <text x="436" y="32" fontSize="11.5" fontWeight="700" fill="var(--text)">
         B. Control-Flow Join Operator (May ∪ vs. Must ∩)
       </text>
-      <text x="436" y="48" fontSize="9.8" fill="var(--text-muted)">
+      <text x="436" y="48" fontSize="9.6" fill="var(--text-muted)">
         Finite lattice height h guarantees termination in O(h · |E|) visits
       </text>
 
       <rect x="440" y="64" width="368" height="66" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
-      <text x="454" y="84" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+      <text x="454" y="84" fontSize="10.6" fontWeight="700" fill="var(--purple)">
         MAY Analysis (Meet = ∪, Top ⊤ = ∅)
       </text>
-      <text x="454" y="102" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="454" y="102" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         IN[B] = ⋃ OUT[P]  (true on AT LEAST ONE path)
       </text>
-      <text x="454" y="118" fontSize="9.3" fill="var(--text-secondary)">
+      <text x="454" y="118" fontSize="9.2" fill="var(--text-secondary)">
         Examples: Reaching Definitions (Forward), Live Variables (Backward)
       </text>
 
       <rect x="440" y="142" width="368" height="68" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
-      <text x="454" y="162" fontSize="10.8" fontWeight="700" fill="var(--teal)">
+      <text x="454" y="162" fontSize="10.6" fontWeight="700" fill="var(--teal)">
         MUST Analysis (Meet = ∩, Top ⊤ = Universal Set U)
       </text>
-      <text x="454" y="180" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="454" y="180" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         IN[B] = ⋂ OUT[P]  (true on ALL incoming paths)
       </text>
-      <text x="454" y="196" fontSize="9.3" fill="var(--text-secondary)">
+      <text x="454" y="196" fontSize="9.2" fill="var(--text-secondary)">
         Examples: Available Expressions, Dominators, Very Busy Exprs
       </text>
     </svg>
@@ -152,7 +283,7 @@ export function DominanceFrontierPhiSvg() {
       <text x="26" y="32" fontSize="11.2" fontWeight="700" fill="var(--text)">
         A. Control-Flow Graph (CFG)
       </text>
-      <text x="26" y="48" fontSize="9.5" fill="var(--text-muted)">
+      <text x="26" y="48" fontSize="9.4" fill="var(--text-muted)">
         x assigned in B0 &amp; B1; B2 reads only
       </text>
 
@@ -165,23 +296,23 @@ export function DominanceFrontierPhiSvg() {
       {/* Edge labels clearly outside boxes */}
       <rect x="52" y="114" width="38" height="16" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="71" y="125.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">true</text>
-      <rect x="202" y="114" width="38" height="16" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="221" y="125.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">false</text>
+      <rect x="202" y="114" width="40" height="16" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="222" y="125.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">false</text>
 
       {/* CFG Nodes */}
-      <rect x="92" y="60" width="108" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <rect x="90" y="60" width="112" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="146" y="77" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B0: x = 0</text>
-      <text x="146" y="92" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">br cond, B1, B2</text>
+      <text x="146" y="92" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">br cond, B1, B2</text>
 
-      <rect x="24" y="148" width="108" height="44" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <rect x="22" y="148" width="112" height="44" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
       <text x="78" y="166" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B1: x = 1</text>
-      <text x="78" y="182" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--warn)">def x (jmp B3)</text>
+      <text x="78" y="182" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--warn)">def x (jmp B3)</text>
 
-      <rect x="160" y="148" width="108" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <rect x="158" y="148" width="112" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="214" y="166" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B2: y = 9</text>
-      <text x="214" y="182" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">no def x (jmp B3)</text>
+      <text x="214" y="182" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">no def x (jmp B3)</text>
 
-      <rect x="92" y="238" width="108" height="44" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+      <rect x="90" y="238" width="112" height="44" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
       <text x="146" y="256" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B3 (Join)</text>
       <text x="146" y="272" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--purple)">ret x</text>
 
@@ -190,7 +321,7 @@ export function DominanceFrontierPhiSvg() {
       <text x="306" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         B. Dominator Tree (idom)
       </text>
-      <text x="306" y="48" fontSize="9.5" fill="var(--text-muted)">
+      <text x="306" y="48" fontSize="9.4" fill="var(--text-muted)">
         d dom n: every entry path hits d before n
       </text>
 
@@ -215,10 +346,10 @@ export function DominanceFrontierPhiSvg() {
       <text x="501" y="210" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--purple)">idom:B0</text>
 
       <rect x="306" y="238" width="228" height="52" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="420" y="257" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="420" y="257" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         B1 !dom B3  and  B2 !dom B3
       </text>
-      <text x="420" y="274" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="420" y="274" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
         B3 sits right where B1&apos;s dominance ends!
       </text>
 
@@ -227,42 +358,112 @@ export function DominanceFrontierPhiSvg() {
       <text x="574" y="32" fontSize="11.2" fontWeight="700" fill="var(--accent)">
         C. Dominance Frontier &amp; φ-Node
       </text>
-      <text x="574" y="48" fontSize="9.5" fill="var(--text-muted)">
+      <text x="574" y="48" fontSize="9.4" fill="var(--text-muted)">
         DF(X) = first nodes where X stops dominating
       </text>
 
-      <rect x="576" y="64" width="236" height="72" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="588" y="84" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="574" y="62" width="240" height="82" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="586" y="81" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         DF(B0) = ∅   (dominates all)
       </text>
-      <text x="588" y="102" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        DF(B1) = &#123; B3 &#125;  (B1 dom pred B3, !sdom B3)
+      <text x="586" y="99" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        DF(B1) = &#123; B3 &#125;
       </text>
-      <text x="588" y="120" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        DF(B2) = &#123; B3 &#125;,   DF(B3) = ∅
+      <text x="586" y="114" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        (B1 dom pred B3, but B1 !sdom B3)
+      </text>
+      <text x="586" y="132" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        DF(B2) = &#123; B3 &#125;,  DF(B3) = ∅
       </text>
 
-      <line x1="694" y1="136" x2="694" y2="162" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#comp02-df-arr)" />
+      <line x1="694" y1="144" x2="694" y2="164" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#comp02-df-arr)" />
 
-      <rect x="576" y="164" width="236" height="126" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="588" y="184" fontSize="10.2" fontWeight="700" fill="var(--ok)">
+      <rect x="574" y="166" width="240" height="124" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="586" y="186" fontSize="10.0" fontWeight="700" fill="var(--ok)">
         Minimal SSA Renaming Result:
       </text>
-      <text x="588" y="204" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="586" y="206" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         B0: x0 = 0; br cond, B1, B2
       </text>
-      <text x="588" y="222" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="586" y="224" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         B1: x1 = 1; jmp B3
       </text>
-      <text x="588" y="240" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="586" y="242" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         B2: y0 = 9; jmp B3
       </text>
-      <text x="588" y="258" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="586" y="260" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         B3: x2 = φ(B1: x1, B2: x0)
       </text>
-      <text x="588" y="276" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="586" y="278" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         &nbsp;&nbsp;&nbsp;&nbsp;ret x2
       </text>
+    </svg>
+  );
+}
+
+function NestedDiamondIdfSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="5-block nested diamond Control-Flow Graph illustrating two-wave Iterated Dominance Frontier phi placement from B2 to B3 and then from B3 to B4"
+    >
+      <defs>
+        <marker id="comp02-idf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+        </marker>
+        <marker id="comp02-idf-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect x="12" y="8" width="816" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="28" fontSize="11" fontWeight="700" fill="var(--text)">
+        5-Block Nested Diamond: Why One Pass of DF Is Not Enough (Iterated DF = DF⁺)
+      </text>
+
+      {/* Edges */}
+      {/* B0 -> B1 (top path) */}
+      <line x1="138" y1="86" x2="196" y2="70" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#comp02-idf-arr)" />
+      {/* B0 -> B4 (bottom outer bypass) */}
+      <path d="M 86 114 L 86 164 L 690 164 L 690 116" fill="none" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#comp02-idf-arr)" />
+      <rect x="332" y="154" width="116" height="18" rx="9" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="390" y="166.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">outer skip edge</text>
+
+      {/* B1 -> B2 */}
+      <line x1="306" y1="68" x2="362" y2="56" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#comp02-idf-arr)" />
+      {/* B1 -> B3 (inner bypass) */}
+      <line x1="306" y1="82" x2="498" y2="108" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#comp02-idf-arr)" />
+      {/* B2 -> B3 (Wave 1 DF!) */}
+      <line x1="468" y1="64" x2="508" y2="86" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#comp02-idf-hi)" />
+      {/* B3 -> B4 (Wave 2 DF!) */}
+      <line x1="604" y1="100" x2="646" y2="100" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#comp02-idf-hi)" />
+
+      {/* Nodes */}
+      <rect x="28" y="72" width="110" height="42" rx="7" fill="var(--bg-subtle)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="83" y="90" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B0: x = 0</text>
+      <text x="83" y="105" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--ok)">idom root</text>
+
+      <rect x="198" y="48" width="108" height="42" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="252" y="66" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B1: test c2</text>
+      <text x="252" y="81" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">idom: B0</text>
+
+      <rect x="364" y="36" width="104" height="42" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="416" y="54" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B2: x = 5</text>
+      <text x="416" y="69" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--warn)">def x (idom:B1)</text>
+
+      <rect x="500" y="78" width="104" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="552" y="96" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B3: φ₁(x)</text>
+      <text x="552" y="112" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--accent)">Wave 1 (idom:B1)</text>
+
+      <rect x="648" y="72" width="154" height="44" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="725" y="90" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">B4: φ₂(x); ret x</text>
+      <text x="725" y="106" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--purple)">Wave 2 (idom:B0)</text>
+
+      {/* Small callout badges */}
+      <text x="498" y="62" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">DF(B2)=&#123;B3&#125;</text>
+      <text x="606" y="68" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">DF(B3)=&#123;B4&#125;</text>
     </svg>
   );
 }
@@ -281,7 +482,7 @@ export const dataflowAndSsaConstructionTopic: Topic = {
       title: 'Monotone Dataflow Lattices, GEN/KILL & Fixed-Point Worklists',
       depth: 'concept',
       summary:
-        'Abstract all runtime execution paths onto finite meet semilattices, classify Reaching Definitions vs. Live Variables vs. Available Expressions, and prove rapid fixed-point convergence via Reverse Postorder (RPO) worklists.',
+        'Start from a tiny 4-block CFG motivating problem, learn every dataflow term in plain English, abstract infinite paths onto finite meet semilattices, classify Reaching Definitions vs. Liveness vs. Available Expressions, and prove rapid fixed-point convergence via Reverse Postorder (RPO) worklists.',
       prerequisites: [
         'Chapter 2 Section 2.2.2 (Basic Blocks & Control-Flow Graphs)',
         'Chapter 3 (comp-07-semantic-types-abi: Typed AST & ABI Layout)',
@@ -294,6 +495,203 @@ export const dataflowAndSsaConstructionTopic: Topic = {
       ],
       slides: [
         {
+          id: 'dataflow-motivating-problem',
+          title: 'Warm-Up: Two Questions a Compiler Asks on a 4-Block CFG',
+          subtitle:
+            'Before formulas or lattices, look at the everyday puzzles of reaching assignments and dead stores',
+          tag: 'On-Ramp · Motivating Example',
+          fragments: 2,
+          takeaway:
+            'Dataflow analysis simply propagates facts along CFG arrows — forward to ask what happened before here, and backward to ask what will still be used later.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <MotivatingDataflowCfgSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Quick CFG Reading Refresher</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Basic Block</strong> (<code>B0..B3</code>) is a straight-line run of
+                      instructions with one entry at the top and one exit at the bottom. A{' '}
+                      <strong>Control-Flow Graph (CFG)</strong> connects blocks with directed arrows:
+                      in the diagram, <code>B0</code> is a <strong>predecessor</strong> of{' '}
+                      <code>B1</code> and <code>B2</code>, while <code>B3</code> is their shared{' '}
+                      <strong>successor</strong> (a join block).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Why Compilers Must Be Conservative
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      At compile time, the compiler usually does <em>not</em> know whether{' '}
+                      <code>flag</code> will be <code>true</code> or <code>false</code> at runtime.
+                      So it must answer <strong>soundly</strong>: assume either arrow could execute.
+                      That is why <code>return x</code> can receive <code>d1</code> OR{' '}
+                      <code>d2</code>, whereas <code>y = 9</code> is unused on <em>both</em> exits
+                      and can be safely deleted.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the diagram on the left from top to bottom as if you were the CPU:
+              </p>
+              <ul>
+                <li>
+                  Execution enters <strong>B0</strong>, writes <code>x = 0</code> (we label this
+                  assignment <code>d1</code>), and tests <code>flag</code>.
+                </li>
+                <li>
+                  If <code>flag</code> is <code>true</code>, control takes the left arrow to{' '}
+                  <strong>B1</strong> and writes <code>x = 1</code> (label <code>d2</code>). That
+                  overwrites <code>x</code>, so <code>d1</code> can no longer reach <code>B3</code>{' '}
+                  along this left path.
+                </li>
+                <li>
+                  If <code>flag</code> is <code>false</code>, control takes the right arrow to{' '}
+                  <strong>B2</strong> and writes <code>y = 9</code> (label <code>d3</code>). Because{' '}
+                  <code>B2</code> never touches <code>x</code>, <code>d1</code> keeps travelling
+                  down into <code>B3</code>.
+                </li>
+                <li>
+                  At join block <strong>B3</strong>, both paths reunite and execute{' '}
+                  <code>return x;</code>.
+                </li>
+              </ul>
+              <p>
+                Now read the two boxes on the right: <strong>Q1</strong> walks <em>forward</em>{' '}
+                (in the direction of arrows) to collect which assignments might reach{' '}
+                <code>return x</code> — the answer is <code>{'{d1, d2}'}</code>.{' '}
+                <strong>Q2</strong> walks <em>backward</em> (against the arrows) from{' '}
+                <code>B3</code> back into <code>B2</code> to ask whether anyone still reads{' '}
+                <code>y</code> — nobody does, so <code>y = 9</code> is dead code. Every dataflow
+                pass in the rest of this section is just a systematic, loop-safe version of Q1 and
+                Q2!
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'dataflow-vocabulary-primer',
+          title: 'Plain-English Vocabulary Primer: Every Dataflow Term Decoded',
+          subtitle:
+            'Keep this single cheat sheet handy — zero outside math textbooks required',
+          tag: 'Primer · Zero-Assumption Terms',
+          fragments: 0,
+          takeaway:
+            'A semilattice is just a finite ladder of facts with a rule for merging two branches; monotonicity guarantees every update moves strictly downward until nothing changes.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.8rem' }}>
+                <div className="panel-box-title">Lattice &amp; Ordering Intuition</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                  <li>
+                    <strong>Dataflow Analysis:</strong> Computing a summary fact (like which
+                    variables are constant or still needed) at the entry and exit of every Basic
+                    Block by passing facts along CFG edges.
+                  </li>
+                  <li>
+                    <strong>Partial Order (⊑):</strong> A "more conservative / weaker than" arrow.
+                    In sets, think of <code>A ⊆ B</code> (for growing May sets) or{' '}
+                    <code>A ⊇ B</code> (for shrinking Must sets). Two unrelated facts like{' '}
+                    <code>Const(1)</code> and <code>Const(2)</code> sit side-by-side rather than
+                    one above the other.
+                  </li>
+                  <li>
+                    <strong>Meet Operator (⊓):</strong> The rule for combining two incoming facts
+                    at a branch merge — taking the greatest common lower bound on the ladder
+                    (<code>∪</code> union for May, <code>∩</code> intersection for Must).
+                  </li>
+                  <li>
+                    <strong>Semilattice:</strong> Simply a set of possible facts paired with a Meet
+                    operator (<code>⊓</code>) that is commutative, associative, and idempotent
+                    (merging a fact with itself changes nothing: <code>x ⊓ x = x</code>).
+                  </li>
+                  <li>
+                    <strong>Top (⊤) &amp; Bottom (⊥):</strong> <strong>⊤</strong> is the most
+                    optimistic / neutral starting fact (<code>x ⊓ ⊤ = x</code>). <strong>⊥</strong>{' '}
+                    is the safest "could be anything / give up" floor (<code>x ⊓ ⊥ = ⊥</code>).
+                  </li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.8rem', borderColor: 'var(--teal-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                  Execution, Safety &amp; Termination Terms
+                </div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                  <li>
+                    <strong>Transfer Function (f_B):</strong> A block&apos;s local effect — takes
+                    the fact entering block <code>B</code> and outputs the fact leaving{' '}
+                    <code>B</code>.
+                  </li>
+                  <li>
+                    <strong>GEN / KILL:</strong> <code>GEN[B]</code> is the set of facts newly
+                    created inside block <code>B</code>; <code>KILL[B]</code> is the set of old
+                    facts invalidated (overwritten) inside <code>B</code>.
+                  </li>
+                  <li>
+                    <strong>May vs. Must:</strong> A <strong>May</strong> fact holds on{' '}
+                    <em>at least one</em> path (merge with <code>∪</code>). A <strong>Must</strong>{' '}
+                    fact holds on <em>every</em> path (merge with <code>∩</code>).
+                  </li>
+                  <li>
+                    <strong>Monotone:</strong> Stronger inputs always produce stronger-or-equal
+                    outputs (<code>x ⊑ y ⇒ f(x) ⊑ f(y)</code>). Facts only march one way down the
+                    ladder, so loops can never oscillate forever.
+                  </li>
+                  <li>
+                    <strong>Fixed Point:</strong> The stopping state where re-running every block
+                    produces the exact same sets as before.
+                  </li>
+                  <li>
+                    <strong>RPO (Reverse Postorder):</strong> Ordering blocks so that, ignoring
+                    loop backedges, every predecessor appears <em>before</em> its successors —
+                    letting forward facts sweep through in just a couple of passes.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                If any symbol on the next slides ever looks abstract, translate it straight back to
+                this card! Two quick analogies help cement the symbols:
+              </p>
+              <ul>
+                <li>
+                  <strong>Think of <code>⊑</code> as "less certain / more cautious":</strong> On a
+                  constant-propagation ladder, knowing <code>x = 1</code> is <em>more specific</em>{' '}
+                  than knowing <code>x = ⊥</code> ("x could be any integer"). So{' '}
+                  <code>⊥ ⊑ Const(1) ⊑ ⊤</code>. When two paths arrive carrying{' '}
+                  <code>Const(1)</code> and <code>Const(2)</code>, their meet{' '}
+                  <code>Const(1) ⊓ Const(2) = ⊥</code> drops cautiously to "not a single constant."
+                </li>
+                <li>
+                  <strong>Why "semi"-lattice?</strong> A full lattice defines both a meet (
+                  <code>⊓</code>, stepping down) and a join (<code>⊔</code>, stepping up). Dataflow
+                  analysis only needs one combining operator to march downhill from <code>⊤</code>{' '}
+                  toward <code>⊥</code>, so a meet semilattice is all the math required!
+                </li>
+                <li>
+                  <strong>Idempotent, commutative, associative</strong> just mean branch merging
+                  behaves sensibly: merging <code>A</code> with <code>A</code> yields{' '}
+                  <code>A</code>, the order of incoming edges at a join block does not matter, and
+                  grouping three predecessors as <code>(A ⊓ B) ⊓ C</code> equals{' '}
+                  <code>A ⊓ (B ⊓ C)</code>.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: 'why-dataflow-lattices-exist',
           title: 'Why Dataflow Analysis? Abstracting Infinite Paths onto Finite Lattices',
           subtitle:
@@ -305,9 +703,9 @@ export const dataflowAndSsaConstructionTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <DataflowLatticeSvg />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. The Path Explosion Problem</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Even a tiny 20-if Control-Flow Graph (<strong>CFG</strong>) has{' '}
@@ -318,7 +716,7 @@ export const dataflowAndSsaConstructionTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Soundness via Top (⊤) &amp; Bottom (⊥)
                     </div>
@@ -336,16 +734,42 @@ export const dataflowAndSsaConstructionTopic: Topic = {
           notes: (
             <>
               <p>
-                Gary Kildall (1973) unified seemingly unrelated compiler passes—dead-store
-                detection, constant propagation, and common-subexpression elimination—under one
-                algebraic framework: <strong>Monotone Dataflow Frameworks</strong>.
+                Walk through both panels of the diagram above carefully:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (left — the Hasse diagram):</strong> Think of this picture as a
+                  map of possible knowledge for one variable. At the very top sits{' '}
+                  <code>⊤</code> ("unseen / optimistic — no conflicting value yet"). In the middle
+                  row sit concrete constants like <code>Const(1)</code>, <code>Const(2)</code>,{' '}
+                  <code>Const(k)</code>. At the bottom sits <code>⊥</code> ("overdefined — more than
+                  one concrete value could arrive"). The longest downward chain from <code>⊤</code>{' '}
+                  to <code>⊥</code> has length <strong>2</strong> (the <em>height</em>{' '}
+                  <code>h = 2</code>), so any single variable can change value at most twice!
+                </li>
+                <li>
+                  <strong>Panel B (right — May ∪ vs. Must ∩):</strong> Whenever multiple CFG arrows
+                  enter block <code>B</code>, the formula merges every predecessor&apos;s{' '}
+                  <code>OUT[P]</code> into <code>IN[B]</code>. A <strong>May</strong> analysis
+                  unions them (<code>⋃</code>) because a fact counts if it happens on <em>any</em>{' '}
+                  path; its neutral top element is <code>∅</code> because{' '}
+                  <code>S ∪ ∅ = S</code>. A <strong>Must</strong> analysis intersects them (
+                  <code>⋂</code>) because a fact counts only if it happens on <em>every</em> path;
+                  its neutral top element is the Universal Set <code>U</code> (all expressions/nodes)
+                  because <code>S ∩ U = S</code>.
+                </li>
+              </ul>
+              <p>
+                Gary Kildall (1973) unified seemingly unrelated compiler passes — dead-store
+                detection, constant propagation, and common-subexpression elimination — under this
+                one framework: <strong>Monotone Dataflow Frameworks</strong>.
               </p>
               <Callout kind="invariant" title="May vs. Must Initialization Trap">
                 Never initialize a <strong>MUST</strong> analysis (like Available Expressions or
                 Dominators) to <code>∅</code>! In an intersection lattice (<code>∩</code>),{' '}
                 <code>∅ ∩ S = ∅</code> poisons every node forever. Always initialize interior nodes
-                to the lattice <strong>Top (⊤)</strong>—which is <code>∅</code> for May (<code>∪</code>)
-                and the Universal Set <code>U</code> for Must (<code>∩</code>)!
+                to the lattice <strong>Top (⊤)</strong> — which is <code>∅</code> for May (
+                <code>∪</code>) and the Universal Set <code>U</code> for Must (<code>∩</code>)!
               </Callout>
             </>
           ),
@@ -407,18 +831,44 @@ export const dataflowAndSsaConstructionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the algebraic symmetry between <strong>Reaching Definitions</strong> and{' '}
-                <strong>Live Variables</strong>:
+                Step through all four equations one symbol at a time — you can implement each one as
+                a single CPU bitwise operation (<code>GEN | (x &amp; ~KILL)</code>) over bit
+                arrays:
               </p>
               <ul>
                 <li>
-                  <strong>Reaching Definitions</strong> flows <em>forward</em> from definitions to
-                  uses (tracking which assignments might arrive here).
+                  <strong>Step 1 (General Transfer Law):</strong> Read{' '}
+                  <code>x ∖ KILL[B]</code> as "start with incoming facts <code>x</code>, then erase
+                  anything block <code>B</code> invalidates." Then <code>∪ GEN[B]</code> adds the
+                  fresh facts created inside <code>B</code>. Notice order matters: erasing happens{' '}
+                  <em>before</em> adding, so if block <code>B</code> writes <code>x = 1</code>{' '}
+                  (killing old <code>x</code> writes and generating the new one), the new write
+                  survives!
                 </li>
                 <li>
-                  <strong>Live Variables</strong> flows <em>backward</em> from uses to definitions
-                  (tracking which values will still be needed later—so dead assignments where{' '}
-                  <code>x ∉ OUT[B]</code> can be deleted safely).
+                  <strong>Step 2 (Reaching Definitions — Forward, May):</strong>{' '}
+                  <code>pred(B)</code> means all blocks with an arrow pointing <em>into</em>{' '}
+                  <code>B</code>. Take the union (<code>⋃</code>) of their <code>OUT</code> sets to
+                  get <code>IN[B]</code>, then apply <code>GEN/KILL</code> to produce{' '}
+                  <code>OUT[B]</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (Live Variables — Backward, May):</strong> Everything flips
+                  direction! <code>succ(B)</code> means all blocks with an arrow pointing{' '}
+                  <em>out of</em> <code>B</code>. We union their <code>IN</code> sets to get{' '}
+                  <code>OUT[B]</code>, remove variables overwritten by <code>B</code> (
+                  <code>DEF[B]</code>), and add variables read inside <code>B</code> before any
+                  overwrite (<code>USE[B]</code>). If a write <code>x = ...</code> occurs when{' '}
+                  <code>x ∉ OUT[B]</code>, that write is dead.
+                </li>
+                <li>
+                  <strong>Step 4 (Available Expressions — Forward, Must):</strong> Because we want
+                  to reuse a previously computed expression like <code>a + b</code> safely, it must
+                  have been computed on <strong>every</strong> path entering <code>B</code> (
+                  <code>⋂</code>). <code>E_GEN[B]</code> holds expressions computed in{' '}
+                  <code>B</code> whose operands are not later modified in <code>B</code>;{' '}
+                  <code>E_KILL[B]</code> holds all expressions mentioning any variable modified in{' '}
+                  <code>B</code>.
                 </li>
               </ul>
             </>
@@ -506,16 +956,52 @@ export const dataflowAndSsaConstructionTopic: Topic = {
           notes: (
             <>
               <p>
-                In an arbitrary node order (such as forward breadth-first or reversed source order),
-                a chain of 1,000 basic blocks can require 1,000 full sweeps just to push a bit from{' '}
-                <code>B0</code> to <code>B999</code>.
+                <strong>How to compute RPO in 10 seconds:</strong> Run a Depth-First Search (DFS)
+                from Entry and record each block only when you <em>finish</em> visiting all of its
+                outgoing children (that list is <strong>Postorder</strong>). Here, finishing{' '}
+                <code>B2</code> and <code>B3</code> before <code>B1</code> before <code>B0</code>{' '}
+                gives Postorder <code>[B2, B3, B1, B0]</code>. Reverse that list to get{' '}
+                <strong>Reverse Postorder (RPO)</strong>: <code>[B0, B1, B2, B3]</code>!
               </p>
               <p>
-                Kam &amp; Ullman (1976) proved that sorting nodes in{' '}
-                <strong>Reverse Postorder (RPO)</strong>—visiting every non-backedge predecessor
-                before its successors—converges reducible CFGs in at most{' '}
-                <code>d(G) + 2</code> passes, where <code>d(G)</code> is the maximum number of
-                backedges on any cycle-free path (typically 1–3).
+                Now click through the four steps of the trace above and verify every row by hand:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Init):</strong> <code>B0</code> defines <code>d1: x=0</code> with
+                  no predecessors, so <code>OUT[B0] = {'{d1}'}</code>. Every other block starts at{' '}
+                  <code>∅</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (Sweep 1):</strong> Popping <code>B1</code> sees{' '}
+                  <code>IN[B1] = OUT[B0] = {'{d1}'}</code>, adds <code>d2: y=1</code>, and produces{' '}
+                  <code>OUT[B1] = {'{d1, d2}'}</code>. Next, <code>B2</code> gets{' '}
+                  <code>{'{d1, d2}'}</code>, overwrites <code>x</code> (killing <code>d1</code>),
+                  and generates <code>d3</code>, so <code>OUT[B2] = {'{d2, d3}'}</code>. Because{' '}
+                  <code>OUT[B2]</code> changed, its successor <code>B1</code> (across the loop
+                  backedge) gets pushed back onto the worklist!
+                </li>
+                <li>
+                  <strong>Step 3 (Sweep 2):</strong> Re-popping <code>B1</code> unions both
+                  predecessors: <code>OUT[B0] ∪ OUT[B2] = {'{d1}'} ∪ {'{d2, d3}'} = {'{d1, d2, d3}'}</code>.
+                  Because <code>OUT[B1]</code> grew, both successors <code>B2</code> and{' '}
+                  <code>B3</code> are queued.
+                </li>
+                <li>
+                  <strong>Step 4 (Fixed Point):</strong> <code>B2</code> updates its{' '}
+                  <code>IN</code> to <code>{'{d1, d2, d3}'}</code>, still kills <code>d1</code>,
+                  and outputs the <em>exact same</em> <code>{'{d2, d3}'}</code> — so it does{' '}
+                  <strong>not</strong> re-queue <code>B1</code>! <code>B3</code> receives{' '}
+                  <code>{'{d1, d2, d3}'}</code>, the worklist empties, and we have proved a fixed
+                  point in just 2 sweeps.
+                </li>
+              </ul>
+              <p>
+                Without RPO, a chain of 1,000 blocks visited backward can take 1,000 sweeps just to
+                carry one bit from <code>B0</code> to <code>B999</code>. Kam &amp; Ullman (1976)
+                proved that RPO bounds reducible CFGs to at most <code>d(G) + 2</code> sweeps, where{' '}
+                <code>d(G)</code> is the maximum number of loop backedges on any cycle-free path
+                (typically 1–3).
               </p>
             </>
           ),
@@ -569,11 +1055,33 @@ export const dataflowAndSsaConstructionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Bitvector dataflow is general, yet it repeats expensive <code>O(|V| · |Vars|)</code>{' '}
-              scans for every pass. Next, we see why <strong>Static Single Assignment (SSA)</strong>{' '}
-              makes def-use relationships sparse and explicit right inside the IR!
-            </p>
+            <>
+              <p>
+                Check your reasoning against both axes for each pass — <strong>Direction</strong>{' '}
+                (determines traversal order) and <strong>May vs. Must</strong> (determines Top{' '}
+                <code>⊤</code> initialization):
+              </p>
+              <ul>
+                <li>
+                  <strong>Pass 1 (Available Expressions):</strong> Flows <em>forward</em> (use{' '}
+                  <strong>RPO</strong>) and requires <em>every</em> path (Must, <code>∩</code>), so
+                  Top is <code>U</code>. Options A and C poison every intersection with{' '}
+                  <code>∅</code>; Option D walks backward!
+                </li>
+                <li>
+                  <strong>Pass 2 (Live Variables):</strong> Flows <em>backward</em> from uses back
+                  to definitions (use <strong>Postorder</strong>, which visits successors before
+                  predecessors!) and asks whether <em>some</em> path reads the variable (May,{' '}
+                  <code>∪</code>), so Top is <code>∅</code>.
+                </li>
+              </ul>
+              <p>
+                Classic bitvector dataflow works wonderfully, yet every pass repeats dense{' '}
+                <code>O(|V| · |Vars|)</code> bit-array scans. Next, Section 4.1.2 introduces{' '}
+                <strong>Static Single Assignment (SSA)</strong>, which bakes dataflow links right
+                into instruction names!
+              </p>
+            </>
           ),
         },
       ],
@@ -584,7 +1092,7 @@ export const dataflowAndSsaConstructionTopic: Topic = {
       title: 'SSA vs. Sea of Nodes, Dominance Frontiers & Block Arguments',
       depth: 'mechanism',
       summary:
-        'Contrast Static Single Assignment (SSA), Continuation-Passing Style (CPS), and Sea-of-Nodes graphs; compute Dominator Trees and Dominance Frontiers via Cooper–Harvey–Kennedy; and modernize φ-nodes into MLIR/Cranelift block arguments.',
+        'Build zero-assumption intuition for SSA, φ-nodes, Dominator Trees, and Dominance Frontiers; trace a 5-block hand-computed DF + IDF example; contrast SSA, CPS, and Sea-of-Nodes graphs; compute Dominators via Cooper–Harvey–Kennedy; and modernize φ-nodes into MLIR/Cranelift block arguments.',
       prerequisites: ['Section 4.1.1 (Dataflow Lattices & RPO Worklists)'],
       terms: [
         'Static Single Assignment (SSA)',
@@ -593,6 +1101,115 @@ export const dataflowAndSsaConstructionTopic: Topic = {
         'Block Arguments (MLIR / Cranelift)',
       ],
       slides: [
+        {
+          id: 'ssa-and-dominance-primer',
+          title: 'Zero-Assumption Primer: SSA, φ-Nodes, Dominance & Modern IRs',
+          subtitle:
+            'Every term in plain English before we draw trees or write dominance algorithms',
+          tag: 'Primer · SSA & Dominance Terms',
+          fragments: 0,
+          takeaway:
+            'Dominance measures which checkpoint every path must pass through; the Dominance Frontier marks the exact first block where a second path can sneak around that checkpoint.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.8rem' }}>
+                <div className="panel-box-title">SSA &amp; Value-Flow Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                  <li>
+                    <strong>Def-Use Chain:</strong> Direct links from each assignment (<em>def</em>)
+                    to every instruction that reads that value (<em>use</em>). Without SSA, one read
+                    can link to many writes across the CFG.
+                  </li>
+                  <li>
+                    <strong>SSA (Static Single Assignment):</strong> IR rule where every variable
+                    name is assigned at <em>exactly one</em> line in the program text (we add
+                    subscripts like <code>x0, x1, x2</code>). Now every use points to one unique def!
+                  </li>
+                  <li>
+                    <strong>φ (Phi)-Function:</strong> A conceptual selector placed at the top of a
+                    join block — e.g. <code>x2 = φ(B1: x1, B2: x0)</code> picks <code>x1</code> if
+                    control arrived from <code>B1</code>, or <code>x0</code> if from{' '}
+                    <code>B2</code>.
+                  </li>
+                  <li>
+                    <strong>CPS (Continuation-Passing Style):</strong> Functional-compiler IR where
+                    branches are tail calls passing values as arguments to the next block&apos;s
+                    function.
+                  </li>
+                  <li>
+                    <strong>Sea of Nodes:</strong> Graph IR without rigid Basic Blocks; pure math
+                    nodes float freely while memory/control edges form a thin ordering spine.
+                  </li>
+                  <li>
+                    <strong>Block Arguments (MLIR / Cranelift):</strong> Replaces φ-nodes with
+                    function-like parameters on blocks: <code>bb3(%x)</code> jumped to via{' '}
+                    <code>jmp bb3(%x1)</code>.
+                  </li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.8rem', borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  Dominance ("Security Checkpoint") Terms
+                </div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                  <li>
+                    <strong>Dominator (d dom n):</strong> Every path from the function Entry to
+                    block <code>n</code> <em>must</em> pass through block <code>d</code> (like an
+                    airport security gate). Every block trivially dominates itself (
+                    <code>n dom n</code>).
+                  </li>
+                  <li>
+                    <strong>Strict Dominator (d sdom n):</strong> <code>d dom n</code> AND{' '}
+                    <code>d ≠ n</code> (a strictly earlier checkpoint before arriving at{' '}
+                    <code>n</code>).
+                  </li>
+                  <li>
+                    <strong>Immediate Dominator (idom(n)):</strong> The single <em>closest</em>{' '}
+                    strict dominator of <code>n</code> — the last mandatory checkpoint right before{' '}
+                    <code>n</code>. Every non-entry block has a unique <code>idom</code>.
+                  </li>
+                  <li>
+                    <strong>Dominator Tree:</strong> The tree formed by drawing an edge{' '}
+                    <code>idom(n) → n</code> for every block. Entry is the root.
+                  </li>
+                  <li>
+                    <strong>Dominance Frontier (DF(X)):</strong> "Where <code>X</code>&apos;s
+                    dominance stops!" Block <code>Y</code> is in <code>DF(X)</code> when{' '}
+                    <code>X</code> dominates a predecessor of <code>Y</code>, yet <code>X</code>{' '}
+                    does <em>not strictly dominate</em> <code>Y</code> (a bypass edge sneaks into{' '}
+                    <code>Y</code>).
+                  </li>
+                  <li>
+                    <strong>Iterated DF (IDF / DF⁺):</strong> Repeating DF lookup until no new
+                    blocks appear — because inserting a <code>φ</code> for <code>x</code> counts as
+                    a <em>new</em> definition of <code>x</code> that can trigger another{' '}
+                    <code>φ</code> downstream!
+                  </li>
+                </ul>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Think of <strong>dominance</strong> as a hallway checkpoint in a building where
+                everyone starts at the front door (<code>Entry</code>). If every single walking
+                route to Room <code>n</code> forces you through Room <code>d</code> first, then{' '}
+                <code>d dom n</code>.
+              </p>
+              <p>
+                Now ask: <em>"Where does Room <code>X</code>&apos;s control stop?"</em> If you can
+                stand inside a room guarded by <code>X</code>, step through one doorway into Room{' '}
+                <code>Y</code>, and realize somebody else could have walked into <code>Y</code>{' '}
+                through a different door without ever passing <code>X</code> — then{' '}
+                <code>Y</code> is right on the border: <code>Y ∈ DF(X)</code>! That border room{' '}
+                <code>Y</code> is <em>literally</em> where a variable modified inside <code>X</code>{' '}
+                collides with an older value from the bypass path, so that is the exact spot where
+                a <code>φ</code>-function belongs.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'ssa-cps-and-sea-of-nodes',
           title: 'Static Single Assignment (SSA) vs. CPS & Sea of Nodes',
@@ -643,9 +1260,9 @@ B3: x3 = phi(B1: x1, B2: x2);  z0 = x3 + y0;  ret z0`}
                   },
                 ]}
               />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Sea of Nodes (Click &apos;95 / C2 / V8 TurboFan)</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Eliminates Basic Blocks during middle-end optimization: arithmetic nodes float
@@ -655,7 +1272,7 @@ B3: x3 = phi(B1: x1, B2: x2);  z0 = x3 + y0;  ret z0`}
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Continuation-Passing Style (CPS) vs. CFG-SSA
                     </div>
@@ -673,15 +1290,40 @@ B3: x3 = phi(B1: x1, B2: x2);  z0 = x3 + y0;  ret z0`}
           notes: (
             <>
               <p>
-                Why did nearly every production compiler (LLVM, GCC GIMPLE, HotSpot C2, V8
-                TurboFan/Maglev, Go compiler, Cranelift, Rust MIR/LLVM) converge on SSA?
+                Compare the two snippets line by line:
               </p>
+              <ul>
+                <li>
+                  <strong>Lines 2–5 (Pre-SSA):</strong> The name <code>x</code> is recycled three
+                  different times (<code>1</code>, <code>10</code>, <code>20</code>). Any pass
+                  reading <code>z = x + y</code> in <code>B3</code> has to run a graph search to
+                  rediscover which writes to <code>x</code> can reach <code>B3</code>.
+                </li>
+                <li>
+                  <strong>Lines 8–11 (SSA):</strong> Notice that <em>static</em> means "one line in
+                  the program text" — inside a loop, a single SSA instruction like{' '}
+                  <code>i1 = i0 + 1</code> can still execute millions of times dynamically, producing
+                  a fresh value on each iteration. Because <code>x0</code> is defined only once,{' '}
+                  <code>y0 = x0 + 2</code> immediately knows <code>x0</code> is <code>1</code> and
+                  folds to <code>3</code>!
+                </li>
+                <li>
+                  <strong>Why the two boxes below matter:</strong> Nearly every production compiler
+                  uses SSA, yet they organize the graph differently. <strong>Sea of Nodes</strong>{' '}
+                  (used in HotSpot C2 and V8 TurboFan) frees pure math instructions from Basic
+                  Blocks so they can slide to the least-executed spot automatically — though
+                  putting them back into legal Basic Blocks for code generation is tricky.{' '}
+                  <strong>CPS</strong> treats every Basic Block as a function that never returns;
+                  jumping to <code>B3</code> with <code>x1</code> is literally calling{' '}
+                  <code>B3(x1)</code>!
+                </li>
+              </ul>
               <p>
-                Because in dense dataflow IR, each variable has up to <code>|Defs| × |Uses|</code>{' '}
-                links scattered across blocks. SSA lowers def-use chains from{' '}
-                <code>O(V · E)</code> to <code>O(V + E)</code> and enforces a single crucial
-                dominance invariant: <strong>every definition strictly dominates all its non-φ
-                uses</strong>!
+                Formally, SSA lowers def-use chains from <code>O(V · E)</code> to{' '}
+                <code>O(V + E)</code> and enforces one golden invariant: <strong>every definition
+                strictly dominates all of its non-φ uses</strong>! (For a <code>φ</code> input{' '}
+                <code>B1: x1</code>, the definition only needs to dominate predecessor{' '}
+                <code>B1</code>&apos;s exit — not <code>B3</code> itself.)
               </p>
             </>
           ),
@@ -716,26 +1358,34 @@ B3: x3 = phi(B1: x1, B2: x2);  z0 = x3 + y0;  ret z0`}
           notes: (
             <>
               <p>
-                Naive SSA places a <code>φ</code>-node for every variable at the top of every
-                join block—flooding large functions with dead <code>φ</code>-nodes. Cytron et al.
-                (1991) proved that minimal SSA only needs <code>φ</code>-nodes in the{' '}
-                <strong>Iterated Dominance Frontier</strong>{' '}
-                <code>DF⁺(Defs(x))</code>:
+                Read all three panels from left to right:
               </p>
               <ul>
                 <li>
-                  <strong>Dominates (<code>d dom n</code>):</strong> Every path from Entry to{' '}
-                  <code>n</code> passes through <code>d</code> (reflexive: <code>n dom n</code>).
+                  <strong>Panel A (CFG):</strong> <code>B0</code> initializes <code>x = 0</code>,
+                  then branches to <code>B1</code> (which redefines <code>x = 1</code>) or{' '}
+                  <code>B2</code> (which leaves <code>x</code> alone and only sets{' '}
+                  <code>y = 9</code>). Both branches join at <code>B3</code> and return{' '}
+                  <code>x</code>.
                 </li>
                 <li>
-                  <strong>Immediate Dominator (<code>idom(n)</code>):</strong> The unique closest
-                  strict dominator of <code>n</code>, forming a tree rooted at Entry.
+                  <strong>Panel B (Dominator Tree):</strong> Every path from Entry reaches{' '}
+                  <code>B0</code> before <code>B1</code>, <code>B2</code>, or <code>B3</code>, so{' '}
+                  <code>idom(B1) = idom(B2) = idom(B3) = B0</code> — a flat star-shaped tree!
+                  Crucially, <code>B1</code> does <em>not</em> dominate <code>B3</code> because
+                  execution can bypass <code>B1</code> through <code>B2</code>.
                 </li>
                 <li>
-                  <strong>Dominance Frontier (<code>DF(X)</code>):</strong> The set of all blocks{' '}
-                  <code>Y</code> such that <code>X</code> dominates a predecessor of <code>Y</code>,
-                  but <code>X</code> does <em>not strictly dominate</em> <code>Y</code>. Note: a
-                  loop header <code>B1</code> can be in <code>DF(B1)</code> or <code>DF(body)</code>!
+                  <strong>Panel C (DF &amp; Minimal φ):</strong> Check the DF rule for{' '}
+                  <code>X = B1</code> and <code>Y = B3</code>: does <code>B1</code> dominate a
+                  predecessor of <code>B3</code>? Yes — <code>B1</code> dominates itself, and{' '}
+                  <code>B1</code> is a predecessor of <code>B3</code>! Does <code>B1</code>{' '}
+                  <em>strictly</em> dominate <code>B3</code>? No! So <code>B3 ∈ DF(B1)</code>, and
+                  we place exactly one <code>φ</code>-node in <code>B3</code>:{' '}
+                  <code>x2 = φ(B1: x1, B2: x0)</code>. Notice <code>y</code> gets <em>no</em>{' '}
+                  <code>φ</code> because <code>y</code> is not even used in <code>B3</code> (and
+                  even in minimal SSA, if <code>y</code> were only assigned in <code>B2</code>,
+                  it would only appear in <code>DF(B2) = {'{B3}'}</code>).
                 </li>
               </ul>
               <Callout kind="production" title="Minimal vs. Pruned vs. Semi-Pruned SSA">
@@ -743,7 +1393,7 @@ B3: x3 = phi(B1: x1, B2: x2);  z0 = x3 + y0;  ret z0`}
                 join. Production compilers compute <strong>Pruned SSA</strong> (skipping{' '}
                 <code>φ</code> if <code>x ∉ LiveIn(Y)</code>) or Briggs&apos;s{' '}
                 <strong>Semi-Pruned SSA</strong> (only inserting <code>φ</code> for variables live
-                across at least one block boundary—avoiding full liveness analysis).
+                across at least one block boundary — avoiding full liveness analysis).
               </Callout>
             </>
           ),
@@ -764,6 +1414,114 @@ B3: x3 = phi(B1: x1, B2: x2);  z0 = x3 + y0;  ret z0`}
             },
           ],
           terms: ['Dominator Tree & Dominance Frontier (DF)'],
+        },
+        {
+          id: 'dominance-frontier-worked-example',
+          title: 'Worked Hand Calculation: 5-Block DF & Iterated DF (DF⁺)',
+          subtitle:
+            'Tracing dom(n), idom(n), DF(n), and two-wave φ-placement by hand on a nested diamond CFG',
+          tag: 'Worked Trace · Hand Computation',
+          fragments: 0,
+          takeaway:
+            'Inserting a φ-node in B3 creates a brand-new definition of x inside B3, so the IDF worklist must re-check DF(B3) and place a second φ-node in B4!',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <NestedDiamondIdfSvg />
+              <StateTrace
+                title="Hand Trace: Computing dom → idom → DF → Iterated DF (IDF) for x defined in {B0, B2}"
+                columns={['Block / Set', 'Computed Result', 'Step Rationale']}
+                steps={[
+                  {
+                    label: '1. Find dom(n)',
+                    status: 'normal',
+                    summary:
+                      'List every block guaranteed to appear on ALL paths from Entry B0 to block n.',
+                    state: {
+                      'dom(B0)': '{ B0 }',
+                      'dom(B1)': '{ B0, B1 }',
+                      'dom(B2)': '{ B0, B1, B2 }',
+                      'dom(B3)': '{ B0, B1, B3 }  (bypass B1→B3 skips B2)',
+                      'dom(B4)': '{ B0, B4 }  (outer skip B0→B4 skips B1,B2,B3)',
+                    },
+                  },
+                  {
+                    label: '2. Extract idom(n)',
+                    status: 'normal',
+                    summary:
+                      'Drop n itself from dom(n) and pick the closest remaining dominator.',
+                    state: {
+                      'idom(B0)': '—  (Entry root)',
+                      'idom(B1)': 'B0',
+                      'idom(B2)': 'B1',
+                      'idom(B3)': 'B1  (NOT B2!)',
+                      'idom(B4)': 'B0  (NOT B3!)',
+                    },
+                  },
+                  {
+                    label: '3. Compute DF(n)',
+                    status: 'normal',
+                    summary:
+                      'Only join blocks (B3 and B4) have ≥ 2 predecessors. Walk each predecessor up until hitting idom(join).',
+                    state: {
+                      'Join B3, pred B2': 'B2 ≠ idom(B3)=B1 → DF(B2) ∪= {B3}',
+                      'Join B3, pred B1': 'B1 == idom(B3)=B1 → stop!',
+                      'Join B4, pred B3': 'B3 ≠ idom(B4)=B0 → DF(B3) ∪= {B4}; step to B1',
+                      '  runner hits B1': 'B1 ≠ idom(B4)=B0 → DF(B1) ∪= {B4}; step to B0 (stop)',
+                      'Summary DF sets': 'DF(B2)={B3}, DF(B3)={B4}, DF(B1)={B4}',
+                    },
+                  },
+                  {
+                    label: '4. Iterated DF Worklist',
+                    status: 'ok',
+                    summary:
+                      'Start worklist with Defs(x)={B0, B2}. Wave 1 places φ₁ in B3; Wave 2 treats B3 as a new def and places φ₂ in B4!',
+                    state: {
+                      'Init Worklist': '[ B0, B2 ]  (initial defs of x)',
+                      'Pop B0': 'DF(B0) = ∅ → nothing added',
+                      'Pop B2 (Wave 1)': 'DF(B2) = {B3} → insert φ₁ in B3, push B3!',
+                      'Pop B3 (Wave 2)': 'DF(B3) = {B4} → insert φ₂ in B4, push B4!',
+                      'Pop B4 (Done)': 'DF(B4) = ∅ → IDF = { B3, B4 }!',
+                    },
+                  },
+                ]}
+              />
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                This 5-block CFG reveals the single most common bug students make when constructing
+                SSA by hand: computing <code>DF(B2) = {'{B3}'}</code>, placing a <code>φ</code> in{' '}
+                <code>B3</code>, and <em>forgetting</em> about <code>B4</code>!
+              </p>
+              <ul>
+                <li>
+                  <strong>Why the outer skip edge matters:</strong> Because <code>B0</code> can jump
+                  straight to <code>B4</code>, <code>B3</code> does <em>not</em> dominate{' '}
+                  <code>B4</code>. So at <code>B4</code>, the value <code>x = 0</code> from{' '}
+                  <code>B0</code> collides with the merged value <code>φ₁(x)</code> coming out of{' '}
+                  <code>B3</code>.
+                </li>
+                <li>
+                  <strong>Watch Step 3 closely:</strong> When we examine join block <code>B4</code>{' '}
+                  from predecessor <code>B3</code>, we add <code>B4</code> to <code>DF(B3)</code>,
+                  then jump up the Dominator Tree to <code>idom(B3) = B1</code>! Since{' '}
+                  <code>B1 ≠ idom(B4) = B0</code>, we also add <code>B4</code> to{' '}
+                  <code>DF(B1)</code> before finally stopping at <code>B0</code>. (That means if{' '}
+                  <code>B1</code> had assigned <code>x</code>, <code>B4</code> would get a{' '}
+                  <code>φ</code> directly from <code>DF(B1)</code> even without <code>B2</code>.)
+                </li>
+                <li>
+                  <strong>Watch Step 4 (the IDF worklist):</strong> Placing <code>φ₁</code> in{' '}
+                  <code>B3</code> creates a brand-new assignment to <code>x</code> inside{' '}
+                  <code>B3</code>, so the algorithm pushes <code>B3</code> onto the worklist (using
+                  a <code>hasPhi</code> set so each block is processed at most once). Popping{' '}
+                  <code>B3</code> finds <code>DF(B3) = {'{B4}'}</code> and inserts <code>φ₂</code>{' '}
+                  in <code>B4</code>!
+                </li>
+              </ul>
+            </>
+          ),
         },
         {
           id: 'cooper-harvey-kennedy-and-block-args',
@@ -824,9 +1582,9 @@ for b in join_blocks:  # len(preds[b]) >= 2
                   },
                 ]}
               />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Block Arguments (MLIR / Cranelift / Swift SIL)
                     </div>
@@ -840,7 +1598,7 @@ for b in join_blocks:  # len(preds[b]) >= 2
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       SSA Destruction &amp; Critical Edge Splitting
                     </div>
@@ -859,11 +1617,41 @@ for b in join_blocks:  # len(preds[b]) >= 2
           notes: (
             <>
               <p>
-                Notice how cleanly <strong>Block Arguments</strong> unify function calls, loops, and
-                SSA merges: a block parameter is defined at block entry just like a function
-                parameter, and parallel copy semantics at the terminator <code>jmp bb3(%a, %b)</code>{' '}
-                make the famous <em>lost-copy</em> and <em>swap</em> problems during SSA
-                destruction impossible to mis-lower!
+                Walk through the 20-line Python implementation like a debugger:
+              </p>
+              <ul>
+                <li>
+                  <strong>Lines 1–5 (<code>intersect</code>):</strong> Imagine two fingers pointing
+                  at blocks <code>b1</code> and <code>b2</code> in the partially built Dominator
+                  Tree. Because every parent strictly precedes its children in Reverse Postorder
+                  (smaller <code>rpo_num</code>), whichever finger has the <em>larger</em>{' '}
+                  <code>rpo_num</code> is lower down in the tree — so we step it upward to its{' '}
+                  <code>idom</code>. When both fingers land on the same block, we found their{' '}
+                  <strong>Lowest Common Ancestor (LCA)</strong>!
+                </li>
+                <li>
+                  <strong>Lines 8–13 (Outer loop):</strong> Wait — in real code, you wrap lines
+                  8–13 in <code>while changed:</code> (starting with <code>idom[entry] = entry</code>
+                  and <code>changed = False</code> each sweep) until a full RPO pass makes zero
+                  updates.
+                </li>
+                <li>
+                  <strong>Lines 16–20 (Frontier walk):</strong> Only blocks with{' '}
+                  <code>len(preds[b]) &gt;= 2</code> can ever sit inside someone&apos;s Dominance
+                  Frontier (a single-predecessor block is always strictly dominated by its lone
+                  predecessor!). Starting at each <code>p</code> and climbing{' '}
+                  <code>runner = idom[runner]</code> until reaching <code>idom[b]</code> visits
+                  every node that dominates <code>p</code> without strictly dominating{' '}
+                  <code>b</code> — matching the exact 5-block hand trace you just did!
+                </li>
+              </ul>
+              <p>
+                And look at the two cards below: <strong>Block Arguments</strong> eliminate the
+                classic "φ-nodes aren&apos;t real instructions" quirk because block parameters are
+                defined at entry just like function parameters, while parallel copy semantics on{' '}
+                <code>jmp bb3(%a, %b)</code> prevent accidentally overwriting <code>%a</code>{' '}
+                before reading it (the <em>lost-copy</em> and <em>swap-cycle</em> bugs during SSA
+                destruction).
               </p>
             </>
           ),
@@ -924,10 +1712,36 @@ for b in join_blocks:  # len(preds[b]) >= 2
             />
           ),
           notes: (
-            <p>
-              With CFG blocks converted into minimal SSA form, Topic 4.2 unlocks the powerhouse
-              middle-end passes that transform naive IR into tight, vectorized machine-ready code.
-            </p>
+            <>
+              <p>
+                Trace both halves of the question carefully:
+              </p>
+              <ul>
+                <li>
+                  <strong>Half 1 (Where does φ go?):</strong> Sketch the arrows:{' '}
+                  <code>Entry → B1</code>, then <code>B1</code> splits to <code>B2</code> and{' '}
+                  <code>B3</code>, and <code>B2 → B3</code>. That means <code>B1</code> is a
+                  checkpoint every path hits before <code>B3</code>, so <code>idom(B3) = B1</code>.
+                  Running the frontier walk on join <code>B3</code> from predecessor{' '}
+                  <code>B2</code> stops at <code>B1</code>, adding <code>B3</code> to{' '}
+                  <code>DF(B2)</code>. Since <code>x</code> is defined in <code>B2</code>,{' '}
+                  <strong>B3</strong> gets the single <code>φ</code>-node.
+                </li>
+                <li>
+                  <strong>Half 2 (Why split edge B1 → B3?):</strong> When converting{' '}
+                  <code>x_phi = φ(B1: x0, B2: x1)</code> into real machine moves, the compiler
+                  needs to execute <code>x_phi = x0</code> <em>only</em> when taking{' '}
+                  <code>B1 → B3</code>. Putting it at the end of <code>B1</code> would also run it
+                  on <code>B1 → B2</code>; putting it at the top of <code>B3</code> would overwrite{' '}
+                  <code>x1</code> arriving from <code>B2 → B3</code>! Inserting an empty trampoline
+                  block on the edge <code>B1 → T → B3</code> gives the move a safe home.
+                </li>
+              </ul>
+              <p>
+                With CFG blocks converted into minimal SSA form, Topic 4.2 unlocks the powerhouse
+                middle-end passes that turn naive IR into tight, vectorized machine-ready code.
+              </p>
+            </>
           ),
         },
       ],

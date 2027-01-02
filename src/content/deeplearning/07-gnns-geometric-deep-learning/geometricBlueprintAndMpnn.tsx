@@ -467,8 +467,8 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
                       Two Breakdowns of Standard 2D Convolutions
                     </div>
                     <ul style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', margin: '0.35rem 0 0', paddingLeft: '1.1rem' }}>
-                      <li><strong>Variable neighborhood size:</strong> pixels have 8 neighbors; a hub node in a citation graph has 5,000.</li>
-                      <li><strong>No canonical ordering:</strong> a 3×3 filter assigns distinct weights to "left" vs. "up", which do not exist on graphs.</li>
+                      <li><strong>Adjacency matrix A ∈ {'{'}0,1{'}'}<sup>N×N</sup>:</strong> <code>A_ij = 1</code> iff an edge links nodes <code>i</code> and <code>j</code>; a permutation matrix <code>P</code> swaps node labels via <code>PAPᵀ</code> and reorders node features <code>X ∈ ℝ<sup>N×d</sup></code> via <code>PX</code>.</li>
+                      <li><strong>Variable degree &amp; no order:</strong> pixels have 8 ordered neighbors; a graph hub may have 5,000 unordered ones with no “left” or “up” filter slot.</li>
                     </ul>
                   </div>
                 </div>
@@ -483,10 +483,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                Images live on regular Euclidean lattices where every pixel has a fixed directional stencil (left, right, up, down). A 3×3 convolution exploits this canonical orientation. Irregular domains — unordered point clouds, molecular graphs, protein complexes, and knowledge graphs — lack both fixed degree and canonical neighbor order.
+                Walk across the four panels above from left to right. Images live on regular Euclidean lattices (Panel 1) where every pixel has a fixed directional stencil — left, right, up, down — so a 3×3 convolution can safely learn distinct weights per slot. Unordered sets (Panel 2), irregular graphs (Panel 3), and 3D molecular point clouds (Panel 4) lose that canonical layout: they have variable neighborhood sizes and no natural “top-left” starting point.
               </p>
               <p>
-                If you feed a flattened adjacency matrix into a dense MLP (Chapter 1), swapping nodes 0 and 1 turns a central hub row into row 0 and triggers completely different learned weights. Baking the symmetry group into the layer eliminates the N! redundant orbit copies and guarantees identical predictions across re-labelings.
+                In the worked 3-node path <code>P₃</code>, swapping node IDs 0 and 1 transforms the adjacency matrix <code>A</code> (where <code>A_ij = 1</code> marks an edge) into <code>PAPᵀ</code>. Both matrices describe the exact same physical chain, yet flattening <code>A</code> into a dense MLP (Chapter 1) scrambles the input columns and triggers completely different weights. Baking the symmetry group into the layer shares weights across all <code>N!</code> re-labelings automatically.
               </p>
             </div>
           ),
@@ -509,16 +509,16 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
                 <div className="panel-grid-2">
                   <div className="panel-box">
                     <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent)' }}>
-                      Group Invariance (Graph / Molecule Label)
+                      Group Invariance (Output Unchanged)
                     </div>
                     <MathFormula tex="f(\rho(g)\,x) = f(x) \qquad \forall g \in G" display />
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Scalar target (toxicity, formation energy, total charge) does not change when we permute nodes or rotate the molecule.
+                      A scalar graph/molecule label (toxicity, formation energy, total charge) stays fixed when we permute nodes (<code>P ∈ Sₙ</code>) or rotate the molecule (<code>R ∈ SO(3)</code>).
                     </div>
                   </div>
                   <div className="panel-box">
                     <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--purple)' }}>
-                      Group Equivariance (Node / Force Field)
+                      Group Equivariance (Output Transforms Identically)
                     </div>
                     <MathFormula tex="f(\rho_{\text{in}}(g)\,x) = \rho_{\text{out}}(g)\,f(x) \qquad \forall g \in G" display />
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
@@ -537,10 +537,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                Inspired by Felix Klein’s 1872 Erlangen Program — which unified Euclidean, projective, and hyperbolic geometries via their symmetry transformation groups — Bronstein et al. (2021) unify deep learning across five domains (the "5Gs"): Grids, Groups, Graphs, Geodesics, and Gauges.
+                Inspired by Felix Klein’s 1872 Erlangen Program — which classified geometries by their transformation groups — Bronstein et al. (2021) unify deep learning across five domains shown in the table above (the “5Gs”): Grids (translations <code>ℤ²</code>), Groups (rotations like <code>SO(2)</code>, <code>E(3)</code>, <code>SE(3)</code>), Graphs (node permutations <code>Sₙ</code>), Geodesics (isometries on curved meshes), and Gauges (local tangent-frame rotations).
               </p>
               <p>
-                Here a group G acts on inputs via a linear representation ρ(g) obeying ρ(gh) = ρ(g)ρ(h) and ρ(e) = I. CNNs enforce translation equivariance on ℤ²; GNNs enforce permutation equivariance on Sₙ (via P X and P A Pᵀ); equivariant 3D potentials enforce rotation/translation equivariance on SE(3) or E(3). Crucially, pointwise activations like ReLU commute with permutations (ReLU(PX) = P ReLU(X)), whereas they do <em>not</em> commute with arbitrary 3D rotations — which is why 3D equivariant models must restrict nonlinearities to invariant norms or scalars.
+                Keep the two symmetry equations razor-sharp: <strong>invariance</strong> means transforming the input leaves the output unchanged (e.g., a molecule’s total energy scalar); <strong>equivariance</strong> means transforming the input transforms the output the exact same way (e.g., rotating a molecule rotates its predicted force vectors). Crucially, pointwise activations like ReLU commute with permutations (<code>ReLU(PX) = P ReLU(X)</code>) but <em>not</em> with arbitrary 3D rotations — which is why 3D equivariant layers must apply nonlinearities only to invariant norms or scalars.
               </p>
             </div>
           ),
@@ -555,6 +555,9 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
             'Every continuous permutation-invariant set function on countable or compact domains decomposes into ρ(∑ᵢ φ(xᵢ)) — the theoretical spine of GNN neighborhood aggregation.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', padding: '0.45rem 0.7rem', borderRadius: 6, border: '1px solid var(--border-strong)' }}>
+                <strong>Definition — DeepSets:</strong> Treat an unordered set <code>X = {'{'}x₁, …, xₙ{'}'}</code> (<code>xᵢ ∈ ℝ<sup>d_x</sup></code>) as an edgeless graph. Encode each element independently with <code>φ: ℝ<sup>d_x</sup> → ℝ<sup>d_φ</sup></code>, <strong>sum</strong> across elements, and apply readout MLP <code>ρ: ℝ<sup>d_φ</sup> → ℝ<sup>d_out</sup></code>. A <em>multiset</em> keeps duplicates (so <code>{'{'}{'{'}a, a{'}'}{'}'} ≠ {'{'}{'{'}a{'}'}{'}'}</code>) while ignoring order.
+              </div>
               <Derivation
                 title="DeepSets Universal Representation Proof Sketch (Zaheer et al., NeurIPS 2017)"
                 revealAllByDefault={false}
@@ -591,10 +594,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                A set is simply a graph with zero edges. Zaheer et al. (NeurIPS 2017) proved that permutation invariance holds if and only if f decomposes as ρ(∑ᵢ φ(xᵢ)) (for countable universes, and continuously via power-sum polynomials on compact sets when latent width matches set cardinality).
+                A set is simply a graph with zero edges. Walk through the four derivation steps: Step 1 states the permutation-invariance target (any reordering <code>π ∈ Sₙ</code> gives the same output). Step 2 proves exact injectivity on countable domains by assigning each unique element a distinct digit power <code>4⁻ᶜ⁽ˣ⁾</code> so no two multisets sum to the same number (for multiplicities above 3, simply raise the base beyond max multiplicity). Step 3 handles continuous real values via Newton’s power-sum polynomials <code>∑ xᵢᵏ</code>, and Step 4 wraps the sum in a readout MLP <code>ρ</code>.
               </p>
               <p>
-                Why is this foundational for GNNs? Because every node’s neighborhood N(v) in a graph is a <strong>multiset</strong> of neighbor feature vectors. Thus DeepSets directly justifies why GNN message aggregation uses a sum-of-MLPs — and foreshadows why GIN (Section 7.2.2) uses sum rather than mean or max.
+                Why does this anchor all of Chapter 7? Because every node’s neighborhood <code>𝒩(v)</code> is a <strong>multiset</strong> of neighbor feature vectors. DeepSets directly proves why summing transformed neighbors preserves full neighborhood structure — and watch the latent-width pitfall (<code>d_φ ≥ n</code>) when compressing large continuous sets!
               </p>
             </div>
           ),
@@ -733,13 +736,13 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
                     display
                   />
                   <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
-                    Where <code>⊕</code> is a permutation-invariant aggregator (SUM, MEAN, MAX, or softmax-weighted sum).
+                    <strong>MPNN (Message-Passing Neural Network):</strong> <code>h_v⁽ˡ⁾ ∈ ℝ<sup>d_l</sup></code> is node <code>v</code>’s embedding at layer <code>l</code>, <code>𝒩(v)</code> is its 1-hop neighbor set, <code>e_uv ∈ ℝ<sup>d_e</sup></code> is the optional edge feature, and <code>⊕</code> is a permutation-invariant aggregator (SUM, MEAN, MAX, or softmax-weighted sum).
                   </div>
                 </div>
               </Fragment>
               <Fragment index={2}>
                 <Callout kind="invariant" title="Three Specializations of One Template">
-                  <strong>GCN</strong> sets isotropic weight <code>1/√(d̃_u d̃_v)</code> with self-loop; <strong>GraphSAGE</strong> separates self <code>h_v</code> from sampled neighbor <code>AGG</code>; <strong>GAT/GATv2</strong> learns anisotropic edge attention <code>α_uv</code> from node/edge features.
+                  <strong>GCN</strong> (Graph Convolutional Network) sets isotropic weight <code>1/√(d̃_u d̃_v)</code> with self-loop; <strong>GraphSAGE</strong> separates self <code>h_v</code> from sampled neighbor <code>AGG</code>; <strong>GAT/GATv2</strong> learns anisotropic edge attention <code>α_uv</code> from node/edge features.
                 </Callout>
               </Fragment>
             </div>
@@ -747,10 +750,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                Gilmer et al. (ICML 2017) showed that nearly all modern GNNs share the exact same three-stage Message Passing Neural Network (MPNN) loop: construct a message per directed edge (u → v), aggregate incoming messages at destination v with a permutation-invariant operator, and update node v’s hidden state.
+                Gilmer et al. (ICML 2017) showed that nearly all modern GNNs share the exact same three-stage Message Passing Neural Network (MPNN) loop: <strong>MSG</strong> builds a vector along each edge <code>(u → v)</code>, <strong>AGG (⊕)</strong> pools incoming messages at destination <code>v</code> in an order-independent way, and <strong>UPD</strong> combines that summary with <code>v</code>’s previous state.
               </p>
               <p>
-                Trace the 4-node graph carefully: node 2 has self-loop degree 4, nodes 0 and 1 have degree 3, and leaf node 3 has degree 2. Even though node 3 starts at 0, one GCN step delivers 4/√8 ≈ 1.414 from node 2. Two layers let node 3 feel nodes 0 and 1 — expanding the receptive field by one hop per layer.
+                Trace the 4-node graph on the left panel by hand. Adding self-loops gives degrees <code>d̃ = [3, 3, 4, 2]</code>. At hub node 2 (<code>h₂⁽⁰⁾ = 4</code>), the GCN panel on the right multiplies each neighbor (including self) by <code>1/√(d̃_u · d̃₂)</code>: <code>2/√12 + 2/√12 + 4/√16 + 0/√8 = 2.155</code>. Compare that to GIN’s raw sum (<code>8.000</code>) and GraphSAGE’s neighbor-only mean (<code>1.333</code>, kept separate from self <code>h₂ = 4</code>). Meanwhile, leaf node 3 started at <code>0</code> yet pulls <code>4/√8 ≈ 1.414</code> from node 2 in just one hop!
               </p>
             </div>
           ),
@@ -768,6 +771,9 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
             'Kipf & Welling GCN is a 1st-order low-pass spectral filter on the symmetrically normalized graph Laplacian — cheap at O(|E|d + |V|d²), no eigendecomposition needed.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', padding: '0.45rem 0.7rem', borderRadius: 6, border: '1px solid var(--border-strong)' }}>
+                <strong>Symbol &amp; Shape Key:</strong> <strong>Degree matrix</strong> <code>D = diag(d₁,…,d_N) ∈ ℝ<sup>N×N</sup></code> with <code>d_i = Σ_j A_ij</code>; <strong>normalized Laplacian</strong> <code>ℒ = I_N − D⁻¹/²AD⁻¹/²</code> measures how strongly each node differs from its degree-normalized neighbors; layer state <code>H⁽ˡ⁾ ∈ ℝ<sup>N×d_in</sup></code> and weight <code>W⁽ˡ⁾ ∈ ℝ<sup>d_in×d_out</sup></code>.
+              </div>
               <Derivation
                 title="Deriving the GCN Layer from Graph Fourier Filtering"
                 revealAllByDefault={false}
@@ -804,10 +810,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                Walk through the renormalization trick: without adding self-loops inside D̃⁻¹/²ÂD̃⁻¹/², the operator I + D⁻¹/²AD⁻¹/² has largest eigenvalue 2, so stacking L layers multiplies norms by 2ᴸ. Replacing it with D̃⁻¹/²ÂD̃⁻¹/² guarantees spectral radius ≤ 1 and naturally mixes each node’s own feature with its neighbors.
+                Walk through the four derivation steps in order. Step 1 defines the symmetrically normalized graph Laplacian <code>ℒ = I_N − D⁻¹/²AD⁻¹/²</code>, whose eigenvectors act like sine/cosine frequencies on a graph and whose eigenvalues sit neatly in <code>[0, 2]</code>. Step 2 truncates a spectral graph filter to a <code>K=1</code> Chebyshev polynomial so you never pay <code>O(N³)</code> eigendecomposition — only 1-hop neighbor messages!
               </p>
               <p>
-                Notice also that GCN assumes the full graph adjacency Â fits in memory during training — making vanilla GCN inherently <strong>transductive</strong> unless paired with neighborhood sampling.
+                Step 3 ties <code>θ₀ = −θ₁</code> to cut parameters, leaving <code>I_N + D⁻¹/²AD⁻¹/²</code>, whose top eigenvalue hits <code>2</code> (causing exploding norms across depth). Step 4 applies Kipf &amp; Welling’s <strong>renormalization trick</strong>: fold the identity inside as self-loops <code>Â = A + I_N</code> and recompute degrees <code>D̃</code>, clamping eigenvalues inside <code>(−1, 1]</code>. Note that assuming the entire <code>Â</code> fits in memory makes vanilla GCN <strong>transductive</strong> unless paired with sampling.
               </p>
             </div>
           ),
@@ -864,8 +870,8 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
                 ]}
               />
               <Fragment index={1}>
-                <Callout kind="production" title="GraphSAGE Mini-Batch Sampling (Hamilton et al., NeurIPS 2017)">
-                  To train inductively on billion-edge social/e-commerce graphs, GraphSAGE samples a fixed fanout <code>S_l</code> of neighbors per hop (e.g., <code>S_1=25, S_2=10</code>) instead of expanding full adjacency rows — bounding per-node compute independent of hub degree.
+                <Callout kind="production" title="GraphSAGE (SAmple and aggreGatE — Hamilton et al., NeurIPS 2017)">
+                  Unlike transductive GCN, GraphSAGE learns <strong>inductive</strong> aggregator weights that generalize to unseen nodes. To train on billion-edge graphs, it samples a fixed fanout <code>S_l</code> of neighbors per hop (e.g., <code>S_1=25, S_2=10</code>) instead of expanding full adjacency rows — bounding per-node compute independent of hub degree.
                 </Callout>
               </Fragment>
             </div>
@@ -873,10 +879,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice the subtle performance optimization in line 13: for GCN, because the aggregation is linear, projecting nodes <code>h @ W_msg</code> <em>before</em> indexing <code>[src]</code> (when d_out ≤ d_in) avoids multiplying an E×d_in tensor! Similarly, on real PyG/DGL engines, fusing gather+multiply+scatter keeps edge-materialized memory minimal.
+                Walk through the five code steps of <code>mpnn_layer_scatter</code>. First, we unpack sparse node features <code>h: (N, d_in)</code> and COO edges <code>edge_index: (2, E)</code> — avoiding an <code>N×N</code> dense adjacency matrix that would OOM instantly at <code>N = 1M</code>. Second, <code>scatter_add_</code> computes in-degrees in one vectorized pass; notice <code>deg.clamp(min=1)</code> guards against isolated cold-start nodes that would otherwise divide by zero and inject silent <code>NaN</code>s across the whole batch.
               </p>
               <p>
-                Also pay attention to <code>deg.clamp(min=1)</code>: graphs in production routinely contain isolated cold-start users or disconnected molecules — forgetting that clamp yields silent <code>NaN</code> propagation across the entire batch!
+                In the GCN branch, applying <code>h @ W_msg</code> <em>before</em> indexing <code>[src]</code> (when <code>d_out ≤ d_in</code>) avoids multiplying a huge edge-materialized tensor. In GraphSAGE, separate <code>W_self</code> and <code>W_msg</code> matrices preserve each node’s own identity (great for heterophily and inductive generalization), while GIN drops degree normalization completely to keep multiset sums injective.
               </p>
             </div>
           ),
@@ -902,7 +908,7 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
                     display
                   />
                   <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
-                    Because <code>LeakyReLU</code> is strictly monotonic, adding constant <code>a₁ᵀWh_i</code> cannot swap which neighbor <code>j</code> ranks highest — softmax yields the same ordering for every query node <code>i</code>!
+                    <strong>GAT (Graph Attention Network):</strong> Projects <code>h_i, h_j ∈ ℝ<sup>d</sup></code> via <code>W ∈ ℝ<sup>d′×d</sup></code>, scores edge <code>(i,j)</code> with <code>a ∈ ℝ<sup>2d′</sup></code>, and normalizes weights via <code>α_ij = softmax<sub>j∈𝒩(i)</sub>(e(h_i, h_j))</code>. Because <code>LeakyReLU</code> is monotonic, adding constant <code>a₁ᵀWh_i</code> cannot swap which neighbor <code>j</code> ranks highest!
                   </div>
                 </div>
               </Fragment>
@@ -938,6 +944,9 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
             'Even at average degree d = 10, a 6-hop neighborhood hits 10⁶ nodes — driving both GPU OOM (neighbor explosion) and GraphSAGE fixed-fanout sampling.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', padding: '0.42rem 0.7rem', borderRadius: 6, border: '1px solid var(--border-strong)' }}>
+                <strong>Neighbor Explosion:</strong> In full-batch expansion without sampling, each node pulls <code>d_avg</code> neighbors per hop, so an <code>L</code>-layer mini-batch touches <code>O(d_avg<sup>L</sup>)</code> nodes — turning small-world graphs into instant VRAM OOMs.
+              </div>
               <MetricChart
                 title="Receptive Field Nodes Touched per Single Target Node (d_avg = 10, no cycle overlap)"
                 defaultScale="log"
@@ -977,7 +986,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                Unlike 1D sequences where a 6-layer conv sees a tiny window, graphs exhibit exponential frontier growth. Because of the "small-world" property (six degrees of separation), 5–6 hops touch almost the entire network. That creates <strong>two</strong> distinct crises: computationally, <em>neighbor explosion</em> blows up mini-batch VRAM; mathematically, <em>over-squashing</em> (Section 7.2.1) forces an exponential volume of messages through a fixed-width vector!
+                Scan the log-scale chart from top to bottom: even at a modest average degree <code>d_avg = 10</code>, 1 hop touches 10 nodes, 2 hops touch 100 (the classic GCN sweet spot), 4 hops hit 10,000, and 6 hops explode to <strong>1,000,000 nodes</strong> for a single training target! That exponential fanout creates two distinct crises: computationally, <em>neighbor explosion</em> exhausts GPU VRAM; mathematically, <em>over-squashing</em> (Section 7.2.1) forces all those distant messages through one fixed-width node vector.
+              </p>
+              <p>
+                Use the three cards underneath as your quick engineering guide: pick <strong>GCN</strong> for small, smooth homophilous graphs; <strong>GraphSAGE</strong> (with fixed fanout sampling and separate ego/neighbor weights) for billion-edge or heterophilous graphs; and <strong>GATv2</strong> when noisy edges require query-adaptive filtering and you can afford <code>O(|E|·H)</code> attention memory.
               </p>
             </div>
           ),
@@ -1065,7 +1077,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice the direct bridge to Chapter 6: Graphormer adapts T5’s relative positional bias from 1D token distance <code>|i - j|</code> to graph shortest-path distance <code>SPD(v_i, v_j)</code>. GraphGPS (NeurIPS 2022) generalizes this into a clean modular recipe separating (1) Positional/Structural Encodings (PE/SE), (2) a Local MPNN branch (preserving exact bond chemistry and edge features), and (3) a Global Attention branch (bypassing long-range bottlenecks in 1 hop).
+                Trace the <strong>GraphGPS</strong> (General, Powerful, Scalable Graph Transformer) block diagram from left to right. Input node features <code>h_v⁽ˡ⁾</code> are first concatenated with positional/structural encodings (<code>PE/SE</code>, such as <code>LapPE</code> or <code>RWSE</code> — defined on the very next slide) so the model knows where nodes sit globally. Next, the tensor splits into <em>two parallel branches</em>: a sparse local MPNN (<code>GINE</code> or <code>PNA</code>, cost <code>O(|E|·d)</code>) that captures exact 1-hop bond attributes, and a global attention branch (dense <code>O(N²)</code> or sparse <code>Exphormer</code>) that connects distant nodes in a single hop.
+              </p>
+              <p>
+                Both branches merge via sum, residual skip, LayerNorm, and an FFN. Contrast that with <strong>Graphormer</strong> below: it adapts Chapter 6’s T5 relative distance bias from 1D token offset <code>|i − j|</code> to graph shortest-path distance <code>SPD(v_i, v_j)</code>, which shines on small molecules (<code>N ≈ 30–100</code>) but hits the <code>O(N²)</code> VRAM wall on large networks.
               </p>
             </div>
           ),
@@ -1183,7 +1198,7 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
               />
               <Fragment index={1}>
                 <Callout kind="research" title="Why Expanders Beat Naive k-Hop Sparse Attention">
-                  Random local masks stay trapped inside disconnected communities. An expander graph guarantees that <em>every</em> subset S with |S| ≤ N/2 has Ω(|S|) crossing edges — directly maximizing the Cheeger constant and destroying over-squashing bottlenecks in O(N) edges.
+                  Random local masks stay trapped inside disconnected communities. An expander graph guarantees that <em>every</em> subset <code>S</code> with <code>|S| ≤ N/2</code> has <code>Ω(|S|)</code> crossing edges — maximizing the <strong>Cheeger constant</strong> <code>h(G) = min |∂S|/|S|</code> (the bottleneck ratio of boundary edges to subset size) and destroying over-squashing choke points in <code>O(N)</code> edges.
                 </Callout>
               </Fragment>
             </div>
@@ -1191,7 +1206,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
           notes: (
             <div>
               <p>
-                Think of Exphormer as the BigBird/Longformer equivalent for arbitrary graphs — except instead of sliding windows + strided hops, graphs lack 1D ordering, so Exphormer uses an <strong>expander graph</strong>. By adding only a constant number of expander edges per node (plus a few virtual hub nodes), every pair of nodes is reachable in O(log N) hops with zero structural choke points, and the sparse attention matrix executes in O(N + E) time and memory.
+                Read the three architecture cards as the ingredients summed into Exphormer’s sparse attention graph: (1) original graph edges <code>E</code> keep exact local chemistry and adjacency, (2) a handful of virtual hub nodes <code>V_g</code> act as global scratchpad registers connected to every node in <code>O(r·N)</code>, and (3) a constant-degree random <strong>expander graph</strong> (<code>d ≈ 3–6</code> edges per node) guarantees <code>O(log N)</code> diameter across the entire network.
+              </p>
+              <p>
+                Now compare the log-scale chart at <code>N = 50,000</code> nodes: dense Graphormer explodes to <code>2.5 × 10⁹</code> token pairs (instant OOM), whereas Exphormer computes only <code>6.0 × 10⁵</code> pairs — over <strong>4,100× fewer</strong> edges! That keeps spectral expansion comparable to a complete graph while running comfortably on a single GPU.
               </p>
             </div>
           ),

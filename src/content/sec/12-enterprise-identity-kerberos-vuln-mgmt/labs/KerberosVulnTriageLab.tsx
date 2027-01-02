@@ -77,25 +77,25 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. TGS-REQ RC4',
         subtitle: 'Any domain user',
-        detail: 'Requests SPN ticket encrypted RC4',
+        detail: 'Asks for RC4 SPN ticket',
         tone: 'warn',
       },
       {
         title: '2. Offline Crack',
         subtitle: 'hashcat -m 13100',
-        detail: 'Recovers svc_sql key offline',
+        detail: 'Cracks svc_sql offline',
         tone: 'danger',
       },
       {
         title: '3. Delegation Pivot',
         subtitle: 'Unconstrained host',
-        detail: 'Server caches Tier-0 caller TGT',
+        detail: 'Caches Tier-0 TGT in RAM',
         tone: 'danger',
       },
       {
         title: '4. Domain Admin',
         subtitle: 'Pass-the-Ticket',
-        detail: 'Extracts DA TGT from LSASS RAM',
+        detail: 'Steals DA TGT from LSASS',
         tone: 'danger',
       },
     ],
@@ -129,25 +129,25 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. CSR Submitted',
         subtitle: 'SAN=Administrator',
-        detail: 'Low-priv user requests forged SAN',
+        detail: 'Requests forged SAN',
         tone: 'warn',
       },
       {
         title: '2. Template Gate',
         subtitle: 'Flag Disabled',
-        detail: 'CA ignores user-supplied SAN',
+        detail: 'CA ignores user SAN',
         tone: 'ok',
       },
       {
         title: '3. ESC8 Check',
         subtitle: 'HTTPS + EPA only',
-        detail: 'NTLM HTTP relay to CA blocked',
+        detail: 'HTTP NTLM relay blocked',
         tone: 'ok',
       },
       {
         title: '4. PKINIT Safe',
         subtitle: 'Bound to requester',
-        detail: 'Cert maps only to caller SID',
+        detail: 'Cert maps to caller SID',
         tone: 'ok',
       },
     ],
@@ -181,25 +181,25 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. OIDC Token',
         subtitle: 'id-token: write',
-        detail: 'CI presents signed short-lived JWT',
+        detail: 'CI sends signed JWT',
         tone: 'accent',
       },
       {
         title: '2. Claim Verify',
         subtitle: 'repo + branch pin',
-        detail: 'Vault checks OIDC sub & audience',
+        detail: 'Vault checks sub & aud',
         tone: 'ok',
       },
       {
         title: '3. Dynamic Role',
         subtitle: 'CREATE ROLE ... 15m',
-        detail: 'Unique DB creds minted per run',
+        detail: 'Unique 15m DB creds',
         tone: 'ok',
       },
       {
         title: '4. Auto-Revoke',
         subtitle: 'Lease expired',
-        detail: 'Leaked log creds already invalid',
+        detail: 'Leaked log now invalid',
         tone: 'ok',
       },
     ],
@@ -233,25 +233,25 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Scanner Flood',
         subtitle: '1,400 CVEs >= 7.0',
-        detail: 'Raw CVSS alone creates alert fatigue',
+        detail: 'Raw CVSS floods backlog',
         tone: 'warn',
       },
       {
         title: '2. KEV + EPSS Join',
         subtitle: 'CVE-B: KEV + 94%',
-        detail: 'Active in-wild exploitation confirmed',
+        detail: 'Live exploit confirmed',
         tone: 'accent',
       },
       {
         title: '3. Reachability',
         subtitle: 'Edge ingress live',
-        detail: 'CVE-A dead code; CVE-B reachable',
+        detail: 'CVE-A dead; CVE-B live',
         tone: 'ok',
       },
       {
         title: '4. SLO Execution',
         subtitle: 'CVE-B patched <48h',
-        detail: 'Engineering focuses on real exploit risk',
+        detail: 'Real risk fixed in <48h',
         tone: 'ok',
       },
     ],
@@ -385,6 +385,18 @@ export function KerberosVulnTriageLab() {
       }
     >
       <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <div
+          className="panel-box"
+          style={{
+            padding: '0.45rem 0.7rem',
+            fontSize: '0.73rem',
+            color: 'var(--text-secondary)',
+            lineHeight: 1.45,
+          }}
+        >
+          <strong>POE Method:</strong> At <strong>Step 1 (Predict)</strong>, choose an outcome below <em>before</em> advancing to Observe and Explain. Quick key: <strong>SPN</strong> = service name · <strong>TGT</strong> = KDC day pass · <strong>SAN</strong> = cert identity field · <strong>EPA</strong> = TLS channel binding · <strong>OIDC</strong> = signed CI JWT · <strong>TTL</strong> = lease lifetime · <strong>EPSS</strong> = 30-day exploit probability · <strong>KEV</strong> = known exploited list.
+        </div>
+
         <div
           style={{
             display: 'flex',
@@ -567,7 +579,7 @@ export function KerberosVulnTriageLab() {
                     fill="var(--bg-elevated)"
                     stroke="var(--border)"
                   />
-                  <text x={x + w / 2} y="116" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+                  <text x={x + w / 2} y="116" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
                     {stage.detail}
                   </text>
                 </g>

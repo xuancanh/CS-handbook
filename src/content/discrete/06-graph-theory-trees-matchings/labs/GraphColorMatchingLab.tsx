@@ -67,9 +67,9 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
     mode: 'coloring',
     title: '5-Cycle (C₅) Register Interference & Bipartite Test',
     shortLabel: '1. Odd Cycle C₅ (Coloring)',
-    graphMeta: '|V| = 5, |E| = 5, Δ(G) = 2 (Odd Cycle)',
+    graphMeta: '|V| = 5 nodes, |E| = 5 edges, max degree Δ(G) = 2',
     questionStem:
-      'Starting a Breadth-First Search (BFS) 2-coloring at v₁ = Blue and alternating colors around the 5-cycle C₅, what is the true chromatic number χ(C₅)?',
+      'Starting a Breadth-First Search (BFS) 2-coloring at v₁ = Blue and alternating colors around the 5-cycle C₅, what is the fewest colors needed (chromatic number χ(C₅))?',
     options: [
       { id: 'chi-3', label: 'χ(C₅) = 3 (Odd Cycle Breaks 2-Coloring)' },
       { id: 'chi-4', label: 'χ(C₅) = 4 (Needs 4 Registers)' },
@@ -100,10 +100,10 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
           { text: 'Graph: C₅ (cycle of length 5)', tone: 'neutral' },
           { text: 'Max degree Δ(G) = 2', tone: 'neutral' },
           { text: 'Goal: Assign proper colors', tone: 'accent' },
-          { text: 'No adjacent nodes share a color', tone: 'accent' },
+          { text: 'Neighbors cannot share a color', tone: 'accent' },
         ],
         summary:
-          'Inspect the 5-cycle C₅ (maximum degree Δ = 2). Predict whether 2 colors suffice or how many colors are forced when the odd loop closes.',
+          'Inspect the 5-cycle C₅ (every node has degree 2, so max degree Δ = 2). Predict whether 2 colors suffice or how many colors are forced when the odd loop closes.',
       },
       {
         nodeTones: { v1: 'blue', v2: 'teal', v3: 'blue', v4: 'teal', v5: 'uncolored' },
@@ -125,13 +125,13 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         edgeStates: { e12: 'dim', e23: 'dim', e34: 'dim', e45: 'conflict', e51: 'conflict' },
         sidebarTitle: 'Odd-Cycle Conflict at v₅',
         sidebarLines: [
-          { text: 'N(v₅) = {v₄, v₁}', tone: 'warn' },
+          { text: 'Neighbors of v₅: {v₄, v₁}', tone: 'warn' },
           { text: 'v₄ uses C2 (Teal)', tone: 'danger' },
           { text: 'v₁ uses C1 (Blue)', tone: 'danger' },
-          { text: '0 of 2 colors available for v₅!', tone: 'danger' },
+          { text: '0 of 2 colors left for v₅!', tone: 'danger' },
         ],
         summary:
-          'Conflict! Because 5 is odd, v₅ touches BOTH C1 (at v₁) and C2 (at v₄). By the Bipartite Characterization Theorem, an odd cycle can never be 2-colored.',
+          'Conflict! Because 5 is odd, v₅ touches BOTH C1 (at v₁) and C2 (at v₄). No odd cycle can ever be properly 2-colored, so C₅ is not bipartite.',
       },
       {
         nodeTones: { v1: 'blue', v2: 'teal', v3: 'blue', v4: 'teal', v5: 'amber' },
@@ -148,7 +148,7 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
           'χ(C₅) = 3! Odd cycles and complete graphs Kₙ are the ONLY two connected exceptions to Brooks’ Theorem where χ(G) = Δ(G) + 1 instead of ≤ Δ(G).',
       },
     ],
-    verdictDetail: 'χ(C₅) = 3 (Non-Bipartite Odd Cycle; Brooks’ Theorem exception Δ + 1 = 3)',
+    verdictDetail: 'χ(C₅) = 3 (Non-Bipartite Odd Cycle; Brooks’ Theorem exception max degree Δ + 1 = 3)',
   },
 
   'k4-planar-kempe': {
@@ -156,11 +156,11 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
     mode: 'coloring',
     title: 'Planar K₄ Embedding & Tight 4-Color Bound',
     shortLabel: '2. Planar K₄ (4-Color Bound)',
-    graphMeta: '|V| = 4, |E| = 6, |F| = 4 (V − E + F = 2)',
+    graphMeta: 'V = 4 nodes, E = 6 edges, F = 4 faces (V − E + F = 2)',
     questionStem:
-      'This complete graph K₄ is embedded in the plane with zero crossing edges (planar). Predict its minimum chromatic number χ(K₄):',
+      'This complete graph K₄ is drawn flat with zero crossing edges (planar). Predict the minimum number of colors needed (chromatic number χ(K₄)):',
     options: [
-      { id: 'chi-3', label: 'χ(K₄) = 3 (Kempe Swap Frees Color)' },
+      { id: 'chi-3', label: 'χ(K₄) = 3 (Color Swap Frees a Color)' },
       { id: 'chi-4', label: 'χ(K₄) = 4 (Tight 4-Color Theorem Bound)' },
       { id: 'perfect-match', label: 'χ(K₄) = 2 (Euler Bound Allows 2)' },
     ],
@@ -192,7 +192,7 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
           { text: 'Every node touches all others', tone: 'accent' },
         ],
         summary:
-          'K₄ is planar (0 crossings, V − E + F = 2) and satisfies E = 6 ≤ 3V − 6 = 6. Predict the minimum number of colors needed to properly color K₄.',
+          'K₄ is planar (0 crossings, V − E + F = 2) and sits right on Euler’s cap E = 6 ≤ 3V − 6 = 6. Predict the minimum number of colors needed to properly color K₄.',
       },
       {
         nodeTones: { v1: 'blue', v2: 'teal', v3: 'amber', v4: 'uncolored' },
@@ -203,10 +203,10 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
           { text: 'v₁ ← C1 (Blue)', tone: 'accent' },
           { text: 'v₂ ← C2 (Teal)', tone: 'ok' },
           { text: 'v₃ ← C3 (Amber)', tone: 'warn' },
-          { text: 'Triangle forces 3 distinct colors', tone: 'neutral' },
+          { text: 'Triangle forces 3 colors', tone: 'neutral' },
         ],
         summary:
-          'The outer 3-clique {v₁, v₂, v₃} forces 3 distinct colors {C1, C2, C3}. Now only center vertex v₄ remains uncolored.',
+          'The outer triangle (3-clique {v₁, v₂, v₃}) forces 3 distinct colors {C1, C2, C3}. Now only center vertex v₄ remains uncolored.',
       },
       {
         nodeTones: { v1: 'blue', v2: 'teal', v3: 'amber', v4: 'exposed' },
@@ -214,13 +214,13 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         edgeStates: { e12: 'dim', e23: 'dim', e31: 'dim', e14: 'conflict', e24: 'conflict', e34: 'conflict' },
         sidebarTitle: 'All 3 Colors Blocked at v₄',
         sidebarLines: [
-          { text: 'N(v₄) = {v₁(C1), v₂(C2), v₃(C3)}', tone: 'danger' },
+          { text: 'v₄ touches C1, C2, and C3', tone: 'danger' },
           { text: 'Try Kempe C1↔C2 swap on v₁?', tone: 'warn' },
-          { text: 'v₁—v₂ edge flips v₁=C2, v₂=C1', tone: 'warn' },
-          { text: '{C1,C2,C3} all still hit v₄!', tone: 'danger' },
+          { text: 'Edge v₁—v₂ swaps both colors', tone: 'warn' },
+          { text: '{C1,C2,C3} still all hit v₄!', tone: 'danger' },
         ],
         summary:
-          'Even a Kempe-chain swap cannot free a color for v₄ because v₁, v₂, and v₃ are pairwise adjacent—swapping any two colors leaves all three present in N(v₄).',
+          'Even swapping two colors along a Kempe chain cannot free a color for v₄ because v₁, v₂, and v₃ are all wired to each other—swapping any two colors leaves all three present around v₄.',
       },
       {
         nodeTones: { v1: 'blue', v2: 'teal', v3: 'amber', v4: 'purple' },
@@ -229,15 +229,15 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         sidebarTitle: 'Verdict: χ(K₄) = 4 (Tight)',
         sidebarLines: [
           { text: 'Assign v₄ ← Color 4 (Purple)', tone: 'ok' },
-          { text: 'Clique bound: χ(G) ≥ ω(G) = 4', tone: 'ok' },
+          { text: 'Max clique: χ(G) ≥ ω(G) = 4', tone: 'ok' },
           { text: '4-Color Theorem: χ(G) ≤ 4', tone: 'ok' },
           { text: 'Bound χ ≤ 4 is exact & tight!', tone: 'accent' },
         ],
         summary:
-          'χ(K₄) = 4! Because K₄ is a 4-clique (ω = 4) and is planar, it proves the 4-Color Theorem bound χ(G) ≤ 4 cannot be lowered to 3.',
+          'χ(K₄) = 4! Because K₄ is a 4-clique (max clique ω = 4) and is planar, it proves the 4-Color Theorem bound χ(G) ≤ 4 cannot be lowered to 3.',
       },
     ],
-    verdictDetail: 'χ(K₄) = 4 — Clique lower bound ω(K₄) = 4 matches Appel–Haken 4-Color upper bound',
+    verdictDetail: 'χ(K₄) = 4 — Clique lower bound ω(K₄) = 4 matches the 4-Color Theorem upper bound',
   },
 
   'hall-augment': {
@@ -245,13 +245,13 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
     mode: 'matching',
     title: 'Bipartite Task Assignment: Greedy Stall → Augmenting Path',
     shortLabel: '3. Augmenting Path (Match = 3)',
-    graphMeta: 'Bipartite G = (L ∪ R, E), |L| = 3, |R| = 3',
+    graphMeta: 'Bipartite graph: |L| = 3 workers, |R| = 3 tasks',
     questionStem:
-      'Greedy matching paired u₁—w₁ and u₃—w₂, stranding worker u₂ (who only qualifies for w₁). Does a perfect matching of size 3 exist?',
+      'Greedy matching M₀ paired u₁—w₁ and u₃—w₂, stranding worker u₂ (who only qualifies for w₁). Does a perfect matching of size 3 exist?',
     options: [
-      { id: 'perfect-match', label: 'Yes: |M| = 3 via Berge Augmenting Path' },
-      { id: 'hall-fail', label: 'No: Hall Obstruction |N(S)| < |S|' },
-      { id: 'chi-3', label: 'No: Greedy Maximal Matching Is Optimal' },
+      { id: 'perfect-match', label: 'Yes: |M| = 3 via Augmenting Path' },
+      { id: 'hall-fail', label: 'No: Hall Violation |N(S)| < |S|' },
+      { id: 'chi-3', label: 'No: Greedy Matching Is Already Best' },
     ],
     truth: 'perfect-match',
     nodes: [
@@ -276,13 +276,13 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         edgeStates: { u1w1: 'matched', u1w2: 'normal', u2w1: 'normal', u3w2: 'matched', u3w3: 'normal' },
         sidebarTitle: 'Step 0: Greedy M₀ (Size 2)',
         sidebarLines: [
-          { text: 'M₀ = {(u₁, w₁), (u₃, w₂)}', tone: 'neutral' },
-          { text: 'Exposed: u₂ ∈ L, w₃ ∈ R', tone: 'warn' },
-          { text: 'u₂ only has edge (u₂, w₁)', tone: 'warn' },
-          { text: 'Is |M₀| = 2 maximum, or 3?', tone: 'accent' },
+          { text: 'M₀ = {(u₁,w₁), (u₃,w₂)}', tone: 'neutral' },
+          { text: 'Unmatched: u₂ ∈ L, w₃ ∈ R', tone: 'warn' },
+          { text: 'u₂ only links to busy task w₁', tone: 'warn' },
+          { text: 'Can we re-assign to hit size 3?', tone: 'accent' },
         ],
         summary:
-          'Greedy matching M₀ = {(u₁,w₁), (u₃,w₂)} leaves u₂ and w₃ unmatched. Notice u₂ only connects to w₁, which is already taken! Predict if size 3 is reachable.',
+          'Greedy matching M₀ = {(u₁,w₁), (u₃,w₂)} leaves u₂ and w₃ unmatched (FREE). Notice u₂ only connects to w₁, which is already taken! Predict whether a size-3 matching exists.',
       },
       {
         nodeTones: { u1: 'witness', u2: 'witness', u3: 'matched', w1: 'witness', w2: 'witness', w3: 'exposed' },
@@ -290,15 +290,15 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         edgeStates: { u1w1: 'matched', u1w2: 'normal', u2w1: 'normal', u3w2: 'matched', u3w3: 'normal' },
         hallSet: ['u1', 'u2'],
         hallNeighbors: ['w1', 'w2'],
-        sidebarTitle: 'Hall Condition Check ∀S ⊆ L',
+        sidebarTitle: 'Hall Check: Every S ⊆ L',
         sidebarLines: [
-          { text: 'S = {u₂}: |N(S)| = |{w₁}| = 1 ≥ 1', tone: 'ok' },
-          { text: 'S = {u₁,u₂}: |N(S)| = |{w₁,w₂}| = 2', tone: 'ok' },
-          { text: 'S = L: |N(L)| = 3 ≥ 3', tone: 'ok' },
-          { text: 'Hall holds → Perfect M exists!', tone: 'ok' },
+          { text: 'S={u₂}: N(S)={w₁} (1 ≥ 1 ok)', tone: 'ok' },
+          { text: 'S={u₁,u₂}: N(S)={w₁,w₂} (2 ≥ 2)', tone: 'ok' },
+          { text: 'S=L: N(L)={w₁,w₂,w₃} (3 ≥ 3)', tone: 'ok' },
+          { text: 'Hall holds → perfect M exists!', tone: 'ok' },
         ],
         summary:
-          'Every subset S ⊆ L satisfies Hall’s Condition |N(S)| ≥ |S| (for example, S = {u₁, u₂} has 2 neighbors {w₁, w₂}). Thus a perfect matching MUST exist!',
+          'Every subset S of workers has at least |S| eligible tasks in its neighborhood N(S) (for example, S = {u₁, u₂} reaches {w₁, w₂}). By Hall’s Theorem, a perfect matching MUST exist!',
       },
       {
         nodeTones: { u1: 'blue', u2: 'amber', u3: 'blue', w1: 'blue', w2: 'blue', w3: 'amber' },
@@ -306,27 +306,27 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         edgeStates: { u1w1: 'augment', u1w2: 'augment', u2w1: 'augment', u3w2: 'augment', u3w3: 'augment' },
         sidebarTitle: 'Berge Augmenting Path P',
         sidebarLines: [
-          { text: 'Start at exposed u₂', tone: 'warn' },
+          { text: 'Start at unmatched u₂', tone: 'warn' },
           { text: 'u₂ —(free)— w₁ —(M₀)— u₁', tone: 'accent' },
           { text: 'u₁ —(free)— w₂ —(M₀)— u₃', tone: 'accent' },
-          { text: 'u₃ —(free)— w₃ (exposed!)', tone: 'ok' },
+          { text: 'u₃ —(free)— w₃ (unmatched!)', tone: 'ok' },
         ],
         summary:
-          'Alternating BFS finds the 5-edge Berge augmenting path P: u₂ → w₁ → u₁ → w₂ → u₃ → w₃, alternating non-matching and matching edges between two exposed endpoints.',
+          'Alternating BFS finds the 5-edge Berge augmenting path P: u₂ → w₁ → u₁ → w₂ → u₃ → w₃, alternating unused (free) and currently matched (M₀) edges between two unmatched endpoints.',
       },
       {
         nodeTones: { u1: 'matched', u2: 'matched', u3: 'matched', w1: 'matched', w2: 'matched', w3: 'matched' },
-        nodeTag: { u1: 'w₂', u2: 'w₁', u3: 'w₃', w1: 'u₂', w2: 'u₁', w3: 'u₃' },
+        nodeTag: { u1: '→ w₂', u2: '→ w₁', u3: '→ w₃', w1: '← u₂', w2: '← u₁', w3: '← u₃' },
         edgeStates: { u1w1: 'dim', u1w2: 'matched', u2w1: 'matched', u3w2: 'dim', u3w3: 'matched' },
         sidebarTitle: 'Verdict: M′ = M₀ ⊕ P (|M′| = 3)',
         sidebarLines: [
-          { text: 'Flip edges along P (XOR)', tone: 'accent' },
+          { text: 'XOR flip edges along path P', tone: 'accent' },
           { text: 'Drop (u₁,w₁), (u₃,w₂)', tone: 'neutral' },
           { text: 'Add (u₂,w₁), (u₁,w₂), (u₃,w₃)', tone: 'ok' },
-          { text: 'Perfect Matching |M′| = 3!', tone: 'ok' },
+          { text: 'Perfect matching |M′| = 3!', tone: 'ok' },
         ],
         summary:
-          'Symmetric difference M′ = M₀ ⊕ P flips 2 matched edges out and 3 free edges in, yielding the perfect matching {(u₂,w₁), (u₁,w₂), (u₃,w₃)} of size 3.',
+          'Taking the symmetric difference (XOR flip) M′ = M₀ ⊕ P drops 2 old edges and adds 3 new edges, yielding the perfect matching {(u₂,w₁), (u₁,w₂), (u₃,w₃)} of size 3.',
       },
     ],
     verdictDetail: 'Perfect Matching |M′| = 3 — Found via Berge augmenting path u₂–w₁–u₁–w₂–u₃–w₃',
@@ -337,12 +337,12 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
     mode: 'matching',
     title: 'Hall’s Bottleneck & König Min–Max Certificate',
     shortLabel: '4. Hall Failure & König Cut',
-    graphMeta: 'Bipartite G = (L ∪ R, E), |L| = 4, |R| = 4',
+    graphMeta: 'Bipartite graph: |L| = 4 workers, |R| = 4 tasks',
     questionStem:
-      'Workers {u₁, u₂, u₃} qualify ONLY for {w₁, w₂}, while u₄ qualifies for {w₃, w₄}. Predict the maximum matching size ν(G) and certificate:',
+      'Workers {u₁, u₂, u₃} qualify ONLY for tasks {w₁, w₂}, while u₄ qualifies for {w₃, w₄}. Predict the max matching size ν(G) and its proof certificate:',
     options: [
       { id: 'perfect-match', label: 'Perfect Matching |M| = 4 Exists' },
-      { id: 'hall-fail', label: 'Max |M| = 3: Hall Violation |N(S)| = 2 < |S| = 3' },
+      { id: 'hall-fail', label: 'Max |M| = 3: Hall Fail |N(S)| = 2 < |S| = 3' },
       { id: 'chi-4', label: 'Max |M| = 2: Only 2 Tasks Can Match' },
     ],
     truth: 'hall-fail',
@@ -380,12 +380,12 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         sidebarTitle: 'Step 0: Inspect Qualification Graph',
         sidebarLines: [
           { text: '|L| = 4 workers, |R| = 4 tasks', tone: 'neutral' },
-          { text: 'Every node has degree 2!', tone: 'neutral' },
-          { text: 'Does regular-looking deg = 2', tone: 'accent' },
-          { text: 'guarantee a size-4 matching?', tone: 'accent' },
+          { text: 'L degrees all = 2 (R: 3,3,1,1!)', tone: 'warn' },
+          { text: 'Not truly 2-regular on both', tone: 'accent' },
+          { text: 'Can all 4 workers get a task?', tone: 'accent' },
         ],
         summary:
-          'Every vertex in L has degree 2! Yet the edges are split into two disconnected components: K₃,₂ on {u₁,u₂,u₃}×{w₁,w₂} and K₁,₂ on {u₄}×{w₃,w₄}. Predict ν(G).',
+          'Every worker in L has degree 2, yet the right side R has uneven degrees (w₁, w₂ have deg 3; w₃, w₄ have deg 1). Two disconnected islands form—predict the maximum matching size ν(G).',
       },
       {
         nodeTones: {
@@ -399,20 +399,20 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         },
         sidebarTitle: 'Matching M of Size 3',
         sidebarLines: [
-          { text: 'M = {(u₁,w₁), (u₂,w₂), (u₄,w₃)}', tone: 'ok' },
-          { text: 'Exposed: u₃ ∈ L and w₄ ∈ R', tone: 'warn' },
-          { text: 'Search for augmenting path', tone: 'accent' },
-          { text: 'from exposed u₃...', tone: 'accent' },
+          { text: 'M = {(u₁,w₁),(u₂,w₂),(u₄,w₃)}', tone: 'ok' },
+          { text: 'Unmatched: u₃ ∈ L and w₄ ∈ R', tone: 'warn' },
+          { text: 'Run alternating BFS from u₃', tone: 'accent' },
+          { text: 'to see if w₄ is reachable...', tone: 'accent' },
         ],
         summary:
-          'We easily match 3 pairs: (u₁,w₁), (u₂,w₂), and (u₄,w₃), leaving u₃ and w₄ exposed. Let us run alternating BFS from u₃ to see if w₄ is reachable.',
+          'We easily match 3 pairs: (u₁,w₁), (u₂,w₂), and (u₄,w₃), leaving u₃ and w₄ unmatched (FREE). Let us run alternating BFS from u₃ to test whether w₄ is reachable.',
       },
       {
         nodeTones: {
           u1: 'witness', u2: 'witness', u3: 'witness', u4: 'matched',
           w1: 'exposed', w2: 'exposed', w3: 'matched', w4: 'dim',
         },
-        nodeTag: { u1: 'S', u2: 'S', u3: 'S', u4: 'M', w1: 'N(S)', w2: 'N(S)', w3: 'M', w4: 'UNREACH' },
+        nodeTag: { u1: 'S', u2: 'S', u3: 'S', u4: 'M', w1: 'N(S)', w2: 'N(S)', w3: 'M', w4: 'NO PATH' },
         edgeStates: {
           u1w1: 'conflict', u1w2: 'conflict', u2w1: 'conflict', u2w2: 'conflict',
           u3w1: 'conflict', u3w2: 'conflict', u4w3: 'matched', u4w4: 'dim',
@@ -421,13 +421,13 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
         hallNeighbors: ['w1', 'w2'],
         sidebarTitle: 'Hall Obstruction Witness S',
         sidebarLines: [
-          { text: 'Alternating tree from u₃ halts:', tone: 'danger' },
-          { text: 'S = {u₁, u₂, u₃} ⇒ |S| = 3', tone: 'danger' },
-          { text: 'N(S) = {w₁, w₂} ⇒ |N(S)| = 2', tone: 'danger' },
-          { text: 'Deficiency |S| − |N(S)| = 1', tone: 'warn' },
+          { text: 'BFS from u₃ halts inside island:', tone: 'danger' },
+          { text: 'S = {u₁, u₂, u₃} → |S| = 3', tone: 'danger' },
+          { text: 'N(S) = {w₁, w₂} → |N(S)| = 2', tone: 'danger' },
+          { text: 'Shortfall |S| − |N(S)| = 1', tone: 'warn' },
         ],
         summary:
-          'Alternating BFS from u₃ visits only S = {u₁, u₂, u₃} and N(S) = {w₁, w₂}, never reaching w₄! By Pigeonhole Principle, 3 workers cannot squeeze into 2 tasks.',
+          'Alternating BFS from u₃ visits only S = {u₁, u₂, u₃} and their eligible tasks N(S) = {w₁, w₂}, never reaching w₄! By the Pigeonhole Principle, 3 workers cannot fit into 2 tasks.',
       },
       {
         nodeTones: {
@@ -439,15 +439,15 @@ const PRESETS: Record<PresetId, GraphLabPreset> = {
           u1w1: 'matched', u1w2: 'dim', u2w1: 'dim', u2w2: 'matched',
           u3w1: 'dim', u3w2: 'dim', u4w3: 'matched', u4w4: 'dim',
         },
-        sidebarTitle: 'König Certificate: ν(G) = τ(G) = 3',
+        sidebarTitle: 'König Proof: ν(G) = τ(G) = 3',
         sidebarLines: [
-          { text: 'Max Matching ν(G) = 3', tone: 'ok' },
-          { text: 'Min Vertex Cover C = {w₁,w₂,u₄}', tone: 'accent' },
+          { text: 'Max matching size ν(G) = 3', tone: 'ok' },
+          { text: 'Min cover C = {w₁, w₂, u₄}', tone: 'accent' },
           { text: 'Every edge hits C and |C| = 3', tone: 'ok' },
-          { text: 'Hall + König prove optimality!', tone: 'ok' },
+          { text: 'No size-4 matching can exist!', tone: 'ok' },
         ],
         summary:
-          'Optimal at |M| = 3! The purple Minimum Vertex Cover C = {w₁, w₂, u₄} touches every single edge with |C| = 3 = |M|, certifying via König’s Theorem that no size-4 matching exists.',
+          'Optimal at |M| = 3! The purple Minimum Vertex Cover C = {w₁, w₂, u₄} touches every single edge with |C| = 3 = |M|, certifying via König’s Theorem (ν(G) = τ(G)) that no size-4 matching exists.',
       },
     ],
     verdictDetail: 'Max Matching ν(G) = 3 — Certified by Hall Set |N(S)|=2 < |S|=3 and König Cover C={w₁,w₂,u₄}',
@@ -527,8 +527,8 @@ export function GraphColorMatchingLab() {
 
   return (
     <CustomLab
-      title="Interactive Graph Coloring & Bipartite Matching Lab (POE)"
-      badge="Graph & Matching · POE"
+      title="Interactive Graph Coloring & Bipartite Matching Lab (Predict → Observe → Explain)"
+      badge="Coloring & Matching"
       actions={
         <>
           <button
@@ -594,7 +594,7 @@ export function GraphColorMatchingLab() {
           </div>
         </div>
 
-        {/* POE Prediction Prompt directly ABOVE Predict: buttons */}
+        {/* Prediction Prompt directly ABOVE Predict: buttons */}
         <div
           className="panel-box"
           style={{
@@ -795,16 +795,16 @@ export function GraphColorMatchingLab() {
               const c = nodeColors(tone);
               const tag = snap.nodeTag[node.id] ?? '';
               const r = preset.nodes.length > 6 ? 17 : 20;
-              // Keep pill badge clear of node circle, partition halos, and container borders
+              // Keep 64px pill badge clear of node circle, partition halos (104/404), and borders (12/500)
               const badgeOnLeft = node.side === 'L' || node.x < 180;
               const badgeX =
                 node.side === 'L'
-                  ? 62
+                  ? 60
                   : node.side === 'R'
-                  ? 444
+                  ? 448
                   : badgeOnLeft
-                  ? node.x - r - 30
-                  : node.x + r + 30;
+                  ? Math.max(52, node.x - r - 38)
+                  : Math.min(456, node.x + r + 38);
 
               return (
                 <g key={node.id} className="gcm-anim-target">
@@ -831,9 +831,9 @@ export function GraphColorMatchingLab() {
                   {tag && (
                     <g>
                       <rect
-                        x={badgeX - 24}
+                        x={badgeX - 32}
                         y={node.y - 10}
-                        width="48"
+                        width="64"
                         height="20"
                         rx="5"
                         fill="var(--bg-elevated)"
@@ -844,7 +844,7 @@ export function GraphColorMatchingLab() {
                         x={badgeX}
                         y={node.y + 3.5}
                         textAnchor="middle"
-                        fontSize="9.5"
+                        fontSize="9.2"
                         fontWeight="700"
                         fontFamily="var(--font-mono)"
                         fill={c.text}
@@ -852,6 +852,18 @@ export function GraphColorMatchingLab() {
                         {tag}
                       </text>
                     </g>
+                  )}
+
+                  {node.sublabel && (
+                    <text
+                      x={badgeX}
+                      y={node.y + 21}
+                      textAnchor="middle"
+                      fontSize="8.5"
+                      fill="var(--text-muted)"
+                    >
+                      {node.sublabel}
+                    </text>
                   )}
                 </g>
               );
@@ -871,7 +883,7 @@ export function GraphColorMatchingLab() {
             <text
               x="528"
               y="32"
-              fontSize="11.5"
+              fontSize="11"
               fontWeight="700"
               fontFamily="var(--font-mono)"
               fill="var(--text)"
@@ -927,7 +939,7 @@ export function GraphColorMatchingLab() {
                   <text
                     x="538"
                     y={boxY + 24}
-                    fontSize="11"
+                    fontSize="10.2"
                     fontWeight="600"
                     fontFamily="var(--font-mono)"
                     fill={txtColor}

@@ -44,32 +44,96 @@ function AdmmSplittingSvg() {
       </defs>
 
       <rect x="14" y="10" width="792" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--text)">
+      <text x="30" y="34" fontSize="11.2" fontWeight="700" fill="var(--text)">
         ADMM Decomposition: min f(x) + g(z)  s.t.  Ax + Bz = c  (Dual Price u)
       </text>
 
-      <rect x="34" y="56" width="224" height="84" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="146" y="78" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">1. x-Update (f-block)</text>
-      <text x="146" y="98" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">argmin f(x) + (ρ/2)‖Ax+Bz−c+u‖²</text>
-      <text x="146" y="122" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">Uses cached KKT or CG solve</text>
+      <rect x="34" y="56" width="224" height="86" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="146" y="79" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">1. x-Update (f-block)</text>
+      <text x="146" y="99" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">argmin f(x) + (ρ/2)‖Ax+Bz−c+u‖²</text>
+      <text x="146" y="123" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">Uses cached KKT or CG solve</text>
 
-      <line x1="258" y1="98" x2="294" y2="98" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#admm-arr)" />
+      <line x1="258" y1="99" x2="294" y2="99" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#admm-arr)" />
 
-      <rect x="298" y="56" width="224" height="84" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="410" y="78" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--teal)">2. z-Update (g-block)</text>
-      <text x="410" y="98" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">argmin g(z) + (ρ/2)‖Ax+Bz−c+u‖²</text>
-      <text x="410" y="122" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">Closed-form prox (box, ℓ₁, PSD)</text>
+      <rect x="298" y="56" width="224" height="86" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="410" y="79" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--teal)">2. z-Update (g-block)</text>
+      <text x="410" y="99" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">argmin g(z) + (ρ/2)‖Ax+Bz−c+u‖²</text>
+      <text x="410" y="123" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">Closed-form prox (box, ℓ₁, PSD)</text>
 
-      <line x1="522" y1="98" x2="558" y2="98" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#admm-arr)" />
+      <line x1="522" y1="99" x2="558" y2="99" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#admm-arr)" />
 
-      <rect x="562" y="56" width="224" height="84" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="674" y="78" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">3. Dual Price u-Update</text>
-      <text x="674" y="98" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">u ← u + (Ax + Bz − c)</text>
-      <text x="674" y="122" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">Tracks primal residual r_k → 0</text>
+      <rect x="562" y="56" width="224" height="86" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="674" y="79" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">3. Dual Price u-Update</text>
+      <text x="674" y="99" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">u ← u + (Ax + Bz − c)</text>
+      <text x="674" y="123" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">Tracks primal residual r_k → 0</text>
 
-      <text x="410" y="168" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="410" y="170" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
         Dual Residual s_{'{'}k+1{'}'} = ρ Aᵀ B (z_{'{'}k+1{'}'} − z_k) → 0  |  Equivalent to Douglas–Rachford on Dual!
       </text>
+    </svg>
+  );
+}
+
+function ConsensusAdmmTraceSvg() {
+  // Number line from 0 to 6.5 -> x in [70, 750]
+  const mapX = (val: number) => 70 + (val / 6.5) * 680;
+  return (
+    <svg
+      viewBox="0 0 820 206"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="2-agent consensus ADMM trace averaging Agent 1 wanting x1 = 2 and Agent 2 wanting x2 = 6 toward the true consensus z* = 4 over two iterations starting from z0 = 0"
+    >
+      <defs>
+        <marker id="cadmm-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="14" y="10" width="792" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="32" y="34" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        2-Agent Consensus ADMM: Agent 1 wants 2, Agent 2 wants 6  (ρ = 1, z₀ = 0, u₁⁰ = u₂⁰ = 0 → z* = 4)
+      </text>
+
+      {/* Axis */}
+      <line x1="56" y1="114" x2="764" y2="114" stroke="var(--border-strong)" strokeWidth="1.8" />
+      {[0, 1, 2, 3, 4, 5, 6].map((v) => (
+        <g key={v}>
+          <line x1={mapX(v)} y1="108" x2={mapX(v)} y2="120" stroke="var(--border-strong)" strokeWidth="1.4" />
+          <text x={mapX(v)} y="133" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+            {v}.0
+          </text>
+        </g>
+      ))}
+
+      {/* Agent ideal targets */}
+      <circle cx={mapX(2)} cy="114" r="5" fill="var(--accent)" />
+      <text x={mapX(2)} y="152" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--accent)">Agent 1 target (2)</text>
+      <circle cx={mapX(6)} cy="114" r="5" fill="var(--purple)" />
+      <text x={mapX(6)} y="152" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--purple)">Agent 2 target (6)</text>
+      <circle cx={mapX(4)} cy="114" r="6" fill="var(--ok)" />
+      <text x={mapX(4)} y="174" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        True Consensus z* = (2 + 6) / 2 = 4.0
+      </text>
+
+      {/* Iteration 1 markers */}
+      <rect x="44" y="48" width="332" height="36" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="58" y="64" fontSize="8.5" fontWeight="700" fill="var(--accent)">Iter 1: x₁=1.0, x₂=3.0 → avg z₁=2.0</text>
+      <text x="58" y="78" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">u₁=−1.0, u₂=+1.0  |  ‖r₁‖=1.414, ‖s₁‖=2.828</text>
+
+      {/* Iteration 2 markers */}
+      <rect x="412" y="48" width="364" height="36" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="426" y="64" fontSize="8.5" fontWeight="700" fill="var(--ok)">Iter 2: x₁=2.5, x₂=3.5 → avg z₂=3.0</text>
+      <text x="426" y="78" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">u₁=−1.5, u₂=+1.5  |  ‖r₂‖=0.707, ‖s₂‖=1.414</text>
+
+      {/* Progression arrows on z */}
+      <path d={`M ${mapX(0)} 104 Q ${mapX(1)} 88 ${mapX(2) - 6} 102`} fill="none" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#cadmm-arr)" />
+      <text x={mapX(0)} y="152" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--warn)">z₀=0</text>
+
+      <path d={`M ${mapX(2)} 104 Q ${mapX(2.5)} 88 ${mapX(3) - 6} 102`} fill="none" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#cadmm-arr)" />
+      <path d={`M ${mapX(3)} 104 Q ${mapX(3.5)} 88 ${mapX(4) - 6} 102`} fill="none" stroke="var(--ok)" strokeWidth="1.9" strokeDasharray="4 2" markerEnd="url(#cadmm-arr)" />
+
+      <text x={mapX(3)} y="100" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--ok)">z₂=3.0</text>
     </svg>
   );
 }
@@ -83,38 +147,38 @@ function PdhgRuizSvg() {
       aria-label="Chambolle-Pock PDHG factorization-free loop paired with Ruiz diagonal equilibration scaling rows and columns to unit infinity norm"
     >
       <rect x="14" y="10" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--teal)">
+      <text x="30" y="34" fontSize="11.2" fontWeight="700" fill="var(--teal)">
         A. Chambolle–Pock PDHG: Zero Factorizations
       </text>
-      <text x="30" y="48" fontSize="9.2" fill="var(--text-muted)">
+      <text x="30" y="50" fontSize="9.2" fill="var(--text-muted)">
         Alternates primal/dual proximals using extrapolated K x̄ (SpMV!)
       </text>
-      <rect x="40" y="64" width="334" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--accent)" />
+      <rect x="38" y="64" width="338" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--accent)" />
       <text x="207" y="86" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--accent)">
         x_{'{'}k+1{'}'} = prox_{'{'}τf{'}'}(x_k − τ Kᵀ y_k)   [SpMV Kᵀ y]
       </text>
-      <rect x="40" y="108" width="334" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--purple)" />
+      <rect x="38" y="108" width="338" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--purple)" />
       <text x="207" y="127" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--purple)">
         x̄_{'{'}k+1{'}'} = 2 x_{'{'}k+1{'}'} − x_k   [Over-relaxation θ=1]
       </text>
-      <rect x="40" y="146" width="334" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--ok)" />
+      <rect x="38" y="146" width="338" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--ok)" />
       <text x="207" y="167" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
         y_{'{'}k+1{'}'} = prox_{'{'}σg*{'}'}(y_k + σ K x̄_{'{'}k+1{'}'})   [SpMV K x̄]
       </text>
 
       <rect x="420" y="10" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="436" y="32" fontSize="11.2" fontWeight="700" fill="var(--warn)">
+      <text x="436" y="34" fontSize="11.2" fontWeight="700" fill="var(--warn)">
         B. Ruíz Equilibration: D₁ K D₂ Shrinks ‖K‖₂
       </text>
-      <text x="436" y="48" fontSize="9.2" fill="var(--text-muted)">
+      <text x="436" y="50" fontSize="9.2" fill="var(--text-muted)">
         PDHG stability requires τσ ‖K‖₂² &lt; 1 — scaling cures bad rows!
       </text>
-      <rect x="446" y="68" width="150" height="72" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <rect x="444" y="68" width="154" height="72" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" />
       <text x="521" y="90" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)">Before Ruíz</text>
       <text x="521" y="108" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Row 1: 10⁴</text>
       <text x="521" y="124" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Row 2: 10⁻²</text>
 
-      <rect x="630" y="68" width="150" height="72" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <rect x="628" y="68" width="154" height="72" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="705" y="90" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">After Ruíz (10×)</text>
       <text x="705" y="108" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">‖rowᵢ‖_∞ → 1.0</text>
       <text x="705" y="124" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">‖colⱼ‖_∞ → 1.0</text>
@@ -126,12 +190,62 @@ function PdhgRuizSvg() {
   );
 }
 
+function Ruiz2x2TraceSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Step-by-step 2x2 Ruiz equilibration trace transforming K = [[100, 0.1], [0, 0.01]] with condition number 10,000 through Pass 1 to condition number 3.17 and Pass 2 to condition number 1.058"
+    >
+      <defs>
+        <marker id="ruiz-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="14" y="10" width="792" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="32" y="34" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        2×2 Ruíz Hand Trace: K⁽ᵗ⁺¹⁾ = Dᵣ⁻¹ K⁽ᵗ⁾ D_c⁻¹  with  Dᵣ = √‖row‖_∞,  D_c = √‖col‖_∞
+      </text>
+
+      {/* Pass 0 */}
+      <rect x="30" y="54" width="222" height="114" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="141" y="75" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--danger)">Pass 0 (Raw Matrix K)</text>
+      <text x="141" y="100" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">[ 100.0    0.10 ]</text>
+      <text x="141" y="118" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">[   0.0    0.01 ]</text>
+      <text x="141" y="142" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">κ = 10,000 : 1</text>
+      <text x="141" y="158" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">Dᵣ=(10, 0.1), D_c=(10, 0.316)</text>
+
+      <line x1="252" y1="111" x2="294" y2="111" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#ruiz-arr)" />
+
+      {/* Pass 1 */}
+      <rect x="299" y="54" width="222" height="114" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="410" y="75" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--warn)">Pass 1 (After 1 Sweep)</text>
+      <text x="410" y="100" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">[ 1.000   0.0316 ]</text>
+      <text x="410" y="118" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">[ 0.000   0.3162 ]</text>
+      <text x="410" y="142" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">κ = 3.17 : 1</text>
+      <text x="410" y="158" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">Dᵣ=(1.0, 0.562), D_c=(1.0, 0.562)</text>
+
+      <line x1="521" y1="111" x2="563" y2="111" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#ruiz-arr)" />
+
+      {/* Pass 2 */}
+      <rect x="568" y="54" width="222" height="114" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="679" y="75" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">Pass 2 (Equilibrated!)</text>
+      <text x="679" y="100" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">[ 1.000   0.0562 ]</text>
+      <text x="679" y="118" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">[ 0.000   1.0000 ]</text>
+      <text x="679" y="142" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">κ = 1.058 : 1 ✓</text>
+      <text x="679" y="158" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">All ‖row‖_∞ = 1 &amp; ‖col‖_∞ = 1!</text>
+    </svg>
+  );
+}
+
 export const admmDpdhgAndProductionSolversTopic: Topic = {
   id: 'admm-pdhg-and-production-solvers',
   number: '6.2',
   title: 'ADMM, Douglas–Rachford, Chambolle–Pock PDHG & GPU/MPC Solvers',
   summary:
-    'From Dual Ascent and Augmented Lagrangian (ALM) to ADMM and Douglas–Rachford splitting; primal/dual residual criteria (r_k, s_k) and adaptive ρ balancing; the 10⁻³ vs. 10⁻⁹ tail-convergence cliff against IPMs; Chambolle–Pock PDHG and Ruíz diagonal preconditioning; 2024–2026 GPU-accelerated LPs (NVIDIA cuOpt / Google PDLP) and OSQP (QDLDL caching); plus distributed consensus, 1 kHz MPC QPs, and AdmmFistaFrankWolfeLab.',
+    'From Dual Ascent and Augmented Lagrangian (ALM) to ADMM and Douglas–Rachford splitting; a 2-agent consensus hand-trace; primal/dual residual criteria (r_k, s_k) and adaptive ρ balancing; the 10⁻³ vs. 10⁻⁹ tail-convergence cliff against IPMs; Chambolle–Pock PDHG and Ruíz diagonal preconditioning; 2024–2026 GPU-accelerated LPs (NVIDIA cuOpt / Google PDLP) and OSQP (QDLDL caching); plus distributed consensus, 1 kHz MPC QPs, and AdmmFistaFrankWolfeLab.',
   status: 'ready',
   sections: [
     {
@@ -140,7 +254,7 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
       title: 'Dual Ascent, Augmented Lagrangian, ADMM & Residual Scaling',
       depth: 'internals',
       summary:
-        'Deriving ADMM from Dual Ascent and Augmented Lagrangian smoothing, connecting ADMM to Douglas–Rachford monotone splitting, diagnosing primal/dual residuals (r_k, s_k) with adaptive ρ scaling, and confronting the 10⁻³ vs. 10⁻⁹ first-order tail cliff.',
+        'Deriving ADMM from Dual Ascent and Augmented Lagrangian smoothing, tracing a 2-agent consensus example by hand, connecting ADMM to Douglas–Rachford monotone splitting, diagnosing primal/dual residuals (r_k, s_k) with adaptive ρ scaling, and confronting the 10⁻³ vs. 10⁻⁹ first-order tail cliff.',
       prerequisites: ['proximal-gradient-fista-and-frank-wolfe', 'optim-03-kkt-sgd'],
       terms: [
         'Augmented Lagrangian Method (ALM)',
@@ -154,14 +268,50 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           id: 'dual-ascent-alm-admm-douglas-rachford',
           title: 'From Dual Ascent & ALM to ADMM & Douglas–Rachford Splitting',
           subtitle:
-            'Why quadratic augmentation stabilizes dual ascent—and how alternating minimization decouples f(x) and g(z) cleanly',
-          tag: 'Basics & Theory · ADMM & DR',
-          fragments: 1,
+            'Think of two teams negotiating a shared budget x = z through a coordinating price tag u—until both agree exactly',
+          tag: 'Intuition & Theory · ADMM & DR',
+          fragments: 2,
           takeaway:
             'ALM adds (ρ/2)‖Ax − b‖₂² to make dual ascent robust without strict convexity; ADMM splits the joint minimization into separate x and z blocks, equivalent to Douglas–Rachford splitting on the dual.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <AdmmSplittingSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Plain-English Vocabulary Primer
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.22rem' }}>
+                      <li>
+                        <strong>ALM (Augmented Lagrangian Method)</strong>: adds a gentle rubber-band penalty{' '}
+                        <MathFormula tex="\tfrac{\rho}{2}\|Ax+Bz-c\|_2^2" /> so Lagrangian dual updates stay smooth.
+                      </li>
+                      <li>
+                        <strong>ADMM</strong>: solves the <MathFormula tex="x" />-block and <MathFormula tex="z" />-block{' '}
+                        <em>one at a time</em> instead of together, then nudges price <MathFormula tex="u" />.
+                      </li>
+                      <li>
+                        <strong>Douglas–Rachford (DRS)</strong>: the monotone-operator reflection trick that proves
+                        ADMM converges for <em>every</em> <MathFormula tex="\rho &gt; 0" />.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
+                      2. Why Alternating Beats Joint ALM Minimization
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Classic ALM minimizes <MathFormula tex="x" /> and <MathFormula tex="z" /> <em>jointly</em>,
+                      tangling smooth and nonsmooth terms together. <strong>ADMM</strong> freezes{' '}
+                      <MathFormula tex="z" /> to run a clean <MathFormula tex="x" /> solve, then freezes{' '}
+                      <MathFormula tex="x" /> to run a closed-form <MathFormula tex="z" /> prox!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
               <Derivation
                 title="Scaled ADMM Equations & KKT Residual Structure"
                 revealAllByDefault={false}
@@ -183,29 +333,31 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
                   },
                 ]}
               />
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                    Why Alternating Beats Joint ALM Minimization
-                  </div>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Classic Augmented Lagrangian Method (ALM) minimizes <MathFormula tex="x" /> and <MathFormula tex="z" />{' '}
-                    <em>jointly</em>—coupling smooth and nonsmooth terms together. <strong>ADMM</strong> minimizes{' '}
-                    <MathFormula tex="x" /> with <MathFormula tex="z" /> frozen, then <MathFormula tex="z" /> with{' '}
-                    <MathFormula tex="x" /> frozen, keeping each subproblem closed-form or cheap!
-                  </p>
-                </div>
-              </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice why <strong>Dual Ascent</strong> alone fails on simple LPs: if <MathFormula tex="f(x) = c^T x" />,
-                the Lagrangian <MathFormula tex="L(x, y)" /> is affine in <MathFormula tex="x" />, so{' '}
-                <MathFormula tex="\inf_x L(x, y) = -\infty" /> unless <MathFormula tex="y" /> hits the exact dual
-                hyperplane! Adding <MathFormula tex="\frac{\rho}{2}\|Ax - b\|_2^2" /> (ALM / ADMM) guarantees the
-                subproblem is always well-posed and differentiable in the dual!
+                <em>Quick inline reminder:</em> In <strong>Lagrangian duality</strong>, every hard equality constraint{' '}
+                <MathFormula tex="Ax + Bz = c" /> gets a Lagrange multiplier (&ldquo;price tag&rdquo;){' '}
+                <MathFormula tex="y" /> that penalizes violating the rule. A solution satisfies the{' '}
+                <strong>KKT conditions</strong> when the constraint violation is zero (primal feasibility) and both
+                blocks&rsquo; gradients balance the price (dual stationarity).
+              </p>
+              <p>
+                Why does plain Dual Ascent fail on linear programs? If <MathFormula tex="f(x) = c^T x" />, minimizing a
+                flat line over all <MathFormula tex="x" /> shoots off to <MathFormula tex="-\infty" /> whenever the
+                price <MathFormula tex="y" /> is even slightly wrong! <strong>ALM</strong> fixes that by adding a
+                quadratic rubber band <MathFormula tex="\tfrac{\rho}{2}\|Ax + Bz - c\|_2^2" />: now the subproblem
+                always curves upward cleanly, yet the optimum at <MathFormula tex="Ax + Bz = c" /> is completely
+                unchanged because the rubber band has zero length when feasible!
+              </p>
+              <p>
+                <strong>How to read the three boxes above:</strong> ADMM splits the problem into three bite-sized
+                sweeps—blue box updates <MathFormula tex="x" /> holding <MathFormula tex="z" /> fixed, teal box updates{' '}
+                <MathFormula tex="z" /> holding <MathFormula tex="x" /> fixed, and purple box accumulates the running
+                mismatch into the scaled price <MathFormula tex="u = y/\rho" />. Let&rsquo;s watch two concrete agents
+                average their answers by hand next!
               </p>
             </>
           ),
@@ -219,6 +371,106 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           ],
         },
         {
+          id: 'consensus-admm-2agent-hand-trace',
+          title: 'Worked Hand Trace: 2-Agent Consensus ADMM Toward z* = 4.0',
+          subtitle: 'Watch Agent 1 (wants 2) and Agent 2 (wants 6) negotiate via shared average z and dual prices u₁, u₂ over two iterations',
+          tag: 'Worked Trace · Consensus ADMM',
+          fragments: 2,
+          takeaway:
+            'With ρ = 1 and z₀ = 0, two iterations of consensus ADMM pull z from 0.0 → 2.0 → 3.0 while both primal residual ‖r_k‖ and dual residual ‖s_k‖ drop by exactly 50% per sweep.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <ConsensusAdmmTraceSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Iteration 1 (Start: z₀ = 0, u₁⁰ = 0, u₂⁰ = 0, ρ = 1)
+                    </div>
+                    <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.26rem' }}>
+                      <div>
+                        <strong>Local solves:</strong>{' '}
+                        <MathFormula tex="x_i = \frac{a_i + \rho(z - u_i)}{1 + \rho}" />{' '}
+                        gives <MathFormula tex="x_1 = \frac{2 + 0}{2} = 1.0" />,{' '}
+                        <MathFormula tex="x_2 = \frac{6 + 0}{2} = 3.0" />.
+                      </div>
+                      <div>
+                        <strong>Average:</strong>{' '}
+                        <MathFormula tex="z_1 = \frac{(1+0) + (3+0)}{2} = 2.0" />.
+                      </div>
+                      <div>
+                        <strong>Dual prices:</strong>{' '}
+                        <MathFormula tex="u_1 = 0 + (1 - 2) = -1.0" />,{' '}
+                        <MathFormula tex="u_2 = 0 + (3 - 2) = +1.0" />.
+                      </div>
+                      <div>
+                        <strong>Residuals:</strong>{' '}
+                        <MathFormula tex="\|r_1\| = \sqrt{(-1)^2+1^2} = 1.414" />,{' '}
+                        <MathFormula tex="\|s_1\| = \sqrt{2}|2 - 0| = 2.828" />.
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Iteration 2 (From z₁ = 2, u₁¹ = −1, u₂¹ = +1)
+                    </div>
+                    <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.26rem' }}>
+                      <div>
+                        <strong>Local solves:</strong>{' '}
+                        <MathFormula tex="x_1 = \frac{2 + (2 - (-1))}{2} = 2.5" />,{' '}
+                        <MathFormula tex="x_2 = \frac{6 + (2 - 1)}{2} = 3.5" />.
+                      </div>
+                      <div>
+                        <strong>Average:</strong>{' '}
+                        <MathFormula tex="z_2 = \frac{(2.5-1) + (3.5+1)}{2} = 3.0" />.
+                      </div>
+                      <div>
+                        <strong>Dual prices:</strong>{' '}
+                        <MathFormula tex="u_1 = -1 + (2.5 - 3) = -1.5" />,{' '}
+                        <MathFormula tex="u_2 = 1 + (3.5 - 3) = +1.5" />.
+                      </div>
+                      <div>
+                        <strong>Residuals:</strong>{' '}
+                        <MathFormula tex="\|r_2\| = 0.707" />,{' '}
+                        <MathFormula tex="\|s_2\| = 1.414" /> — <strong>both halved!</strong>
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Here is the simplest possible ADMM problem: minimize{' '}
+                <MathFormula tex="\tfrac{1}{2}(x_1 - 2)^2 + \tfrac{1}{2}(x_2 - 6)^2" /> subject to{' '}
+                <MathFormula tex="x_1 = z" /> and <MathFormula tex="x_2 = z" />. Obviously the best compromise is the
+                midpoint <MathFormula tex="z^* = 4.0" />, with each agent compromising by <MathFormula tex="2" /> units
+                (so at optimality the balanced prices are <MathFormula tex="u_1^* = -2.0,\; u_2^* = +2.0" />).
+              </p>
+              <p>
+                <strong>Watch the beauty of the dual price <MathFormula tex="u_i" />:</strong> On Iteration 1, both
+                agents are pulled left toward the bad initial guess <MathFormula tex="z_0 = 0" />, landing at{' '}
+                <MathFormula tex="x_1 = 1.0" /> and <MathFormula tex="x_2 = 3.0" />. Their average lifts{' '}
+                <MathFormula tex="z_1" /> to <MathFormula tex="2.0" />. Notice that Agent 1 ended up{' '}
+                <em>below</em> the average (<MathFormula tex="1 - 2 = -1" />), so its price shifts to{' '}
+                <MathFormula tex="u_1 = -1" />—telling Agent 1 to stop pulling left so hard on the next round! Agent 2
+                gets <MathFormula tex="u_2 = +1" />, telling it to pull harder right.
+              </p>
+              <p>
+                On Iteration 2, the two agents leap to <MathFormula tex="2.5" /> and <MathFormula tex="3.5" />, their
+                average advances to <MathFormula tex="z_2 = 3.0" />, and <em>both</em> residuals cut cleanly in half:{' '}
+                <MathFormula tex="1.414 \to 0.707" /> and <MathFormula tex="2.828 \to 1.414" />! By Iteration 4,{' '}
+                <MathFormula tex="z_4 = 3.75" />; by Iteration 10, consensus is accurate to three decimals—without
+                either agent ever seeing the other agent&rsquo;s private objective!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'admm-residuals-and-adaptive-rho',
           title: 'Primal/Dual Residuals (r_k, s_k) & Adaptive ρ Penalty Scaling',
           subtitle:
@@ -229,11 +481,11 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
             'ADMM terminates when primal residual r_k = Ax_k + Bz_k − c and dual residual s_k = ρ AᵀB(z_k − z_{k−1}) fall below tolerances; adaptive ρ balances ‖r_k‖ and ‖s_k‖ within 10×.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. Exact Primal &amp; Dual KKT Residuals
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Exact Primal &amp; Dual KKT Residuals (r_k, s_k)
                     </div>
                     <MathFormula
                       tex="r_{k+1} = A x_{k+1} + B z_{k+1} - c, \qquad s_{k+1} = \rho \, A^T B (z_{k+1} - z_k)"
@@ -249,8 +501,8 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. He–Yang–Wang Residual Balancing (Adaptive ρ)
                     </div>
                     <MathFormula
@@ -303,12 +555,29 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle engineering cost when changing <MathFormula tex="\rho" /> in solvers like{' '}
-                <code>OSQP</code> that cache a sparse <MathFormula tex="LDL^T" /> KKT factorization: updating{' '}
-                <MathFormula tex="\rho" /> changes the diagonal <MathFormula tex="-\rho^{-1} I" /> in the KKT matrix,
-                requiring a re-factorization! That is why <code>OSQP</code> only triggers adaptive <MathFormula tex="\rho" />{' '}
-                updates infrequently (e.g., every 100–200 steps or when imbalance exceeds <MathFormula tex="5\times" />–
-                <MathFormula tex="10\times" />).
+                Think of <MathFormula tex="\rho" /> as the <em>stiffness</em> of the rubber band tying{' '}
+                <MathFormula tex="Ax" /> to <MathFormula tex="c - Bz" />. In the state trace above, notice the two
+                opposite failure modes. If <MathFormula tex="\rho" /> is <strong>too loose</strong> (<code>0.05</code>),
+                each agent happily ignores the equality constraint: dual residual <MathFormula tex="\|s_k\|" /> looks
+                tiny while constraint mismatch <MathFormula tex="\|r_k\|" /> stays huge! Conversely, if{' '}
+                <MathFormula tex="\rho" /> is <strong>too stiff</strong> (<code>25.0</code>), the rubber band glues{' '}
+                <MathFormula tex="Ax \approx -Bz" /> on Step 1 so <MathFormula tex="\|r_k\|" /> looks near zero—yet{' '}
+                <MathFormula tex="z" /> can barely budge toward the optimum, leaving dual residual{' '}
+                <MathFormula tex="\|s_k\|" /> stalled high.
+              </p>
+              <p>
+                <strong>Two critical engineering details:</strong> First, whenever adaptive balancing doubles{' '}
+                <MathFormula tex="\rho \leftarrow 2\rho" />, you <em>must</em> halve the scaled dual variable{' '}
+                <MathFormula tex="u \leftarrow u/2" /> (and vice versa when halving <MathFormula tex="\rho" />). Why?
+                Because the real Lagrange multiplier is <MathFormula tex="y = \rho u" />; forgetting to rescale causes
+                an artificial price shock that throws away dozens of iterations of progress!
+              </p>
+              <p>
+                Second, remember the hidden cost inside cached-factorization solvers like <code>OSQP</code>: changing{' '}
+                <MathFormula tex="\rho" /> modifies the diagonal block <MathFormula tex="-\rho^{-1} I" /> of the KKT
+                matrix, forcing a fresh sparse <MathFormula tex="LDL^T" /> re-factorization. That is why production
+                solvers only trigger adaptive <MathFormula tex="\rho" /> checks infrequently (e.g., every 100–200
+                sweeps) or when the residual ratio exceeds <MathFormula tex="5\times\text{–}10\times" />.
               </p>
             </>
           ),
@@ -353,8 +622,8 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
                 footnote="Rule of thumb: use splitting when 10⁻³–10⁻⁴ suffices or d ≥ 10⁶ overflows IPM memory; use IPM (or LP crossover) when 10⁻⁸–10⁻⁹ precision is mandatory."
               />
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                     Why Most ML, Control &amp; Signal Tasks Don’t Need 10⁻⁹
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -371,10 +640,25 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how modern 2024–2026 LP/QP pipelines combine <em>both</em> worlds: run GPU <code>PDLP</code> or{' '}
-                <code>cuOpt</code> to reach <MathFormula tex="10^{-4}" /> in seconds on a 100M-nonzero LP, then optionally
-                run a fast <strong>crossover</strong> to a basic Simplex solution if an exact <MathFormula tex="10^{-9}" />{' '}
-                vertex is required!
+                <em>Quick inline reminder:</em> An <strong>Interior-Point Method (IPM)</strong> stays strictly inside the
+                feasible region using a smooth logarithmic barrier and takes second-order Newton steps—costing a full
+                KKT factorization each step, yet converging in roughly 20–30 steps whether you ask for{' '}
+                <MathFormula tex="10^{-3}" /> or <MathFormula tex="10^{-10}" />!
+              </p>
+              <p>
+                Look at the log-scale bar chart above—this single trade-off explains nearly every solver choice in
+                industry. Because first-order splitting takes tiny, ultra-cheap steps, it rockets down from{' '}
+                <MathFormula tex="10^{0}" /> to <MathFormula tex="10^{-3}" /> in milliseconds (green bar). Yet once it
+                enters the flat tail near the optimum, cutting error by another factor of{' '}
+                <MathFormula tex="10^6" /> (to <MathFormula tex="10^{-9}" />) can multiply iteration count by{' '}
+                <MathFormula tex="1{,}000\times" /> or more (red bar)!
+              </p>
+              <p>
+                That is why modern 2024–2026 LP/QP pipelines often pair <em>both</em> worlds: run GPU{' '}
+                <code>PDLP</code> or <code>cuOpt</code> to reach <MathFormula tex="10^{-4}" /> in seconds on a
+                100-million-nonzero problem, and only if exact vertex optimality (<MathFormula tex="10^{-9}" />) is
+                legally or numerically required, hand that warm point to a <strong>crossover</strong> routine that
+                snaps it onto an exact Simplex corner!
               </p>
             </>
           ),
@@ -420,9 +704,17 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Always inspect <em>both</em> <MathFormula tex="\|r_k\|" /> and <MathFormula tex="\|s_k\|" /> in ADMM
-                convergence logs—watching only constraint violation <MathFormula tex="\|r_k\|" /> gives the illusion of
-                convergence while <MathFormula tex="\|s_k\|" /> signals an un-converged dual!
+                Notice how cleanly each wrong option isolates a common misconception: <strong>(a)</strong> pulls the
+                rubber band even tighter in the wrong direction; <strong>(b)</strong> confuses ADMM with a barrier IPM;
+                and <strong>(c)</strong> misremembers Douglas–Rachford theory—ADMM converges for <em>every</em>{' '}
+                <MathFormula tex="\rho &gt; 0" />, though a terrible <MathFormula tex="\rho" /> makes practical
+                convergence painfully sluggish.
+              </p>
+              <p>
+                Takeaway habit for debugging production ADMM logs: always plot <em>both</em>{' '}
+                <MathFormula tex="\|r_k\|" /> and <MathFormula tex="\|s_k\|" /> side by side. Monitoring only constraint
+                violation <MathFormula tex="\|r_k\|" /> creates a false green checkmark while{' '}
+                <MathFormula tex="\|s_k\|" /> quietly warns you that the objective is nowhere near optimal!
               </p>
             </>
           ),
@@ -435,7 +727,7 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
       title: 'Chambolle–Pock PDHG, Ruíz Preconditioning, GPU LPs (PDLP/cuOpt), OSQP & Lab',
       depth: 'sota',
       summary:
-        'Factorization-free Chambolle–Pock Primal-Dual Hybrid Gradient (PDHG), Ruíz diagonal equilibration, 2024–2026 GPU-accelerated LP engines (NVIDIA cuOpt & Google PDLP) vs. OSQP (QDLDL KKT caching), Staff production applications to Distributed Consensus (xᵢ = z) and 1 kHz real-time MPC QPs, plus AdmmFistaFrankWolfeLab.',
+        'Factorization-free Chambolle–Pock Primal-Dual Hybrid Gradient (PDHG), Ruíz diagonal equilibration with a 2×2 hand-trace, 2024–2026 GPU-accelerated LP engines (NVIDIA cuOpt & Google PDLP) vs. OSQP (QDLDL KKT caching), Staff production applications to Distributed Consensus (xᵢ = z) and 1 kHz real-time MPC QPs, plus AdmmFistaFrankWolfeLab.',
       prerequisites: ['alm-admm-douglas-rachford-residuals'],
       terms: [
         'Primal-Dual Hybrid Gradient (PDHG)',
@@ -451,46 +743,46 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           title: 'Chambolle–Pock PDHG & Ruíz Diagonal Preconditioning',
           subtitle:
             'Solving saddle-point problems min_x max_y f(x) + ⟨Kx, y⟩ − g*(y) with zero matrix factorizations—and curing ill-conditioning via O(nnz) Ruíz scaling',
-          tag: 'Mechanism · PDHG & Preconditioning',
+          tag: 'Intuition & Primer · PDHG & Ruíz',
           fragments: 2,
           takeaway:
             'PDHG replaces KKT matrix inversions with pure SpMV (Kx, Kᵀy) plus over-relaxation x̄ = 2x_{k+1} − x_k; Ruíz equilibration scales rows/cols of K to ℓ_∞ norm 1 so step sizes τσ < 1/‖K‖₂² stay large.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <PdhgRuizSvg />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      1. Why Over-Relaxation x̄ = 2x_{'{k+1}'} − x_k Is Essential
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
+                      1. Plain-English Vocabulary &amp; Why x̄ = 2x_{'{k+1}'} − x_k Works
                     </div>
                     <MathFormula
                       tex="\min_x \max_y \; f(x) + \langle Kx, y \rangle - g^*(y), \qquad \tau \sigma \|K\|_2^2 < 1"
                       display
                     />
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Without extrapolation (<MathFormula tex="\theta = 0" />), simultaneous primal-dual gradient steps
-                      spiral outward on bilinear skew terms <MathFormula tex="\langle Kx, y \rangle" />! Adding the
-                      inertial reflection <MathFormula tex="\bar{x}_{k+1} = 2x_{k+1} - x_k" /> (<MathFormula tex="\theta = 1" />)
-                      turns the update into a preconditioned proximal-point method with guaranteed{' '}
-                      <MathFormula tex="O(1/k)" /> ergodic convergence!
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <strong>PDHG</strong> alternates primal <MathFormula tex="x" /> and dual <MathFormula tex="y" />{' '}
+                      updates using only sparse matrix-vector multiplies (<strong>SpMV</strong>: <MathFormula tex="Kx" />
+                      , <MathFormula tex="K^T y" />). Adding <strong>over-relaxation</strong>{' '}
+                      <MathFormula tex="\bar{x}_{k+1} = 2x_{k+1} - x_k" /> stops simultaneous min-max steps from
+                      spiraling outward!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      2. Ruíz Equilibration Loop (D₁ K D₂)
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                      2. Ruíz Equilibration (D₁ K D₂) &amp; Solver Map
                     </div>
                     <MathFormula
                       tex="D_r^{(t)} = \mathrm{diag}\!\left(\sqrt{\|K^{(t)}_{i,:}\|_\infty}\right), \quad D_c^{(t)} = \mathrm{diag}\!\left(\sqrt{\|K^{(t)}_{:,j}\|_\infty}\right), \quad K^{(t+1)} = (D_r^{(t)})^{-1} K^{(t)} (D_c^{(t)})^{-1}"
                       display
                     />
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Running just 10–15 <MathFormula tex="O(\mathrm{nnz})" /> passes drives every row and column{' '}
-                      <MathFormula tex="\ell_\infty" />-norm to <MathFormula tex="1.0" />—slashing{' '}
-                      <MathFormula tex="\|K\|_2" /> by <MathFormula tex="10^2\text{–}10^4\times" /> when constraints mix
-                      kilowatts with milliwatts!
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <strong>Ruíz equilibration</strong> balances row/column units to <MathFormula tex="1.0" /> in{' '}
+                      <MathFormula tex="O(\mathrm{nnz})" /> time. Powering GPU LP engines{' '}
+                      <strong>PDLP</strong> &amp; <strong>NVIDIA cuOpt</strong>, while <strong>OSQP</strong> caches one
+                      sparse <strong>QDLDL</strong> factorization for QPs!
                     </p>
                   </div>
                 </Fragment>
@@ -500,10 +792,28 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Chambolle–Pock PDHG</strong> conquered imaging (TV denoising, CT reconstruction) and
-                now GPU linear programming: ADMM still requires solving <MathFormula tex="(I + \rho K^T K)^{-1}" /> in
-                its <MathFormula tex="x" />-update, whereas PDHG linearizes the quadratic term so you <em>never</em>{' '}
-                invert <MathFormula tex="K^T K" />—only multiply <MathFormula tex="K" /> and <MathFormula tex="K^T" />!
+                Notice the subtle remaining bottleneck in ADMM: even though ADMM splits <MathFormula tex="f" /> and{' '}
+                <MathFormula tex="g" />, its <MathFormula tex="x" />-update still asks you to solve a linear system
+                involving <MathFormula tex="I + \rho K^T K" />. For giant 100-million-nonzero linear programs on a GPU,
+                factoring that matrix runs straight out of memory!
+              </p>
+              <p>
+                <strong>How to read Panel A:</strong> <strong>Chambolle–Pock PDHG</strong> removes the matrix
+                inversion completely by writing the problem as a two-player game (a <em>saddle point</em>:{' '}
+                <MathFormula tex="x" /> minimizes, <MathFormula tex="y" /> maximizes). You take one tiny step on{' '}
+                <MathFormula tex="x" /> using <MathFormula tex="K^T y" />, peek forward with the over-relaxation step{' '}
+                <MathFormula tex="\bar{x}_{k+1} = 2x_{k+1} - x_k" />, then take one tiny step on{' '}
+                <MathFormula tex="y" /> using <MathFormula tex="K \bar{x}_{k+1}" />. Without that{' '}
+                <MathFormula tex="\bar{x}" /> lookahead, primal-dual games spiral outward like an undamped orbit;
+                with it, they converge smoothly!
+              </p>
+              <p>
+                <strong>How to read Panel B:</strong> The only catch is PDHG&rsquo;s step-size ceiling{' '}
+                <MathFormula tex="\tau \sigma \|K\|_2^2 &lt; 1" />. If Row 1 measures dollars in millions (
+                <MathFormula tex="10^4" />) and Row 2 measures grams (<MathFormula tex="10^{-2}" />), Row 1 forces a
+                microscopic step size that freezes Row 2. <strong>Ruíz equilibration</strong> fixes those units in
+                milliseconds before the loop even begins—let&rsquo;s trace a tiny <MathFormula tex="2 \times 2" /> matrix
+                by hand next!
               </p>
             </>
           ),
@@ -521,6 +831,70 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
               year: 2001,
             },
           ],
+        },
+        {
+          id: 'ruiz-2x2-hand-trace',
+          title: 'Worked Hand Trace: 2×2 Ruíz Equilibration (κ: 10,000 → 1.058)',
+          subtitle: 'Two O(nnz) passes of row/column √‖·‖_∞ scaling crush a 10,000:1 scale mismatch right before GPU PDHG starts',
+          tag: 'Worked Trace · Preconditioning',
+          fragments: 2,
+          takeaway:
+            'Applying D_r = diag(√‖row‖_∞) and D_c = diag(√‖col‖_∞) twice to K = [[100, 0.1], [0, 0.01]] brings every row and column ℓ_∞-norm to 1.0 and drops κ(K) from 10,000 to 1.058.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Ruiz2x2TraceSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                      1. Pass 1 Arithmetic: Dᵣ = (√100, √0.01), D_c = (√100, √0.1)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Entry <MathFormula tex="(1,1)" />: <MathFormula tex="100 / (10 \cdot 10) = 1.000" />. Entry{' '}
+                      <MathFormula tex="(1,2)" />: <MathFormula tex="0.10 / (10 \cdot 0.3162) = 0.0316" />. Entry{' '}
+                      <MathFormula tex="(2,2)" />: <MathFormula tex="0.01 / (0.1 \cdot 0.3162) = 0.3162" />. One pass
+                      already slashes <MathFormula tex="\kappa" /> from <strong>10,000 → 3.17</strong>!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Pass 2 Reaches the Fixed Point (κ = 1.058!)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Now Row 2 and Col 2 both have <MathFormula tex="\ell_\infty" />-norm{' '}
+                      <MathFormula tex="0.3162" />, so <MathFormula tex="\sqrt{0.3162} = 0.5623" />. Entry{' '}
+                      <MathFormula tex="(2,2)" /> becomes <MathFormula tex="0.3162 / 0.5623^2 = 1.000" /> and{' '}
+                      <MathFormula tex="(1,2)" /> becomes <MathFormula tex="0.0316 / 0.5623 = 0.0562" />. Every row and
+                      column now peaks at <strong>exact 1.0</strong>!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice why Ruíz takes the <em>square root</em> of each row and column&rsquo;s largest magnitude instead
+                of dividing by the full norm right away: dividing by both rows and columns at the same time would
+                double-divide every entry <MathFormula tex="K_{ij}" /> if you forgot the square root! Using{' '}
+                <MathFormula tex="\sqrt{\|\text{row}_i\|_\infty}" /> and{' '}
+                <MathFormula tex="\sqrt{\|\text{col}_j\|_\infty}" /> splits the scaling cleanly half-and-half and
+                guarantees rapid symmetric convergence.
+              </p>
+              <p>
+                <strong>What does this buy you in real solvers?</strong> Before Pass 0, the maximum singular value was{' '}
+                <MathFormula tex="\|K\|_2 \approx 100" />, so PDHG&rsquo;s step-size ceiling was{' '}
+                <MathFormula tex="\tau \sigma &lt; 10^{-4}" />—barely creeping forward on Row 2! After just two cheap
+                passes touching each nonzero twice, <MathFormula tex="\|K^{(2)}\|_2 \approx 1.03" />, unlocking nearly{' '}
+                <MathFormula tex="10{,}000\times" /> larger <MathFormula tex="\tau \sigma" />! And because it is purely
+                diagonal scaling, unscaling the final answer back to original units is a single vector multiply{' '}
+                <MathFormula tex="x = D_c \hat{x}" />, <MathFormula tex="y = D_r \hat{y}" />.
+              </p>
+            </>
+          ),
         },
         {
           id: 'sota-2024-2026-pdlp-cuopt-osqp',
@@ -556,8 +930,8 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
                 ]}
               />
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                     Why GPUs Prefer PDLP Over Sparse Cholesky IPMs
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -572,6 +946,21 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <em>Quick inline reminder:</em> A <strong>quasi-definite</strong> matrix has positive entries on the
+                top-left diagonal (<MathFormula tex="P + \sigma I \succ 0" />) and negative entries on the bottom-right
+                diagonal (<MathFormula tex="-\rho^{-1} I \prec 0" />). Its <strong>QDLDL</strong> (quasi-definite{' '}
+                <MathFormula tex="LDL^T" />) factorization generalizes Cholesky and the Schur complement without needing
+                expensive dynamic row-swapping pivots!
+              </p>
+              <p>
+                Compare the two functions side by side: <strong>PDLP / cuOpt</strong> (top) shines when the problem is
+                so massive that even one sparse factorization blows past RAM—or when running on GPUs where massive
+                parallelism feeds 3.35 TB/s of sparse matvecs effortlessly. <strong>OSQP</strong> (bottom) shines when
+                you solve the <em>same shape</em> QP thousands of times in a row (like a robot updating wheel torques
+                every millisecond): pay the one-time <code>QDLDL</code> factorization offline, then breeze through each
+                online step with ultra-cheap triangular solves!
+              </p>
               <Callout kind="research" title="Adaptive Restarts & Primal Weight in PDLP">
                 Vanilla PDHG attains only <MathFormula tex="O(1/k)" /> on LPs. <strong>PDLP</strong> achieves{' '}
                 <em>linear convergence</em> on LPs via two innovations: (1) <strong>adaptive restarts</strong> whenever
@@ -607,10 +996,10 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
             'Consensus ADMM splits global risk across N machines via local variables xᵢ = z without centralizing raw data; warm-started OSQP solves 1 kHz MPC QPs in <0.4 ms via cached QDLDL.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       1. Distributed Consensus ADMM (xᵢ = z)
                     </div>
                     <MathFormula
@@ -628,8 +1017,8 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Real-Time 1 kHz Model Predictive Control (MPC)
                     </div>
                     <MathFormula
@@ -657,9 +1046,23 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly these two Staff patterns bookend the spectrum: <strong>Consensus ADMM</strong> scales
-                horizontally across distributed clusters when data cannot be centralized, while{' '}
-                <strong>Warm-Started OSQP</strong> scales vertically into hard real-time microsecond deadlines!
+                Notice how Panel 1 is the exact <MathFormula tex="N" />-worker generalization of the 2-agent consensus
+                problem we traced by hand earlier! Each hospital, factory, or datacenter rack <MathFormula tex="i" />{' '}
+                keeps its sensitive raw data local, solves its own small <MathFormula tex="x_i" />-update, and only
+                broadcasts the parameter vector <MathFormula tex="x_i + u_i" /> to the coordinator&rsquo;s{' '}
+                <code>AllReduce</code> average—making privacy-preserving federated learning and multi-region grid
+                dispatch practical without ever pooling raw rows.
+              </p>
+              <p>
+                Panel 2 flips from horizontal cluster scale to vertical hard real-time deadlines. In{' '}
+                <strong>Model Predictive Control (MPC)</strong>, a quadruped robot plans a short future trajectory of
+                joint torques <MathFormula tex="u_{0:H-1}" />, executes only the first torque <MathFormula tex="u_0" />,
+                reads new IMU sensors <MathFormula tex="1\text{ ms}" /> later, and re-solves! Because the robot&rsquo;s
+                physics matrices <MathFormula tex="(P, A)" /> don&rsquo;t change between milliseconds,{' '}
+                <code>OSQP</code> never re-factors its <code>QDLDL</code> KKT matrix—and because the new optimal plan is
+                almost identical to the previous millisecond&rsquo;s plan shifted by one step, warm-starting converges
+                in ~20 tiny triangular solves (<strong>~0.35 ms</strong>), leaving 65% headroom inside the{' '}
+                <MathFormula tex="1\text{ ms}" /> budget!
               </p>
             </>
           ),
@@ -677,24 +1080,32 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                Complete all four Step-0 POE scenarios in <code>AdmmFistaFrankWolfeLab</code>:
+                Take two minutes to walk through all four scenarios in <code>AdmmFistaFrankWolfeLab</code>. For each
+                tab, pick your prediction <strong>first</strong> on Step 0, then click <strong>Next</strong> to watch
+                the actual computed iterates unfold:
               </p>
               <ol>
                 <li>
-                  <strong>FISTA &amp; Restart:</strong> Observe vanilla FISTA oscillate while adaptive restart cuts error
-                  below <MathFormula tex="0.004" />.
+                  <strong>1. FISTA &amp; Restart:</strong> Watch vanilla FISTA shoot past ISTA early, ripple up to{' '}
+                  <MathFormula tex="0.18" /> around <MathFormula tex="k=20" />, and finish at{' '}
+                  <MathFormula tex="0.029" />—while Adaptive Restart dives smoothly to{' '}
+                  <MathFormula tex="0.0032" />!
                 </li>
                 <li>
-                  <strong>Frank–Wolfe vs. AFW:</strong> Watch vanilla FW zig-zag on the{' '}
-                  <MathFormula tex="\ell_1" /> diamond edge while AFW drops the bad vertex <MathFormula tex="(0, -1)" />.
+                  <strong>2. Frank–Wolfe vs. AFW:</strong> Watch vanilla FW bounce along the{' '}
+                  <MathFormula tex="\ell_1" /> diamond edge (stuck at <MathFormula tex="0.030" /> error at{' '}
+                  <MathFormula tex="k=10" />) while AFW drops the stale corner <MathFormula tex="(0, -1)" /> and lands
+                  exactly on <MathFormula tex="(0.3, 0.7)" /> in just 4 steps!
                 </li>
                 <li>
-                  <strong>ADMM (r_k, s_k) &amp; ρ:</strong> Verify why too-small or too-large <MathFormula tex="\rho" />{' '}
-                  stalls one residual and how adaptive <MathFormula tex="\rho" /> restores balance.
+                  <strong>3. ADMM (r_k, s_k) &amp; ρ:</strong> Compare fixed <MathFormula tex="\rho=0.05" /> (primal
+                  lags early) and fixed <MathFormula tex="\rho=25" /> (dual stalls at <MathFormula tex="1.16" /> even
+                  at <MathFormula tex="k=14" />) against Adaptive <MathFormula tex="\rho" /> balancing both residuals
+                  and reaching <MathFormula tex="z = 2.000" /> by <MathFormula tex="k=8" />!
                 </li>
                 <li>
-                  <strong>PDLP + Ruíz &amp; OSQP:</strong> See 3 passes of Ruíz scaling collapse{' '}
-                  <MathFormula tex="\kappa = 10{,}000 \to 1.001" /> for pure GPU SpMVs.
+                  <strong>4. PDLP + Ruíz &amp; OSQP:</strong> Confirm our exact hand-trace: 2 passes of Ruíz scaling
+                  collapse <MathFormula tex="\kappa = 10{,}000 \to 1.058" /> so GPU SpMVs run at full speed!
                 </li>
               </ol>
             </>
@@ -741,10 +1152,19 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
           notes: (
             <>
               <p>
-                With deterministic gradients, convexity, LP/ILP, duality/KKT, conic SDP/DCP, and operator splitting now
-                in place, <strong>Chapter 7</strong> advances to second-order{' '}
-                <strong>Trust-Region Newton, Self-Concordance, Nonlinear Least Squares &amp; SQP</strong>, before
-                Chapters 8 and 9 tackle stochastic LLM optimization and black-box Bayesian/evolutionary search!
+                Every distractor here mismatches either the hardware or the problem structure: <strong>(a)</strong>{' '}
+                tries to force sequential sparse LU pivoting onto massively parallel GPUs and blows past the{' '}
+                <MathFormula tex="1\text{ ms}" /> robot budget; <strong>(c)</strong> tries to cache active polytope
+                vertices on a 120M-nonzero LP and ignores hard actuator limits; and <strong>(d)</strong> skips Ruíz
+                scaling (forcing glacial <MathFormula tex="10^{-9}" /> steps) while re-factoring a fresh IPM matrix
+                every single millisecond.
+              </p>
+              <p>
+                Matching hardware and solver structure gives you the Staff-level answer in <strong>(b)</strong>: pure
+                bandwidth-bound GPU SpMVs with Ruíz preconditioning for massive LPs, and one-time offline{' '}
+                <code>QDLDL</code> caching with warm-starts for sub-millisecond MPC QPs! With operator splitting now
+                complete, <strong>Chapter 7</strong> advances to second-order{' '}
+                <strong>Trust-Region Newton, Self-Concordance, Nonlinear Least Squares &amp; SQP</strong>.
               </p>
             </>
           ),

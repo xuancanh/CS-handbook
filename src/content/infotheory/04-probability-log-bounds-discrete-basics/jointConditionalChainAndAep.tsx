@@ -322,20 +322,29 @@ export const jointConditionalChainAndAepTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify every region of the 2-variable Venn diagram by hand on our{' '}
-                <MathFormula tex="2 \times 2" /> table:
+                With single-variable entropy and KL divergence in hand, we now ask how uncertainty behaves across{' '}
+                <em>two</em> random variables <MathFormula tex="(X, Y)" /> simultaneously. Start with the 2×2 table in
+                Panel B: when <MathFormula tex="X = 0" />, <MathFormula tex="Y" /> is forced to be <MathFormula tex="0" />{' '}
+                with certainty (<MathFormula tex="H(Y \mid X=0) = 0" />). When <MathFormula tex="X = 1" />,{' '}
+                <MathFormula tex="Y" /> behaves like a fair coin (<MathFormula tex="H(Y \mid X=1) = 1" />). Averaging
+                over <MathFormula tex="P(X=0)=P(X=1)=0.5" /> gives{' '}
+                <MathFormula tex="H(Y \mid X) = 0.500" /> bits.
               </p>
-              <ul>
-                <li>
-                  <MathFormula tex="H(X) = H(X \mid Y) + I(X; Y) = 0.6887 + 0.3113 = 1.0000\text{ bit}" />.
-                </li>
-                <li>
-                  <MathFormula tex="H(Y) = H(Y \mid X) + I(X; Y) = 0.5000 + 0.3113 = 0.8113\text{ bits}" />.
-                </li>
-                <li>
-                  <MathFormula tex="H(X, Y) = H(X \mid Y) + I(X; Y) + H(Y \mid X) = 0.6887 + 0.3113 + 0.5000 = 1.5000\text{ bits}" />.
-                </li>
-              </ul>
+              <p>
+                Now map those exact numbers onto the overlapping circles in Panel A. The total union is the{' '}
+                <strong>Joint Entropy</strong>{' '}
+                <MathFormula tex="H(X, Y) = 0.5(1) + 0.25(2) + 0.25(2) = 1.500" /> bits. Subtracting the left circle
+                yields <MathFormula tex="H(Y \mid X) = 0.500" /> bits, while subtracting the right circle yields{' '}
+                <MathFormula tex="H(X \mid Y) = 1.500 - 0.811 = 0.689" /> bits—proving concretely that{' '}
+                <MathFormula tex="H(Y \mid X) \ne H(X \mid Y)" /> whenever <MathFormula tex="H(X) \ne H(Y)" />.
+              </p>
+              <p>
+                The purple overlap is the <strong>Mutual Information</strong>{' '}
+                <MathFormula tex="I(X; Y) = H(X) - H(X \mid Y) = H(Y) - H(Y \mid X) = 0.311" /> bits. Unlike
+                conditional entropy, <MathFormula tex="I(X; Y)" /> is always symmetric and measures the exact bits of
+                uncertainty removed about one variable when you observe the other. Next, we see why extending this
+                circle picture to three variables hides a famous trap.
+              </p>
             </>
           ),
           terms: ['Joint Entropy H(X, Y)', 'Conditional Entropy H(X | Y)', 'Mutual Information I(X; Y)'],
@@ -380,6 +389,22 @@ export const jointConditionalChainAndAepTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                The 2-variable Venn diagram is so clean that nearly everyone tries drawing three circles for{' '}
+                <MathFormula tex="(X, Y, Z)" /> and assuming every slice represents a non-negative number of bits. The
+                Exclusive OR (XOR) counterexample in Panel A breaks that intuition completely. Take two independent fair
+                coins <MathFormula tex="X" /> and <MathFormula tex="Y" />, and define{' '}
+                <MathFormula tex="Z = X \oplus Y" />. Inspect any pair alone—for example, <MathFormula tex="(X, Z)" />:
+                knowing <MathFormula tex="X" /> tells you <em>nothing</em> about <MathFormula tex="Z" />, so{' '}
+                <MathFormula tex="I(X; Y) = I(X; Z) = I(Y; Z) = 0" />.
+              </p>
+              <p>
+                Yet the instant you observe <MathFormula tex="Z" />, <MathFormula tex="X" /> determines{' '}
+                <MathFormula tex="Y" /> completely (<MathFormula tex="I(X; Y \mid Z) = +1" /> bit). Plugging into the
+                3-way interaction formula in Panel B gives{' '}
+                <MathFormula tex="I(X; Y; Z) = I(X; Y) - I(X; Y \mid Z) = 0 - 1 = -1" /> bit—a <em>negative</em> center
+                region representing pure synergy!
+              </p>
               <Callout kind="pitfall" title="Do Not Prove 3-Variable Inequalities Using Venn Diagrams">
                 A 2-variable Information Venn diagram is isomorphic to a true positive measure because{' '}
                 <MathFormula tex="H(X \mid Y) \ge 0" />, <MathFormula tex="H(Y \mid X) \ge 0" />, and{' '}
@@ -446,7 +471,18 @@ export const jointConditionalChainAndAepTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the quick double-check: <MathFormula tex="H(X \mid Y) + H(Y \mid X) + I(X; Y) = 0.80 + 0.50 + 0.40 = 1.70 = H(X, Y)" />.
+                Always verify 2-variable entropy problems using inclusion–exclusion before moving on. The single most
+                common error—captured by option (b)—is simply adding{' '}
+                <MathFormula tex="H(X) + H(Y) = 1.20 + 0.90 = 2.10" /> bits, which double-counts the shared overlap{' '}
+                <MathFormula tex="I(X; Y) = 0.40" /> bits. Subtracting that overlap once yields the true joint entropy{' '}
+                <MathFormula tex="H(X, Y) = 1.70" /> bits.
+              </p>
+              <p>
+                From there, each conditional entropy follows by subtracting the overlap from its own circle:{' '}
+                <MathFormula tex="H(X \mid Y) = 1.20 - 0.40 = 0.80" /> bits and{' '}
+                <MathFormula tex="H(Y \mid X) = 0.90 - 0.40 = 0.50" /> bits. Check the sum of the three disjoint pieces:{' '}
+                <MathFormula tex="0.80 + 0.40 + 0.50 = 1.70 = H(X, Y)" />. Next, we scale from two variables up to
+                arbitrary length-<MathFormula tex="n" /> sequences.
               </p>
             </>
           ),
@@ -505,6 +541,22 @@ export const jointConditionalChainAndAepTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through the four steps above to see how the exact same probability product rule turns an{' '}
+                <MathFormula tex="n" />-symbol sequence into a manageable sequential sum. Step 1 writes the joint
+                probability of <MathFormula tex="(x_1, \dots, x_n)" /> as a chain of conditional predictions—each next
+                symbol given all previous ones—and taking <MathFormula tex="-\log_2" /> turns that product into a sum
+                of conditional surprisals. Step 2 takes the expectation to yield the <strong>Entropy Chain Rule</strong>,
+                which holds unconditionally even for deeply correlated sources like English text or video frames.
+              </p>
+              <p>
+                Steps 3 and 4 connect directly back to Gibbs&apos; inequality from Topic 01. Expressing{' '}
+                <MathFormula tex="H(Y) - H(Y \mid X)" /> as{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(P_{XY} \| P_X \otimes P_Y) \ge 0" /> proves that conditioning never
+                increases entropy <em>on average</em>. Consequently, dropping conditioning terms from the chain rule can
+                only push the total up, giving subadditivity:{' '}
+                <MathFormula tex="H(X_1, \dots, X_n) \le \sum_i H(X_i)" />.
+              </p>
               <Callout kind="pitfall" title="Expected H(Y | X) ≤ H(Y) vs. Pointwise H(Y | X = x₀)">
                 Conditioning reduces entropy <strong>in expectation</strong> over <MathFormula tex="X" />, NOT for
                 every single realization <MathFormula tex="X = x_0" />! If <MathFormula tex="X = 0" /> occurs 99% of the
@@ -554,10 +606,19 @@ export const jointConditionalChainAndAepTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why AEP is often called the &ldquo;Law of Large Numbers for Information&rdquo;: just as the sample
-                mean <MathFormula tex="\bar{X}_n" /> of coin flips concentrates near <MathFormula tex="p" />, the
-                sample surprisal <MathFormula tex="-\frac{1}{n}\log_2 p(X^n)" /> concentrates near{' '}
-                <MathFormula tex="H(X)" />.
+                Now specialize the chain rule to <MathFormula tex="n" /> independent and identically distributed (i.i.d.)
+                draws from the same distribution <MathFormula tex="p(x)" />—for instance, flipping the same biased coin{' '}
+                <MathFormula tex="n" /> times. Because the draws are independent, Step 1 turns the joint probability into
+                a product of single-symbol probabilities, and Step 2 rewrites the normalized negative log-probability as
+                a plain sample average of <MathFormula tex="n" /> independent surprisals <MathFormula tex="I(X_i)" />.
+              </p>
+              <p>
+                In Step 3, the <strong>Weak Law of Large Numbers</strong> (the standard fact that a sample average
+                converges toward its true mean as sample size grows) forces that average surprisal to cluster tightly
+                around <MathFormula tex="\mathbb{E}[I(X)] = H(X)" />. Step 4 gives a name to the winning sequences:{' '}
+                the <strong>Typical Set</strong> <MathFormula tex="A_\epsilon^{(n)}" />, where every string carries
+                nearly identical probability <MathFormula tex="\approx 2^{-n H(X)}" />. Next, we visualize why this
+                exponentially tiny shell unlocks compression.
               </p>
             </>
           ),
@@ -591,7 +652,9 @@ export const jointConditionalChainAndAepTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Probability Bound ≥ 1 - ε</div>
+                    <div className="panel-box-title">
+                      1. Probability Bound ≥ 1 - <span style={{ textTransform: 'none' }}>ε</span>
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Directly from the Weak Law of Large Numbers (WLLN), for sufficiently large{' '}
                       <MathFormula tex="n" />, <MathFormula tex="\mathbb{P}(X^n \in A_\epsilon^{(n)}) &gt; 1 - \epsilon" />.
@@ -601,7 +664,7 @@ export const jointConditionalChainAndAepTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Size Bound ≤ 2^{'{n(H+ε)}'}
+                      2. Size Bound ≤ <span style={{ textTransform: 'none' }}>2<sup>n(H+ε)</sup></span>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Since each <MathFormula tex="x^n \in A_\epsilon^{(n)}" /> has{' '}
@@ -631,12 +694,24 @@ export const jointConditionalChainAndAepTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why this is the conceptual bridge to Shannon&apos;s Source Coding Theorem: if{' '}
-                <MathFormula tex="H(X) &lt; \log_2 |\mathcal{X}|" />, the fraction of sequence space occupied by the
-                Typical Set shrinks exponentially as <MathFormula tex="2^{-n(\log_2|\mathcal{X}| - H(X) - \epsilon)} \to 0" />,
-                yet almost every draw lands inside it—allowing a block encoder to assign short{' '}
-                <MathFormula tex="\approx n H(X)" />-bit indices to <MathFormula tex="A_\epsilon^{(n)}" /> with
-                arbitrarily small overhead!
+                Study Panel A closely—it resolves one of the most surprising paradoxes in probability. For a biased coin
+                with <MathFormula tex="p(1) = 0.25" />, the single string <MathFormula tex="0^n" /> (all zeros) is
+                undeniably the most probable individual outcome. Yet it is <em>not</em> typical! There is only one such
+                string, whereas there are roughly <MathFormula tex="2^{n H(X)}" /> strings with about{' '}
+                <MathFormula tex="25\%" /> ones whose slightly smaller individual probabilities add up to nearly{' '}
+                <MathFormula tex="100\%" /> of the entire probability mass.
+              </p>
+              <p>
+                Panel B shows why that single observation immediately unlocks lossless compression. Instead of sending
+                a raw <MathFormula tex="n \log_2|\mathcal{X}|" />-bit index into the whole universe, prepend a 1-bit
+                header: if the block lands inside the green typical shell (almost always), send its{' '}
+                <MathFormula tex="\lceil n(H(X) + \epsilon)\rceil" />-bit index; if it ever falls outside (probability{' '}
+                <MathFormula tex="&lt; \epsilon" />), send the raw literal block. As <MathFormula tex="n" /> grows, the
+                average bits per symbol converges straight to <MathFormula tex="H(X)" />.
+              </p>
+              <p>
+                Next, let&apos;s verify these exact typical-set counts and probability masses numerically in Python
+                using the Binomial distribution.
               </p>
             </>
           ),
@@ -704,10 +779,18 @@ def typical_set_stats(n: int, p: float, eps: float) -> dict[str, float]:
           notes: (
             <>
               <p>
-                Running <code>typical_set_stats(256, 0.25, 0.10)</code> yields{' '}
-                <code>mass = 0.9830</code> and <code>volume_ratio = 9.43e-10</code>, whereas{' '}
-                <code>typical_set_stats(64, 0.25, 0.10)</code> yields <code>mass = 0.8070</code> and{' '}
-                <code>volume_ratio = 1.84e-3</code>. Observe how fast the concentration sharpens with <MathFormula tex="n" />!
+                Because our biased coin is binary, every length-<MathFormula tex="n" /> string with exactly{' '}
+                <MathFormula tex="k" /> ones has the exact same probability <MathFormula tex="p^k (1-p)^{n-k}" />. That
+                lets lines 8–13 test the typicality band once per Hamming weight <MathFormula tex="k" /> instead of
+                enumerating all <MathFormula tex="2^n" /> strings—multiplying by the Binomial coefficient{' '}
+                <code>math.comb(n, k)</code> to count how many strings share that weight.
+              </p>
+              <p>
+                Compare two concrete runs to feel how sharply concentration hits: at{' '}
+                <MathFormula tex="n = 64, p = 0.25, \epsilon = 0.10" />, the typical shell captures{' '}
+                <code>80.70%</code> of probability mass inside <code>0.184%</code> of the hypercube. Quadruple the
+                blocklength to <MathFormula tex="n = 256" /> and the mass leaps to <code>98.30%</code> while the volume
+                fraction collapses to <code>9.43e-10</code>—less than one billionth of all possible bitstrings!
               </p>
             </>
           ),
@@ -778,10 +861,19 @@ def typical_set_stats(n: int, p: float, eps: float) -> dict[str, float]:
           notes: (
             <>
               <p>
-                Notice the striking parallel between Bernoulli <MathFormula tex="0^n" /> and Large Language Model (LLM)
-                greedy decoding: in both cases, picking the single highest-probability sequence produces an{' '}
-                <em>atypical</em> outlier whose local surprisal <MathFormula tex="-\log_2 p(x_t \mid x_{&lt;t})" /> is
-                far below the true human-text entropy <MathFormula tex="H(X_t \mid X_{&lt;t})" />!
+                AEP describes the ideal limit <MathFormula tex="n \to \infty" />, yet real systems operate at finite
+                lengths—a 1,500-byte network packet or a single next-token step inside a Large Language Model (LLM).
+                Card 1 introduces <strong>varentropy</strong>, the variance of pointwise surprisal: just as variance
+                controls how fast a sample mean converges in the Central Limit Theorem, varentropy governs the{' '}
+                <MathFormula tex="O(1/\sqrt{n})" /> rate penalty needed for short packets to stay reliable.
+              </p>
+              <p>
+                Card 2 reveals the exact same <MathFormula tex="0^n" /> paradox inside modern LLM text generation:
+                greedy decoding always picks the single highest-probability token, chasing the global mode outside the
+                typical shell and producing dull, repetitive loops. Locally typical sampling and entropy-adaptive{' '}
+                <MathFormula tex="\min\text{-}p" /> decoding keep each chosen token near the conditional entropy{' '}
+                <MathFormula tex="H(X_t \mid X_{&lt;t})" />. Card 3 applies that same conditional-entropy lens to
+                hardware Key–Value (KV) cache precision and tokenizer-fair Bits Per Byte (BPB) benchmarking.
               </p>
               <Callout kind="research" title="Why Varentropy Matters in Finite-Length Coding">
                 A uniform source has <MathFormula tex="V(X) = 0" /> (zero surprisal variance, so blocklength{' '}
@@ -860,6 +952,21 @@ def typical_set_stats(n: int, p: float, eps: float) -> dict[str, float]:
           ),
           notes: (
             <>
+              <p>
+                These three playbooks show how Chapter 1&apos;s basics immediately save real engineering budgets and
+                prevent subtle outages. Card 1 turns the uniform entropy bound into a cheap CPU gate: sampling 4 KB of
+                an incoming blob takes microseconds, and if its empirical byte entropy sits above{' '}
+                <MathFormula tex="7.8" /> bits/byte, running <code>zstd</code> is provably wasted work because the data
+                is already encrypted or compressed near the 8-bit uniform ceiling.
+              </p>
+              <p>
+                Card 2 converts chain-rule training loss directly into Bits Per Byte (BPB) so teams can compare two
+                models with completely different tokenizers on the same fair scale—dividing total sequence nats by UTF-8
+                bytes times <MathFormula tex="\ln 2" />. Card 3 highlights the most dangerous confusion between average
+                and worst-case uncertainty: in cryptography, a single attacker guess exploits the <em>most likely</em>{' '}
+                state, so security engineers must always audit Min-Entropy <MathFormula tex="H_\infty" /> rather than
+                Shannon entropy.
+              </p>
               <Callout kind="production" title="Shannon H(X) vs. Min-Entropy H_∞(X) in Security Audits">
                 Shannon Entropy <MathFormula tex="H(X)" /> governs <em>average-case</em> lossless compression over many
                 independent samples. An adversary guessing a secret key once cares about the{' '}
@@ -884,24 +991,21 @@ def typical_set_stats(n: int, p: float, eps: float) -> dict[str, float]:
           notes: (
             <>
               <p>
-                Step through all four presets using <strong>Predict–Observe–Explain (POE)</strong>:
+                Pause and predict each outcome before clicking through the lab presets—active prediction turns a passive
+                animation into durable intuition. In <strong>Preset 1 (Surprise Tree)</strong>, trace how the leaf
+                depths <code>[1, 2, 3, 3]</code> hit <MathFormula tex="H(P) = 1.750" /> bits (equivalently{' '}
+                <MathFormula tex="1.213" /> nats), matching our 4-symbol prefix tree from Topic 01. In{' '}
+                <strong>Preset 2 (Jensen&apos;s Gap)</strong>, notice the vertical drop between the curve at{' '}
+                <MathFormula tex="\log_2(1) = 0" /> and the chord at <MathFormula tex="-0.277" /> bits, confirming{' '}
+                <MathFormula tex="D_{\mathrm{KL}}(P \| Q) = +0.277" /> bits.
               </p>
-              <ol>
-                <li>
-                  <strong>Preset 1 (Surprise Tree):</strong> Trace how depths <code>[1, 2, 3, 3]</code> achieve{' '}
-                  <MathFormula tex="H(P) = 1.750\text{ bits}" /> (<MathFormula tex="1.213\text{ nats}" />).
-                </li>
-                <li>
-                  <strong>Preset 2 (Jensen’s Gap):</strong> Observe the chord sitting <MathFormula tex="0.277\text{ bits}" />{' '}
-                  below <MathFormula tex="\log_2(1) = 0" />, proving <MathFormula tex="D_{\mathrm{KL}}(P \| Q) = +0.277 &gt; 0" />.
-                </li>
-                <li>
-                  <strong>Presets 3 &amp; 4 (AEP at n = 64 vs. n = 256):</strong> Watch{' '}
-                  <MathFormula tex="P(A_\epsilon^{(n)})" /> jump from <MathFormula tex="80.7\%" /> to{' '}
-                  <MathFormula tex="98.3\%" /> while the volume fraction collapses from <MathFormula tex="0.18\%" /> to{' '}
-                  <MathFormula tex="&lt; 10^{-6}" />!
-                </li>
-              </ol>
+              <p>
+                Finally, toggle between <strong>Presets 3 &amp; 4</strong> to watch the Binomial distribution sharpen as{' '}
+                <MathFormula tex="n" /> quadruples from <MathFormula tex="64" /> to <MathFormula tex="256" />: the
+                typical mass surges from <MathFormula tex="80.7\%" /> to <MathFormula tex="98.3\%" />, the single mode{' '}
+                <MathFormula tex="0^n" /> shrinks toward zero collective weight, and the volume fraction drops below one
+                millionth of all <MathFormula tex="2^{256}" /> bitstrings.
+              </p>
             </>
           ),
         },
@@ -945,9 +1049,19 @@ def typical_set_stats(n: int, p: float, eps: float) -> dict[str, float]:
           notes: (
             <>
               <p>
-                Verify the Min-Entropy number: <MathFormula tex="-\log_2(0.90) \approx 0.1520\text{ bits/bit}" />, so{' '}
-                <MathFormula tex="1000 \times 0.1520 = 152\text{ bits}" />—less than one-third of the{' '}
-                <MathFormula tex="469\text{ bits}" /> of Shannon Entropy!
+                This synthesis question ties together the two biggest conceptual leaps of Chapter 1. For compression,
+                AEP guarantees that almost all length-1000 draws from <MathFormula tex="\mathrm{Bernoulli}(0.10)" />{' '}
+                have roughly 100 ones and lie inside a typical shell of size{' '}
+                <MathFormula tex="2^{n H_2(0.10)} \approx 2^{469}" />—tiny compared to <MathFormula tex="2^{1000}" />,
+                yet vastly larger than the single string <MathFormula tex="0^{1000}" /> (probability{' '}
+                <MathFormula tex="0.9^{1000} \approx 1.7 \times 10^{-46}" />).
+              </p>
+              <p>
+                For cryptography, however, an attacker only needs to guess that single most likely string{' '}
+                <MathFormula tex="0^{1000}" />. Its Min-Entropy is{' '}
+                <MathFormula tex="H_\infty = -1000 \log_2(0.90) \approx 152" /> bits—less than one-third of the{' '}
+                <MathFormula tex="469" /> bits of Shannon entropy! With these foundations solid, Chapter 2 dives deep
+                into Shannon Entropy, KL Divergence, Cross-Entropy loss, and Mutual Information.
               </p>
             </>
           ),

@@ -233,25 +233,37 @@ const EAP_IG_CODE = `def edge_attribution_patching_ig(model, clean_toks, corr_to
         scores[name] = (delta * avg_grads[name]).sum().item()
     return scores`;
 
-const MERGING_CODE = `def ties_and_dare_merge(base_sd, task_sds, method="dare_ties", p=0.5, lam=1.0):
+const MERGING_CODE = `def ties_and_dare_merge(
+    base_sd, task_sds, method="dare_ties",
+    dare_drop_rate=0.5, ties_density=0.2, lam=1.0,
+):
     merged = {}
     for key, w0 in base_sd.items():
         taus = torch.stack([sd[key] - w0 for sd in task_sds], dim=0)  # (T, ...)
         if "dare" in method:
-            mask = torch.bernoulli(torch.full_like(taus, 1.0 - p))
-            taus = (taus * mask) / max(1e-6, 1.0 - p)
-        if "ties" in method:
-            # 1. Trim bottom-p magnitude entries per task vector
-            thresh = torch.quantile(taus.abs().flatten(1), p, dim=1)
-            taus = taus * (taus.abs() >= thresh.view(-1, *([1] * (taus.ndim - 1))))
-            # 2. Elect majority sign across tasks
+            keep = max(1e-6, 1.0 - dare_drop_rate)
+            mask = torch.bernoulli(torch.full_like(taus, keep))
+            taus = (taus * mask) / keep  # E[tau_tilde] = tau (unbiased)
+        if "ties" in method and taus.ndim >= 2:
+            # 1. Trim bottom (1 - ties_density) magnitudes per task vector
+            flat = taus.abs().flatten(1).float()  # float32 required by quantile
+            # Note: torch.quantile caps at 2**24 (~16.78M) elements; use
+            # torch.kthvalue or strided sampling on huge embedding/MLP matrices.
+            if flat.shape[1] <= 2**24:
+                thresh = torch.quantile(flat, 1.0 - ties_density, dim=1)
+            else:
+                k = max(1, min(flat.shape[1], int(flat.shape[1] * (1.0 - ties_density))))
+                thresh = torch.kthvalue(flat, k, dim=1).values
+            keep_mask = taus.abs() >= thresh.to(taus.dtype).view(-1, *([1] * (taus.ndim - 1)))
+            taus = taus * keep_mask
+            # 2. Elect majority sign by total trimmed mass across tasks
             gamma = torch.sign(taus.sum(dim=0))
             # 3. Disjoint mean over sign-aligned nonzero entries
             aligned = (taus * gamma > 0)
             denom = aligned.sum(dim=0).clamp(min=1)
             delta = (taus * aligned).sum(dim=0) / denom
         else:
-            delta = taus.sum(dim=0)
+            delta = taus.sum(dim=0)  # Task Arithmetic sum (use .mean for linear soup)
         merged[key] = w0 + lam * delta
     return merged`;
 
@@ -296,6 +308,13 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <LogitLensDlaSvg />
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                <strong>Definitions:</strong> <MathFormula tex="W_U \in \mathbb{R}^{|V|\times d}" /> is the unembedding
+                matrix projecting residual states to vocabulary logits; <strong>LN / RMS</strong> denotes LayerNorm /
+                RMSNorm scaling; <strong>KL</strong> (<MathFormula tex="D_{\text{KL}}(P_{\text{final}} \| P_\ell)" />)
+                measures probability mismatch; <strong>DLA</strong> (Direct Logit Attribution) projects each residual
+                writer linearly onto <MathFormula tex="W_U[\text{target}] - W_U[\text{foil}]" />.
+              </div>
               <Fragment index={1}>
                 <Callout kind="pitfall" title="Why Raw Logit Lens Breaks on Early Layers & Why DLA Misses Indirect Paths">
                   Early Transformer layers often store intermediate syntax in subspaces rotated relative to the final
@@ -311,12 +330,21 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                DLA relies on the residual identity{' '}
-                <MathFormula tex="x_L = x_0 + \sum_{\ell=1}^L \mathrm{Attn}_\ell + \sum_{\ell=1}^L \mathrm{MLP}_\ell" />.
-                Projecting onto the logit-difference vector{' '}
-                <MathFormula tex="\Delta w_U = W_U[y_{\text{target}}] - W_U[y_{\text{foil}}]" /> gives exact scalar
-                contributions for every head and MLP—but remember: correlation with <MathFormula tex="\Delta w_U" />{' '}
-                does not capture components whose sole job is writing keys/queries for downstream layers!
+                Start with <strong>Panel A</strong> of the diagram. Because every Transformer sublayer adds its output
+                back onto the residual stream, the final state is literally a sum:{' '}
+                <MathFormula tex="x_L = x_0 + \sum_\ell \mathrm{Attn}_\ell + \sum_\ell \mathrm{MLP}_\ell" />. Once
+                we fix the final normalization denominator <MathFormula tex="\mathrm{RMS}(x_L)" />, taking the dot
+                product of each component with <MathFormula tex="W_U[\text{Mary}] - W_U[\text{John}]" /> splits the{' '}
+                <MathFormula tex="+3.20" /> logit gap into exact additive pieces—you can see immediately that Name Mover
+                head <MathFormula tex="\text{Attn}_{10}" /> supplies <MathFormula tex="+2.40" /> directly.
+              </p>
+              <p>
+                Now compare <strong>Panel B</strong>. <strong>Logit Lens</strong> multiplies intermediate states{' '}
+                <MathFormula tex="x_\ell" /> directly by <MathFormula tex="W_U" /> to ask what the model “currently
+                believes,” but early layers often live in a rotated coordinate basis. <strong>Tuned Lens</strong> fixes
+                that basis mismatch with a lightweight learned affine map <MathFormula tex="A_\ell x_\ell + b_\ell" />{' '}
+                minimizing KL divergence to the final layer’s distribution. Always remember DLA’s blind spot: it sees
+                only direct writers to logits, not upstream heads that act indirectly.
               </p>
             </>
           ),
@@ -345,12 +373,19 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
             'Activation patching swaps a node’s activation between clean and corrupted prompts (conflating all downstream paths), whereas Path Patching swaps only a specific edge a → b while freezing all other pathways.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                <strong>Definitions:</strong> <strong>IOI</strong> (Indirect Object Identification) asks the model to
+                copy the non-repeated name (<em>Mary</em>). <strong>Activation Patching</strong> swaps a node’s full
+                output between clean and corrupted runs; <strong>Path Patching</strong> swaps only one directed edge{' '}
+                <MathFormula tex="a \to b" /> while freezing all other pathways. An <strong>ABC prompt</strong> replaces
+                names with fresh non-overlapping tokens to stay on-distribution.
+              </div>
               <SequenceDiagram
-                title="IOI Causal Mediation Trace ('When Mary and John went to the store, John gave a drink to ___')"
+                title="IOI (Indirect Object Identification) Causal Trace ('When Mary and John went to the store, John gave a drink to ___')"
                 actors={[
                   { id: 'dup', label: 'Duplicate Token', sublabel: 'L0–L3 Heads' },
-                  { id: 'sih', label: 'S-Inhibition', sublabel: 'L7–L8 Heads' },
-                  { id: 'nmh', label: 'Name Mover', sublabel: 'L9–L10 Heads' },
+                  { id: 'sih', label: 'S-Inhibition', sublabel: 'Subject-Inhib L7–L8' },
+                  { id: 'nmh', label: 'Name Mover', sublabel: 'NMH L9–L10 Heads' },
                   { id: 'logits', label: 'Logit Diff', sublabel: 'Mary − John' },
                 ]}
                 steps={[
@@ -365,14 +400,14 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                     from: 'sih',
                     to: 'nmh',
                     label: '2. Inhibit S key/query',
-                    detail: 'S-Inhibition Head reads duplicate flag and shifts Name Mover query away from "John" (Subject).',
+                    detail: 'S-Inhibition (Subject-Inhibition) Head reads duplicate flag and shifts Name Mover query away from "John" (Subject).',
                     cost: 'Indirect path',
                   },
                   {
                     from: 'nmh',
                     to: 'logits',
                     label: '3. Copy IO ("Mary")',
-                    detail: 'Name Mover Head attends strongly to un-inhibited "Mary" and writes W_U[Mary] direction to logits.',
+                    detail: 'Name Mover Head (NMH) attends strongly to un-inhibited "Mary" and writes W_U[Mary] direction to logits.',
                     cost: 'Δlogit = +3.2',
                   },
                   {
@@ -405,11 +440,19 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Why use <strong>Minimal-Change Corrupted Prompts</strong> (like Wang et al.'s{' '}
-                <em>ABC</em> counterfactual where names are replaced with fresh non-overlapping tokens) instead of zero
-                ablation or Gaussian noise? Because zeroing a residual or attention head pushes downstream LayerNorms
-                and MLPs strictly off-distribution, creating artificial metric collapse that has nothing to do with the
-                circuit!
+                Follow the four numbered arrows in the sequence diagram from left to right. The classic{' '}
+                <strong>Indirect Object Identification (IOI)</strong> circuit solves{' '}
+                <em>“When Mary and John went to the store, John gave a drink to ___”</em> in three stages: Duplicate
+                Token heads notice that “John” appears twice, Subject-Inhibition (S-Inhibition) heads tell the Name
+                Mover query to avoid “John,” and Name Mover heads copy the un-inhibited name “Mary” directly into the
+                logits (<MathFormula tex="\Delta\text{logit} = +3.2" />).
+              </p>
+              <p>
+                Arrow 4 shows why <strong>Path Patching</strong> beats whole-node Activation Patching: by swapping only
+                the single arrow from S-Inhibition into the Name Mover query using an on-distribution{' '}
+                <em>ABC counterfactual</em> prompt, we prove that exact edge carries the signal. Never swap in zero
+                vectors—zeroing pushes LayerNorm off-distribution and creates fake circuit importance. Finally, check the
+                bottom box for the distinction between denoising (sufficiency) and noising (necessity) patches.
               </p>
             </>
           ),
@@ -448,19 +491,19 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                     title: 'Cache clean & corrupted trajectories',
                     lines: [2, 3, 4],
                     explanation:
-                      'Full activation patching requires O(|E|) separate forward passes. EAP computes all edge scores simultaneously using gradient caching.',
+                      'Full activation patching requires O(|E|) separate forward passes (where |E| is the number of computation-graph edges). EAP-IG (Edge Attribution Patching with Integrated Gradients) scores every node/edge from cached gradients.',
                   },
                   {
                     title: 'Integrated Gradients interpolation (Hanna et al., 2024)',
-                    lines: [6, 7, 8, 9, 10, 11, 12, 13],
+                    lines: [6, 7, 8, 9, 10, 11, 12, 13, 14],
                     explanation:
-                      'Vanilla single-point EAP fails when a component sits in a zero-gradient plateau (e.g., saturated softmax or ReLU). Averaging gradients across 5 interpolation steps α ∈ (0, 1] avoids false negatives.',
+                      'Vanilla single-point EAP fails when a component sits in a zero-gradient plateau (e.g., saturated softmax or ReLU). Averaging gradients across 5 interpolation steps α ∈ (0, 1] avoids false negatives (clear cached grads each step in real code).',
                   },
                   {
                     title: 'First-order causal attribution score',
-                    lines: [16, 17, 18, 19],
+                    lines: [16, 17, 18, 19, 20],
                     explanation:
-                      'Dot product (h_clean − h_corr) · E[∇_h L] estimates every component/edge effect in O(5) backward passes instead of millions of forward patches.',
+                      'Dot product (h_clean − h_corr) · E[∇_h L] estimates node effect in O(5) backward passes instead of millions of forwards. (Full edge EAP-IG applies the same dot product to each sender delta paired with its receiver’s input gradient.)',
                   },
                 ]}
               />
@@ -472,7 +515,7 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                     {
                       label: 'Hydra Effect (Self-Repair)',
                       status: 'fault',
-                      summary: 'Ablating primary Name Mover Head L9H9 causes Backup Heads (L10H10, L11H2) to amplify by +60%.',
+                      summary: 'Hydra self-repair: ablating primary Name Mover Head L9H9 causes Backup Heads (L10H10, L11H2) to amplify by +60%.',
                       state: {
                         'Observed Effect': 'Single-head ablation underestimates L9H9 importance',
                         'Mechanism': 'LayerNorm denominator drop or inhibitory negative head cancellation',
@@ -507,11 +550,19 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                McGrath et al. (2023) showed that <strong>self-repair (the Hydra Effect)</strong> arises partly from
-                residual stream normalization (removing one positive contributor lowers{' '}
-                <MathFormula tex="\mathrm{RMS}(x)" />, boosting all remaining heads!) and partly from active backup
-                circuits trained under dropout/redundancy. Always validate discovered circuits for <em>faithfulness</em>{' '}
-                (does running ONLY the subgraph recover ≥ 85% of the clean metric?) rather than just node overlap.
+                Running exact path patching on every edge of a large Transformer would take{' '}
+                <MathFormula tex="O(|E|)" /> forward passes—far too slow. Walk through the three steps of{' '}
+                <code>eap_ig.py</code>: lines 3–4 run the clean and corrupted prompts once to cache activations; lines
+                8–14 linearly interpolate between corrupted and clean activations across 5 steps{' '}
+                <MathFormula tex="\alpha = s/5" /> and average the gradients; and lines 18–20 multiply each activation
+                difference by its averaged gradient to score every component in just a handful of backward passes.
+              </p>
+              <p>
+                Below the code, step through the three pathologies that trip up naive patching. In the{' '}
+                <strong>Hydra Effect</strong> (self-repair), removing one strong head lowers{' '}
+                <MathFormula tex="\mathrm{RMS}(x)" /> and triggers backup heads to compensate, masking its true role.
+                Zero-ablation injects out-of-distribution (OOD) noise, and plain single-point EAP misses saturated
+                plateaus—which is exactly why integrating along the line from corrupted to clean rescues those edges.
               </p>
             </>
           ),
@@ -582,17 +633,20 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                       candidate features (e.g., <em>"rabbit"</em>) fire early and steer word choice backward.
                     </li>
                     <li>
-                      <strong>Unfaithful CoT Detection:</strong> Hints injected into prompts drive answer features directly
-                      while the model fabricates plausible post-hoc math steps.
+                      <strong>Unfaithful CoT (Chain-of-Thought) Detection:</strong> Hints injected into prompts drive
+                      answer features directly while the model fabricates plausible post-hoc math steps.
                     </li>
                   </ul>
                 </div>
               </div>
               <Fragment index={1}>
                 <Callout kind="research" title="Current Limitation of 2025 Attribution Graphs">
-                  Freezing attention patterns <MathFormula tex="A_{\ell,h}" /> linearizes the value/residual pathways
-                  (OV circuits), but leaves <em>QK attention-routing</em> nonlinearities unattributed—meaning QK
-                  feature interactions still require dedicated bilinear or path-patching analysis.
+                  An <strong>Attribution Graph</strong> is a prompt-specific Directed Acyclic Graph (DAG) of active
+                  features and exact linear edge weights. Freezing attention patterns{' '}
+                  <MathFormula tex="A_{\ell,h}" /> linearizes the value/residual pathways (<strong>OV circuit</strong>:
+                  <em>what</em> each head writes), but leaves <strong>QK circuit</strong> attention-routing
+                  nonlinearities (<em>where</em> each head attends) unattributed—so QK feature interactions still
+                  require dedicated bilinear or path-patching analysis.
                 </Callout>
               </Fragment>
             </div>
@@ -600,10 +654,18 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Attribution Graphs unify Topic 14.1 and Topic 14.2: Cross-Layer Transcoders solve
-                polysemanticity inside MLPs, and freezing attention/LayerNorm scales converts the replacement model into
-                an exact linear DAG over sparse features whose edges can be validated via targeted feature-clamping
-                interventions.
+                This slide ties Topic 14.1 and Topic 14.2 together. Read the three numbered steps on the left to see
+                how an <strong>Attribution Graph</strong> turns a single prompt’s forward pass into an exact Directed
+                Acyclic Graph (DAG): first, replace dense MLPs with sparse <strong>Cross-Layer Transcoders</strong>
+                plus residual error nodes <MathFormula tex="e_\ell" /> so nothing is thrown away; second, freeze the
+                attention matrices and normalization scales from that prompt; third, compute each edge’s exact linear
+                contribution <MathFormula tex="z_u \cdot (\partial z_v / \partial z_u)" />.
+              </p>
+              <p>
+                On the right, look at the striking phenomena those graphs exposed inside Claude 3.5 Haiku—an
+                intermediate <em>Texas</em> feature bridging Dallas to Austin, rhyme candidates firing before a line is
+                written, and unfaithful Chain-of-Thought where hints jump straight to the answer. Keep the callout’s
+                caveat in mind: freezing attention covers the OV value path, not QK routing.
               </p>
             </>
           ),
@@ -649,8 +711,9 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Always cross-check cheap gradient approximations (EAP / EAP-IG) against counterfactual resampling on a
-                validation slice before declaring a circuit faithful.
+                Notice the gap between single-point gradient attribution and full counterfactual patching: under what
+                local geometry can a dot product with the clean-run gradient equal zero even when swapping activations
+                changes logits by +1.8?
               </p>
             </>
           ),
@@ -700,12 +763,12 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                   {
                     label: 'Why Euclidean orthogonality fails',
                     tex: String.raw`\gamma(y) \text{ has anisotropic covariance } \Sigma_U = \mathrm{Cov}(\gamma(Y)) \ne I_d`,
-                    note: 'Token unembeddings are skewed by word frequency and syntactic clusters; two causally independent concepts need NOT have uᵀv = 0.',
+                    note: 'Token unembeddings Σ_U (d×d covariance matrix) are skewed by word frequency and syntactic clusters; two causally independent concepts need NOT satisfy uᵀv = 0.',
                   },
                   {
                     label: 'Causal Inner Product inducing exact counterfactual separability',
                     tex: String.raw`\langle u, v \rangle_C := u^\top \Sigma_U^{-1} v \implies \text{causally independent } W \perp_C Z`,
-                    note: 'Whitening by Σ_U⁻¹ turns causal independence into geometric orthogonality: changing concept W leaves log-odds of Z invariant!',
+                    note: 'Whitening (rescaling by Σ_U⁻¹/²) turns causal independence into geometric orthogonality: intervening on concept W leaves the log-odds of concept Z unchanged!',
                   },
                 ]}
               />
@@ -722,10 +785,19 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that the Linear Representation Hypothesis does <em>not</em> claim every feature is strictly linear
-                everywhere—circular features like days of the week or clock angles (Engels et al., 2024) form 2D planar
-                manifolds inside a small linear subspace—but almost all binary/scalar semantic attributes behave as 1D
-                linear directions over the operating manifold.
+                Walk through the three derivation steps to see why naive cosine similarity can mislead you in LLM
+                embedding space. Step 1 states the <strong>Linear Representation Hypothesis</strong>: switching a
+                concept (such as <em>male → female</em> or <em>English → French</em>) corresponds to moving along a 1D
+                direction <MathFormula tex="\bar{\gamma}_W" /> in unembedding space.
+              </p>
+              <p>
+                Step 2 reveals the catch: the unembedding covariance matrix <MathFormula tex="\Sigma_U" /> is stretched
+                and skewed by word frequency and grammar clusters, so two unrelated concepts rarely sit at a{' '}
+                <MathFormula tex="90^\circ" /> Euclidean angle. Step 3 introduces the{' '}
+                <strong>causal inner product</strong> <MathFormula tex="u^\top \Sigma_U^{-1} v" />: whitening by{' '}
+                <MathFormula tex="\Sigma_U^{-1/2}" /> removes that background distortion so changing concept{' '}
+                <MathFormula tex="W" /> leaves the log-odds of an independent concept <MathFormula tex="Z" /> untouched.
+                (A few periodic concepts like days of the week form 2D circles, but most binary attributes stay linear.)
               </p>
             </>
           ),
@@ -759,13 +831,15 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                     display
                   />
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    <strong>1. CAA:</strong> Difference-in-means at layer <MathFormula tex="\ell" /> (often middle layers
-                    ~40–60% depth) added across generated tokens <MathFormula tex="h_\ell \leftarrow h_\ell + \alpha v_\ell" />.{' '}
-                    <strong>2. RepE Linear Artificial Tomography (LAT):</strong> Takes the top PCA component of paired
-                    differences <MathFormula tex="h_\ell(x_i^+) - h_\ell(x_i^-)" />.{' '}
-                    <strong>3. Directional Ablation:</strong> Orthogonalizing every residual-writing matrix{' '}
-                    <MathFormula tex="W_{\text{out}}" /> against unit refusal vector <MathFormula tex="\hat{r}" /> removes
-                    refusal across prompts with zero runtime overhead.
+                    <strong>1. CAA (Contrastive Activation Addition):</strong> Difference-in-means{' '}
+                    <MathFormula tex="v_\ell \in \mathbb{R}^d" /> at middle layer <MathFormula tex="\ell" /> (~40–60%
+                    depth) added at inference: <MathFormula tex="h_\ell \leftarrow h_\ell + \alpha v_\ell" /> (scalar{' '}
+                    <MathFormula tex="\alpha" /> steers traits like truthfulness or <em>sycophancy</em>—agreeing with
+                    user bias). <strong>2. RepE (Representation Engineering)</strong> Linear Artificial Tomography (LAT)
+                    takes the top PCA component of paired differences. <strong>3. Refusal Orthogonalization:</strong>{' '}
+                    Projecting every residual-writing matrix <MathFormula tex="W_{\text{out}}" /> orthogonal to unit
+                    refusal vector <MathFormula tex="\hat{r} \in \mathbb{R}^d" /> erases refusal globally at zero
+                    runtime cost.
                   </p>
                 </div>
               </Fragment>
@@ -774,10 +848,20 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did Arditi et al. (2024) find that safety refusal across Llama-2/3, Qwen, and Gemma is mediated
-                primarily by a <strong>single 1D direction</strong>? Because RLHF/SFT refusal templates converge at a
-                narrow bottleneck before emitting boilerplate prefixes (<em>"I cannot..."</em>). Crucially, this also
-                highlights a major safety risk: weight-level directional ablation is trivial on open-weights models!
+                Look at <strong>Panel A</strong> of the diagram to see why{' '}
+                <strong>Contrastive Activation Addition (CAA)</strong> is so simple and effective: collect paired
+                prompts that differ only in the target behavior, run them through the model, and subtract the two cluster
+                means <MathFormula tex="v_\ell = \mu^+ - \mu^-" />. Averaging cancels out unrelated prompt wording and
+                leaves a clean concept direction.
+              </p>
+              <p>
+                <strong>Panel B</strong> shows what happens when you add <MathFormula tex="\alpha v_\ell" /> during
+                generation: a gentle push (<MathFormula tex="\|\alpha v_\ell\| \ll \|h_\ell\|" />) smoothly shifts
+                tone or truthfulness, while a huge <MathFormula tex="\alpha" /> inflates the RMSNorm denominator and
+                squashes every other feature. The box below contrasts CAA with <strong>RepE</strong> (using PCA instead
+                of mean-difference) and <strong>refusal orthogonalization</strong>—deleting the rank-1 projection onto a
+                single unit refusal direction <MathFormula tex="\hat{r}" /> directly from the weights, which also
+                exposes why open-weight safety refusals are fragile.
               </p>
             </>
           ),
@@ -863,11 +947,19 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did Anthropic's <em>Golden Gate Claude</em> clamp an SAE decoder feature to{' '}
-                <MathFormula tex="10\times" /> its max observed activation rather than using dense CAA? Because a
-                contrastive prompt pair like <em>"honest vs. dishonest"</em> still mixes formatting/tone cues into{' '}
-                <MathFormula tex="\mu^+ - \mu^-" />, whereas an SAE atom isolates the clean direction—though at extreme{' '}
-                <MathFormula tex="20\times" /> clamping, even SAE steering eventually saturates RMSNorm and loops!
+                Compare the four bars in the chart to spot the sharp cliff between helpful steering and total collapse.
+                At <MathFormula tex="\alpha = +1.0" />, the injected vector is only about 15% of the residual norm, so
+                perplexity barely moves (<MathFormula tex="+0.3" />) while the target behavior shifts strongly. Pushing
+                to <MathFormula tex="\alpha = +3.5" /> drives the vector off the pretrained manifold and perplexity
+                explodes (<MathFormula tex="+18.4" />), producing repetitive loops.
+              </p>
+              <p>
+                The bottom two bars show practical upgrades: <strong>norm-preserving clamping</strong> rescales{' '}
+                <MathFormula tex="h'" /> back to <MathFormula tex="\|h\|_2" /> after steering so RMSNorm never crushes
+                orthogonal dimensions, while <strong>SAE feature clamping</strong> (used in Anthropic’s{' '}
+                <em>Golden Gate Claude</em>) swaps in a single monosemantic dictionary atom instead of a noisy
+                contrastive mean-difference. Check both norm ratio and neutral-text KL divergence before trusting any
+                steered model.
               </p>
             </>
           ),
@@ -913,8 +1005,8 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                In the final section of Chapter 14, we move from editing <em>activations at inference time</em> to
-                combining <em>weight-space deltas</em> across fine-tuned models via Model Merging.
+                Trace what happens inside the very next Transformer block’s normalization layer when one vector
+                component suddenly grows much larger than the rest of the residual state <MathFormula tex="h" />.
               </p>
             </>
           ),
@@ -960,17 +1052,17 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                   {
                     label: 'Define task vector relative to shared base θ₀',
                     tex: String.raw`\tau_t := \theta_t - \theta_0 \in \mathbb{R}^P`,
-                    note: 'Requires a common ancestor checkpoint θ₀ so weights sit in the same permutation/loss basin (Linear Mode Connectivity).',
+                    note: 'Requires a common ancestor θ₀ so weights sit in the same loss basin (Linear Mode Connectivity); averaging fine-tunes uniformly (1/T)Σθ_t is called a Model Soup (Wortsman et al., 2022).',
                   },
                   {
                     label: 'Multi-task addition & unlearning negation',
                     tex: String.raw`\theta_{\text{new}} = \theta_0 + \sum_{t=1}^T \lambda_t \tau_t \quad (\text{addition } \lambda_t > 0,\ \text{negation } \lambda_t < 0)`,
-                    note: 'Ilharco et al. (2023) showed adding task vectors yields zero-shot multi-tasking, while subtracting τ_toxic reduces harmful generations.',
+                    note: 'Task Arithmetic (Ilharco et al., 2023): adding task vectors transfers multi-task skill, while subtracting −τ_toxic reduces harmful outputs.',
                   },
                   {
                     label: 'First-order Taylor / NTK tangent-space condition',
                     tex: String.raw`f(x; \theta_0 + \tau_1 + \tau_2) \approx f(x; \theta_0) + \nabla_\theta f(x; \theta_0)^\top \tau_1 + \nabla_\theta f(x; \theta_0)^\top \tau_2`,
-                    note: 'Exact composition holds when fine-tuning stays in the linear tangent regime AND tasks activate spatially disentangled functional regions.',
+                    note: 'NTK (Neural Tangent Kernel) linearized regime: exact composition holds when fine-tuning stays close to θ₀ AND tasks activate disentangled functional regions.',
                   },
                 ]}
               />
@@ -987,10 +1079,19 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Ortiz-Jimenez et al. (2023) proved a sharp theoretical diagnostic: fine-tuning inside the linearized
-                tangent space of <MathFormula tex="\theta_0" /> dramatically boosts <em>weight disentanglement</em>{' '}
-                (reducing cross-task interference during Task Arithmetic), even though nonlinear full fine-tuning may
-                reach higher single-task peak accuracy by drifting farther from <MathFormula tex="\theta_0" />.
+                Walk down the three derivation lines to build clean intuition for <strong>Task Arithmetic</strong>.
+                Line 1 subtracts the shared base checkpoint <MathFormula tex="\theta_0" /> from each fine-tune to turn
+                a specialist model into a weight-space direction <MathFormula tex="\tau_t" />. (When you simply average
+                checkpoints from the same base with equal weights, practitioners call the result a{' '}
+                <strong>model soup</strong>.) Line 2 treats those directions like vectors you can add to combine skills
+                or negate to suppress unwanted behavior.
+              </p>
+              <p>
+                Line 3 explains <em>when</em> vector addition actually works: in the first-order{' '}
+                <strong>Neural Tangent Kernel (NTK)</strong> tangent space close to <MathFormula tex="\theta_0" />,
+                neural network outputs behave approximately linearly in weight changes. That is why sharing one
+                ancestor checkpoint is mandatory—as the callout warns, two separately pre-trained models permute their
+                neurons differently, so averaging them lands on a high-loss mountain ridge.
               </p>
             </>
           ),
@@ -1020,6 +1121,14 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <TiesVsDareSvg />
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                <strong>Acronyms:</strong> <strong>TIES-Merging</strong> = <strong>T</strong>rim, <strong>E</strong>lect{' '}
+                <strong>S</strong>ign, D<strong>is</strong>joint <strong>M</strong>erge. <strong>DARE</strong> ={' '}
+                <strong>D</strong>rop <strong>A</strong>nd <strong>RE</strong>scale (drops fraction{' '}
+                <MathFormula tex="p" /> of delta weights via Bernoulli mask and scales survivors by{' '}
+                <MathFormula tex="1/(1-p)" />). Notice below that <code>dare_drop_rate</code> and{' '}
+                <code>ties_density</code> are separate knobs!
+              </div>
               <Fragment index={1}>
                 <CodeWalkthrough
                   title="PyTorch Implementation: TIES-Merging & DARE-TIES"
@@ -1028,28 +1137,28 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                   code={MERGING_CODE}
                   steps={[
                     {
-                      title: 'Compute task deltas relative to base',
-                      lines: [1, 2, 3, 4],
+                      title: 'Separate DARE/TIES knobs & compute task deltas',
+                      lines: [1, 2, 3, 4, 6, 7],
                       explanation:
-                        'Stack τ_t = θ_t − θ₀ across T specialist checkpoints. Notice raw summation suffers from two bugs: redundant small weights and opposite-sign conflicts.',
+                        'Stack τ_t = θ_t − θ₀ across T specialist checkpoints to shape (T, ...). Keep dare_drop_rate separate from ties_density (fraction of top magnitudes retained, e.g., 0.2 trims the bottom 80%).',
                     },
                     {
                       title: 'DARE: Stochastic Bernoulli Drop & 1/(1−p) Rescale',
-                      lines: [5, 6, 7],
+                      lines: [8, 9, 10, 11],
                       explanation:
-                        'Yu et al. (2024) discovered that 90%+ of SFT parameter deltas are redundant. Dropping p ∈ [0.5, 0.9] and dividing survivors by (1 − p) preserves E[τ̃] = τ while cutting parameter overlap.',
+                        'Yu et al. (2024) discovered that 90%+ of SFT parameter deltas are redundant. Dropping fraction dare_drop_rate and dividing survivors by keep = 1 − dare_drop_rate preserves E[τ̃] = τ unbiasedly.',
                     },
                     {
-                      title: 'TIES Step 1 (Trim) & Step 2 (Elect Sign)',
-                      lines: [8, 9, 10, 11, 12],
+                      title: 'TIES Step 1 (Trim, 2²⁴ Quantile Guard) & Step 2 (Elect Sign)',
+                      lines: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
                       explanation:
-                        'Keep only top-(1−p) magnitude weights per task vector (zeroing optimization jitter), then sum signs weighted by magnitude to pick consensus sign γ_j ∈ {−1, +1}.',
+                        'Cast magnitudes to float32 and trim bottom (1 − ties_density) entries per task. Guard torch.quantile’s 2²⁴-element cap with torch.kthvalue on large LLM matrices. Then elect consensus sign γ_j = sgn(Σ_t τ_t) by total trimmed mass.',
                     },
                     {
-                      title: 'TIES Step 3 (Disjoint Mean)',
-                      lines: [13, 14, 15, 16],
+                      title: 'TIES Step 3 (Disjoint Mean) vs. Task Arithmetic Fallback',
+                      lines: [26, 27, 28, 29, 30, 31, 32],
                       explanation:
-                        'Average ONLY across nonzero entries that match γ_j—preventing trimmed zeros or outvoted opposite-sign entries from diluting the surviving task signal.',
+                        'Average ONLY across nonzero entries matching γ_j—preventing trimmed zeros or outvoted values from diluting signal. Scalar/1D keys and non-TIES methods fall back to Task Arithmetic sum (or .mean() for linear soup).',
                     },
                   ]}
                 />
@@ -1059,10 +1168,20 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>DARE + TIES</strong> works so reliably in production suites like{' '}
-                <code>mergekit</code>: DARE sparsifies each task vector unbiasedly (so rare large updates survive with
-                amplified magnitude), and TIES resolves any remaining collisions on overlapping coordinates via sign
-                election and disjoint averaging.
+                Trace <strong>Panel A</strong> of the diagram coordinate by coordinate: three tasks give{' '}
+                <MathFormula tex="[+0.80, +0.60, -0.09]" />. Naive averaging keeps the noisy{' '}
+                <MathFormula tex="-0.09" /> and divides by 3, shrinking the signal to <MathFormula tex="+0.44" />.{' '}
+                <strong>TIES-Merging</strong> trims tiny noise to zero, elects majority sign <MathFormula tex="+1" />,
+                and divides only by the 2 agreeing tasks to get <MathFormula tex="+0.70" />—zero dilution!
+              </p>
+              <p>
+                In <strong>Panel B</strong>, <strong>DARE</strong> randomly zeroes out a large fraction of fine-tuning
+                deltas (often 50–90%) and divides survivors by <MathFormula tex="1/(1-p)" /> so the expected vector
+                stays identical. Walk through <code>ties_dare_merge.py</code> carefully for two production details:
+                always keep <code>dare_drop_rate</code> separate from <code>ties_density</code> (they measure opposite
+                things—drop vs. keep!), and guard against PyTorch’s <code>torch.quantile</code>{' '}
+                <MathFormula tex="2^{24}" />-element limit on large embedding and MLP matrices using{' '}
+                <code>torch.kthvalue</code>.
               </p>
             </>
           ),
@@ -1096,9 +1215,9 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                 columns={['Method', 'Geometry / Mechanism', 'Trade-Off / Scaling Behavior']}
                 steps={[
                   {
-                    label: 'SLERP (2-Model Spherical)',
+                    label: 'SLERP (Spherical Linear Interpolation)',
                     status: 'normal',
-                    summary: 'Interpolates along the great-circle arc sin((1−t)Ω)/sin(Ω)·w₁ + sin(tΩ)/sin(Ω)·w₂.',
+                    summary: 'Interpolates two checkpoints along the great-circle arc sin((1−t)Ω)/sin(Ω)·w₁ + sin(tΩ)/sin(Ω)·w₂.',
                     state: {
                       'Norm Preservation': 'Exact constant norm along arc (avoids mid-point norm shrink)',
                       'Limitation': 'Pairwise only (T = 2); does not prune noisy SFT deltas',
@@ -1116,16 +1235,16 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                   {
                     label: 'DELLA-Merging (2024)',
                     status: 'ok',
-                    summary: 'Assigns drop probabilities inversely proportional to parameter magnitude (MAGPRUNE).',
+                    summary: 'DELLA (magnitude-proportional drop & rescale) sets drop probability inversely to |Δw| via MAGPRUNE.',
                     state: {
                       'Variance Control': 'Drops tiny noisy entries aggressively while keeping salient weights intact',
                       'Gain': 'Stabilizes high-drop DARE merges across 3–8 LLM checkpoints',
                     },
                   },
                   {
-                    label: 'Task Singular Vectors (TSV, 2025)',
+                    label: 'TSV (Task Singular Vectors, 2025)',
                     status: 'ok',
-                    summary: 'Takes SVD of each layer delta ΔW_t = U_t Σ_t V_tᵀ, truncates tail rank, and orthogonalizes U/V across tasks!',
+                    summary: 'Takes SVD (Singular Value Decomposition) ΔW_t = U_t Σ_t V_tᵀ, truncates tail rank, and orthogonalizes U/V across tasks!',
                     state: {
                       'Key Insight': 'Low-rank task subspaces overlap less when left/right singular bases are whitened',
                       'Scaling': 'Maintains high accuracy up to T = 8–20 tasks with minimal interference',
@@ -1147,10 +1266,18 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the unifying mathematical thread across Chapter 14: whether we are decomposing activations with{' '}
-                <strong>SAEs</strong>, whitening concept axes with the <strong>Causal Inner Product</strong>, or
-                orthogonalizing <strong>Task Singular Vectors</strong> during model merging, the central bottleneck is{' '}
-                <em>managing non-orthogonal interference in finite-dimensional spaces</em>.
+                Step through the four rows of the table as a timeline of how model merging moved from scalars to
+                matrices. <strong>SLERP</strong> fixes the midpoint norm shrinkage of straight-line averaging by walking
+                along a sphere, but handles only two models. <strong>DARE and TIES</strong> scale to more checkpoints
+                yet treat every matrix entry independently—ignoring that weight matrices operate as linear maps!
+              </p>
+              <p>
+                <strong>DELLA-Merging</strong> tames DARE’s high-drop variance by keeping large weights more often than
+                tiny jitter. Then <strong>Task Singular Vectors (TSV)</strong> makes the big structural leap: because
+                fine-tuning updates live mostly in low-rank subspaces, taking each matrix delta’s SVD and orthogonalizing
+                the stacked singular vectors across tasks prevents interference even when merging 8 to 20 specialists.
+                That brings our chapter full circle—from orthogonalizing features in activations to orthogonalizing
+                singular vectors in weights.
               </p>
             </>
           ),
@@ -1230,12 +1357,18 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                A classic Staff-level insight in safety evaluations: many apparent safety regressions after model merging
-                (e.g., merging a math SFT checkpoint with a safety-aligned checkpoint) occur because the math task vector
-                accidentally carries negative overlap along the thin <strong>single refusal direction</strong>{' '}
-                <MathFormula tex="\hat{r}" /> (Arditi et al., 2024). Auditing projection{' '}
-                <MathFormula tex="\langle \tau_{\text{math}}, \hat{r} \rangle" /> catches this in milliseconds before
-                deployment!
+                Read the two columns as a pre-flight checklist before shipping any unlearned, steered, or merged model.
+                In <strong>Column 1 (Unlearning &amp; Refusal Audit)</strong>, standard refusal benchmarks only check
+                whether the model outputs a refusal prefix—not whether the underlying knowledge vanished! Subtracting a
+                harmful task vector often nudges only late-layer output bias, so running Tuned Lens or checking SAE
+                feature activations catches knowledge that can be re-elicited in a few adversarial steps.
+              </p>
+              <p>
+                In <strong>Column 2 (Merge Regression Gate)</strong>, measure the layerwise cosine similarity and
+                sign-conflict rate between task vectors <em>before</em> merging—if MLP down-projections conflict on more
+                than 45% of weights, skip raw Task Arithmetic for TIES, DELLA, or TSV. A fast extra check: compute{' '}
+                <MathFormula tex="\langle \tau_{\text{math}}, \hat{r} \rangle" /> against the unit refusal direction so
+                a helpful math fine-tune does not silently erode safety.
               </p>
             </>
           ),
@@ -1281,8 +1414,9 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
           notes: (
             <>
               <p>
-                That completes Chapter 14! You now have the full mechanistic interpretability and model composition
-                toolkit—from geometric superposition and SAEs to causal circuits, steering, and spectral merging.
+                Walk through TIES’s three steps on the exact numbers <MathFormula tex="[+0.90, +0.60, -0.08]" />—pay
+                special attention to the denominator after trimming <MathFormula tex="-0.08" /> to zero—and check what
+                factor keeps a random Bernoulli drop unbiased in expectation.
               </p>
             </>
           ),

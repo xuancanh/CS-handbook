@@ -99,11 +99,11 @@ function StaticVsDynamicDispatchSvg() {
       <line x1="572" y1="111" x2="620" y2="111" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#disp-arr-acc)" />
 
       <rect x="626" y="64" width="166" height="98" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
-      <text x="709" y="82" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+      <text x="709" y="82" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--text)">
         Virtual Method Table (vtable)
       </text>
       <rect x="636" y="90" width="146" height="20" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="709" y="104" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="709" y="104" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         [+0..16] drop / size / align
       </text>
       <rect x="636" y="114" width="146" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -182,8 +182,8 @@ function FatPointerVsVptrSvg() {
       <text x="283" y="182" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Circle_vtable (static .rodata)
       </text>
-      <text x="283" y="198" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        [TypeInfo | ~Circle() | Circle::area]
+      <text x="283" y="198" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        [TypeInfo | ~Circle | area]
       </text>
       <text x="283" y="214" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
         2-hop load: *( *(p) + slot )
@@ -232,8 +232,8 @@ function FatPointerVsVptrSvg() {
       <text x="710" y="158" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         &lt;Circle as Draw&gt;::vtable
       </text>
-      <text x="710" y="175" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        drop_in_place | size:8 | align:8
+      <text x="710" y="175" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        drop | size:8 | align:8
       </text>
       <text x="710" y="191" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         area: &amp;Circle::area
@@ -371,6 +371,22 @@ export const dynamicDispatchAndSpecializationTopic: Topic = {
             'Static monomorphization trades binary size and compile time for zero-cost direct calls and inlining; dynamic dispatch shares one compiled body via a vtable indirect jump.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Start Here · Vocabulary Primer (Finding Code at Runtime)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  When one function works for many types (<code>area(shape)</code>), the compiler chooses between two
+                  execution layouts: <strong>Monomorphization</strong> (<strong>Ahead-Of-Time, AOT</strong> stamping of
+                  one specialized machine-code copy per concrete type) or a{' '}
+                  <strong>Virtual Method Table (vtable)</strong> (one shared table of function pointers indexed at
+                  runtime). In hardware, the CPU’s <strong>Branch Target Buffer (BTB)</strong> tries to predict where
+                  indirect jumps land—mispredictions stall the pipeline by ~14–20 cycles!
+                </p>
+              </div>
               <StaticVsDynamicDispatchSvg />
 
               <Fragment index={1}>
@@ -778,22 +794,22 @@ fn scene(c: Circle, b: Box<dyn Draw>) {
               options={[
                 {
                   id: 'a',
-                  label: 'Rust rejects `dyn Codec` (generic `encode<W>` is not dyn-compatible), and Julia throws a MethodError ambiguity on `op(3, 4)`',
-                  detail: 'A Rust vtable has a fixed number of slots and cannot store unbounded `<W>` instantiations; Julia treats `(Int, Number)` and `(Number, Int)` as symmetric and incomparable.',
+                  label: 'Rust rejects dyn Codec (generic encode<W> is not dyn-compatible), and Julia throws a MethodError ambiguity on op(3, 4)',
+                  detail: 'A Rust vtable has a fixed number of slots and cannot store unbounded <W> instantiations; Julia treats (Int, Number) and (Number, Int) as symmetric and incomparable.',
                 },
                 {
                   id: 'b',
-                  label: 'Rust compiles `Box<dyn Codec>` by embedding a 16-byte `vptr` inside each struct, and Julia picks `op(a::Int, b::Number)` left-to-right',
+                  label: 'Rust compiles Box<dyn Codec> by embedding a 16-byte vptr inside each struct, and Julia picks op(a::Int, b::Number) left-to-right',
                   detail: 'Rust uses embedded vptrs and Julia resolves ties left-to-right like CLOS.',
                 },
                 {
                   id: 'c',
-                  label: 'Rust uses a Polymorphic Inline Cache (PIC) to monomorphize `encode<W>` at runtime, while Julia falls back to static dispatch',
+                  label: 'Rust uses a Polymorphic Inline Cache (PIC) to monomorphize encode<W> at runtime, while Julia falls back to static dispatch',
                   detail: 'Rust embeds a JIT stub inside Box<dyn Codec> for generic methods.',
                 },
                 {
                   id: 'd',
-                  label: 'Both compile cleanly because `Box<dyn Codec>` automatically boxes `<W>` into `&dyn Write` and Julia picks the newest definition',
+                  label: 'Both compile cleanly because Box<dyn Codec> automatically boxes <W> into &dyn Write and Julia picks the newest definition',
                   detail: 'The compiler rewrites generic parameters into trait objects implicitly.',
                 },
               ]}

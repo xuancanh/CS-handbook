@@ -162,7 +162,7 @@ function DefinitenessLandscapeSvg() {
       <path d="M 642 66 Q 674 110 642 152" fill="none" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 2" />
       <path d="M 718 66 Q 686 110 718 152" fill="none" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 2" />
       <circle cx="680" cy="110" r="4.5" fill="var(--danger)" />
-      <text x="748" y="114" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="794" y="114" textAnchor="end" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         escape (λ₂&lt;0)
       </text>
       <rect x="568" y="162" width="224" height="24" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
@@ -261,11 +261,11 @@ function MarkovPerronSvg() {
       </text>
 
       <rect x="436" y="152" width="354" height="40" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="448" y="169" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Caution: P ≠ Pᵀ ⇒ eigenvectors π and v₂ are NOT orthogonal!
+      <text x="613" y="169" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        P ≠ Pᵀ ⇒ π and v₂ are NOT orthogonal!
       </text>
-      <text x="448" y="183" fontSize="9" fill="var(--text-muted)">
-        Right eigenvector Pπ = π gives steady state; left eigenvector 1ᵀP = 1ᵀ conserves mass
+      <text x="613" y="183" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+        Right: Pπ = π (steady state) · Left: 1ᵀP = 1ᵀ (conserves mass)
       </text>
     </svg>
   );
@@ -363,13 +363,38 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <div
+                className="panel-box"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  padding: '0.55rem 0.85rem',
+                  fontSize: '0.8rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Worked 2×2 Symmetric Example:</strong> Let{' '}
+                <MathFormula tex="A = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}" /> (notice{' '}
+                <MathFormula tex="A = A^T" />). Eigenvalues: <MathFormula tex="\lambda_1 = 3,\; \lambda_2 = 1" />.
+                Orthonormal eigenvectors:{' '}
+                <MathFormula tex="q_1 = \frac{1}{\sqrt{2}}[1, 1]^T" /> and{' '}
+                <MathFormula tex="q_2 = \frac{1}{\sqrt{2}}[1, -1]^T" /> (check:{' '}
+                <MathFormula tex="q_1^T q_2 = 0" />). So{' '}
+                <MathFormula tex="A = Q\Lambda Q^T = 3\,q_1 q_1^T + 1\,q_2 q_2^T" /> — rotate onto{' '}
+                <MathFormula tex="(q_1, q_2)" />, stretch by <MathFormula tex="(3, 1)" />, and rotate back!
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice why replacing <MathFormula tex="S^{-1}" /> with <MathFormula tex="Q^T" /> is transformative both
-                algebraically and numerically:
+                Compare Panels A and B in the diagram above: for a generic matrix <MathFormula tex="A = S\Lambda S^{-1}" />,
+                you have to invert a possibly skewed <MathFormula tex="S" /> (and it can fail outright if{' '}
+                <MathFormula tex="A" /> is defective). When <MathFormula tex="A = A^T" />, symmetry locks the
+                eigenvectors into a rigid perpendicular frame <MathFormula tex="Q" />—so in the{' '}
+                <MathFormula tex="[[2, 1], [1, 2]]" /> example on-canvas, acting on any vector simply means measuring
+                its coordinates along the two diagonals <MathFormula tex="q_1, q_2" /> via <MathFormula tex="Q^T x" />,
+                stretching by <MathFormula tex="3" /> and <MathFormula tex="1" />, and rotating back via{' '}
+                <MathFormula tex="Q" />!
               </p>
               <ul>
                 <li>
@@ -443,8 +468,20 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Every function <MathFormula tex="f(t)" /> defined on the eigenvalues lifts cleanly to{' '}
-                <MathFormula tex="f(A) = Q \operatorname{diag}(f(\lambda_1), \dots, f(\lambda_n)) Q^T" />: matrix
+                Read the 4-step proof above as two short symmetry tricks. In Steps 1–2, <MathFormula tex="x^* = \bar{x}^T" />{' '}
+                simply means “transpose and take the complex conjugate of every entry” so that{' '}
+                <MathFormula tex="x^* x = \sum |x_i|^2 = \|x\|_2^2 &gt; 0" /> even if an eigenvector temporarily has
+                complex entries. Symmetry lets <MathFormula tex="A" /> slip past the transpose unchanged, forcing{' '}
+                <MathFormula tex="\lambda = \bar{\lambda}" /> (purely real!). Steps 3–4 then slide{' '}
+                <MathFormula tex="A" /> from <MathFormula tex="q_1" /> onto <MathFormula tex="q_2" /> via{' '}
+                <MathFormula tex="A^T = A" />, forcing <MathFormula tex="q_1^T q_2 = 0" /> whenever{' '}
+                <MathFormula tex="\lambda_1 \neq \lambda_2" />.
+              </p>
+              <p>
+                Verify the outer-product sum on <MathFormula tex="A = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}" />:{' '}
+                <MathFormula tex="3 q_1 q_1^T + 1 q_2 q_2^T = \frac{3}{2}\begin{bmatrix}1&amp;1\\1&amp;1\end{bmatrix} + \frac{1}{2}\begin{bmatrix}1&amp;-1\\-1&amp;1\end{bmatrix} = \begin{bmatrix}2&amp;1\\1&amp;2\end{bmatrix} = A" />.
+                Even better: every scalar function <MathFormula tex="f(t)" /> defined on the eigenvalues lifts cleanly to{' '}
+                <MathFormula tex="f(A) = Q \operatorname{diag}(f(\lambda_1), \dots, f(\lambda_n)) Q^T" />—matrix
                 exponential <MathFormula tex="e^A" />, matrix square root <MathFormula tex="A^{1/2}" /> (for{' '}
                 <MathFormula tex="\lambda_i \ge 0" />), and pseudoinverse <MathFormula tex="A^+" /> (inverting nonzero{' '}
                 <MathFormula tex="\lambda_i" /> and leaving <MathFormula tex="0" /> alone)!
@@ -494,11 +531,26 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option D fails: <MathFormula tex="\lambda_4 = 0" /> simply drops term 4 from{' '}
-                <MathFormula tex="\sum_{i=1}^5 \lambda_i q_i q_i^T" />—which cleanly reveals{' '}
-                <MathFormula tex="\operatorname{rank}(A) = 4" /> (four nonzero eigenvalues) and{' '}
-                <MathFormula tex="q_4 \in \mathcal{N}(A)" />!
+                Check why every distractor violates the Spectral Theorem for a real symmetric matrix{' '}
+                <MathFormula tex="A = A^T" />:
               </p>
+              <ul>
+                <li>
+                  <strong>Option B (false):</strong> Repeated eigenvalues only threaten diagonalizability for{' '}
+                  <em>non-symmetric</em> matrices (like a shear). Symmetry guarantees{' '}
+                  <MathFormula tex="\operatorname{gm}(6) = \operatorname{am}(6) = 2" />!
+                </li>
+                <li>
+                  <strong>Option C (false):</strong> Any two independent eigenvectors inside the 2D{' '}
+                  <MathFormula tex="\lambda = 6" /> eigenspace can be orthogonalized via Gram–Schmidt (Chapter 3)
+                  without changing their eigenvalue <MathFormula tex="6" />.
+                </li>
+                <li>
+                  <strong>Option D (false):</strong> <MathFormula tex="\lambda_4 = 0" /> simply drops term 4 from{' '}
+                  <MathFormula tex="\sum_{i=1}^5 \lambda_i q_i q_i^T" />, cleanly revealing{' '}
+                  <MathFormula tex="\operatorname{rank}(A) = 4" /> and <MathFormula tex="q_4 \in \mathcal{N}(A)" />.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -579,19 +631,26 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Cholesky factorization (<MathFormula tex="A = L L^T" />) is the gold-standard numerical test for
-                Positive Definite (PD) matrices:
+                Match the three energy landscapes above directly to eigenvalue signs: Panel 1 (all{' '}
+                <MathFormula tex="\lambda_i &gt; 0" />) curves upward in every direction like a soup bowl (strictly
+                convex, unique minimum); Panel 2 (<MathFormula tex="\lambda_i \ge 0" /> with a zero eigenvalue) has a
+                flat zero-curvature trough along <MathFormula tex="\mathcal{N}(A)" />; and Panel 3 (mixed signs) lets
+                you roll downhill along the negative-eigenvalue escape direction!
               </p>
               <ul>
                 <li>
-                  It costs half the work of <MathFormula tex="LU" /> (<MathFormula tex="\frac{1}{3}n^3" /> vs.{' '}
-                  <MathFormula tex="\frac{2}{3}n^3" /> FLOPs) and requires no row permutations because positive
-                  definiteness keeps every pivot strictly positive!
+                  <strong>Why Cholesky beats computing eigenvalues for PD tests:</strong> Factoring{' '}
+                  <MathFormula tex="A = L L^T" /> costs half the work of <MathFormula tex="LU" /> (
+                  <MathFormula tex="\frac{1}{3}n^3" /> vs. <MathFormula tex="\frac{2}{3}n^3" /> FLOPs) and needs zero
+                  row swaps because positive definiteness keeps every pivot strictly positive!
                 </li>
                 <li>
-                  Notice every covariance matrix <MathFormula tex="\Sigma = \frac{1}{m} X^T X" /> and kernel Gram matrix{' '}
+                  <strong>Free PSD matrices in ML:</strong> Every covariance matrix{' '}
+                  <MathFormula tex="\Sigma = \frac{1}{m} X^T X" /> and kernel Gram matrix{' '}
                   <MathFormula tex="K_{ij} = \langle \phi(x_i), \phi(x_j) \rangle" /> is automatically PSD by the{' '}
-                  <MathFormula tex="B^T B" /> construction!
+                  <MathFormula tex="B^T B" /> rule. Remember Card 3’s trap: checking only leading minors fails for PSD
+                  (<MathFormula tex="\operatorname{diag}(0, -1)" /> gives leading minors <MathFormula tex="0, 0" /> yet
+                  is indefinite!).
                 </li>
               </ul>
             </>
@@ -623,7 +682,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.8rem 1rem' }}>
-                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                   Rayleigh Quotient Variational Identity (Symmetric A = QΛQᵀ, λ₁ ≥ λ₂ ≥ … ≥ λₙ)
                 </div>
                 <MathFormula
@@ -674,12 +733,21 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Rayleigh Quotients give an instant certificate for non-PSD matrices without computing full
-                eigenvalues: if you find <em>any</em> single test vector <MathFormula tex="x" /> with{' '}
-                <MathFormula tex="x^T A x &lt; 0" />, then <MathFormula tex="\lambda_{\min} \le R_A(x) &lt; 0" />, proving{' '}
-                <MathFormula tex="A" /> is NOT Positive Semidefinite (PSD)! For example, if <MathFormula tex="A_{ii} &lt; 0" />,
-                testing <MathFormula tex="x = e_i" /> yields <MathFormula tex="e_i^T A e_i = A_{ii} &lt; 0" />—proving PSD
-                matrices must have <MathFormula tex="A_{ii} \ge 0" /> on the diagonal.
+                Read the banner formula above as a <strong>weighted average</strong>: the weights{' '}
+                <MathFormula tex="w_i = c_i^2 / \sum c_j^2" /> are nonnegative and sum to <MathFormula tex="1" />, so{' '}
+                <MathFormula tex="R_A(x) = \sum w_i \lambda_i" /> can never escape the interval{' '}
+                <MathFormula tex="[\lambda_{\min}, \lambda_{\max}]" />! Plug in our favorite matrix{' '}
+                <MathFormula tex="A = \begin{bmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{bmatrix}" /> (<MathFormula tex="\lambda = 3, 1" />):
+                along <MathFormula tex="x = [1, 0]^T" />, <MathFormula tex="R_A(x) = 2" /> sits halfway between 1 and 3;
+                along <MathFormula tex="q_1 = \frac{1}{\sqrt{2}}[1, 1]^T" /> it hits the ceiling <MathFormula tex="3" />;
+                along <MathFormula tex="q_2 = \frac{1}{\sqrt{2}}[1, -1]^T" /> it hits the floor <MathFormula tex="1" />.
+              </p>
+              <p>
+                That gives you an instant witness test to <em>disprove</em> PSD without computing eigenvalues: if you
+                find any single vector <MathFormula tex="x" /> with <MathFormula tex="x^T A x &lt; 0" />, then{' '}
+                <MathFormula tex="\lambda_{\min} \le R_A(x) &lt; 0" />. In particular, testing standard basis vector{' '}
+                <MathFormula tex="x = e_i" /> returns diagonal entry <MathFormula tex="A_{ii}" />, proving every PSD
+                matrix must have nonnegative diagonal entries!
               </p>
             </>
           ),
@@ -741,7 +809,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       1. Condition Number κ(H) = λ_max / λ_min
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -771,10 +839,20 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Edge of Stability</strong> happens in deep learning training: when the learning rate{' '}
-                <MathFormula tex="\eta" /> pushes <MathFormula tex="\lambda_{\max}(H)" /> close to{' '}
-                <MathFormula tex="2 / \eta" />, the iterate oscillates across the sharpest valley wall without diverging
-                while continuing to descend along flatter eigendirections!
+                Walk through the three highlighted blocks in <code>audit_loss_hessian</code> above. To see why the
+                stability wall is <MathFormula tex="\eta &lt; 2/\lambda_{\max}" />, picture a 1D parabola{' '}
+                <MathFormula tex="L(\theta) = \frac{1}{2}\lambda \theta^2" />: each gradient descent step moves{' '}
+                <MathFormula tex="\theta_{t+1} = \theta_t - \eta(\lambda \theta_t) = (1 - \eta\lambda)\theta_t" />. At{' '}
+                <MathFormula tex="\eta = 1/\lambda" />, you jump straight to the minimum in one step; at{' '}
+                <MathFormula tex="\eta = 2/\lambda" />, the multiplier is <MathFormula tex="-1" />, bouncing from{' '}
+                <MathFormula tex="+\theta_0" /> to <MathFormula tex="-\theta_0" /> forever; and for{' '}
+                <MathFormula tex="\eta &gt; 2/\lambda" />, each bounce overshoots farther and diverges!
+              </p>
+              <p>
+                In neural network training, the same rule applies independently along every eigendirection of the
+                Hessian <MathFormula tex="H" />—which explains the famous <strong>Edge of Stability</strong> phenomenon:
+                when <MathFormula tex="\lambda_{\max}(H)" /> hovers near <MathFormula tex="2/\eta" />, weights
+                oscillate across the sharpest canyon wall while continuing to slide smoothly down flatter directions.
               </p>
             </>
           ),
@@ -835,10 +913,23 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly a quick <MathFormula tex="\det(H) = 4 - 9 = -5 &lt; 0" /> check rules out PSD in two
-                seconds: if <MathFormula tex="H \succeq 0" />, then <MathFormula tex="\det(H) = \prod \lambda_i \ge 0" />{' '}
-                is mandatory!
+                Walk through the two fast checks that expose <strong>Option C</strong> as the only valid answer:
               </p>
+              <ul>
+                <li>
+                  <strong>Determinant PSD rule:</strong> Every PSD matrix must have{' '}
+                  <MathFormula tex="\det(H) = \prod \lambda_i \ge 0" />. Here{' '}
+                  <MathFormula tex="\det(H) = 2(2) - 3(3) = 4 - 9 = -5 &lt; 0" />, immediately proving one eigenvalue is
+                  negative (<MathFormula tex="\lambda_2 = -1" />)—so positive diagonal entries alone (Option A) never
+                  certify PSD!
+                </li>
+                <li>
+                  <strong>GD stability wall:</strong> Along <MathFormula tex="q_1 = \frac{1}{\sqrt{2}}[1, 1]^T" /> (
+                  <MathFormula tex="\lambda_1 = 5" />), gradient descent multiplies error by{' '}
+                  <MathFormula tex="1 - \eta \lambda_1 = 1 - 0.5(5) = -1.5" />. Because <MathFormula tex="|-1.5| &gt; 1" />,
+                  iterates explode in alternating sign instead of converging!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -876,7 +967,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
                       1. Why λ₁ = 1 Always Exists
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -903,7 +994,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       3. Spectral Gap 1 − |λ₂| &amp; Mixing
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -920,17 +1011,31 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice two crucial cases where <strong>Perron–Frobenius uniqueness fails</strong> if entries are zero:
+                Walk through the 2-state cache diagram in Panel A above: column 1 says “starting in{' '}
+                <MathFormula tex="S_1" />, stay with probability <MathFormula tex="0.8" /> or move to{' '}
+                <MathFormula tex="S_2" /> with probability <MathFormula tex="0.2" />”; column 2 says “from{' '}
+                <MathFormula tex="S_2" />, jump back to <MathFormula tex="S_1" /> with <MathFormula tex="0.3" /> or
+                stay with <MathFormula tex="0.7" />.” Check the steady state <MathFormula tex="\pi = [0.6, 0.4]^T" />:{' '}
+                <MathFormula tex="P\pi = [0.8(0.6) + 0.3(0.4),\, 0.2(0.6) + 0.7(0.4)]^T = [0.60, 0.40]^T = \pi" />! Since{' '}
+                <MathFormula tex="\operatorname{tr}(P) = 0.8 + 0.7 = 1.5" />, the second eigenvalue is{' '}
+                <MathFormula tex="\lambda_2 = 1.5 - 1 = 0.5" />, so every step cuts distance to <MathFormula tex="\pi" />{' '}
+                in half (Panel B’s spectral gap <MathFormula tex="1 - 0.5 = 0.5" />).
+              </p>
+              <p>
+                Notice two classic edge cases where <strong>Perron–Frobenius uniqueness fails</strong> when zeros break
+                connectivity or aperiodicity:
               </p>
               <ul>
                 <li>
-                  <strong>Reducible (Disconnected):</strong> <MathFormula tex="P = I_2" /> has <MathFormula tex="\lambda = 1, 1" />{' '}
-                  — every initial distribution is stationary!
+                  <strong>Reducible (Disconnected):</strong> <MathFormula tex="P = I_2" /> has{' '}
+                  <MathFormula tex="\lambda = 1, 1" /> — probability never crosses between states, so every initial
+                  distribution is stationary!
                 </li>
                 <li>
                   <strong>Periodic (Bipartite 2-Cycle):</strong> <MathFormula tex="P = [[0, 1], [1, 0]]" /> has{' '}
-                  <MathFormula tex="\lambda_1 = 1, \lambda_2 = -1" /> — <MathFormula tex="|\lambda_2| = 1" /> means
-                  zero spectral gap, so <MathFormula tex="P^k [1, 0]^T" /> oscillates forever instead of mixing!
+                  <MathFormula tex="\lambda_1 = 1, \lambda_2 = -1" /> — zero spectral gap means{' '}
+                  <MathFormula tex="P^k [1, 0]^T" /> alternates between <MathFormula tex="[1, 0]^T" /> and{' '}
+                  <MathFormula tex="[0, 1]^T" /> forever instead of settling down.
                 </li>
               </ul>
             </>
@@ -1030,7 +1135,19 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Look at how <strong>both halves of Chapter 4</strong> converge in modern graph algorithms:
+                Look at the log-scale chart above to see why Google’s classic damping choice{' '}
+                <MathFormula tex="\alpha = 0.85" /> is such a sweet spot: after just 50 sparse matrix–vector multiplies,
+                the error bound <MathFormula tex="0.85^{50}" /> drops below <MathFormula tex="3 \times 10^{-4}" />,
+                whereas setting <MathFormula tex="\alpha = 0.99" /> leaves over <MathFormula tex="60\%" /> of the
+                transient error lingering at step 50!
+              </p>
+              <p>
+                To feel why the Graph Laplacian <MathFormula tex="L = D - W" /> is always PSD, check a single undirected
+                edge of weight <MathFormula tex="1" /> connecting two nodes: <MathFormula tex="D = I_2" />,{' '}
+                <MathFormula tex="W = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}" />, and{' '}
+                <MathFormula tex="L = \begin{bmatrix} 1 &amp; -1 \\ -1 &amp; 1 \end{bmatrix}" />. Its quadratic energy
+                is <MathFormula tex="x^T L x = (x_1 - x_2)^2 \ge 0" />—zero precisely when connected nodes share the same
+                label (<MathFormula tex="x = c\mathbf{1}" />)! Thus both halves of Chapter 4 meet in graph ML:
               </p>
               <ul>
                 <li>
@@ -1039,10 +1156,8 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
                   <MathFormula tex="|\lambda_2|^k" />).
                 </li>
                 <li>
-                  Undirected graph smoothness (<MathFormula tex="L = D - W" />) is <strong>symmetric PSD</strong> and lives
-                  under the <strong>Spectral Theorem</strong> &amp; <strong>Rayleigh Quotient</strong> (minimizing{' '}
-                  <MathFormula tex="x^T L x / x^T x" /> over vectors orthogonal to <MathFormula tex="\mathbf{1}" /> finds
-                  minimum-cut graph partitions!).
+                  Undirected graph smoothness (<MathFormula tex="L = D - W" />) is <strong>symmetric PSD</strong> and
+                  lives under the <strong>Spectral Theorem</strong> &amp; <strong>Rayleigh Quotient</strong>.
                 </li>
               </ul>
             </>
@@ -1081,27 +1196,33 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Explore all four presets starting from Step 0 (<strong>Inspect &amp; Predict</strong> →{' '}
-                <strong>Characteristic &amp; Eigenpairs</strong> → <strong>Linear Action &amp; Modes</strong> →{' '}
-                <strong>Trajectory &amp; Verdict</strong>):
+                Take your time with all four presets in <code>EigenSpectralDynamicsLab</code> above. Before clicking
+                past Step 0 (<strong>Inspect &amp; Predict</strong>), try forecasting each matrix’s eigenvalues from
+                its trace and determinant alone, then advance through <strong>Characteristic &amp; Eigenpairs</strong>,{' '}
+                <strong>Linear Action &amp; Modes</strong>, and <strong>Trajectory &amp; Verdict</strong> to verify your
+                intuition:
               </p>
               <ol>
                 <li>
-                  <strong>Symmetric Positive Definite (SPD) Bowl:</strong> <MathFormula tex="[[5, 2], [2, 2]]" /> has
-                  orthogonal eigenvectors and <MathFormula tex="\lambda_1 = 6, \lambda_2 = 1 &gt; 0" />.
+                  <strong>Symmetric Positive Definite (SPD) Bowl:</strong> <MathFormula tex="[[5, 2], [2, 2]]" /> has{' '}
+                  <MathFormula tex="\operatorname{tr} = 7, \det = 6" />, orthogonal eigenvectors, and{' '}
+                  <MathFormula tex="\lambda_1 = 6, \lambda_2 = 1 &gt; 0" />—watch the unit circle stretch cleanly into a
+                  perpendicular ellipse.
                 </li>
                 <li>
                   <strong>Indefinite Saddle:</strong> <MathFormula tex="[[1, 2], [2, 1]]" /> has positive diagonal
-                  entries yet <MathFormula tex="\lambda_2 = -1 &lt; 0" /> along <MathFormula tex="q_2" />.
+                  entries yet <MathFormula tex="\det = -3 &lt; 0" />, yielding <MathFormula tex="\lambda_2 = -1" /> and
+                  a downward escape direction along <MathFormula tex="q_2" />.
                 </li>
                 <li>
                   <strong>Defective Shear:</strong> <MathFormula tex="[[2, 1], [0, 2]]" /> has{' '}
-                  <MathFormula tex="\operatorname{am}(2) = 2 &gt; \operatorname{gm}(2) = 1" />, refusing diagonalization.
+                  <MathFormula tex="\operatorname{am}(2) = 2 &gt; \operatorname{gm}(2) = 1" />, refusing diagonalization
+                  because only one invariant line survives.
                 </li>
                 <li>
-                  <strong>Markov Perron–Frobenius:</strong> <MathFormula tex="[[0.8, 0.3], [0.2, 0.7]]" /> has{' '}
-                  <MathFormula tex="\lambda_1 = 1" /> steady state <MathFormula tex="\pi = [0.6, 0.4]^T" /> and spectral
-                  gap <MathFormula tex="1 - 0.5 = 0.5" />.
+                  <strong>Markov Perron–Frobenius:</strong> <MathFormula tex="[[0.8, 0.3], [0.2, 0.7]]" /> slides along
+                  the probability simplex toward <MathFormula tex="\pi = [0.6, 0.4]^T" /> (<MathFormula tex="\lambda_1 = 1" />)
+                  while shrinking error by <MathFormula tex="|\lambda_2| = 0.5" /> each step!
                 </li>
               </ol>
             </>
@@ -1154,11 +1275,27 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how fast <MathFormula tex="\operatorname{tr}(P) = \lambda_1 + \lambda_2" /> solves any{' '}
-                <MathFormula tex="2 \times 2" /> Markov matrix once you know <MathFormula tex="\lambda_1 = 1" />:{' '}
-                <MathFormula tex="\lambda_2 = \operatorname{tr}(P) - 1 = 0.9 + 0.8 - 1 = 0.7" />, giving spectral gap{' '}
-                <MathFormula tex="1 - |\lambda_2| = 0.3" /> without even expanding the quadratic!
+                Remember this 10-second trick for any <MathFormula tex="2 \times 2" /> column-stochastic Markov matrix:
               </p>
+              <ul>
+                <li>
+                  <strong>Eigenvalues via trace:</strong> Since columns sum to 1, <MathFormula tex="\lambda_1 = 1" />{' '}
+                  always. Then <MathFormula tex="\lambda_2 = \operatorname{tr}(P) - 1 = (0.9 + 0.8) - 1 = 0.7" />,
+                  giving spectral gap <MathFormula tex="1 - |\lambda_2| = 0.3" /> without solving a quadratic!
+                </li>
+                <li>
+                  <strong>Steady state:</strong> Solve <MathFormula tex="(P - I)\pi = 0 \implies -0.1\pi_1 + 0.2\pi_2 = 0 \implies \pi_1 = 2\pi_2" />.
+                  Normalizing <MathFormula tex="\pi_1 + \pi_2 = 1" /> yields{' '}
+                  <MathFormula tex="\pi = [\frac{2}{3}, \frac{1}{3}]^T" /> (ruling out A and D).
+                </li>
+                <li>
+                  <strong>Why <MathFormula tex="P" /> vs. Laplacian <MathFormula tex="L" />:</strong> Because{' '}
+                  <MathFormula tex="P \neq P^T" />, its eigenvectors are <em>not</em> orthogonal (check:{' '}
+                  <MathFormula tex="[2/3, 1/3] \cdot [1, -1] = 1/3 \neq 0" />). By contrast, an undirected Graph
+                  Laplacian <MathFormula tex="L = D - W" /> is always symmetric and PSD with{' '}
+                  <MathFormula tex="x^T L x = \sum w_{ij}(x_i - x_j)^2 \ge 0" /> and <MathFormula tex="\lambda_{\min} = 0" />!
+                </li>
+              </ul>
             </>
           ),
         },

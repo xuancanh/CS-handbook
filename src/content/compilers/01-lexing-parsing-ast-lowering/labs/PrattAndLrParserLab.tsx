@@ -120,12 +120,12 @@ const PRESETS: Record<PresetId, ParserPreset> = {
         ],
         nodes: [
           { id: 'plus', label: '+', x: 190, y: 34, tone: 'ok' },
-          { id: 'n1', label: '1', x: 96, y: 100 },
-          { id: 'mul', label: '*', x: 274, y: 100, tone: 'accent' },
-          { id: 'n2', label: '2', x: 210, y: 162 },
-          { id: 'pow', label: '^', x: 322, y: 162, tone: 'purple' },
-          { id: 'n3', label: '3', x: 280, y: 212 },
-          { id: 'n2b', label: '2', x: 356, y: 212 },
+          { id: 'n1', label: '1', x: 92, y: 100 },
+          { id: 'mul', label: '*', x: 268, y: 100, tone: 'accent' },
+          { id: 'n2', label: '2', x: 202, y: 162 },
+          { id: 'pow', label: '^', x: 318, y: 162, tone: 'purple' },
+          { id: 'n3', label: '3', x: 274, y: 212 },
+          { id: 'n2b', label: '2', x: 358, y: 212 },
         ],
         edges: [
           { from: 'plus', to: 'n1' },
@@ -147,12 +147,12 @@ const PRESETS: Record<PresetId, ParserPreset> = {
         ],
         nodes: [
           { id: 'plus', label: '+', sub: 'root', x: 190, y: 34, tone: 'ok' },
-          { id: 'n1', label: '1', x: 96, y: 100 },
-          { id: 'mul', label: '*', x: 274, y: 100, tone: 'accent' },
-          { id: 'n2', label: '2', x: 210, y: 162 },
-          { id: 'pow', label: '^', x: 322, y: 162, tone: 'purple' },
-          { id: 'n3', label: '3', x: 280, y: 212 },
-          { id: 'n2b', label: '2', x: 356, y: 212 },
+          { id: 'n1', label: '1', x: 92, y: 100 },
+          { id: 'mul', label: '*', x: 268, y: 100, tone: 'accent' },
+          { id: 'n2', label: '2', x: 202, y: 162 },
+          { id: 'pow', label: '^', x: 318, y: 162, tone: 'purple' },
+          { id: 'n3', label: '3', x: 274, y: 212 },
+          { id: 'n2b', label: '2', x: 358, y: 212 },
         ],
         edges: [
           { from: 'plus', to: 'n1' },
@@ -408,9 +408,9 @@ const PRESETS: Record<PresetId, ParserPreset> = {
           { title: 'State 5 Conflict on "*"', detail: 'Item: E → E + E •  vs  E → E • * E', tone: 'warn' },
         ],
         nodes: [
-          { id: 'e1', label: 'E₁ (id₁)', x: 100, y: 120 },
+          { id: 'e1', label: 'E₁ (id₁)', x: 94, y: 120 },
           { id: 'plus', label: '+', x: 190, y: 120, tone: 'accent' },
-          { id: 'e2', label: 'E₂ (id₂)', x: 280, y: 120 },
+          { id: 'e2', label: 'E₂ (id₂)', x: 286, y: 120 },
         ],
         edges: [],
         summary:
@@ -852,9 +852,9 @@ export function PrattAndLrParserLab() {
                 return (
                   <g key={node.id} className="parser-lab-anim">
                     <rect
-                      x={node.x - 32}
+                      x={node.x - 38}
                       y={node.y - 15}
-                      width={64}
+                      width={76}
                       height={30}
                       rx={7}
                       fill={palette.fill}
@@ -865,7 +865,7 @@ export function PrattAndLrParserLab() {
                       x={node.x}
                       y={node.y + 4}
                       textAnchor="middle"
-                      fontSize="11.5"
+                      fontSize="10.2"
                       fontWeight="700"
                       fontFamily="var(--font-mono)"
                       fill="var(--text)"

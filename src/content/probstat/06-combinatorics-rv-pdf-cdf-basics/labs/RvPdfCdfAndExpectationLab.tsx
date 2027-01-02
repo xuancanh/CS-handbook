@@ -982,8 +982,8 @@ export function RvPdfCdfAndExpectationLab() {
                     strokeWidth="2"
                     strokeDasharray="5 3"
                   />
-                  <rect x="614" y="106" width="174" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-                  <text x="701" y="121" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                  <rect x="608" y="106" width="186" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+                  <text x="701" y="121" textAnchor="middle" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
                     Linear fit slope = 0 (ρ = 0)
                   </text>
                 </g>

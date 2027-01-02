@@ -130,18 +130,18 @@ function HvpPearlmutterSvg() {
         n = 10⁹ parameters ⇒ n² = 10¹⁸ floats (4 Exabytes!)
       </text>
 
-      <rect x="28" y="64" width="108" height="92" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="82" y="96" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        H_ij = ∂²L/∂x_i∂x_j
+      <rect x="28" y="64" width="116" height="92" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="86" y="96" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Hᵢⱼ = ∂²L/∂xᵢ∂xⱼ
       </text>
-      <text x="82" y="116" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="86" y="116" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         10⁹ × 10⁹ matrix
       </text>
-      <text x="82" y="136" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Needs n backward passes!
+      <text x="86" y="136" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+        n backprops!
       </text>
 
-      <rect x="150" y="64" width="202" height="92" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <rect x="156" y="64" width="196" height="92" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
       <text x="162" y="86" fontSize="9.3" fontWeight="700" fill="var(--text)">
         Why Krylov / Newton Fails Here:
       </text>
@@ -208,8 +208,8 @@ function HvpPearlmutterSvg() {
       </text>
 
       <rect x="402" y="166" width="390" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="597" y="182" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        HVP = JVP(VJP(L)): Exact up to machine ε · zero n×n allocation!
+      <text x="597" y="182" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        HVP = JVP(VJP(L)): Exact Hv · Zero n×n allocation!
       </text>
     </svg>
   );
@@ -299,8 +299,8 @@ function KroneckerVecIdentitySvg() {
       </text>
 
       <rect x="424" y="172" width="368" height="24" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="608" y="188" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        F⁻¹ vec(∇_W L) = (A⁻¹ ⊗ G⁻¹) vec(∇_W L) = vec(G⁻¹ ∇_W L A⁻¹)
+      <text x="608" y="188" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        (A⁻¹ ⊗ G⁻¹) vec(∇W) = vec(G⁻¹ (∇W) A⁻¹)
       </text>
     </svg>
   );
@@ -413,19 +413,38 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           notes: (
             <>
               <p>
-                Most matrix calculus bugs come from mixing <strong>numerator layout</strong> (Jacobians{' '}
-                <MathFormula tex="J_{ij} = \partial y_i / \partial x_j" />, size <MathFormula tex="m \times n" />) with{' '}
-                <strong>gradient/denominator layout</strong> (gradient <MathFormula tex="\nabla_M \mathcal{L}" /> has the
-                same dimensions as parameter <MathFormula tex="M" />).
+                Scan the three SVG panels from left to right—they encode the exact layout contract used throughout
+                deep learning and scientific optimization:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Gradient &amp; Hessian):</strong> For a scalar loss <MathFormula tex="f:\mathbb{R}^n \to \mathbb{R}" />,
+                  the <strong>gradient</strong> <MathFormula tex="\nabla_x f \in \mathbb{R}^n" /> collects all first
+                  partials <MathFormula tex="\partial f/\partial x_i" />, and the <strong>Hessian</strong>{' '}
+                  <MathFormula tex="\nabla^2 f \in \mathbb{R}^{n\times n}" /> collects second partials{' '}
+                  <MathFormula tex="\partial^2 f / \partial x_i \partial x_j" />. Check Fragment 2’s{' '}
+                  <MathFormula tex="2\times 2" /> example by hand: at <MathFormula tex="x = [2, 1]^T" />,{' '}
+                  <MathFormula tex="f(x) = -2" /> and <MathFormula tex="\nabla f(x) = [4, 1]^T" />, dropping to{' '}
+                  <MathFormula tex="[0, 0]^T" /> at <MathFormula tex="x^* = [1, 1]^T" />.
+                </li>
+                <li>
+                  <strong>Panel 2 (Jacobian):</strong> When output <MathFormula tex="y \in \mathbb{R}^m" /> is a
+                  vector, the <strong>Jacobian</strong> <MathFormula tex="J_{ij} = \partial y_i / \partial x_j" /> uses
+                  numerator layout (<MathFormula tex="m \times n" />), so reverse-mode backprop always multiplies by{' '}
+                  <MathFormula tex="J^T" /> to pull an <MathFormula tex="m" />-vector back to <MathFormula tex="n" />.
+                </li>
+                <li>
+                  <strong>Panel 3 (Batched MLP Shape Check):</strong> Most matrix calculus bugs disappear if you enforce
+                  one rule: <MathFormula tex="\text{shape}(\nabla_M \mathcal{L}) \equiv \text{shape}(M)" />. For{' '}
+                  <MathFormula tex="Y = XW" />, <MathFormula tex="X^T (\nabla_Y \mathcal{L})" /> is the{' '}
+                  <em>only</em> matrix product matching <MathFormula tex="W" />’s shape{' '}
+                  <MathFormula tex="d_{\text{in}} \times d_{\text{out}}" />!
+                </li>
+              </ul>
               <Callout kind="invariant" title="Dimension-Check Rule for Any Backprop Step">
                 If <MathFormula tex="\mathcal{L}" /> is a scalar loss, <MathFormula tex="\nabla_M \mathcal{L}" /> MUST
                 have the exact shape of <MathFormula tex="M" /> so gradient descent{' '}
-                <MathFormula tex="M \leftarrow M - \eta \nabla_M \mathcal{L}" /> type-checks. For{' '}
-                <MathFormula tex="Y = XW" />, <MathFormula tex="\nabla_Y \mathcal{L} \in \mathbb{R}^{B \times d_{\text{out}}}" />{' '}
-                and <MathFormula tex="X \in \mathbb{R}^{B \times d_{\text{in}}}" />, so{' '}
-                <MathFormula tex="X^T (\nabla_Y \mathcal{L})" /> is the unique conformable product producing{' '}
-                <MathFormula tex="d_{\text{in}} \times d_{\text{out}}" />!
+                <MathFormula tex="M \leftarrow M - \eta \nabla_M \mathcal{L}" /> type-checks without guessing transposes.
               </Callout>
             </>
           ),
@@ -454,40 +473,68 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           takeaway:
             'Writing the scalar differential df in the canonical trace form tr(Gᵀ dA) immediately reads off the exact matrix gradient ∇_A f = G without summing messy index subscripts.',
           visual: (
-            <Derivation
-              title="Magnus–Neudecker Trace Differential Method: ∇_A tr(AB), ∇_A tr(AᵀCA) & ∇_A log det(A)"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Canonical Trace Differential & Frobenius Inner Product',
-                  tex: 'df = \\langle \\nabla_A f,\\, dA \\rangle_F = \\operatorname{tr}\\!\\big((\\nabla_A f)^T\\, dA\\big)',
-                  note: 'First-order Taylor expansion in matrix space: the coefficient of dA inside tr((·)ᵀ dA) uniquely identifies the gradient ∇_A f.',
-                },
-                {
-                  label: 'Linear Trace Derivatives via Cyclic Permutation',
-                  tex: 'd\\,\\operatorname{tr}(AB) = \\operatorname{tr}(dA\\, B) = \\operatorname{tr}(B\\, dA) \\;\\Longrightarrow\\; \\nabla_A \\operatorname{tr}(AB) = B^T,\\quad \\nabla_A \\operatorname{tr}(A^T B) = B',
-                  note: 'Because tr(XY) = tr(YX) and tr(Xᵀ) = tr(X), moving dA to the right leaves B = (Bᵀ)ᵀ in front, yielding ∇_A tr(AB) = Bᵀ.',
-                },
-                {
-                  label: 'Matrix Quadratic / Frobenius Loss Gradient',
-                  tex: 'd\\,\\operatorname{tr}(A^T C A) = \\operatorname{tr}(dA^T C A + A^T C\\, dA) = \\operatorname{tr}\\!\\big((C A + C^T A)^T dA\\big) \\;\\Longrightarrow\\; \\nabla_A \\operatorname{tr}(A^T C A) = (C + C^T)A',
-                  note: 'Apply the product rule, transpose the first term using tr(Xᵀ)=tr(X), and cyclically permute dA to the right. For C = I, ∇_A ‖A‖_F² = 2A.',
-                },
-                {
-                  label: 'Jacobi Formula & Log-Determinant Barrier Gradient',
-                  tex: 'd\\log\\det(A) = \\frac{1}{\\det A}\\, d\\det(A) = \\operatorname{tr}(A^{-1} dA) \\;\\Longrightarrow\\; \\nabla_A \\log\\det(A) = (A^{-1})^T',
-                  note: 'Vital in Gaussian covariance MLE, normalizing flows, and interior-point semidefinite programming; for Symmetric Positive Definite (SPD) A, ∇_A log det(A) = A⁻¹.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <Derivation
+                title="Magnus–Neudecker Trace Differential Method: ∇_A tr(AB), ∇_A tr(AᵀCA) & ∇_A log det(A)"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Canonical Trace Differential & Frobenius Inner Product',
+                    tex: 'df = \\langle \\nabla_A f,\\, dA \\rangle_F = \\operatorname{tr}\\!\\big((\\nabla_A f)^T\\, dA\\big)',
+                    note: 'First-order Taylor expansion in matrix space: the coefficient of dA inside tr((·)ᵀ dA) uniquely identifies the gradient ∇_A f.',
+                  },
+                  {
+                    label: 'Linear Trace Derivatives via Cyclic Permutation',
+                    tex: 'd\\,\\operatorname{tr}(AB) = \\operatorname{tr}(dA\\, B) = \\operatorname{tr}(B\\, dA) \\;\\Longrightarrow\\; \\nabla_A \\operatorname{tr}(AB) = B^T,\\quad \\nabla_A \\operatorname{tr}(A^T B) = B',
+                    note: 'Because tr(XY) = tr(YX) and tr(Xᵀ) = tr(X), moving dA to the right leaves B = (Bᵀ)ᵀ in front, yielding ∇_A tr(AB) = Bᵀ.',
+                  },
+                  {
+                    label: 'Matrix Quadratic / Frobenius Loss Gradient',
+                    tex: 'd\\,\\operatorname{tr}(A^T C A) = \\operatorname{tr}(dA^T C A + A^T C\\, dA) = \\operatorname{tr}\\!\\big((C A + C^T A)^T dA\\big) \\;\\Longrightarrow\\; \\nabla_A \\operatorname{tr}(A^T C A) = (C + C^T)A',
+                    note: 'Apply the product rule, transpose the first term using tr(Xᵀ)=tr(X), and cyclically permute dA to the right. For C = I, ∇_A ‖A‖_F² = 2A.',
+                  },
+                  {
+                    label: 'Jacobi Formula & Log-Determinant Barrier Gradient',
+                    tex: 'd\\log\\det(A) = \\frac{1}{\\det A}\\, d\\det(A) = \\operatorname{tr}(A^{-1} dA) \\;\\Longrightarrow\\; \\nabla_A \\log\\det(A) = (A^{-1})^T',
+                    note: 'Vital in Gaussian covariance MLE, normalizing flows, and interior-point semidefinite programming; for Symmetric Positive Definite (SPD) A, ∇_A log det(A) = A⁻¹.',
+                  },
+                ]}
+              />
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.75rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>Worked 2×2 Trace Sanity Check:</strong> Let{' '}
+                  <MathFormula tex="A = \begin{bmatrix}2 &amp; 1\\ 0 &amp; 3\end{bmatrix}" /> and{' '}
+                  <MathFormula tex="B = \begin{bmatrix}4 &amp; 5\\ 6 &amp; 7\end{bmatrix}" />. Then{' '}
+                  <MathFormula tex="\operatorname{tr}(AB) = 14 + 21 = 35" />. Notice{' '}
+                  <MathFormula tex="A_{12} = 1" /> multiplies <MathFormula tex="B_{21} = 6" />, so{' '}
+                  <MathFormula tex="\partial \operatorname{tr}(AB)/\partial A_{12} = B_{21} = (B^T)_{12} = 6" />—proving
+                  visually why <MathFormula tex="\nabla_A \operatorname{tr}(AB) = B^T" /> (NOT <MathFormula tex="B" />!).
+                </div>
+              </div>
+            </div>
           ),
           notes: (
             <>
               <p>
-                Why does the differential-trace method beat element-by-element partial derivatives{' '}
-                <MathFormula tex="\partial f / \partial A_{ij}" />? Because product rules like{' '}
-                <MathFormula tex="d(A^{-1}) = -A^{-1} (dA) A^{-1}" /> stay in matrix algebra the entire way!
+                Why does the Magnus–Neudecker trace-differential method beat element-by-element partial derivatives{' '}
+                <MathFormula tex="\partial f / \partial A_{ij}" />? Because every matrix rule stays intact—no exploding
+                index sums—and the Frobenius inner product <MathFormula tex="\operatorname{tr}(G^T dA)" /> is simply
+                the matrix dot product <MathFormula tex="\sum_{ij} G_{ij}\, dA_{ij}" />!
               </p>
+              <ul>
+                <li>
+                  <strong>How to read Steps 2–4:</strong> Move every <MathFormula tex="dA" /> to the far right using
+                  cyclic permutation <MathFormula tex="\operatorname{tr}(XY) = \operatorname{tr}(YX)" /> and transpose
+                  invariance <MathFormula tex="\operatorname{tr}(X^T) = \operatorname{tr}(X)" />. Whatever sits to the
+                  left of <MathFormula tex="dA" />, once transposed, is your exact gradient.
+                </li>
+                <li>
+                  <strong>Verify the 2×2 sanity check:</strong> Entry <MathFormula tex="A_{12}" /> pairs with{' '}
+                  <MathFormula tex="B_{21} = 6" /> (not <MathFormula tex="B_{12} = 5" />), matching{' '}
+                  <MathFormula tex="B^T" /> exactly. That single off-diagonal check catches 90% of matrix calculus
+                  transpose bugs!
+                </li>
+              </ul>
               <Callout kind="production" title="Worked Trace-Trick Proof for Batched Linear Backprop">
                 For <MathFormula tex="Y = XW" />, the chain rule says{' '}
                 <MathFormula tex="d\mathcal{L} = \operatorname{tr}\big((\nabla_Y \mathcal{L})^T dY\big)" />. Substituting{' '}
@@ -512,6 +559,71 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
               year: 2012,
             },
           ],
+        },
+        {
+          id: 'check-matrix-calc-trace',
+          title: 'Diagnostic Check: 2×2 Matrix Quadratic & Trace-Differential Gradient',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 8.1.1',
+          fragments: 0,
+          takeaway:
+            'By cyclic trace invariance tr(dA B) = tr((Bᵀ)ᵀ dA) and d(½‖A‖_F²) = tr(Aᵀ dA), matrix gradients read directly off the trace differential without index mistakes.',
+          visual: (
+            <CheckQuestion
+              scenario="Define the scalar objective f(A) = tr(AB) + ½‖A‖_F² for 2×2 matrices, with fixed B = [[1, 2], [3, 4]] and current iterate A = [[1, 0], [0, 2]]."
+              prompt="Using the trace differential method, what is the exact gradient ∇_A f(A) evaluated at A = [[1, 0], [0, 2]]?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'B + A = [[2, 2], [3, 6]]',
+                  detail: 'Forgets the transpose in ∇_A tr(AB) = Bᵀ (mixes up entries (1,2) and (2,1)).',
+                },
+                {
+                  id: 'b',
+                  label: 'Bᵀ + A = [[2, 3], [2, 6]]',
+                  detail: 'df = tr(B dA) + tr(Aᵀ dA) = tr((Bᵀ + A)ᵀ dA) ⇒ ∇_A f = Bᵀ + A = [[1,3],[2,4]] + [[1,0],[0,2]].',
+                },
+                {
+                  id: 'c',
+                  label: 'Bᵀ + 2A = [[3, 3], [2, 8]]',
+                  detail: 'Misses the ½ factor in front of ‖A‖_F² = tr(AᵀA).',
+                },
+                {
+                  id: 'd',
+                  label: 'ABᵀ = [[1, 3], [4, 8]]',
+                  detail: 'Confuses the derivative of a linear trace term with a matrix multiplication.',
+                },
+              ]}
+              correctId="b"
+              explanation="Write the differential df = d(tr(AB)) + ½ d(tr(AᵀA)) = tr(dA·B) + ½ tr(dAᵀA + Aᵀ dA). Cyclically permuting the first term gives tr(B dA) = tr((Bᵀ)ᵀ dA), and transposing dAᵀA gives tr(Aᵀ dA) so the two ½ terms add to tr(Aᵀ dA). Combining yields df = tr((Bᵀ + A)ᵀ dA), so ∇_A f = Bᵀ + A = [[1, 3], [2, 4]] + [[1, 0], [0, 2]] = [[2, 3], [2, 6]]!"
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Always double-check a trace gradient on <em>one</em> off-diagonal entry—here <MathFormula tex="A_{12}" />
+                :
+              </p>
+              <ul>
+                <li>
+                  In <MathFormula tex="\operatorname{tr}(AB) = (AB)_{11} + (AB)_{22}" />, the entry{' '}
+                  <MathFormula tex="A_{12}" /> appears inside <MathFormula tex="(AB)_{11} = A_{11}B_{11} + A_{12}B_{21}" />.
+                  Its coefficient is <MathFormula tex="B_{21} = 3" />, <em>not</em> <MathFormula tex="B_{12} = 2" />!
+                  That single check immediately eliminates Option A.
+                </li>
+                <li>
+                  For the regularizer <MathFormula tex="\frac{1}{2}\|A\|_F^2 = \frac{1}{2}(A_{11}^2 + A_{12}^2 + A_{21}^2 + A_{22}^2)" />,
+                  differentiating with respect to <MathFormula tex="A_{ij}" /> gives <MathFormula tex="A_{ij}" /> (not{' '}
+                  <MathFormula tex="2A_{ij}" />), eliminating Option C.
+                </li>
+                <li>
+                  Adding <MathFormula tex="B^T = \begin{bmatrix}1 &amp; 3\\ 2 &amp; 4\end{bmatrix}" /> and{' '}
+                  <MathFormula tex="A = \begin{bmatrix}1 &amp; 0\\ 0 &amp; 2\end{bmatrix}" /> yields Option B:{' '}
+                  <MathFormula tex="\begin{bmatrix}2 &amp; 3\\ 2 &amp; 6\end{bmatrix}" />.
+                </li>
+              </ul>
+            </>
+          ),
         },
       ],
     },
@@ -590,11 +702,28 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>H v = ∇_x (g(x)ᵀ v)</code> holds when <MathFormula tex="v" /> is treated as constant with
-                respect to <MathFormula tex="x" />: by the product rule,{' '}
-                <MathFormula tex="\nabla_x (g(x)^T v) = (\nabla_x g(x))^T v = H^T v = H v" /> (by Hessian symmetry
-                <MathFormula tex="H^T = H" /> for <MathFormula tex="C^2" /> losses).
+                Compare the red left panel and green right pipeline in the SVG above—this single insight unlocks
+                second-order optimization at LLM scale:
               </p>
+              <ul>
+                <li>
+                  <strong>Why materializing <MathFormula tex="H" /> dies (Left):</strong> Even at{' '}
+                  <MathFormula tex="n = 10^6" /> parameters (tiny by modern standards), storing{' '}
+                  <MathFormula tex="H \in \mathbb{R}^{n \times n}" /> in FP32 needs 4 TB of RAM and{' '}
+                  <MathFormula tex="n" /> separate backward passes.
+                </li>
+                <li>
+                  <strong>Why Pearlmutter’s HVP works (Right):</strong> Treating tangent <MathFormula tex="v" /> as a
+                  constant, the directional derivative of the gradient map <MathFormula tex="g(x) = \nabla_x \mathcal{L}(x)" />{' '}
+                  satisfies <MathFormula tex="\text{JVP}(g, x, v) = (\nabla_x g(x)) v = H(x) v" /> (and symmetrically{' '}
+                  <MathFormula tex="\nabla_x(g(x)^T v) = H^T v = Hv" /> for <MathFormula tex="C^2" /> losses).
+                </li>
+                <li>
+                  <strong>Forward-over-Reverse wins memory:</strong> Step 1 computes <MathFormula tex="g(x)" /> via one
+                  reverse pass (VJP); Step 2 propagates tangent <MathFormula tex="v" /> forward (JVP) without allocating
+                  a second backward tape!
+                </li>
+              </ul>
               <Callout kind="pitfall" title="Indefinite Hessians in Deep Learning (Why GGN Matters)">
                 Near non-convex saddle points, the exact Hessian <MathFormula tex="H" /> has negative eigenvalues, which
                 breaks standard Conjugate Gradient (CG). Replacing <MathFormula tex="H" /> with the{' '}
@@ -668,12 +797,28 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that in <code>hvp_forward_over_reverse</code>, tangent <code>v</code> is never differentiated as a
-                graph input—avoiding the overhead of building a reverse-mode graph on top of <code>dot(g, v)</code>.
-                For <code>tanh</code>/<code>GELU</code> networks where second derivatives of activations exist,{' '}
-                <code>jvp(grad(...))</code> also avoids unsupported double-backward kernels in certain fused attention ops
-                when combined with math-fallback contexts.
+                Step through the four annotated blocks of <code>hvp_ggn_kernels.py</code> side by side with the pipeline
+                diagram from the previous slide:
               </p>
+              <ul>
+                <li>
+                  <strong>Lines 4–15 (Exact HVP):</strong> Keeping <code>loss_fn</code> stateless lets{' '}
+                  <code>torch.func.grad</code> return a pure PyTree map <code>g(params)</code>. Calling{' '}
+                  <code>jvp(grad_fn, (params,), (v,))</code> differentiates <code>g</code> along tangent <code>v</code>{' '}
+                  without ever building a second reverse-mode tape on top of <code>dot(g, v)</code>.
+                </li>
+                <li>
+                  <strong>Lines 17–23 (PSD Gauss–Newton):</strong> When training deep nets, exact Hessians turn
+                  indefinite near saddle points and break Conjugate Gradient. Computing <code>jv</code> forward, scaling
+                  by the convex loss Hessian (<MathFormula tex="I/B" /> for MSE), and pulling back with{' '}
+                  <code>vjp_fn</code> produces an exact Positive Semidefinite product{' '}
+                  <MathFormula tex="J^T H_{\text{loss}} J v" /> in two linear passes!
+                </li>
+                <li>
+                  <strong>Kernel Gotcha:</strong> Certain fused attention ops lack forward-mode JVP rules; wrap them
+                  in the PyTorch math-SDP fallback context when running second-order diagnostics.
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -726,10 +871,24 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           notes: (
             <>
               <p>
-                Always verify matrix calculus identities by checking dimensions first: in Option D,{' '}
-                <MathFormula tex="X (\nabla_Y \mathcal{L})^T" /> cannot even multiply when{' '}
-                <MathFormula tex="d_{\text{in}} \neq d_{\text{out}}" />!
+                Always verify matrix calculus identities using <strong>two instant checks</strong>:
               </p>
+              <ul>
+                <li>
+                  <strong>Compute/RAM check (Pearlmutter’s trick):</strong> Differentiating the scalar dot product{' '}
+                  <MathFormula tex="(\nabla \mathcal{L})^T v" /> gives <MathFormula tex="Hv" /> directly in ~2–3× the
+                  cost of a single backward pass (<MathFormula tex="O(1)" /> passes, <MathFormula tex="O(n)" /> RAM).
+                  Materializing <MathFormula tex="H" /> (Option B) for <MathFormula tex="n = 5 \times 10^8" /> would
+                  require <MathFormula tex="2.5 \times 10^{17}" /> floats (an exabyte!).
+                </li>
+                <li>
+                  <strong>Shape check for <MathFormula tex="Y = XW" />:</strong> Given{' '}
+                  <MathFormula tex="X \in \mathbb{R}^{B \times d_{\text{in}}}" /> and{' '}
+                  <MathFormula tex="\nabla_Y \mathcal{L} \in \mathbb{R}^{B \times d_{\text{out}}}" />, only{' '}
+                  <MathFormula tex="X^T (\nabla_Y \mathcal{L})" /> matches <MathFormula tex="W" />’s shape{' '}
+                  <MathFormula tex="(d_{\text{in}} \times B)(B \times d_{\text{out}}) = d_{\text{in}} \times d_{\text{out}}" />.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -810,14 +969,26 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the column-vector vs. row-vector convention carefully: when <MathFormula tex="y = W a" /> with{' '}
-                <MathFormula tex="W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}" />,{' '}
-                <MathFormula tex="\nabla_W \mathcal{L} = g a^T" /> has columns <MathFormula tex="a_1 g, \dots, a_{d_{\text{in}}} g" />,
-                so <MathFormula tex="\operatorname{vec}(g a^T) = a \otimes g" />. Applying{' '}
-                <MathFormula tex="\operatorname{vec}(M X N) = (N^T \otimes M)\operatorname{vec}(X)" /> with{' '}
-                <MathFormula tex="M = G^{-1}" /> and <MathFormula tex="N = A^{-1} = (A^{-1})^T" /> gives{' '}
-                <MathFormula tex="\operatorname{vec}(G^{-1} \nabla_W \mathcal{L} A^{-1}) = (A^{-1} \otimes G^{-1})\operatorname{vec}(\nabla_W \mathcal{L})" />.
+                Trace both halves of the SVG carefully so the Kronecker order never trips you up in an interview or
+                optimizer implementation:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Panel (Block Definition &amp; Inverse):</strong> Replacing each scalar{' '}
+                  <MathFormula tex="a_{ij}" /> with the scaled block <MathFormula tex="a_{ij} B" /> preserves matrix
+                  products factor-by-factor. That mixed-product rule gives{' '}
+                  <MathFormula tex="(A \otimes B)^{-1} = A^{-1} \otimes B^{-1}" />—turning one impossible{' '}
+                  <MathFormula tex="O(d^6)" /> inverse into two manageable <MathFormula tex="O(d^3)" /> inverses!
+                </li>
+                <li>
+                  <strong>Right Panel (Why <MathFormula tex="G" /> sits on the left and <MathFormula tex="A" /> on the right):</strong>{' '}
+                  For column-vector layer <MathFormula tex="y = Wa" />, gradient <MathFormula tex="\nabla_W \mathcal{L} = g a^T" />{' '}
+                  stacks column-wise as <MathFormula tex="\operatorname{vec}(ga^T) = a \otimes g" />. Plugging{' '}
+                  <MathFormula tex="M = G^{-1}" /> and <MathFormula tex="N = A^{-1} = (A^{-1})^T" /> into{' '}
+                  <MathFormula tex="\operatorname{vec}(MXN) = (N^T \otimes M)\operatorname{vec}(X)" /> produces{' '}
+                  <MathFormula tex="G^{-1} (\nabla_W \mathcal{L}) A^{-1}" /> matrix-free!
+                </li>
+              </ul>
               <Callout kind="invariant" title="Spectral Property of Kronecker Products">
                 If <MathFormula tex="A = Q_A \Lambda_A Q_A^T" /> and <MathFormula tex="B = Q_B \Lambda_B Q_B^T" />, then{' '}
                 <MathFormula tex="A \otimes B = (Q_A \otimes Q_B)(\Lambda_A \otimes \Lambda_B)(Q_A \otimes Q_B)^T" />.
@@ -990,10 +1161,27 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice Option A reverses the Kronecker order for column-vector <MathFormula tex="y = Wa" /> (where{' '}
-                <MathFormula tex="G_W = g a^T" /> puts <MathFormula tex="G" /> on the left and <MathFormula tex="A" /> on
-                the right), while Option D requires 35 TB of memory!
+                Use this quick check to verify both the Kronecker factor placement and SOAP’s eigenbasis insight:
               </p>
+              <ul>
+                <li>
+                  <strong>Option B (correct):</strong> For column-vector <MathFormula tex="y = Wa" />, gradient{' '}
+                  <MathFormula tex="G_W = g a^T" /> puts output gradient <MathFormula tex="g" /> on the left and input
+                  activation <MathFormula tex="a" /> on the right, so{' '}
+                  <MathFormula tex="\operatorname{vec}(G_W) = a \otimes g" />. Applying{' '}
+                  <MathFormula tex="(A^{-1} \otimes G^{-1})\operatorname{vec}(G_W) = \operatorname{vec}(G^{-1} G_W A^{-1})" />{' '}
+                  takes just two <MathFormula tex="2048\times 2048" /> matrix multiplications instead of a 35 TB matrix!
+                </li>
+                <li>
+                  <strong>How SOAP connects:</strong> Periodically rotating gradients into Shampoo’s Kronecker
+                  eigenbasis <MathFormula tex="Q_G^T G_W Q_A" /> lets standard AdamW adapt per-coordinate step sizes
+                  along the true curvature axes with no forward/backward hooks.
+                </li>
+                <li>
+                  <strong>Why A, C, D fail:</strong> Option A flips left/right factors; Option C ignores rotated
+                  curvature axes; Option D tries to store <MathFormula tex="2048^4 \times 2\text{ B} \approx 35\text{ TB}" />.
+                </li>
+              </ul>
             </>
           ),
         },

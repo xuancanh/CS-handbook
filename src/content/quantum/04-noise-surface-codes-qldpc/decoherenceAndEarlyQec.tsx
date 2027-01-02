@@ -454,12 +454,23 @@ export const decoherenceAndEarlyQecTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how <MathFormula tex="\mathrm{Tr}(\rho^2) = \sum_{i,j} |\rho_{ij}|^2" /> directly tracks
-              coherence! As <MathFormula tex="\rho_{01} \to 0" />, <MathFormula tex="\mathrm{Tr}(\rho^2) \to 0.5" /> and
-              interference contrast after <MathFormula tex="H" /> vanishes from <MathFormula tex="100\% / 0\%" /> down to{' '}
-              <MathFormula tex="50\% / 50\%" />.
-            </p>
+            <>
+              <p>
+                Notice how cleanly the purity formula <MathFormula tex="\mathrm{Tr}(\rho^2) = \sum_{i,j} |\rho_{ij}|^2" />{' '}
+                tracks quantum coherence without requiring eigenvalues. Here, the diagonal populations remain{' '}
+                <MathFormula tex="0.5" /> and <MathFormula tex="0.5" />, so a direct <MathFormula tex="Z" />-basis
+                measurement cannot detect dephasing at all—only the shrunk off-diagonal entries{' '}
+                <MathFormula tex="\rho_{01} = \rho_{10} = 0.1" /> betray the noise, pulling purity down from{' '}
+                <MathFormula tex="1.0" /> to <MathFormula tex="0.5^2 + 0.5^2 + 2(0.1)^2 = 0.52" />.
+              </p>
+              <p>
+                Rotating the <MathFormula tex="X" />-axis onto <MathFormula tex="Z" /> with a Hadamard gate exposes that
+                hidden phase loss immediately: <MathFormula tex="P(0) = \langle +|\rho|+\rangle = 0.5 + \mathrm{Re}(\rho_{01}) = 0.60" />{' '}
+                and <MathFormula tex="P(1) = 0.40" />. As <MathFormula tex="t \gg T_2" /> drives{' '}
+                <MathFormula tex="\rho_{01} \to 0" />, purity hits the 1-qubit floor <MathFormula tex="0.50" /> and all
+                interference contrast vanishes to a classical <MathFormula tex="50\% / 50\%" /> coin flip.
+              </p>
+            </>
           ),
           terms: ['Density Matrix (ρ)', 'State Purity (Tr(ρ²))', 'T₂ Dephasing'],
         },
@@ -809,11 +820,23 @@ export const decoherenceAndEarlyQecTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This discretization miracle is why quantum fault tolerance is possible at all: analog noise does{' '}
-              <em>not</em> accumulate unchecked across syndrome cycles—every round of stabilizer measurements snaps tiny
-              coherent rotations back to discrete Pauli events.
-            </p>
+            <>
+              <p>
+                This discretization miracle is why fault-tolerant quantum computing is physically possible at all: even
+                though a physical qubit suffers continuous analog over-rotations like{' '}
+                <MathFormula tex="\cos(0.05)I + i\sin(0.05)Y_2" />, measuring the ancilla stabilizer syndromes forces the
+                error state to collapse cleanly onto either zero error (<MathFormula tex="I" />, probability{' '}
+                <MathFormula tex="\cos^2(0.05) \approx 99.75\%" />) or one exact discrete Pauli fault (
+                <MathFormula tex="Y_2" />, probability <MathFormula tex="\sin^2(0.05) \approx 0.25\%" />).
+              </p>
+              <p>
+                Because Calderbank–Shor–Steane (CSS) codes separate <MathFormula tex="Z" />-type parity checks (catching{' '}
+                <MathFormula tex="X" /> flips) from <MathFormula tex="X" />-type parity checks (catching{' '}
+                <MathFormula tex="Z" /> flips), a single <MathFormula tex="Y_2 = iX_2Z_2" /> fault triggers both branches
+                independently and is fully erased by applying <MathFormula tex="X_2" /> and <MathFormula tex="Z_0" />{' '}
+                (or <MathFormula tex="Z_2" />)—leaving the encoded amplitudes <MathFormula tex="\alpha, \beta" /> untouched.
+              </p>
+            </>
           ),
           terms: ['Error Discretization', 'Shor 9-Qubit Code', 'Syndrome Measurement'],
         },

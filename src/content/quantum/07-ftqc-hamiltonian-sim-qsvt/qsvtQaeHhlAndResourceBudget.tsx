@@ -169,9 +169,19 @@ export const qsvtQaeHhlAndResourceBudgetTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how remarkably economical <strong>QSP</strong> is: all polynomial coefficients live classically in{' '}
-                <MathFormula tex="d+1" /> rotation angles <MathFormula tex="\vec{\phi} \in \mathbb{R}^{d+1}" /> computed
-                once on a classical laptop, while the quantum circuit uses only <strong>one extra signal qubit</strong>!
+                Walk through the two panels of the diagram above from left to right. On the left, a{' '}
+                <strong>block-encoding</strong> embeds a non-unitary matrix <MathFormula tex="A/\alpha" /> inside the
+                top-left <MathFormula tex="|0^a\rangle\langle 0^a|" /> corner of a larger unitary matrix{' '}
+                <MathFormula tex="U_A" />. The sub-normalization factor <MathFormula tex="\alpha \ge \|A\|" /> ensures
+                all singular values stay inside <MathFormula tex="[-1, 1]" /> so the surrounding matrix can be completed
+                unitarily.
+              </p>
+              <p>
+                On the right, <strong>Quantum Signal Processing (QSP)</strong> alternates calls to{' '}
+                <MathFormula tex="U_A" /> (and <MathFormula tex="U_A^\dagger" />) with single-qubit phase gates{' '}
+                <MathFormula tex="Z(\phi_k)" /> on just <strong>one extra signal qubit</strong>. Remarkably, all
+                coefficients of an entire degree-<MathFormula tex="d" /> Chebyshev polynomial <MathFormula tex="P(A/\alpha)" />{' '}
+                are stored classically in those <MathFormula tex="d+1" /> rotation angles <MathFormula tex="\phi_0,\dots,\phi_d" />!
               </p>
             </>
           ),
@@ -573,12 +583,32 @@ export const qsvtQaeHhlAndResourceBudgetTopic: Topic = {
             'Qubitization decouples time αt and logarithmic precision log(1/ε); QSVT implements diverse algorithms via phase angles φ_k; QAE hits O(1/ε); and FTQC factories trade qubit area for T-gate throughput.',
           visual: <HamiltonianQsvtLab />,
           notes: (
-            <p>
-              Test all four scenarios in the lab: sweep <MathFormula tex="\epsilon" /> from <MathFormula tex="10^{-1}" />{' '}
-              to <MathFormula tex="10^{-7}" /> in Preset 1, swap between QSVT Inversion / Hamiltonian Simulation / Chebyshev
-              curves in Preset 2, compare Monte Carlo vs. QAE in Preset 3, and balance parallel T-factories against
-              wall-clock hours in Preset 4.
-            </p>
+            <>
+              <p>
+                Use the four interactive presets in sequence to verify every curve from Chapter 5:
+              </p>
+              <ul>
+                <li>
+                  <strong>Preset 1 (Trotter vs. Qubitization):</strong> Sweep error target <MathFormula tex="\epsilon" />{' '}
+                  from <MathFormula tex="10^{-1}" /> down to <MathFormula tex="10^{-7}" /> to watch 1st-order Trotter
+                  shoot upward steeply while Qubitization barely moves thanks to additive{' '}
+                  <MathFormula tex="\log(1/\epsilon)" /> precision scaling.
+                </li>
+                <li>
+                  <strong>Preset 2 (QSVT Polynomials):</strong> Toggle between Matrix Inversion (<MathFormula tex="1/x" />),
+                  Hamiltonian Simulation (<MathFormula tex="\cos(tx)" />), and Chebyshev amplification to see how the
+                  exact same alternating circuit changes behavior purely via phase angles <MathFormula tex="\phi_k" />.
+                </li>
+                <li>
+                  <strong>Preset 3 (QAE vs. Monte Carlo):</strong> Contrast <MathFormula tex="O(1/\epsilon)" />{' '}
+                  Heisenberg scaling against classical <MathFormula tex="O(1/\epsilon^2)" /> sampling overhead.
+                </li>
+                <li>
+                  <strong>Preset 4 (FTQC Factory Sizing):</strong> Adjust parallel 15-to-1 T-factories to trade physical
+                  chip area against wall-clock runtime hours.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Qubitization', 'Quantum Singular Value Transformation (QSVT)', 'Quantum Amplitude Estimation (QAE)'],
         },

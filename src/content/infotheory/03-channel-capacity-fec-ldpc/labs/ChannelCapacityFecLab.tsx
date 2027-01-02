@@ -160,11 +160,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect initial channel LLRs (+ favors 0, − favors 1). Hard decisions give [1, 0, 0, 1, 1, 0], failing checks c₁ (1⊕0⊕0 = 1) and c₃ (0⊕1⊕0 = 1), which intersect at v₃. Predict the Min-Sum update at v₃.',
       'Variable-to-check pass (Iter 1): each variable sends its initial channel LLR along sparse Tanner edges: v₁→c₁: −4.0, v₂→c₁: +4.0, v₅→c₃: −4.0, v₆→c₃: +4.0.',
-      'Check-to-variable Min-Sum pass: c₁ sends sign(−4 · +4)·min(4, 4) = −4.0 to v₃; c₃ sends sign(−4 · +4)·min(4, 4) = −4.0 to v₃. Posterior at v₃ becomes +0.2 + (−4.0) + (−4.0) = −7.8!',
+      'Check-to-variable Min-Sum pass (unscaled α = 1.0 for clean mental math; normalized α = 0.75 gives −3.0 each and −5.8 total): c₁ and c₃ each send sign(−4 · +4)·min(4, 4) = −4.0 to v₃, so posterior becomes +0.2 − 4.0 − 4.0 = −7.8!',
       'Converged in 1 iteration! Hard decision on v₃ flips 0 → 1, giving [1, 0, 1, 1, 1, 0], and every parity check c₁, c₂, c₃ evaluates to 0.',
     ],
     verdictSummary:
-      'L_post(v₃) = +0.2 − 4.0 − 4.0 = −7.8 → bit 1! Sparse Belief Propagation exploits soft LLR reliability to rescue weak flipped bits.',
+      'L_post(v₃) = +0.2 − 4.0 − 4.0 = −7.8 → bit 1 (with α = 0.75: −5.8 → still bit 1)! Sparse Belief Propagation exploits soft LLR reliability to rescue weak flipped bits.',
     isOkVerdict: true,
   },
 };

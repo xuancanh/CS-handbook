@@ -140,8 +140,8 @@ const MST_NODES: Record<string, { x: number; y: number }> = {
 };
 
 const MST_EDGES = [
-  { id: 'CE', u: 'C', v: 'E', w: 1, round: 1, kruskalRank: 1, lx: 672, ly: 135 },
-  { id: 'AB', u: 'A', v: 'B', w: 2, round: 1, kruskalRank: 2, lx: 108, ly: 135 },
+  { id: 'CE', u: 'C', v: 'E', w: 1, round: 1, kruskalRank: 1, lx: 682, ly: 135 },
+  { id: 'AB', u: 'A', v: 'B', w: 2, round: 1, kruskalRank: 2, lx: 98, ly: 135 },
   { id: 'DE', u: 'D', v: 'E', w: 3, round: 1, kruskalRank: 3, lx: 495, ly: 194 },
   { id: 'AD', u: 'A', v: 'D', w: 4, round: 2, kruskalRank: 4, lx: 274, ly: 76 },
   { id: 'BC', u: 'B', v: 'C', w: 5, round: 0, kruskalRank: 0, lx: 455, ly: 86 },
@@ -322,7 +322,7 @@ export function GreedyMatroidLab() {
               <line x1="600" y1="188" x2="540" y2="226" stroke="var(--warn)" strokeWidth="1.8" />
               <line x1="600" y1="188" x2="660" y2="226" stroke="var(--warn)" strokeWidth="1.8" />
 
-              {/* Bit edge pills clear of node rectangles */}
+              {/* Bit edge pills clear of node rectangles (>= 12px padding) */}
               {[
                 { x: 222, y: 66, b: '0' },
                 { x: 458, y: 66, b: '1' },
@@ -336,7 +336,7 @@ export function GreedyMatroidLab() {
                 { x: 646, y: 204, b: '1' },
               ].map((pill, i) => (
                 <g key={i}>
-                  <rect x={pill.x - 10} y={pill.y - 10} width="20" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+                  <rect x={pill.x - 16} y={pill.y - 10} width="32" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
                   <text x={pill.x} y={pill.y + 2} textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
                     {pill.b}
                   </text>
@@ -415,7 +415,7 @@ export function GreedyMatroidLab() {
             return (
               <g key={edge.id}>
                 <line x1={edge.x1} y1="86" x2={edge.x2} y2="86" stroke={edge.color} strokeWidth="3.2" />
-                <rect x={mx - 44} y="44" width="88" height="22" rx="5" fill="var(--bg-subtle)" stroke={edge.color} />
+                <rect x={mx - 56} y="44" width="112" height="22" rx="5" fill="var(--bg-subtle)" stroke={edge.color} />
                 <text x={mx} y="59" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                   {edge.id} [{edge.set}]
                 </text>
@@ -487,8 +487,8 @@ export function GreedyMatroidLab() {
                 strokeWidth={width}
                 strokeDasharray={rejected ? '4 4' : undefined}
               />
-              {/* Edge-label pill positioned clear of vertex circles */}
-              <rect x={e.lx - 30} y={e.ly - 11} width="60" height="22" rx="5" fill={pillFill} stroke={stroke} strokeWidth="1.3" />
+              {/* Edge-label pill positioned clear of vertex circles (>= 12px padding) */}
+              <rect x={e.lx - 40} y={e.ly - 11} width="80" height="22" rx="5" fill={pillFill} stroke={stroke} strokeWidth="1.3" />
               <text x={e.lx} y={e.ly + 4} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={pillText}>
                 w={e.w}
                 {showTrace && mstAlgo === 'kruskal' && e.kruskalRank > 0 && (showVerdict || e.kruskalRank <= 3)

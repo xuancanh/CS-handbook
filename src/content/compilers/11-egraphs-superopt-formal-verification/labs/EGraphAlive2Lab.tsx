@@ -104,22 +104,22 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
   'egraph-phase-ordering': {
     id: 'egraph-phase-ordering',
     shortLabel: '1. E-Graph Phase Ordering',
-    title: 'Defeating Phase Ordering on `(a * 2) / 2` via Equality Saturation',
+    title: 'Defeating Phase Ordering on (a * 2) / 2 via Equality Saturation',
     specLine: 'Rules:  x * 2 == x << 1   |   (x * 2) / 2 == x   |   x << 1 / 2 != match',
     question:
-      'If Strength Reduction destructively rewrites `a * 2 -> a << 1` before Algebraic Simplification runs, what happens—and how does an E-graph avoid this trap?',
+      'If Strength Reduction destructively rewrites a * 2 -> a << 1 before Algebraic Simplification runs, what happens—and how does an E-graph avoid this trap?',
     options: [
       {
         id: 'non-destructive',
-        label: 'Destructive rewrite stalls at `(a << 1) / 2`; E-graph keeps BOTH `a*2` and `a<<1` in one E-class, unlocking `a`!',
+        label: 'Destructive rewrite stalls at (a << 1) / 2; E-graph keeps BOTH a * 2 and a << 1 in one E-class, unlocking a!',
       },
       {
         id: 'both-fold',
-        label: 'Both destructive rewriting and E-graphs fold `(a << 1) / 2` identically without extra rules',
+        label: 'Both destructive rewriting and E-graphs fold (a << 1) / 2 identically without extra rules',
       },
       {
         id: 'egraph-deletes',
-        label: 'An E-graph deletes `a * 2` immediately so only `a << 1` remains during extraction',
+        label: 'An E-graph deletes a * 2 immediately so only a << 1 remains during extraction',
       },
     ],
     correctOptionId: 'non-destructive',
@@ -142,20 +142,20 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         rows: [
           { key: 'Rule R1', value: 'x * 2 -> x << 1 (Strength Reduction)', tone: 'warn' },
           { key: 'Rule R2', value: '(x * y) / y -> x (Exact div cancel)', tone: 'ok' },
-          { key: 'Destructive', value: 'Applying R1 destroys `a * 2` pattern!', tone: 'danger' },
-          { key: 'Predict', value: 'How does Equality Saturation avoid losing R2?', tone: 'purple' },
+          { key: 'Destructive', value: 'Applying R1 destroys a * 2 pattern', tone: 'danger' },
+          { key: 'Predict', value: 'How does Equality Saturation keep R2?', tone: 'purple' },
         ],
         codeLines: [
-          '// Destructive pass order: StrengthReduce BEFORE InstCombine',
-          '// Step 1: (a * 2) / 2  ==>  (a << 1) / 2   [mutates IR in place!]',
-          '// Step 2: R2 tries to match `(x * y) / y` -> MISSES! Stuck!',
+          '// Destructive order: StrengthReduce BEFORE InstCombine',
+          '// Step 1: (a * 2) / 2 ==> (a << 1) / 2 [mutated in place]',
+          '// Step 2: R2 tries (x * y) / y -> MISSES! Stuck!',
         ],
         summary:
-          'Predict first! In a traditional destructive pass pipeline, applying strength reduction (`a * 2 -> a << 1`) destroys the `*` node needed by `(x * y) / y -> x`.',
+          'Predict first! In a traditional destructive pass pipeline, applying strength reduction (a * 2 -> a << 1) destroys the * node needed by (x * y) / y -> x.',
       },
       {
-        ruleBadge: 'Step 1 · Apply R1 non-destructively: union `a * 2` and `a << 1` into E-class c3',
-        leftTitle: 'E-CLASS c3 HOLDS BOTH `a * 2` AND `a << 1`',
+        ruleBadge: 'Step 1 · Apply R1 non-destructively: union a * 2 and a << 1 into E-class c3',
+        leftTitle: 'E-CLASS c3 HOLDS BOTH a * 2 AND a << 1',
         boxes: [
           { id: 'c1', label: 'c1: {a}', sub: 'Leaf', x: 32, y: 186, w: 120, tone: 'neutral' },
           { id: 'c2', label: 'c2: {2, 1}', sub: 'Consts', x: 224, y: 186, w: 120, tone: 'neutral' },
@@ -168,21 +168,21 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ],
         rightTitle: 'ADDITIVE REWRITING (EGG)',
         rows: [
-          { key: 'E-Match R1', value: 'Matches `a * 2` in E-class c3', tone: 'accent' },
-          { key: 'Union(c3, <<)', value: 'c3 now stores BOTH `a*2` AND `a<<1`', tone: 'ok' },
-          { key: 'Congruence', value: 'c4 automatically sees new c3 members!', tone: 'ok' },
+          { key: 'E-Match R1', value: 'Matches a * 2 in E-class c3', tone: 'accent' },
+          { key: 'Union(c3, <<)', value: 'c3 stores BOTH a * 2 AND a << 1', tone: 'ok' },
+          { key: 'Congruence', value: 'c4 automatically sees new c3 members', tone: 'ok' },
           { key: 'Space Cost', value: 'Shared subgraphs via canonical IDs', tone: 'accent' },
         ],
         codeLines: [
-          '// E-graph NEVER deletes `a * 2` when adding `a << 1`!',
+          '// E-graph NEVER deletes a * 2 when adding a << 1:',
           'egraph.union(id("a * 2"), egraph.add("a << 1"));',
-          '// Both representations coexist in O(1) extra E-node space.',
+          '// Both forms coexist in O(1) extra E-node space.',
         ],
         summary:
-          'When `egg` applies `x * 2 => x << 1`, it adds `a << 1` and unions it into E-class `c3` alongside `a * 2`—preserving every prior pattern match!',
+          'When egg applies x * 2 => x << 1, it adds a << 1 and unions it into E-class c3 alongside a * 2—preserving every prior pattern match!',
       },
       {
-        ruleBadge: 'Step 2 · Apply R2 (`(x * 2) / 2 == x`) -> union root `c4` with `c1 ({a})`!',
+        ruleBadge: 'Step 2 · Apply R2 ((x * 2) / 2 == x) -> union root c4 with c1 ({a})',
         leftTitle: 'SATURATED E-GRAPH: c4 MERGED WITH c1!',
         boxes: [
           { id: 'c1', label: 'c1=c4: {a, c3/2}', sub: 'Root EQUALS a!', x: 82, y: 46, w: 218, tone: 'ok' },
@@ -195,24 +195,24 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ],
         rightTitle: 'REBUILD & CONGRUENCE CLOSURE',
         rows: [
-          { key: 'E-Match R2', value: 'Matches `(a * 2) / 2` through c3!', tone: 'ok' },
-          { key: 'Union(c4, c1)', value: 'Root E-class now contains leaf `a`!', tone: 'ok' },
-          { key: 'Rebuild()', value: 'Re-hashes parent nodes, restores invariants', tone: 'accent' },
-          { key: 'Saturation', value: 'No new equalities possible -> fixpoint!', tone: 'ok' },
+          { key: 'E-Match R2', value: 'Matches (a * 2) / 2 through c3', tone: 'ok' },
+          { key: 'Union(c4, c1)', value: 'Root E-class now contains leaf a', tone: 'ok' },
+          { key: 'Rebuild()', value: 'Re-hashes parents, restores invariants', tone: 'accent' },
+          { key: 'Saturation', value: 'No new equalities -> fixpoint reached', tone: 'ok' },
         ],
         codeLines: [
-          '// R2 matches `c4 = div(c3, 2)` because `mul(a, 2)` is STILL in c3!',
-          'egraph.union(c4, c1);  // Root `(a*2)/2` is now equivalent to `a`!',
-          'egraph.rebuild();      // Restores congruence invariant across graph.',
+          '// R2 matches c4 = div(c3, 2) since mul(a, 2) is in c3:',
+          'egraph.union(c4, c1);  // Root (a*2)/2 equals a!',
+          'egraph.rebuild();      // Restores congruence invariant.',
         ],
         summary:
-          'Because `a * 2` stayed alive inside `c3`, rule `(x * 2) / 2 => x` still matches and merges root `c4` directly into leaf `c1` (`a`).',
+          'Because a * 2 stayed alive inside c3, rule (x * 2) / 2 => x still matches and merges root c4 directly into leaf c1 (a).',
       },
       {
-        ruleBadge: 'Step 3 · Cost-based Extraction picks minimum-cost node `a` (cost = 1)',
+        ruleBadge: 'Step 3 · Cost-based Extraction picks minimum-cost node a (cost = 1)',
         leftTitle: 'EXTRACTION: COST(a)=1 < COST((a<<1)/2)=6',
         boxes: [
-          { id: 'win', label: 'EXTRACTED: `a`', sub: 'Cost = 1 (Winner!)', x: 86, y: 62, w: 208, tone: 'ok' },
+          { id: 'win', label: 'EXTRACTED: a', sub: 'Cost = 1 (Winner!)', x: 86, y: 62, w: 208, tone: 'ok' },
           { id: 'lose1', label: '(a << 1) / 2', sub: 'Cost = 6 (rejected)', x: 32, y: 176, w: 146, tone: 'neutral' },
           { id: 'lose2', label: '(a * 2) / 2', sub: 'Cost = 15 (rejected)', x: 202, y: 176, w: 146, tone: 'neutral' },
         ],
@@ -224,16 +224,16 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         rows: [
           { key: 'Root E-Class', value: '{a, (a*2)/2, (a<<1)/2}', tone: 'ok' },
           { key: 'Cost Model', value: 'AstSize / latency-weighted DAG cost', tone: 'accent' },
-          { key: 'Best Choice', value: 'Leaf `a` (0 ops, 0 cycles!)', tone: 'ok' },
-          { key: 'NP-Hard Note', value: 'Optimal shared-DAG extraction is NP-hard', tone: 'warn' },
+          { key: 'Best Choice', value: 'Leaf a (0 ops, 0 cycles!)', tone: 'ok' },
+          { key: 'NP-Hard Note', value: 'Optimal shared-DAG extraction: NP-hard', tone: 'warn' },
         ],
         codeLines: [
-          '// Extractor walks saturated E-classes bottom-up:',
-          '// cost(a) = 1  <<  cost((a<<1)/2) = 6  <<  cost((a*2)/2) = 15',
-          '// Output: `a` — completely phase-order independent!',
+          '// Extractor scores saturated E-classes bottom-up:',
+          '// cost(a) = 1 << cost((a<<1)/2) = 6 << cost((a*2)/2) = 15',
+          '// Output: a — completely phase-order independent!',
         ],
         summary:
-          'Extraction evaluates every equivalent expression in the root E-class and selects `a`, completely bypassing the phase-ordering paradox.',
+          'Extraction evaluates every equivalent expression in the root E-class and selects a, completely bypassing the phase-ordering paradox.',
         bannerTone: 'ok',
       },
     ],
@@ -242,22 +242,22 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
   'alive2-nsw-poison': {
     id: 'alive2-nsw-poison',
     shortLabel: '2. Alive2 nsw/poison Trap',
-    title: 'Alive2 SMT Refinement & The `add nsw` / `poison` Miscompile',
+    title: 'Alive2 SMT Refinement & The add nsw / poison Miscompile',
     specLine: 'Source: %y = add i8 %x, 1; %c = icmp sgt i8 %y, %x  ==>  Target: ret i1 true',
     question:
-      'Is folding `(x + 1) >s x` to `true` valid in LLVM IR when `add` does NOT carry the `nsw` (No Signed Wrap) flag?',
+      'Is folding (x + 1) >s x to true valid in LLVM IR when add does NOT carry the nsw (No Signed Wrap) flag?',
     options: [
       {
         id: 'unsound-intmax',
-        label: 'UNSOUND! At `%x = 127` (i8 INT_MAX), `add` wraps to `-128` (`false != true`); `alive-tv` catches the counterexample',
+        label: 'UNSOUND! At %x = 127 (i8 INT_MAX), add wraps to -128 (false != true); alive-tv catches the counterexample',
       },
       {
         id: 'sound-always',
-        label: 'SOUND: signed integer overflow is always UB in LLVM IR even without `nsw`',
+        label: 'SOUND: signed integer overflow is always UB in LLVM IR even without nsw',
       },
       {
         id: 'poison-saves',
-        label: 'SOUND: without `nsw`, `add` produces `poison`, making `true` a valid refinement',
+        label: 'SOUND: without nsw, add produces poison, making true a valid refinement',
       },
     ],
     correctOptionId: 'unsound-intmax',
@@ -266,7 +266,7 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ruleBadge: 'Step 0 · Candidate InstCombine rule: (x + 1) >s x  ->  true',
         leftTitle: 'SOURCE IR (S) VS. TARGET IR (T)',
         boxes: [
-          { id: 'src', label: 'Source S(x)', sub: 'add i8 %x, 1 (NO nsw!)', x: 28, y: 54, w: 156, tone: 'warn' },
+          { id: 'src', label: 'Source S(x)', sub: 'add i8 %x, 1 (no nsw)', x: 28, y: 54, w: 156, tone: 'warn' },
           { id: 'tgt', label: 'Target T(x)', sub: 'ret i1 true', x: 212, y: 54, w: 142, tone: 'accent' },
           { id: 'z3', label: 'Alive2 + Z3', sub: 'Check T refines S?', x: 112, y: 188, w: 162, tone: 'purple' },
         ],
@@ -276,10 +276,10 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ],
         rightTitle: 'LLVM TWO-S-COMPLEMENT VS NSW',
         rows: [
-          { key: 'Plain `add`', value: 'Defined wrapping mod 2^8 (NO poison!)', tone: 'warn' },
-          { key: '`add nsw`', value: 'Returns `poison` on signed overflow', tone: 'accent' },
-          { key: 'Refinement', value: 'Forall x: def(S) => def(T) & S(x)==T(x)', tone: 'purple' },
-          { key: 'Predict', value: 'Does T refine S when `nsw` is missing?', tone: 'warn' },
+          { key: 'Plain add', value: 'Wraps mod 2^8 (NO poison, NO UB)', tone: 'warn' },
+          { key: 'add nsw', value: 'Returns poison on signed overflow', tone: 'accent' },
+          { key: 'Refinement', value: 'Forall x: def(S) => def(T) & S==T', tone: 'purple' },
+          { key: 'Predict', value: 'Does T refine S when nsw is missing?', tone: 'warn' },
         ],
         codeLines: [
           'define i1 @src(i8 %x) {',
@@ -289,26 +289,26 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
           '}',
         ],
         summary:
-          'Predict first! In LLVM IR, plain `add` wraps in two\'s complement without UB or `poison`. Does folding `%y >s %x` to `true` preserve semantics for all 256 `i8` inputs?',
+          'Predict first! In LLVM IR, plain add wraps in two\'s complement without UB or poison. Does folding %y >s %x to true preserve semantics for all 256 i8 inputs?',
       },
       {
         ruleBadge: 'Step 1 · Alive2 encodes Source & Target bitvectors + poison flags into Z3',
         leftTitle: 'SMT BITVECTOR & POISON ENCODING',
         boxes: [
-          { id: 'sval', label: 'S_val(x)', sub: 'bvadd(x, 1) >s x', x: 28, y: 54, w: 148, tone: 'accent' },
-          { id: 'spois', label: 'S_poison(x)', sub: 'false (no nsw!)', x: 28, y: 188, w: 148, tone: 'warn' },
-          { id: 'tval', label: 'T_val(x)', sub: 'const #b1 (true)', x: 208, y: 54, w: 148, tone: 'accent' },
-          { id: 'sat', label: 'Z3 Query', sub: 'Exists x: S!=poison & S!=T', x: 208, y: 188, w: 148, tone: 'purple' },
+          { id: 'sval', label: 'S_val(x)', sub: 'bvadd(x, 1) >s x', x: 24, y: 54, w: 156, tone: 'accent' },
+          { id: 'spois', label: 'S_poison(x)', sub: 'false (no nsw)', x: 24, y: 188, w: 156, tone: 'warn' },
+          { id: 'tval', label: 'T_val(x)', sub: 'const #b1 (true)', x: 206, y: 54, w: 156, tone: 'accent' },
+          { id: 'sat', label: 'Z3 Query', sub: 'Exists x: S def & S!=T', x: 206, y: 188, w: 156, tone: 'purple' },
         ],
         arrows: [
-          { fromX: 176, fromY: 82, toX: 206, toY: 82, label: 'compare', tone: 'accent' },
-          { fromX: 176, fromY: 216, toX: 206, toY: 216, label: 'check sat', tone: 'accent' },
+          { fromX: 180, fromY: 82, toX: 204, toY: 82, label: 'compare', tone: 'accent' },
+          { fromX: 180, fromY: 216, toX: 204, toY: 216, label: 'check sat', tone: 'accent' },
         ],
         rightTitle: 'ALIVE2 REFINEMENT FORMULA',
         rows: [
-          { key: 'S_poison', value: 'If `nsw` absent: S_poison = false', tone: 'warn' },
+          { key: 'S_poison', value: 'If nsw absent: S_poison = false', tone: 'warn' },
           { key: 'S_ub', value: 'false (no div-by-0 or UB load)', tone: 'ok' },
-          { key: 'Solver Goal', value: 'Find x where S != T and S not poison', tone: 'purple' },
+          { key: 'Solver Goal', value: 'Find x: S defined and S != T', tone: 'purple' },
           { key: 'Bitwidth', value: 'Exact 8-bit bitvector arithmetic', tone: 'accent' },
         ],
         codeLines: [
@@ -317,7 +317,7 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
           'assert(T_ub(x) or T_poison(x) or S_val(x) != T_val(x));',
         ],
         summary:
-          'Alive2 translates every instruction into a `(value, poison_bit, ub_bit)` SMT tuple and asks Z3 for a concrete counterexample violating refinement `T ⊑ S`.',
+          'Alive2 translates every instruction into a (value, poison_bit, ub_bit) SMT tuple and asks Z3 for a concrete counterexample violating refinement T ⊑ S.',
       },
       {
         ruleBadge: 'Step 2 · Z3 returns SAT counterexample: %x = 0x7f (127)!',
@@ -333,10 +333,10 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ],
         rightTitle: 'ALIVE-TV DIAGNOSTIC OUTPUT',
         rows: [
-          { key: 'Verdict', value: 'Transformation doesn\'t verify! (UNSOUND)', tone: 'danger' },
+          { key: 'Verdict', value: 'Does not verify! (UNSOUND rewrite)', tone: 'danger' },
           { key: 'Counterex', value: '%x = #x7f (127)', tone: 'danger' },
           { key: 'Source Val', value: '%y = #x80 (-128), %c = #b0 (false)', tone: 'warn' },
-          { key: 'Target Val', value: '#b1 (true) — silent miscompilation!', tone: 'danger' },
+          { key: 'Target Val', value: '#b1 (true) — silent miscompilation', tone: 'danger' },
         ],
         codeLines: [
           'ERROR: Value mismatch',
@@ -344,12 +344,12 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
           'Source value: #x0 (false)  |  Target value: #x1 (true)',
         ],
         summary:
-          'Z3 instantly finds `%x = 127`: plain `add` wraps to `-128`, so Source returns `false` while Target returns `true`—proving the rewrite is an unsound miscompile!',
+          'Z3 instantly finds %x = 127: plain add wraps to -128, so Source returns false while Target returns true—proving the rewrite is an unsound miscompile!',
         bannerTone: 'warn',
       },
       {
-        ruleBadge: 'Step 3 · Repair: Require `add nsw` -> overflow produces `poison`, so T refines S!',
-        leftTitle: 'FIXED RULE WITH `add nsw`: VERIFIED!',
+        ruleBadge: 'Step 3 · Repair: Require add nsw -> overflow yields poison, so T refines S',
+        leftTitle: 'FIXED RULE WITH add nsw: VERIFIED!',
         boxes: [
           { id: 'src', label: 'add nsw %x, 1', sub: '127 -> POISON!', x: 28, y: 54, w: 148, tone: 'ok' },
           { id: 'tgt', label: 'Target: true', sub: 'Refines poison!', x: 208, y: 54, w: 148, tone: 'ok' },
@@ -359,23 +359,23 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
           { fromX: 176, fromY: 82, toX: 206, toY: 82, label: 'T ⊑ S', tone: 'ok' },
           { fromX: 282, fromY: 112, toX: 214, toY: 186, label: 'proven!', tone: 'ok' },
         ],
-        rightTitle: 'WHY `poison` MAKES IT SOUND',
+        rightTitle: 'WHY poison MAKES IT SOUND',
         rows: [
           { key: 'At %x != 127', value: 'No overflow => S=true == T=true', tone: 'ok' },
-          { key: 'At %x == 127', value: '`add nsw` => %y is poison => %c is poison', tone: 'ok' },
-          { key: 'Refinement', value: 'Any defined value (`true`) refines `poison`!', tone: 'ok' },
-          { key: 'Trap Beware', value: 'Branching on `poison` is immediate UB!', tone: 'warn' },
+          { key: 'At %x == 127', value: 'add nsw => %y, %c are poison', tone: 'ok' },
+          { key: 'Refinement', value: 'Concrete true refines poison', tone: 'ok' },
+          { key: 'Trap Beware', value: 'Branching on poison is UB!', tone: 'warn' },
         ],
         codeLines: [
           'define i1 @src_nsw(i8 %x) { %y = add nsw i8 %x, 1; ... }',
-          '// alive-tv: Transformation seems to be correct! (QED for all 256 x)',
+          '// alive-tv: Transformation seems correct! (all 256 x)',
         ],
         summary:
-          'Adding `nsw` turns signed overflow into `poison`, and since any concrete value (`true`) refines `poison`, Alive2 proves `T ⊑ S` across all 256 inputs!',
+          'Adding nsw turns signed overflow into poison, and since any concrete value (true) refines poison, Alive2 proves T ⊑ S across all 256 inputs!',
         bannerTone: 'ok',
       },
     ],
-    verdict: 'Without `nsw`, `add` wraps modulo 2^W so `(x+1) >s x` fails at INT_MAX; with `nsw`, overflow yields `poison` and `alive-tv` proves refinement.',
+    verdict: 'Without nsw, add wraps modulo 2^W so (x + 1) >s x fails at INT_MAX; with nsw, overflow yields poison and alive-tv proves refinement.',
   },
   'cranelift-aegraph': {
     id: 'cranelift-aegraph',
@@ -383,7 +383,7 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
     title: '2024–2026 SOTA: Cranelift Acyclic E-Graphs (aegraphs) vs. Full egg',
     specLine: 'Single-Pass Acyclic Union Nodes  vs.  Cyclic Equality Saturation',
     question:
-      'Why did Wasmtime\'s Cranelift adopt Acyclic E-Graphs (`aegraphs`) instead of running an unbounded cyclic `egg` saturation loop?',
+      'Why did Wasmtime\'s Cranelift adopt Acyclic E-Graphs (aegraphs) instead of running an unbounded cyclic egg saturation loop?',
     options: [
       {
         id: 'linear-jit-budget',
@@ -395,7 +395,7 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
       },
       {
         id: 'no-gvn',
-        label: 'Cranelift `aegraphs` disable hashconsing and Global Value Numbering to save memory',
+        label: 'Cranelift aegraphs disable hashconsing and Global Value Numbering to save memory',
       },
     ],
     correctOptionId: 'linear-jit-budget',
@@ -405,7 +405,7 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         leftTitle: 'JIT LATENCY BUDGET VS. E-GRAPH GROWTH',
         boxes: [
           { id: 'wasm', label: 'Wasm Function', sub: 'Cold/hot JIT budget', x: 28, y: 54, w: 146, tone: 'accent' },
-          { id: 'egg', label: 'Cyclic `egg`', sub: 'Exp/NP-hard extract', x: 208, y: 54, w: 146, tone: 'warn' },
+          { id: 'egg', label: 'Cyclic egg', sub: 'Exp/NP-hard extract', x: 208, y: 54, w: 146, tone: 'warn' },
           { id: 'ae', label: 'Cranelift aegraph', sub: 'Strict DAG, 1 pass!', x: 112, y: 188, w: 162, tone: 'ok' },
         ],
         arrows: [
@@ -416,13 +416,13 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         rows: [
           { key: 'JIT Constraint', value: 'Compile speed matters (Wasm cold start)', tone: 'warn' },
           { key: 'Cyclic Egg Trap', value: 'Associativity x*(y*z) blows up nodes', tone: 'danger' },
-          { key: 'aegraph Idea', value: 'Only acyclic union nodes (DAG, no cycles)', tone: 'ok' },
-          { key: 'Predict', value: 'What properties do aegraphs preserve in O(N)?', tone: 'purple' },
+          { key: 'aegraph Idea', value: 'Only acyclic union nodes (DAG, 0 cycles)', tone: 'ok' },
+          { key: 'Predict', value: 'What passes fuse cleanly in O(N)?', tone: 'purple' },
         ],
         codeLines: [
-          '// Full equality saturation: iterate Match->Apply->Rebuild until saturated.',
-          '// Problem for Wasmtime JIT: a single loop can explode memory & ms!',
-          '// Cranelift aegraph: unify GVN + LICM + mid-end rewrites in ONE DAG pass.',
+          '// Full eqsat: repeat Match -> Apply -> Rebuild until fixpoint.',
+          '// Problem for Wasmtime JIT: loops can explode memory & ms!',
+          '// Cranelift aegraph: GVN + LICM + rewrites in ONE DAG pass.',
         ],
         summary:
           'Predict first! Wasmtime\'s Cranelift JIT compiles untrusted WebAssembly in milliseconds—making exponential E-graph saturation and ILP extraction unacceptable.',
@@ -441,18 +441,18 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ],
         rightTitle: 'AEGRAPH STRUCTURAL INVARIANTS',
         rows: [
-          { key: 'GVN Free', value: 'Hashcons table deduplicates pure ops O(1)', tone: 'ok' },
-          { key: 'Union Node', value: 'Points only to ALREADY-created E-nodes!', tone: 'accent' },
-          { key: 'Acyclic Proof', value: 'Strict topological order -> 0 cycles ever!', tone: 'ok' },
-          { key: 'No Rebuild()', value: 'Rewrites fire bottom-up during 1 DOM walk', tone: 'ok' },
+          { key: 'GVN Free', value: 'Hashcons deduplicates pure ops O(1)', tone: 'ok' },
+          { key: 'Union Node', value: 'Points only to earlier E-nodes!', tone: 'accent' },
+          { key: 'Acyclic Proof', value: 'Strict topological order -> 0 cycles', tone: 'ok' },
+          { key: 'No Rebuild()', value: 'Rewrites fire during 1 DOM-tree walk', tone: 'ok' },
         ],
         codeLines: [
           '// Walking Dominator Tree in preorder (1 pass):',
-          '// 1) Hashcons pure op -> automatic GVN across dominated blocks!',
-          '// 2) Apply ISLE mid-end rules -> create `Union(orig, rewritten)`',
+          '// 1) Hashcons pure op -> automatic GVN in dominated blocks',
+          '// 2) Apply ISLE rules -> emit Union(orig, rewritten)',
         ],
         summary:
-          'Because union nodes only reference earlier IDs in topological order, `aegraphs` are guaranteed acyclic—getting GVN + algebraic rewrites in one dominator-tree traversal!',
+          'Because union nodes only reference earlier IDs in topological order, aegraphs are guaranteed acyclic—getting GVN + algebraic rewrites in one dominator-tree traversal!',
       },
       {
         ruleBadge: 'Step 2 · Elaborate / Extract with Loop-Invariant Rematerialization',
@@ -469,14 +469,14 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         rightTitle: 'BOTTOM-UP EXTRACTION + LICM',
         rows: [
           { key: 'Cost DP', value: 'Single pass computes min cost per Union', tone: 'ok' },
-          { key: 'LICM Bonus', value: 'Pure nodes placed at lowest loop-depth LCA', tone: 'ok' },
-          { key: 'Union Cap', value: 'Bounded e-class width (e.g. max 3–4 alts)', tone: 'accent' },
-          { key: 'Compile Time', value: 'Strictly linear O(N) with tiny overhead', tone: 'ok' },
+          { key: 'LICM Bonus', value: 'Pure nodes placed at shallowest loop', tone: 'ok' },
+          { key: 'Union Cap', value: 'Bounded e-class width (max 3–4 alts)', tone: 'accent' },
+          { key: 'Compile Time', value: 'Strictly linear O(N), low overhead', tone: 'ok' },
         ],
         codeLines: [
-          '// Elaboration pass walks E-graph to rebuild CFG:',
-          '// Picks minimum-cost option in each Union AND schedules pure nodes',
-          '// at their earliest dominating block -> LICM + GVN + Peephole in 1!',
+          '// Elaboration rebuilds SSA CFG from the acyclic graph:',
+          '// Picks min-cost Union option AND places pure nodes at',
+          '// their earliest dominating block -> LICM + GVN in 1!',
         ],
         summary:
           'During elaboration back to SSA CFG, Cranelift computes optimal local costs on the acyclic DAG and places pure nodes at their shallowest loop depth (free LICM!).',
@@ -495,37 +495,37 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ],
         rightTitle: 'AEGRAPH VS. FULL EGG SUMMARY',
         rows: [
-          { key: 'Full egg', value: 'Cyclic, unbounded saturation -> AOT / MLIR', tone: 'accent' },
-          { key: 'Cranelift aegraph', value: 'Acyclic DAG, single-pass -> Fast JITs', tone: 'ok' },
-          { key: 'Fused Passes', value: 'GVN + Constant Fold + Peephole + LICM', tone: 'ok' },
-          { key: 'Key Insight', value: 'Bounded e-graphs bridge research & JITs!', tone: 'ok' },
+          { key: 'Full egg', value: 'Cyclic, unbounded -> AOT / MLIR', tone: 'accent' },
+          { key: 'Cranelift aegraph', value: 'Acyclic DAG, 1-pass -> Fast JITs', tone: 'ok' },
+          { key: 'Fused Passes', value: 'GVN + Const Fold + Peephole + LICM', tone: 'ok' },
+          { key: 'Key Insight', value: 'Bounded e-graphs bridge research & JIT', tone: 'ok' },
         ],
         codeLines: [
-          '// Cranelift proved e-graphs aren\'t just for slow AOT superoptimizers:',
-          '// Acyclic e-graphs deliver phase-order freedom inside fast production JITs!',
+          '// Cranelift proved e-graphs work inside fast JITs too:',
+          '// Acyclic e-graphs remove pass-order bugs in O(N) time!',
         ],
         summary:
-          'Cranelift `aegraphs` sacrifice cyclic saturation completeness to gain guaranteed O(N) compile time—unifying GVN, LICM, and algebraic rewrites for Wasmtime.',
+          'Cranelift aegraphs sacrifice cyclic saturation completeness to gain guaranteed O(N) compile time—unifying GVN, LICM, and algebraic rewrites for Wasmtime.',
         bannerTone: 'ok',
       },
     ],
-    verdict: 'Cranelift `aegraphs` restrict unions to acyclic DAGs in one dominator-tree walk, delivering GVN + LICM + peephole fusion within strict JIT latency budgets.',
+    verdict: 'Cranelift aegraphs restrict unions to acyclic DAGs in one dominator-tree walk, delivering GVN + LICM + peephole fusion within strict JIT latency budgets.',
   },
   'salsa-red-green': {
     id: 'salsa-red-green',
     shortLabel: '4. Salsa Red-Green LSP',
-    title: 'Incremental Query Compilers (`Salsa` Red–Green Early Cutoff)',
-    specLine: 'Edit whitespace / body in `foo()`  ->  Check `diagnostics(bar)` in O(1)',
+    title: 'Incremental Query Compilers (Salsa Red–Green Early Cutoff)',
+    specLine: 'Edit whitespace / body in foo()  ->  Check diagnostics(bar) in O(1)',
     question:
-      'In a `Salsa`-based LSP compiler (`rust-analyzer`), if you change a local variable inside `foo()` without changing `foo()`\'s return type, what happens to `typecheck(bar)` which calls `foo()`?',
+      'In a Salsa-based LSP compiler (rust-analyzer), if you change a local variable inside foo() without changing foo()\'s return type, what happens to typecheck(bar) which calls foo()?',
     options: [
       {
         id: 'early-cutoff',
-        label: 'Early Cutoff! `sig(foo)` hash matches old value (Green), so `typecheck(bar)` reuses its cached result in O(1)',
+        label: 'Early Cutoff! sig(foo) hash matches old value (Green), so typecheck(bar) reuses its cached result in O(1)',
       },
       {
         id: 'retype-all',
-        label: 'Changing any byte inside `foo()` forces `bar()` and every transitive caller to re-typecheck',
+        label: 'Changing any byte inside foo() forces bar() and every transitive caller to re-typecheck',
       },
       {
         id: 'batch-passes',
@@ -535,11 +535,11 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
     correctOptionId: 'early-cutoff',
     steps: [
       {
-        ruleBadge: 'Step 0 · Keystroke inside `foo()` body while LSP user views `bar()`',
+        ruleBadge: 'Step 0 · Keystroke inside foo() body while LSP user views bar()',
         leftTitle: 'QUERY DEPENDENCY DAG (REV R1 -> R2)',
         boxes: [
           { id: 'in', label: 'file_text(foo)', sub: 'MUTATED (Rev R2)', x: 24, y: 54, w: 136, tone: 'danger' },
-          { id: 'sig', label: 'fn_sig(foo)', sub: 'Still `fn()->i32`', x: 204, y: 54, w: 148, tone: 'warn' },
+          { id: 'sig', label: 'fn_sig(foo)', sub: 'Still fn() -> i32', x: 204, y: 54, w: 148, tone: 'warn' },
           { id: 'bar', label: 'typecheck(bar)', sub: 'Depends on fn_sig', x: 112, y: 188, w: 162, tone: 'accent' },
         ],
         arrows: [
@@ -549,20 +549,20 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         rightTitle: 'QUERY MEMOIZATION TABLE',
         rows: [
           { key: 'Input Rev', value: 'Global revision bumped R1 -> R2', tone: 'warn' },
-          { key: 'Edit Made', value: 'Changed body `1+2` -> `1+3` inside foo', tone: 'accent' },
-          { key: 'Query Demand', value: 'IDE asks `diagnostics(bar)` at R2', tone: 'accent' },
-          { key: 'Predict', value: 'Does `typecheck(bar)` recompute?', tone: 'purple' },
+          { key: 'Edit Made', value: 'Changed body 1+2 -> 1+3 inside foo', tone: 'accent' },
+          { key: 'Query Demand', value: 'IDE asks diagnostics(bar) at R2', tone: 'accent' },
+          { key: 'Predict', value: 'Does typecheck(bar) recompute?', tone: 'purple' },
         ],
         codeLines: [
-          'fn foo() -> i32 { 1 + 3 } // User changed 2 -> 3 (signature unchanged!)',
+          'fn foo() -> i32 { 1 + 3 } // Changed 2->3 (same signature!)',
           'fn bar() -> i32 { foo() + 10 }',
-          '// Naive compiler: invalidates whole AST + re-typechecks bar()!',
+          '// Naive compiler: invalidates AST + re-typechecks bar()!',
         ],
         summary:
-          'Predict first! In a demand-driven Salsa query graph, `typecheck(bar)` depends on `fn_sig(foo)`, NOT on `foo()`\'s internal body expressions.',
+          'Predict first! In a demand-driven Salsa query graph, typecheck(bar) depends on fn_sig(foo), NOT on foo()\'s internal body expressions.',
       },
       {
-        ruleBadge: 'Step 1 · `typecheck(bar)` checks upstream dependencies lazily',
+        ruleBadge: 'Step 1 · typecheck(bar) checks upstream dependencies lazily',
         leftTitle: 'RED-GREEN VERIFICATION WALK',
         boxes: [
           { id: 'bar', label: 'typecheck(bar)', sub: 'verified_at = R1 (stale?)', x: 112, y: 46, w: 166, tone: 'warn' },
@@ -575,21 +575,21 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ],
         rightTitle: 'WHY VERIFY BOTTOM-UP / ON-DEMAND',
         rows: [
-          { key: 'Memo Record', value: 'Stores (value, changed_at, verified_at, deps)', tone: 'accent' },
+          { key: 'Memo Record', value: '(value, changed_at, verified_at, deps)', tone: 'accent' },
           { key: 'Check bar', value: 'verified_at (R1) < R2 -> check deps[0]', tone: 'warn' },
-          { key: 'Check sig(foo)', value: 'Depends on file_text(foo) changed at R2', tone: 'danger' },
-          { key: 'Re-eval sig', value: 'Re-runs ONLY lightweight `fn_sig(foo)`!', tone: 'accent' },
+          { key: 'Check sig(foo)', value: 'Depends on file_text(foo) at R2', tone: 'danger' },
+          { key: 'Re-eval sig', value: 'Re-runs ONLY lightweight fn_sig(foo)', tone: 'accent' },
         ],
         codeLines: [
           '// Salsa verify(typecheck(bar)):',
-          '//   Is dependency `fn_sig(foo)` still valid at Rev R2?',
-          '//   `file_text` changed at R2 > R1 -> must re-run `fn_sig(foo)`!',
+          '//   Is dep fn_sig(foo) still valid at Rev R2?',
+          '//   file_text changed at R2 > R1 -> re-run fn_sig(foo)!',
         ],
         summary:
-          'Salsa walks `typecheck(bar)`\'s recorded dependency edges and detects that `file_text(foo)` changed at revision `R2`—so it re-evaluates `fn_sig(foo)` only.',
+          'Salsa walks typecheck(bar)\'s recorded dependency edges and detects that file_text(foo) changed at revision R2—so it re-evaluates fn_sig(foo) only.',
       },
       {
-        ruleBadge: 'Step 2 · Early Cutoff! `fn_sig(foo)` produces identical `fn()->i32` (GREEN!)',
+        ruleBadge: 'Step 2 · Early Cutoff! fn_sig(foo) produces identical fn()->i32 (GREEN)',
         leftTitle: 'EARLY CUTOFF: fn_sig(foo) UNCHANGED!',
         boxes: [
           { id: 'in', label: 'file_text(foo)', sub: 'RED (changed at R2)', x: 24, y: 186, w: 146, tone: 'danger' },
@@ -603,17 +603,17 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         rightTitle: 'THE EARLY-CUTOFF INVARIANT',
         rows: [
           { key: 'New sig(foo)', value: 'fn() -> i32 == Old sig(foo)!', tone: 'ok' },
-          { key: 'changed_at', value: 'Remains R1 (verified_at bumped to R2!)', tone: 'ok' },
-          { key: 'bar() Check', value: 'All deps have changed_at <= R1 -> GREEN!', tone: 'ok' },
-          { key: 'Skipped Work', value: '0 AST/typecheck recompute for bar()!', tone: 'ok' },
+          { key: 'changed_at', value: 'Remains R1 (verified_at bumped to R2)', tone: 'ok' },
+          { key: 'bar() Check', value: 'All deps changed_at <= R1 -> GREEN!', tone: 'ok' },
+          { key: 'Skipped Work', value: '0 AST/typecheck recompute for bar()', tone: 'ok' },
         ],
         codeLines: [
           '// Early Cutoff:',
-          '// old_val == new_val  ==>  keep `fn_sig.changed_at = R1`!',
-          '// `typecheck(bar)` sees `fn_sig.changed_at (R1) <= bar.verified_at` -> GREEN!',
+          '// old_val == new_val ==> keep fn_sig.changed_at = R1',
+          '// bar() sees sig.changed_at (R1) <= verified_at -> GREEN!',
         ],
         summary:
-          'Because `fn_sig(foo)` output equals its cached `R1` value, Salsa keeps `changed_at = R1` and bumps `verified_at = R2`—cutting off downstream invalidation completely!',
+          'Because fn_sig(foo) output equals its cached R1 value, Salsa keeps changed_at = R1 and bumps verified_at = R2—cutting off downstream invalidation completely!',
         bannerTone: 'ok',
       },
       {
@@ -630,14 +630,14 @@ const PRESETS: Record<PresetId, EGraphPreset> = {
         ],
         rightTitle: 'RUSTC / RUST-ANALYZER ARCHITECTURE',
         rows: [
-          { key: 'Architecture', value: 'Pull-based memoized query DAG (no passes)', tone: 'accent' },
-          { key: 'Rowan CST', value: 'Pairs with Green-Red lossless CSTs (Ch 2)', tone: 'ok' },
-          { key: 'Scaling', value: 'Work proportional to O(changed), not O(LOC)', tone: 'ok' },
+          { key: 'Architecture', value: 'Pull-based memoized query DAG', tone: 'accent' },
+          { key: 'Rowan CST', value: 'Pairs with Green-Red CSTs (Ch 2)', tone: 'ok' },
+          { key: 'Scaling', value: 'Work scales with O(changed), not O(LOC)', tone: 'ok' },
           { key: 'Users', value: 'rustc, rust-analyzer, Swift, Ty/Ruff', tone: 'accent' },
         ],
         codeLines: [
-          '// Traditional batch pipeline: O(total workspace size) per build.',
-          '// Salsa Red-Green query compiler: O(actually affected queries)!',
+          '// Batch pipeline: O(total workspace size) per build.',
+          '// Salsa Red-Green query compiler: O(affected queries)!',
         ],
         summary:
           'Salsa\'s Red–Green algorithm combines demand-driven memoization with equality-based early cutoff, turning batch compilers into sub-10ms incremental IDE engines.',
@@ -821,6 +821,9 @@ export function EGraphAlive2Lab() {
                   : 'var(--accent)';
               const mx = (arr.fromX + arr.toX) / 2;
               const my = (arr.fromY + arr.toY) / 2;
+              const isHoriz = Math.abs(arr.fromY - arr.toY) < 6;
+              const pillW = Math.max(46, arr.label.length * 5.2 + 24);
+              const pillY = isHoriz ? my - 23 : my - 8.5;
               return (
                 <g key={`arr-${idx}`} className="eg-lab-anim">
                   <line
@@ -833,9 +836,9 @@ export function EGraphAlive2Lab() {
                     markerEnd={`url(#eg-lab-arr-${arr.tone})`}
                   />
                   <rect
-                    x={mx - 34}
-                    y={my - 9}
-                    width={68}
+                    x={mx - pillW / 2}
+                    y={pillY}
+                    width={pillW}
                     height={16}
                     rx={5}
                     fill="var(--bg-elevated)"
@@ -844,9 +847,9 @@ export function EGraphAlive2Lab() {
                   />
                   <text
                     x={mx}
-                    y={my + 2.5}
+                    y={pillY + 11}
                     textAnchor="middle"
-                    fontSize="7.4"
+                    fontSize="7.3"
                     fontWeight="700"
                     fontFamily="var(--font-mono)"
                     fill={color}
@@ -886,7 +889,7 @@ export function EGraphAlive2Lab() {
                     x={b.x + b.w / 2}
                     y={b.y + 39}
                     textAnchor="middle"
-                    fontSize="7.5"
+                    fontSize="7.4"
                     fontFamily="var(--font-mono)"
                     fill={st.text}
                   >
@@ -928,7 +931,7 @@ export function EGraphAlive2Lab() {
                   <text
                     x={418}
                     y={ry + 16.5}
-                    fontSize="8.2"
+                    fontSize="8.1"
                     fontWeight="700"
                     fontFamily="var(--font-mono)"
                     fill="var(--text)"
@@ -938,7 +941,7 @@ export function EGraphAlive2Lab() {
                   <text
                     x={526}
                     y={ry + 16.5}
-                    fontSize="7.9"
+                    fontSize="7.8"
                     fontFamily="var(--font-mono)"
                     fill="var(--text-secondary)"
                   >
@@ -967,7 +970,7 @@ export function EGraphAlive2Lab() {
                 key={`${line}-${idx}`}
                 x={410}
                 y={224 + idx * 16}
-                fontSize="8.2"
+                fontSize="7.9"
                 fontFamily="var(--font-mono)"
                 fill="var(--text)"
                 className="eg-lab-anim"
@@ -989,7 +992,7 @@ export function EGraphAlive2Lab() {
               x={610}
               y={301.5}
               textAnchor="middle"
-              fontSize="7.8"
+              fontSize="7.6"
               fontWeight="700"
               fontFamily="var(--font-mono)"
               fill="var(--accent)"

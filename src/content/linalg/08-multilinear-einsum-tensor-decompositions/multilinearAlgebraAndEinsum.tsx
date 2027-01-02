@@ -240,7 +240,7 @@ export const multilinearAlgebraAndEinsumTopic: Topic = {
       slides: [
         {
           id: 'tensor-fibers-slices-intro',
-          title: 'Beyond 2D Matrices: Tensors 𝒳 ∈ ℝ^{I₁×…×I_N}, Fibers & Slices',
+          title: 'Beyond 2D Matrices: Tensors 𝒳 ∈ ℝ^(I₁×…×Iₙ), Fibers & Slices',
           subtitle: 'Stage 1 — First-Principles Geometry of Multi-Way Arrays',
           tag: 'Concept · Section 7.1.1',
           fragments: 2,
@@ -404,19 +404,27 @@ export const multilinearAlgebraAndEinsumTopic: Topic = {
           notes: (
             <>
               <p>
-                Every tensor decomposition reduces to one of these three matrix products under mode-<MathFormula tex="n" />{' '}
-                unfolding:
+                Every tensor decomposition in Section 7.2 reduces to one of these three matrix products after mode-
+                <MathFormula tex="n" /> unfolding—so learning to tell their <em>column rules</em> apart now pays off
+                immediately:
               </p>
               <ul>
                 <li>
-                  <strong>Tucker uses Kronecker (<MathFormula tex="\otimes" />):</strong> Every column of{' '}
-                  <MathFormula tex="U^{(1)}" /> interacts with every column of <MathFormula tex="U^{(2)}" /> via a
+                  <strong>Hadamard (<MathFormula tex="*" />)</strong> is purely elementwise on identical shapes. In
+                  CP-ALS, it shrinks the cost of forming the Gram matrix by multiplying tiny{' '}
+                  <MathFormula tex="R \times R" /> factor Gram matrices (<MathFormula tex="A^T A" /> and{' '}
+                  <MathFormula tex="B^T B" />) instead of the giant <MathFormula tex="(IK) \times R" /> product.
+                </li>
+                <li>
+                  <strong>Kronecker (<MathFormula tex="\otimes" />) powers Tucker &amp; K-FAC:</strong> Every column of{' '}
+                  <MathFormula tex="U^{(1)}" /> interacts with every column of <MathFormula tex="U^{(2)}" /> through a
                   full dense core <MathFormula tex="\mathcal{G}" />, so unfolding gives{' '}
                   <MathFormula tex="X_{(n)} = U^{(n)} G_{(n)} (\bigotimes_{k \neq n} U^{(k)})^T" />.
                 </li>
                 <li>
-                  <strong>CP uses Khatri–Rao (<MathFormula tex="\odot" />):</strong> Only matching rank-<MathFormula tex="r" />{' '}
-                  columns interact (diagonal core!), so unfolding gives{' '}
+                  <strong>Khatri–Rao (<MathFormula tex="\odot" />) powers CP:</strong> Because the CP core is strictly
+                  diagonal, only matching rank-<MathFormula tex="r" /> columns pair up (<MathFormula tex="a_r \otimes b_r" />
+                  ), keeping width <MathFormula tex="R" /> fixed and giving{' '}
                   <MathFormula tex="X_{(n)} = A^{(n)} (\bigodot_{k \neq n} A^{(k)})^T" />.
                 </li>
               </ul>
@@ -540,12 +548,31 @@ export const multilinearAlgebraAndEinsumTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the notation convention in Kolda &amp; Bader (2009): <MathFormula tex="\mathcal{X} \times_n U" />{' '}
-                multiplies fibers by <MathFormula tex="U \in \mathbb{R}^{J \times I_n}" /> (so <MathFormula tex="J" /> is
-                the <em>new</em> dimension). When projecting onto an orthonormal basis{' '}
-                <MathFormula tex="U^{(n)} \in \mathbb{R}^{I_n \times R_n}" /> to compress, we multiply by its transpose{' '}
-                <MathFormula tex="\mathcal{X} \times_n {U^{(n)}}^T" />, shrinking <MathFormula tex="I_n \to R_n" />.
+                Walk through the four derivation steps above from the concrete fiber picture back to full multilinear
+                contraction:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1–2 (Why <MathFormula tex="\mathcal{X} \times_n U" /> is just a GEMM):</strong> Every
+                  mode-<MathFormula tex="n" /> fiber of length <MathFormula tex="I_n" /> is transformed by{' '}
+                  <MathFormula tex="U \in \mathbb{R}^{J \times I_n}" /> into a new fiber of length{' '}
+                  <MathFormula tex="J" />. Because those fibers are literally the columns of <MathFormula tex="X_{(n)}" />,
+                  the entire tensor–matrix product equals <MathFormula tex="Y_{(n)} = U X_{(n)}" />.
+                </li>
+                <li>
+                  <strong>Step 3 (Commutativity &amp; Transpose Convention):</strong> Following Kolda &amp; Bader (2009),{' '}
+                  <MathFormula tex="J" /> is the <em>new</em> size along mode <MathFormula tex="n" />. When compressing
+                  with an orthonormal factor basis <MathFormula tex="U^{(n)} \in \mathbb{R}^{I_n \times R_n}" />, we
+                  multiply by its transpose <MathFormula tex="\mathcal{X} \times_n {U^{(n)}}^T" /> so the mode shrinks
+                  from <MathFormula tex="I_n \to R_n" />. Distinct modes commute freely, letting HOSVD project modes in
+                  any order.
+                </li>
+                <li>
+                  <strong>Step 4 (Norm Preservation Callout):</strong> Reveal the callout to lock in the payoff: full
+                  square orthogonal matrices preserve Frobenius norms, which is why Tucker projections behave like
+                  multi-axis rotations before truncation.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -734,6 +761,119 @@ export const multilinearAlgebraAndEinsumTopic: Topic = {
       ],
       slides: [
         {
+          id: 'einsum-notation-worked-primer',
+          title: 'Einsum Index Notation Primer: Free vs. Contracted Indices on 2×2 Numbers',
+          subtitle: 'Stage 1/2 — Read Any einsum String Instantly with Zero Guesswork',
+          tag: 'Primer · Section 7.1.3',
+          fragments: 2,
+          takeaway:
+            'In einsum, indices missing from the right of -> are summed over (contracted), while indices kept on the right stay as output axes—unifying dot products, matmul, and batched matmul in one grammar.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                    1. Dot Product: <code>i,i-&gt;</code>
+                  </div>
+                  <MathFormula
+                    tex="u = [1, 2],\; v = [5, 7] \implies \sum_i u_i v_i = 1\cdot 5 + 2\cdot 7 = 19"
+                    display
+                  />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <code>i</code> appears on the left but <strong>NOT</strong> after <code>-&gt;</code>, so it is a{' '}
+                    <strong>contracted (summed) index</strong>. Output has 0 free indices (a scalar!).
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
+                    2. Matmul: <code>ij,jk-&gt;ik</code>
+                  </div>
+                  <MathFormula
+                    tex="\begin{bmatrix}1 &amp; 2\\ 3 &amp; 4\end{bmatrix}\begin{bmatrix}5 &amp; 6\\ 7 &amp; 8\end{bmatrix} = \begin{bmatrix}19 &amp; 22\\ 43 &amp; 50\end{bmatrix}"
+                    display
+                  />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    Shared <code>j</code> is summed (<code>Y[0,0] = 1·5 + 2·7 = 19</code>); <code>i,k</code> remain on
+                    the RHS as <strong>free (output) indices</strong> giving a <MathFormula tex="2 \times 2" /> matrix.
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
+                    3. Batched Matmul: <code>bij,bjk-&gt;bik</code>
+                  </div>
+                  <MathFormula
+                    tex="Y_{b,i,k} = \sum_j A_{b,i,j}\, B_{b,j,k}"
+                    display
+                  />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    Repeated index <code>b</code> stays on the RHS, so it is <strong>NOT summed</strong>—it runs in
+                    parallel across batch slices! For <code>b=0</code>: <MathFormula tex="A_0 B_0 = \begin{bmatrix}19 &amp; 22\\ 43 &amp; 50\end{bmatrix}" />;{' '}
+                    for <code>b=1</code>: <MathFormula tex="A_1 B_1 = \begin{bmatrix}23 &amp; 34\\ 31 &amp; 46\end{bmatrix}" />.
+                  </div>
+                </div>
+              </div>
+
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    Three-Step Mental Decoder for Any Unfamiliar <code>einsum</code> Expression
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.6rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Step A — Output Shape:</strong> List every letter to the right of <code>-&gt;</code>. That
+                      gives the exact shape and axis order of the result.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Step B — Summed Axes:</strong> Any letter present on the left of <code>-&gt;</code> but
+                      absent on the right gets a <MathFormula tex="\sum" /> over its dimension.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Step C — Parallel Axes:</strong> Any letter repeated in multiple inputs AND kept on the
+                      right (like <code>b, h</code> in Attention) is batched elementwise without summing.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
+                <Callout kind="invariant" title="Reading Transformer Attention Without Memorizing Transposes">
+                  <code>einsum(&quot;bhqd,bhkd-&gt;bhqk&quot;, Q, K)</code> tells you immediately: keep batch{' '}
+                  <code>b</code>, head <code>h</code>, query pos <code>q</code>, and key pos <code>k</code>; sum out
+                  head dimension <code>d</code>! No more debugging <code>K.transpose(-2, -1)</code> vs.{' '}
+                  <code>K.permute(...)</code>.
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before optimizing contraction <em>order</em>, make sure reading an <code>einsum</code> string feels
+                effortless. Compare all three panels side by side by tracking just two buckets of letters:
+              </p>
+              <ul>
+                <li>
+                  <strong>Contracted (summed) indices</strong> appear on the left of <code>-&gt;</code> and{' '}
+                  <em>disappear</em> on the right: <code>i</code> in the dot product <code>i,i-&gt;</code>, and{' '}
+                  <code>j</code> in matrix multiplication <code>ij,jk-&gt;ik</code>.
+                </li>
+                <li>
+                  <strong>Free (output) indices</strong> survive onto the right of <code>-&gt;</code>. When a letter
+                  appears in <em>both</em> inputs and still survives on the right—like <code>b</code> in{' '}
+                  <code>bij,bjk-&gt;bik</code>—it behaves like a batch loop rather than a sum.
+                </li>
+                <li>
+                  Check the concrete <MathFormula tex="2 \times 2" /> numbers in Panel 3: if{' '}
+                  <MathFormula tex="A_1 = B_0 = \begin{bmatrix}5&amp;6\\7&amp;8\end{bmatrix}" /> and{' '}
+                  <MathFormula tex="B_1 = A_0 = \begin{bmatrix}1&amp;2\\3&amp;4\end{bmatrix}" />, then batch slice{' '}
+                  <code>b=1</code> computes <MathFormula tex="5\cdot 1 + 6\cdot 3 = 23" /> at entry{' '}
+                  <code>(0,0)</code>, proving non-commutativity across batches too!
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: 'einsum-hypergraph-treewidth',
           title: 'Einsum Semantics, Hypergraph Dual & Contraction-Tree NP-Hardness',
           subtitle: 'Stage 3/4 — Why Binary Pairwise Ordering Governs Everything',
@@ -756,6 +896,20 @@ export const multilinearAlgebraAndEinsumTopic: Topic = {
                   (contracted). When contracting two tensors <MathFormula tex="A, B" />, the FLOP count is proportional to
                   the product of ALL indices involved (shared + unshared), while the intermediate tensor size is the
                   product of ONLY unshared + kept indices.
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.5rem', marginTop: '0.45rem', fontSize: '0.75rem' }}>
+                  <div style={{ background: 'var(--bg-subtle)', padding: '0.35rem 0.5rem', borderRadius: '6px', minWidth: 0 }}>
+                    <code>&quot;ij,jk-&gt;ik&quot;</code>: <strong>Matmul</strong> — shared <code>j</code> is summed;{' '}
+                    <code>i,k</code> stay. For 2×2: <MathFormula tex="Y_{11} = A_{11}B_{11} + A_{12}B_{21}" />.
+                  </div>
+                  <div style={{ background: 'var(--bg-subtle)', padding: '0.35rem 0.5rem', borderRadius: '6px', minWidth: 0 }}>
+                    <code>&quot;ij,ij-&gt;&quot;</code>: <strong>Frobenius dot</strong> — both <code>i,j</code> summed
+                    to one scalar <MathFormula tex="\sum A_{ij}B_{ij}" />.
+                  </div>
+                  <div style={{ background: 'var(--bg-subtle)', padding: '0.35rem 0.5rem', borderRadius: '6px', minWidth: 0 }}>
+                    <code>&quot;bhid,bhjd-&gt;bhij&quot;</code>: <strong>Attention QKᵀ</strong> — keep batch/head/pos{' '}
+                    <code>b,h,i,j</code>; sum head dim <code>d</code>!
+                  </div>
                 </div>
               </div>
 
@@ -818,16 +972,29 @@ export const multilinearAlgebraAndEinsumTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of <code>einsum</code> as SQL query planning for multilinear algebra: the mathematical result is
+                Think of <code>einsum</code> as a SQL query planner for multilinear algebra: the numerical output is
                 invariant under associativity and commutativity of summation, just like relational joins, yet choosing
-                the wrong join order changes runtime from milliseconds to Out-Of-Memory crashes!
+                the wrong contraction order turns a millisecond kernel into an Out-Of-Memory crash!
               </p>
-              <p>
-                Notice the subtle distinction between <strong>FLOP-optimal</strong> and{' '}
-                <strong>memory-optimal</strong> paths: sometimes the lowest-FLOP path creates one large intermediate
-                tensor that exceeds GPU SRAM/HBM, whereas a slightly higher-FLOP tree (or index slicing) fits cleanly in
-                L2/SRAM.
-              </p>
+              <ul>
+                <li>
+                  <strong>Reading the top box:</strong> Every binary step <MathFormula tex="A \star B" /> costs FLOPs
+                  proportional to the product of <em>all</em> indices in <MathFormula tex="\text{union}(A, B)" />{' '}
+                  (including summed ones), while storing the intermediate tensor only needs the indices that remain
+                  needed later or appear in the final output.
+                </li>
+                <li>
+                  <strong>FLOP-optimal vs. Memory-optimal:</strong> Notice in the left panel that treewidth bounds both
+                  cost and optimal search difficulty. Occasionally the lowest-FLOP tree builds one oversized
+                  intermediate tensor that overflows GPU SRAM/HBM, whereas a slightly higher-FLOP tree (or index
+                  slicing in Section 7.2.3) fits cleanly in cache.
+                </li>
+                <li>
+                  <strong>Outer-product trap (Fragment 2):</strong> If two tensors share zero contracted indices, never
+                  merge them early unless the graph is disconnected—you would blow up memory before summing it right
+                  back down.
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -899,23 +1066,29 @@ export const multilinearAlgebraAndEinsumTopic: Topic = {
           notes: (
             <>
               <p>
-                Two classic production examples illustrate why contraction ordering is a Staff-level systems superpower:
+                Compare the red left tree and green right tree in the diagram above—both compute the exact same output
+                tensor, yet their intermediate shapes live in completely different memory tiers:
               </p>
               <ul>
                 <li>
-                  <strong>Linear / Kernelized Attention (Katharopoulos et al., 2020):</strong> Standard softmax prevents
-                  associativity across <MathFormula tex="\exp(Q K^T)" />, forcing FlashAttention tiling over{' '}
-                  <MathFormula tex="O(N^2 d)" /> FLOPs. Once softmax is replaced by a kernel feature map{' '}
-                  <MathFormula tex="\phi(Q)\phi(K)^T V" />, associativity gives{' '}
-                  <MathFormula tex="\phi(Q)(\phi(K)^T V)" /> in <MathFormula tex="O(N d^2)" />!
+                  <strong>Left (Wrong Order):</strong> Multiplying <MathFormula tex="Q" /> and <MathFormula tex="K^T" />{' '}
+                  first eliminates the small head dimension <MathFormula tex="d = 64" /> and exposes the huge{' '}
+                  <MathFormula tex="N \times N" /> sequence matrix (<MathFormula tex="4\text{ GB}" /> per layer at{' '}
+                  <MathFormula tex="N = 32\text{k}" />).
                 </li>
                 <li>
-                  <strong>DeepSeek MLA Weight Absorption (2024):</strong> In Multi-Head Latent Attention, compressed KV
-                  latents <MathFormula tex="c_t^{KV} \in \mathbb{R}^{d_c}" /> up-project via <MathFormula tex="W^{UK}" />{' '}
-                  to keys <MathFormula tex="k = W^{UK} c^{KV}" />. During decoding, the inner score{' '}
-                  <MathFormula tex="q^T k = (W^{UQ} c^Q)^T (W^{UK} c^{KV})" /> is rewritten by associativity as{' '}
-                  <MathFormula tex="({W^{UK}}^T q)^T c^{KV}" />, absorbing <MathFormula tex="W^{UK}" /> into the query
-                  projection so we never expand the KV cache!
+                  <strong>Right (Optimal Order):</strong> For linear/kernelized attention (Katharopoulos et al., 2020),
+                  where no nonlinear <code>softmax</code> blocks associativity, contracting along the long sequence
+                  index <code>k</code> first produces a tiny <MathFormula tex="d \times d" /> summary core (
+                  <MathFormula tex="16\text{ KB}" />—512× smaller!) and slashes FLOPs from{' '}
+                  <MathFormula tex="O(N^2 d)" /> to <MathFormula tex="O(N d^2)" />.
+                </li>
+                <li>
+                  <strong>DeepSeek MLA Weight Absorption (2024):</strong> Standard softmax <em>does</em> stop us from
+                  reordering <MathFormula tex="V" />, yet decoding still uses the exact same associative flip on keys:
+                  <MathFormula tex="(W^{UQ} c^Q)^T (W^{UK} c^{KV}) = ({W^{UK}}^T q)^T c^{KV}" /> absorbs{' '}
+                  <MathFormula tex="W^{UK}" /> into the query so we never expand compressed KV latents back to full head
+                  width!
                 </li>
               </ul>
             </>
@@ -998,12 +1171,29 @@ def mla_absorbed_decode(q_nope, c_kv, W_uk, W_uv, W_o):
           notes: (
             <>
               <p>
-                In PyTorch <code>torch.einsum</code>, the built-in optimizer uses a greedy path heuristic from{' '}
-                <code>opt_einsum</code>. For complex 4–8 tensor networks (K-FAC, tensor-train layers, or quantum circuits),
-                computing the path once with <code>opt_einsum.contract_path(..., optimize="optimal")</code> or{' '}
-                <code>cotengra</code> and passing <code>optimize=path</code> eliminates planning overhead and guarantees
-                the exact intermediate tensor shapes.
+                Walk through the three highlighted blocks in <code>optimal_einsum_paths.py</code> to turn the
+                associativity math into production-ready PyTorch code:
               </p>
+              <ul>
+                <li>
+                  <strong>Lines 7–10 (Linear Attention):</strong> Notice the commented-out bug contracts{' '}
+                  <code>d</code> and keeps <code>n, m</code> (<MathFormula tex="N \times N" />). Replacing it with{' '}
+                  <code>&quot;bhmd,bhmv-&gt;bhdv&quot;</code> sums out the long sequence axis <code>m</code> first,
+                  leaving a tiny cache-resident <MathFormula tex="d \times v" /> state for the second einsum.
+                </li>
+                <li>
+                  <strong>Lines 12–17 (DeepSeek MLA Absorption):</strong> During autoregressive decode,{' '}
+                  <code>q_nope</code> has only 1 query token per step while <code>c_kv</code> spans all{' '}
+                  <code>S</code> cached tokens. Contracting <code>q_nope</code> with <code>W_uk</code> once lets us
+                  score directly in latent dimension <code>c</code> instead of decompressing every cached token.
+                </li>
+                <li>
+                  <strong>Lines 19–22 (Static Path Caching):</strong> In <code>torch.einsum</code>, the default
+                  planner uses a fast greedy heuristic. For complex 4–8 tensor graphs, run{' '}
+                  <code>opt_einsum.contract_path(..., optimize=&quot;optimal&quot;)</code> once at model init and pass{' '}
+                  <code>optimize=path</code> inside the hot loop so planning costs zero microseconds per batch!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1048,10 +1238,30 @@ def mla_absorbed_decode(q_nope, c_kv, W_uk, W_uv, W_o):
           notes: (
             <>
               <p>
-                Notice how identical this classic Matrix Chain Multiplication dynamic-programming pattern is to
-                modern Transformer MLA and TT/MPS contractions: collapse the wide inner dimension first to obtain an{' '}
-                <MathFormula tex="r \times r" /> bottleneck before expanding back out!
+                Verify the exact FLOP arithmetic on every option so the 120× speedup becomes second nature whenever you
+                see alternating tall/wide matrix chains:
               </p>
+              <ul>
+                <li>
+                  <strong>Option D (optimal):</strong> Contract <MathFormula tex="B (8\times 1000)" /> and{' '}
+                  <MathFormula tex="C (1000\times 8)" /> first along the shared 1000-length axis into a tiny{' '}
+                  <MathFormula tex="8\times 8" /> core (<MathFormula tex="2 \cdot 8 \cdot 1000 \cdot 8 = 128\text{K}" />{' '}
+                  FLOPs). Multiply <MathFormula tex="(BC)D" /> (<MathFormula tex="128\text{K}" /> FLOPs), then{' '}
+                  <MathFormula tex="A((BC)D)" /> (<MathFormula tex="2 \cdot 1000 \cdot 8 \cdot 1000 = 16\text{M}" />{' '}
+                  FLOPs). Total: <MathFormula tex="\approx 16.3\text{M}" /> FLOPs!
+                </li>
+                <li>
+                  <strong>Option A (naive cliff):</strong> Forming <MathFormula tex="AB" /> and{' '}
+                  <MathFormula tex="CD" /> produces two huge <MathFormula tex="1000\times 1000" /> intermediates, and
+                  multiplying them takes <MathFormula tex="2 \cdot 1000^3 = 2\text{B}" /> FLOPs—over{' '}
+                  <strong>120× slower</strong> and 15,000× more intermediate memory than the{' '}
+                  <MathFormula tex="8\times 8" /> core!
+                </li>
+                <li>
+                  <strong>Why B &amp; C fail:</strong> Option B builds a giant disjoint outer product before reducing,
+                  and Option C confuses mathematical invariance (associativity) with computational cost invariance.
+                </li>
+              </ul>
             </>
           ),
         },

@@ -249,7 +249,7 @@ const ABI_PRESETS: Record<AbiPresetId, AbiPreset> = {
     signature:
       'fn dispatch(a: i64, w: f64, b: i32, bias: f64, c: i64, d: i64, e: i64, f: i64, tag: i64)',
     question:
-      'Under System V AMD64, where does the 7th integer parameter (`tag`, 9th overall parameter) arrive at callee entry?',
+      'Under System V AMD64, where does the 7th integer parameter (tag, 9th overall parameter) arrive at callee entry?',
     options: [
       { id: 'r10', label: 'In caller-saved register %r10' },
       { id: 'xmm2', label: 'In %xmm2 (since FP registers xmm2..xmm7 are free)' },
@@ -265,23 +265,23 @@ const ABI_PRESETS: Record<AbiPresetId, AbiPreset> = {
       { argName: 'tag', ty: 'i64', classKind: 'MEMORY (SysV)', sysvLocation: '[%rsp + 8] (spilled!)', aapcsLocation: 'x6 (int #7 in reg!)', tone: 'warn' },
     ],
     stackNote:
-      'Before CALL, caller writes `tag` at [%rsp_caller + 0] (16B aligned). CALL pushes 8B return address, so at callee entry `tag` is at [%rsp + 8] and %rsp % 16 == 8.',
+      'Before CALL, caller writes tag at [%rsp_caller + 0] (16B aligned). CALL pushes 8B return address, so at callee entry tag is at [%rsp + 8] and %rsp % 16 == 8.',
     stepSummaries: [
-      'Notice the signature interleaves 7 integer arguments (a, b, c, d, e, f, tag) with 2 f64 arguments (w, bias). Predict where `tag` lands under System V AMD64.',
-      'Step 1: Integer and Floating-Point register banks count INDEPENDENTLY. `w` and `bias` consume %xmm0 and %xmm1 without advancing the integer register index!',
-      'Step 2: SysV AMD64 has 6 integer argument registers (%rdi, %rsi, %rdx, %rcx, %r8, %r9). `a..f` fill all 6, leaving `tag` spilled to MEMORY; AAPCS64 has 8 (`x0..x7`), so `tag` fits in `x6`!',
-      'Confirmed: `tag` is pushed onto the stack before CALL, landing at [%rsp + 8] upon callee entry (above the 8-byte return address).',
+      'Notice the signature interleaves 7 integer arguments (a, b, c, d, e, f, tag) with 2 f64 arguments (w, bias). Predict where tag lands under System V AMD64.',
+      'Step 1: Integer and Floating-Point register banks count INDEPENDENTLY. w and bias consume %xmm0 and %xmm1 without advancing the integer register index!',
+      'Step 2: SysV AMD64 has 6 integer argument registers (%rdi, %rsi, %rdx, %rcx, %r8, %r9). a..f fill all 6, leaving tag spilled to MEMORY; AAPCS64 has 8 (x0..x7), so tag fits in x6!',
+      'Confirmed: tag is pushed onto the stack before CALL, landing at [%rsp + 8] upon callee entry (above the 8-byte return address).',
     ],
     verdict:
-      'Integer and FP register counters are independent: SysV AMD64 places `w, bias` in xmm0–xmm1 and `a..f` in rdi..r9, spilling `tag` to [%rsp + 8]. ARM64 AAPCS64 keeps `tag` in x6.',
+      'Integer and FP register counters are independent: SysV AMD64 places w, bias in xmm0–xmm1 and a..f in rdi..r9, spilling tag to [%rsp + 8]. ARM64 AAPCS64 keeps tag in x6.',
   },
   'sret-struct': {
     id: 'sret-struct',
     shortLabel: '2. 24B Struct Return (sret Shift)',
-    title: 'Indirect Struct Return (`sret`) Register Shift',
+    title: 'Indirect Struct Return (sret) Register Shift',
     signature: 'struct Big24 { u64 a, b, c; }; struct Big24 make_big(i64 x, i64 y);',
     question:
-      'On System V AMD64, returning Big24 (24 bytes > 16B register limit) requires a hidden caller-allocated output pointer (`sret`). Which register holds `x`?',
+      'On System V AMD64, returning Big24 (24 bytes > 16B register limit) requires a hidden caller-allocated output pointer (sret). Which register holds x?',
     options: [
       { id: 'rsi', label: '%rsi (because hidden sret pointer steals %rdi!)' },
       { id: 'rdi', label: '%rdi (sret uses %rax on entry, leaving %rdi for x)' },
@@ -295,15 +295,15 @@ const ABI_PRESETS: Record<AbiPresetId, AbiPreset> = {
       { argName: 'ret val', ty: 'Big24*', classKind: 'RETURN', sysvLocation: '%rax returns sret ptr', aapcsLocation: 'caller reads [x8] directly', tone: 'purple' },
     ],
     stackNote:
-      'Structs <= 16B (two eightbytes) return in %rax:%rdx (or %xmm0:%xmm1). Anything > 16B falls back to MEMORY class and hidden `sret` pointer.',
+      'Structs <= 16B (two eightbytes) return in %rax:%rdx (or %xmm0:%xmm1). Anything > 16B falls back to MEMORY class and hidden sret pointer.',
     stepSummaries: [
-      'Big24 is 24 bytes (exceeds SysV AMD64’s 2-eightbyte / 16B return register limit). Predict which register holds explicit parameter `x` on System V AMD64.',
-      'Step 1: Because Big24 cannot fit in %rax:%rdx, the caller allocates 24B in its own stack frame and passes its address as an implicit `sret` pointer.',
-      'Step 2: On System V AMD64, `sret` is prepended as hidden parameter #0 in %rdi—shifting `x` → %rsi and `y` → %rdx! (On ARM64 AAPCS64, dedicated register `x8` carries `sret`, keeping `x` in `x0`.)',
+      'Big24 is 24 bytes (exceeds SysV AMD64’s 2-eightbyte / 16B return register limit). Predict which register holds explicit parameter x on System V AMD64.',
+      'Step 1: Because Big24 cannot fit in %rax:%rdx, the caller allocates 24B in its own stack frame and passes its address as an implicit sret pointer.',
+      'Step 2: On System V AMD64, sret is prepended as hidden parameter #0 in %rdi—shifting x → %rsi and y → %rdx! (On ARM64 AAPCS64, dedicated register x8 carries sret, keeping x in x0.)',
       'Confirmed: Adding a field that grows a returned struct from 16B to 24B silently shifts EVERY register parameter in SysV AMD64—a classic C/FFI ABI break!',
     ],
     verdict:
-      'Big24 (> 16 B) triggers hidden `sret` in %rdi on SysV AMD64, shifting `x` to %rsi and `y` to %rdx. ARM64 AAPCS64 avoids shifting via dedicated `x8`.',
+      'Big24 (> 16 B) triggers hidden sret in %rdi on SysV AMD64, shifting x to %rsi and y to %rdx. ARM64 AAPCS64 avoids shifting via dedicated x8.',
   },
   'variadic-al': {
     id: 'variadic-al',
@@ -311,7 +311,7 @@ const ABI_PRESETS: Record<AbiPresetId, AbiPreset> = {
     title: 'System V AMD64 Variadic %al XMM Count Invariant',
     signature: 'int printf(const char* fmt, ...); // call: printf("%f %d", 3.14, 42)',
     question:
-      'In System V AMD64, why must the caller set `%al = 1` before `call printf` with `(fmt, 3.14, 42)`?',
+      'In System V AMD64, why must the caller set %al = 1 before call printf with (fmt, 3.14, 42)?',
     options: [
       { id: 'al-total', label: '%al tells printf the total count of all variadic args (2)' },
       { id: 'al-xmm', label: '%al caps how many XMM vector registers (1) printf must spill' },
@@ -322,15 +322,15 @@ const ABI_PRESETS: Record<AbiPresetId, AbiPreset> = {
       { argName: 'fmt', ty: 'const char*', classKind: 'INTEGER', sysvLocation: '%rdi', aapcsLocation: 'x0', tone: 'accent' },
       { argName: '42', ty: 'i32', classKind: 'INTEGER', sysvLocation: '%esi', aapcsLocation: '[sp] (Darwin) / x1 (Linux)', tone: 'ok' },
       { argName: '3.14', ty: 'f64', classKind: 'SSE / FP', sysvLocation: '%xmm0', aapcsLocation: '[sp+8] (Darwin) / d0 (Linux)', tone: 'purple' },
-      { argName: '%al', ty: 'u8 (hidden)', classKind: 'VARARG HINT', sysvLocation: 'mov $1, %eax (1 XMM reg)', aapcsLocation: 'N/A (AAPCS64 spills or uses stack)', tone: 'warn' },
+      { argName: '%al', ty: 'u8 (hidden)', classKind: 'VARARG HINT', sysvLocation: 'mov $1, %eax (1 XMM reg)', aapcsLocation: 'N/A (Darwin stack / Linux regs)', tone: 'warn' },
     ],
     stackNote:
       'Note: Apple ARM64 (Darwin) passes all variadic arguments on the stack; Linux AAPCS64 uses registers x0..x7 / v0..v7 into a register save area.',
     stepSummaries: [
-      'Caller passes 1 pointer (`fmt`), 1 float (`3.14` in %xmm0), and 1 int (`42` in %esi) to variadic `printf`. Predict the exact meaning of `%al` in System V AMD64.',
-      'Step 1: Variadic callees build a `va_list` register save area in their prologue to index variadic arguments uniformly.',
-      'Step 2: Spilling all eight 128-bit %xmm0..%xmm7 registers on every integer-only `printf("%d", x)` call would waste instructions and stack bandwidth.',
-      'Confirmed: %al holds an upper bound (0..8) on SSE/XMM registers passed (`%al = 1` here). If %al == 0, `printf` executes `test %al, %al; je skip_xmm` and skips all 8 XMM spills!',
+      'Caller passes 1 pointer (fmt), 1 float (3.14 in %xmm0), and 1 int (42 in %esi) to variadic printf. Predict the exact meaning of %al in System V AMD64.',
+      'Step 1: Variadic callees build a va_list register save area in their prologue to index variadic arguments uniformly.',
+      'Step 2: Spilling all eight 128-bit %xmm0..%xmm7 registers on every integer-only printf("%d", x) call would waste instructions and stack bandwidth.',
+      'Confirmed: %al holds an upper bound (0..8) on SSE/XMM registers passed (%al = 1 here). If %al == 0, printf executes test %al, %al; je skip_xmm and skips all 8 XMM spills!',
     ],
     verdict:
       '%al encodes the count of XMM registers holding variadic float arguments (0..8). Skipping SSE spills when %al == 0 makes integer variadic calls fast.',
@@ -372,10 +372,10 @@ const TYPE_PRESETS: Record<TypePresetId, TypePreset> = {
     title: 'Synthesis (⇒) vs. Checking (⇐) on Unannotated Lambdas',
     exprCode: 'let f: i64 -> i64 = |x| x + 1;',
     question:
-      'Why does `|x| x + 1` type-check when checked against `: i64 -> i64`, even though parameter `x` has no type annotation?',
+      'Why does |x| x + 1 type-check when checked against : i64 -> i64, even though parameter x has no type annotation?',
     options: [
       { id: 'check-push', label: 'Checking mode (⇐) pushes i64 into Γ for x before checking body' },
-      { id: 'synth-guess', label: 'Synthesis mode (⇒) guesses x : i64 from literal `1` first' },
+      { id: 'synth-guess', label: 'Synthesis mode (⇒) guesses x : i64 from literal 1 first' },
       { id: 'erasure', label: 'Type erasure skips checking lambda bodies until runtime' },
     ],
     correctOptionId: 'check-push',
@@ -404,10 +404,10 @@ const TYPE_PRESETS: Record<TypePresetId, TypePreset> = {
       },
     ],
     stepSummaries: [
-      'The lambda `|x| x + 1` omits `: i64` on `x`. Predict how Bidirectional Typing (Dunfield & Krishnaswami) resolves `x` without global Hindley–Milner unification.',
-      'Step 1: The `let f: i64 -> i64` signature supplies a known expected type, entering CHECKING mode (⇐) on the RHS lambda.',
-      'Step 2: Rule `Abs-Check` splits `i64 -> i64`, binds `x : i64` into local context Γ, and recurses on body `x + 1 ⇐ i64`.',
-      'Accepted! In `Γ, x : i64`, `x` synthesizes `i64`, `1` synthesizes `i64`, and `(x + 1) ⇒ i64` matches expected `i64`. (Without `: i64 -> i64`, `|x| ...` fails synthesis!)',
+      'The lambda |x| x + 1 omits : i64 on x. Predict how Bidirectional Typing (Dunfield & Krishnaswami) resolves x without global Hindley–Milner unification.',
+      'Step 1: The let f: i64 -> i64 signature supplies a known expected type, entering CHECKING mode (⇐) on the RHS lambda.',
+      'Step 2: Rule Abs-Check splits i64 -> i64, binds x : i64 into local context Γ, and recurses on body x + 1 ⇐ i64.',
+      'Accepted! In Γ, x : i64, x synthesizes i64, 1 synthesizes i64, and (x + 1) ⇒ i64 matches expected i64. (Without : i64 -> i64, |x| ... fails synthesis!)',
     ],
     verdict:
       'Checking mode (⇐) propagates known arrow types top-down into unannotated lambda parameters; synthesis mode (⇒) propagates known variable types bottom-up.',
@@ -418,7 +418,7 @@ const TYPE_PRESETS: Record<TypePresetId, TypePreset> = {
     title: 'Arrow Subtyping: Contravariant Arg & Covariant Return',
     exprCode: '// Dog <: Animal\nfn run(cb: fn(Dog) -> Animal);  let h: fn(Animal) -> Dog;  run(h);',
     question:
-      'Given subtype relation `Dog <: Animal`, should passing `h: fn(Animal) -> Dog` to `run(cb: fn(Dog) -> Animal)` be accepted?',
+      'Given subtype relation Dog <: Animal, should passing h: fn(Animal) -> Dog to run(cb: fn(Dog) -> Animal) be accepted?',
     options: [
       { id: 'accept-contra', label: 'ACCEPT — Animal is supertype of Dog (arg contravariant), Dog <: Animal (ret covariant)' },
       { id: 'reject-arg', label: 'REJECT — Parameter Animal is wider than expected Dog' },
@@ -450,10 +450,10 @@ const TYPE_PRESETS: Record<TypePresetId, TypePreset> = {
       },
     ],
     stepSummaries: [
-      'Subtyping check: `fn(Animal) -> Dog <: fn(Dog) -> Animal` where `Dog <: Animal`. Predict whether `run(h)` is type-safe.',
-      'Step 1: `run` promises to pass a `Dog` into `cb`, and expects an `Animal` back. Check parameter and return positions using variance rules.',
-      'Step 2: Parameter position is CONTRAVARIANT (flips `<:`): we need `Dog <: Animal`, which holds! `h` handles any `Animal`, so passing a `Dog` never crashes `h`.',
-      'Accepted! Return position is COVARIANT (`Dog <: Animal` holds). Because `h` asks for LESS (any Animal) and promises MORE (specific Dog), it safely substitutes for `cb`.',
+      'Subtyping check: fn(Animal) -> Dog <: fn(Dog) -> Animal where Dog <: Animal. Predict whether run(h) is type-safe.',
+      'Step 1: run promises to pass a Dog into cb, and expects an Animal back. Check parameter and return positions using variance rules.',
+      'Step 2: Parameter position is CONTRAVARIANT (flips <:): we need Dog <: Animal, which holds! h handles any Animal, so passing a Dog never crashes h.',
+      'Accepted! Return position is COVARIANT (Dog <: Animal holds). Because h asks for LESS (any Animal) and promises MORE (specific Dog), it safely substitutes for cb.',
     ],
     verdict:
       'Sound Arrow Rule: (A1 → R1) <: (A2 → R2) iff A2 <: A1 (contravariant input) and R1 <: R2 (covariant output).',
@@ -464,7 +464,7 @@ const TYPE_PRESETS: Record<TypePresetId, TypePreset> = {
     title: 'Why &mut Vec<T> Must Be Invariant in T',
     exprCode: 'let mut dogs: Vec<Dog> = vec![...];\nlet animals: &mut Vec<Animal> = &mut dogs; // ?',
     question:
-      'Given `Dog <: Animal` and `Cat <: Animal`, what happens if the type checker allows `&mut Vec<Dog> <: &mut Vec<Animal>`?',
+      'Given Dog <: Animal and Cat <: Animal, what happens if the type checker allows &mut Vec<Dog> <: &mut Vec<Animal>?',
     options: [
       { id: 'safe-cov', label: 'Safe — every Dog is already an Animal' },
       { id: 'unsound-cat', label: 'Unsound — caller can push(Cat) via animals, corrupting dogs!' },
@@ -496,13 +496,13 @@ const TYPE_PRESETS: Record<TypePresetId, TypePreset> = {
       },
     ],
     stepSummaries: [
-      'We try to alias a mutable `Vec<Dog>` as `&mut Vec<Animal>`. Predict whether `&mut T` can be covariant in `T` like read-only `&T`.',
-      'Step 1: Reading from `&mut Vec<Animal>` is covariant (reading a `Dog` as an `Animal` works).',
-      'Step 2: Writing into `&mut Vec<Animal>` is CONTRAVARIANT: `animals.push(Cat)` is legal on `Vec<Animal>`, which would write a `Cat` into `dogs`!',
-      'Rejected! Mutable cells (`&mut T`, `Cell<T>`, `Vec<T>` behind `&mut`) are INVARIANT: `T1 <: T2` AND `T2 <: T1` (exact type equality required).',
+      'We try to alias a mutable Vec<Dog> as &mut Vec<Animal>. Predict whether &mut T can be covariant in T like read-only &T.',
+      'Step 1: Reading from &mut Vec<Animal> is covariant (reading a Dog as an Animal works).',
+      'Step 2: Writing into &mut Vec<Animal> is CONTRAVARIANT: animals.push(Cat) is legal on Vec<Animal>, which would write a Cat into dogs!',
+      'Rejected! Mutable cells (&mut T, Cell<T>, Vec<T> behind &mut) are INVARIANT: T1 <: T2 AND T2 <: T1 (exact type equality required).',
     ],
     verdict:
-      'Mutable references (`&mut T`) both read (+) and write (-), forcing INVARIANCE. Java allowed covariant `Object[] = Dog[]`, forcing runtime ArrayStoreException checks on writes!',
+      'Mutable references (&mut T) both read (+) and write (-), forcing INVARIANCE. Java allowed covariant Object[] = Dog[], forcing runtime ArrayStoreException checks on writes!',
   },
 };
 
@@ -975,8 +975,7 @@ export function TypeCheckingAndAbiLayoutLab() {
         {tab === 'abi' && (() => {
           const abiRowH = 34;
           const abiStartY = 58;
-          const abiNoteY = abiStartY + abiPreset.placements.length * abiRowH + 18;
-          const abiSvgH = abiNoteY + 18;
+          const abiSvgH = abiStartY + abiPreset.placements.length * abiRowH + 14;
           return (
             <div className="panel-box" style={{ padding: '0.65rem 0.78rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <div className="mono" style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--accent)' }}>
@@ -1013,20 +1012,19 @@ export function TypeCheckingAndAbiLayoutLab() {
                       <text x="232" y={y + 17.5} textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                         {p.ty} · {p.classKind}
                       </text>
-                      <text x="342" y={y + 18} fontSize="10" fontWeight="650" fontFamily="var(--font-mono)" fill={revealLoc ? pal.stroke : 'var(--text-faint)'}>
+                      <text x="342" y={y + 18} fontSize="9.8" fontWeight="650" fontFamily="var(--font-mono)" fill={revealLoc ? pal.stroke : 'var(--text-faint)'}>
                         {revealLoc ? p.sysvLocation : '??? (predict first)'}
                       </text>
-                      <text x="594" y={y + 18} fontSize="10" fontWeight="650" fontFamily="var(--font-mono)" fill={step >= 2 ? 'var(--ok)' : 'var(--text-faint)'}>
+                      <text x="594" y={y + 18} fontSize="9.6" fontWeight="650" fontFamily="var(--font-mono)" fill={step >= 2 ? 'var(--ok)' : 'var(--text-faint)'}>
                         {step >= 2 ? p.aapcsLocation : '???'}
                       </text>
                     </g>
                   );
                 })}
-
-                <text x="24" y={abiNoteY} fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                  {abiPreset.stackNote}
-                </text>
               </svg>
+              <div className="mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)', lineHeight: 1.45, padding: '0 0.2rem' }}>
+                {abiPreset.stackNote}
+              </div>
             </div>
           );
         })()}
@@ -1068,7 +1066,11 @@ export function TypeCheckingAndAbiLayoutLab() {
                       {node.rule}
                     </text>
                     <text x="36" y={y + 37} fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                      {step === 0 && idx > 0 ? 'Advance Next to reveal derivation step...' : `${node.env}  ⊢  ${node.judgment}`}
+                      {step === 0 && idx > 0
+                        ? 'Advance Next to reveal derivation step...'
+                        : node.judgment.includes('⊢')
+                        ? `[${node.env}]   ${node.judgment}`
+                        : `${node.env}  ⊢  ${node.judgment}`}
                     </text>
                   </g>
                 );

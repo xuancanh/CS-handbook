@@ -196,14 +196,17 @@ const NSA_CODE = `def nsa_attention(q, k, v, block_size=64, top_k=16, win=512):
     t_idx = torch.arange(T, device=q.device)[:, None]
     blk_end = (torch.arange(k_cmp.shape[2], device=q.device)[None, :] + 1) * block_size - 1
     causal_blk = blk_end <= t_idx                      # [T, N_blk]
+    has_blk = causal_blk.any(-1, keepdim=True)         # [T, 1]
     scores = scores.masked_fill(~causal_blk, float('-inf'))
-    p_cmp = torch.where(causal_blk.any(-1, keepdim=True), softmax(scores, dim=-1), 0.0)
-    o_cmp = (p_cmp @ v_cmp.unsqueeze(2)).view(B, H, T, D)
+    scores = scores.masked_fill(~has_blk, 0.0)         # prevent all-(-inf) NaN grads
+    p_cmp = softmax(scores, dim=-1) * has_blk          # [B, H_kv, G, T, N_blk]
+    o_cmp = (p_cmp @ v_cmp.unsqueeze(2)).reshape(B, H, T, D)
 
     # 2) Fine-grained block selection driven by compressed attention scores
     # Sum across query-group dim G so all heads in a KV group share block loads
     block_scores = p_cmp.sum(dim=2)                    # [B, H_kv, T, N_blk]
-    top_idx = topk(block_scores, k=top_k, dim=-1).indices
+    k_eff = min(top_k, k_cmp.shape[2])
+    top_idx = topk(block_scores, k=k_eff, dim=-1).indices
     k_slc, v_slc = gather_kv_blocks(k, v, top_idx, block_size)
     o_slc = flash_sparse_attn(q, k_slc, v_slc, causal=True)
 
@@ -250,6 +253,10 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <DiscreteMaskingVsArSvg />
+              <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
+                <strong>dLLM</strong> (<em>Discrete Diffusion Large Language Model</em>): replaces continuous Gaussian noise
+                with discrete <code>[MASK]</code> corruption over a finite vocabulary <MathFormula tex="\mathcal{V}" />.
+              </div>
               <Fragment index={1}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.6rem' }}>
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
@@ -275,8 +282,8 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                       3. Global Infilling &amp; Planning
                     </div>
                     <p style={{ fontSize: '0.8rem', margin: 0, lineHeight: 1.45 }}>
-                      Code AST infilling, JSON schemas, and constraint puzzles (Sudoku) require conditioning future
-                      middle tokens on suffix constraints.
+                      Code AST (abstract syntax tree) infilling, JSON schemas, and constraint puzzles (Sudoku) require
+                      conditioning middle tokens on both prefix and suffix constraints.
                     </p>
                   </div>
                 </div>
@@ -286,10 +293,20 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                In continuous diffusion (Chapter 10), Gaussian noise <MathFormula tex="\epsilon \sim \mathcal{N}(0, I)" />{' '}
-                is added smoothly in <MathFormula tex="\mathbb{R}^d" />. Text lives in a finite vocabulary{' '}
-                <MathFormula tex="\mathcal{V}" /> where adding Gaussian noise to one-hot vectors leaves the simplex.
-                Discrete diffusion replaces Gaussian SDEs with continuous-time Markov chains (CTMCs) over token states.
+                Compare the two panels in the diagram above. On the left, a standard autoregressive (AR) model uses a
+                strict causal mask: to emit four tokens, it must run four sequential forward passes, locking in each
+                word permanently before seeing what comes next. On the right, a masked diffusion{' '}
+                <strong>dLLM</strong> (Discrete Diffusion Large Language Model) starts from an all-<code>[MASK]</code>{' '}
+                canvas at noise time <MathFormula tex="t=1.0" /> and unmasks multiple tokens in parallel using full
+                bidirectional attention—first committing outer anchors (&quot;A&quot; and &quot;B&quot;) at{' '}
+                <MathFormula tex="t=0.5" />, then filling &quot;is parent&quot; at <MathFormula tex="t=0.0" />.
+              </p>
+              <p>
+                Why move away from continuous Gaussian diffusion (Chapter 10)? Because text lives in a finite discrete
+                vocabulary <MathFormula tex="\mathcal{V}" />; adding Gaussian noise to one-hot vectors pulls them off
+                the probability simplex. Discrete diffusion corrupts tokens directly via Markov jumps between discrete
+                states. Reveal the three cards below to see the exact AR bottlenecks this unlocks: serial decode
+                latency, the reversal curse, and bidirectional infilling or planning.
               </p>
             </>
           ),
@@ -311,22 +328,22 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                   {
                     label: 'D3PM (Discrete Denoising Diffusion Probabilistic Models) Absorbing-State Marginal (Austin et al., 2021)',
                     tex: 'q(x_t \\mid x_0) = \\alpha_t\\,\\delta_{x_t, x_0} + (1 - \\alpha_t)\\,\\delta_{x_t, m}, \\quad \\alpha_0 = 1,\\; \\alpha_1 = 0',
-                    note: 'Each token independently survives unchanged with probability α_t or transitions irreversibly to the absorbing [MASK] token m under a Continuous-Time Markov Chain (CTMC).',
+                    note: 'Each token independently survives unchanged with probability α_t or jumps irreversibly to the absorbing [MASK] token m under a Continuous-Time Markov Chain (CTMC: a stochastic process evolving continuously over discrete token states).',
                   },
                   {
                     label: 'SEDD (Score Entropy Discrete Diffusion) Concrete Score Ratio (Lou, Meng & Ermon, ICML 2024)',
                     tex: 's_\\theta(x_t, t)_y \\approx \\frac{p_t(y)}{p_t(x_t)}, \\qquad \\mathcal{L}_{\\text{SE}} = \\sum_{y \\neq x_t} w_{xy}\\Big(s_\\theta - \\frac{p_t(y)}{p_t(x_t)}\\log s_\\theta + K\\Big)',
-                    note: 'Because ∇_x log p(x) is undefined on discrete sets, SEDD estimates probability ratios p_t(y)/p_t(x_t) via a non-negative Bregman-divergence Score Entropy loss.',
+                    note: 'Because ∇_x log p(x) is undefined on discrete sets, SEDD estimates probability ratios p_t(y)/p_t(x_t) via a non-negative Bregman-divergence Score Entropy loss (K makes the minimum equal 0).',
                   },
                   {
                     label: 'MDLM (Masked Diffusion Language Model) SUBS Parameterization (Sahoo et al., NeurIPS 2024)',
                     tex: 'p_\\theta(x_0^i \\mid x_t) = \\begin{cases} \\delta_{x_0^i, x_t^i} & x_t^i \\neq m \\\\ \\mathrm{softmax}(f_\\theta(x_t)^i)_{[\\neq m]} & x_t^i = m \\end{cases}',
-                    note: 'Unmasked tokens are carried over verbatim and the [MASK] logit is pinned to -∞, ensuring clean tokens never re-corrupt in the reverse posterior.',
+                    note: 'SUBS (substitution-based parameterization) carries unmasked tokens over verbatim and pins the [MASK] logit to −∞, ensuring clean tokens never re-corrupt in the reverse posterior.',
                   },
                   {
-                    label: 'Rao-Blackwellized Continuous-Time NELBO',
+                    label: 'Rao-Blackwellized Continuous-Time NELBO (Negative Evidence Lower Bound)',
                     tex: '\\mathcal{L}_{\\text{MDLM}} = \\mathbb{E}_{t \\sim \\mathcal{U}(0,1),\\, x_t \\sim q_t}\\!\\left[ \\frac{\\alpha_t\'}{1 - \\alpha_t} \\sum_{i:\\, x_t^i = m} -\\log p_\\theta(x_0^i \\mid x_t) \\right]',
-                    note: 'Analytically integrating out reverse transitions yields a variance-reduced weighted BERT-style cross-entropy over masked positions only.',
+                    note: 'Rao-Blackwellization analytically integrates out known reverse-transition randomness to lower gradient variance, collapsing training to a weighted BERT-style cross-entropy over masked positions only.',
                   },
                 ]}
               />
@@ -344,12 +361,19 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                D3PM (Austin et al., NeurIPS 2021) introduced structured transition matrices (uniform, Gaussian-discretized,
-                and absorbing mask), showing absorbing masking performs best on text. SEDD (ICML 2024) proved that
-                continuous-time CTMC reverse rates require only the probability ratio <MathFormula tex="p_t(y)/p_t(x_t)" />{' '}
-                and closed the perplexity gap with GPT-2. MDLM (NeurIPS 2024) then showed that for absorbing-state
-                diffusion, the continuous-time ELBO simplifies to a Rao-Blackwellized mixture of masked cross-entropy
-                losses, within ~10–15% perplexity of same-size AR transformers.
+                Step through this derivation slowly—each line removes one layer of friction between continuous diffusion
+                and standard language model training. In step 1, <strong>D3PM</strong> defines an absorbing-state
+                Continuous-Time Markov Chain (CTMC) where each token either survives unchanged with probability{' '}
+                <MathFormula tex="\alpha_t" /> or jumps irreversibly into <code>[MASK]</code>.
+              </p>
+              <p>
+                In step 2, <strong>SEDD</strong> solves the missing-gradient problem: because you cannot differentiate{' '}
+                <MathFormula tex="\log p(x)" /> with respect to discrete token IDs, it learns the probability ratio{' '}
+                <MathFormula tex="p_t(y)/p_t(x_t)" /> using a Bregman score-entropy loss. In steps 3 and 4,{' '}
+                <strong>MDLM</strong> notices that under absorbing masking, unmasked tokens never need re-predicting
+                (SUBS parameterization), and analytically averaging out the reverse jump (Rao-Blackwellization) collapses
+                the continuous-time NELBO into a weighted masked cross-entropy over only the masked slots. Finally,
+                reveal the invariant callout to see why explicit time embedding <MathFormula tex="t" /> disappears.
               </p>
             </>
           ),
@@ -385,7 +409,7 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <StateTrace
-                title="BD3-LM Decoding Trace (Block 2 of size B′ = 4, conditioned on KV-cached Block 1 = 'def add(a,')"
+                title="BD3-LM (Block Diffusion) Trace · Block 2 of size B′ = 4, conditioned on KV-cached Block 1 = 'def add(a,'"
                 columns={['Slot / Cache', 'State Value', 'Transition']}
                 steps={[
                   {
@@ -402,7 +426,7 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                   {
                     label: 'Step 1 (Unmask top-2)',
                     status: 'normal',
-                    summary: 'Single forward pass predicts all 4 marginals; low-confidence slots stay [MASK] while confident anchors commit.',
+                    summary: 'Single forward pass predicts all 4 marginals; remasking keeps low-confidence slots as [MASK] while confident anchors commit.',
                     state: {
                       'Block 1 KV': 'REUSED (zero recompute)',
                       'Slot 0..3': '[" b):", M, M, "b"]',
@@ -423,6 +447,12 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                   },
                 ]}
               />
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                <strong>Glossary:</strong> <strong>Remasking</strong> leaves uncertain tokens as <code>[MASK]</code>{' '}
+                (or re-masks low-confidence guesses) so they are re-predicted once anchor tokens settle.{' '}
+                <strong>NFE</strong> = <em>Number of Function Evaluations</em> (total Transformer forward passes).{' '}
+                <strong>PPL</strong> = <em>perplexity</em> (lower is better).
+              </div>
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
@@ -441,11 +471,18 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Pure full-sequence dLLMs (like vanilla MDLM or LLaDA) have two major systems flaws: (1) you must pre-allocate
-                a fixed output length <MathFormula tex="L" />, and (2) because attention is fully bidirectional, changing
-                even one unmasked token invalidates keys and values across all <MathFormula tex="L" /> positions,
-                preventing standard KV caching. BD3-LM solves both by factorizing the sequence into blocks{' '}
-                <MathFormula tex="p(x) = \prod_k p(x^{B_k} \mid x^{< B_k})" />.
+                Full-sequence dLLMs hit two practical serving walls: you must pre-allocate a fixed output length{' '}
+                <MathFormula tex="L" />, and bidirectional attention invalidates every key and value whenever any token
+                changes, killing KV-cache reuse. <strong>BD3-LM</strong> (Block Diffusion) fixes both by factorizing
+                generation into causal blocks <MathFormula tex="p(x) = \prod_k p(x^{B_k} \mid x^{< B_k})" />.
+              </p>
+              <p>
+                Walk through the <code>StateTrace</code> row by row. At <em>Init Block 2</em>, Block 1&apos;s KV cache
+                stays frozen while all four slots of Block 2 start masked. In <em>Step 1</em>, one forward pass (1 NFE)
+                scores all four positions; <strong>confidence-based remasking</strong> commits only the two confident
+                anchors (<code>0.96</code> and <code>0.91</code>) and keeps the uncertain middle slots masked. In{' '}
+                <em>Step 2</em>, those anchors collapse the uncertainty of slots 1 and 2, finishing a 4-token block in
+                just 2 passes—twice AR speed—before freezing Block 2 into the KV cache.
               </p>
             </>
           ),
@@ -477,9 +514,13 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                   display
                 />
                 <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                  Suppose a masked prompt is <code>&quot;Capital of [MASK₁] [MASK₂] is...&quot;</code> where the joint
-                  data distribution places 0.5 mass on <code>(&quot;New&quot;, &quot;York&quot;)</code> and 0.5 on{' '}
-                  <code>(&quot;Los&quot;, &quot;Angeles&quot;)</code>. Independent marginal sampling yields{' '}
+                  <strong>Product-of-marginals error</strong> happens when coupled slots unmask independently in one
+                  step—its exact KL penalty equals the <em>conditional mutual information</em>{' '}
+                  <MathFormula tex="I(X^i; X^j \mid x_t)" /> (how tightly knowing token <MathFormula tex="i" />{' '}
+                  constrains token <MathFormula tex="j" />). Suppose a prompt reads{' '}
+                  <code>&quot;Capital of [MASK₁] [MASK₂] is...&quot;</code> with 0.5 mass on{' '}
+                  <code>(&quot;New&quot;, &quot;York&quot;)</code> and 0.5 on{' '}
+                  <code>(&quot;Los&quot;, &quot;Angeles&quot;)</code>. Independent marginal sampling outputs{' '}
                   <code>&quot;New Angeles&quot;</code> and <code>&quot;Los York&quot;</code> 50% of the time!
                 </p>
               </div>
@@ -499,10 +540,20 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the exact information-theoretic law: the extra KL divergence paid when unmasking a subset{' '}
-                <MathFormula tex="S" /> of tokens in parallel equals the total correlation (multi-information){' '}
-                <MathFormula tex="\sum_{i \in S} H(X^i \mid x_t) - H(X^S \mid x_t)" />. Confidence-ordered unmasking
-                minimizes this gap by committing deterministic/low-entropy tokens first.
+                Pause on the KL equation at the top of the slide—it is one of the cleanest laws in non-autoregressive
+                generation. When a dLLM unmasks two positions <MathFormula tex="i" /> and <MathFormula tex="j" />{' '}
+                simultaneously, it samples each independently from its marginal prediction rather than from the true
+                joint distribution. The exact divergence you pay for that shortcut is the conditional mutual information{' '}
+                <MathFormula tex="I(X^i; X^j \mid x_t)" />.
+              </p>
+              <p>
+                Look at the city-name example to make this visceral: both <code>&quot;New&quot;</code> and{' '}
+                <code>&quot;Los&quot;</code> look 50% plausible alone, so independent sampling mixes them into{' '}
+                <code>&quot;New Angeles&quot;</code> half the time. For a larger set <MathFormula tex="S" /> of tokens
+                unmasked together, the error grows to the total correlation{' '}
+                <MathFormula tex="\sum_{i \in S} H(X^i \mid x_t) - H(X^S \mid x_t)" />. Reveal the pitfall callout to see
+                why confidence-ordered unmasking breaks that coupling cleanly in far fewer than{' '}
+                <MathFormula tex="L" /> steps.
               </p>
             </>
           ),
@@ -524,21 +575,21 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                 items={[
                   {
                     label: 'LLaDA 8B (Nie et al., 2025)',
-                    sublabel: '2.3T tokens from scratch · SFT · beats GPT-4o on reverse poem test',
+                    sublabel: 'Large Language Diffusion Model · 2.3T tokens from scratch + SFT · beats GPT-4o on reverse poem test',
                     value: 78,
                     displayValue: 'Competitive w/ LLaMA-3 8B',
                     tone: 'accent',
                   },
                   {
                     label: 'Dream 7B (Ye et al., 2025)',
-                    sublabel: 'AR-initialized · CART token-level noise · top Sudoku/planning',
+                    sublabel: 'AR-initialized · CART (Context-Adaptive Token-level Noise Rescheduling) · top Sudoku/planning',
                     value: 84,
                     displayValue: 'Matches Qwen2.5 7B + planning',
                     tone: 'purple',
                   },
                   {
                     label: 'BD3-LM (Arriola et al., ICLR 2025)',
-                    sublabel: 'Block AR + intra-block diffusion · KV cache + arbitrary length',
+                    sublabel: 'Block Diffusion (block AR + intra-block masked diffusion) · KV cache + arbitrary length',
                     value: 81,
                     displayValue: 'SOTA diffusion PPL + KV reuse',
                     tone: 'teal',
@@ -551,14 +602,15 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                     tone: 'ok',
                   },
                 ]}
-                footnote="Relative bars summarize reported positioning across arXiv:2502.09992 (LLaDA), Dream 7B (2025), ICLR 2025 BD3-LM, and Inception Labs Mercury (2025)."
+                footnote="Relative bars summarize reported positioning across arXiv:2502.09992 (LLaDA), Dream 7B (2025), ICLR 2025 BD3-LM, and Inception Labs Mercury (2025). SFT = Supervised Fine-Tuning."
               />
               <Fragment index={1}>
                 <Callout kind="research" title="AR-Initialization vs. From-Scratch Training">
-                  LLaDA trained 8B parameters from scratch using pure masked diffusion pretraining and SFT, proving
-                  discrete diffusion has healthy scaling laws. Dream 7B showed an orthogonal engineering shortcut:
-                  initializing weights from a strong pretrained AR Transformer and adapting it via Context-Adaptive
-                  Token-level Noise Rescheduling (CART) recovers diffusion planning much more cheaply.
+                  <strong>LLaDA 8B</strong> trained 8B parameters from scratch using pure masked diffusion pretraining
+                  and supervised fine-tuning (SFT), proving discrete diffusion has healthy scaling laws.{' '}
+                  <strong>Dream 7B</strong> showed an orthogonal engineering shortcut: initializing weights from a strong
+                  pretrained AR Transformer and adapting it via Context-Adaptive Token-level Noise Rescheduling (CART)
+                  recovers diffusion planning much more cheaply.
                 </Callout>
               </Fragment>
             </div>
@@ -566,10 +618,17 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                On standard benchmarks (MMLU, GSM8K, HumanEval), 2025 dLLMs closed the gap with 7B–8B autoregressive models
-                while shining on two non-AR regimes: (1) bidirectional planning/infilling (Sudoku, code infilling, reversal
-                tasks), and (2) latency-critical generation where parallel token updates saturate GPU tensor cores instead
-                of stalling on HBM bandwidth at batch size 1.
+                Read the chart as a progression of proof points rather than a single leaderboard. <strong>LLaDA 8B</strong>{' '}
+                (Large Language Diffusion Models) proved that pure masked diffusion scales smoothly from scratch over
+                2.3T tokens to match LLaMA-3 8B on general benchmarks while defeating causal models on reversal tasks.{' '}
+                <strong>Dream 7B</strong> showed you do not even have to pay the from-scratch pretraining bill: you can
+                initialize from a strong AR checkpoint and adapt with CART token-level noise rescheduling.
+              </p>
+              <p>
+                Meanwhile, <strong>BD3-LM</strong> brought back KV caching and variable generation lengths, and{' '}
+                <strong>Mercury</strong> demonstrated the commercial payoff—saturating H100 tensor cores with parallel
+                refinement to exceed 1,000 tokens/second instead of stalling on HBM bandwidth at batch size 1. Reveal
+                the research callout to compare from-scratch pretraining against AR initialization.
               </p>
             </>
           ),
@@ -635,8 +694,8 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Stage 2 (product-of-marginals KL) and Stage 3 (BD3-LM KV cache mechanics) combine into
-                the production diagnosis.
+                Combine the two mechanisms you just studied: what happens to the KV cache when attention is bidirectional
+                across the entire sequence, and what happens to coupled entity pairs when too many slots unmask at once?
               </p>
             </>
           ),
@@ -673,6 +732,11 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <HybridMemorySpectrumSvg />
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
+                <strong>SSM</strong> = <em>State Space Model</em> (e.g., Mamba-2) · <strong>MLA</strong> ={' '}
+                <em>Multi-Head Latent Attention</em> · <strong>NSA</strong> = <em>Native Sparse Attention</em> ·{' '}
+                <strong>HBM</strong> = <em>High-Bandwidth Memory</em>.
+              </div>
               <Fragment index={1}>
                 <Callout kind="invariant" title="Recalling Chapter 5 & Chapter 6 Limits">
                   From Chapter 5, any fixed-size recurrent state <MathFormula tex="h_t \in \mathbb{R}^{N \times d}" /> faces
@@ -686,9 +750,17 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Human cognition separates working memory (high-precision, narrow span) from long-term memory (high-capacity
-                parametric associations consolidated by surprise). The 2025–2026 wave translates this exact division into
-                differentiable sequence blocks.
+                Read the three-column memory hierarchy from left to right as a division of labor modeled on human
+                cognition. Box 1 (<em>Short-Term Attention</em>) uses a sliding window or periodic compressed MLA layers
+                for exact local copying and induction heads at <MathFormula tex="O(W \cdot d)" /> cost. Box 2 (
+                <em>Titans Neural Memory</em>) compresses long-range history into a deep MLP updated online at{' '}
+                <MathFormula tex="O(1)" /> per token whenever a surprising fact arrives.
+              </p>
+              <p>
+                Box 3 (<em>Trainable Sparse NSA</em>) bridges the gap at 64K–1M+ tokens by learning to fetch only the
+                top-<MathFormula tex="k" /> contiguous KV blocks instead of scanning everything. Reveal the invariant
+                callout below to connect these three tiers back to the pigeonhole ceiling of fixed-size SSM states
+                (Chapter 5) and the quadratic/bandwidth wall of dense attention (Chapter 6).
               </p>
             </>
           ),
@@ -725,15 +797,16 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                   {
                     label: 'Three Integration Topologies: MAC, MAG, MAL',
                     tex: '\\text{MAC: } \\mathrm{Attn}([p \\;\\Vert\\; \\mathcal{M}_{t-1}(q_t) \\;\\Vert\\; x_{\\text{win}}]), \\quad \\text{MAG: } y = \\mathrm{Attn}(x) \\odot \\sigma(\\mathcal{M}(x))',
-                    note: 'MAC prepends retrieved memory as context tokens for attention; MAG gates short-term attention with memory; MAL stacks memory as a standalone layer.',
+                    note: 'MAC (Memory as Context) prepends persistent tokens p and retrieved memory as context for attention; MAG (Memory as Gate) gates short-term attention with memory; MAL (Memory as Layer) stacks memory sequentially before attention.',
                   },
                 ]}
               />
               <Fragment index={1}>
                 <Callout kind="research" title="Parallelizable Chunk Training via Matmul">
-                  Like TTT-Linear (Chapter 5), Titans partitions sequences into chunks of size <MathFormula tex="b" /> so
-                  test-time gradient steps inside a chunk reduce to batched matrix multiplications on Tensor Cores,
-                  scaling to <strong>&gt;2M token</strong> needle-in-a-haystack contexts.
+                  Like TTT-Linear (<em>Test-Time Training</em>, Chapter 5), Titans partitions sequences into chunks of
+                  size <MathFormula tex="b" /> so test-time gradient steps inside a chunk reduce to batched matrix
+                  multiplications on Tensor Cores, scaling to <strong>&gt;2M token</strong> needle-in-a-haystack and
+                  BABILong (multi-hop long-context benchmark) contexts.
                 </Callout>
               </Fragment>
             </div>
@@ -741,10 +814,19 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why a deep MLP (<MathFormula tex="\ge 2" /> layers) beats a linear matrix state (like DeltaNet or
-                simple linear attention): a non-linear MLP has strictly higher expressive capacity per parameter than a
-                single linear outer-product accumulator. On BABILong and needle-in-a-haystack, Titans-MAC outperforms both
-                Mamba-2 and standard Transformers at 2M+ tokens.
+                Walk through the four equations of <strong>Titans</strong> as a miniature online optimizer running inside
+                a single forward pass. In step 1, instead of appending key-value pairs into an ever-growing cache, the
+                model maintains a deep multi-layer perceptron (MLP) <MathFormula tex="\mathcal{M}_{t-1}" /> and measures
+                how poorly it predicts the current value <MathFormula tex="v_t" /> from key <MathFormula tex="k_t" />.
+              </p>
+              <p>
+                In step 2, the <strong>surprise gradient</strong> <MathFormula tex="\nabla_{\mathcal{M}}\ell" />{' '}
+                drives the write: predictable tokens produce tiny gradients and barely move the weights, whereas an
+                unexpected fact yields a large gradient spike carried forward by momentum{' '}
+                <MathFormula tex="S_t" />. Step 3 adds an adaptive forgetting gate <MathFormula tex="(1 - \alpha_t)" />{' '}
+                so stale facts decay gracefully over 2M+ tokens. Step 4 compares the three wiring topologies (MAC, MAG,
+                MAL), and the callout explains why chunking turns those inner gradient updates into fast Tensor Core
+                matrix multiplies.
               </p>
             </>
           ),
@@ -774,7 +856,8 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                   </div>
                   <p style={{ fontSize: '0.8rem', margin: 0, lineHeight: 1.48 }}>
                     <strong>Sequential Interleaving (1:7):</strong> 1 Attention layer per 7 Mamba layers, paired with
-                    MoE FFNs. Shrinks KV cache ~8× at 256K context while keeping exact in-context recall.
+                    MoE (Mixture-of-Experts) FFNs. Shrinks KV cache ~8× at 256K context while keeping exact in-context
+                    recall.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
@@ -799,10 +882,10 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
               </div>
               <Fragment index={1}>
                 <Callout kind="production" title="Why Hymba Prepends Learnable Meta-Tokens">
-                  In Chapter 12 we saw attention sinks absorb surplus softmax probability mass. Hymba turns this into a
-                  feature: prepending <MathFormula tex="M" /> learnable meta-tokens stores compressed domain priors and
-                  offloads attention-sink mass from content tokens, enabling cross-layer sliding-window attention without
-                  losing global grounding.
+                  In Chapter 12 we saw <strong>attention sinks</strong> (early tokens that absorb surplus softmax
+                  probability mass when no content token matches). Hymba turns this into a feature: prepending{' '}
+                  <MathFormula tex="M" /> learnable meta-tokens stores compressed domain priors and offloads sink mass
+                  from content tokens, enabling cross-layer sliding-window attention without losing global grounding.
                 </Callout>
               </Fragment>
             </div>
@@ -810,10 +893,18 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did Hymba beat pure sequential interleaving (like Jamba)? In sequential hybrids, an SSM bottleneck at
-                layer <MathFormula tex="l" /> permanently discards high-frequency token details before layer{' '}
-                <MathFormula tex="l+1" /> attention can ever inspect them. Running Attention and SSM heads in parallel
-                inside the same block preserves both fine-grained recall and O(1) summary side by side.
+                Look at the three cards as an evolution in how tightly Attention and SSMs are fused.{' '}
+                <strong>Jamba</strong> mixes them <em>across depth</em> (1 Attention layer for every 7 Mamba layers),
+                slashing KV-cache memory by roughly 8× at 256K tokens. <strong>Zamba</strong> trims parameter overhead
+                further by reusing a single <em>weight-tied</em> global attention block every 6 Mamba layers.
+              </p>
+              <p>
+                <strong>Hymba</strong> goes one step deeper by fusing them <em>inside the same layer</em>: parallel
+                Attention heads handle exact snapshot recall right alongside Mamba heads that maintain an{' '}
+                <MathFormula tex="O(1)" /> running summary. In purely sequential hybrids, an early SSM layer can drop
+                fine-grained token details before the next Attention layer ever sees them; parallel heads prevent that
+                bottleneck. Reveal the callout to see how learnable meta-tokens double as domain memory and clean
+                attention sinks.
               </p>
             </>
           ),
@@ -848,6 +939,13 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
             'Post-hoc KV eviction hurts multi-hop reasoning; NSA (DeepSeek, 2025) and MoBA (Moonshot, 2025) train block selection natively from pretraining, aligning sparse block loads with GQA tensor cores.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                <strong>NSA</strong> = <em>Native Sparse Attention</em> (three branches: <em>compress</em>,{' '}
+                <em>select</em>, <em>window</em>) · <strong>GQA</strong> = <em>Grouped-Query Attention</em> (
+                <code>G = H // H_kv</code> query heads share one KV head). Shapes: <code>B</code> batch,{' '}
+                <code>H</code> query heads, <code>H_kv</code> KV heads, <code>T</code> seq len, <code>D</code> head dim,{' '}
+                <code>N_blk</code> blocks.
+              </div>
               <CodeWalkthrough
                 title="DeepSeek Native Sparse Attention (NSA) Three-Branch Gated Forward"
                 filename="nsa_sparse_attn.py"
@@ -856,33 +954,33 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                 steps={[
                   {
                     title: 'Coarse-grained block compression with causal masking',
-                    lines: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+                    lines: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
                     explanation:
-                      'Queries are grouped per KV head [B, H_kv, G, T, D], each contiguous KV block is compressed by MLP φ into k_cmp/v_cmp, and a causal block mask (blk_end <= t) prevents future block leakage before softmax.',
+                      'Queries are reshaped to [B, H_kv, G, T, D], each contiguous KV block is compressed by MLP φ into k_cmp/v_cmp, causal_blk (blk_end <= t) hides future blocks, and has_blk guards t < block_size - 1 against all-(-inf) softmax NaN gradients.',
                     tag: 'Compression',
                   },
                   {
                     title: 'GQA-aligned top-k block selection',
-                    lines: [16, 17, 18, 19, 20, 21],
+                    lines: [18, 19, 20, 21, 22, 23, 24],
                     explanation:
-                      'Importance scores p_cmp are summed across the query-group dim G to yield [B, H_kv, T, N_blk], so all query heads sharing a KV head load the exact same top-k contiguous blocks—critical for HBM coalescing!',
+                      'Importance scores p_cmp are summed across query-group dim G to yield [B, H_kv, T, N_blk] so all query heads sharing a KV head load the exact same top-k contiguous blocks—critical for HBM coalescing! k_eff guards short sequences.',
                     tag: 'Hardware-Aligned',
                   },
                   {
                     title: 'Sliding window + learned sigmoid gates',
-                    lines: [23, 24, 25, 26, 27],
+                    lines: [26, 27, 28, 29, 30],
                     explanation:
-                      'A local causal window handles recency without polluting block selection; learned query-conditioned gates unsqueeze to [B, H, T, 1] to blend the three [B, H, T, D] branch outputs.',
+                      'A local causal window handles recency without polluting block selection; learned query-conditioned gates unsqueeze to [B, H, T, 3, 1] and unbind to [B, H, T, 1] to blend the three [B, H, T, D] branch outputs.',
                     tag: 'Fusion',
                   },
                 ]}
               />
               <Fragment index={1}>
                 <Callout kind="research" title="MoBA: Mixture of Block Attention (Lu et al., Moonshot AI, 2025)">
-                  MoBA applies Mixture-of-Experts routing directly to KV cache blocks: each query computes inner products
-                  against block mean-keys and routes only to the top-<MathFormula tex="k" /> blocks plus the current
-                  block. Both NSA and MoBA prove that training Q/K representations <em>with</em> sparsity prevents the
-                  retrieval collapse seen in post-hoc KV pruning.
+                  <strong>MoBA</strong> (Mixture of Block Attention) applies Mixture-of-Experts routing directly to KV
+                  cache blocks: each query computes inner products against block mean-keys and routes only to the top-
+                  <MathFormula tex="k" /> blocks plus the current block. Both NSA and MoBA prove that training Q/K
+                  representations <em>with</em> sparsity prevents the retrieval collapse seen in post-hoc KV pruning.
                 </Callout>
               </Fragment>
             </div>
@@ -890,10 +988,19 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle hardware-algorithm co-design in NSA: token-level sparse attention destroys GPU arithmetic
-                intensity because loading scattered 1-token KV entries wastes cache lines. By grouping selection into
-                contiguous blocks <em>and</em> sharing block indices across all query heads in a GQA group, NSA achieves
-                multi-fold speedups across forward, backward, and 64K decoding passes.
+                Walk through the three branches of <code>nsa_attention</code> in order—this is textbook
+                hardware-algorithm co-design. Branch 1 (lines 5–16) compresses each contiguous KV block via a learned
+                MLP into summary pairs <code>k_cmp, v_cmp</code>. Notice two subtle correctness details: we mask out any
+                block whose end exceeds query position <code>t</code> (<code>blk_end &lt;= t_idx</code>), and we guard
+                rows where <code>has_blk</code> is false so early tokens never trigger all-<code>-inf</code> softmax NaN
+                gradients during backprop.
+              </p>
+              <p>
+                Branch 2 (lines 18–24) turns those compressed scores into fine-grained block loads: summing{' '}
+                <code>p_cmp</code> across the GQA group dimension <code>G</code> forces all query heads sharing a KV
+                head to fetch the exact same contiguous blocks, maximizing HBM cache-line efficiency. Branch 3 (lines
+                26–30) handles local recency via a sliding window, then blends all three outputs using{' '}
+                <code>.unsqueeze(-1)</code> sigmoid gates. Reveal the callout to compare NSA with Moonshot&apos;s MoBA.
               </p>
             </>
           ),
@@ -932,9 +1039,11 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.8rem', margin: '0.35rem 0 0 0', lineHeight: 1.48 }}>
-                    Standard ResNets fix <MathFormula tex="H_l^{\mathrm{res}} = I" />. Learning unconstrained{' '}
-                    <MathFormula tex="n\times n" /> mixing matrices across <MathFormula tex="n=4" /> streams breaks the
-                    identity invariant: eigenvalues &gt;1 compound exponentially across 60+ layers!
+                    <strong>Hyper-Connections (HC)</strong> replace a single residual vector with{' '}
+                    <MathFormula tex="n" /> parallel streams mixed by learned <MathFormula tex="n\times n" /> matrices{' '}
+                    <MathFormula tex="H_l^{\mathrm{res}}" />. Unlike ResNets (<MathFormula tex="H_l^{\mathrm{res}} = I" />),
+                    unconstrained matrices can have spectral norm (largest singular value) &gt;1, compounding exponentially
+                    across 60+ layers!
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
@@ -946,10 +1055,10 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.8rem', margin: '0.35rem 0 0 0', lineHeight: 1.48 }}>
-                    DeepSeek&apos;s mHC applies <strong>Sinkhorn–Knopp</strong> iterations to project{' '}
-                    <MathFormula tex="H_l^{\mathrm{res}}" /> onto doubly stochastic matrices (convex combinations of
-                    permutations), enforcing <MathFormula tex="\|H_l^{\mathrm{res}}\|_2 \le 1" /> and closure under
-                    multiplication!
+                    DeepSeek&apos;s <strong>mHC</strong> applies <strong>Sinkhorn–Knopp</strong> projection (alternating
+                    row and column normalization of a positive matrix) to map <MathFormula tex="H_l^{\mathrm{res}}" />{' '}
+                    onto the <strong>Birkhoff polytope</strong> (doubly stochastic matrices whose rows and columns each
+                    sum to 1), enforcing <MathFormula tex="\|H_l^{\mathrm{res}}\|_2 \le 1" />.
                   </p>
                 </div>
               </div>
@@ -966,10 +1075,20 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of mHC as the 2025–2026 generalization of He et al.&apos;s (2016) identity skip connection to{' '}
-                <MathFormula tex="n" /> parallel residual streams: by restricting residual mixing to the Birkhoff
-                polytope (and constraining input/output projections <MathFormula tex="H^{\mathrm{pre}}, H^{\mathrm{post}}" />{' '}
-                to be non-negative), the network gets richer multi-stream feature routing with zero gradient blow-up.
+                Think of the two side-by-side panels as the 2025–2026 sequel to He et al.&apos;s (2016) residual skip
+                connection. Standard ResNets preserve signal over depth by pinning the residual transition to the
+                identity matrix <MathFormula tex="I" />. <strong>Hyper-Connections (HC)</strong> widen the residual
+                highway to <MathFormula tex="n=4" /> parallel streams mixed by learned matrices{' '}
+                <MathFormula tex="H_l^{\mathrm{res}}" />—more expressive, but multiplying unconstrained matrices across
+                64 layers explodes or collapses activations whenever the spectral norm drifts even slightly above or
+                below 1.
+              </p>
+              <p>
+                Look at the green panel for DeepSeek&apos;s fix, <strong>mHC</strong> (Manifold-Constrained
+                Hyper-Connections). Alternating row and column normalization (<strong>Sinkhorn–Knopp</strong>) projects
+                each mixing matrix onto the <strong>Birkhoff polytope</strong>—the set of non-negative doubly stochastic
+                matrices whose rows and columns each sum to 1. Because products of doubly stochastic matrices stay
+                doubly stochastic, the entire depth-axis product stays non-expansive (norm ≤ 1) automatically.
               </p>
             </>
           ),
@@ -1023,9 +1142,9 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Together, Section 16.1.1 (discrete diffusion LLMs) and Section 16.1.2 (hybrid memory + sparse attention +
-                mHC residual geometry) cover the major sequence-axis and depth-axis innovations of 2025–2026. Topic 16.2
-                now turns to omni-modal unification and latent recurrent-depth reasoning.
+                Focus on what happens mathematically when 64 unconstrained <MathFormula tex="n \times n" /> matrices are
+                multiplied in sequence versus matrices constrained to remain closed and non-expansive under
+                multiplication.
               </p>
             </>
           ),

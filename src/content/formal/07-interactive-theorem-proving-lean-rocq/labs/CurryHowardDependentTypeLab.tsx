@@ -44,7 +44,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Curry–Howard Isomorphism: Propositions as Types & Proof Terms',
     badgeText: 'CIC Kernel · Type Checking = Proof Verification',
     predictionQuestion:
-      'Under Curry–Howard, a proof of `∀ x : α, P x → Q x` is a dependent function `Π (x : α), P x → Q x`. What happens if a tactic outputs a term returning `P x` instead of `Q x`?',
+      'Under Curry–Howard, a proof of ∀ x : α, P x → Q x is a dependent function Π (x : α), P x → Q x. What happens if a tactic outputs a term returning P x instead of Q x?',
     options: [
       { id: 'a', label: 'The small De Bruijn kernel rejects it immediately as a type mismatch' },
       { id: 'b', label: 'The kernel trusts the tactic automatically without checking the term' },
@@ -61,9 +61,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     ],
     stepSummaries: [
       'Inspect how Lean 4 / Rocq encode logic via Curry–Howard: every proposition is a Type (or Prop), and every proof is a well-typed lambda term. Predict what happens on a bad term.',
-      'Elaboration: tactics (`intro x h; exact f x h`) construct an explicit lambda term in the Calculus of Inductive Constructions (CIC).',
-      'Kernel Check: the ~10k-LOC kernel ignores the tactic script and runs a deterministic type-checker on the raw lambda term against the target type `Π (x : Nat), P x → Q x`.',
-      'Verdict: `fun x h => f x h` type-checks and is accepted; returning `h : P x` fails type unification (`P x ≠ Q x`) and is rejected with zero trust placed in tactics!',
+      'Elaboration: tactics (intro x h; exact f x h) construct an explicit lambda term in the Calculus of Inductive Constructions (CIC).',
+      'Kernel Check: the ~10k-LOC kernel ignores the tactic script and runs a deterministic type-checker on the raw lambda term against the target type Π (x : Nat), P x → Q x.',
+      'Verdict: fun x h => f x h type-checks and is accepted; returning h : P x fails type unification (P x ≠ Q x) and is rejected with zero trust placed in tactics!',
     ],
     witnessDetail: 'De Bruijn Criterion: Untrusted elaborator/LLM builds term; tiny kernel verifies Γ ⊢ t : T',
   },
@@ -73,7 +73,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Inductive Families (Vec α n) & Structural Termination Guard',
     badgeText: 'Soundness · No Non-Terminating False',
     predictionQuestion:
-      'Why does Lean 4 / Rocq reject `def loop (n : Nat) : False := loop (n + 1)` while accepting `append : Vec α n → Vec α m → Vec α (n + m)`?',
+      'Why does Lean 4 / Rocq reject def loop (n : Nat) : False := loop (n + 1) while accepting append : Vec α n → Vec α m → Vec α (n + m)?',
     options: [
       { id: 'a', label: 'Non-terminating recursion inhabits False (logical inconsistency); Vec shrinks structurally' },
       { id: 'b', label: 'Lean forbids all recursive functions on natural numbers' },
@@ -89,10 +89,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'def loop (n : Nat) : False := loop (n + 1)        [REJECTED!]',
     ],
     stepSummaries: [
-      'Compare two recursive definitions: length-indexed `Vec.append` vs. infinite recursion `loop : False`. Predict why the kernel enforces termination.',
-      'Dependent Indexing: in `Vec.append`, matching `cons x xs` exposes a strictly smaller structural subterm `xs : Vec α k`, guaranteeing termination in finite steps.',
-      'Consistency Trap: if `loop (n : Nat) : False := loop (n + 1)` were accepted, `loop 0` would have type `False`—collapsing the entire proof assistant into `True = False`!',
-      'Termination Checker Verdict: structural recursion on `xs` passes; non-decreasing `n + 1` fails well-founded termination check and is rejected before entering the environment.',
+      'Compare two recursive definitions: length-indexed Vec.append vs. infinite recursion loop : False. Predict why the kernel enforces termination.',
+      'Dependent Indexing: in Vec.append, matching cons x xs exposes a strictly smaller structural subterm xs : Vec α k, guaranteeing termination in finite steps.',
+      'Consistency Trap: if loop (n : Nat) : False := loop (n + 1) were accepted, loop 0 would have type False—collapsing the entire proof assistant into True = False!',
+      'Termination Checker Verdict: structural recursion on xs passes; non-decreasing n + 1 fails well-founded termination check and is rejected before entering the environment.',
     ],
     witnessDetail: 'Total Type Theory: Every function must be total & strictly positive so False remains uninhabited',
   },
@@ -102,7 +102,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Proof Reflection & Certificates: Untrusted CaDiCaL/LLM + Tiny Kernel',
     badgeText: 'SOTA · Lean 4 bv_decide + LRAT',
     predictionQuestion:
-      'Lean 4 `bv_decide` calls external C++ SAT solver CaDiCaL (or an LLM proposes a proof) on a 64-bit BitVec identity. Does this add CaDiCaL or the LLM to the Trusted Computing Base (TCB)?',
+      'Lean 4 bv_decide calls external C++ SAT solver CaDiCaL (or an LLM proposes a proof) on a 64-bit BitVec identity. Does this add CaDiCaL or the LLM to the Trusted Computing Base (TCB)?',
     options: [
       { id: 'a', label: 'Yes: any bug in CaDiCaL silently certifies false theorems' },
       { id: 'b', label: 'No: CaDiCaL emits an LRAT proof certificate verified inside the Lean kernel' },
@@ -114,13 +114,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
     leanLines: [
       'Goal: ∀ (x y : BitVec 64), (x &&& y) + (x ^^^ y) == x ||| y ...',
       'Step 1 (Untrusted): Bit-blast + CaDiCaL solves CNF → outputs LRAT log',
-      'Step 2 (Reflected): Kernel runs verified `checkLrat` inside Lean',
+      'Step 2 (Reflected): Kernel runs verified checkLrat inside Lean',
       'TCB Impact: 0 lines of CaDiCaL trusted; a bad LRAT trace simply FAILS',
     ],
     stepSummaries: [
-      'Examine how Lean 4 `bv_decide` (and SMT hammers / LLM provers) combine untrusted speed with kernel-grade soundness. Predict the TCB impact.',
+      'Examine how Lean 4 bv_decide (and SMT hammers / LLM provers) combine untrusted speed with kernel-grade soundness. Predict the TCB impact.',
       'Untrusted Search: external C++ CaDiCaL searches millions of clauses in milliseconds and produces an explicit Linear Resolution Asymmetric Tautology (LRAT) UNSAT trace.',
-      'Proof by Reflection: instead of trusting CaDiCaL’s exit code, Lean executes a kernel-checked LRAT checker over the certificate to synthesize a valid `False` elimination.',
+      'Proof by Reflection: instead of trusting CaDiCaL’s exit code, Lean executes a kernel-checked LRAT checker over the certificate to synthesize a valid False elimination.',
       'TCB Preserved! Even if CaDiCaL, an SMT hammer, or an LLM hallucinates, a forged certificate cannot pass the tiny deterministic kernel check.',
     ],
     witnessDetail: 'TCB Boundary: CaDiCaL / LLM = Untrusted Oracle; Lean Kernel + Verified Checker = Trusted',
@@ -128,29 +128,29 @@ const PRESETS: Record<PresetId, LabPreset> = {
   'axiom-hygiene': {
     id: 'axiom-hygiene',
     shortLabel: '4. Axiom Hygiene Audit',
-    title: 'Axiom Hygiene in CI: Catching Hidden `sorryAx` / `Admitted` Proofs',
+    title: 'Axiom Hygiene in CI: Catching Hidden sorryAx / Admitted Proofs',
     badgeText: 'CI Gate · #print axioms',
     predictionQuestion:
-      'Helper lemma `helper_inv` ends with `sorry` (or Rocq `Admitted`), and top-level `theorem cedar_safe` uses `helper_inv`. `lake build` compiles with warnings. What reveals the hole in CI?',
+      'Helper lemma helper_inv ends with sorry (or Rocq Admitted), and top-level theorem cedar_safe uses helper_inv. lake build compiles with warnings. What reveals the hole in CI?',
     options: [
-      { id: 'a', label: '#print axioms cedar_safe lists `sorryAx` — transitive dependency exposed!' },
-      { id: 'b', label: 'Because `cedar_safe` itself has no `sorry`, it is mathematically proven' },
-      { id: 'c', label: 'Prop erasure deletes `helper_inv` so `sorry` cannot affect soundness' },
+      { id: 'a', label: '#print axioms cedar_safe lists sorryAx — transitive dependency exposed!' },
+      { id: 'b', label: 'Because cedar_safe itself has no sorry, it is mathematically proven' },
+      { id: 'c', label: 'Prop erasure deletes helper_inv so sorry cannot affect soundness' },
     ],
     correctOption: 'a',
     verdictTone: 'warn',
-    verdictLabel: 'AUDIT ALERT: `#print axioms` Exposes `sorryAx` Transitively!',
+    verdictLabel: 'AUDIT ALERT: #print axioms Exposes sorryAx Transitively!',
     leanLines: [
-      'lemma helper_inv : P := by sorry    -- injects `sorryAx`!',
+      'lemma helper_inv : P := by sorry    -- injects sorryAx!',
       'theorem cedar_safe : Safe := by exact wrap helper_inv',
       '> #print axioms cedar_safe',
       "  'cedar_safe' depends on axioms: [propext, Classical.choice, sorryAx]",
     ],
     stepSummaries: [
-      'Inspect a multi-module proof where `cedar_safe` looks clean but calls `helper_inv` containing `sorry`. Predict whether `cedar_safe` is sound.',
-      'Transitive Axiom Propagation: `sorry` in Lean (like `Admitted` in Rocq) elaborates to an axiom `sorryAx : ∀ α, α`, which inhabits ANY proposition.',
-      'CI Audit: running `#print axioms cedar_safe` (or `coqchk` / `lean4checker`) walks the kernel dependency DAG and lists every axiom used transitively.',
-      'Caught in CI! Only standard foundations (`propext`, `Classical.choice`, `Quot.sound`) are permitted—any occurrence of `sorryAx` or custom `axiom` fails the build.',
+      'Inspect a multi-module proof where cedar_safe looks clean but calls helper_inv containing sorry. Predict whether cedar_safe is sound.',
+      'Transitive Axiom Propagation: sorry in Lean (like Admitted in Rocq) elaborates to an axiom sorryAx : ∀ α, α, which inhabits ANY proposition.',
+      'CI Audit: running #print axioms cedar_safe (or coqchk / lean4checker) walks the kernel dependency DAG and lists every axiom used transitively.',
+      'Caught in CI! Only standard foundations (propext, Classical.choice, Quot.sound) are permitted—any occurrence of sorryAx or custom axiom fails the build.',
     ],
     witnessDetail: 'Allowed Axioms: [propext, Classical.choice, Quot.sound] · Forbidden: [sorryAx, unsafe, custom Axiom]',
   },
@@ -378,7 +378,7 @@ export function CurryHowardDependentTypeLab() {
                 {showStep2 && (
                   <g className="ch-anim">
                     <rect x="30" y="128" width="178" height="46" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-                    <text x="119" y="147" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                    <text x="119" y="147" textAnchor="middle" fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                       Γ ⊢ (λx h. f x h) : Πx, P x → Q x
                     </text>
                     <text x="119" y="163" textAnchor="middle" fontSize="8" fill="var(--text)">
@@ -386,7 +386,7 @@ export function CurryHowardDependentTypeLab() {
                     </text>
 
                     <rect x="222" y="128" width="178" height="46" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
-                    <text x="311" y="147" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                    <text x="311" y="147" textAnchor="middle" fontSize="7.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
                       Γ ⊢ (λx h. h) : Πx, P x → Q x
                     </text>
                     <text x="311" y="163" textAnchor="middle" fontSize="8" fill="var(--danger)">
@@ -527,7 +527,7 @@ export function CurryHowardDependentTypeLab() {
                   theorem cedar_safe
                 </text>
                 <text x="104" y="60" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
-                  No direct `sorry` visible!
+                  No direct sorry visible!
                 </text>
 
                 <line x1="184" y1="51" x2="238" y2="51" stroke={showStep1 ? 'var(--danger)' : 'var(--border-strong)'} strokeWidth="1.8" markerEnd={showStep1 ? 'url(#ch-ax-arr)' : undefined} />
@@ -540,7 +540,7 @@ export function CurryHowardDependentTypeLab() {
                   lemma helper_inv
                 </text>
                 <text x="325" y="60" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill={showStep1 ? 'var(--danger)' : 'var(--text-muted)'}>
-                  {showStep1 ? 'uses `sorry` → sorryAx!' : 'hidden in module B'}
+                  {showStep1 ? 'uses sorry → sorryAx!' : 'hidden in module B'}
                 </text>
 
                 <rect x="24" y="102" width="382" height="110" rx="7" fill="var(--bg-elevated)" stroke={showStep2 ? 'var(--warn)' : 'var(--border)'} strokeWidth="1.5" />

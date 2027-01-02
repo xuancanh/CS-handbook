@@ -839,7 +839,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
         'Retrieval-Augmented Generation vs. long contexts, Lost-in-the-Middle attention degradation, hybrid HNSW + BM25 + RRF + Cross-Encoder pipelines, and append-only context engineering.',
       prerequisites: [
         'Transformers & Self-Attention (ML Ch 4)',
-        'KV-Cache Memory Physics & Prefill TTFT (ML Ch 4 & 9)',
+        'KV-Cache Memory Physics & Prefill TTFT (ML Ch 4 & 10)',
         'RadixAttention Prefix Caching (ML Ch 11)',
         'Vector Indexes & HNSW (Databases Ch 10)',
       ],
@@ -917,7 +917,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                 </li>
                 <li>
                   <strong>Latency &amp; Serving Economics (Ch 4 &amp; Ch 10 Physics):</strong> Recall from Chapters 4
-                  and 9 that Prefill compute scales with sequence length (<MathFormula tex="O(S)" /> linear FFN +{' '}
+                  and 10 that Prefill compute scales with sequence length (<MathFormula tex="O(S)" /> linear FFN +{' '}
                   <MathFormula tex="O(S^2)" /> attention) and KV-cache footprint scales linearly with{' '}
                   <MathFormula tex="S" />. Prefilling 500K tokens on every unique user query costs dollars per session
                   and adds multi-second Time to First Token (TTFT) compared to retrieving 5 sharp chunks (~2,500 tokens).
@@ -1056,7 +1056,11 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                   <strong>Sparse Lexical Search (BM25):</strong> Best Matching 25 (Robertson &amp; Zaragoza, FnTIR 2009)
                   extends Term Frequency–Inverse Document Frequency (TF-IDF) with diminishing-returns term-frequency
                   saturation <MathFormula tex="\frac{f(q,d)(k_1+1)}{f(q,d)+k_1(1-b+b|d|/\text{avgdl})}" /> and rare-term
-                  IDF weighting, recovering exact error codes (<code>ERR_QUIC_01</code>) that bi-encoders miss.
+                  IDF weighting, recovering exact error codes (<code>ERR_QUIC_01</code>) that bi-encoders miss.{' '}
+                  <strong>Worked saturation check</strong> (<MathFormula tex="k_1=1.2,\,|d|=\text{avgdl}" />): 1 match
+                  gives <MathFormula tex="1\cdot 2.2/(1+1.2)=\mathbf{1.00}" />, whereas 10 matches give{' '}
+                  <MathFormula tex="10\cdot 2.2/(10+1.2)=\mathbf{1.96}" />—a 10× term count yields &lt;2× score
+                  (capped at <MathFormula tex="k_1+1=2.20" />), so keyword stuffing loses.
                 </li>
                 <li>
                   <strong>Reciprocal Rank Fusion (RRF):</strong> Because BM25 scores are unbounded positive floats
@@ -1434,13 +1438,38 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Do not treat retrieval architectures as mutually exclusive. Production coding assistants frequently run{' '}
-              <strong>Agentic Search</strong> (<code>ripgrep</code> + AST symbol navigation) on the local live git
-              branch while querying a <strong>Hybrid RAG</strong> index (enhanced with Contextual Retrieval) for
-              external company RFCs, PagerDuty runbooks, and API documentation—then reasoning over the top retrieved
-              files inside a long-context prefix-cached window.
-            </p>
+            <>
+              <p>
+                Do not treat these four retrieval architectures as mutually exclusive—each row of the matrix optimizes
+                a different corner of the <strong>freshness × ACL × latency</strong> triangle:
+              </p>
+              <ul>
+                <li>
+                  <strong>Long Context + Prefix Cache:</strong> Ideal for a static working set under ~100K–500K tokens
+                  (e.g., auditing one contract), paying high Turn-1 TTFT once then cheap cache hits—but it cannot share
+                  caches safely across users with different ACLs.
+                </li>
+                <li>
+                  <strong>Hybrid RAG (HNSW + BM25 + RRF):</strong> The enterprise workhorse for 1M–1B+ live,
+                  streaming chunks where per-user ACL pre-filtering inside the database is mandatory and ~65 ms
+                  retrieval beats stuffing huge prompts.
+                </li>
+                <li>
+                  <strong>Contextual Retrieval / Late Chunking:</strong> Trades extra offline ingest cost for much
+                  higher recall on dense, pronoun-heavy PDFs and filings where standalone chunks lose document context.
+                </li>
+                <li>
+                  <strong>Agentic Search (<code>ripgrep</code> / AST):</strong> Eliminates vector-sync lag completely
+                  inside actively edited git repos by following exact symbols and imports live, at the cost of
+                  multi-turn tool latency.
+                </li>
+              </ul>
+              <p>
+                In practice, production coding assistants compose them: <strong>Agentic Search</strong> over the live
+                git working tree, <strong>Hybrid RAG</strong> (with Contextual Retrieval) for external RFCs and
+                runbooks, and a prefix-cached long-context window to reason jointly over the top selected files.
+              </p>
+            </>
           ),
           terms: ['Agentic Search', 'Contextual Retrieval'],
         },
@@ -1483,12 +1512,34 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact failure mode happens routinely in production agent deployments. Always log{' '}
-              <code>cached_input_tokens / total_input_tokens</code> as a first-class SLO metric on your observability
-              dashboard so any PR that accidentally inserts nondeterministic bytes into the system prompt triggers an
-              immediate CI or canary alert.
-            </p>
+            <>
+              <p>
+                <strong>Option C is correct</strong> because KV prefix caches (vLLM APC, SGLang RadixAttention) match
+                exact token-block hashes strictly from index 0 forward. A live millisecond timestamp on line 2 invalidates
+                block 0 on every turn, and rewriting Turn 1 invalidates the remaining history—reverting{' '}
+                <MathFormula tex="O(T)" /> cached incremental prefill back to <MathFormula tex="O(T^2)" /> full
+                uncached prefill.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A fails:</strong> HNSW <code>efSearch</code> tunes vector-graph candidate recall, not
+                  LLM KV-cache block hashing or prefill cost.
+                </li>
+                <li>
+                  <strong>Why B fails:</strong> Multi-turn agent loops benefit <em>most</em> from prefix caching because
+                  turns share a long, growing history prefix.
+                </li>
+                <li>
+                  <strong>Why D fails:</strong> The Cross-Encoder reranker scores retrieved query–chunk pairs separately
+                  from the generator&apos;s KV cache and does not cause a 4% cache hit rate.
+                </li>
+              </ul>
+              <p>
+                Operational guard: alert on <code>cached_input_tokens / total_input_tokens</code> as a first-class SLO
+                metric so any PR injecting nondeterministic bytes into early prefix positions trips CI or canary gates
+                immediately.
+              </p>
+            </>
           ),
         },
       ],
@@ -1908,12 +1959,32 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note also why Option B is a trap: WebAssembly/WASI is phenomenal for fast (~5 ms) pure-compute plugins
-              and JS/TS/Rust sandboxes, but real enterprise Python repos routinely compile native C/C++/Rust wheels
-              (<code>numpy</code>, <code>psycopg2</code>, <code>cryptography</code>) and invoke POSIX subprocesses—which
-              require a full guest Linux kernel via Firecracker MicroVMs.
-            </p>
+            <>
+              <p>
+                <strong>Option D is correct:</strong> Standard <code>runc</code> containers share one host Linux kernel
+                across tenants (making kernel/runtime bugs like <code>CVE-2024-21626</code> node-wide compromises), and
+                default bridge networking still allows outbound HTTPS exfiltration and often exposes cloud metadata
+                endpoints (<code>169.254.169.254</code>). Ephemeral Firecracker KVM MicroVMs (or gVisor) paired with
+                secret stripping and a strict L7 egress allowlist proxy close both gaps.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A fails:</strong> Linux namespaces and cgroups provide OS-level resource/view isolation,
+                  <em>not</em> hardware virtualization—disabling <code>--network=host</code> does not stop outbound
+                  exfiltration or shared-kernel escapes.
+                </li>
+                <li>
+                  <strong>Why B fails:</strong> WebAssembly/WASI excels for fast (~5 ms) pure-compute plugins and
+                  JS/TS/Rust sandboxes, but real enterprise Python repos compile native C/C++/Rust wheels (
+                  <code>numpy</code>, <code>psycopg2</code>, <code>cryptography</code>) and spawn POSIX subprocesses
+                  that require a full guest Linux kernel.
+                </li>
+                <li>
+                  <strong>Why C fails:</strong> System prompts are probabilistic natural-language preferences, never
+                  deterministic OS security boundaries.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

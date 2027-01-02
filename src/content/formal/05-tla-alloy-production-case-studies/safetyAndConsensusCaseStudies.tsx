@@ -63,37 +63,37 @@ function LockGcPauseSvg() {
       ))}
 
       {/* Client 1 events */}
-      <rect x="134" y="49" width="106" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="187" y="69" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="132" y="49" width="110" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="187" y="69" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Acquire (TTL 10s)
       </text>
 
       <rect x="250" y="49" width="400" height="32" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" strokeDasharray="4 2" />
-      <text x="450" y="69" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="450" y="69" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         STOP-THE-WORLD GC PAUSE (12s) — process frozen after lock check!
       </text>
 
       <rect x="658" y="49" width="122" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="719" y="69" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="719" y="69" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Wakes: write(v1)
       </text>
 
       {/* Client 2 events */}
       <rect x="456" y="96" width="194" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="553" y="116" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Acquire expired lock -&gt; write(v2)
+      <text x="553" y="116" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Acquire expired -&gt; write(v2)
       </text>
 
       {/* Storage arrows & values */}
       <line x1="560" y1="128" x2="560" y2="140" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#lock-arr-ok)" />
-      <rect x="504" y="143" width="112" height="30" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="560" y="162" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="496" y="143" width="128" height="30" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="560" y="162" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         data = v2 (valid)
       </text>
 
       <line x1="719" y1="81" x2="719" y2="139" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="4 2" markerEnd="url(#lock-arr-err)" />
-      <rect x="652" y="143" width="134" height="30" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="719" y="162" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="650" y="143" width="138" height="30" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
+      <text x="719" y="162" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         OVERWRITES v2 -&gt; v1!
       </text>
     </svg>
@@ -123,22 +123,22 @@ function RaftLeaseTimelineSvg() {
         Leader records commitIndex, exchanges heartbeat quorum, then reads locally
       </text>
 
-      <rect x="28" y="64" width="102" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="79" y="87" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="28" y="64" width="108" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="82" y="87" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         readIdx := cIdx
       </text>
 
-      <line x1="130" y1="83" x2="162" y2="83" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#raft-arr)" />
+      <line x1="136" y1="83" x2="162" y2="83" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#raft-arr)" />
 
-      <rect x="168" y="64" width="112" height="38" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
-      <text x="224" y="80" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <rect x="168" y="64" width="116" height="38" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
+      <text x="226" y="80" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         Heartbeat Quorum
       </text>
-      <text x="224" y="94" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="226" y="94" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
         Proves no newer term!
       </text>
 
-      <line x1="280" y1="83" x2="310" y2="83" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#raft-arr)" />
+      <line x1="284" y1="83" x2="310" y2="83" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#raft-arr)" />
 
       <rect x="316" y="64" width="68" height="38" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
       <text x="350" y="87" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -166,13 +166,13 @@ function RaftLeaseTimelineSvg() {
       </text>
 
       <rect x="438" y="64" width="214" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="545" y="85" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Old Leader L1 Lease (-epsilon slow)
+      <text x="545" y="85" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Old Leader L1 Lease (-ε slow)
       </text>
 
       <rect x="598" y="108" width="194" height="34" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="695" y="129" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        New Leader L2 (+epsilon fast)
+      <text x="695" y="129" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        New Leader L2 (+ε fast)
       </text>
 
       <rect x="598" y="154" width="194" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
@@ -219,7 +219,99 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           takeaway:
             'Checking "do I still hold the lock?" inside the client process is never atomic with the Remote Procedure Call (RPC) arriving at storage: an unbounded pause after the check allows an expired client to overwrite a newer lock holder.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {/* Capstone Key Terms Primer (Zero-External-Lookup) */}
+              <div
+                className="panel-box"
+                style={{ padding: '0.6rem 0.75rem', borderColor: 'var(--accent-border)' }}
+              >
+                <div
+                  style={{
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    color: 'var(--accent)',
+                    marginBottom: '0.45rem',
+                    letterSpacing: '0.02em',
+                  }}
+                >
+                  Chapter 8 Capstone Key Terms Primer (Self-Contained Reference)
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: '0.4rem 0.65rem',
+                    fontSize: '0.72rem',
+                    lineHeight: 1.4,
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Lease / TTL:</strong> time-bounded lock grant that
+                    auto-expires so crashed clients cannot block peers forever.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Stop-the-World GC Pause:</strong> runtime memory
+                    collection freezing all app threads while real time keeps ticking.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Split-Brain:</strong> two clients or leaders
+                    simultaneously acting as exclusive owner, causing conflicting updates.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Fencing Token:</strong> strictly increasing number
+                    per lock grant; storage rejects any write with a stale token.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Raft ReadIndex:</strong> 1-RTT quorum heartbeat check
+                    proving leadership for linearizable reads without clock assumptions.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Leader Lease:</strong> 0-RTT local read window that
+                    trusts hardware clocks to expire before any new election succeeds.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Bounded Clock Drift ε:</strong> max clock error vs.
+                    real time (or drift rate ρ); skew above margin breaks lease safety.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>2PC:</strong> Two-Phase Commit atomic protocol: Phase 1
+                    collects votes, Phase 2 broadcasts Commit or Abort.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Participant Uncertainty:</strong> PREPARED state
+                    after voting YES where a node cannot safely decide alone if the coordinator crashes.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>IAM Policy Diff:</strong> semantic proof checking
+                    whether a refactored policy grants any new request or drops an existing one.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Zelkova:</strong> AWS SMT analyzer compiling JSON
+                    IAM/S3 policies into string and 32-bit IP mask formulas.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ color: 'var(--text)' }}>Stateright:</strong> Rust model checker that runs
+                    real production Actor code under drops, reordering, and crashes.
+                  </div>
+                </div>
+                <div
+                  style={{
+                    marginTop: '0.45rem',
+                    paddingTop: '0.4rem',
+                    borderTop: '1px solid var(--border)',
+                    fontSize: '0.71rem',
+                    color: 'var(--text-muted)',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <strong style={{ color: 'var(--text)' }}>Quick Tool Recap:</strong>{' '}
+                  <strong>TLA+ / TLC</strong> models concurrent state transitions &amp; temporal safety/liveness by
+                  exploring reachable interleavings · <strong>Alloy</strong> checks bounded relational graphs (cycles,
+                  isolation) via SAT compilation · <strong>SMT / Z3</strong> decides formulas over infinite domains
+                  (strings, regexes, 32-bit bitvectors, arithmetic).
+                </div>
+              </div>
               <LockGcPauseSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -249,13 +341,28 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           notes: (
             <>
               <p>
-                A common Staff-level architecture mistake is assuming that buying a strongly consistent lock manager
-                (like ZooKeeper, etcd, or Consul) automatically makes downstream storage mutations mutually exclusive.
+                Welcome to the capstone synthesis chapter of Formal Methods. Rather than introducing a brand-new solver,
+                this chapter brings together the three workhorse paradigms from earlier in the book—<strong>TLA+</strong>{' '}
+                (a temporal logic language paired with the TLC explicit-state checker for concurrent protocols),{' '}
+                <strong>Alloy</strong> (a relational logic that compiles bounded trust graphs down to SAT), and{' '}
+                <strong>SMT</strong> (Satisfiability Modulo Theories solvers such as Z3 that reason over unbounded
+                strings and fixed-width bitvectors)—and applies them to real Staff- and Principal-level outages.
               </p>
-              <Callout kind="pitfall" title="Redlock & Lease-Only Locking Without Storage Verification">
-                As Martin Kleppmann demonstrated in his critique of distributed locks, even a perfect lock service only
-                guarantees that two clients do not hold a <em>non-expired</em> lease simultaneously. It cannot stop a
-                paused client from emitting a delayed TCP packet after its lease expires.
+              <p>
+                Trace the timeline diagram step by step from left to right. At <code>t = 0 s</code>, Client 1 obtains a
+                10-second lease from a strongly consistent lock manager. At <code>t = 2 s</code>, right after checking
+                that its lease is still valid, Client 1 enters a 12-second stop-the-world garbage collection pause that
+                freezes every thread—including any background heartbeat thread. At <code>t = 10 s</code> the lock
+                service rightly expires the silent lease, and by <code>t = 11 s</code> Client 2 acquires ownership and
+                commits <code>v2</code> to storage. When Client 1 finally resumes at <code>t = 14 s</code>, it has no
+                idea twelve seconds elapsed and sends its queued <code>write(v1)</code>, silently clobbering{' '}
+                <code>v2</code>.
+              </p>
+              <Callout kind="pitfall" title="Lease-Only Locking Without Storage Verification">
+                Even a perfectly linearizable lock service (ZooKeeper, etcd, or Consul) only guarantees that two clients
+                never hold a <em>non-expired</em> lease at the same instant. It cannot reach out and cancel an already
+                queued TCP packet leaving a paused process after expiry. The next slide shows how moving a single
+                monotonic check into the storage layer closes this time-of-check-to-time-of-use gap permanently.
               </Callout>
             </>
           ),
@@ -378,15 +485,29 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly TLA+ exposes the true architectural requirement: when you model <code>GCPause</code> as
-                an unconstrained stuttering/delay action on any client between <code>Acquire</code> and{' '}
-                <code>StorageWrite</code>, <strong>TLC</strong> immediately falsifies any spec lacking{' '}
-                <code>lastAppliedToken</code>.
+                Walk through the five rows of the <code>StateTrace</code> above to watch how a single integer turns an
+                unfixable client-side timing bug into a crisp storage-layer invariant. At <code>Init</code>, the lock
+                service sequencer starts at <code>nextToken = 1</code> while the storage server records{' '}
+                <code>lastAppliedToken = 0</code>. During <code>Acquire(C1)</code>, Client 1 receives token{' '}
+                <code>1</code> and then stalls in a garbage collection pause. Once its lease expires,{' '}
+                <code>Expire &amp; Acquire(C2)</code> increments the sequencer and hands Client 2 the strictly larger
+                token <code>2</code>.
+              </p>
+              <p>
+                In step four, <code>Write(C2, &quot;v2&quot;, 2)</code> reaches storage, passes the guard{' '}
+                <code>2 &gt; 0</code>, updates <code>storageVal</code> to <code>&quot;v2&quot;</code>, and atomically
+                advances <code>lastAppliedToken</code> to <code>2</code>. When Client 1 finally wakes and transmits{' '}
+                <code>StaleWrite(C1, &quot;v1&quot;, 1)</code>, storage evaluates <code>1 &gt; 2</code>, sees false,
+                and drops the write without ever consulting the lock service. In TLA+, modeling <code>GCPause</code> as
+                an unconstrained delay between acquiring a lock and sending the write causes TLC to immediately catch
+                any design that omits <code>lastAppliedToken</code>.
               </p>
               <Callout kind="invariant" title="Fencing Token Safety Proof">
                 A storage engine must reject any mutation carrying token{' '}
-                <MathFormula tex="t \le \text{lastAppliedToken}" />. For multi-object storage, store{' '}
-                <code>lastAppliedToken</code> atomically in the same row/partition transaction as the mutated data.
+                <MathFormula tex="t \le \text{lastAppliedToken}" />. In production, tokens come from a consensus-backed
+                monotonic counter such as ZooKeeper&apos;s <code>zxid</code> or <code>etcd</code>&apos;s{' '}
+                <code>revision</code>, and <code>lastAppliedToken</code> must be updated atomically inside the same
+                row, object, or partition transaction as the data mutation itself.
               </Callout>
             </>
           ),
@@ -462,14 +583,28 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Diego Ongaro&apos;s Raft dissertation (Section 6.4) contrasts both linearizable read strategies.{' '}
-                <code>ReadIndex</code> is pure asynchronous consensus—safe on any hardware clock—whereas lease-based
-                reads introduce a <strong>synchrony assumption</strong> on hardware crystal oscillators.
+                In Raft, winning an election once does not entitle a leader to answer reads from local memory forever.
+                If a network partition isolates the old leader on the minority side, a majority quorum can elect a new
+                leader in a higher term and commit newer writes without the old leader noticing. Compare the two panels
+                above to see the classic latency-versus-assumption trade-off documented in Diego Ongaro&apos;s Raft
+                dissertation (Section 6.4).
+              </p>
+              <p>
+                Panel A illustrates <strong>ReadIndex</strong>. When a read arrives, the leader snapshots its current{' '}
+                <code>commitIndex</code> into <code>readIdx</code>, sends a lightweight heartbeat to a majority quorum,
+                and waits for replies. By quorum intersection, at least one responder belongs to any newer leader&apos;s
+                quorum and would have already bumped its term—so receiving a majority of acks proves leadership with zero
+                clock assumptions, even under arbitrary VM freezes or NTP jumps, at the cost of one network round-trip.
+                Panel B illustrates a <strong>Leader Read Lease</strong>: it eliminates that round-trip by serving
+                reads locally while the leader believes its lease is active, but the overlap band on the right reveals
+                the price—if the old leader&apos;s clock runs slow while a follower&apos;s clock runs fast, both leaders
+                can serve conflicting linearizable reads at the exact same instant.
               </p>
               <Callout kind="production" title="Production Rule: etcd & TiKV Default vs. LeaseRead">
                 <code>etcd</code> defaults to <code>ReadIndex</code> because cloud Virtual Machines experience arbitrary
-                hypervisor scheduling pauses; high-throughput engines like TiKV offer optional lease reads only when
-                operators enforce strict clock-drift bounds.
+                hypervisor scheduling pauses that violate clock assumptions. High-throughput engines such as TiKV offer
+                optional lease reads only for operators willing to monitor clock drift strictly and accept the
+                calibrated synchrony risk.
               </Callout>
             </>
           ),
@@ -554,14 +689,29 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why TLA+ models of Raft leases must separate <code>realTime</code> (monotone global specification
-                clock) from <code>nodeClock[s]</code>: if you accidentally model all nodes reading the same{' '}
-                <code>now</code> variable, TLC will declare an unsafe lease implementation 100% bug-free!
+                Step through the four derivation lines carefully, because every single factor reflects a physical
+                adversary. First, a follower starts an election only after its local clock advances by{' '}
+                <code>electionTimeout</code> (<MathFormula tex="\Delta_{\text{elec}}" />). If that follower&apos;s
+                quartz oscillator runs fast by rate <MathFormula tex="(1 + \rho)" />, the earliest real wall-clock time
+                it can elect a new leader is <MathFormula tex="\Delta_{\text{elec}} / (1 + \rho)" />. Second, if the
+                old leader&apos;s clock runs slow by the same relative bound and its last heartbeat round-trip took up
+                to <MathFormula tex="\text{RTT}_{\max}" />, its local lease can linger up to{' '}
+                <MathFormula tex="\Delta_{\text{lease}}(1 + \rho) + \text{RTT}_{\max}" /> in real time.
+              </p>
+              <p>
+                Step three combines those two extremes into the non-overlap inequality: the old lease must expire
+                strictly before the earliest possible new election. Step four expresses the same condition in absolute
+                uncertainty form—whenever every node&apos;s clock is guaranteed within{' '}
+                <MathFormula tex="\pm \varepsilon" /> of real time (as in Google Spanner&apos;s TrueTime), the margin
+                between lease expiry and follower election must exceed <MathFormula tex="2\varepsilon" />. When
+                encoding this protocol in TLA+, always maintain a separate global <code>realTime</code> variable and
+                skewed per-node <code>nodeClock[s]</code> values; collapsing both into a single shared{' '}
+                <code>now</code> hides the exact dual-leader bug you wanted TLC to discover.
               </p>
               <Callout kind="invariant" title="Never Trust Monotonicity Assumptions Blindly">
-                Always read monotonic hardware counters (<code>CLOCK_MONOTONIC_RAW</code>) rather than wall-clock{' '}
-                <code>CLOCK_REALTIME</code> for leases, and remember that hypervisor live migration pauses{' '}
-                <code>CLOCK_MONOTONIC</code> too!
+                Always measure local lease durations with monotonic counters (<code>CLOCK_MONOTONIC_RAW</code>) rather
+                than wall-clock <code>CLOCK_REALTIME</code> so NTP backward jumps cannot extend a lease. Remember also
+                that hypervisor live migration can pause <em>even</em> monotonic clocks across VM snapshots!
               </Callout>
             </>
           ),
@@ -622,9 +772,15 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Always sum the worst-case skew magnitudes on both sides (or double <MathFormula tex="\varepsilon" />):
-                when one clock is slow by <MathFormula tex="-70\text{ ms}" /> and the other is fast by{' '}
-                <MathFormula tex="+60\text{ ms}" />, their relative divergence is <MathFormula tex="130\text{ ms}" />.
+                When checking a Leader Read Lease margin, always add the worst-case skew magnitudes on both sides rather
+                than inspecting each node alone. Here the nominal gap is only{' '}
+                <MathFormula tex="500 - 400 = 100\text{ ms}" />, while Leader L1 runs{' '}
+                <MathFormula tex="-70\text{ ms}" /> slow and Follower F2 runs <MathFormula tex="+60\text{ ms}" /> fast—a
+                combined divergence of <MathFormula tex="130\text{ ms}" />. At real{' '}
+                <MathFormula tex="t = 440\text{ ms}" />, F2 believes 500 ms have passed and elects L2, whereas L1 waits
+                until real <MathFormula tex="t = 470\text{ ms}" /> to expire its lease. That 30 ms overlap lets L1 serve
+                stale local reads with no GC pause required, and fencing tokens cannot stop it because local reads
+                never touch L2&apos;s storage path.
               </p>
             </>
           ),
@@ -736,16 +892,28 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Leslie Lamport&apos;s classic TLA+ specification <code>TwoPhase.tla</code> is the canonical teaching
-                model for atomic commit: <code>Consistent</code> requires no participant is ever in{' '}
-                <code>committed</code> while another is in <code>aborted</code>. Notice that <code>2PC</code> satisfies
-                the safety invariant <code>[]Consistent</code>, yet fails the liveness property{' '}
-                <code>&lt;&gt;(AllDecided)</code> if the coordinator crashes permanently!
+                Follow the sequence diagram from top to bottom to see why Two-Phase Commit (2PC) separates{' '}
+                <em>safety</em> from <em>liveness</em> so starkly. In Phase 1, the Coordinator sends{' '}
+                <code>Prepare(tx=42)</code> to both participants. Once Participant 1 and Participant 2 flush{' '}
+                <code>PREPARED</code> to their durable Write-Ahead Logs (WAL) and reply <code>Vote YES</code>, they
+                have entered a binding promise: they guarantee they can commit if told to, and they surrender the right
+                to decide unilaterally.
+              </p>
+              <p>
+                The red fault steps expose the trap. If the Coordinator crashes before broadcasting{' '}
+                <code>COMMIT</code> or <code>ABORT</code>, P1 and P2 can ask each other for status, only to discover
+                that both are stuck in <code>PREPARED</code>. In Leslie Lamport&apos;s classic{' '}
+                <code>TwoPhase.tla</code> specification, the safety invariant <code>[]Consistent</code> (meaning no
+                participant is ever <code>committed</code> while another is <code>aborted</code>) still holds—precisely
+                because the protocol refuses to guess—yet the liveness property <code>&lt;&gt;(AllDecided)</code> fails
+                whenever the Coordinator stays down.
               </p>
               <Callout kind="production" title="2PC + Consensus = Non-Blocking Atomic Commit in Practice">
-                Instead of replacing 2PC with fragile 3PC, Spanner and CockroachDB replicate each shard&apos;s coordinator
-                log across a Raft or Paxos group. Even if the leader coordinator crashes mid-protocol, a majority quorum
-                elects a new coordinator with the exact WAL decision—eliminating single-node blocking!
+                Rather than swapping 2PC for Three-Phase Commit (3PC), which can split-brain during asynchronous
+                network partitions, systems like Google Spanner and CockroachDB replicate each shard&apos;s Coordinator
+                WAL across a Raft or Paxos group. When the leader Coordinator crashes, a surviving majority quorum
+                elects a new Coordinator carrying the exact committed or aborted decision, unblocking participants
+                without sacrificing atomicity.
               </Callout>
             </>
           ),
@@ -762,6 +930,143 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
               authors: 'Dale Skeen',
               venue: 'ACM SIGMOD',
               year: 1981,
+            },
+          ],
+        },
+        {
+          id: 'twopc-participant-uncertainty-trace',
+          title: 'Worked Crash-Blocking Trace: Why Participant A Cannot Safely Time Out Alone',
+          subtitle:
+            'Two indistinguishable global histories after Participant A votes YES and the Coordinator crashes before delivering the final decision',
+          tag: 'Worked Trace · Participant Uncertainty',
+          fragments: 2,
+          takeaway:
+            'After flushing PREPARED to disk and voting YES, Participant A sees the exact same local trace whether the Coordinator already committed Participant B or died before deciding—forcing A to block until recovery.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="2-Participant Worked Trace: Participant A Enters the Uncertainty Window"
+                columns={['TLA+ State Variable', 'Current Value', 'Transition']}
+                steps={[
+                  {
+                    label: 'Init',
+                    summary: 'Coordinator and Participants A, B begin transaction tx=42 in working state.',
+                    state: {
+                      tmState: 'init',
+                      rmState_A: 'working',
+                      rmState_B: 'working',
+                      A_knows: 'no decision yet',
+                      safeTimeout_A: 'ABORT (ok before YES)',
+                    },
+                  },
+                  {
+                    label: 'Prepare(tx=42)',
+                    summary: 'Coordinator sends Prepare to A and B. Neither has promised to commit yet.',
+                    state: {
+                      tmState: 'waiting',
+                      rmState_A: 'working',
+                      rmState_B: 'working',
+                      A_knows: 'Prepare received',
+                      safeTimeout_A: 'ABORT (still safe!)',
+                    },
+                  },
+                  {
+                    label: 'A Votes YES',
+                    summary: 'Participant A flushes PREPARED to its WAL and sends Vote YES. Authority surrendered.',
+                    status: 'fault',
+                    state: {
+                      tmState: 'waiting',
+                      rmState_A: 'PREPARED (locks held)',
+                      rmState_B: 'PREPARED (or unknown)',
+                      A_knows: 'waiting for decision',
+                      safeTimeout_A: 'NONE — must wait!',
+                    },
+                  },
+                  {
+                    label: 'Coordinator Crashes',
+                    summary: 'No COMMIT or ABORT packet reaches A. Messages from B are also unreachable.',
+                    status: 'fault',
+                    state: {
+                      tmState: 'CRASHED (hidden!)',
+                      rmState_A: 'PREPARED (blocked)',
+                      rmState_B: 'COMMITTED or ABORTED?',
+                      A_knows: 'no decision received',
+                      safeTimeout_A: 'UNSAFE to guess!',
+                    },
+                  },
+                  {
+                    label: 'A Queries Timeout',
+                    summary: 'From A’s local state alone, History 1 (B committed) and History 2 (Abort) look identical!',
+                    status: 'fault',
+                    state: {
+                      tmState: 'UNKNOWN',
+                      rmState_A: 'PREPARED (holds locks)',
+                      rmState_B: '??? (indistinguishable)',
+                      A_knows: 'still only YES sent',
+                      safeTimeout_A: 'BLOCK until recovery',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">History 1: Unilateral ABORT Breaks Atomicity</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Before crashing, the Coordinator received <code>YES</code> from both A and B, logged{' '}
+                      <code>COMMIT</code>, and delivered <code>COMMIT</code> to B—then died before reaching A. If A
+                      times out and aborts unilaterally, <strong>B committed while A aborted</strong> (corrupt ledger!).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">History 2: Unilateral COMMIT Breaks Atomicity</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Alternatively, B voted <code>NO</code> (or never flushed <code>PREPARED</code>) and the Coordinator
+                      logged <code>ABORT</code> and notified B—then died before reaching A. If A times out and commits
+                      unilaterally, <strong>A committed while B aborted</strong> (equally corrupt!).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Whenever a distributed systems problem feels abstract, write down two indistinguishable histories from a
+                single node&apos;s point of view—the exact proof technique formalized in model checking and FLP
+                impossibility arguments. Step through the <code>StateTrace</code> above while putting yourself strictly
+                inside Participant A&apos;s shoes. During <code>Init</code> and <code>Prepare(tx=42)</code>, A has not
+                sent <code>Vote YES</code> yet, so timing out and aborting is completely safe: the Coordinator can never
+                commit without A&apos;s affirmative vote.
+              </p>
+              <p>
+                The moment step three completes—<code>A Votes YES</code> and flushes <code>PREPARED</code> to its
+                Write-Ahead Log—everything flips. After the Coordinator crashes in step four, A receives silence. Look at
+                the two highlight boxes below the trace: in History 1, the Coordinator already committed Participant B
+                before dying, so A timing out to <code>ABORT</code> creates a torn transaction. In History 2, the
+                Coordinator already aborted Participant B, so A timing out to <code>COMMIT</code> creates the mirror
+                torn transaction. Because both histories produce the exact same bytes on A&apos;s disk and network
+                socket, no clever timeout value can fix single-coordinator 2PC; only replicating the Coordinator&apos;s
+                log with Raft or Paxos eliminates that single point of silence.
+              </p>
+            </>
+          ),
+          terms: ['Two-Phase Commit (2PC)', 'Participant Uncertainty', 'Prepared (Uncertain) State'],
+          references: [
+            {
+              label: 'Notes on Data Base Operating Systems',
+              authors: 'Jim Gray',
+              venue: 'Operating Systems: An Advanced Course (Springer LNCS 60)',
+              year: 1978,
+            },
+            {
+              label: 'Specifying Systems (TwoPhase.tla & Consensus Refinement)',
+              authors: 'Leslie Lamport',
+              venue: 'Addison-Wesley',
+              year: 2002,
             },
           ],
         },
@@ -806,9 +1111,13 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Topic 8.1 connects three pillars of production distributed systems: (1) Fencing Tokens fix
-                asynchronous client pauses at storage, (2) Leader Leases show where physical clock skew breaks
-                consensus reads, and (3) Consensus-replicated 2PC fixes single-coordinator blocking!
+                This check ties together every piece of Topic 8.1. First, option (d) captures both the failure mode and
+                the production fix: once P1 and P2 flush <code>PREPARED</code> and vote <code>YES</code>, neither can
+                safely guess Commit or Abort on its own without risking a torn transaction, so TLC flags a liveness
+                violation whenever the single Coordinator crashes permanently. Option (a) breaks atomicity when the
+                Coordinator committed one side before dying; option (b) ignores that Three-Phase Commit (3PC) can
+                split-brain under asynchronous network partitions; and option (c) misapplies fencing tokens, which
+                order stale writes at storage rather than recovering a lost Coordinator decision.
               </p>
             </>
           ),

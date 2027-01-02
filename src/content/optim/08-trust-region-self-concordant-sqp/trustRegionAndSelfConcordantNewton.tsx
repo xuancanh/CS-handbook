@@ -36,6 +36,85 @@ const STEIHAUG_CG_CODE = `def steihaug_cg(g, hess_vec, delta, tol=1e-4, max_iter
         p, r, d = p_next, r_next, -r_next + beta * d
     return p`;
 
+function FoggyMountainLeashSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Analogy of walking on a foggy mountain pass with a safety leash radius Delta_k that grows when the local bowl prediction matches reality and shrinks when it lies"
+    >
+      <defs>
+        <marker id="fog-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+        <marker id="fog-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+        </marker>
+      </defs>
+
+      {/* Panel A: Foggy pass + safety leash */}
+      <rect x="14" y="10" width="386" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="30" y="32" fontSize="10.6" fontWeight="700" fill="var(--accent)">
+        A. Foggy Mountain Pass + Safety Leash Δ_k
+      </text>
+      <text x="30" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Only trust the local quadratic bowl inside distance ‖p‖₂ ≤ Δ_k
+      </text>
+      {/* True curved terrain */}
+      <path d="M 38 148 Q 130 58 214 114 T 376 78" fill="none" stroke="var(--border-strong)" strokeWidth="2.2" />
+      {/* Local quadratic model (dashed) */}
+      <path d="M 96 124 Q 178 158 260 112" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="5 3" />
+      {/* Trust ball interval */}
+      <rect x="128" y="64" width="108" height="96" rx="8" fill="var(--accent-soft)" fillOpacity="0.22" stroke="var(--accent)" strokeWidth="1.2" strokeDasharray="3 3" />
+      <circle cx="182" cy="96" r="4.5" fill="var(--accent)" />
+      <text x="182" y="84" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        you (x_k)
+      </text>
+      <line x1="128" y1="150" x2="236" y2="150" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="182" y="164" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--accent)">
+        safety leash width = 2Δ_k
+      </text>
+      <text x="207" y="180" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
+        Solid = real terrain f(x) · Dashed = local bowl model m_k(p)
+      </text>
+
+      {/* Panel B: Feedback loop on rho_k */}
+      <rect x="420" y="10" width="386" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="436" y="32" fontSize="10.6" fontWeight="700" fill="var(--ok)">
+        B. Reality Check: Gain Ratio ρ_k = actual / predicted
+      </text>
+      <text x="436" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Compare how far you really dropped vs. what the bowl promised
+      </text>
+
+      <rect x="440" y="62" width="166" height="52" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="523" y="81" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        ρ_k &gt; 0.75 (Good map!)
+      </text>
+      <text x="523" y="99" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
+        Accept step &amp; grow leash 2Δ_k
+      </text>
+
+      <rect x="620" y="62" width="166" height="52" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="703" y="81" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        ρ_k &lt; 0.25 (Model lied!)
+      </text>
+      <text x="703" y="99" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
+        Shrink leash to 0.25Δ_k
+      </text>
+
+      <rect x="440" y="124" width="346" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--warn-border)" />
+      <text x="613" y="143" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        0.25 ≤ ρ_k ≤ 0.75 (Decent enough!)
+      </text>
+      <text x="613" y="159" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
+        Keep the step, leave leash radius Δ_k unchanged
+      </text>
+    </svg>
+  );
+}
+
 function LineSearchVsTrustRegionSvg() {
   return (
     <svg
@@ -54,11 +133,11 @@ function LineSearchVsTrustRegionSvg() {
       </defs>
 
       <rect x="14" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11" fontWeight="700" fill="var(--danger)">
+      <text x="30" y="32" fontSize="10.8" fontWeight="700" fill="var(--danger)">
         A. Line-Search Trap: Indefinite Hessian B_k ⊁ 0
       </text>
-      <text x="30" y="48" fontSize="9.1" fill="var(--text-muted)">
-        Computes p = −B_k⁻¹g_k first, then searches along αp — fails if gᵀp &gt; 0!
+      <text x="30" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Picks p = −B_k⁻¹g_k first, then searches αp — fails if gᵀp &gt; 0!
       </text>
       <path d="M 54 156 Q 207 62 360 156" fill="none" stroke="var(--border-strong)" strokeWidth="1.6" strokeDasharray="4 3" />
       <circle cx="207" cy="109" r="5" fill="var(--warn)" />
@@ -73,16 +152,16 @@ function LineSearchVsTrustRegionSvg() {
       <text x="218" y="138" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         −B_k⁻¹g_k climbs uphill!
       </text>
-      <text x="207" y="182" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="207" y="182" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--danger)">
         Or explodes ‖p‖ → ∞ when λ_min(B_k) ≈ 0!
       </text>
 
       <rect x="420" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="436" y="32" fontSize="11" fontWeight="700" fill="var(--ok)">
+      <text x="436" y="32" fontSize="10.8" fontWeight="700" fill="var(--ok)">
         B. Trust-Region Ball: Pick Step Inside ‖p‖ ≤ Δ_k
       </text>
-      <text x="436" y="48" fontSize="9.1" fill="var(--text-muted)">
-        Caps step length first via Δ_k, then adapts Δ_k from actual vs. predicted drop
+      <text x="436" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Caps step length first via Δ_k, then adapts Δ_k from ρ_k
       </text>
       <circle cx="576" cy="126" r="48" fill="var(--ok-soft)" fillOpacity="0.3" stroke="var(--ok)" strokeWidth="1.6" strokeDasharray="4 3" />
       <circle cx="576" cy="126" r="4.5" fill="var(--accent)" />
@@ -97,8 +176,79 @@ function LineSearchVsTrustRegionSvg() {
       <text x="646" y="136" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         Radius Δ_k
       </text>
-      <text x="613" y="182" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="613" y="182" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--ok)">
         ρ_k = actual / predicted drop adapts Δ_k cleanly!
+      </text>
+    </svg>
+  );
+}
+
+function SubspaceTiersSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 156"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Three escalating tiers of practical Trust-Region Subproblem solvers: Cauchy Point, Powell Dogleg, and Steihaug-CG"
+    >
+      <rect x="14" y="10" width="252" height="136" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="140" y="34" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--warn)">
+        Tier 1 · Cauchy Point
+      </text>
+      <text x="140" y="54" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Cost: 1 Hv · O(d)
+      </text>
+      <text x="140" y="76" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        Minimize model along −g_k only
+      </text>
+      <text x="140" y="96" textAnchor="middle" fontSize="8.0" fill="var(--text-muted)">
+        Handles indefinite B_k safely,
+      </text>
+      <text x="140" y="110" textAnchor="middle" fontSize="8.0" fill="var(--text-muted)">
+        but zig-zags in narrow valleys.
+      </text>
+      <text x="140" y="132" textAnchor="middle" fontSize="7.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Global convergence benchmark
+      </text>
+
+      <rect x="284" y="10" width="252" height="136" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="410" y="34" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--accent)">
+        Tier 2 · Powell Dogleg
+      </text>
+      <text x="410" y="54" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Cost: 1 Cholesky · B_k ≻ 0
+      </text>
+      <text x="410" y="76" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        2-leg arc: 0 → p^U → −B_k⁻¹g_k
+      </text>
+      <text x="410" y="96" textAnchor="middle" fontSize="8.0" fill="var(--text-muted)">
+        Fast &amp; tuning-free for PD models,
+      </text>
+      <text x="410" y="110" textAnchor="middle" fontSize="8.0" fill="var(--text-muted)">
+        requires B_k ≻ 0 (e.g., GN / BFGS).
+      </text>
+      <text x="410" y="132" textAnchor="middle" fontSize="7.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Ceres / dense small-to-medium
+      </text>
+
+      <rect x="554" y="10" width="252" height="136" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="680" y="34" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--ok)">
+        Tier 3 · Steihaug–CG
+      </text>
+      <text x="680" y="54" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Cost: k Hv · O(k · nnz)
+      </text>
+      <text x="680" y="76" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        Matrix-free Krylov + boundary exit
+      </text>
+      <text x="680" y="96" textAnchor="middle" fontSize="8.0" fill="var(--text-muted)">
+        Rides dᵀBd ≤ 0 to ‖p‖ = Δ_k;
+      </text>
+      <text x="680" y="110" textAnchor="middle" fontSize="8.0" fill="var(--text-muted)">
+        never stores or factors B_k!
+      </text>
+      <text x="680" y="132" textAnchor="middle" fontSize="7.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Large-scale &amp; indefinite TRS
       </text>
     </svg>
   );
@@ -110,7 +260,7 @@ function CauchyDoglegSteihaugSvg() {
       viewBox="0 0 820 204"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
-      aria-label="Geometry of Cauchy point, Powell Dogleg piecewise linear arc, and exact Trust-Region Subproblem curve inside ball radius Delta"
+      aria-label="Geometry of Cauchy point, Powell Dogleg piecewise linear arc, and Steihaug-CG matrix-free negative curvature exit inside ball radius Delta"
     >
       <defs>
         <marker id="cd-arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -122,7 +272,7 @@ function CauchyDoglegSteihaugSvg() {
       </defs>
 
       <rect x="14" y="10" width="386" height="184" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11" fontWeight="700" fill="var(--accent)">
+      <text x="30" y="32" fontSize="10.8" fontWeight="700" fill="var(--accent)">
         A. Cauchy Point vs. Powell Dogleg (B_k ≻ 0)
       </text>
       <circle cx="176" cy="116" r="62" fill="var(--accent-soft)" fillOpacity="0.2" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 3" />
@@ -136,24 +286,24 @@ function CauchyDoglegSteihaugSvg() {
       <line x1="212" y1="104" x2="272" y2="156" stroke="var(--purple)" strokeWidth="1.3" strokeDasharray="3 3" />
       <line x1="212" y1="104" x2="233" y2="123" stroke="var(--ok)" strokeWidth="2.8" markerEnd="url(#cd-arr-ok)" />
       <text x="242" y="128" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">p_DL</text>
-      <text x="207" y="185" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+      <text x="207" y="185" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
         Piecewise leg 0 → p^U → p^B approximates exact TRS curve
       </text>
 
       <rect x="420" y="10" width="386" height="184" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="436" y="32" fontSize="11" fontWeight="700" fill="var(--teal)">
-        B. Steihaug–CG: Matrix-Free Krylov + Negative Curvature
+      <text x="436" y="32" fontSize="10.6" fontWeight="700" fill="var(--teal)">
+        B. Steihaug–CG: Matrix-Free Krylov + Neg. Curv.
       </text>
       <rect x="444" y="54" width="338" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--accent-border)" />
-      <text x="613" y="75" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="613" y="75" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
         1. Only needs B·d products (O(nnz) — never factors B!)
       </text>
       <rect x="444" y="96" width="338" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--warn-border)" />
-      <text x="613" y="117" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="613" y="117" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--warn)">
         2. If dᵀBd ≤ 0: stop CG &amp; ride d to ‖p + τd‖ = Δ_k
       </text>
       <rect x="444" y="138" width="338" height="34" rx="6" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
-      <text x="613" y="159" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="613" y="159" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
         3. Guarantees ≥ Cauchy drop ⇒ global + superlinear!
       </text>
     </svg>
@@ -186,6 +336,106 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
       ],
       slides: [
         {
+          id: 'fog-leash-trust-region-primer',
+          title: 'Walking a Foggy Mountain Pass with a Safety Leash (Vocabulary Primer)',
+          subtitle: 'Before touching any equations: the everyday intuition behind trust regions, gain ratios, and coordinate-free Newton',
+          tag: 'Intuition · Start Here',
+          fragments: 2,
+          takeaway:
+            'A trust-region optimizer fits a simple local bowl around you, refuses to step outside a safety-leash radius Δ_k, and resizes that leash after checking whether your real drop matched the bowl’s promise.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <FoggyMountainLeashSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Plain-English Trust-Region Vocabulary
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.26rem' }}>
+                      <li>
+                        <strong>Trust region <MathFormula tex="\Delta_k" />:</strong> the &ldquo;safety leash&rdquo;
+                        radius around your current spot <MathFormula tex="x_k" /> where you trust the local quadratic bowl{' '}
+                        <MathFormula tex="m_k(p)" />.
+                      </li>
+                      <li>
+                        <strong>Gain ratio <MathFormula tex="\rho_k" />:</strong> actual drop divided by predicted drop
+                        — measures how honest your local bowl was.
+                      </li>
+                      <li>
+                        <strong>Indefinite Hessian:</strong> local curvature that bends <em>up</em> like a bowl in one
+                        direction and <em>down</em> like a Pringle saddle in another (mixed positive and negative
+                        eigenvalues).
+                      </li>
+                      <li>
+                        <strong>TRS (Trust-Region Subproblem):</strong> picking the lowest point of the local quadratic
+                        bowl <em>without</em> stepping past the leash <MathFormula tex="\|p\|_2 \le \Delta_k" />.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
+                      2. Hard Case &amp; Self-Concordance Vocabulary
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.26rem' }}>
+                      <li>
+                        <strong>Hard case:</strong> a rare symmetric ridge where the slope points purely perpendicular to
+                        the steepest downward saddle curve, so you must nudge yourself along that curve to reach the
+                        leash boundary.
+                      </li>
+                      <li>
+                        <strong>Self-concordant function:</strong> a smooth convex function (like a log-barrier{' '}
+                        <MathFormula tex="-\log x" />) whose 3rd derivative is bounded by its own curvature, so Newton
+                        works without knowing problem-specific constants.
+                      </li>
+                      <li>
+                        <strong>Newton decrement <MathFormula tex="\lambda(x)" />:</strong> the length of the Newton
+                        step measured in the function&rsquo;s own curvature ruler — small <MathFormula tex="\lambda(x)" />{' '}
+                        means you are right next to the bottom.
+                      </li>
+                      <li>
+                        <strong>Affine invariance:</strong> stretching or rotating coordinates (e.g., meters{' '}
+                        <MathFormula tex="\to" /> millimeters) leaves every Newton step and <MathFormula tex="\lambda(x)" />{' '}
+                        unchanged.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Think of walking down a steep, fog-covered mountain pass with a dog leash of length{' '}
+                <MathFormula tex="\Delta_k" />. You cannot see the whole mountain, so you sketch a quick parabolic bowl
+                matching the slope and bend right under your boots. You already know that parabola is only reliable
+                nearby—step too far and the real cliff drops away or shoots upward. So you commit to a simple rule:
+                <strong> never step farther than your leash <MathFormula tex="\Delta_k" />.</strong>
+              </p>
+              <p>
+                Look at <strong>Panel B</strong> above for the feedback loop that makes this magical. After taking the
+                best step inside the leash, you compare two numbers: how much height you <em>actually</em> lost versus
+                how much the sketched bowl <em>predicted</em> you would lose. Their ratio is the{' '}
+                <strong>gain ratio</strong> <MathFormula tex="\rho_k" />. If <MathFormula tex="\rho_k &gt; 0.75" />,
+                your bowl nailed reality—take the step and double your leash! If <MathFormula tex="\rho_k &lt; 0.25" />,
+                the real ground bent away from your sketch—shrink the leash to a quarter of its length so your next
+                bowl stays honest.
+              </p>
+              <p>
+                Quick inline refresher before we dive in: a <strong>Hessian</strong> <MathFormula tex="H = \nabla^2 f" />{' '}
+                is the symmetric matrix of second derivatives measuring curvature in every direction. Its eigenvalues{' '}
+                <MathFormula tex="\lambda_i" /> tell you the bend along each principal axis: all{' '}
+                <MathFormula tex="\lambda_i &gt; 0" /> means a bowl (positive definite, PD); any{' '}
+                <MathFormula tex="\lambda_i &lt; 0" /> means a saddle or dome (indefinite). The two vocabulary cards on
+                canvas define every technical term we will use in Section 7.1.1.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'line-search-failure-vs-trust-region',
           title: 'When Line Search Breaks: Indefinite Hessians vs. Trust-Region Balls',
           subtitle:
@@ -197,7 +447,7 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <LineSearchVsTrustRegionSvg />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
@@ -225,7 +475,7 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      If <MathFormula tex="\rho_k &lt; 0.25" />, reject or shrink{' '}
+                      If <MathFormula tex="\rho_k &lt; 0.25" />, shrink{' '}
                       <MathFormula tex="\Delta_{k+1} = 0.25\Delta_k" /> (model lied!). If{' '}
                       <MathFormula tex="\rho_k &gt; 0.75" /> and <MathFormula tex="\|p_k\| = \Delta_k" />, expand{' '}
                       <MathFormula tex="\Delta_{k+1} = \min(2\Delta_k, \Delta_{\max})" />.
@@ -238,12 +488,32 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the duality between line search and trust-region methods: line search commits to a single ray{' '}
-                <MathFormula tex="p_k" /> and varies <MathFormula tex="\alpha \in (0, 1]" />; trust-region varies the
-                radius <MathFormula tex="\Delta_k" />, which smoothly rotates <MathFormula tex="p_k(\Delta_k)" /> from
-                the Cauchy steepest-descent ray (<MathFormula tex="\Delta_k \to 0" />) to the full Newton step (
-                <MathFormula tex="\Delta_k \ge \|B_k^{-1} g_k\|" />) and remains completely well-defined even when{' '}
-                <MathFormula tex="B_k" /> is singular or indefinite!
+                Here is the core mental flip between Chapter 1&rsquo;s <strong>line search</strong> and{' '}
+                <strong>trust-region</strong> methods. In Armijo/Wolfe line search (where you test whether{' '}
+                <MathFormula tex="f(x_k + \alpha p_k)" /> drops enough relative to the slope{' '}
+                <MathFormula tex="g_k^T p_k" />), you <em>lock in the direction <MathFormula tex="p_k" /> first</em>{' '}
+                and only shrink the step length <MathFormula tex="\alpha \in (0, 1]" />. That works beautifully as long
+                as <MathFormula tex="p_k" /> points downhill (<MathFormula tex="g_k^T p_k &lt; 0" />).
+              </p>
+              <p>
+                <strong>Look at Panel A above:</strong> the moment the Hessian <MathFormula tex="B_k" /> turns indefinite
+                (has a negative eigenvalue <MathFormula tex="\lambda_{\min} &lt; 0" />), pure Newton&rsquo;s formula{' '}
+                <MathFormula tex="p_N = -B_k^{-1} g_k" /> flips signs along that downward axis. It does not just pick
+                a slightly too-long step—it points straight <strong>uphill toward the saddle!</strong> Shrinking{' '}
+                <MathFormula tex="\alpha" /> to <MathFormula tex="10^{-9}" /> along an uphill arrow still goes uphill,
+                so Armijo line search stalls completely. Check Card 1&rsquo;s numbers:{' '}
+                <MathFormula tex="g_0^T p_N = (0.20)(-0.20) + (-0.329)(-0.403) = -0.040 + 0.132 = +0.092 &gt; 0" />!
+              </p>
+              <p>
+                <strong>Now look at Panel B:</strong> trust-region flips the order of decisions. You fix the leash
+                radius <MathFormula tex="\Delta_k" /> <em>first</em>, and minimize the quadratic model{' '}
+                <MathFormula tex="m_k(p)" /> inside the ball <MathFormula tex="\|p\|_2 \le \Delta_k" />. Changing{' '}
+                <MathFormula tex="\Delta_k" /> smoothly bends the step direction from steepest descent (tiny{' '}
+                <MathFormula tex="\Delta_k" />) toward the full Newton step (large <MathFormula tex="\Delta_k" />), and
+                it remains well-defined even when <MathFormula tex="B_k" /> is singular or indefinite—because the ball
+                keeps the minimizer finite! Note we also reject the step if <MathFormula tex="\rho_k \le \eta" />{' '}
+                (commonly <MathFormula tex="\eta = 0.0\text{–}0.1" /> or <MathFormula tex="0.25" /> in simple textbook
+                loops like our lab).
               </p>
             </>
           ),
@@ -255,6 +525,105 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
               year: 2006,
             },
           ],
+        },
+        {
+          id: 'worked-2d-saddle-and-self-concordant-check',
+          title: 'Two Tiny Hand-Traceable Examples: 2D Saddle & Self-Concordant Log-Barrier',
+          subtitle: 'Verify trust-region escape on x² − y² and affine invariance of −log(x) with elementary arithmetic',
+          tag: 'Worked Trace · Hand Arithmetic',
+          fragments: 2,
+          takeaway:
+            'On f(x, y) = x² − y², trust region inside ‖p‖ ≤ 1 drops from 0 to −1 with ρ = 1.0 even when pure Newton freezes at (0, 0). For −log(x), |f‴| = 2(f″)^{3/2} holds with exact equality and λ(x) = 1.0 stays identical after rescaling x = 100y.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                    1. 2D Saddle: f(x, y) = x² − y² (Leash Δ = 1)
+                  </div>
+                  <MathFormula tex="g(x,y) = (2x, -2y), \quad H = \mathrm{diag}(2, -2)" display />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
+                    <div>
+                      <strong>Case A — At the saddle <MathFormula tex="(0, 0)" />:</strong>{' '}
+                      <MathFormula tex="g = (0, 0)" />, so pure Newton returns{' '}
+                      <MathFormula tex="p_N = (0, 0)" /> and freezes forever! Trust region minimizes{' '}
+                      <MathFormula tex="p_1^2 - p_2^2" /> over <MathFormula tex="p_1^2 + p_2^2 \le 1" />, picking{' '}
+                      <MathFormula tex="p^* = (0, \pm 1)" />. Real drop = <MathFormula tex="0 - (-1) = 1" />, predicted
+                      drop = <MathFormula tex="1" /> ⇒ <MathFormula tex="\rho_k = 1.0" /> (exact!).
+                    </div>
+                    <div>
+                      <strong>Case B — Off-center <MathFormula tex="(0.5, 0.25)" />:</strong>{' '}
+                      <MathFormula tex="f = 0.1875" />, <MathFormula tex="g = (1, -0.5)" />. Pure Newton gives{' '}
+                      <MathFormula tex="p_N = (-0.5, -0.25)" />, landing <em>straight back on the saddle</em>{' '}
+                      <MathFormula tex="(0, 0)" />! Trust region (<MathFormula tex="\Delta = 1" />) shifts{' '}
+                      <MathFormula tex="\lambda = 2.513" /> to pick <MathFormula tex="p^* = (-0.222, +0.975)" />,
+                      plunging to <MathFormula tex="f = -1.424" /> (a drop of <strong>1.611</strong>!).
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                    2. 1D Log-Barrier: f(x) = −log(x) &amp; x = 100y
+                  </div>
+                  <MathFormula tex="f'(x) = -\tfrac{1}{x}, \;\; f''(x) = \tfrac{1}{x^2}, \;\; f'''(x) = -\tfrac{2}{x^3}" display />
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.32rem' }}>
+                    <div>
+                      <strong>Self-concordance check:</strong>{' '}
+                      <MathFormula tex="|f'''(x)| = \tfrac{2}{x^3} = 2\big(\tfrac{1}{x^2}\big)^{3/2} = 2\,f''(x)^{3/2}" />!
+                      Holds with <strong>exact equality</strong> for every <MathFormula tex="x &gt; 0" /> (e.g., at{' '}
+                      <MathFormula tex="x = 0.5" />: both sides equal <MathFormula tex="16" />; at{' '}
+                      <MathFormula tex="x = 2" />: both sides equal <MathFormula tex="0.25" />).
+                    </div>
+                    <div>
+                      <strong>Affine invariance check (<MathFormula tex="x = 100y" />):</strong> define{' '}
+                      <MathFormula tex="g(y) = f(100y) = -\log(100y)" />. At <MathFormula tex="x = 0.5" /> (so{' '}
+                      <MathFormula tex="y = 0.005" />):
+                      <ul style={{ margin: '0.2rem 0 0', paddingLeft: '1.1rem' }}>
+                        <li>
+                          In <MathFormula tex="x" />: <MathFormula tex="f' = -2,\; f'' = 4 \implies \lambda(x) = |-2|/\sqrt{4} = 1.0" />.
+                        </li>
+                        <li>
+                          In <MathFormula tex="y" />: <MathFormula tex="g' = -200,\; g'' = 40{,}000 \implies \lambda(y) = |-200|/\sqrt{40{,}000} = 1.0" />!
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through both cards with pen and paper once—it makes the rest of the chapter click permanently!
+              </p>
+              <p>
+                <strong>Card 1 (2D saddle):</strong> Notice how forgiving a quadratic objective is for checking{' '}
+                <MathFormula tex="\rho_k" />: because <MathFormula tex="f(x, y) = x^2 - y^2" /> is already an exact
+                quadratic, the local model <MathFormula tex="m_k(p)" /> matches <MathFormula tex="f(x_k + p)" /> to
+                infinite precision, so <MathFormula tex="\rho_k = 1.0" /> always! At <MathFormula tex="(0, 0)" />, the
+                gradient is zero, so any slope-only method (Gradient Descent or pure Newton) freezes dead on the
+                mountain pass. Because the trust-region subproblem minimizes the <em>quadratic term</em>{' '}
+                <MathFormula tex="p_1^2 - p_2^2" /> inside <MathFormula tex="\|p\|_2 \le 1" />, it happily slides right
+                off the pass along <MathFormula tex="(0, \pm 1)" />. And at <MathFormula tex="(0.5, 0.25)" />, pure
+                Newton actively walks <em>toward</em> the saddle because <MathFormula tex="H" /> flips the sign of{' '}
+                <MathFormula tex="p_y" />!
+              </p>
+              <p>
+                <strong>Card 2 (Log-barrier):</strong> Notice the magic constant <MathFormula tex="2" /> in Nesterov
+                and Nemirovski&rsquo;s definition <MathFormula tex="|f'''(x)| \le 2\,f''(x)^{3/2}" />: it was chosen
+                specifically so the natural logarithm barrier <MathFormula tex="-\log(x)" /> satisfies it with exact
+                equality! And look at what happened when we rescaled units by <MathFormula tex="100\times" /> (like
+                switching from meters to centimeters): the raw gradient exploded from <MathFormula tex="-2" /> to{' '}
+                <MathFormula tex="-200" /> (destroying any fixed-step Gradient Descent!), and the curvature exploded
+                from <MathFormula tex="4" /> to <MathFormula tex="40{,}000" />, yet the factor of{' '}
+                <MathFormula tex="100" /> canceled completely inside{' '}
+                <MathFormula tex="\lambda = |g'|/\sqrt{g''} = 200/200 = 1.0" />!
+              </p>
+            </>
+          ),
         },
         {
           id: 'self-concordant-newton-theory',
@@ -283,7 +652,7 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
                   <MathFormula tex="\kappa = 10^{12}" /> log-barriers!
                 </p>
               </div>
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
@@ -312,8 +681,8 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Once <MathFormula tex="\lambda(x_k) \le 1/4" />, pure unit Newton steps converge quadratically:
                       <MathFormula tex="5\text{–}6" /> steps suffice to hit machine precision{' '}
-                      <MathFormula tex="10^{-15}" /> (the theoretical engine behind Ch 3 &amp; Ch 5 Interior-Point
-                      Method barriers <MathFormula tex="-\sum \ln x_i" />!).
+                      <MathFormula tex="10^{-15}" /> (the engine behind Interior-Point Method barriers{' '}
+                      <MathFormula tex="-\sum \ln x_i" />!).
                     </p>
                   </div>
                 </Fragment>
@@ -323,12 +692,29 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does a linear rescaling <MathFormula tex="x_1 \mapsto 10^6 x_1" /> ruin fixed-step Gradient Descent
-                yet leave Newton’s method untouched? Because <MathFormula tex="\nabla^2 f" /> rescales as{' '}
-                <MathFormula tex="A^T \nabla^2 f A" /> while <MathFormula tex="\nabla f" /> rescales as{' '}
-                <MathFormula tex="A^T \nabla f" />, so <MathFormula tex="A^{-1}" /> cancels in{' '}
-                <MathFormula tex="(\nabla^2 f)^{-1}\nabla f" />. Self-concordance formalizes this invariance to prove
-                polynomial complexity of Interior-Point Methods without any condition-number assumptions!
+                Now generalize the 1D <MathFormula tex="-\log(x)" /> check you just did to <MathFormula tex="d" />{' '}
+                dimensions. Why does a coordinate stretch <MathFormula tex="x \mapsto Ay + b" /> (for any invertible
+                matrix <MathFormula tex="A" />) ruin fixed-step Gradient Descent yet leave Newton&rsquo;s method
+                untouched? By the chain rule, the gradient transforms as <MathFormula tex="A^T \nabla f" /> and the
+                Hessian transforms as <MathFormula tex="A^T \nabla^2 f A" />. When you form the Newton step{' '}
+                <MathFormula tex="(\nabla^2 f)^{-1}\nabla f" />, the <MathFormula tex="A^T" /> cancels out, and the
+                remaining <MathFormula tex="A^{-1}" /> simply maps the step back into the original <MathFormula tex="x" />
+                -coordinates!
+              </p>
+              <p>
+                The two phases above turn that invariance into a complete, constant-free algorithm. While{' '}
+                <MathFormula tex="\lambda(x_k) &gt; 1/4" /> (Card 1), you are still far from the bottom, so you damp
+                the step by <MathFormula tex="1/(1 + \lambda(x_k))" /> and earn a guaranteed drop of at least{' '}
+                <MathFormula tex="\lambda - \ln(1 + \lambda)" /> every single iteration—no Armijo backtracking needed!
+                The moment <MathFormula tex="\lambda(x_k) \le 1/4" /> (Card 2), you switch to full unit steps{' '}
+                <MathFormula tex="\alpha_k = 1" />, and the error squares each iteration (<MathFormula tex="10^{-2} \to 10^{-4} \to 10^{-8} \to 10^{-16}" />).
+              </p>
+              <p>
+                Quick reminder on <strong>Interior-Point Methods (IPMs)</strong>: to enforce inequalities{' '}
+                <MathFormula tex="x_i &gt; 0" />, IPMs add a smooth barrier wall <MathFormula tex="-\sum \ln x_i" />
+                whose steepness grows as you approach the boundary. Because a sum of self-concordant functions is still
+                self-concordant, Newton marches down the central path in a provably polynomial number of steps—even
+                when the Hessian condition number <MathFormula tex="\kappa" /> exceeds <MathFormula tex="10^{12}" />!
               </p>
             </>
           ),
@@ -393,11 +779,29 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how rare and instructive the TRS optimality theorem is: most non-convex quadratic programs are
-                NP-hard, yet a quadratic over a single Euclidean ball has <strong>zero duality gap</strong> (via the
-                S-lemma). Production small-to-medium solvers like Moré–Sorensen compute exact Cholesky factors of{' '}
-                <MathFormula tex="B_k + \lambda I" /> in 3–5 safeguarded Newton steps on{' '}
-                <MathFormula tex="1/\|p(\lambda)\|_2 - 1/\Delta_k = 0" />.
+                Quick inline reminder on <strong>KKT conditions</strong>: for a constrained problem with inequality{' '}
+                <MathFormula tex="\frac{1}{2}(\|p\|_2^2 - \Delta_k^2) \le 0" />, optimality pairs stationarity{' '}
+                <MathFormula tex="(B_k + \lambda I)p^* = -g_k" /> with dual feasibility <MathFormula tex="\lambda \ge 0" />{' '}
+                and complementary slackness <MathFormula tex="\lambda(\Delta_k - \|p^*\|_2) = 0" /> (meaning either the
+                step sits strictly inside the leash with <MathFormula tex="\lambda = 0" />, or it hits the leash wall
+                with <MathFormula tex="\|p^*\|_2 = \Delta_k" />).
+              </p>
+              <p>
+                What makes the TRS theorem so remarkable is the extra condition{' '}
+                <MathFormula tex="B_k + \lambda I \succeq 0" /> (all shifted eigenvalues <MathFormula tex="\ge 0" />).
+                Most non-convex quadratic programs are NP-hard, yet a quadratic over a single Euclidean ball has{' '}
+                <strong>zero duality gap</strong> (via the S-lemma). If we shift <MathFormula tex="B_k" /> up by{' '}
+                <MathFormula tex="\lambda I" /> until it becomes positive semidefinite, we turn a scary saddle into a
+                convex bowl whose global minimizer hits the exact same point on the sphere!
+              </p>
+              <p>
+                In the <strong>Easy Case</strong> (step 2), the gradient has a nonzero component along the most negative
+                eigenvector <MathFormula tex="v_1" />, so <MathFormula tex="\|p(\lambda)\|_2" /> grows smoothly to{' '}
+                <MathFormula tex="\infty" /> as <MathFormula tex="\lambda \to -\lambda_1^+" />—meaning a 1D root finder
+                always crosses <MathFormula tex="\Delta_k" /> in 3–5 Cholesky sweeps (Moré–Sorensen). In the{' '}
+                <strong>Hard Case</strong> (step 3), <MathFormula tex="v_1^T g_k = 0" /> kills that blowing-up term, so
+                we pin <MathFormula tex="\lambda^* = -\lambda_1" /> and manually slide along <MathFormula tex="v_1" /> to
+                the boundary to harvest the extra downward curve!
               </p>
             </>
           ),
@@ -451,9 +855,24 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the model reduction yourself: <MathFormula tex="m(-0.4, 0) = -0.8 + 0.32 = -0.48" />, whereas{' '}
-                <MathFormula tex="m(-0.4, \sqrt{0.84}) = -0.48 - \frac{1}{2}(0.84) = -0.90" /> — nearly double the
-                reduction!
+                <strong>Check every single optimality condition on Option C:</strong> (1) Stationarity:{' '}
+                <MathFormula tex="(B + 1\cdot I)p^* = \mathrm{diag}(5, 0)(-0.4, \pm\sqrt{0.84})^T = (-2, 0)^T = -g" />{' '}
+                (exact match!). (2) Positive semidefiniteness: <MathFormula tex="\mathrm{diag}(5, 0) \succeq 0" />. (3)
+                Dual feasibility &amp; complementarity: <MathFormula tex="\lambda^* = 1 &gt; 0" /> and{' '}
+                <MathFormula tex="\|p^*\|_2 = \sqrt{0.16 + 0.84} = 1.0 = \Delta" />. And check the model drop:{' '}
+                <MathFormula tex="m(-0.4, 0) = -0.80 + 0.32 = -0.48" />, whereas adding the nullspace slide gives{' '}
+                <MathFormula tex="m(-0.4, \pm\sqrt{0.84}) = -0.48 - \frac{1}{2}(0.84) = -0.90" />—nearly{' '}
+                <strong>double the drop</strong>!
+              </p>
+              <p>
+                <strong>Why the three distractors fail:</strong> Option <strong>(a)</strong> looks tempting because{' '}
+                <MathFormula tex="\|(-0.5, 0)\|_2 = 0.5 &lt; 1.0" />, but it fails{' '}
+                <MathFormula tex="B + \lambda I \succeq 0" />: at <MathFormula tex="\lambda = 0" />, the second
+                eigenvalue is still <MathFormula tex="-1" />, so <MathFormula tex="(-0.5, 0)" /> is a <em>saddle</em>{' '}
+                of the local model, not a minimum. Option <strong>(b)</strong> throws away valid downward curvature just
+                to avoid solving for <MathFormula tex="\alpha" />. Option <strong>(d)</strong> confuses zero{' '}
+                <em>slope</em> (<MathFormula tex="g_2 = 0" />) with zero <em>curvature</em> (<MathFormula tex="B_{22} = -1" />):
+                standing on top of a symmetric hill is flat underfoot, yet stepping sideways still drops steeply!
               </p>
             </>
           ),
@@ -477,6 +896,79 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
       ],
       slides: [
         {
+          id: 'subspace-solvers-plain-english-primer',
+          title: 'Why We Approximate the TRS: 3 Escalating Subspace Tiers',
+          subtitle: 'Exact Moré–Sorensen costs O(d³) per Cholesky sweep—here is how real solvers keep trust regions fast at d = 10⁶+',
+          tag: 'Intuition · Subspace Solvers',
+          fragments: 1,
+          takeaway:
+            'You never need the exact TRS minimizer for global convergence: simply matching the cheap Cauchy Point guarantees ∇f → 0, while Dogleg and Steihaug–CG add curvature cheaply for superlinear speed.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <SubspaceTiersSvg />
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                    Plain-English Vocabulary Primer (Section 7.1.2)
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.6rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.24rem' }}>
+                      <li>
+                        <strong>Cauchy point (<MathFormula tex="p^C" />):</strong> the lowest spot on the local bowl
+                        strictly along the steepest-downhill ray <MathFormula tex="-g_k" /> inside the leash. Super
+                        cheap, sets the minimum quality bar!
+                      </li>
+                      <li>
+                        <strong>Powell dogleg (<MathFormula tex="p_{\text{DL}}" />):</strong> a bent two-segment path
+                        from origin <MathFormula tex="\to" /> Cauchy point <MathFormula tex="\to" /> full Newton point;
+                        stops where the path hits the leash circle.
+                      </li>
+                      <li>
+                        <strong>Hessian-vector product (<MathFormula tex="Hv" />):</strong> multiplying the curvature
+                        matrix by a single vector <MathFormula tex="v" /> without ever writing down the giant{' '}
+                        <MathFormula tex="d \times d" /> matrix <MathFormula tex="H" />.
+                      </li>
+                    </ul>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.24rem' }}>
+                      <li>
+                        <strong>Steihaug–CG:</strong> runs Conjugate Gradient (CG) from <MathFormula tex="p_0 = 0" />{' '}
+                        using only <MathFormula tex="Hv" /> calls, and exits straight to the leash wall if it hits
+                        negative curvature (<MathFormula tex="d^T B d \le 0" />) or steps outside{' '}
+                        <MathFormula tex="\Delta_k" />.
+                      </li>
+                      <li>
+                        <strong>Eisenstat–Walker rule:</strong> stops CG early when you are far from the answer (no
+                        point polishing a bad local sketch!) and tightens accuracy automatically near{' '}
+                        <MathFormula tex="x^*" />.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose you have <MathFormula tex="d = 500{,}000" /> variables. Moré–Sorensen&rsquo;s exact algorithm
+                needs 3–5 full Cholesky factorizations of a <MathFormula tex="d \times d" /> matrix <em>per single
+                outer step</em>—totally impossible! Fortunately, one of the best theorems in numerical optimization says
+                you do <strong>not</strong> need the exact TRS minimizer to guarantee global convergence.
+              </p>
+              <p>
+                Look at the three escalating tiers above. <strong>Tier 1 (Cauchy Point)</strong> only searches along
+                the single steepest-descent ray <MathFormula tex="-g_k" />—it costs one matrix-vector product, and any
+                solver that achieves at least a constant fraction of Cauchy&rsquo;s drop is mathematically guaranteed
+                to converge to a stationary point (<MathFormula tex="\nabla f = 0" />). <strong>Tier 2 (Powell Dogleg)</strong>{' '}
+                upgrades that ray to a bent two-segment path toward <MathFormula tex="-B_k^{-1}g_k" /> using just one
+                Cholesky solve (when <MathFormula tex="B_k \succ 0" />). <strong>Tier 3 (Steihaug–CG)</strong> drops
+                matrix factorizations entirely and uses Conjugate Gradient <MathFormula tex="Hv" /> products to handle
+                huge <em>indefinite</em> Hessians effortlessly.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'cauchy-point-and-powell-dogleg',
           title: 'Cauchy Point & Powell Dogleg: Cheap Subspace Approximations',
           subtitle:
@@ -488,7 +980,7 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <CauchyDoglegSteihaugSvg />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
@@ -500,9 +992,9 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Minimizes <MathFormula tex="m_k(p)" /> along <MathFormula tex="-g_k" /> inside{' '}
-                      <MathFormula tex="\Delta_k" />, guaranteeing model drop{' '}
-                      <MathFormula tex="\ge \frac{1}{2}\|g_k\|\min(\Delta_k, \|g_k\|/\|B_k\|)" />—enough to prove
-                      global convergence!
+                      <MathFormula tex="\Delta_k" />. On <MathFormula tex="B = \mathrm{diag}(8, 1)" />,{' '}
+                      <MathFormula tex="g = (2.4, 0.8)" />, <MathFormula tex="\Delta = 0.60" />:{' '}
+                      <MathFormula tex="p^C = (-0.329, -0.110)" /> (drops model by <strong>0.438</strong>).
                     </p>
                   </div>
                 </Fragment>
@@ -516,10 +1008,10 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Wait: why does Dogleg work without tuning <MathFormula tex="\lambda" />? Because{' '}
-                      <MathFormula tex="\|p(\tau)\|_2" /> grows monotonically along <MathFormula tex="0 \to p^U \to p^B" />,
-                      so solving one scalar quadratic gives the exact boundary crossing whenever{' '}
-                      <MathFormula tex="\|p^B\|_2 &gt; \Delta_k" />!
+                      On the same problem, <MathFormula tex="p^B = (-0.30, -0.80)" /> sits outside{' '}
+                      <MathFormula tex="\Delta = 0.60" />, so Dogleg intersects the circle at{' '}
+                      <MathFormula tex="p_{\text{DL}} = (-0.312, -0.513)" />—dropping <MathFormula tex="m" /> by{' '}
+                      <strong>0.638</strong> (<strong>99.4%</strong> of exact TRS drop 0.642!).
                     </p>
                   </div>
                 </Fragment>
@@ -529,11 +1021,23 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the one strict limitation of <strong>Powell’s Dogleg</strong>: it assumes{' '}
-                <MathFormula tex="B_k \succ 0" /> (e.g., Gauss–Newton <MathFormula tex="J^T J + \epsilon I" /> or BFGS),
-                so <MathFormula tex="p^B = -B_k^{-1} g_k" /> is guaranteed to be a descent direction. When{' '}
-                <MathFormula tex="B_k" /> can be indefinite or <MathFormula tex="d &gt; 10^5" /> makes even a single
-                Cholesky factorization prohibitive, we switch to <strong>Steihaug–CG</strong>!
+                Look at the two concrete numbers in Cards 1 and 2 (they are the exact same numbers running inside the
+                interactive lab later in this chapter!). For the narrow valley{' '}
+                <MathFormula tex="B = \mathrm{diag}(8, 1)" /> with <MathFormula tex="g = (2.4, 0.8)" />, the Cauchy
+                ray slams straight into the steep <MathFormula tex="x_1" /> wall and stops short at{' '}
+                <MathFormula tex="\|p^C\|_2 = 0.347" />, even though our leash gives us room up to{' '}
+                <MathFormula tex="0.60" />. That is why pure steepest descent zig-zags so painfully.
+              </p>
+              <p>
+                <strong>Powell&rsquo;s Dogleg</strong> notices you already paid for one Cholesky solve to get the full
+                Newton step <MathFormula tex="p^B = (-0.30, -0.80)" />. Because <MathFormula tex="p^B" /> is too long (
+                <MathFormula tex="\|p^B\|_2 = 0.854 &gt; 0.60" />), Dogleg simply draws a straight segment from{' '}
+                <MathFormula tex="p^U" /> to <MathFormula tex="p^B" /> and stops the instant that segment crosses the
+                circle <MathFormula tex="\|p\|_2 = 0.60" />. Without a single extra matrix solve or{' '}
+                <MathFormula tex="\lambda" /> root-finding loop, it captures <strong>99.4%</strong> of the exact
+                Moré–Sorensen reduction! Just remember its one strict rule: <MathFormula tex="B_k" /> must be positive
+                definite (<MathFormula tex="B_k \succ 0" />), so it is great for Gauss–Newton or BFGS, and unusable on
+                indefinite saddle Hessians.
               </p>
             </>
           ),
@@ -592,7 +1096,7 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
                     Why ‖p_j‖₂ Increases Monotonically in CG from p₀ = 0
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    By Steihaug’s lemma (1983), as long as <MathFormula tex="d_i^T B d_i &gt; 0" /> for all{' '}
+                    By Steihaug&rsquo;s lemma (1983), as long as <MathFormula tex="d_i^T B d_i &gt; 0" /> for all{' '}
                     <MathFormula tex="i &lt; j" />, every CG step satisfies{' '}
                     <MathFormula tex="p_j^T d_j &gt; 0" />—so <MathFormula tex="\|p_{j+1}\|_2 &gt; \|p_j\|_2" /> strictly!
                     Thus, the trajectory crosses the sphere <MathFormula tex="\|p\|_2 = \Delta_k" /> at most once.
@@ -604,13 +1108,32 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the computational elegance of <strong>Eisenstat–Walker</strong> inexact stopping:{' '}
+                Quick inline reminder on <strong>Conjugate Gradients (CG)</strong>: CG solves a linear system{' '}
+                <MathFormula tex="Bp = -g" /> iteratively by marching along mutually{' '}
+                <MathFormula tex="B" />-orthogonal directions <MathFormula tex="d_0, d_1, \dots" /> so each step fixes
+                a new subspace coordinate without undoing previous work. Standard CG breaks if{' '}
+                <MathFormula tex="d^T B d \le 0" /> because dividing by zero or a negative number explodes or climbs
+                uphill.
+              </p>
+              <p>
+                <strong>Trace Steihaug–CG line by line on an indefinite example</strong> ({' '}
+                <MathFormula tex="B = \mathrm{diag}(4, -2)" />, <MathFormula tex="g = (1.6, -0.2)" />,{' '}
+                <MathFormula tex="\Delta = 0.60" />): on iteration 0, <MathFormula tex="d_0 = (-1.6, 0.2)" /> gives{' '}
+                <MathFormula tex="d_0^T B d_0 = +10.16 &gt; 0" /> (safe!), taking us to{' '}
+                <MathFormula tex="p_1 = (-0.409, 0.051)" /> inside the ball. On iteration 1, the new direction is{' '}
+                <MathFormula tex="d_1 = (-0.019, 0.310)" />, giving{' '}
+                <MathFormula tex="d_1^T B d_1 = -0.190 &lt; 0" />! Instead of crashing, line 11 triggers: we solve the
+                scalar quadratic <MathFormula tex="\|p_1 + \tau d_1\|_2 = 0.60" /> for the positive root{' '}
+                <MathFormula tex="\tau = 1.179" /> and ride <MathFormula tex="d_1" /> straight to{' '}
+                <MathFormula tex="p_{\text{out}} = (-0.432, 0.416)" /> on the boundary!
+              </p>
+              <p>
+                Finally, look at line 22&rsquo;s <strong>Eisenstat–Walker</strong> stopping rule:{' '}
                 <MathFormula tex="\|r_j\| \le \min(0.5, \sqrt{\|g_k\|})\|g_k\|" />. Far from the solution when{' '}
-                <MathFormula tex="\|g_k\|" /> is large, CG exits in 2–4 <MathFormula tex="Hv" /> products (avoiding
-                over-solving an inaccurate local quadratic); close to <MathFormula tex="x^*" /> as{' '}
-                <MathFormula tex="\|g_k\| \to 0" />, the forcing term shrinks as <MathFormula tex="\|g_k\|^{1/2}" />,
-                unlocking superlinear convergence of order <MathFormula tex="1.5" /> (or quadratic if{' '}
-                <MathFormula tex="\|g_k\|" />)!
+                <MathFormula tex="\|g_k\|" /> is large, CG exits in 2–4 <MathFormula tex="Hv" /> products so you do not
+                waste compute over-solving a rough local sketch. Close to <MathFormula tex="x^*" /> as{' '}
+                <MathFormula tex="\|g_k\| \to 0" />, the forcing term tightens automatically as{' '}
+                <MathFormula tex="\|g_k\|^{1/2}" />, unlocking superlinear convergence of order <MathFormula tex="1.5" />!
               </p>
             </>
           ),
@@ -634,7 +1157,7 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
             'Non-convex deep nets mix stochastic Hv noise with massive saddle proliferation and poorly scaled eigenvalues; deterministic SLAM / bundle adjustment features structured sparse PSD JᵀJ curvature where LM / Dogleg excels.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
@@ -676,11 +1199,34 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the bright dividing line in engineering practice: when objectives are deterministic sums of
-                squared geometric/physical residuals (SLAM, calibration, PDE inverse problems, trajectory optimization),
-                trust-region Newton / Levenberg–Marquardt outperforms first-order AdamW/GD by{' '}
-                <MathFormula tex="100\times\text{–}1000\times" />. When objectives are noisy trillion-token expectations,
-                Ch 8’s diagonal/spectral first-order optimizers win!
+                Newcomers often ask: <em>&ldquo;If trust-region Newton is so fast and saddle-proof, why does everyone
+                still train GPT-class neural networks with AdamW instead of Steihaug–CG?&rdquo;</em> The two cards above
+                give the exact engineering answer, and the deciding factor is <strong>noise versus structure</strong>.
+              </p>
+              <p>
+                In <strong>mini-batch deep learning</strong> (Card 1), you never measure the true Hessian{' '}
+                <MathFormula tex="H" />—you only see a noisy sample <MathFormula tex="H_{\mathcal{B}}" /> computed on
+                one mini-batch. A tiny negative curvature estimate <MathFormula tex="d^T H_{\mathcal{B}} d = -0.002" />{' '}
+                might be pure sampling variance, yet Steihaug–CG immediately aborts its Krylov solve and rides that
+                noisy direction straight to the trust-region wall! Worse, each outer step needs{' '}
+                <MathFormula tex="10\text{–}20" /> expensive <MathFormula tex="Hv" /> passes on the same batch—time
+                where AdamW could have consumed 20 fresh mini-batches of new data.
+              </p>
+              <p>
+                In <strong>deterministic geometry and physics</strong> (Card 2)—such as 3D SLAM / bundle adjustment,
+                camera calibration, or PDE inverse problems—there is zero mini-batch noise. Even better, the loss is a
+                sum of squared residuals <MathFormula tex="\frac{1}{2}\sum r_i(x)^2" />, so the{' '}
+                <strong>Gauss–Newton</strong> approximation <MathFormula tex="J^T J" /> (covered in Topic 7.2) is
+                automatically positive semidefinite and bipartite-sparse. Using a <strong>Schur complement</strong>{' '}
+                (block-eliminating the 3D landmark variables out of the linear system before solving for the camera
+                poses) shrinks the solve by <MathFormula tex="10\times" /> or more, letting LM/Dogleg crush AdamW by{' '}
+                <MathFormula tex="100\times\text{–}1000\times" />!
+              </p>
+              <p>
+                Finally, heed the pitfall callout about <strong>gauge freedom</strong>: in 3D SLAM, shifting and
+                rotating the entire world together leaves every camera reprojection identical, which creates 6 zero
+                eigenvalues in <MathFormula tex="J^T J" />. Pinning the first camera pose or keeping{' '}
+                <MathFormula tex="\lambda_{\min} \ge 10^{-8}" /> prevents your Cholesky solve from dividing by zero.
               </p>
             </>
           ),
@@ -726,9 +1272,24 @@ export const trustRegionAndSelfConcordantNewtonTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep the division of labor straight: <strong>Powell Dogleg</strong> needs <MathFormula tex="B_k \succ 0" />{' '}
-                and one solve <MathFormula tex="B_k^{-1}g_k" />; <strong>Steihaug–CG</strong> works for any symmetric{' '}
-                <MathFormula tex="B_k" /> (even indefinite!) with zero matrix factorizations.
+                <strong>Why Option A checks every box:</strong> A dense <MathFormula tex="500\text{k} \times 500\text{k}" />{' '}
+                matrix in FP64 would consume <MathFormula tex="2\text{ TB}" /> of RAM just to store—completely out of
+                reach. Steihaug–CG never builds <MathFormula tex="B_k" /> at all; it only evaluates{' '}
+                <MathFormula tex="B_k d" /> in <MathFormula tex="O(\text{nnz})" /> time. And because it starts at{' '}
+                <MathFormula tex="p_0 = 0" />, its very first step captures the Cauchy decrease guarantee, while its{' '}
+                <MathFormula tex="d_j^T B_k d_j \le 0" /> check turns dangerous negative eigenvalues into a free ride
+                straight to the leash boundary <MathFormula tex="\|p\|_2 = 0.50" />.
+              </p>
+              <p>
+                <strong>Why the three distractors fail:</strong> Option <strong>(b)</strong> (Powell&rsquo;s Dogleg)
+                breaks twice—first on RAM for a dense 500k Cholesky factorization, and second mathematically because
+                Cholesky crashes with a non-positive pivot the instant <MathFormula tex="B_k" /> has a negative
+                eigenvalue. Option <strong>(c)</strong> (unmodified CG) computes step size{' '}
+                <MathFormula tex="\alpha = (r^T r)/(d^T B d)" />; when <MathFormula tex="d^T B d \le 0" />, it either
+                divides by zero or sets <MathFormula tex="\alpha &lt; 0" />, stepping <em>uphill</em> to maximize the
+                local bowl along the saddle. Option <strong>(d)</strong> (tiny fixed <MathFormula tex="\Delta_k = 10^{-9}" />)
+                cripples the optimizer into crawling millions of microscopic steepest-descent steps with zero
+                curvature benefit.
               </p>
             </>
           ),

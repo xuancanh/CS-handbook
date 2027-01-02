@@ -387,11 +387,28 @@ export const zxCalculusTableausAndFtqcCompilersTopic: Topic = {
           title: 'Clifford Tableau (CHP / Stim): O(n²) Stabilizer Simulation & Verification',
           subtitle: 'Tracking 2n Pauli generators in a binary symplectic matrix instead of 2ⁿ statevector amplitudes',
           tag: 'Internals · Stabilizer Compilers',
-          fragments: 1,
+          fragments: 2,
           takeaway:
-            'Aaronson–Gottesman (CHP) and Gidney’s Stim represent n-qubit Clifford states as a 2n × (2n+1) binary tableau [X | Z | r], updating H/S/CX in O(n) bit-ops and simulating 1,000+ QEC qubits in milliseconds.',
+            'A stabilizer is a Pauli operator P fixing |ψ⟩ (P|ψ⟩ = +|ψ⟩); Aaronson–Gottesman (CHP) and Stim pack 2n Pauli generators into a 2n × (2n+1) binary tableau [X | Z | r] to simulate 1,000+ QEC qubits in milliseconds.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    On-Canvas Primer (Ahead of Ch 7 QEC): Stabilizers, Syndromes &amp; Pauli Frame
+                  </div>
+                  <div style={{ fontSize: '0.81rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    <strong>Stabilizer:</strong> A Pauli operator <MathFormula tex="P \in \{I,X,Y,Z\}^{\otimes n}" /> that
+                    leaves a state unchanged (<MathFormula tex="P|\psi\rangle = +|\psi\rangle" />). For example, Bell
+                    state <MathFormula tex="|\Phi^+\rangle" /> is uniquely pinned down by{' '}
+                    <MathFormula tex="+X_0X_1" /> and <MathFormula tex="+Z_0Z_1" />!{' '}
+                    <strong>Syndrome measurement:</strong> Measuring a stabilizer parity check via an ancilla qubit to
+                    detect <MathFormula tex="\pm 1" /> bit/phase errors <em>without</em> collapsing the data state.{' '}
+                    <strong>Pauli frame:</strong> Tracking known <MathFormula tex="X/Z" /> flips in classical software
+                    rather than firing extra physical correction gates.
+                  </div>
+                </div>
+              </Fragment>
               <StateTrace
                 title="2-Qubit Stabilizer Tableau [X₀ X₁ | Z₀ Z₁ | r] Trace: Preparing Bell State |Φ⁺⟩"
                 columns={['Generator Row', 'Binary Symplectic [X|Z|r]', 'Tableau Update']}
@@ -502,11 +519,20 @@ export const zxCalculusTableausAndFtqcCompilersTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With ZX-Calculus and Clifford tableaus clear, Section 6.2.2 puts the entire stack together: Lattice-Surgery{' '}
-              <MathFormula tex="T" />-factory compilation, 2024–2026 SOTA tools, and an end-to-end QAOA + Toffoli
-              compilation workflow + interactive lab.
-            </p>
+            <>
+              <p>
+                Notice the stark complexity contrast between Tasks (1) and (2): unrestricted ZX graph rewrites can
+                silently break <code>gflow</code>, turning circuit extraction into a <strong>#P-hard</strong> problem.
+                Keeping rewrites strictly <code>gflow</code>-preserving guarantees polynomial <MathFormula tex="O(n^3)" />{' '}
+                extraction via <MathFormula tex="\mathbb{F}_2" /> Gaussian elimination.
+              </p>
+              <p>
+                Meanwhile, Clifford circuits update a compact <MathFormula tex="2n \times (2n+1)" /> binary stabilizer
+                tableau in <MathFormula tex="O(n^2)" /> worst-case bit-ops per measurement, making 600-qubit syndrome
+                verification effortless in <code>Stim</code>. Section 6.2.2 now combines both into Lattice-Surgery{' '}
+                <MathFormula tex="T" />-factory compilation, 2024–2026 SOTA stacks, and an interactive lab.
+              </p>
+            </>
           ),
           terms: ['Generalized Flow (gflow)', 'Clifford Tableau (CHP / Stim)'],
         },
@@ -535,11 +561,25 @@ export const zxCalculusTableausAndFtqcCompilersTopic: Topic = {
           title: 'Lattice-Surgery T-Factory Compilation (Litinski Pauli-Based Computation)',
           subtitle: 'Eliminating logical CNOTs and SWAPs by commuting all Cliffords into a tableau frame and routing M_PP measurements',
           tag: 'Internals · FTQC Compilation',
-          fragments: 1,
+          fragments: 2,
           takeaway:
-            'In Fault-Tolerant Lattice Surgery, compilers commute all Clifford gates past T gates—reducing the entire program to sequential multi-qubit Pauli measurements M_PP fed by 15-to-1 T-factories across 2D ancilla corridors.',
+            'Lattice surgery merges and splits 2D error-corrected qubit patches along shared boundaries to perform multi-qubit Pauli parity measurements M_PP—executing non-Clifford T gates via 15-to-1 factories with zero logical SWAPs.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ padding: '0.55rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    On-Canvas Primer (Ahead of Ch 7): What Is Surface-Code Lattice Surgery?
+                  </div>
+                  <div style={{ fontSize: '0.81rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    In a 2D error-corrected processor (Chapter 7), each <em>logical qubit</em> lives on a square{' '}
+                    <MathFormula tex="d \times d" /> patch of physical qubits. <strong>Lattice surgery</strong> connects
+                    two or more logical patches temporarily via an ancilla routing bus between them, measures a joint
+                    Pauli parity (like <MathFormula tex="M_{Z_0 \otimes X_2}" />), and splits the patches back apart—replacing
+                    costly logical SWAPs with single-step boundary merges!
+                  </div>
+                </div>
+              </Fragment>
               <LatticeSurgeryPbcSvg />
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="invariant" title="How Litinski Compilation Transforms CNOT + T into PBC">
@@ -738,8 +778,14 @@ export const zxCalculusTableausAndFtqcCompilersTopic: Topic = {
             <>
               <p>
                 Notice the compounding return of running <strong>ZX / phase-gadget optimization before routing</strong>:
-                every CNOT eliminated at the logical layer is one less two-qubit dependency that SABRE would otherwise
-                have to route across the planar chip via 3-CNOT SWAPs!
+                comparing the three bars in the chart above, naive decomposition leaves <code>148</code> native CZ
+                gates; Qiskit O3 peephole + Rust SABRE cuts that by <code>43%</code> to <code>84</code> CZs; and running
+                PyZX / TKET phase-gadget fusion <em>first</em> shrinks it <code>61%</code> down to <code>58</code> CZs.
+              </p>
+              <p>
+                Every logical CNOT eliminated before routing is one fewer two-qubit dependency that SABRE would
+                otherwise expand into 3-CNOT SWAP chains on a sparse heavy-hex chip—cutting both gate infidelity and
+                circuit depth simultaneously.
               </p>
             </>
           ),
@@ -755,12 +801,29 @@ export const zxCalculusTableausAndFtqcCompilersTopic: Topic = {
             'SABRE lookahead cuts SWAP fidelity decay, ZX spider fusion collapses phase gadgets, Ross–Selinger hits ~3 log₂(1/ε) T gates, and Stim tracks n-qubit Cliffords in O(n²) bits.',
           visual: <QuantumCompilerZxLab />,
           notes: (
-            <p>
-              Explore all four compiler subsystems in the lab: swap between 1D Line, Heavy-Hex, and 2×3 Grid in Preset 1,
-              step through ZX spider fusion in Preset 2, compare Ross–Selinger vs. Solovay–Kitaev at{' '}
-              <MathFormula tex="\epsilon=10^{-8}" /> in Preset 3, and compare Stim tableau RAM against{' '}
-              <MathFormula tex="2^n" /> statevectors in Preset 4.
-            </p>
+            <>
+              <p>
+                Step through all four interactive presets to tie Chapter 6 together:
+              </p>
+              <ul>
+                <li>
+                  <strong>Preset 1 (SABRE Routing):</strong> Compare 1D Line, Heavy-Hex, and 2×3 Grid coupling maps to
+                  see how vertex degree directly controls SWAP amplification.
+                </li>
+                <li>
+                  <strong>Preset 2 (ZX Spider Fusion):</strong> Watch same-color spiders merge angles and opposite-color
+                  Hadamards swap Z ↔ X rules across rigid gate slices.
+                </li>
+                <li>
+                  <strong>Preset 3 (KAK vs. Ross–Selinger):</strong> Compare generic Solovay–Kitaev against optimal{' '}
+                  <MathFormula tex="3\log_2(1/\epsilon)" /> synthesis down to <MathFormula tex="\epsilon = 10^{-8}" />.
+                </li>
+                <li>
+                  <strong>Preset 4 (Stim Tableau RAM):</strong> Contrast polynomial <MathFormula tex="O(n^2)" /> binary
+                  stabilizer memory against the exponential <MathFormula tex="2^n" /> dense statevector wall.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['SABRE Routing', 'ZX-Calculus (Z/X Spiders)', 'Ross–Selinger (gridsynth)', 'Clifford Tableau (CHP / Stim)'],
         },
@@ -803,11 +866,20 @@ export const zxCalculusTableausAndFtqcCompilersTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Quantum Compilation, ZX-Calculus, and Software Stacks complete, Chapter 7 now dives into the
-              error-correcting physical layer that executes those compiled schedules reliably: decoherence (
-              <MathFormula tex="T_1, T_2" />), Surface Codes, qLDPC, and Magic-State Distillation!
-            </p>
+            <>
+              <p>
+                This diagnostic highlights the core Staff compiler principle: <strong>optimize at the highest
+                hardware-independent representation first</strong>. Running ZX / phase-gadget fusion and Clifford
+                simplification shrinks logical CNOT parity ladders (lowering NISQ SWAP inflation) <em>and</em> merges
+                adjacent rotations into Clifford multiples (lowering FTQC <MathFormula tex="T" />-count).
+              </p>
+              <p>
+                Only after logical reduction should the pipeline fork toward its physical backend: Rust SABRE +
+                crosstalk-aware scheduling for NISQ heavy-hex hardware, or Ross–Selinger + Litinski PBC lattice surgery
+                for fault-tolerant surface codes. Chapter 7 now dives directly into the physical noise, stabilizer
+                error correction, Surface Codes, qLDPC, and Magic-State Distillation layers underneath!
+              </p>
+            </>
           ),
           terms: ['Pauli-Based Computation (PBC)', 'PyZX / Stim', 'Quantinuum TKET'],
         },

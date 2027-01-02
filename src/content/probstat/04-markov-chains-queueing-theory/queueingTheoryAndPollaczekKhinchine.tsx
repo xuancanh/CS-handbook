@@ -287,10 +287,29 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through <strong>Panel A (left)</strong> of the diagram step by step: the blue staircase{' '}
+                <MathFormula tex="A(t)" /> counts total requests that have <em>arrived</em> by time{' '}
+                <MathFormula tex="t" />, and the teal staircase <MathFormula tex="D(t)" /> counts total requests that have{' '}
+                <em>finished</em>. Because the system starts empty and ends empty over the window{' '}
+                <MathFormula tex="[0, T]" />, both staircases finish at the same height <MathFormula tex="N" />.
+              </p>
+              <p>
+                Now look at the shaded region between <MathFormula tex="A(t)" /> and <MathFormula tex="D(t)" />. You can
+                measure that exact same area two ways: (1) slicing <strong>vertically</strong> adds up the in-flight
+                count <MathFormula tex="L(t) = A(t) - D(t)" /> at every instant (<MathFormula tex="\int_0^T L(t)\,dt" />),
+                and (2) slicing <strong>horizontally</strong> adds up each individual request’s total time inside the
+                system (<MathFormula tex="\sum_{i=1}^N W_i" />). Dividing both equal expressions by{' '}
+                <MathFormula tex="T" /> gives:
+              </p>
+              <p>
+                <MathFormula tex="\underbrace{\frac{1}{T}\int_0^T L(t)\,dt}_{L \text{ (avg in-flight)}} = \underbrace{\frac{N}{T}}_{\lambda \text{ (throughput)}} \times \underbrace{\frac{1}{N}\sum_{i=1}^N W_i}_{W \text{ (avg latency)}}" />
+              </p>
+              <p>
                 Proven rigorously by John D. C. Little in 1961, <MathFormula tex="L = \lambda W" /> is the conservation
-                of energy for computer systems. Beware the one condition that breaks naive estimates:{' '}
-                <strong>stationarity (no unbounded backlog)</strong> and measuring <MathFormula tex="\lambda" /> as the{' '}
-                <em>effective admitted</em> throughput when queues drop overflow traffic!
+                law for computer systems. Beware the two conditions that break naive estimates:{' '}
+                <strong>stationarity (no unbounded backlog)</strong>—if arrivals continuously outpace departures, the
+                queue never returns to empty—and measuring <MathFormula tex="\lambda" /> as the{' '}
+                <em>effective admitted</em> throughput whenever queues drop or shed overflow traffic!
               </p>
             </>
           ),
@@ -349,11 +368,30 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the <MathFormula tex="M/M/1" /> queue emerges from two concepts we already mastered:
-                Chapter 3’s Geometric distribution and Section 5.1’s detailed balance! Moreover, by Burke’s Theorem, the
-                departure stream of a stable <MathFormula tex="M/M/1" /> queue is also a Poisson(<MathFormula tex="\lambda" />)
-                process, making acyclic networks of <MathFormula tex="M/M/1" /> queues (Jackson networks) product-form
-                solvable!
+                Read the <strong>birth–death chain diagram</strong> above from left to right: state{' '}
+                <MathFormula tex="k" /> means exactly <MathFormula tex="k" /> jobs are inside the system (1 being served
+                plus <MathFormula tex="k - 1" /> waiting). Every right-pointing arrow jumps <MathFormula tex="k \to k+1" />{' '}
+                at Poisson arrival rate <MathFormula tex="\lambda" /> (jobs/sec), and every left-pointing arrow jumps{' '}
+                <MathFormula tex="k \to k-1" /> at Exponential completion rate <MathFormula tex="\mu" /> (jobs/sec).
+                The dimensionless ratio <MathFormula tex="\rho = \lambda / \mu" /> is the fraction of time the server is
+                busy (its <strong>utilization</strong>).
+              </p>
+              <p>
+                To solve for the steady-state probability <MathFormula tex="\pi_k" /> of finding{' '}
+                <MathFormula tex="k" /> jobs, cut between states <MathFormula tex="k-1" /> and <MathFormula tex="k" />:
+                in equilibrium, probability flow going right must equal flow going left, giving{' '}
+                <MathFormula tex="\pi_{k-1}\lambda = \pi_k\mu \implies \pi_k = \rho\,\pi_{k-1} = \pi_0\rho^k" />. As a
+                quick sanity check with <MathFormula tex="\lambda = 4\text{/s}, \mu = 5\text{/s}" /> (
+                <MathFormula tex="\rho = 0.80" />): the server is idle only <MathFormula tex="\pi_0 = 1 - 0.80 = 20\%" />{' '}
+                of the time, mean jobs <MathFormula tex="L = 0.80/0.20 = 4" />, and mean latency{' '}
+                <MathFormula tex="W = 4/4 = 1.0\text{ s}" /> (<MathFormula tex="5\times" /> the 0.2 s raw service time!).
+              </p>
+              <p>
+                Notice how cleanly the <MathFormula tex="M/M/1" /> queue unites two earlier ideas: the Geometric
+                distribution (ratio <MathFormula tex="\rho" />) and detailed balance between adjacent states! Moreover,
+                by Burke’s Theorem, the departure stream of a stable <MathFormula tex="M/M/1" /> queue is also a
+                Poisson(<MathFormula tex="\lambda" />) process, making acyclic networks of <MathFormula tex="M/M/1" />{' '}
+                queues (Jackson networks) product-form solvable!
               </p>
             </>
           ),
@@ -430,11 +468,21 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the trade-off when scaling horizontally: if you split <MathFormula tex="\lambda" /> across{' '}
+                Scan the bar chart above from top (<MathFormula tex="\rho = 0.20" />) to bottom (
+                <MathFormula tex="\rho = 0.99" />): the length of each bar shows the latency multiplier{' '}
+                <MathFormula tex="W / E[S] = 1/(1-\rho)" />, where <MathFormula tex="E[S] = 1/\mu" /> is the mean time a
+                job takes once it actually reaches the server (excluding waiting). Moving from{' '}
+                <MathFormula tex="\rho = 0.20 \to 0.50" /> costs only <MathFormula tex="0.75\,E[S]" /> of extra wait,
+                yet moving from <MathFormula tex="\rho = 0.95 \to 0.99" /> adds <MathFormula tex="80\,E[S]" /> of extra
+                wait for just 4% more throughput!
+              </p>
+              <p>
+                That same math governs horizontal scaling: if you split traffic <MathFormula tex="\lambda" /> across{' '}
                 <MathFormula tex="c" /> sticky-sharded workers (separate local queues), you pay{' '}
                 <MathFormula tex="c \times" /> worse queueing delay than a single shared <MathFormula tex="M/M/c" />{' '}
                 work-stealing or load-balanced pool—unless cache locality demands sharding. Even then,{' '}
-                <strong>Power-of-2 Choices</strong> recovers almost all of <MathFormula tex="M/M/c" />’s pooling win!
+                <strong>Power-of-2 Choices</strong> (probing two random queues and picking the shorter) recovers almost
+                all of <MathFormula tex="M/M/c" />’s pooling win without a central lock!
               </p>
             </>
           ),
@@ -560,13 +608,23 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does a random arrival see <MathFormula tex="E[R] = \frac{E[S^2]}{2E[S]}" />? Two effects combine:
-                first, by <strong>Poisson Arrivals See Time Averages (PASTA)</strong>, memoryless Poisson arrivals sample
-                the server uniformly over wall-clock time, hitting an interval of length <MathFormula tex="s" /> with
-                length-biased probability proportional to <MathFormula tex="s \cdot f_S(s)" /> (mean length{' '}
-                <MathFormula tex="\int s \cdot \frac{s f_S(s)}{E[S]} ds = \frac{E[S^2]}{E[S]}" />). Second, conditional on
-                hitting an interval of length <MathFormula tex="s" />, the arrival lands uniformly inside{' '}
-                <MathFormula tex="[0, s]" />, leaving average remaining time <MathFormula tex="s/2" />!
+                Trace the timeline diagram above carefully: most jobs are fast (5 ms), and only 10% are slow (55 ms),
+                giving an ordinary job-average service time of{' '}
+                <MathFormula tex="E[S] = 0.9(5) + 0.1(55) = 10\text{ ms}" />. However, the slow 55 ms jobs occupy{' '}
+                <MathFormula tex="5.5 / 10 = 55\%" /> of total <em>wall-clock time</em>! Because random arrivals land
+                uniformly on the clock axis rather than picking a job uniformly from a list, more than half of arriving
+                requests walk straight into a slow 55 ms job.
+              </p>
+              <p>
+                Two effects multiply to yield <MathFormula tex="E[R] = \frac{E[S^2]}{2E[S]}" />: first, by{' '}
+                <strong>Poisson Arrivals See Time Averages (PASTA)</strong>, memoryless Poisson arrivals sample the
+                server uniformly over wall-clock time, hitting an interval of length <MathFormula tex="s" /> with
+                length-biased probability proportional to <MathFormula tex="s \cdot f_S(s)" /> (whose mean is{' '}
+                <MathFormula tex="\int s \cdot \frac{s f_S(s)}{E[S]} ds = \frac{E[S^2]}{E[S]}" />). Second, conditional
+                on hitting an interval of length <MathFormula tex="s" />, the arrival lands uniformly inside{' '}
+                <MathFormula tex="[0, s]" />, leaving average remaining time <MathFormula tex="s/2" />. Plugging in{' '}
+                <MathFormula tex="E[S^2] = 0.9(5^2) + 0.1(55^2) = 325\text{ ms}^2" /> gives{' '}
+                <MathFormula tex="E[R] = 325 / 20 = 16.25\text{ ms}" />—longer than the entire mean service time!
               </p>
             </>
           ),
@@ -643,11 +701,22 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
           notes: (
             <>
               <p>
+                Read the 3-step derivation above by tracking what a single arriving "tagged" customer sees: first, the
+                average number of waiting jobs ahead of it (<MathFormula tex="L_q" />, each taking{' '}
+                <MathFormula tex="E[S]" />), plus the remaining work <MathFormula tex="E[R]" /> of the job currently
+                inside the server (which is busy with probability <MathFormula tex="\rho" />). Replacing{' '}
+                <MathFormula tex="L_q = \lambda W_q" /> and using <MathFormula tex="\lambda E[S] = \rho" /> turns the
+                equation self-referential, letting us isolate <MathFormula tex="W_q" /> and pull out the clean product
+                of <em>load factor</em> <MathFormula tex="\rho/(1-\rho)" /> times <em>variance factor</em>{' '}
+                <MathFormula tex="(1 + C_v^2)/2" />.
+              </p>
+              <p>
                 Remarkably, Pollaczek–Khinchine proves that <strong>only the first two moments</strong> (
-                <MathFormula tex="E[S]" /> and <MathFormula tex="\operatorname{Var}(S)" />, i.e., <MathFormula tex="C_v^2" />)
-                of the service distribution determine mean queue wait <MathFormula tex="W_q" /> and mean queue length{' '}
-                <MathFormula tex="L_q" /> under FCFS—higher moments (skewness, kurtosis) do not affect the mean, though
-                they do shape tail percentiles like <MathFormula tex="P_{99}" />!
+                <MathFormula tex="E[S]" /> and <MathFormula tex="\operatorname{Var}(S)" />, summarized by{' '}
+                <MathFormula tex="C_v^2 = \operatorname{Var}(S)/E[S]^2" />) of the service distribution determine mean
+                queue wait <MathFormula tex="W_q" /> and mean queue length <MathFormula tex="L_q" /> under First-Come,
+                First-Served (FCFS)—higher moments (skewness, kurtosis) do not affect the mean, though they do shape tail
+                percentiles like <MathFormula tex="P_{99}" />!
               </p>
               <Callout kind="production" title="Engineering Lever: Variance Reduction Is Free Capacity">
                 If you cut <MathFormula tex="C_v^2" /> from 9 down to 1 (for instance, by isolating heavy batch scans onto
@@ -745,9 +814,18 @@ print("M/G/1 (Cv2=6.0): sim=", round(sim_mg1_wait(0.8, 10.0, lambda: 130.0 if ra
           notes: (
             <>
               <p>
-                Notice line 11: <code>start = max(t_arr, t_free)</code> is Lindley’s equation in disguise! When the server
-                is already free (<code>t_arr &gt;= t_free</code>), wait is 0; otherwise, the job waits{' '}
-                <code>t_free - t_arr</code> behind whoever currently occupies the server and queue.
+                Follow the execution loop in <code>sim_mg1_wait</code> from top to bottom: each iteration simulates one
+                arriving request. Line 10 adds an Exponential inter-arrival gap (modeling Poisson arrivals at rate{' '}
+                <MathFormula tex="\lambda = \rho / E[S]" />). Line 11, <code>start = max(t_arr, t_free)</code>, is
+                <strong>Lindley’s recursion</strong> in disguise: if the server is already idle (
+                <code>t_arr &gt;= t_free</code>), the request starts immediately with zero wait; otherwise, it waits{' '}
+                <code>t_free - t_arr</code> behind every job already queued ahead of it.
+              </p>
+              <p>
+                Comparing the three print lines proves Pollaczek–Khinchine empirically across 100,000 requests: every
+                workload has the exact same load (<MathFormula tex="\rho = 0.80" />) and mean service time (
+                <MathFormula tex="E[S] = 10\text{ ms}" />), yet deterministic service yields ~20 ms wait, exponential
+                yields ~40 ms, and adding just 4% slow 130 ms GC pauses spikes wait <strong>7×</strong> to ~140 ms!
               </p>
             </>
           ),

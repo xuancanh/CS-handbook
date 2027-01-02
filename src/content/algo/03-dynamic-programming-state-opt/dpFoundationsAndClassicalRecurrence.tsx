@@ -8,6 +8,146 @@ import {
   MathFormula,
 } from '@/primitives';
 
+function FibonacciOverlapSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 218"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Naive recursive Fibonacci repeating fib(2) and fib(1) across 15 calls versus a 6-cell DP table solving each state once"
+    >
+      <defs>
+        <marker id="algo3-fib-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+        </marker>
+        <marker id="algo3-fib-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left: Naive recursive tree */}
+      <rect x="12" y="10" width="468" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="28" y="31" fontSize="11.5" fontWeight="700" fill="var(--danger)">
+        A. Naive Recursion: fib(5) Repeats the Same Work
+      </text>
+
+      {/* Level 0 */}
+      <rect x="210" y="42" width="72" height="24" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="246" y="58" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        fib(5)
+      </text>
+
+      {/* Edges L0 -> L1 */}
+      <line x1="226" y1="66" x2="158" y2="82" stroke="var(--danger)" strokeWidth="1.3" markerEnd="url(#algo3-fib-arr)" />
+      <line x1="266" y1="66" x2="334" y2="82" stroke="var(--danger)" strokeWidth="1.3" markerEnd="url(#algo3-fib-arr)" />
+
+      {/* Level 1 */}
+      <rect x="114" y="84" width="68" height="24" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="148" y="100" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        fib(4)
+      </text>
+      <rect x="310" y="84" width="68" height="24" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="344" y="100" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        fib(3)
+      </text>
+
+      {/* Edges L1 -> L2 */}
+      <line x1="130" y1="108" x2="96" y2="124" stroke="var(--danger)" strokeWidth="1.2" markerEnd="url(#algo3-fib-arr)" />
+      <line x1="166" y1="108" x2="196" y2="124" stroke="var(--danger)" strokeWidth="1.2" markerEnd="url(#algo3-fib-arr)" />
+      <line x1="326" y1="108" x2="296" y2="124" stroke="var(--danger)" strokeWidth="1.2" markerEnd="url(#algo3-fib-arr)" />
+      <line x1="362" y1="108" x2="394" y2="124" stroke="var(--danger)" strokeWidth="1.2" markerEnd="url(#algo3-fib-arr)" />
+
+      {/* Level 2 */}
+      <rect x="56" y="126" width="64" height="23" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="88" y="141" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        fib(3)
+      </text>
+      <rect x="168" y="126" width="64" height="23" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="200" y="141" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        fib(2)
+      </text>
+      <rect x="262" y="126" width="64" height="23" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="294" y="141" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        fib(2)
+      </text>
+      <rect x="368" y="126" width="64" height="23" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="400" y="141" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        fib(1)
+      </text>
+
+      {/* Level 3 under left fib(3) */}
+      <line x1="74" y1="149" x2="62" y2="164" stroke="var(--danger)" strokeWidth="1.1" markerEnd="url(#algo3-fib-arr)" />
+      <line x1="102" y1="149" x2="116" y2="164" stroke="var(--danger)" strokeWidth="1.1" markerEnd="url(#algo3-fib-arr)" />
+      <rect x="28" y="166" width="58" height="24" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="57" y="182" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        fib(2)
+      </text>
+      <rect x="94" y="166" width="58" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="123" y="182" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        fib(1)
+      </text>
+
+      {/* Summary pill */}
+      <rect x="168" y="166" width="296" height="24" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="316" y="182" textAnchor="middle" fontSize="9.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        fib(2) solved 3× · 15 calls total for n=5
+      </text>
+
+      {/* Right: Cached DP array */}
+      <rect x="496" y="10" width="332" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="512" y="31" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+        B. With a Table: Compute Each Once
+      </text>
+      <text x="512" y="49" fontSize="9.9" fill="var(--text-muted)">
+        Base cases first, then dp[i] = dp[i-1] + dp[i-2]
+      </text>
+
+      {[
+        { i: 0, v: 0, base: true },
+        { i: 1, v: 1, base: true },
+        { i: 2, v: 1, base: false },
+        { i: 3, v: 2, base: false },
+        { i: 4, v: 3, base: false },
+        { i: 5, v: 5, base: false },
+      ].map((cell, idx) => {
+        const cx = 512 + idx * 50;
+        return (
+          <g key={`fib-cell-${cell.i}`}>
+            <text x={cx + 22} y="75" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              [{cell.i}]
+            </text>
+            <rect
+              x={cx}
+              y="82"
+              width="44"
+              height="40"
+              rx="7"
+              fill={cell.base ? 'var(--accent-soft)' : cell.i === 5 ? 'var(--ok-soft)' : 'var(--bg-subtle)'}
+              stroke={cell.base ? 'var(--accent)' : cell.i === 5 ? 'var(--ok)' : 'var(--border-strong)'}
+              strokeWidth={cell.i === 5 ? 1.8 : 1.3}
+            />
+            <text x={cx + 22} y="107" textAnchor="middle" fontSize="13.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {cell.v}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Arrows showing dp[5] reading dp[3] and dp[4] */}
+      <path d="M 684 122 C 684 146, 784 146, 784 126" fill="none" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#algo3-fib-ok)" />
+      <path d="M 734 122 C 734 136, 774 136, 774 126" fill="none" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#algo3-fib-ok)" />
+      <text x="662" y="156" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        dp[5] reads dp[4]=3 and dp[3]=2 → 5
+      </text>
+
+      <rect x="512" y="166" width="300" height="24" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="662" y="182" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        6 unique states solved once: O(n) time!
+      </text>
+    </svg>
+  );
+}
+
 function DpSubproblemTreeVsDagSvg() {
   return (
     <svg
@@ -73,16 +213,16 @@ function DpSubproblemTreeVsDagSvg() {
       <line x1="608" y1="90" x2="546" y2="114" stroke="var(--ok)" strokeWidth="1.6" markerEnd="url(#algo3-dag-arr)" />
       <line x1="652" y1="90" x2="714" y2="114" stroke="var(--ok)" strokeWidth="1.6" markerEnd="url(#algo3-dag-arr)" />
 
-      <rect x="478" y="118" width="116" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="536" y="136" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="472" y="118" width="116" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="530" y="136" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         dp[3]
       </text>
-      <rect x="666" y="118" width="116" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="724" y="136" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="656" y="118" width="132" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="722" y="136" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         dp[2] (reused!)
       </text>
 
-      <line x1="594" y1="132" x2="660" y2="132" stroke="var(--ok)" strokeWidth="1.6" markerEnd="url(#algo3-dag-arr)" />
+      <line x1="588" y1="132" x2="650" y2="132" stroke="var(--ok)" strokeWidth="1.6" markerEnd="url(#algo3-dag-arr)" />
 
       <rect x="448" y="166" width="364" height="38" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="630" y="189" textAnchor="middle" fontSize="10.2" fontWeight="600" fill="var(--ok)">
@@ -142,6 +282,142 @@ function StateDagTopologicalSvg() {
   );
 }
 
+function KnapsackMiniTableSvg() {
+  const rows = [
+    { label: 'i=0 (none)', vals: [0, 0, 0, 0, 0, 0] },
+    { label: 'i=1 (2, $3)', vals: [0, 0, 3, 3, 3, 3] },
+    { label: 'i=2 (3, $4)', vals: [0, 0, 3, 4, 4, 7] },
+    { label: 'i=3 (4, $5)', vals: [0, 0, 3, 4, 5, 7] },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 212"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Small 0/1 Knapsack 2D table dp[i][w] for 3 items and capacity W=5 showing the decision at dp[2][5]"
+    >
+      <defs>
+        <marker id="algo3-ks2d-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left: 2D numeric table */}
+      <rect x="12" y="8" width="516" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="28" y="30" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        dp[i][w] = Best value using first i items, weight ≤ w
+      </text>
+
+      {/* Column headers */}
+      {[0, 1, 2, 3, 4, 5].map((w) => (
+        <text
+          key={`ks-w-${w}`}
+          x={169 + w * 62}
+          y="53"
+          textAnchor="middle"
+          fontSize="10.2"
+          fontWeight="700"
+          fontFamily="var(--font-mono)"
+          fill="var(--accent)"
+        >
+          w={w}
+        </text>
+      ))}
+
+      {/* Rows */}
+      {rows.map((row, i) => {
+        const ry = 62 + i * 33;
+        return (
+          <g key={`ks-r-${i}`}>
+            <text x="26" y={ry + 19} fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              {row.label}
+            </text>
+            {row.vals.map((val, w) => {
+              const cx = 142 + w * 62;
+              const isTarget = i === 2 && w === 5;
+              const isSkipPred = i === 1 && w === 5;
+              const isTakePred = i === 1 && w === 2;
+              return (
+                <g key={`ks-c-${i}-${w}`}>
+                  <rect
+                    x={cx}
+                    y={ry}
+                    width="54"
+                    height="27"
+                    rx="5"
+                    fill={
+                      isTarget
+                        ? 'var(--ok-soft)'
+                        : isTakePred
+                        ? 'var(--accent-soft)'
+                        : isSkipPred
+                        ? 'var(--warn-soft)'
+                        : 'var(--bg-subtle)'
+                    }
+                    stroke={
+                      isTarget
+                        ? 'var(--ok)'
+                        : isTakePred
+                        ? 'var(--accent)'
+                        : isSkipPred
+                        ? 'var(--warn)'
+                        : 'var(--border-strong)'
+                    }
+                    strokeWidth={isTarget || isTakePred || isSkipPred ? 1.8 : 1}
+                  />
+                  <text
+                    x={cx + 27}
+                    y={ry + 18}
+                    textAnchor="middle"
+                    fontSize="11.5"
+                    fontWeight="700"
+                    fontFamily="var(--font-mono)"
+                    fill="var(--text)"
+                  >
+                    {val}
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+
+      {/* Arrows into dp[2][5] */}
+      <line x1="320" y1="109" x2="450" y2="140" stroke="var(--ok)" strokeWidth="1.5" strokeDasharray="3 2" markerEnd="url(#algo3-ks2d-arr)" />
+      <line x1="479" y1="122" x2="479" y2="127" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#algo3-ks2d-arr)" />
+
+      {/* Right: Explanation card */}
+      <rect x="544" y="8" width="284" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.5" />
+      <text x="562" y="32" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        Choice at Cell dp[2][5]
+      </text>
+      <text x="562" y="56" fontSize="10" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Skip item 2: dp[1][5] = 3
+      </text>
+      <text x="562" y="78" fontSize="10" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Take item 2: dp[1][5-3]+4 = 7
+      </text>
+      <text x="562" y="100" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Winner: max(3, 7) = 7
+      </text>
+
+      <line x1="562" y1="118" x2="810" y2="118" stroke="var(--border)" strokeWidth="1" />
+
+      <text x="562" y="139" fontSize="10.2" fontWeight="700" fill="var(--text)">
+        Why 1D Scans Backward (5 → 3)
+      </text>
+      <text x="562" y="160" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        dp[5] needs OLD dp[2] (row 1).
+      </text>
+      <text x="562" y="178" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Updating 5→3 keeps dp[2] untouched!
+      </text>
+    </svg>
+  );
+}
+
 function EditDistanceGridSvg() {
   return (
     <svg
@@ -162,58 +438,58 @@ function EditDistanceGridSvg() {
       </text>
 
       {/* Predecessor cells */}
-      <rect x="74" y="48" width="170" height="50" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="159" y="70" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="64" y="48" width="170" height="50" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="149" y="70" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         dp[i-1][j-1]
       </text>
-      <text x="159" y="88" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="149" y="88" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--ok)">
         Match (+0) / Sub (+1)
       </text>
 
-      <rect x="330" y="48" width="170" height="50" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="415" y="70" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="316" y="48" width="170" height="50" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="401" y="70" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         dp[i-1][j]
       </text>
-      <text x="415" y="88" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="401" y="88" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         Delete A[i] (+1)
       </text>
 
-      <rect x="74" y="132" width="170" height="50" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="159" y="154" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="64" y="132" width="170" height="50" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="149" y="154" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         dp[i][j-1]
       </text>
-      <text x="159" y="172" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="149" y="172" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--teal)">
         Insert B[j] (+1)
       </text>
 
-      <rect x="330" y="132" width="170" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
-      <text x="415" y="154" textAnchor="middle" fontSize="11.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="316" y="132" width="170" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
+      <text x="401" y="154" textAnchor="middle" fontSize="11.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         dp[i][j]
       </text>
-      <text x="415" y="172" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="401" y="172" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--accent)">
         Current prefix state
       </text>
 
       {/* Stencil arrows */}
-      <line x1="244" y1="86" x2="326" y2="140" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo3-ed-arr)" />
-      <line x1="415" y1="98" x2="415" y2="126" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo3-ed-arr)" />
-      <line x1="244" y1="157" x2="324" y2="157" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo3-ed-arr)" />
+      <line x1="234" y1="86" x2="312" y2="140" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo3-ed-arr)" />
+      <line x1="401" y1="98" x2="401" y2="126" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo3-ed-arr)" />
+      <line x1="234" y1="157" x2="310" y2="157" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo3-ed-arr)" />
 
       {/* Right summary card */}
-      <rect x="536" y="48" width="272" height="134" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="552" y="72" fontSize="11" fontWeight="700" fill="var(--text)">
+      <rect x="520" y="48" width="292" height="134" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="536" y="72" fontSize="11" fontWeight="700" fill="var(--text)">
         Score-Only vs. Full Traceback
       </text>
-      <text x="552" y="96" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="536" y="96" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         • Full matrix: O(nm) time, O(nm) RAM
       </text>
-      <text x="552" y="118" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="536" y="118" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         • 2-row buffer: O(min(n,m)) score only
       </text>
-      <text x="552" y="140" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="536" y="140" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--ok)">
         • Hirschberg: O(nm) time, O(min(n,m))
       </text>
-      <text x="552" y="158" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="536" y="158" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--ok)">
           RAM WITH full optimal alignment!
       </text>
     </svg>
@@ -234,7 +510,7 @@ export const dpFoundationsTopic: Topic = {
       title: 'Optimal Substructure, Overlap & DAG Shortest/Longest Paths',
       depth: 'concept',
       summary:
-        'Separate Dynamic Programming from Divide-and-Conquer, verify optimal substructure against cyclic failures, and unify memoization with topological DAG relaxation.',
+        'Start from a zero-jargon Fibonacci example, separate Dynamic Programming from Divide-and-Conquer, verify optimal substructure against cyclic failures, and unify memoization with topological DAG relaxation.',
       prerequisites: ['Chapter 2 (algo-01-amortized)', 'Chapter 1 (DAGs)'],
       terms: [
         'Optimal Substructure',
@@ -243,6 +519,65 @@ export const dpFoundationsTopic: Topic = {
         'Memoization vs. Tabulation',
       ],
       slides: [
+        {
+          id: 'dp-zero-jargon-primer',
+          title: 'What Is Dynamic Programming? Never Solve the Same Subproblem Twice',
+          subtitle: 'From naive recursive Fibonacci to a plain-English glossary of every DP building block',
+          tag: 'Primer · Zero-Jargon Opening',
+          fragments: 0,
+          takeaway:
+            'Dynamic Programming is simply careful bookkeeping: define a compact subproblem state, write its base cases and recurrence, and store each answer once so overlapping calls never repeat.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <FibonacciOverlapSvg />
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Core Recipe (What You Write)</div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                    <strong>State:</strong> the small label naming a subproblem (e.g., <code>dp[i]</code> = the{' '}
+                    <em>i</em>-th Fibonacci number).<br />
+                    <strong>Base Case:</strong> trivial starting answers (<code>dp[0]=0, dp[1]=1</code>).<br />
+                    <strong>Transition:</strong> the rule combining smaller states into larger ones (
+                    <code>dp[i] = dp[i-1] + dp[i-2]</code>).
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Key Terms (How &amp; Why It Works)</div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
+                    <strong>Optimal Substructure:</strong> best whole answer uses best piece answers.<br />
+                    <strong>Overlapping Subproblems:</strong> recursion repeats identical states.<br />
+                    <strong>Memoization (Top-Down) vs. Tabulation (Bottom-Up):</strong> recursion plus cache vs.
+                    looping a table in <strong>DAG topological order</strong> (dependencies first).
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose you compute <code>fib(5)</code> with the plain textbook recursion{' '}
+                <code>fib(n) = fib(n-1) + fib(n-2)</code>. Follow the red tree on the left: to answer one small
+                question, the function asks for <code>fib(3)</code> twice, <code>fib(2)</code> three separate times,
+                and <code>fib(1)</code> five times—15 calls total, and for <code>n = 50</code> it explodes past a
+                quadrillion steps.
+              </p>
+              <p>
+                Dynamic Programming fixes that waste with one simple rule: write each subproblem’s answer down the
+                first time you compute it, and look it up forever after. On the right, a six-slot array solves{' '}
+                <code>dp[0]</code> through <code>dp[5]</code> exactly once, collapsing exponential work into a straight
+                linear pass.
+              </p>
+              <p>
+                Read the two glossary boxes before moving on. You can implement that same bookkeeping either top-down
+                by caching recursive calls (memoization) or bottom-up by filling an array in dependency order
+                (tabulation). Next, we turn that intuition into the two formal tests that tell you when DP actually
+                works.
+              </p>
+            </>
+          ),
+          terms: ['Optimal Substructure', 'Overlapping Subproblems', 'Memoization vs. Tabulation'],
+        },
         {
           id: 'dp-axioms-substructure-overlap',
           title: 'When Dynamic Programming (DP) Applies: Substructure vs. Overlap',
@@ -256,7 +591,7 @@ export const dpFoundationsTopic: Topic = {
               <DpSubproblemTreeVsDagSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Optimal Substructure (Correctness)</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       An optimal global solution must contain optimal solutions to its subproblems, with{' '}
@@ -267,7 +602,7 @@ export const dpFoundationsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Overlapping Subproblems (Efficiency)</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       Recursive expansion hits the exact same state repeatedly. Caching each state in a table converts
@@ -283,24 +618,23 @@ export const dpFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Coined by Richard Bellman (1957), <strong>Dynamic Programming (DP)</strong> turns sequential decision
-                problems into recursive Bellman equations over a compact state space.
+                Coined by Richard Bellman (1957), Dynamic Programming succeeds only when two separate conditions hold
+                at the same time. Optimal substructure guarantees correctness, while overlapping subproblems deliver
+                the speedup. Compare Panels A and B above: MergeSort splits an array into completely disjoint halves,
+                so it satisfies optimal substructure yet gains nothing from caching.
               </p>
               <p>
-                Two tests prevent invalid or pointless DP formulations:
+                By contrast, Panel B merges repeated calls to <code>dp[2]</code> into a single shared node, turning
+                an exponential tree into a compact graph. Whenever you suspect optimal substructure might fail, ask
+                whether picking the best prefix restricts which choices remain legal in the suffix. In Longest Simple
+                Path on a graph with cycles, visiting vertex <MathFormula tex="x" /> early forbids visiting it again
+                later, breaking independence unless the visited set becomes part of the state.
               </p>
-              <ul>
-                <li>
-                  <strong>Independent Subproblems:</strong> In Longest Simple Path on a graph with cycles, choosing
-                  a prefix <MathFormula tex="u \leadsto v" /> consumes vertices that the suffix{' '}
-                  <MathFormula tex="v \leadsto t" /> can no longer visit—unless you encode the visited set inside the
-                  state (which explodes to <MathFormula tex="O(n \cdot 2^n)" /> bitmask DP).
-                </li>
-                <li>
-                  <strong>Overlap vs. Disjoint D&amp;C:</strong> MergeSort has optimal substructure, yet zero subproblem
-                  overlap, so memoizing MergeSort wastes memory without saving work.
-                </li>
-              </ul>
+              <p>
+                Checking both properties up front saves hours of debugging wrong recurrences. Once you know the state
+                captures every constraint that matters, the transition graph automatically takes a clean geometric
+                shape—a Directed Acyclic Graph—which we examine next.
+              </p>
               <Callout kind="invariant" title="Markov State Principle">
                 Your DP state tuple must capture every past decision that constrains future transitions—nothing more,
                 nothing less. Extra history bloats space; missing history breaks optimal substructure.
@@ -360,10 +694,21 @@ export const dpFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Viewing DP as a <strong>Directed Acyclic Graph (DAG)</strong> immediately explains both runtime bounds
-                and implementation trade-offs. Each vertex does work proportional to its in-degree (pull DP) or
-                out-degree (push DP), so total runtime is{' '}
-                <MathFormula tex="\Theta(|V| + |E|)" />.
+                Every valid dynamic program secretly defines a Directed Acyclic Graph where each state is a vertex and
+                each dependency is a directed arrow. In the diagram above, every arrow points strictly left to right:
+                that guarantees no circular dependency exists, so base case <code>v0</code> settles first, then{' '}
+                <code>v1</code>, then <code>v2</code>, and finally <code>v3</code>.
+              </p>
+              <p>
+                Seeing DP as a DAG makes runtime analysis effortless. Each vertex is evaluated once and each transition
+                edge is inspected once, yielding <MathFormula tex="\Theta(|V| + |E|)" /> total work regardless of
+                whether you pull answers from predecessors or push updates forward to successors.
+              </p>
+              <p>
+                This view also clarifies when to pick top-down versus bottom-up code. Top-down DFS memoization shines
+                when only a tiny fraction of states are reachable, because it skips dead regions automatically.
+                Bottom-up tabulation wins when almost every state matters, because flat loops stay cache-friendly,
+                avoid stack overflows, and let us discard old rows in memory.
               </p>
               <Callout kind="production" title="Cache Locality & Stack Safety">
                 In C++/Rust systems code, bottom-up tabulation over contiguous arrays eliminates call-stack overflow
@@ -422,8 +767,9 @@ export const dpFoundationsTopic: Topic = {
           ),
           notes: (
             <p>
-              Option A identifies the exact failure mode: state insufficiency. Adding a bitmask of visited vertices
-              restores the Markov property at exponential <MathFormula tex="O(n^2 2^n)" /> cost (Section 4.2.1).
+              Test the Markov State Principle on a graph with a cycle. If your DP only remembers the current vertex{' '}
+              <code>v</code>, ask yourself what hidden information from the prefix would stop the suffix from reusing
+              an already-visited node. Compare that against an acyclic graph before choosing your answer.
             </p>
           ),
         },
@@ -435,7 +781,7 @@ export const dpFoundationsTopic: Topic = {
       title: '0/1 Knapsack, LCS, Edit Distance & Hirschberg Linear Space',
       depth: 'mechanism',
       summary:
-        'Compress 2D 0/1 Knapsack into a 1D reverse-scanned rolling array, align sequences via LCS and Levenshtein Edit Distance, and recover full alignments in O(min(n, m)) space with Hirschberg.',
+        'Start from a concrete 2D Knapsack table, compress it into a 1D reverse-scanned rolling array, align sequences via LCS and Levenshtein Edit Distance, and recover full alignments in O(min(n, m)) space with Hirschberg.',
       prerequisites: ['Section 4.1.1 (Optimal Substructure & State DAGs)'],
       terms: [
         '0/1 Knapsack',
@@ -445,6 +791,52 @@ export const dpFoundationsTopic: Topic = {
         "Hirschberg's Algorithm",
       ],
       slides: [
+        {
+          id: 'knapsack-intuition-table',
+          title: '0/1 Knapsack Intuition: Reading a 2D Table Before Compressing It',
+          subtitle: 'Define dp[i][w] on 3 concrete items and see why every row only reads smaller capacities from the row above',
+          tag: 'Primer · 2D Table Walkthrough',
+          fragments: 0,
+          takeaway:
+            'In 0/1 Knapsack, dp[i][w] is the best total value using the first i items with weight at most w; each cell compares skipping item i against taking it from row i−1 at capacity w − wt[i].',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <KnapsackMiniTableSvg />
+              <div className="panel-box">
+                <div className="panel-box-title">Formal Recurrence in Plain English</div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  For each item <MathFormula tex="i" /> with weight <MathFormula tex="wt[i]" /> and value{' '}
+                  <MathFormula tex="val[i]" />, either <strong>skip</strong> it (value{' '}
+                  <MathFormula tex="\mathrm{dp}[i-1][w]" />) or, if <MathFormula tex="w \ge wt[i]" />,{' '}
+                  <strong>take</strong> it once (value{' '}
+                  <MathFormula tex="\mathrm{dp}[i-1][w - wt[i]] + val[i]" />), keeping whichever is larger.
+                </p>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before compressing anything into a clever one-dimensional loop, anchor the exact meaning of every
+                cell. Here we have three indivisible items—weight 2 worth $3, weight 3 worth $4, and weight 4 worth
+                $5—and a backpack holding at most <MathFormula tex="W = 5" />. Row <code>i</code> records the best
+                haul possible using only the first <code>i</code> items for each budget <code>w</code> from 0 to 5.
+              </p>
+              <p>
+                Look closely at the green cell <code>dp[2][5] = 7</code>. Item 2 weighs 3 and pays $4. If we skip it,
+                we inherit <code>dp[1][5] = 3</code> directly above. If we pack it, we spend 3 units of capacity,
+                leaving budget 2, so we add $4 to <code>dp[1][2] = 3</code> and earn 7. Notice both arrows originate
+                from row <code>i = 1</code>, never from row <code>i = 2</code> itself.
+              </p>
+              <p>
+                That single observation unlocks the rolling-array trick on the next slide. If we keep only one array{' '}
+                <code>dp[0..5]</code> and overwrite it from right to left (<code>w = 5</code> down to 3), then when we
+                compute <code>dp[5]</code>, slot <code>dp[2]</code> still holds its untouched value from row 1.
+              </p>
+            </>
+          ),
+          terms: ['0/1 Knapsack', 'Rolling Array Optimization'],
+        },
         {
           id: 'knapsack-01-rolling-array',
           title: '0/1 Knapsack: 2D Table to Reverse-Loop 1D Rolling Array',
@@ -498,10 +890,22 @@ export const dpFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that 0/1 Knapsack runs in <MathFormula tex="O(nW)" /> time—which is{' '}
-                <strong>pseudo-polynomial</strong>, not polynomial in the bit-length of <MathFormula tex="W" />{' '}
-                (<MathFormula tex="\log_2 W" /> bits). If <MathFormula tex="W = 10^9" /> and values are small, flip the
-                state to <code>min_weight[value]</code> instead!
+                Walk through the C implementation line by line with our 3-item example fresh in mind. Line 2 sets up
+                row 0—zero value when no items are considered. For each new item <code>i</code>, the inner loop on
+                line 6 sweeps <code>w</code> strictly downward from <code>W</code> to <code>wt[i]</code>, reading only
+                smaller indices to the left that have not yet been touched during iteration <code>i</code>.
+              </p>
+              <p>
+                Flipping that single loop condition to run upward silently solves a completely different problem:
+                Unbounded Knapsack, where every item has infinite copies. Once you write <code>dp[wt[i]]</code>, later
+                capacities like <code>2 * wt[i]</code> immediately see that updated entry and pack the same item a
+                second time.
+              </p>
+              <p>
+                Also watch the complexity label: <MathFormula tex="O(nW)" /> is pseudo-polynomial because it scales
+                with the numeric magnitude of <MathFormula tex="W" />, not its bit-length{' '}
+                <MathFormula tex="\log_2 W" />. When <MathFormula tex="W" /> reaches <MathFormula tex="10^9" /> but
+                item values stay small, swap the state to track minimum weight per achievable value instead.
               </p>
               <Callout kind="pitfall" title="Space Compression Forfeits Direct Traceback">
                 Collapsing the 2D table to 1D drops memory from <MathFormula tex="O(nW)" /> to{' '}
@@ -531,9 +935,19 @@ export const dpFoundationsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <EditDistanceGridSvg />
+              <div className="panel-box">
+                <div className="panel-box-title">State Definition &amp; Tiny Worked Example: &quot;CAT&quot; → &quot;CUT&quot;</div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>dp[i][j]</strong> compares prefix <code>A[1..i]</code> against prefix <code>B[1..j]</code>.
+                  Border row/col start at <code>0,1,2,3</code> (pure deletes or inserts). At <code>(1,1)</code>,{' '}
+                  <code>C==C</code> matches diagonally (<strong>Edit=0, LCS=1</strong>). At <code>(2,2)</code>,{' '}
+                  <code>A≠U</code> takes substitute cost +1 (<strong>Edit=1, LCS=1</strong>). At <code>(3,3)</code>,{' '}
+                  <code>T==T</code> carries diagonally (<strong>Edit=1, LCS=2</strong> = <code>&quot;CT&quot;</code>).
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. LCS vs. Levenshtein Recurrence</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       For prefixes <MathFormula tex="A[1..i], B[1..j]" />: <strong>LCS</strong> takes{' '}
@@ -545,7 +959,7 @@ export const dpFoundationsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Memory Bottleneck on Long Sequences</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Aligning two <MathFormula tex="10^5" />-character files or genomes in a full{' '}
@@ -561,9 +975,23 @@ export const dpFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Wagner &amp; Fischer (1974) formalized the <MathFormula tex="O(nm)" /> dynamic program for Levenshtein
-                (1966) Edit Distance. Note the dual relationship when substitution is disallowed (only insert/delete,
-                each cost 1): <MathFormula tex="\text{Edit}_{\text{indel}}(A, B) = n + m - 2 \cdot \text{LCS}(A, B)" />.
+                Two classic string problems share the exact same three-neighbor grid stencil shown above. Every cell{' '}
+                <code>dp[i][j]</code> answers a question purely about the first <code>i</code> characters of string{' '}
+                <code>A</code> and the first <code>j</code> characters of string <code>B</code>. Stepping right
+                inserts a character from <code>B</code>, stepping down deletes a character from <code>A</code>, and
+                stepping diagonally pairs <code>A[i]</code> with <code>B[j]</code> directly.
+              </p>
+              <p>
+                Trace <code>&quot;CAT&quot;</code> to <code>&quot;CUT&quot;</code> to feel how both recurrences behave.
+                Matching letters give free diagonal progress for Edit Distance (+0) and score +1 for LCS. When
+                substitutions are disallowed—meaning only insertions and deletions of cost 1 are allowed—the two
+                metrics lock together via{' '}
+                <MathFormula tex="\text{Edit}_{\text{indel}}(A, B) = n + m - 2 \cdot \text{LCS}(A, B)" />.
+              </p>
+              <p>
+                Because each row depends only on itself and the previous row, computing the scalar score needs just two
+                short 1D arrays. Recovering the actual edit script without holding the full 40 GiB matrix brings us
+                straight to Hirschberg’s clever midpoint trick.
               </p>
               <Callout kind="invariant" title="Loop Over Shorter String for Rolling Rows">
                 Always orient the inner column dimension to <MathFormula tex="\min(n, m)" /> (swapping{' '}
@@ -622,9 +1050,23 @@ export const dpFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Dan Hirschberg (1975) solved a striking paradox: you can reconstruct the exact optimal alignment path—not
-                just its scalar cost—using only <MathFormula tex="O(\min(n, m))" /> words of memory, without blowing up
-                the <MathFormula tex="O(nm)" /> asymptotic runtime.
+                Two-row rolling arrays seemed to force an unhappy choice: save memory and lose the alignment path, or
+                keep the whole grid and blow out RAM. Dan Hirschberg (1975) eliminated that trade-off with a geometric
+                insight: any path from the top-left corner <code>(0, 0)</code> to the bottom-right corner{' '}
+                <code>(n, m)</code> has to cross the middle row <code>mid = n / 2</code> at some column{' '}
+                <code>k*</code>.
+              </p>
+              <p>
+                To discover <code>k*</code>, we run one score-only 1D sweep down the top half to measure the cost from{' '}
+                <code>(0, 0)</code> to every <code>(mid, k)</code>, then a reversed 1D sweep up the bottom half to
+                measure the cost from <code>(mid, k)</code> to <code>(n, m)</code>. Adding the two vectors finds the
+                winning crossing point in <MathFormula tex="O(m)" /> space without storing a single interior cell.
+              </p>
+              <p>
+                Once <code>k*</code> is known, we recurse on the top-left rectangle and bottom-right rectangle
+                independently. Because their widths still add up to <code>m</code> while their height halves, total
+                area across recursion levels forms <MathFormula tex="nm(1 + 1/2 + 1/4 + \dots) = 2nm" />—no extra log
+                factor at all!
               </p>
               <Callout kind="production" title="Base Cases & Cache Reuse">
                 When <MathFormula tex="n \le 1" /> or <MathFormula tex="m \le 1" />, emit the trivial alignment directly
@@ -683,9 +1125,9 @@ export const dpFoundationsTopic: Topic = {
           ),
           notes: (
             <p>
-              Always double-check rolling-array direction whenever <code>dp[j]</code> reads from smaller{' '}
-              <code>j - delta</code>: reverse iteration preserves prior-row reads, while forward iteration reads
-              current-row updates.
+              Trace a tiny capacity step first: when updating <code>dp[2 * wt[i]]</code> during an upward loop, check
+              whether <code>dp[wt[i]]</code> still reflects the previous row or the current item. For Hirschberg, add
+              up the rectangle areas across consecutive recursion depths rather than multiplying by depth.
             </p>
           ),
         },

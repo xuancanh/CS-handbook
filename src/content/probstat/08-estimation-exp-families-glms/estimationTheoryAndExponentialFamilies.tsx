@@ -452,6 +452,18 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk across the two panels of the diagram above from left to right. Think of an <strong>estimator</strong>{' '}
+                <MathFormula tex="\hat{\theta}" /> as any recipe turning <MathFormula tex="n" /> observations into a
+                single guess for an unknown population parameter <MathFormula tex="\theta" /> (here, the center). On{' '}
+                <strong>thin-tailed Gaussian data (left panel)</strong>, both the sample mean{' '}
+                <MathFormula tex="\bar{X}" /> and sample median shrink toward the truth at rate{' '}
+                <MathFormula tex="1/\sqrt{n}" />, with the mean winning by variance ratio{' '}
+                <MathFormula tex="\pi/2 \approx 1.57\times" />. On <strong>heavy-tailed Cauchy data (right panel)</strong>,
+                rare extreme outliers arrive frequently enough that averaging them keeps <MathFormula tex="\bar{X}_n" />{' '}
+                just as wild at <MathFormula tex="n = 1{,}000{,}000" /> as at <MathFormula tex="n = 1" />—while the median
+                calmly ignores extreme tails and converges cleanly!
+              </p>
+              <p>
                 Notice the first-principles lesson: <strong>no single location estimator dominates everywhere</strong>.
                 The sample mean weights extreme values linearly, which harvests maximum precision under Gaussian tails
                 but lets a single <MathFormula tex="10^4" />-ms network stall hijack an entire latency average.
@@ -502,7 +514,7 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
                       2. Why Exact χ², t, F Matter for Small n
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -894,7 +906,10 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
                 Think of <strong>Fisher Information</strong> <MathFormula tex="\mathcal{I}(\theta)" /> as the curvature
                 of the log-likelihood bowl at the truth: a steep, narrow peak gives huge <MathFormula tex="\mathcal{I}(\theta)" />{' '}
                 and tiny variance <MathFormula tex="1/\mathcal{I}(\theta)" />; a flat plateau gives tiny{' '}
-                <MathFormula tex="\mathcal{I}(\theta)" /> and huge uncertainty!
+                <MathFormula tex="\mathcal{I}(\theta)" /> and huge uncertainty! Inline reminder of the{' '}
+                <strong>Cauchy–Schwarz inequality</strong> used in Step 4: for any two random variables{' '}
+                <MathFormula tex="A, B" />, <MathFormula tex="\mathrm{Cov}(A, B)^2 \le \mathrm{Var}(A)\,\mathrm{Var}(B)" />{' '}
+                (equivalently, correlation <MathFormula tex="\rho(A,B) \in [-1, 1]" />).
               </p>
               <Callout kind="invariant" title="CRLB Regularity Pitfall: Uniform(0, θ)">
                 The CRLB requires the support of <MathFormula tex="X" /> <em>not</em> to depend on{' '}
@@ -960,6 +975,19 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
           notes: (
             <>
               <p>
+                Read <strong>Panel A (left)</strong> of the diagram above geometrically on the concave log-likelihood
+                curve <MathFormula tex="\ell(\theta)" />: testing whether null hypothesis <MathFormula tex="\theta_0" />{' '}
+                matches the MLE peak <MathFormula tex="\hat{\theta}" /> can be measured three ways—<strong>vertically</strong>{' '}
+                by drop in log-likelihood (<strong>Wilks LRT</strong>, green bar), <strong>horizontally</strong> by
+                scaled distance along the axis (<strong>Wald</strong>, blue bar), or by the <strong>slope</strong> at{' '}
+                <MathFormula tex="\theta_0" /> alone (<strong>Rao Score</strong>, purple tangent line). All three share
+                the same asymptotic <MathFormula tex="\chi^2_r" /> null distribution!
+              </p>
+              <p>
+                Now read <strong>Panel B (right)</strong> and note the quick matrix-order notation:{' '}
+                <MathFormula tex="A \succeq 0" /> means symmetric matrix <MathFormula tex="A" /> is positive semidefinite
+                (<MathFormula tex="v^\top A v \ge 0" /> for every vector <MathFormula tex="v" />), which guarantees every
+                coordinate’s variance <MathFormula tex="\mathrm{Var}(\tilde{\beta}_j) \ge \mathrm{Var}(\hat{\beta}_{\text{OLS},j})" />.
                 Memorize two key distinctions about the <strong>Gauss–Markov Theorem</strong>: (1) it does{' '}
                 <strong>not</strong> require Gaussian noise—any zero-mean, uncorrelated, constant-variance noise suffices;
                 (2) OLS is only optimal among <em>linear unbiased</em> estimators. If errors are Laplace or Cauchy,

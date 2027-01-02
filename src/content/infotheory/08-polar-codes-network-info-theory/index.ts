@@ -9,7 +9,7 @@ export const infoModule08PolarNetworkIt: Module = {
   subtitle:
     'Arıkan 2×2 channel polarization (W⁻, W⁺) & Bhattacharyya bounds, Successive Cancellation (SC) & CRC-Aided SC-List (CA-SCL) decoding, 5G NR rate matching, finite-blocklength Polar vs. LDPC latency, Slepian–Wolf distributed coding, Wyner–Ziv side-info rate, MAC capacity pentagon & SIC, Broadcast/Relay Cut-Set bounds, Costa’s Dirty-Paper Coding, 2024–2026 6G PACE Polar & Wyner–Ziv ML compression, plus PolarNetworkItLab.',
   prerequisites:
-    'Chapters 2, 3 & 6 (infotheory-01-entropy: Mutual Information & Chain Rules; infotheory-07-types-sanov-info-geometry: Method of Types & Hypothesis Testing; infotheory-03-channel-fec: BSC/BEC Capacity & LDPC Belief Propagation).',
+    'Basic Mutual Information & Chain Rules (H(X), H(X|Y), I(X;Y)), Method of Types & typical sets intuition, and BSC/BEC channel capacity with LDPC message passing (Chapters 2, 3 & 6; key definitions are also refreshed inline on-canvas).',
   status: 'ready',
   topics: [channelPolarizationAndPolarCodesTopic, networkInformationTheoryAndSotaTopic],
 };

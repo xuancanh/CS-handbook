@@ -52,8 +52,8 @@ function DpllVsTruthTableSvg() {
             stroke="var(--border)"
             strokeWidth="1.2"
           />
-          <rect x={cx - 16} y="158" width="32" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-          <text x={cx} y="171" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+          <rect x={cx - 19} y="158" width="38" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+          <text x={cx} y="171" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
             x3,x4
           </text>
         </g>
@@ -76,25 +76,25 @@ function DpllVsTruthTableSvg() {
         Decide x1 = T
       </text>
 
-      <line x1="546" y1="80" x2="578" y2="80" stroke="var(--ok)" strokeWidth="1.8" />
-      <rect x="580" y="64" width="102" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="631" y="79" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="546" y1="80" x2="572" y2="80" stroke="var(--ok)" strokeWidth="1.8" />
+      <rect x="574" y="64" width="102" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="625" y="79" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Unit: x3 = T
       </text>
-      <text x="631" y="91" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
+      <text x="625" y="91" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
         from (¬x1 ∨ x3)
       </text>
 
-      <line x1="682" y1="80" x2="704" y2="80" stroke="var(--ok)" strokeWidth="1.8" />
-      <rect x="706" y="64" width="90" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="751" y="79" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="676" y1="80" x2="696" y2="80" stroke="var(--ok)" strokeWidth="1.8" />
+      <rect x="698" y="64" width="98" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="747" y="79" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Unit: x4 = T
       </text>
-      <text x="751" y="91" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
+      <text x="747" y="91" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
         from (¬x3 ∨ x4)
       </text>
 
-      <line x1="751" y1="96" x2="751" y2="122" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="747" y1="96" x2="747" y2="122" stroke="var(--ok)" strokeWidth="1.8" />
       <rect x="646" y="124" width="150" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
       <text x="721" y="140" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Unit: x2 = F → SAT!
@@ -163,11 +163,11 @@ function CdclImplicationGraphSvg() {
       </text>
 
       {/* Level 2 node */}
-      <rect x="206" y="54" width="108" height="38" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <rect x="200" y="54" width="120" height="38" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="260" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         y = True
       </text>
-      <text x="260" y="86" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+      <text x="260" y="86" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
         Decide @ L2 (skipped!)
       </text>
 
@@ -230,8 +230,8 @@ function CdclImplicationGraphSvg() {
 
       {/* Backjump arrow */}
       <path d="M 552 92 C 420 198, 220 198, 95 130" fill="none" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#cdcl-ok)" />
-      <rect x="234" y="178" width="292" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="380" y="193" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="204" y="177" width="352" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="380" y="193" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Learn (¬x1 ∨ ¬x4) · Backjump L3 → L1 (flip x4=F)
       </text>
     </svg>
@@ -397,11 +397,67 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           takeaway:
             'Tseitin transformation converts any circuit or formula to linear-size CNF, and DPLL replaces blind truth-table search with forced Boolean Constraint Propagation (BCP).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Why This Chapter Matters &amp; Vocabulary Primer
+                </div>
+                <p style={{ margin: '0 0 0.45rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>Motivating problem:</strong> Suppose you want to prove a C buffer-bounds check can never
+                  overflow, a file system survives power loss, or a cloud firewall never leaks data. Testing samples a
+                  handful of inputs; a <em>solver</em> searches all mathematically possible inputs—either proving none
+                  can break your rule (<code>UNSAT</code>) or handing you an exact exploit input (<code>SAT</code>).
+                </p>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.28rem 0.85rem',
+                    fontSize: '0.76rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.45,
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <strong>SAT:</strong> Boolean satisfiability—can variables be set True/False to make a formula true?
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>CNF / Clause / Literal:</strong> An AND of OR-groups (clauses); each literal is a variable or its negation (<MathFormula tex="x" /> or <MathFormula tex="\neg x" />).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>Unit Propagation (BCP):</strong> If a clause has only one undecided literal left, force it True immediately.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>DPLL / CDCL / 1-UIP:</strong> Backtracking search + unit propagation (DPLL), upgraded with conflict learning (CDCL) and shortest bottleneck cuts (1-UIP).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>SMT / DPLL(T):</strong> SAT lifted to rich math theories—<strong>EUF</strong> (uninterpreted functions), <strong>LIA</strong> (unbounded ints), and <strong>BV</strong> (fixed-width machine words).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong>WP / VC / CHL:</strong> Weakest Precondition, Verification Condition (the solver query), and Crash Hoare Logic (storage power-loss proofs).
+                  </div>
+                </div>
+              </div>
               <DpllVsTruthTableSvg />
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.6rem 0.85rem' }}>
+                <div className="panel-box-title">Worked 3-Variable CNF Trace by Hand</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Formula: <MathFormula tex="F = (a \lor b) \land (\neg a \lor c) \land (\neg a \lor \neg c)" /> (3
+                  variables, 3 clauses).
+                  <br />
+                  <strong>1. Decide</strong> <code>a = T</code> → clause <code>(¬a ∨ c)</code> becomes unit, forcing{' '}
+                  <code>c = T</code>. &nbsp;
+                  <strong>2. Conflict:</strong> now <code>(¬a ∨ ¬c)</code> has both literals false! &nbsp;
+                  <strong>3. Backtrack &amp; flip</strong> <code>a = F</code> → both <code>(¬a ∨ c)</code> and{' '}
+                  <code>(¬a ∨ ¬c)</code> are instantly satisfied, while <code>(a ∨ b)</code> becomes unit, forcing{' '}
+                  <code>b = T</code>. &nbsp;
+                  <strong>Verdict: SAT</strong> with model <code>{'{a=F, b=T, c=T}'}</code> (<code>c</code> may be
+                  either T or F).
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Tseitin Transformation → Linear CNF</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Distributing arbitrary Boolean gates directly into <strong>Conjunctive Normal Form (CNF)</strong>{' '}
@@ -412,7 +468,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Unit Propagation (BCP) &amp; Pure Literals</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Whenever a clause has all literals false except one unassigned literal <MathFormula tex="\ell" />,
@@ -427,15 +483,27 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 3, Alloy/Kodkod and Bounded Model Checking (BMC) reduced finite graph and transition queries
-                to <strong>Boolean Satisfiability (SAT)</strong>. Despite SAT being NP-complete in the worst case, modern
-                solvers routinely decide industrial formulas with millions of clauses in seconds.
+                Whenever a verification tool checks a finite graph, hardware circuit, or fixed-depth execution trace,
+                its final step is almost always a translation into <strong>Boolean Satisfiability (SAT)</strong>—for
+                example, compiling relational constraints or unrolling a program loop for <MathFormula tex="k" /> steps
+                produces one large propositional formula whose solution is a counterexample trace. Even though SAT is
+                NP-complete in theory, modern solvers routinely decide formulas with millions of clauses in seconds.
               </p>
               <p>
-                The first breakthrough was the <strong>Davis–Putnam–Logemann–Loveland (DPLL)</strong> algorithm (1962):
-                instead of enumerating <MathFormula tex="2^n" /> assignments, DPLL alternates between heuristic{' '}
-                <em>decisions</em> and exhaustive <em>unit propagation</em>. When a conflict occurs (a clause becomes
-                empty under the partial assignment), chronological DPLL flips the most recent decision.
+                The first step toward that speed is putting the formula into <strong>Conjunctive Normal Form (CNF)</strong>{' '}
+                via the Tseitin transformation, which adds one fresh variable per logic gate so the output grows only
+                linearly (<MathFormula tex="O(n)" />). Next, the <strong>Davis–Putnam–Logemann–Loveland (DPLL)</strong>{' '}
+                algorithm replaces brute-force <MathFormula tex="2^n" /> truth tables with heuristic guesses followed by
+                relentless <strong>Boolean Constraint Propagation (BCP)</strong>. Look at the 3-variable hand trace
+                above: guessing <code>a = T</code> immediately triggers a forced chain into a contradiction on{' '}
+                <code>(¬a ∨ ¬c)</code>, letting DPLL rule out half the search space in one step, flip <code>a = F</code>,
+                and force <code>b = T</code>. In the four-variable SVG comparison, one decision plus three forced unit
+                steps reaches a satisfying model with zero backtracking.
+              </p>
+              <p>
+                The weakness of plain chronological DPLL appears on large formulas when two far-apart decisions collide.
+                Whenever a conflict hits, DPLL only knows how to undo the most recent guess—even if dozens of intervening
+                decisions had nothing to do with the contradiction.
               </p>
               <Callout kind="pitfall" title="Why Chronological DPLL Thrashing Fails at Scale">
                 Suppose decision <code>x1 = T</code> at level 1 and decision <code>x99 = T</code> at level 50 combine
@@ -477,9 +545,16 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <CdclImplicationGraphSvg />
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.5rem 0.85rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                <strong>Clauses in graph:</strong>{' '}
+                <code>C1: (¬x3 ∨ x4)</code> · <code>C2: (¬x4 ∨ ¬x5)</code> · <code>C3: (¬x1 ∨ ¬x4 ∨ x5)</code>{' '}
+                → Resolve <code>C3</code> &amp; <code>C2</code> on <code>x5</code>:{' '}
+                <MathFormula tex="(\neg x_1 \lor \neg x_4 \lor x_5) \otimes (\neg x_4 \lor \neg x_5) = (\neg x_1 \lor \neg x_4)" />{' '}
+                (1 literal at Level 3 → <strong>1-UIP</strong> is <code>x4</code>!).
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Implication Graph &amp; 1-UIP Cut</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Every propagated node stores its <em>reason clause</em>. A <strong>Unique Implication Point (UIP)</strong>{' '}
@@ -491,7 +566,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Two-Watched Literals (2WL) &amp; VSIDS</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Instead of scanning every clause on each assignment, <strong>Two-Watched Literals (2WL)</strong>{' '}
@@ -507,25 +582,30 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Conflict-Driven Clause Learning (CDCL)</strong> (Marques-Silva &amp; Sakallah 1996; Moskewicz et
-                al. 2001) revolutionized SAT by turning every conflict from wasted work into permanent knowledge:
+                <strong>Conflict-Driven Clause Learning (CDCL)</strong> solves chronological thrashing by turning every
+                dead-end into a permanent logical lemma. Whenever Boolean Constraint Propagation hits a falsified
+                conflict clause <MathFormula tex="\kappa" />, CDCL walks backward through the implication graph shown
+                above. In the diagram, Level 1 decided <code>x1 = T</code>, Level 2 decided an unrelated{' '}
+                <code>y = T</code>, and Level 3 decided <code>x3 = T</code>, which forced <code>x4 = T</code> via{' '}
+                <code>C1</code> and <code>x5 = F</code> via <code>C2</code>, falsifying{' '}
+                <code>C3 = (¬x1 ∨ ¬x4 ∨ x5)</code>.
               </p>
-              <ol>
-                <li>
-                  <strong>Conflict Resolution:</strong> Starting from the falsified conflict clause, iteratively resolve
-                  against the reason clause of the most recently assigned literal at the current decision level.
-                </li>
-                <li>
-                  <strong>1-UIP Stopping Criterion:</strong> Stop as soon as the resolvent contains{' '}
-                  <em>exactly one literal</em> from the current decision level. That single literal becomes the{' '}
-                  <strong>asserting literal</strong> after backjumping.
-                </li>
-                <li>
-                  <strong>Non-Chronological Backjumping:</strong> Compute the <em>assertion level</em> = highest decision
-                  level among all <em>other</em> literals in the learned clause (0 if unit). Jump straight back to that
-                  level—skipping unrelated branches like Level 2—where the learned clause immediately unit-propagates!
-                </li>
-              </ol>
+              <p>
+                To diagnose the root cause, CDCL resolves <code>C3</code> against the reason clause of the most recently
+                assigned current-level literal (<code>x5</code>, forced by <code>C2</code>), producing{' '}
+                <MathFormula tex="(\neg x_1 \lor \neg x_4)" />. It stops immediately because only <em>one</em> literal
+                in that resolvent (<code>¬x4</code>) belongs to Level 3—that bottleneck variable is the{' '}
+                <strong>First Unique Implication Point (1-UIP)</strong>. Because every remaining literal in the learned
+                clause comes from earlier levels (here, only <code>¬x1</code> at Level 1), the clause is guaranteed to
+                be <em>asserting</em> after backjumping directly to Level 1: Level 2 is skipped entirely,{' '}
+                <code>¬x1</code> is already false, and the new clause immediately unit-propagates <code>x4 = F</code>.
+              </p>
+              <p>
+                Engineering data structures make this tight loop fly in practice. <strong>VSIDS</strong> continuously
+                rewards variables that appear in conflict analyses so future guesses steer straight toward the hardest
+                constraints, while <strong>Two-Watched Literals (2WL)</strong> lets the solver ignore every clause
+                except those whose two watched literals just turned false.
+              </p>
               <Callout kind="invariant" title="Why 2WL Makes Backjumping Almost Free">
                 When CDCL backjumps from Level 50 down to Level 1, it simply unassigns variables on the trail without
                 updating watched-literal pointers! Two non-false literals before unassignment remain non-false after
@@ -564,7 +644,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
             'CDCL backjumps to the highest decision level among the non-asserting literals in the 1-UIP learned clause, immediately unit-propagating the flipped 1-UIP literal.',
           visual: (
             <CheckQuestion
-              scenario="A CDCL solver makes decisions: Level 1 (a=T), Level 2 (b=T), Level 3 (c=T), Level 4 (d=T), Level 5 (e=T). At Level 5, BCP hits conflict κ. Resolving backward to the 1-UIP produces the learned clause (¬a ∨ ¬p) where `a` was decided at Level 1 and `p` was propagated at Level 5."
+              scenario="A CDCL solver makes decisions: Level 1 (a=T), Level 2 (b=T), Level 3 (c=T), Level 4 (d=T), Level 5 (e=T). At Level 5, BCP hits conflict κ. Resolving backward to the 1-UIP produces the learned clause (¬a ∨ ¬p) where a was decided at Level 1 and p was propagated at Level 5."
               prompt="Which decision level does CDCL backjump to next, and what happens immediately upon landing there?"
               options={[
                 {
@@ -595,8 +675,14 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how 1-UIP backjumping guarantees progress: the learned clause is <em>asserting</em> at the
-                target level, forcing the 1-UIP variable to flip polarity without ever re-entering the failed subspace.
+                Pause to notice why option (b) is the exact heart of CDCL&apos;s speedup. A chronological solver would
+                stubbornly step back to Level 4, flip <code>d</code>, and re-explore every combination of Levels 2, 3,
+                and 4—even though none of <code>b</code>, <code>c</code>, or <code>d</code> ever participated in the
+                contradiction. Because the 1-UIP clause <MathFormula tex="(\neg a \lor \neg p)" /> mentions only{' '}
+                <code>a</code> (Level 1) and the single current-level literal <code>p</code> (Level 5), its asserting
+                level is 1. Landing directly at Level 1 guarantees immediate forward progress: <code>¬a</code> is false,
+                so the new lemma acts as a unit clause forcing <code>p = F</code> without ever touching the failed
+                subspace again.
               </p>
             </>
           ),
@@ -647,16 +733,17 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Nelson–Oppen Theory Combination</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Real formulas mix theories, e.g., <MathFormula tex="f(x + 1) \neq f(y) \land x + 1 = y" />. Under{' '}
-                      <strong>Nelson–Oppen</strong>, signature-disjoint theories (<strong>Equality with Uninterpreted
-                      Functions (EUF)</strong> and arithmetic) communicate via shared-variable{' '}
-                      <em>interface equalities</em>—requiring two hypotheses: <strong>(a) stably-infinite</strong>{' '}
-                      theories (every satisfiable formula has an infinite model, so finite-domain <code>QF_BV</code> needs
-                      polite/shiny extensions) and <strong>(b) convexity</strong> (otherwise non-convex{' '}
-                      <code>QF_LIA</code>/<code>Arrays</code> must exchange disjunctions of equalities / case-split).
+                      Real formulas mix theories, e.g., <MathFormula tex="f(x + 1) \neq f(y) \land x + 1 = y" /> (where{' '}
+                      <MathFormula tex="f" /> is an uninterpreted function and <MathFormula tex="x, y" /> are numbers).
+                      Under <strong>Nelson–Oppen</strong>, signature-disjoint theories communicate via shared-variable{' '}
+                      <em>interface equalities</em>—requiring: <strong>(a) stably-infinite</strong> theories (every
+                      satisfiable formula has an infinite model, so finite-domain <code>QF_BV</code> needs polite/shiny
+                      extensions) and <strong>(b) convexity</strong> (entailing a disjunction of equalities forces
+                      entailing one disjunct; otherwise non-convex <code>QF_LIA</code>, like{' '}
+                      <MathFormula tex="1 \le x \le 2 \Rightarrow x=1 \lor x=2" />, must case-split).
                     </p>
                   </div>
                 </Fragment>
@@ -666,27 +753,30 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           notes: (
             <>
               <p>
-                Pure SAT cannot natively express <MathFormula tex="x + y &gt; 10 \land a[i] = 42" /> without
-                finite bit-widths. <strong>Satisfiability Modulo Theories (SMT)</strong> asks whether a first-order
-                formula has a satisfying assignment <em>modulo</em> fixed background theories{' '}
-                <MathFormula tex="\mathcal{T}" />.
+                Pure SAT only understands Booleans, so reasoning about expressions like{' '}
+                <MathFormula tex="x + y &gt; 10 \land a[i] = 42" /> without hard-coding fixed bit-widths requires{' '}
+                <strong>Satisfiability Modulo Theories (SMT)</strong>. An SMT solver asks whether a first-order formula
+                admits a model <em>modulo</em> fixed mathematical background theories <MathFormula tex="\mathcal{T}" />,
+                such as integer arithmetic, arrays, or uninterpreted functions.
               </p>
               <p>
-                <strong>DPLL(T)</strong> (Nieuwenhuis, Oliveras &amp; Tinelli 2006) integrates CDCL and theory solvers
-                tightly:
+                Follow the three-box loop in the diagram above to see how <strong>DPLL(T)</strong> couples speed with
+                mathematical rigor. First, every theory predicate is abstracted into a fresh Boolean skeleton variable
+                (for example, <code>p1</code> stands for <code>a = b</code> and <code>p2</code> stands for{' '}
+                <code>f(a) = f(b)</code>). Second, the CDCL SAT core solves that Boolean skeleton at millions of
+                propagations per second and hands its partial assignment to the <strong>Theory Solver (T-Solver)</strong>.
+                Third, the T-Solver checks domain consistency: it can either run <strong>T-Propagate</strong> to deduce
+                implied literals early (such as <MathFormula tex="x = y \land y = z \implies x = z" />), or emit a
+                minimal <strong>T-Conflict lemma</strong> like <MathFormula tex="(\neg p_1 \lor p_2)" /> when the
+                assignment violates a theory axiom. CDCL absorbs that lemma just like any ordinary CNF clause and runs
+                standard 1-UIP backjumping.
               </p>
-              <ul>
-                <li>
-                  <strong>T-Propagate:</strong> Before CDCL guesses, the T-Solver deduces implied theory literals
-                  (e.g., <MathFormula tex="x = y \land y = z \implies x = z" />).
-                </li>
-                <li>
-                  <strong>T-Conflict &amp; Backjump:</strong> When a partial assignment violates{' '}
-                  <MathFormula tex="\mathcal{T}" />, the T-Solver returns a conflict clause (like{' '}
-                  <MathFormula tex="\neg(a = b) \lor (f(a) = f(b))" />) and CDCL runs standard 1-UIP analysis to
-                  backjump!
-                </li>
-              </ul>
+              <p>
+                In practice, verification formulas routinely combine two or more theories at once—like passing an
+                arithmetic expression <code>x + 1</code> into an uninterpreted function <code>f</code>. Nelson–Oppen
+                splits such a formula into pure pieces connected by shared proxy variables and asks the cooperating
+                solvers to trade equalities over those shared variables until they agree or derive a contradiction.
+              </p>
               <Callout kind="invariant" title="Mandatory Nelson–Oppen Hypotheses: Stably-Infinite &amp; Convex">
                 Classical Nelson–Oppen combination is sound and complete only when the component theories are{' '}
                 <strong>(a) stably-infinite</strong> (every satisfiable formula admits an infinite model—why fixed-width{' '}
@@ -741,7 +831,8 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                       </li>
                       <li>
                         <strong>Linear Real / Integer Arithmetic (LRA / LIA):</strong> Constraints{' '}
-                        <MathFormula tex="\sum c_i x_i \le b" />. The <code>QF_LRA</code> decision problem is{' '}
+                        <MathFormula tex="\sum c_i x_i \le b" /> (constants <MathFormula tex="c_i, b" />; variables{' '}
+                        <MathFormula tex="x_i" />). The <code>QF_LRA</code> decision problem is{' '}
                         <MathFormula tex="\in \mathsf{P}" /> (via Ellipsoid / Interior-Point Methods (IPM)), though
                         solvers run incremental <strong>Simplex</strong> (worst-case exponential pivoting, fast in
                         practice); <code>QF_LIA</code> adds Gomory cuts &amp; branch-and-bound (NP-complete).
@@ -764,7 +855,8 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                       </li>
                       <li>
                         <strong>Arrays (Read-Over-Write, RoW):</strong> Functional memory{' '}
-                        <code>select(A, i)</code> and <code>store(A, i, v)</code> obeying{' '}
+                        <code>select(A, i)</code> and <code>store(A, i, v)</code> (array <MathFormula tex="A" />, indices{' '}
+                        <MathFormula tex="i, j" />, written value <MathFormula tex="v" />) obeying{' '}
                         <MathFormula tex="i = j \implies \text{select}(\text{store}(A, i, v), j) = v" /> and{' '}
                         <MathFormula tex="i \neq j \implies \text{select}(\text{store}(A, i, v), j) = \text{select}(A, j)" />.
                       </li>
@@ -813,27 +905,31 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           notes: (
             <>
               <p>
-                Choosing the right SMT theory is an engineering decision just as critical as choosing a data structure:
+                Choosing the right SMT theory is an engineering decision just as consequential as picking the right data
+                structure. The chart above progresses from the cheapest abstraction to the most faithful hardware model.
+                At the fast end sits <strong>Equality with Uninterpreted Functions (EUF)</strong>: when you verify a
+                compiler optimization or CPU pipeline, you rarely care about the exact bit-level formula inside an ALU
+                or cryptographic hash. Replacing that heavy block with an uninterpreted function <MathFormula tex="f" />{' '}
+                lets Congruence Closure verify structural equivalence in <MathFormula tex="O(n \log n)" /> time without
+                ever exploding into Boolean adder gates.
               </p>
-              <ul>
-                <li>
-                  <strong>EUF Abstraction:</strong> When verifying a pipeline or compiler pass, replacing an expensive
-                  32-bit ALU or cryptographic hash with an uninterpreted function <MathFormula tex="f" /> avoids
-                  bit-blasting while still proving structural equivalence!
-                </li>
-                <li>
-                  <strong>Complexity Nuances (LRA &amp; QF_BV):</strong> Do not conflate algorithm worst-case bounds with
-                  decision complexity: <code>QF_LRA</code> is in <MathFormula tex="\mathsf{P}" /> (via Ellipsoid / IPM),
-                  even though DPLL(T) uses Dual Simplex (exponential worst-case pivoting, incremental in practice).
-                  Likewise, fixed 32/64-bit <code>QF_BV</code> is <strong>NP-complete</strong>; it only jumps to{' '}
-                  <strong>NEXPTIME-complete</strong> when bit-widths are binary-encoded in the input.
-                </li>
-                <li>
-                  <strong>LIA vs. QF_BV Trap:</strong> In C/Rust systems code, <code>uint32_t x + 1 &gt; x</code> is{' '}
-                  <em>false</em> when <code>x == 0xFFFFFFFF</code>. Modeling C integers with unbounded <code>Int</code>{' '}
-                  (LIA) silently misses wraparound exploits; <code>BitVec(32)</code> catches them immediately.
-                </li>
-              </ul>
+              <p>
+                Moving right, <strong>Linear Real Arithmetic (QF_LRA)</strong> and <strong>Linear Integer Arithmetic
+                (QF_LIA)</strong> reason about bounds, offsets, and array indices. Keep algorithm runtime separate from
+                problem complexity: deciding <code>QF_LRA</code> lies in <MathFormula tex="\mathsf{P}" /> (via Ellipsoid
+                or interior-point methods), even though SMT solvers prefer incremental Dual Simplex because it supports
+                cheap push/pop backtracking during DPLL(T) search despite exponential worst-case pivoting. Requiring
+                integer solutions lifts the problem to NP-complete <code>QF_LIA</code>, which layers Gomory cuts and
+                branch-and-bound on top of Simplex.
+              </p>
+              <p>
+                Finally, hardware and systems code demands <strong>Quantifier-Free Bitvectors (QF_BV)</strong> and{' '}
+                <strong>McCarthy Arrays</strong>. Fixed 32-bit or 64-bit <code>QF_BV</code> is NP-complete via
+                word-level rewriting and bit-blasting into CDCL—only reaching NEXPTIME-completeness if bit-widths are
+                binary-encoded in the input. In C or Rust, <code>uint32_t x + 1 &gt; x</code> fails when{' '}
+                <code>x == 0xFFFFFFFF</code>; modeling that variable with unbounded <code>Int</code> (LIA) quietly hides
+                the wraparound exploit, whereas <code>BitVec(32)</code> catches it immediately.
+              </p>
             </>
           ),
           terms: [
@@ -907,10 +1003,22 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle Z3 Python API rule on line 15: for <code>BitVec</code>, Python&apos;s overloaded{' '}
-                <code>&lt;</code> and <code>&gt;</code> operators generate <strong>signed</strong> comparisons (
-                <code>bvslt</code> / <code>bvsgt</code>). For C <code>size_t</code> or <code>uint32_t</code> bounds
-                checks, you must use <code>ULT</code> (unsigned less-than) and <code>UGT</code> (unsigned greater-than)!
+                Walk through <code>verify_bounds.py</code> from top to bottom to see how a two-line modeling choice flips
+                a proof verdict from false safety to a concrete exploit. Lines 4–9 encode a C buffer check using
+                unbounded mathematical integers (<code>Int</code>). Because no two non-negative integers can sum to less
+                than 1024 when one of them already exceeds 1024, Z3 correctly reports <code>unsat</code>—yet that proof
+                only applies to idealized infinite-precision math, not compiled machine code.
+              </p>
+              <p>
+                Lines 12–17 switch the exact same guard to 32-bit modular arithmetic (<code>BitVec(32)</code>). Notice
+                the crucial Z3 Python API trap on line 15: standard overloaded operators <code>&lt;</code> and{' '}
+                <code>&gt;</code> on Z3 <code>BitVec</code> values emit <em>signed</em> two&apos;s-complement comparisons
+                (<code>bvslt</code> / <code>bvsgt</code>). For C <code>size_t</code> or <code>uint32_t</code> checks,
+                you must explicitly call <code>ULT</code> (unsigned less-than) and <code>UGT</code> (unsigned
+                greater-than). When Z3 bit-blasts the 32-bit adder into SAT clauses and runs CDCL, it returns{' '}
+                <code>sat</code> and hands back a concrete witness via <code>s_bv.model()</code>—for example{' '}
+                <code>off = 1000</code> and <code>length = 4294967264 (0xFFFFFFE0)</code>, whose sum wraps past{' '}
+                <MathFormula tex="2^{32}" /> right down to <code>968 &lt; 1024</code>.
               </p>
               <Callout kind="production" title="Incremental Solving with push() / pop() in Z3">
                 When checking thousands of paths or loop iterations in Z3, avoid rebuilding a fresh <code>Solver()</code>{' '}
@@ -936,11 +1044,11 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
-            'In Z3, BitVec(32) models modular 2^32 wraparound and signed vs. unsigned operators (`ULT` vs `<`), whereas `Int` assumes unbounded arithmetic with no overflow.',
+            'In Z3, BitVec(32) models modular 2^32 wraparound and signed vs. unsigned operators (ULT vs <), whereas Int assumes unbounded arithmetic with no overflow.',
           visual: (
             <CheckQuestion
-              scenario="An engineer models a C `uint32_t` bounds check `if (off + len < 1024)` using Z3 `Int('off'), Int('len')` and asserts `off >= 0, len > 0`. Z3 returns `unsat` when searching for `len > 1024`, so the engineer declares the C code overflow-free."
-              prompt="Why is this Z3 `unsat` result unsound for the compiled C binary, and how does DPLL(T) behave if switched to `BitVec(32)` with `ULT`?"
+              scenario="An engineer models a C uint32_t bounds check if (off + len < 1024) using Z3 Int('off'), Int('len') and asserts off >= 0, len > 0. Z3 returns unsat when searching for len > 1024, so the engineer declares the C code overflow-free."
+              prompt="Why is this Z3 unsat result unsound for the compiled C binary, and how does DPLL(T) behave if switched to BitVec(32) with ULT?"
               options={[
                 {
                   id: 'a',
@@ -964,15 +1072,20 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                 },
               ]}
               correctId="c"
-              explanation="Z3's `Int` sort lives in Linear Integer Arithmetic (LIA) over unbounded ℤ, where `off >= 0 ∧ off + len < 1024` makes `len > 1024` impossible (`unsat`). Compiling C `uint32_t` executes modulo-2^32 arithmetic (`QF_BV`). Using `BitVec(32)` with unsigned `ULT`/`UGT` finds a `sat` exploit witness where `off + len` wraps past `2^32 - 1` back below `1024`."
+              explanation="Z3's Int sort lives in Linear Integer Arithmetic (LIA) over unbounded ℤ, where off >= 0 ∧ off + len < 1024 makes len > 1024 impossible (unsat). Compiling C uint32_t executes modulo-2^32 arithmetic (QF_BV). Using BitVec(32) with unsigned ULT/UGT finds a sat exploit witness where off + len wraps past 2^32 - 1 back below 1024."
             />
           ),
           notes: (
             <>
               <p>
-                Always verify that your SMT sort matches the hardware execution semantics of the target language:
-                Python arbitrary-precision ints correspond to <code>Int</code> (LIA), whereas C/Rust fixed-width ints
-                correspond to <code>BitVec(32)</code> / <code>BitVec(64)</code>.
+                A formal proof is only as trustworthy as the semantic match between your solver model and the real
+                runtime. Python arbitrary-precision integers genuinely behave like mathematical{' '}
+                <MathFormula tex="\mathbb{Z}" /> (<code>Int</code> in Linear Integer Arithmetic), so an{' '}
+                <code>unsat</code> verdict there faithfully reflects execution. C and Rust fixed-width registers, by
+                contrast, execute modulo <MathFormula tex="2^{32}" /> or <MathFormula tex="2^{64}" />—meaning option (c)
+                captures the real vulnerability. Always pair <code>BitVec</code> sorts with explicit unsigned
+                comparators (<code>ULT</code>, <code>UGT</code>) whenever modeling unsigned lengths or pointers,
+                before building higher-level program proofs in Topic 5.2.
               </p>
             </>
           ),

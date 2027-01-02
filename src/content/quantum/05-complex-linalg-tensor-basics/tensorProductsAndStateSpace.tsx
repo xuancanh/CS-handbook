@@ -58,17 +58,17 @@ function KroneckerBlockSvg() {
       </text>
 
       <rect x="278" y="60" width="106" height="92" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="331" y="79" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="286" y="79" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         1·[0,1]ᵀ → |00⟩: 0
       </text>
-      <text x="331" y="96" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|01⟩: 1
+      <text x="331" y="96" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        |01⟩: 1
       </text>
-      <text x="331" y="116" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="286" y="116" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         0·[0,1]ᵀ → |10⟩: 0
       </text>
-      <text x="331" y="133" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|11⟩: 0
+      <text x="331" y="133" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        |11⟩: 0
       </text>
 
       <rect x="30" y="168" width="354" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
@@ -87,28 +87,28 @@ function KroneckerBlockSvg() {
 
       {/* 2x2 Block Diagram */}
       <rect x="440" y="64" width="166" height="90" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="523" y="84" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-        (1/√2) · [ +I₂   +I₂ ]
+      <text x="523" y="86" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        (1/√2) · [ +I₂  +I₂ ]
       </text>
-      <text x="523" y="104" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ +I₂   −I₂ ]
+      <text x="551" y="106" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        [ +I₂  −I₂ ]
       </text>
-      <text x="523" y="136" textAnchor="middle" fontSize="9.6" fill="var(--text-secondary)">
-        H acts on Qubit 0, I₂ leaves Qubit 1 fixed
+      <text x="523" y="136" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+        H on Qubit 0, I₂ on Qubit 1
       </text>
 
       <rect x="618" y="64" width="172" height="90" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="704" y="83" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="628" y="83" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         1/√2 · [[ 1, 0,  1, 0],
       </text>
-      <text x="704" y="100" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0, 1,  0, 1],
+      <text x="670" y="100" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        [ 0, 1,  0, 1],
       </text>
-      <text x="704" y="117" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 1, 0, −1, 0],
+      <text x="670" y="117" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        [ 1, 0, −1, 0],
       </text>
-      <text x="704" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[ 0, 1,  0,−1]]
+      <text x="670" y="134" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        [ 0, 1,  0,−1]]
       </text>
 
       <rect x="438" y="168" width="352" height="36" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
@@ -670,16 +670,18 @@ export const tensorProductsAndStateSpaceTopic: Topic = {
                 <Callout kind="production" title="Staff / Principal Engineering Architecture Rule">
                   When evaluating whether a workload truly needs a physical Quantum Processing Unit (QPU) or can be
                   solved (or verified!) classically, never judge by qubit count <MathFormula tex="n" /> alone—measure{' '}
-                  <strong>entanglement entropy / bond dimension <MathFormula tex="\chi" /></strong> and{' '}
-                  <strong>non-Clifford T-gate count</strong>:
+                  <strong>entanglement bond dimension <MathFormula tex="\chi" /></strong> and{' '}
+                  <strong>how many non-Clifford rotation gates (like <MathFormula tex="T" />) appear</strong>:
                   <ul style={{ margin: '0.35rem 0 0 1.1rem', padding: 0 }}>
                     <li>
                       Low entanglement (1D shallow circuits, early variational ansatzes): classical{' '}
                       <code>MPS</code> / Tensor Network (<code>TN</code>) slicing outperforms noisy hardware.
                     </li>
                     <li>
-                      Clifford-dominated Quantum Error Correction (<code>QEC</code>) circuits: stabilizer simulation
-                      handles <MathFormula tex="10{,}000+" /> qubits in polynomial time.
+                      Error-correction circuits built from a restricted gate family (<strong>Clifford gates</strong>,
+                      introduced in Chapter 2): tracking Pauli parity checks (<strong>stabilizers</strong>) and their
+                      ancilla error readouts (<strong>syndromes</strong>) lets fast simulators like <code>Stim</code>{' '}
+                      handle <MathFormula tex="10{,}000+" /> qubits in polynomial time (covered in Chapters 6–7).
                     </li>
                     <li>
                       High-entanglement, deep non-Clifford circuits (e.g., Shor factoring, 2D quantum chemistry):{' '}
@@ -800,13 +802,25 @@ export const tensorProductsAndStateSpaceTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Quick mental math trick for Principal/Staff engineering reviews: memorize{' '}
-              <MathFormula tex="n = 30 \implies 16\text{ GiB}" /> (in <code>complex128</code>), then every{' '}
-              <MathFormula tex="+1" /> qubit doubles memory and every <MathFormula tex="+10" /> qubits multiplies by{' '}
-              <MathFormula tex="1{,}024\times" /> (<MathFormula tex="\text{GiB} \to \text{TiB} \to \text{PiB}" />). So{' '}
-              <MathFormula tex="42 = 30 + 10 + 2 \implies 16\text{ GiB} \times 1024 \times 4 = 64\text{ TiB}" />!
-            </p>
+            <>
+              <p>
+                Walk through the numbers slowly to verify Option D: each FP64 <code>complex128</code> amplitude takes{' '}
+                <MathFormula tex="16" /> bytes (<MathFormula tex="2^4" /> bytes), so{' '}
+                <MathFormula tex="n = 42" /> qubits require{' '}
+                <MathFormula tex="2^{42} \times 2^4 = 2^{46}\text{ B} = 64\text{ TiB}" /> — overflowing a 128 GiB
+                workstation by <MathFormula tex="512\times" />. Even halving precision to FP32 <code>complex64</code>{' '}
+                only drops RAM by <MathFormula tex="2\times" /> to <MathFormula tex="32\text{ TiB}" />.
+              </p>
+              <p>
+                Quick mental math shortcut for Principal/Staff architecture reviews: memorize{' '}
+                <MathFormula tex="n = 30 \implies 16\text{ GiB}" /> (in <code>complex128</code>), then every{' '}
+                <MathFormula tex="+1" /> qubit doubles memory and every <MathFormula tex="+10" /> qubits multiplies by{' '}
+                <MathFormula tex="1{,}024\times" /> (<MathFormula tex="\text{GiB} \to \text{TiB} \to \text{PiB}" />).
+                So <MathFormula tex="42 = 30 + 10 + 2 \implies 16\text{ GiB} \times 1{,}024 \times 4 = 64\text{ TiB}" />.
+                A Matrix Product State (MPS) avoids that blowup in <MathFormula tex="O(n \cdot 2\chi^2)" /> memory
+                whenever circuit entanglement keeps the bond dimension <MathFormula tex="\chi" /> small.
+              </p>
+            </>
           ),
         },
       ],

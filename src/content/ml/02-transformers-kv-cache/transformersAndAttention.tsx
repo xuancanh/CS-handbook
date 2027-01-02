@@ -15,8 +15,8 @@ function BpeMergeTraceSvg() {
       <text x="130" y="34" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--text)">
         1. BPE Merge Loop (Training Corpus)
       </text>
-      <text x="26" y="56" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Init (chars): l o w · l o w e r · n e w e s t
+      <text x="130" y="56" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Init: l o w · l o w e r · n e w e s t
       </text>
 
       <rect x="24" y="68" width="212" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.2" />
@@ -103,7 +103,7 @@ function BpeMergeTraceSvg() {
             stroke={row === 2 ? 'var(--teal)' : 'var(--border)'}
             strokeWidth={row === 2 ? '1.6' : '1'}
           />
-          <text x="606" y={76 + row * 24} fontSize="8.2" fontFamily="var(--font-mono)" fill={row === 2 ? 'var(--teal)' : 'var(--text-muted)'}>
+          <text x="693" y={76 + row * 24} textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill={row === 2 ? 'var(--teal)' : 'var(--text-muted)'}>
             {row === 0 && 'Row 0000: [ 0.02, -0.14, ...,  0.31]'}
             {row === 1 && 'Row 1844: [-0.41,  0.88, ..., -0.09]'}
             {row === 2 && 'Row 3019: [ 0.73,  0.19, ...,  0.52] ◀'}
@@ -571,7 +571,7 @@ function RopeWavelengthExtensionSvg() {
     >
       <rect x="12" y="8" width="796" height="128" rx="9" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="26" y="27" fontSize="10.0" fontWeight="750" fill="var(--text)">
-        RoPE Wavelength Spectrum: λᵢ = 2π / θᵢ = 2π · b^(2i / d_h) vs. Training Context S_train = 8K
+        RoPE Wavelength Spectrum (d_h = 128, b = 10K): λᵢ = 2π · b^(2i / d_h) vs. S_train = 8K
       </text>
       <text x="794" y="27" textAnchor="end" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--purple)">
         S_train = 8K → S_new = 128K (s = 16)
@@ -603,7 +603,7 @@ function RopeWavelengthExtensionSvg() {
 
       {/* Band 3: Low-freq long wavelength */}
       <text x="26" y="111" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        High i (λᵢ ≈ 62.8K &gt; 8K)
+        i = 63 (λ₆₃ ≈ 54.4K &gt; 8K)
       </text>
       <rect x="210" y="101" width="350" height="14" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.2" />
       <rect x="560" y="101" width="160" height="14" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" strokeDasharray="3 2" />
@@ -836,7 +836,7 @@ export const transformersAndAttentionTopic: Topic = {
                       Word-Level (V &gt; 1,000,000)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Embedding matrix explodes in RAM, and any typo, URL, or code identifier hits <code className="mono">&lt;UNK&gt;</code> (out-of-vocabulary failure).
+                      Embedding matrix explodes in RAM, and any typo, URL, or code identifier hits <code className="mono">&lt;UNK&gt;</code> (a catch-all &ldquo;unknown token&rdquo; ID that erases the actual text).
                     </div>
                   </div>
                   <div className="panel-box" style={{ padding: '0.65rem 0.8rem', borderColor: 'var(--ok-border)' }}>
@@ -844,7 +844,7 @@ export const transformersAndAttentionTopic: Topic = {
                       Subword BPE (V ≈ 32K–128K)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Frequent words stay 1 token (~4 chars/tok in English); rare words fall back cleanly to known pieces or raw UTF-8 bytes.
+                      Frequent words stay 1 token (~4 chars/tok in English); rare words fall back cleanly to known pieces or raw <strong>UTF-8</strong> bytes (the standard 8-bit text encoding covering every script &amp; emoji).
                     </div>
                   </div>
                 </div>
@@ -857,7 +857,7 @@ export const transformersAndAttentionTopic: Topic = {
               <Fragment index={3}>
                 <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.81rem' }}>
                   <span>
-                    <strong>Tokenizer Quirks Matter in Production:</strong> An LLM never sees characters directly — only integer IDs. Splitting <code className="mono">"123456"</code> differently than <code className="mono">"123" + "456"</code> hurts arithmetic, and non-Latin languages can consume <strong>2–4× more tokens</strong> per sentence (directly multiplying API cost and KV-cache RAM).
+                    <strong>Tokenizer Quirks Matter in Production:</strong> An LLM never sees characters directly — only integer IDs. Splitting <code className="mono">"123456"</code> differently than <code className="mono">"123" + "456"</code> hurts arithmetic, and non-Latin languages can consume <strong>2–4× more tokens</strong> per sentence — directly multiplying API cost and <strong>KV-cache RAM</strong> (a saved per-token memory buffer so generation doesn&rsquo;t recompute past tokens, sized in Topic 4.2).
                   </span>
                 </div>
               </Fragment>
@@ -880,12 +880,22 @@ export const transformersAndAttentionTopic: Topic = {
               <p>
                 <strong>Byte-Pair Encoding (BPE)</strong> (originally a 1994 data compression algorithm,
                 adapted for neural NLP by Sennrich et al., ACL 2016) starts from the 256 raw UTF-8 bytes
-                (guaranteeing zero out-of-vocabulary failures on any Unicode emoji or binary snippet). Modern
-                byte-level BPE engines (e.g., <code className="mono">tiktoken</code> /{' '}
-                <code className="mono">o200k_base</code> at 200K vocab) first apply a regex pre-tokenizer
-                (splitting whitespace, punctuation, and 3-digit integer chunks in Llama 3 vs. 1-digit in
-                Llama 2) plus reserved chat/tool control tokens (<code className="mono">&lt;|eot_id|&gt;</code>),
-                then iteratively merge the most frequent adjacent pairs up to <code className="mono">V</code>.
+                (guaranteeing zero out-of-vocabulary <code className="mono">&lt;UNK&gt;</code> failures on
+                any Unicode emoji or binary snippet). Walk through the concrete corpus trace in the diagram
+                above: starting from separated characters <code className="mono">l o w · l o w e r · n e w e s t</code>,
+                Merge #1 combines the most frequent adjacent pair <code className="mono">(e, s) → es</code>;
+                Merge #2 joins <code className="mono">(es, t) → est</code>; Merge #3 folds{' '}
+                <code className="mono">(l, o) → lo</code> and then <code className="mono">(lo, w) → low</code>.
+                Repeating this greedy loop until hitting target vocabulary <code className="mono">V</code>{' '}
+                (e.g., <code className="mono">128,256</code>) keeps common words like{' '}
+                <code className="mono">&quot;low&quot;</code> as a single token (<code className="mono">ID 4821</code>),
+                while rarer words like <code className="mono">&quot;strawberry&quot;</code> split into{' '}
+                <code className="mono">&quot;straw&quot; + &quot;berry&quot; → [3019, 1844]</code> — which
+                explains why LLMs often miscount letters inside words! Modern byte-level BPE engines (e.g.,{' '}
+                <code className="mono">tiktoken</code> / <code className="mono">o200k_base</code> at 200K vocab)
+                first apply a regex pre-tokenizer (splitting whitespace, punctuation, and 3-digit integer
+                chunks in Llama 3 vs. 1-digit in Llama 2) plus reserved chat/tool control tokens (
+                <code className="mono">&lt;|eot_id|&gt;</code>) before running merges.
               </p>
               <Callout kind="production" title="Vocabulary Size Trade-Off (Llama 2 → Llama 3)">
                 Llama 2 used <code className="mono">V = 32,000</code>, while Llama 3 jumped to{' '}
@@ -945,7 +955,12 @@ export const transformersAndAttentionTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <Fragment index={1}>
-                <RnnVsTransformerSvg />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                  <RnnVsTransformerSvg />
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+                    <em>Inline glossary:</em> <strong style={{ color: 'var(--text-secondary)' }}>on-chip SRAM</strong> = fast tiny scratchpad inside the GPU chip (Ch 5; contrasted with large off-chip HBM in Topic 4.2).
+                  </div>
+                </div>
               </Fragment>
 
               <Fragment index={2}>
@@ -976,22 +991,28 @@ export const transformersAndAttentionTopic: Topic = {
             <>
               <p>
                 Before 2017, sequence modeling was dominated by{' '}
-                <strong>Recurrent Neural Networks (RNNs)</strong> and gated variants (LSTMs, GRUs). An RNN
-                reads one token <MathFormula tex="x_t" /> at a time and updates a fixed-size{' '}
-                <strong>hidden state</strong> vector <MathFormula tex="h_t = f(W_h h_{t-1} + W_x x_t)" />.
-                Because <MathFormula tex="h_t" /> strictly depends on <MathFormula tex="h_{t-1}" />,
-                training on a 4,096-token document requires 4,096 sequential kernel steps — a terrible fit
-                for GPUs designed to execute massive parallel matrix multiplications (<code className="mono">GEMM</code>).
+                <strong>Recurrent Neural Networks (RNNs)</strong> and gated variants (LSTMs, GRUs). Follow
+                the left panel of the diagram: an RNN reads one token <MathFormula tex="x_t" /> at a time
+                and updates a fixed-size <strong>hidden state</strong> vector{' '}
+                <MathFormula tex="h_t = f(W_h h_{t-1} + W_x x_t)" />. That forces a strict serial chain{' '}
+                <code className="mono">h₁ → h₂ → h₃ → h₄</code>: <code className="mono">h₄</code> cannot
+                begin until <code className="mono">h₃</code> finishes, which waits on <code className="mono">h₂</code>,
+                which waits on <code className="mono">h₁</code>. Over a 4,096-token document, training must
+                execute 4,096 sequential kernel steps — starving GPUs built for massive parallel matrix
+                multiplications (<code className="mono">GEMM</code>) — while squeezing everything from{' '}
+                <code className="mono">x₁</code> through the same fixed-size state vector across every hop.
               </p>
               <p>
                 <strong>Self-Attention</strong> (introduced as the sole sequence mixer in Vaswani et al.,
-                NeurIPS 2017, <em>&ldquo;Attention Is All You Need&rdquo;</em>) discards the sequential
-                hidden state entirely. Every token directly queries every earlier token in parallel via
-                matrix multiplication. The price of this <MathFormula tex="O(1)" /> path length is{' '}
-                <MathFormula tex="O(S^2)" /> pairwise comparisons across sequence length{' '}
+                NeurIPS 2017, <em>&ldquo;Attention Is All You Need&rdquo;</em>) replaces that serial chain
+                with the right panel: <code className="mono">x₁..x₄ → z₁..z₄</code> all run simultaneously!
+                Every output token <code className="mono">zᵢ</code> draws a direct edge to every input token{' '}
+                <code className="mono">xⱼ</code> in a single parallel matrix multiply (<MathFormula tex="O(1)" />{' '}
+                sequential depth and <MathFormula tex="O(1)" /> gradient path length). The price is the{' '}
+                <MathFormula tex="O(S^2)" /> pairwise score matrix across sequence length{' '}
                 <MathFormula tex="S" /> — a tradeoff that unlocked internet-scale pre-training on GPUs and
-                TPUs, and directly motivates the KV-cache and FlashAttention systems engineering in Chapters
-                4 and 5.
+                TPUs, and directly motivates the KV-cache and on-chip SRAM FlashAttention tiling in
+                Chapters 4 and 5.
               </p>
               <Callout kind="invariant" title="Hardware Lottery Principle">
                 Transformers won not only because of modeling accuracy, but because their core operation —
@@ -1071,7 +1092,7 @@ export const transformersAndAttentionTopic: Topic = {
                   <Fragment index={4}>
                     <div className="panel-box" style={{ padding: '0.52rem 0.68rem', background: 'var(--ok-soft)', borderColor: 'var(--ok-border)' }}>
                       <div className="panel-box-title" style={{ fontSize: '0.74rem', color: 'var(--ok)', marginBottom: '0.32rem' }}>
-                        Beat 3: Softmax α &amp; Output
+                        Beat 3: Softmax <span style={{ textTransform: 'none' }}>α</span> &amp; Output
                       </div>
                       <div className="mono" style={{ fontSize: '0.75rem', lineHeight: 1.62, color: 'var(--text-secondary)' }}>
                         <div>α = [<strong>6.7%</strong>, <strong style={{ color: 'var(--ok)' }}>82.1%</strong>, <strong>11.1%</strong>]</div>
@@ -1366,12 +1387,26 @@ export const transformersAndAttentionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice why option D is a classic distractor: BF16 shares FP32’s 8-bit exponent (range up to{' '}
-              <code className="mono">3.4 × 10³⁸</code>), so a 16× scale factor does not overflow BF16
-              representation — it saturates <strong>softmax’s exponential contrast</strong>, which is
-              sensitive to logit differences of just <code className="mono">10–20</code>!
-            </p>
+            <>
+              <p>
+                This bug is one of the most common mistakes when implementing attention from scratch. When{' '}
+                <MathFormula tex="q, k" /> entries start with mean 0 and variance 1, their dot product has{' '}
+                <MathFormula tex="\text{Var}(q \cdot k) = d_k = 256" /> (standard deviation{' '}
+                <MathFormula tex="\sqrt{256} = 16" />). Without dividing by 16, pre-softmax logits jump to{' '}
+                <code className="mono">±30</code>, pushing softmax to a near one-hot spike where every
+                partial derivative <MathFormula tex="p_i(\delta_{ij} - p_j) \approx 0" /> — freezing{' '}
+                <MathFormula tex="W_Q" /> and <MathFormula tex="W_K" /> immediately after step 50.
+              </p>
+              <p>
+                Why each distractor fails: <strong>(A)</strong> causal masking adds <code className="mono">−∞</code>{' '}
+                (and <code className="mono">−∞ / 16 = −∞</code>, so scaling does not affect masking);{' '}
+                <strong>(B)</strong> dividing by a scalar never alters tensor shapes{' '}
+                <code className="mono">[S × d_k] × [d_k × S]</code>; and <strong>(D)</strong> BF16 shares
+                FP32’s 8-bit exponent (range up to <code className="mono">3.4 × 10³⁸</code>), so a 16×
+                logit factor does not overflow BF16 — it saturates <strong>softmax’s exponential contrast</strong>,
+                which saturates on logit gaps of just <code className="mono">10–20</code>!
+              </p>
+            </>
           ),
         },
       ],
@@ -1538,7 +1573,7 @@ export const transformersAndAttentionTopic: Topic = {
                       base b: 10,000 → 500,000
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      Applies Neural Tangent Kernel Fourier scaling to raise base <code className="mono">b</code> (Llama 3 / CodeLlama): stretches slow dimensions to 128K while leaving fast local clocks nearly untouched.
+                      Applies Neural Tangent Kernel Fourier scaling to raise base <code className="mono">b</code> (Llama 3 / CodeLlama): stretches slow dimensions to 128K while preserving local sharpness (at <code className="mono">i = 0</code>, <code className="mono">θ₀ = b⁰ = 1</code> never changes!).
                     </div>
                   </div>
 
@@ -2059,11 +2094,24 @@ export const transformersAndAttentionTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This scenario mirrors the exact strategic shift across Meta (Llama 3 8B), Google (Gemma 2/3),
-              and Alibaba (Qwen 2.5/3): burning extra one-time pre-training compute to over-train compact
-              GQA models so they run cheaply at massive production scale.
-            </p>
+            <>
+              <p>
+                This scenario mirrors the exact strategic shift across Meta (Llama 3 8B), Google (Gemma 2/3),
+                and Alibaba (Qwen 2.5/3): spending extra <strong>one-time pre-training FLOPs</strong> to
+                over-train compact GQA models so they run cheaply across billions of recurring queries.
+              </p>
+              <p>
+                Compare the two proposals directly: <strong>(A)</strong> Chinchilla (~20 tokens/param)
+                minimizes pre-training loss per FLOP, NOT lifecycle serving cost over 500M queries/day —
+                a 70B BF16 model needs <code className="mono">~131.5 GiB</code> of weights alone (missing
+                a single 80 GiB GPU!), whereas 8B needs only <code className="mono">~15.0 GiB</code>.{' '}
+                <strong>(B)</strong> is false because KV-cache scales with{' '}
+                <code className="mono">L × n_kv × d_h × S</code>, so 4:1 GQA cuts KV-cache RAM and decode
+                HBM reads by <strong>4×</strong> versus MHA at the same <code className="mono">S = 64K</code>.{' '}
+                <strong>(C)</strong> is false because RoPE rotates <code className="mono">K</code> in-place{' '}
+                <em>before</em> writing to cache, adding <strong>zero extra bytes</strong> per token.
+              </p>
+            </>
           ),
         },
       ],

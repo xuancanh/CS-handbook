@@ -532,11 +532,14 @@ export function GeneralizationAndMlopsDriftLab() {
               {step === 0 && (
                 <g>
                   <rect x="195" y="42" width="577" height="156" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeDasharray="4 3" opacity="0.92" />
-                  <text x="484" y="114" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
+                  <text x="484" y="106" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
                     ? Test Risk Hidden for p / n ≥ 0.8 ?
                   </text>
-                  <text x="484" y="134" textAnchor="middle" fontSize="10.5" fill="var(--text-muted)">
-                    Commit a prediction above, then click Next to reveal the VC, Interpolation Peak, and Double Descent regimes
+                  <text x="484" y="128" textAnchor="middle" fontSize="10.2" fill="var(--text-muted)">
+                    Commit a prediction above, then click Next to reveal the
+                  </text>
+                  <text x="484" y="145" textAnchor="middle" fontSize="10.2" fill="var(--text-muted)">
+                    VC, Interpolation Peak, and Double Descent regimes
                   </text>
                 </g>
               )}

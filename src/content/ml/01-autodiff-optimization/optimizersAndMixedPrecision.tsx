@@ -20,22 +20,22 @@ function SoftmaxWorkedSvg() {
 
   return (
     <svg
-      viewBox="0 0 820 202"
+      viewBox="0 0 820 214"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Worked 3-class Softmax and Cross-Entropy numerical example turning logits 2.0, 1.0, 0.1 into probabilities 65.9%, 24.2%, 9.9% and loss 0.417 nats with perplexity 1.52"
     >
-      {/* Column headers */}
-      <rect x="14" y="8" width="548" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="30" y="30" fontSize="10.5" fontWeight="700" fill="var(--text-muted)">CLASS</text>
-      <text x="128" y="30" fontSize="10.5" fontWeight="700" fill="var(--text-muted)">LOGIT zᵢ</text>
-      <text x="206" y="30" fontSize="10.5" fontWeight="700" fill="var(--text-muted)">exp(zᵢ)</text>
-      <text x="292" y="30" fontSize="10.5" fontWeight="700" fill="var(--text-muted)">SOFTMAX pᵢ = eᶻⁱ / 11.212</text>
-      <text x="486" y="30" fontSize="10.5" fontWeight="700" fill="var(--purple)">∂L/∂zᵢ = pᵢ−yᵢ (y: 1-hot)</text>
+      {/* Left table panel */}
+      <rect x="14" y="8" width="548" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="30" y="30" fontSize="10" fontWeight="700" fill="var(--text-muted)">CLASS</text>
+      <text x="114" y="30" fontSize="10" fontWeight="700" fill="var(--text-muted)">LOGIT zᵢ</text>
+      <text x="180" y="30" fontSize="10" fontWeight="700" fill="var(--text-muted)">exp(zᵢ)</text>
+      <text x="248" y="30" fontSize="10" fontWeight="700" fill="var(--text-muted)">SOFTMAX pᵢ (÷ 11.212)</text>
+      <text x="488" y="30" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">∂L/∂zᵢ = pᵢ − yᵢ</text>
       <line x1="24" y1="39" x2="552" y2="39" stroke="var(--border)" />
 
       {rows.map((r, i) => {
-        const y = 52 + i * 44;
+        const y = 50 + i * 44;
         const barColor =
           r.tone === 'ok' ? 'var(--ok)' : r.tone === 'accent' ? 'var(--accent)' : 'var(--text-faint)';
         return (
@@ -49,46 +49,49 @@ function SoftmaxWorkedSvg() {
               fill={r.tone === 'ok' ? 'var(--ok-soft)' : 'var(--bg-subtle)'}
               stroke={r.tone === 'ok' ? 'var(--ok-border)' : 'var(--border)'}
             />
-            <text x="30" y="22" fontSize="11.5" fontWeight="700" fill={r.tone === 'ok' ? 'var(--ok)' : 'var(--text)'}>
+            <text x="30" y="22" fontSize="11.2" fontWeight="700" fill={r.tone === 'ok' ? 'var(--ok)' : 'var(--text)'}>
               {r.cls}
             </text>
-            <text x="132" y="22" fontSize="11.5" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="114" y="22" fontSize="11.2" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
               {r.z}
             </text>
-            <text x="206" y="22" fontSize="11.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+            <text x="180" y="22" fontSize="11.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
               {r.exp}
             </text>
             {/* Probability bar */}
-            <rect x="292" y="10" width="120" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
-            <rect x="292" y="10" width={(r.pct / 100) * 120} height="16" rx="4" fill={barColor} />
-            <text x="420" y="22" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <rect x="248" y="10" width="112" height="16" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+            <rect x="248" y="10" width={(r.pct / 100) * 112} height="16" rx="4" fill={barColor} />
+            <text x="368" y="22" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               {r.prob}
             </text>
-            <text x="494" y="22" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+            <text x="488" y="22" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
               {r.grad}
             </text>
           </g>
         );
       })}
+      <text x="288" y="194" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Σ exp(zᵢ) = 11.212 · one-hot target y = [1, 0, 0] (cat = 1, others = 0)
+      </text>
 
       {/* Right Summary Box: Cross-Entropy & Perplexity */}
-      <rect x="578" y="8" width="228" height="186" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <rect x="578" y="8" width="228" height="198" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
       <text x="692" y="32" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         Cross-Entropy &amp; Perplexity
       </text>
-      <rect x="594" y="44" width="196" height="62" rx="7" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="692" y="63" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <rect x="594" y="48" width="196" height="64" rx="7" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="692" y="68" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         L = −ln(p_true) = −ln(0.659)
       </text>
-      <text x="692" y="89" textAnchor="middle" fontSize="17" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="692" y="95" textAnchor="middle" fontSize="17" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         L = 0.417 nats
       </text>
 
-      <rect x="594" y="118" width="196" height="62" rx="7" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="692" y="137" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <rect x="594" y="124" width="196" height="64" rx="7" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="692" y="144" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Perplexity = eᴸ = 1 / 0.659
       </text>
-      <text x="692" y="163" textAnchor="middle" fontSize="17" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="692" y="171" textAnchor="middle" fontSize="17" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         PPL = 1.52 choices
       </text>
     </svg>
@@ -479,11 +482,12 @@ function FloatFormatBitfieldExplorer() {
         })}
         <div className="panel-box" style={{ textAlign: 'left', padding: '0.5rem 0.65rem', background: 'var(--bg-subtle)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 3 }}>
-            <strong className="mono" style={{ fontSize: '0.77rem', color: 'var(--purple)' }}>TF32 &amp; FP8/FP4</strong>
-            <span className="mono" style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--purple)' }}>1/8/10</span>
+            <strong className="mono" style={{ fontSize: '0.77rem', color: 'var(--purple)' }}>TF32 / FP8 / FP4</strong>
+            <span className="mono" style={{ fontSize: '0.67rem', fontWeight: 700, color: 'var(--purple)' }}>preview</span>
           </div>
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
-            TF32 = 19-bit Tensor Core compute; 8-bit/4-bit (FP8/FP4) covered in Ch. 6.
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
+            TF32: <span className="mono">1+8+10</span> · FP8: <span className="mono">1+4+3 / 1+5+2</span> · FP4:{' '}
+            <span className="mono">1+2+1</span> (full Ch. 6).
           </div>
         </div>
       </div>
@@ -1021,7 +1025,7 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      A. Coupled Adam + L2 (gᵗᵒᵗ = gₜ + λwₜ₋₁)
+                      A. Coupled Adam + L2 (gᵗᵒᵗ = gₜ + <span style={{ textTransform: 'none' }}>λ</span>wₜ₋₁)
                     </div>
                     <div className="kv-list" style={{ fontSize: '0.79rem' }}>
                       <div className="kv-row">
@@ -1228,14 +1232,15 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
                       SGD finds smooth, minimum-norm interpolators!
                     </p>
                     <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--purple)', padding: '0.32rem 0.5rem', background: 'var(--bg-subtle)', borderRadius: 5 }}>
-                      Under-param (U-curve) → Peak (P ≈ N) → Modern Over-param (P ≫ N ↓)
+                      Under-param (U-curve) → Peak (P ≈ N) → Modern Over-param (P ≫ N ↓) · see Ch. 2{' '}
+                      <code>double-descent-curve</code>
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.65rem 0.82rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Maximal Update Parameterization (μP, Yang et al. 2022)
+                      2. Maximal Update Parameterization (<span style={{ textTransform: 'none' }}>μ</span>P, Yang et al. 2022)
                     </div>
                     <p style={{ margin: '0 0 0.35rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       Under Standard Parameterization (SP), tuning <MathFormula tex="\eta^*" /> on a 40M proxy model breaks at
@@ -1284,10 +1289,14 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Why Double Descent Matters for Deep Learning:</strong> Classic bias-variance intuition assumed fitting
-                training data with zero error always meant memorizing noise. In high-dimensional over-parameterized models,
-                there exists an entire manifold of zero-training-error solutions, and gradient descent implicitly prefers
-                minimum-norm / max-margin solutions whose generalization keeps improving with scale.
+                <strong>Why Double Descent Matters for Deep Learning:</strong> This connects directly to{' '}
+                <strong>Chapter 2&apos;s classical double-descent curve</strong> (slide{' '}
+                <code>double-descent-curve</code> in <em>Statistical Learning Theory, Generalization &amp; Production
+                MLOps</em>), extending bias–variance intuition to neural-network width scaling and{' '}
+                <MathFormula tex="\mu\text{P}" />. Classic intuition assumed fitting training data with zero error
+                always meant memorizing noise. In high-dimensional over-parameterized models, there exists an entire
+                manifold of zero-training-error solutions, and gradient descent implicitly prefers minimum-norm /
+                max-margin solutions whose generalization keeps improving with scale.
               </p>
               <p>
                 <strong>Why μP Saves Millions in Pre-Training Compute:</strong> You cannot afford a 10-run grid search for
@@ -1361,8 +1370,16 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
               <p>
                 Notice how cleanly the diagnostic symptoms point to vanishing gradients: layer 80 (right next to the
                 loss) has healthy gradients (<code>~10⁻¹</code>), while layer 1 (80 multiplications away) receives{' '}
-                <code>~10⁻¹¹</code>. Normalization helps keep activation scales healthy, and AdamW scales per-weight
-                steps, but neither replaces the structural <code>+1</code> gradient highway of residual connections.
+                <code>~10⁻¹¹</code>. Each distractor misses the structural cause: <strong>(a)</strong> RMSNorm vs.
+                LayerNorm only alters mean-centering of feature vectors within a block and cannot restore a{' '}
+                <code>10¹⁰×</code> exponential decay across 80 chained layers; <strong>(c)</strong> switching
+                Cross-Entropy to Squared Error breaks classification calibration and actually creates{' '}
+                <em>flatter</em> saturated gradients with Softmax; and <strong>(d)</strong> removing AdamW&apos;s adaptive
+                scaling with a 10× higher SGD learning rate explodes layer 80 before ever fixing layer 1.
+              </p>
+              <p>
+                Whenever early-layer gradient norms collapse orders of magnitude below late-layer norms, check for a
+                broken residual <code>+1</code> highway (or missing skip connection) first.
               </p>
             </>
           ),
@@ -1454,7 +1471,8 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
                 baselines separate <em>inference weight size</em> (<code>2 B/param</code>) from <em>AdamW training</em>.
               </p>
               <Callout kind="production" title="CUDA Allocator Debugging &amp; Safe Checkpoint Loading">
-                When debugging OOMs caused by fragmented VRAM blocks, set{' '}
+                On NVIDIA GPUs, <strong>CUDA</strong> (NVIDIA&apos;s GPU programming platform and runtime) manages VRAM
+                through PyTorch&apos;s caching allocator. When debugging OOMs caused by fragmented VRAM blocks, set{' '}
                 <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> and capture exact allocation timelines via{' '}
                 <code>torch.cuda.memory._record_memory_history()</code> and <code>_dump_snapshot()</code>. For saving
                 or loading weights, prefer <code>safetensors</code> or <code>torch.load(..., weights_only=True)</code>{' '}
@@ -1474,6 +1492,14 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
           visual: <FloatFormatBitfieldExplorer />,
           notes: (
             <>
+              <p>
+                <strong>How to explore this bitfield lab:</strong> Toggle between the <strong>FP32</strong>,{' '}
+                <strong>FP16</strong>, and <strong>BF16</strong> tabs above, then click the colored{' '}
+                <strong>Exponent</strong> and <strong>Mantissa</strong> segments to inspect exact dynamic range vs.
+                decimal precision. The fourth preview card summarizes <strong>TF32</strong> (<code>1+8+10</code>),{' '}
+                <strong>FP8</strong> (<code>1+4+3</code> / <code>1+5+2</code>), and <strong>FP4</strong> (
+                <code>1+2+1</code>), covered in full in Chapter 6.
+              </p>
               <p>
                 Every IEEE-style floating-point number encodes{' '}
                 <MathFormula tex="(-1)^{\text{sign}} \times (1.\text{mantissa})_2 \times 2^{\text{exponent} - \text{bias}}" />.
@@ -1785,13 +1811,17 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
               <p>
                 <strong>Why Orthogonalize Momentum?</strong> In a 2D linear layer <MathFormula tex="Y = X W" />, gradient
                 matrices are often heavily low-rank: a few dominant singular values hog the update norm while rare feature
-                directions crawl. Taking the nearest orthogonal matrix (polar factor <MathFormula tex="U V^\top" />, equivalent
-                to Steepest Descent under the spectral norm!) boosts learning across all orthogonal subspaces simultaneously.
+                directions crawl. Taking the nearest orthogonal matrix (the <strong>polar factor</strong>{' '}
+                <MathFormula tex="U V^\top" />, which resets every singular value to <code>1</code>—equivalent to
+                Steepest Descent under the <strong>spectral norm</strong>, i.e., a matrix&apos;s largest singular value /
+                worst-case stretch!) boosts learning across all orthogonal subspaces simultaneously.
               </p>
               <p>
-                Exact SVD on every step would be far too slow, so Muon uses a 5-step odd polynomial Newton–Schulz iteration
-                normalized by <MathFormula tex="M_t / \|M_t\|_F" />—which runs entirely as fast BF16 Tensor Core matmuls
-                in &lt;1% of step time!
+                Exact <strong>SVD</strong> (Singular Value Decomposition, factoring{' '}
+                <MathFormula tex="M_t = U \Sigma V^\top" /> into orthogonal directions and scales) on every step would be
+                far too slow, so Muon uses a 5-step odd polynomial Newton–Schulz iteration normalized by{' '}
+                <MathFormula tex="M_t / \|M_t\|_F" />—which runs entirely as fast BF16 Tensor Core matmuls in &lt;1% of
+                step time!
               </p>
               <Callout kind="production" title="Moonlight Scaling Rules (Liu et al., 2025)">
                 Scaling Muon from small NanoGPT runs to 16B+ MoEs requires two engineering rules: (1) add decoupled weight
@@ -1849,8 +1879,8 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
                       <strong className="mono" style={{ color: 'var(--warn)' }}>Needs GradScaler</strong>
                     </div>
                     <div className="kv-row">
-                      <span><strong>FP8 / FP4</strong> (Ch. 6)</span>
-                      <strong className="mono" style={{ color: 'var(--purple)' }}>Block-scaled GEMMs</strong>
+                      <span><strong>FP8 / FP4</strong> (1/4/3·1/5/2·1/2/1)</span>
+                      <strong className="mono" style={{ color: 'var(--purple)' }}>Block-scaled (Ch. 6)</strong>
                     </div>
                   </div>
                 </div>
@@ -1920,9 +1950,21 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
           notes: (
             <>
               <p>
-                Every number on this reference card derives directly from the first-principles mechanisms in Chapter 3:
-                strided GEMM math (<code>2MNK</code>), reverse-mode VJP (<code>2×</code> backward FLOPs), AdamW state
-                accounting (<code>2 + 2 + 4 + 4 + 4 = 16 B/param</code>), and BF16's 8-bit exponent range.
+                <strong>How to use this Chapter 3 cheat sheet:</strong> Work left-to-right whenever you plan or debug a
+                training run. First pick your <strong>numeric format</strong> (Column 1 — default to BF16 compute with
+                FP32 master weights so you skip FP16 GradScaler headaches). Next run the{' '}
+                <strong>back-of-the-envelope sizing math</strong> (Column 2 — multiply parameter count by{' '}
+                <code>16–18 B</code> for AdamW or <code>~8–12 B</code> for Muon before blaming batch size for an OOM,
+                then flip on Selective Activation Checkpointing at <code>+5–10%</code> FLOPs if activations still spill
+                VRAM). Finally apply the <strong>LLM stability defaults</strong> (Column 3 — Pre-Norm RMSNorm, residual
+                skips, <code>β₂ = 0.95</code>, global norm clipping at <code>1.0</code>, warmup + Cosine/WSD, and safe{' '}
+                <code>safetensors</code> checkpoints).
+              </p>
+              <p>
+                Every entry derives straight from Chapter 3&apos;s first principles: strided GEMM math (
+                <code>2MNK</code>), reverse-mode VJP (<code>2×</code> backward FLOPs), AdamW state accounting (
+                <code>2 + 2 + 4 + 4 + 4 = 16 B/param</code>), and BF16&apos;s 8-bit exponent range—giving you a complete
+                toolkit for Transformers (Ch. 4), GPU memory hierarchy (Ch. 5), and FP8/FP4 quantization (Ch. 6).
               </p>
             </>
           ),

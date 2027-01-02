@@ -352,7 +352,7 @@ export const covarianceAndHeavyTailsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       2. Correlation ρ ∈ [−1, 1] &amp; Independence Trap
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
@@ -880,7 +880,7 @@ export const covarianceAndHeavyTailsTopic: Topic = {
             <div className="lab-grid-2">
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                     1. SOTA Tail Measurement &amp; α Estimation
                   </div>
                   <div className="kv-list" style={{ fontSize: '0.8rem', gap: '0.45rem' }}>

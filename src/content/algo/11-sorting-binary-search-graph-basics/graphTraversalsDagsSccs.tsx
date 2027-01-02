@@ -9,6 +9,101 @@ import {
 } from '@/primitives';
 import { SortingAndGraphTraversalLab } from './labs/SortingAndGraphTraversalLab';
 
+function WhatIsAGraphSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 206"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Tiny 4-node directed graph showing vertices 0, 1, 2, 3 alongside its Adjacency List and Adjacency Matrix representations"
+    >
+      <defs>
+        <marker id="wg-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="wg-arr-cyc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--purple)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="190" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+        A Tiny 4-Node Directed Graph: Picture, Adjacency List &amp; Adjacency Matrix
+      </text>
+
+      {/* Left: Tiny 4-node graph */}
+      <rect x="24" y="44" width="268" height="140" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="38" y="64" fontSize="10.2" fontWeight="700" fill="var(--text)">
+        Vertices V = &#123;0, 1, 2, 3&#125;, 4 Directed Edges
+      </text>
+
+      {/* Edges: 0->1, 1->2, 2->0 (cycle!), 2->3 */}
+      <line x1="88" y1="96" x2="152" y2="96" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#wg-arr)" />
+      <line x1="162" y1="112" x2="128" y2="148" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#wg-arr)" />
+      <line x1="106" y1="148" x2="78" y2="114" stroke="var(--purple)" strokeWidth="2" strokeDasharray="4 2" markerEnd="url(#wg-arr-cyc)" />
+      <line x1="136" y1="158" x2="224" y2="158" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#wg-arr)" />
+
+      {/* Cycle label */}
+      <text x="118" y="84" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--purple)">
+        cycle: 0-&gt;1-&gt;2-&gt;0
+      </text>
+
+      {[
+        { x: 70, y: 96, id: '0' },
+        { x: 170, y: 96, id: '1' },
+        { x: 118, y: 158, id: '2' },
+        { x: 244, y: 158, id: '3' },
+      ].map((n) => (
+        <g key={n.id}>
+          <circle cx={n.x} cy={n.y} r="16" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.id}
+          </text>
+        </g>
+      ))}
+
+      {/* Middle: Adjacency List */}
+      <rect x="308" y="44" width="246" height="140" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="324" y="64" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        Adjacency List (who each node points to)
+      </text>
+      <text x="324" y="92" fontSize="10.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        0 : [ 1 ]
+      </text>
+      <text x="324" y="114" fontSize="10.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        1 : [ 2 ]
+      </text>
+      <text x="324" y="136" fontSize="10.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        2 : [ 0, 3 ]   (out-degree = 2)
+      </text>
+      <text x="324" y="158" fontSize="10.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        3 : [ ]        (sink / dead end)
+      </text>
+
+      {/* Right: Adjacency Matrix */}
+      <rect x="570" y="44" width="246" height="140" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="586" y="64" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        Adjacency Matrix (1 = edge u-&gt;v exists)
+      </text>
+      <text x="598" y="88" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            0  1  2  3
+      </text>
+      <text x="598" y="108" fontSize="10.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        0 [ 0  1  0  0 ]
+      </text>
+      <text x="598" y="126" fontSize="10.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        1 [ 0  0  1  0 ]
+      </text>
+      <text x="598" y="144" fontSize="10.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        2 [ 1  0  0  1 ]
+      </text>
+      <text x="598" y="162" fontSize="10.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        3 [ 0  0  0  0 ]
+      </text>
+    </svg>
+  );
+}
+
 function GraphRepresentationsSvg() {
   const layouts = [
     {
@@ -255,8 +350,8 @@ function DfsParenthesisSvg() {
       <text x="333" y="98" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         (B  [2, 7]  B)
       </text>
-      <rect x="606" y="82" width="78" height="24" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="645" y="98" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="599" y="82" width="92" height="24" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="645" y="98" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         (C [8,9])
       </text>
 
@@ -349,21 +444,21 @@ function CondensationDagSvg() {
       <text x="40" y="66" fontSize="10.8" fontWeight="700" fill="var(--text)">
         Original Directed Graph G (Mutually Reachable Clusters)
       </text>
-      <rect x="44" y="82" width="136" height="68" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" strokeDasharray="4 2" />
-      <text x="112" y="108" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="34" y="82" width="158" height="68" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" strokeDasharray="4 2" />
+      <text x="113" y="108" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         C1: 0 -&gt; 1 -&gt; 2 -&gt; 0
       </text>
-      <text x="112" y="128" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+      <text x="113" y="128" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
         (3-node SCC)
       </text>
 
-      <line x1="180" y1="116" x2="228" y2="116" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#cond-arr)" />
+      <line x1="192" y1="116" x2="230" y2="116" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#cond-arr)" />
 
-      <rect x="234" y="82" width="146" height="68" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" strokeDasharray="4 2" />
-      <text x="307" y="108" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="234" y="82" width="158" height="68" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" strokeDasharray="4 2" />
+      <text x="313" y="108" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         C2: 3 -&gt; 4 -&gt; 5 -&gt; 3
       </text>
-      <text x="307" y="128" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+      <text x="313" y="128" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
         (sink SCC)
       </text>
 
@@ -412,7 +507,7 @@ function BridgesAndArticulationSvg() {
       <line x1="310" y1="114" x2="395" y2="144" stroke="var(--accent)" strokeWidth="2" />
       <line x1="395" y1="84" x2="395" y2="144" stroke="var(--purple)" strokeWidth="2" strokeDasharray="4 2" />
 
-      <rect x="200" y="84" width="80" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <rect x="184" y="84" width="112" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
       <text x="240" y="98" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         BRIDGE (u, v)
       </text>
@@ -515,6 +610,81 @@ export const graphTraversalsDagsSccsTopic: Topic = {
       terms: ['Compressed Sparse Row (CSR)', 'Breadth-First Search (BFS)', 'Bipartite 2-Coloring'],
       slides: [
         {
+          id: 'what-is-a-graph-primer',
+          title: 'What Is a Graph? Plain-English Vocabulary & Tiny 4-Node Example',
+          subtitle: 'Vertices, edges, direction, degree, paths, cycles, and reading lists vs. matrices with zero prior jargon',
+          tag: 'Concept · First-Principles On-Ramp',
+          fragments: 2,
+          takeaway:
+            'A graph is simply a collection of things (vertices) and connections between them (edges)—once you can read a 4-node graph as both a list and a grid, every traversal algorithm in this topic builds naturally on top.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <WhatIsAGraphSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">Core Terms (Part 1: Structure)</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <strong>Vertex (node):</strong> an item (here <code>0, 1, 2, 3</code>, like a city or software
+                      package). <strong>Edge:</strong> a link between two nodes. <strong>Directed vs. undirected:</strong>{' '}
+                      one-way arrow (<code>2 → 3</code>) versus two-way road (<code>2 — 3</code>).{' '}
+                      <strong>Degree:</strong> how many edges touch a node (for directed graphs, split into{' '}
+                      <em>in-degree</em> and <em>out-degree</em>).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Core Terms (Part 2: Movement)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <strong>Path:</strong> a walk following valid edges, like <code>0 → 1 → 2 → 3</code>.{' '}
+                      <strong>Cycle:</strong> a path that starts and ends at the same node, like{' '}
+                      <code>0 → 1 → 2 → 0</code> (drawn in purple above). Notice node <code>3</code> has no outgoing
+                      arrows, so we call it a <em>sink</em>.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Topic 1.1 focused on arrays—data arranged in a single straight line. Many real problems do not fit in a
+                line: flight routes between cities, imports between source files, friendships on a social network, or
+                tasks that depend on other tasks. A <strong>graph</strong> models all of them with just two building
+                blocks: <strong>vertices</strong> (also called nodes) and <strong>edges</strong> (the lines or arrows
+                connecting them).
+              </p>
+              <p>
+                Look at the tiny four-node graph on the left above. It has four vertices (<code>0, 1, 2, 3</code>) and
+                four one-way (directed) edges. Starting at <code>0</code>, you can follow the path{' '}
+                <code>0 → 1 → 2 → 3</code>, or loop around the purple <strong>cycle</strong>{' '}
+                <code>0 → 1 → 2 → 0</code>. Vertex <code>2</code> has two outgoing arrows (out-degree 2), while
+                vertex <code>3</code> has zero outgoing arrows—a dead end, or sink.
+              </p>
+              <p>
+                To store that exact same picture inside a computer, programmers usually choose between the{' '}
+                <strong>Adjacency List</strong> in the middle (each node stores a short list of its neighbors) and the{' '}
+                <strong>Adjacency Matrix</strong> on the right (a grid where a <code>1</code> at row <code>u</code>,
+                column <code>v</code> means edge <code>u → v</code> exists). Notice how clean the list is—even more so
+                when graphs grow to millions of nodes, which we compare formally next.
+              </p>
+            </>
+          ),
+          terms: ['Compressed Sparse Row (CSR)'],
+          references: [
+            {
+              label: 'Introduction to Algorithms (4th ed.), Ch. 20.1: Representations of Graphs',
+              authors: 'Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C.',
+              venue: 'MIT Press',
+              year: 2022,
+            },
+          ],
+        },
+        {
           id: 'graph-memory-layouts',
           title: 'Graph Memory Layouts: Matrix, Adjacency List & Compressed Sparse Row (CSR)',
           subtitle: 'Choosing Theta(V^2) lookup vs. Theta(V + E) pointer lists vs. flat cache-friendly CSR offsets',
@@ -555,8 +725,24 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Rule of thumb: use dynamic vector-of-vectors (<code>Vec&lt;Vec&lt;usize&gt;&gt;</code>) while building
-                or mutating a graph, and convert to CSR when running read-heavy traversals or parallel analytics.
+                Seeing our 4-node graph as both a list and a grid makes the scaling trade-off immediate. In a 4×4
+                matrix, 12 of the 16 cells are already zeros! Now imagine a social network or road map with{' '}
+                <MathFormula tex="V = 10^6" /> vertices where each node only connects to ~20 neighbors. An Adjacency
+                Matrix would reserve <MathFormula tex="10^{12}" /> entries (roughly a terabyte of RAM even at one byte
+                per cell) just to store mostly zeros.
+              </p>
+              <p>
+                An <strong>Adjacency List</strong> shrinks that footprint to <MathFormula tex="\Theta(V + E)" />, storing
+                only edges that actually exist. Its main weakness appears at high speed: each vertex’s neighbor list
+                typically lives at a separate heap allocation, forcing the CPU to chase scattered pointers across
+                memory.
+              </p>
+              <p>
+                High-performance graph engines solve that pointer chasing with <strong>Compressed Sparse Row (CSR)</strong>:
+                pack every neighbor ID back-to-back in one flat array <code>edges[]</code>, and keep a tiny{' '}
+                <code>offsets[]</code> array marking where each vertex’s slice starts and ends. As a rule of thumb,
+                build or mutate graphs with dynamic lists, then flatten to CSR for heavy read-only traversals. Next, let
+                us run our first graph traversal: Breadth-First Search.
               </p>
             </>
           ),
@@ -607,9 +793,24 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Tracking <code>parent[v] = u</code> on discovery yields a shortest-path BFS tree in{' '}
-                <MathFormula tex="O(V)" /> space so you can reconstruct any minimum-hop path backward from destination
-                to source.
+                Imagine dropping a pebble into a pond at source node <code>S</code>: ripples expand outward one ring at
+                a time—first every node 1 hop away (<code>A, B</code>), then every node 2 hops away (<code>C, D</code>),
+                and so on. <strong>Breadth-First Search (BFS)</strong> creates that exact ripple effect using a{' '}
+                <strong>First-In, First-Out (FIFO) queue</strong>.
+              </p>
+              <p>
+                Because new neighbors always join the <em>back</em> of the line while we pop from the <em>front</em>,
+                the queue keeps a strict monotonicity invariant: all distance-<MathFormula tex="k" /> vertices are
+                explored before any distance-<MathFormula tex="(k+1)" /> vertex gets popped. That is why the very first
+                time BFS reaches a vertex <code>v</code> along edge <code>(u, v)</code>, recording{' '}
+                <code>d[v] = d[u] + 1</code> and <code>parent[v] = u</code> is guaranteed to capture the shortest
+                unweighted path from <code>S</code>.
+              </p>
+              <p>
+                Watch out for the classic bug highlighted on the right: always mark <code>visited[v] = true</code> at
+                the moment you <em>enqueue</em> <code>v</code>, never when you later pop it. Marking on dequeue lets
+                multiple neighbors push duplicate copies of <code>v</code> into the queue, bloating memory and runtime.
+                Next, let us see how those same alternating BFS layers test whether a graph is bipartite.
               </p>
             </>
           ),
@@ -662,8 +863,23 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Bipartiteness is the prerequisite test for worker-to-task matching, conflict-free 2-partitioning (e.g.,
-                two-group graph coloring), and Hopcroft–Karp maximum bipartite matching.
+                A graph is <strong>bipartite</strong> if you can paint every vertex with one of two colors—say{' '}
+                <code>0</code> (blue) and <code>1</code> (teal)—so that no edge ever joins two vertices of the same
+                color. Think of assigning workers to tasks, scheduling conflicting meetings into two rooms, or checking
+                whether a network can split cleanly into two non-interfering groups.
+              </p>
+              <p>
+                BFS solves this test effortlessly as a side effect of its distance waves! Simply paint the starting node
+                color <code>0</code>, its neighbors color <code>1</code>, their neighbors color <code>0</code>, and in
+                general <code>color[u] = d[u] % 2</code>. Remember to loop over all vertices in case the graph has
+                multiple disconnected pieces.
+              </p>
+              <p>
+                Look at the two diagrams above: an even cycle (length 4) alternates cleanly around the ring with zero
+                conflicts, whereas a triangle (odd cycle, length 3) inevitably forces an edge between two vertices of
+                color <code>1</code>. Whenever BFS spots <code>color[u] == color[v]</code>, walking both vertices back
+                to their Lowest Common Ancestor produces an explicit odd-cycle proof. Let us check your intuition about
+                BFS mechanics before switching to Depth-First Search.
               </p>
             </>
           ),
@@ -717,8 +933,9 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Always set <code>visited[v] = true</code> (or <code>dist[v] = dist[u] + 1</code> from sentinel{' '}
-                <code>-1</code>) immediately before <code>queue.push(v)</code>.
+                Picture what the queue contains right after layer <code>k</code> starts scanning neighbors in layer{' '}
+                <code>k + 1</code>. Ask whether those layer-<code>(k + 1)</code> vertices have been popped yet—and how
+                that affects both queue size and shortest-path distances.
               </p>
             </>
           ),
@@ -775,9 +992,23 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                In production code on deep graphs (<MathFormula tex="|V| = 10^6" /> linear chain), recursive DFS risks
-                a C/Rust/Python stack overflow! Convert DFS to an explicit heap-allocated stack storing{' '}
-                <code>(node, next_edge_idx)</code> frames to preserve exact discovery and finish timestamps safely.
+                Where BFS explores in wide concentric ripples using a FIFO queue, <strong>Depth-First Search (DFS)</strong>{' '}
+                commits boldly down one path as far as it can go—like walking through a maze by always turning down the
+                next unvisited hallway until hitting a dead end, then backtracking. Internally it uses a{' '}
+                <strong>Last-In, First-Out (LIFO)</strong> stack (either recursion or an explicit heap stack).
+              </p>
+              <p>
+                The genius of textbook DFS is attaching a simple integer stopwatch to record two timestamps for every
+                vertex: <strong>discovery time</strong> <code>d[u]</code> (when <code>u</code> turns <code>GRAY</code>{' '}
+                and enters the active stack) and <strong>finish time</strong> <code>f[u]</code> (when all of{' '}
+                <code>u</code>’s outgoing edges are done and <code>u</code> turns <code>BLACK</code>).
+              </p>
+              <p>
+                Look at the horizontal bars above: because DFS never exits a vertex until every descendant it called has
+                already exited, the intervals <code>[d[u], f[u]]</code> nest cleanly like matched parentheses—never
+                partially overlapping! (On million-node chains, prefer an explicit heap-allocated stack over recursion
+                to avoid stack overflow.) Next, we use those three colors and timestamps to classify every single edge
+                in the graph.
               </p>
             </>
           ),
@@ -865,9 +1096,24 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how crucial the 3-color distinction (<code>GRAY</code> vs. <code>BLACK</code>) is for directed
-                cycle detection: checking only a boolean <code>visited[]</code> would falsely treat the Cross edge{' '}
-                <code>C → E</code> or Forward edge <code>A → D</code> as a cycle!
+                As DFS inspects an outgoing directed edge <code>u → v</code>, the current color of target <code>v</code>{' '}
+                (plus its timestamps when <code>BLACK</code>) tells you instantly what structural role that edge plays.
+                Step through the trace above on the 5-node graph starting at <code>A</code> to see all four edge types
+                in action.
+              </p>
+              <p>
+                First, walking <code>A → B → D</code> hits unvisited <code>WHITE</code> nodes, creating{' '}
+                <strong>Tree edges</strong>. From <code>D</code>, inspecting <code>D → A</code> finds <code>A</code>{' '}
+                still <code>GRAY</code> (active on the stack above <code>D</code>)—a <strong>Back edge</strong>, which
+                immediately proves the directed cycle <code>A → B → D → A</code>!
+              </p>
+              <p>
+                Later, after <code>D</code> and <code>E</code> finish and turn <code>BLACK</code>, edge{' '}
+                <code>C → E</code> lands on a finished vertex with an earlier, disjoint interval (a{' '}
+                <strong>Cross edge</strong>), while <code>A → D</code> lands on a finished descendant nested inside{' '}
+                <code>A</code> (a <strong>Forward edge</strong>). That is why a plain boolean <code>visited[]</code>{' '}
+                breaks directed cycle detection: only <code>GRAY</code> targets prove a cycle! Next, we exploit
+                cycle-free graphs for Topological Sort.
               </p>
             </>
           ),
@@ -923,9 +1169,24 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Once a DAG is topologically sorted, longest paths, shortest paths (even with negative edge weights!), and
-                path counting can all be solved in linear <MathFormula tex="O(V + E)" /> dynamic programming time by
-                scanning vertices left-to-right.
+                Whenever edges represent prerequisites—course requirements, spreadsheet formulas, or compiler build
+                steps—you want a linear ordering where every arrow <code>u → v</code> points left to right so{' '}
+                <code>u</code> always runs before <code>v</code>. Such an ordering exists if and only if the graph is a{' '}
+                <strong>Directed Acyclic Graph (DAG)</strong> (zero cycles).
+              </p>
+              <p>
+                The two panels above compare the two classic linear-time <MathFormula tex="O(V + E)" /> recipes.{' '}
+                <strong>Kahn’s algorithm</strong> peels off vertices with zero remaining prerequisites (
+                <code>in_deg[u] == 0</code>), decrements their neighbors’ counts, and repeats. If the queue runs empty
+                before all <MathFormula tex="|V|" /> vertices are emitted, a cycle is guaranteed to exist! Better yet,
+                build schedulers can launch every vertex popped in the same wave in parallel.
+              </p>
+              <p>
+                <strong>DFS reverse post-order</strong> achieves the same goal from the opposite direction: in a DAG
+                there are zero Back edges, so for every edge <code>u → v</code>, vertex <code>v</code> finishes before{' '}
+                <code>u</code> (<MathFormula tex="f[u] &gt; f[v]" />). Listing vertices in decreasing finish time gives
+                a valid topological order—and unlocks linear-time DAG shortest/longest path DP. Let us test edge
+                classification next.
               </p>
             </>
           ),
@@ -979,9 +1240,9 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Contrast this with a Back edge where <code>v</code> is still <code>GRAY</code> (<code>d[v] &lt; d[u]</code>{' '}
-                and <code>f[v]</code> is not yet assigned), and a Forward edge where <code>v</code> is{' '}
-                <code>BLACK</code> with <code>d[u] &lt; d[v] &lt; f[v]</code>.
+                Compare the two intervals <code>[d[v], f[v]] = [4, 7]</code> and the current discovery time{' '}
+                <code>d[u] = 9</code>. Check whether vertex <code>v</code> is still active on the stack or already
+                finished—and whether its interval nests inside <code>u</code> or sits completely before it.
               </p>
             </>
           ),
@@ -1040,9 +1301,25 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Kosaraju–Sharir is conceptually clean (~25 lines) when you already maintain both <MathFormula tex="G" />{' '}
-                and <MathFormula tex="G^T" />. When building <MathFormula tex="G^T" /> costs too much memory on huge CSR
-                graphs, Tarjan’s single-pass algorithm wins.
+                What happens when a directed graph is <em>not</em> a clean DAG—when real-world packages or web pages
+                contain cycles? Instead of giving up, we group vertices into <strong>Strongly Connected Components (SCCs)</strong>:
+                maximal clusters where every vertex can reach every other vertex inside the same cluster. In the diagram
+                above, <code>C1 = &#123;0, 1, 2&#125;</code> forms one mutually reachable loop and{' '}
+                <code>C2 = &#123;3, 4, 5&#125;</code> forms another, joined by a one-way arrow from <code>C1</code>{' '}
+                to <code>C2</code>.
+              </p>
+              <p>
+                If you shrink each SCC into a single super-node, the resulting <strong>Condensation Graph</strong> is{' '}
+                <em>always</em> a DAG! If a cycle remained between two super-nodes, you could travel back and forth
+                between them—meaning they belonged to the same SCC all along.
+              </p>
+              <p>
+                <strong>Kosaraju’s two-pass algorithm</strong> finds every SCC cleanly in <MathFormula tex="O(V + E)" />{' '}
+                time: run DFS on <MathFormula tex="G" /> to record finish times, then reverse every arrow to form the
+                transpose <MathFormula tex="G^T" /> and run DFS in decreasing finish order. Because a source SCC in{' '}
+                <MathFormula tex="G" /> becomes a trapped sink SCC in <MathFormula tex="G^T" />, each Pass-2 search
+                peels off one exact component without leaking. Next, Tarjan achieves the same result in just{' '}
+                <em>one</em> pass!
               </p>
             </>
           ),
@@ -1107,9 +1384,24 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice line 19 uses <code>disc[v]</code> (not <code>low[v]</code>) on back edges: while both work for
-                directed SCCs when <code>on_stack[v]</code> is checked, using <code>disc[v]</code> is mandatory for
-                Articulation Points in undirected graphs so a vertex doesn’t transitively piggyback past a cut vertex!
+                Constructing the transpose graph <MathFormula tex="G^T" /> doubles memory overhead on giant graphs.{' '}
+                <strong>Tarjan’s algorithm</strong> avoids that extra graph completely by finding every SCC during a
+                single DFS traversal! Follow the four highlighted code steps above carefully—every single line carries
+                weight.
+              </p>
+              <p>
+                Each vertex tracks two integers: its fixed discovery timestamp <code>disc[u]</code>, and its{' '}
+                <strong>lowlink</strong> <code>low[u]</code>—the smallest discovery timestamp reachable from{' '}
+                <code>u</code> by walking down its DFS subtree and taking at most one edge to a node still on the
+                active SCC <code>stack</code>. On returning from a tree child <code>v</code>, line 17 pulls{' '}
+                <code>low[u] = min(low[u], low[v])</code>.
+              </p>
+              <p>
+                Line 19 holds the crucial guard: only update <code>low[u]</code> from an already-visited neighbor{' '}
+                <code>v</code> if <code>on_stack[v]</code> is <code>True</code>! Ignoring cross edges to already-popped
+                components keeps separate SCCs cleanly isolated. Whenever <code>low[u] == disc[u]</code>, vertex{' '}
+                <code>u</code> is the root of a finished SCC, so popping down to <code>u</code> emits that component.
+                (We also use <code>disc[v]</code> here as good habit for undirected cut-vertex rules next!)
               </p>
             </>
           ),
@@ -1162,9 +1454,26 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Removing all bridges partitions an undirected graph into 2-edge-connected components (every pair of
-                nodes has at least 2 edge-disjoint paths); removing articulation points decomposes it into biconnected
-                components (blocks).
+                Tarjan’s exact same <code>disc[]</code> and <code>low[]</code> machinery adapts seamlessly to{' '}
+                <strong>undirected</strong> graphs—like datacenter fiber networks or road grids—to find{' '}
+                <strong>Single Points of Failure (SPOFs)</strong>. A <strong>bridge</strong> is a single edge whose
+                failure splits the network into disconnected islands, and an <strong>articulation point</strong> (cut
+                vertex) is a single router whose failure does the same.
+              </p>
+              <p>
+                Look at the tiny dumbbell topology above and pay close attention to strict <code>&gt;</code> versus
+                non-strict <code>&gt;=</code>. Tree edge <code>(u, v)</code> is a <strong>bridge</strong> when{' '}
+                <code>low[v] &gt; disc[u]</code>: nothing in <code>v</code>’s subtree has a backup path reaching{' '}
+                <code>u</code> or higher. By contrast, a non-root vertex <code>u</code> is an{' '}
+                <strong>articulation point</strong> even when <code>low[v] == disc[u]</code>, because deleting{' '}
+                <code>u</code> destroys the landing point too! (For the DFS root, simply check if it has two or more
+                independent tree children.)
+              </p>
+              <p>
+                In real networks with dual redundant fiber cables between the same two routers, remember the pitfall on
+                the right: skip the incoming <em>edge ID</em>, not just <code>parent</code> vertex ID, so parallel
+                backup links are never misclassified as bridges. Next, let us tour how these graph primitives power
+                real production systems.
               </p>
             </>
           ),
@@ -1237,9 +1546,24 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly 2-SAT uses Tarjan’s reverse-topological SCC output: assigning{' '}
-                <code>val[x] = (scc_id[x] &lt; scc_id[!x])</code> (choosing whichever literal appears later in the
-                condensation DAG, i.e., popped earlier by Tarjan) satisfies every implication in one linear pass!
+                Every algorithm from Chapter 1 shows up directly inside real infrastructure you use every day. The
+                three cards above highlight how linear <MathFormula tex="O(V + E)" /> graph decompositions solve
+                surprisingly hard systems problems at scale.
+              </p>
+              <p>
+                First, build tools like Bazel, Cargo, and Nix treat packages as a DAG and use Kahn’s wave scheduling to
+                compile independent crates in parallel across many CPU cores. When a developer accidentally creates a
+                circular dependency, Tarjan’s SCC algorithm isolates the exact minimal loop so error messages point
+                straight to the culprit. Second, <strong>2-SAT</strong> encodes pairs of boolean constraints as an
+                implication graph; because Tarjan emits SCCs in reverse topological order, simply checking whether any
+                variable shares an SCC with its negation—and picking whichever literal was popped earlier—solves the
+                entire formula in linear time!
+              </p>
+              <p>
+                Third, billion-edge analytics engines speed up BFS by switching from top-down frontier pushing to
+                bottom-up unvisited pulling when frontiers grow dense, while network control planes run periodic bridge
+                sweeps before taking fiber links down for maintenance. Next, try all four core Chapter 1 mechanics
+                hands-on in the interactive lab!
               </p>
             </>
           ),
@@ -1269,26 +1593,13 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Use the Step-0 Predict → Observe → Explain (POE) workflow across all four presets:
+                At Step 0 of each preset, pause to predict the outcome before clicking Next: (1) in{' '}
+                <strong>Quicksort 3-Way DNF</strong>, predict which index band holds all equal keys with zero recursion;
+                (2) in <strong>LSD Radix</strong>, predict why stability preserves relative order between{' '}
+                <code>457</code> and <code>657</code> across passes; (3) in <strong>DFS Edges</strong>, distinguish Back
+                (<code>GRAY</code>), Cross, and Forward edges; and (4) in <strong>Tarjan Lowlink</strong>, toggle
+                between directed SCC popping and undirected Bridge SPOF detection.
               </p>
-              <ol>
-                <li>
-                  <strong>Quicksort 3-Way DNF:</strong> Verify how equal keys collapse into <code>[2..5]</code> with 0
-                  recursive calls.
-                </li>
-                <li>
-                  <strong>LSD Radix (Base 10):</strong> Observe why Counting Sort stability preserves Pass 1 order
-                  between <code>457</code> and <code>657</code> during Pass 2.
-                </li>
-                <li>
-                  <strong>DFS Timestamps &amp; Edges:</strong> Contrast Back (<code>GRAY</code>), Cross (
-                  <code>BLACK</code>, disjoint), and Forward (<code>BLACK</code>, nested) edges.
-                </li>
-                <li>
-                  <strong>Tarjan Lowlink (SCC / Bridge):</strong> Toggle between Directed SCC popping (
-                  <code>low[u] == disc[u]</code>) and Undirected Bridge SPOF detection (<code>low[v] &gt; disc[u]</code>).
-                </li>
-              </ol>
             </>
           ),
         },
@@ -1332,9 +1643,9 @@ export const graphTraversalsDagsSccsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the <code>on_stack[v]</code> check mirrors the <code>GRAY</code> vs.{' '}
-                <code>BLACK</code> distinction in standard DFS cycle detection: only vertices still on the active stack
-                can potentially return to <code>u</code>.
+                Ask yourself whether vertex <code>v</code> can still reach <code>u</code> once <code>v</code>’s SCC has
+                already been popped off the stack. Trace what happens to <code>low[u]</code> compared to{' '}
+                <code>disc[u]</code> when DFS finishes scanning <code>u</code>’s neighbors.
               </p>
             </>
           ),

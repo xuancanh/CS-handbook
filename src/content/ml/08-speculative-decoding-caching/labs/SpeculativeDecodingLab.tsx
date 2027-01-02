@@ -381,7 +381,7 @@ export function SpeculativeDecodingLab() {
       >
         <div>
           <div className="panel-box-title" style={{ marginBottom: '0.28rem', fontSize: '0.69rem' }}>
-            Workload Acceptance Rate (α)
+            Workload Acceptance Rate (<span style={{ textTransform: 'none' }}>α</span>)
           </div>
           <div className="step-pills" style={{ gap: '0.25rem' }}>
             {WORKLOAD_IDS.map((id) => (
@@ -400,7 +400,7 @@ export function SpeculativeDecodingLab() {
 
         <div>
           <div className="panel-box-title" style={{ marginBottom: '0.28rem', fontSize: '0.69rem' }}>
-            Draft Lookahead (γ tokens)
+            Draft Lookahead (<span style={{ textTransform: 'none' }}>γ</span> tokens)
           </div>
           <div className="step-pills" style={{ gap: '0.25rem' }}>
             {LOOKAHEADS.map((g) => (

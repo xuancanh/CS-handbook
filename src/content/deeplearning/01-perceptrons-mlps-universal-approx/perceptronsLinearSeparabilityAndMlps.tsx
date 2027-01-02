@@ -176,10 +176,10 @@ function XorConvexHullSvg() {
       <circle cx="104" cy="54" r="5" fill="var(--ok)" />
       <circle cx="214" cy="154" r="5" fill="var(--ok)" />
 
-      <text x="86" y="166" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--danger)">(0,0):0</text>
-      <text x="220" y="56" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--danger)">(1,1):0</text>
-      <text x="86" y="50" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">(0,1):1</text>
-      <text x="220" y="164" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">(1,0):1</text>
+      <text x="96" y="168" textAnchor="end" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--danger)">(0,0):0</text>
+      <text x="222" y="56" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--danger)">(1,1):0</text>
+      <text x="96" y="50" textAnchor="end" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">(0,1):1</text>
+      <text x="222" y="164" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">(1,0):1</text>
 
       {/* Right: 2-Layer ReLU Fold */}
       <rect x="418" y="10" width="388" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
@@ -370,11 +370,16 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
                       tex="\hat{y}(\mathbf{x}) = \mathbf{1}\{\mathbf{w}^T \mathbf{x} + b \ge 0\}, \quad \text{dist}(\mathbf{x}, \mathcal{H}) = \frac{|\mathbf{w}^T \mathbf{x} + b|}{\|\mathbf{w}\|_2}"
                       display
                     />
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      The weight vector <MathFormula tex="\mathbf{w} \in \mathbb{R}^d" /> is orthogonal to the
-                      decision hyperplane <MathFormula tex="\mathcal{H} = \{\mathbf{x} : \mathbf{w}^T\mathbf{x} + b = 0\}" />,
-                      while scalar bias <MathFormula tex="b \in \mathbb{R}" /> translates <MathFormula tex="\mathcal{H}" />{' '}
-                      by <MathFormula tex="-b / \|\mathbf{w}\|_2" /> along <MathFormula tex="\mathbf{w}" />.
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      The weight vector <MathFormula tex="\mathbf{w} \in \mathbb{R}^d" /> (<MathFormula tex="\mathbb{R}^d" /> ={' '}
+                      <em>d</em>-dimensional real coordinates) is <strong>orthogonal</strong> (perpendicular, 90°) to the
+                      flat decision <strong>hyperplane</strong>{' '}
+                      <MathFormula tex="\mathcal{H} = \{\mathbf{x} : \mathbf{w}^T\mathbf{x} + b = 0\}" /> (a line in 2D, a flat
+                      plane in 3D). Scalar <strong>bias <MathFormula tex="b" /></strong> shifts <MathFormula tex="\mathcal{H}" />{' '}
+                      without tilting it, by <MathFormula tex="-b / \|\mathbf{w}\|_2" />, where{' '}
+                      <strong>Euclidean norm</strong> <MathFormula tex="\|\mathbf{w}\|_2 = \sqrt{w_1^2 + \cdots + w_d^2}" /> is
+                      the vector&apos;s length. <strong>Indicator</strong> <MathFormula tex="\mathbf{1}\{\cdot\}" /> returns 1
+                      if true, else 0.
                     </div>
                   </div>
                 </Fragment>
@@ -395,7 +400,11 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
                       <div>
                         <strong>Geometric Margin <MathFormula tex="\gamma" />:</strong>{' '}
                         <MathFormula tex="\gamma = \min_i \frac{y_i (\mathbf{w}^T \mathbf{x}_i + b)}{\|\mathbf{w}\|_2}" />{' '}
-                        for labels <MathFormula tex="y_i \in \{-1, +1\}" />.
+                        for labels <MathFormula tex="y_i \in \{-1, +1\}" /> (distance to the closest point).
+                      </div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                        <em>Bridge to modern networks:</em> This classic <strong>step</strong> activation jumps sharply from 0 to 1;
+                        later in Section 1.1.2 we swap it for <strong>ReLU</strong> (<MathFormula tex="\max(0, z)" />) so gradients can flow.
                       </div>
                     </div>
                   </div>
@@ -406,17 +415,20 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Introduced by Frank Rosenblatt (1958) as a computational model of a biological neuron, the{' '}
-                <strong>Perceptron</strong> is the fundamental linear threshold unit. Before any hidden layers or
-                smooth activations enter the picture, every dense neural network layer is just a bank of dot
-                products <MathFormula tex="\mathbf{w}_j^T \mathbf{x} + b_j" /> measuring how strongly an input vector{' '}
-                <MathFormula tex="\mathbf{x}" /> aligns with each neuron&apos;s normal vector <MathFormula tex="\mathbf{w}_j" />.
+                Start with the left diagram (Panel A). Imagine a single neuron as a straight ruler dividing the plane into two
+                half-spaces: the green side where the weighted sum plus offset{' '}
+                <MathFormula tex="z = \mathbf{w}^T\mathbf{x} + b" /> is positive (predicting +1), and the red side where it is
+                negative (predicting −1 or 0). The arrow labeled <strong>Normal w</strong> points straight uphill perpendicular
+                to the boundary, while the bias <MathFormula tex="b" /> simply slides that ruler closer to or farther from the
+                origin.
               </p>
               <p>
-                Notice the scale invariance of the decision boundary: multiplying <MathFormula tex="(\mathbf{w}, b)" /> by
-                any positive constant <MathFormula tex="c > 0" /> leaves the hyperplane{' '}
-                <MathFormula tex="\mathbf{w}^T\mathbf{x} + b = 0" /> unchanged. That is why the true geometric margin{' '}
-                <MathFormula tex="\gamma" /> always normalizes by <MathFormula tex="\|\mathbf{w}\|_2" />.
+                Now check the numbers in Panel B for a logical <strong>AND gate</strong> with{' '}
+                <MathFormula tex="\mathbf{w} = [1, 1]^T" /> and <MathFormula tex="b = -1.5" />. Plugging in the four corners
+                gives −1.5, −0.5, −0.5, and +0.5—only <MathFormula tex="(1,1)" /> lands on the positive side! Because scaling
+                both <MathFormula tex="\mathbf{w}" /> and <MathFormula tex="b" /> by 100 never moves the line, we divide by{' '}
+                <MathFormula tex="\|\mathbf{w}\|_2 = \sqrt{2}" /> to get the true geometric margin{' '}
+                <MathFormula tex="\gamma \approx 0.354" />.
               </p>
             </>
           ),
@@ -440,6 +452,13 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <XorConvexHullSvg />
+              <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', borderRadius: 8, padding: '0.45rem 0.75rem' }}>
+                <strong>Plain-English notation:</strong> The <strong>convex hull</strong>{' '}
+                <MathFormula tex="\mathrm{Conv}(S)" /> is the smallest region formed by stretching a rubber band around all
+                points in set <MathFormula tex="S" /> (for two points, the straight segment joining them).{' '}
+                <MathFormula tex="\cap" /> means <em>intersection</em> (overlap), and <MathFormula tex="\varnothing" /> means{' '}
+                <em>empty set</em> (no overlap).
+              </div>
               <Fragment index={1}>
                 <Derivation
                   title="Algebraic & Convex-Hull Proof of XOR Inseparability"
@@ -473,17 +492,18 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Marvin Minsky and Seymour Papert&apos;s 1969 monograph <em>Perceptrons</em> proved rigorously that
-                single-layer threshold units cannot compute non-linearly-separable predicates such as parity (`XOR`) or
-                topological connectedness.
+                Look at Panel A and try mentally sliding any straight line to put the two green dots{' '}
+                <MathFormula tex="(0,1),(1,0)" /> on one side and the two red dots <MathFormula tex="(0,0),(1,1)" /> on the
+                other. It feels impossible—and the dashed proof below confirms why with four tiny inequalities. Step 1 writes
+                down what a successful line must output; Step 2 evaluates it at each corner; Step 3 adds the two diagonal
+                pairs and catches the exact same expression <MathFormula tex="w_1 + w_2 + 2b" /> forced to be both strictly
+                negative and strictly positive.
               </p>
               <p>
-                The deeper geometric reason is the <strong>Hyperplane Separation Theorem</strong>: for any linear
-                functional <MathFormula tex="f(\mathbf{x}) = \mathbf{w}^T\mathbf{x} + b" />, if{' '}
-                <MathFormula tex="f(\mathbf{a}) < 0" /> and <MathFormula tex="f(\mathbf{b}) < 0" />, then by affinity{' '}
-                <MathFormula tex="f(\lambda\mathbf{a} + (1-\lambda)\mathbf{b}) < 0" /> for all{' '}
-                <MathFormula tex="\lambda \in [0, 1]" />. Hence each half-space contains the entire convex hull of its
-                class—making overlap at <MathFormula tex="(0.5, 0.5)" /> fatal for a 1-layer classifier.
+                Step 4 gives the deeper geometric picture, formalized by Minsky and Papert (1969) for parity (XOR) and
+                connectedness. Because every half-space is convex, if both red corners sit on the negative side then their
+                entire connecting segment must too—meaning the midpoint <MathFormula tex="(0.5, 0.5)" /> would have to be
+                labeled both 0 and 1 simultaneously.
               </p>
             </>
           ),
@@ -532,10 +552,15 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
                   },
                 ]}
               />
+              <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', borderRadius: 8, padding: '0.42rem 0.75rem' }}>
+                <strong>Reading the symbols:</strong> <MathFormula tex="R" /> is the max input length (every point fits inside a
+                ball of radius <MathFormula tex="R" />). <strong>Cauchy–Schwarz</strong> says any dot product is capped by the
+                product of vector lengths: <MathFormula tex="\mathbf{a}^T\mathbf{b} \le \|\mathbf{a}\|_2\|\mathbf{b}\|_2" />.
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       Worked Mistake Trace (R² = 2, γ = 1/√2)
                     </div>
                     <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
@@ -559,10 +584,21 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Novikoff&apos;s 1962 theorem is one of the cleanest proofs in statistical learning theory. Remarkable
-                property: the bound <MathFormula tex="k \le (R/\gamma)^2" /> has <strong>no explicit dependence on dimension</strong>{' '}
-                <MathFormula tex="d" />. Even in infinite-dimensional Hilbert spaces (the foundation of kernel methods),
-                a large margin guarantees fast finite termination.
+                Novikoff&apos;s 1962 proof is a classic two-way squeeze—walk through the four derivation steps in order. On
+                every mistake, we nudge the current weight vector by adding the signed example{' '}
+                <MathFormula tex="y_i\mathbf{x}_i" />. Step 2 shows this always moves our weight vector closer in alignment
+                with the hidden &ldquo;oracle&rdquo; separator <MathFormula tex="\mathbf{w}^*" /> by at least the margin{' '}
+                <MathFormula tex="\gamma" />, so after <MathFormula tex="k" /> mistakes the dot product is at least{' '}
+                <MathFormula tex="k\gamma" />.
+              </p>
+              <p>
+                Step 3 keeps the vector from simply blowing up in length: because a mistake means{' '}
+                <MathFormula tex="y_i(\mathbf{w}_k^T\mathbf{x}_i) \le 0" />, the cross-term shrinks or vanishes, capping{' '}
+                <MathFormula tex="\|\mathbf{w}_k\|_2" /> at <MathFormula tex="\sqrt{k}\,R" />. Step 4 pits those two bounds
+                against each other via Cauchy–Schwarz, giving <MathFormula tex="k \le (R/\gamma)^2" />. Look at the worked
+                trace below: one update flips <MathFormula tex="\mathbf{w}" /> from <MathFormula tex="[0,0]^T" /> to{' '}
+                <MathFormula tex="[1,1]^T" />, immediately clearing the next point. Notice the input dimension{' '}
+                <MathFormula tex="d" /> never even appears in the final bound!
               </p>
             </>
           ),
@@ -645,6 +681,9 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
                       tex="W^{(1)} = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix},\ \mathbf{b}^{(1)} = \begin{bmatrix} 0 \\ -1 \end{bmatrix},\ W^{(2)} = \begin{bmatrix} 1 & -2 \end{bmatrix}"
                       display
                     />
+                    <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                      Here <MathFormula tex="\mathrm{ReLU}(z) = \max(0, z)" /> clips negative numbers to 0 and keeps positive numbers unchanged.
+                    </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
@@ -661,12 +700,21 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the two symmetric positive points <MathFormula tex="(0,1)" /> and <MathFormula tex="(1,0)" />{' '}
-                both map to the exact same hidden representation <MathFormula tex="\mathbf{h}^{(1)} = [1, 0]^T" />.
-                Meanwhile <MathFormula tex="(0,0) \mapsto [0,0]^T" /> and <MathFormula tex="(1,1) \mapsto [2,1]^T" />.
-                In <MathFormula tex="(h_1, h_2)" /> coordinates, <MathFormula tex="[1,0]^T" /> is no longer inside the
-                convex hull of <MathFormula tex="[0,0]^T" /> and <MathFormula tex="[2,1]^T" /> (which is the segment{' '}
-                <MathFormula tex="h_2 = \tfrac{1}{2}h_1" />)!
+                Step through the four rows of the trace table above and watch the coordinates transform from raw input{' '}
+                <MathFormula tex="(x_1, x_2)" /> into hidden features <MathFormula tex="(h_1, h_2)" />. Row 1 feeds{' '}
+                <MathFormula tex="(0,0)" />: neither unit exceeds zero, so both outputs stay 0 and{' '}
+                <MathFormula tex="\hat{y} = 0" />. Rows 2 and 3 feed <MathFormula tex="(0,1)" /> and{' '}
+                <MathFormula tex="(1,0)" />: Unit 1 turns on with value 1 while Unit 2 stays clamped at 0, so both points
+                land on the exact same hidden coordinate <MathFormula tex="[1, 0]^T" /> and yield{' '}
+                <MathFormula tex="\hat{y} = 1" />.
+              </p>
+              <p>
+                Row 4 is where the magic happens. At <MathFormula tex="(1,1)" />, Unit 1 gives{' '}
+                <MathFormula tex="h_1 = 2" />, but Unit 2 finally crosses its threshold (<MathFormula tex="b_2 = -1" />) and
+                fires <MathFormula tex="h_2 = 1" />. The readout <MathFormula tex="W^{(2)} = [1, -2]" /> subtracts twice
+                Unit 2&apos;s output, pulling <MathFormula tex="2 - 2(1)" /> right back down to 0! In hidden space, the
+                two classes are no longer tangled—one straight line cleanly separates <MathFormula tex="[1,0]^T" /> from{' '}
+                <MathFormula tex="[0,0]^T" /> and <MathFormula tex="[2,1]^T" />.
               </p>
             </>
           ),
@@ -712,10 +760,9 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Always separate <strong>optimization</strong> questions (&ldquo;how many steps to find an existing
-                hyperplane?&rdquo;) from <strong>expressivity</strong> questions (&ldquo;does a separating hyperplane
-                exist at all?&rdquo;). Novikoff answers the first; Minsky–Papert&apos;s convex-hull criterion answers
-                the second.
+                Keep two separate questions apart when reading this scenario: <em>does a separating line exist</em> (XOR
+                convex-hull overlap), and <em>how many updates does it take to find one that exists</em> (Novikoff&apos;s
+                radius-to-margin ratio, ignoring ambient dimension <MathFormula tex="d" />)?
               </p>
             </>
           ),
@@ -762,10 +809,11 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
                       display
                     />
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Stacking 100 linear layers still expresses only an affine map!{' '}
+                      Stacking 100 linear layers still expresses only one flat affine map!{' '}
                       <strong>Rectified Linear Unit (ReLU)</strong> <MathFormula tex="\max(0, z)" /> breaks linearity
                       with unit slope on <MathFormula tex="z > 0" /> (no saturation), at the cost of zero gradient on{' '}
-                      <MathFormula tex="z \le 0" />.
+                      <MathFormula tex="z \le 0" /> (at the sharp kink <MathFormula tex="z = 0" />, frameworks pick{' '}
+                      <strong>subgradient</strong> 0 by convention).
                     </div>
                   </div>
                 </Fragment>
@@ -779,10 +827,12 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
                       display
                     />
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      <MathFormula tex="\Phi(z)" /> is the standard Gaussian CDF and <MathFormula tex="\sigma(z) = (1+e^{-z})^{-1}" />.
-                      Both <strong>GELU</strong> (BERT, GPT-2/3) and <strong>SiLU</strong> (used inside{' '}
-                      <strong>SwiGLU</strong> for LLaMA, Qwen, DeepSeek) are <MathFormula tex="C^\infty" /> smooth and
-                      non-monotonic near <MathFormula tex="z \approx -0.75 \text{ to } -1.28" />.
+                      <MathFormula tex="\Phi(z)" /> is the standard Gaussian CDF, <MathFormula tex="\sigma(z) = (1+e^{-z})^{-1}" />{' '}
+                      is sigmoid, and <MathFormula tex="\odot" /> is elementwise multiplication. Both <strong>GELU</strong>{' '}
+                      (BERT, GPT-2/3) and <strong>SiLU</strong> (inside <strong>SwiGLU</strong>, &ldquo;Swish-Gated Linear
+                      Unit&rdquo;, for LLaMA, Qwen, DeepSeek) are <MathFormula tex="C^\infty" /> smooth (infinitely
+                      differentiable—no sharp corners at any order) and dip gently below 0 near{' '}
+                      <MathFormula tex="z \approx -0.75 \text{ to } -1.28" />.
                     </div>
                   </div>
                 </Fragment>
@@ -792,13 +842,19 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the algebraic beauty of <strong>SiLU</strong> (also called Swish-1, discovered via neural
-                architecture search by Ramachandran et al., 2017, and analyzed earlier by Elfwing et al., 2018): its
-                derivative has a closed form{' '}
-                <MathFormula tex="\mathrm{SiLU}'(z) = \sigma(z) + z\,\sigma(z)(1 - \sigma(z)) = \sigma(z) + \mathrm{SiLU}(z)(1 - \sigma(z))" />.
-                For <MathFormula tex="z \in (-1.28, 0)" />, <MathFormula tex="\mathrm{SiLU}'(z) < 0" />, creating a
-                smooth negative bump that acts like an implicit soft-gating filter and prevents hard zero-gradient
-                dead zones.
+                Trace the three curves in Panel A from left to right. All three behave almost identically for large positive
+                inputs (approaching the diagonal line <MathFormula tex="y = z" />), which keeps gradients healthy instead of
+                squashing them like sigmoid or tanh. The crucial difference sits on the left side (<MathFormula tex="z < 0" />):
+                ReLU hits a hard floor at zero with a sharp corner at the origin, whereas both GELU and SiLU bend smoothly
+                and dip slightly negative before returning toward zero.
+              </p>
+              <p>
+                Why does that tiny negative dip matter? Take SiLU&apos;s exact derivative{' '}
+                <MathFormula tex="\mathrm{SiLU}'(z) = \sigma(z) + \mathrm{SiLU}(z)(1-\sigma(z))" />: between{' '}
+                <MathFormula tex="-1.28" /> and <MathFormula tex="0" />, the slope is small and slightly negative rather than
+                identically zero, giving a smooth soft-gating behavior with no sudden dead kink. And Panel B previews what
+                happens when we combine three ReLU hyperplanes in 2D—they carve the plane into 7 convex polygonal regions,
+                explored next.
               </p>
             </>
           ),
@@ -833,6 +889,13 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
             'Every ReLU MLP is a Continuous Piecewise-Linear (CPWL) map: each binary activation pattern σ defines a convex polytope on which the network reduces to an exact affine function A_σ x + c_σ.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', background: 'var(--bg-subtle)', border: '1px solid var(--border)', borderRadius: 8, padding: '0.42rem 0.75rem' }}>
+                <strong>Plain-English geometry:</strong> A <strong>piecewise-linear</strong> (CPWL) function stitches together
+                flat linear patches with no jumps across seams (<MathFormula tex="C^0" /> = continuous, corners allowed). Each
+                patch is a <strong>convex polytope</strong>—a flat-sided cell carved by intersecting half-spaces (a polygon in
+                2D, polyhedron in 3D). The <strong>Jacobian</strong> <MathFormula tex="A_\sigma" /> is simply the local
+                slope matrix inside that patch.
+              </div>
               <Derivation
                 title="Exact Affine Decomposition & Zaslavsky Region Bound"
                 revealAllByDefault={false}
@@ -881,10 +944,20 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Why can 3 lines in <MathFormula tex="\mathbb{R}^2" /> only create 7 regions rather than{' '}
-                <MathFormula tex="2^3 = 8" />? Because 3 lines enclosing a triangle leave the side opposite all three
-                inward normals empty! Zaslavsky&apos;s formula <MathFormula tex="\sum_{k=0}^d \binom{m}{k}" /> is exact
-                for any hyperplane arrangement in general position (no parallel hyperplanes, no triple intersections).
+                This derivation unlocks a surprisingly simple mental model for ReLU networks: they are <em>not</em> mysterious
+                black-box curves, they are giant collections of flat linear patches glued seamlessly together. In Step 1, once
+                you know which neurons are ON (<MathFormula tex="1" />) or OFF (<MathFormula tex="0" />) for a given input{' '}
+                <MathFormula tex="\mathbf{x}" />, every ReLU behaves like a fixed diagonal switch matrix{' '}
+                <MathFormula tex="D_\sigma" /> that passes active rows and zeroes inactive ones.
+              </p>
+              <p>
+                Step 2 shows that all inputs sharing the same ON/OFF pattern sit inside a single convex cell{' '}
+                <MathFormula tex="P_\sigma" />. Inside that cell, Step 3 collapses the entire deep network down to one affine
+                map <MathFormula tex="A_\sigma\mathbf{x} + \mathbf{c}_\sigma" />! Step 4 answers &ldquo;how many cells can{' '}
+                <MathFormula tex="m" /> hyperplanes carve in <MathFormula tex="\mathbb{R}^d" />?&rdquo; With 3 lines in 2D
+                (recall Panel B from the previous slide), you can surround a central triangle, giving{' '}
+                <MathFormula tex="1 + 3 + 3 = 7" /> regions—never 8, because no point can lie on the &ldquo;outside&rdquo;
+                of all three triangle edges at once.
               </p>
             </>
           ),
@@ -972,6 +1045,11 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
                     tex="X \in \mathbb{R}^{B \times d_{\text{in}}} \xrightarrow{X W^{(1)T} + \mathbf{b}^{(1)}} Z^{(1)} \in \mathbb{R}^{B \times d_h} \xrightarrow{\phi(\cdot)} H^{(1)} \in \mathbb{R}^{B \times d_h} \xrightarrow{H^{(1)} W^{(2)T} + \mathbf{b}^{(2)}} \hat{Y} \in \mathbb{R}^{B \times d_{\text{out}}}"
                     display
                   />
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+                    <strong>Shape legend:</strong> <MathFormula tex="B" /> = batch size (examples processed in parallel),{' '}
+                    <MathFormula tex="d_{\text{in}}" /> = input features per example, <MathFormula tex="d_h" /> = hidden layer
+                    width (neurons), <MathFormula tex="d_{\text{out}}" /> = output predictions per example.
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -979,12 +1057,19 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the distinction between textbook column-vector notation (<MathFormula tex="W\mathbf{x}" />, shape{' '}
-                <MathFormula tex="(d_{\text{out}}, d_{\text{in}}) \cdot (d_{\text{in}}, 1)" />) and framework row-batch
-                notation (<code className="mono">nn.Linear</code> stores <MathFormula tex="W" /> of shape{' '}
-                <code className="mono">(d_out, d_in)</code> and computes <code className="mono">x @ W.T + b</code> on{' '}
-                <code className="mono">(B, d_in)</code>). Remembering that <code className="mono">W.shape == (out, in)</code>{' '}
-                matches row-per-neuron geometry directly!
+                Walk through the four rows of the numerical trace with a pencil—every number here feeds directly into the
+                backward pass on the next slide. Step 1 sets up a tiny 2-input, 2-hidden, 1-output ReLU network with input{' '}
+                <MathFormula tex="\mathbf{x} = [1, -1]^T" /> and target <MathFormula tex="y = 1.0" />. In Step 2, each row
+                of <MathFormula tex="W^{(1)}" /> takes a dot product with <MathFormula tex="\mathbf{x}" /> plus its bias: Unit 1
+                yields <MathFormula tex="+2.0" /> and Unit 2 yields <MathFormula tex="-2.0" />.
+              </p>
+              <p>
+                In Step 3, ReLU passes Unit 1 through unchanged (<MathFormula tex="+2.0" />) but clamps Unit 2 cleanly to{' '}
+                <MathFormula tex="0.0" />. Step 4 therefore multiplies only Unit 1 by its readout weight (0.5) and adds the
+                bias (−0.5), predicting <MathFormula tex="\hat{y} = 0.5" /> and incurring squared error loss{' '}
+                <MathFormula tex="L = \tfrac{1}{2}(0.5 - 1.0)^2 = 0.125" />. Also keep the PyTorch/JAX row-batch convention in
+                the box below handy: frameworks store each neuron as a row of <code className="mono">(d_out, d_in)</code> and
+                process a batch <code className="mono">(B, d_in)</code> via <code className="mono">X @ W.T + b</code>.
               </p>
             </>
           ),
@@ -1037,9 +1122,11 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
               />
               <Fragment index={1}>
                 <Callout kind="production" title="Why Forward Activations Dominate Training Memory">
-                  Reverse-mode autodiff cannot compute <MathFormula tex="\nabla_{W^{(l)}}\mathcal{L} = \delta^{(l)} (\mathbf{h}^{(l-1)})^T" />{' '}
-                  or the nonlinear mask <MathFormula tex="\phi'(z^{(l)})" /> without storing <MathFormula tex="\mathbf{h}^{(l-1)}" />{' '}
-                  and <MathFormula tex="z^{(l)}" /> from the forward pass—driving activation checkpointing in deep MLPs/LLMs.
+                  Reverse-mode autodiff (computing gradients from loss backward via the chain rule) cannot form{' '}
+                  <MathFormula tex="\nabla_{W^{(l)}}\mathcal{L} = \delta^{(l)} (\mathbf{h}^{(l-1)})^T" /> or the ReLU{' '}
+                  <strong>subgradient</strong> mask <MathFormula tex="\mathbf{1}\{z^{(l)} > 0\}" /> without storing{' '}
+                  <MathFormula tex="\mathbf{h}^{(l-1)}" /> and <MathFormula tex="z^{(l)}" /> from the forward pass—driving
+                  activation checkpointing in deep MLPs and LLMs.
                 </Callout>
               </Fragment>
             </div>
@@ -1047,11 +1134,21 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the outer-product gradient shape: <MathFormula tex="\delta^{(1)} \in \mathbb{R}^{d_h}" /> and{' '}
-                <MathFormula tex="\mathbf{x} \in \mathbb{R}^{d_{\text{in}}}" />, so{' '}
-                <MathFormula tex="\nabla_{W^{(1)}}\mathcal{L} = \delta^{(1)}\mathbf{x}^T \in \mathbb{R}^{d_h \times d_{\text{in}}}" />{' '}
-                matches <MathFormula tex="W^{(1)}" /> identically. For a mini-batch of size <MathFormula tex="B" />,
-                this generalizes to the matrix multiplication <MathFormula tex="(\Delta^{(1)})^T X" />.
+                Read the four highlighted steps of <code className="mono">mlp_trace.py</code> top to bottom and watch how
+                the gated Unit 2 blocks gradients in two separate places. In Step 1, the forward pass produces{' '}
+                <code className="mono">z1 = [2.0, -2.0]</code> and <code className="mono">h1 = [2.0, 0.0]</code>. In Step 2,
+                the loss derivative starts at <code className="mono">d_yhat = 0.5 - 1.0 = -0.5</code>. Multiplying by{' '}
+                <code className="mono">h1</code> immediately gives <code className="mono">d_W2 = [-1.0, 0.0]</code>: the
+                second readout weight gets zero update because its input was zero.
+              </p>
+              <p>
+                Now look closely at Steps 3 and 4. Pulling <code className="mono">d_yhat</code> back through{' '}
+                <code className="mono">W2 = [0.5, 1.5]</code> gives a <em>non-zero</em> signal{' '}
+                <code className="mono">d_h1 = [-0.25, -0.75]</code>—so the loss actually wishes Unit 2 were higher! Yet
+                Step 4 multiplies by the cached ReLU mask <code className="mono">(z1 &gt; 0) = [1, 0]</code>, zeroing{' '}
+                <code className="mono">d_z1[1]</code> to <code className="mono">0.0</code>. As a result, the entire second
+                row of <code className="mono">d_W1</code> becomes <code className="mono">[0.0, 0.0]</code>, freezing Unit 2&apos;s
+                incoming weights on this example.
               </p>
             </>
           ),
@@ -1097,11 +1194,10 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why high-dimensional inputs behave differently from 2D: when <MathFormula tex="d = 1024" /> and{' '}
-                <MathFormula tex="m = 512 \le d" />, <MathFormula tex="\sum_{k=0}^{d} \binom{m}{k} = 2^{512}" />! Once
-                width <MathFormula tex="m" /> exceeds input dimension <MathFormula tex="d" />, growth shifts from
-                exponential <MathFormula tex="2^m" /> to polynomial <MathFormula tex="O(m^d)" />—which sets the stage
-                for depth vs. width in Topic 1.2.
+                Plug both numbers into the two rules from this section: Zaslavsky&apos;s sum stops at{' '}
+                <MathFormula tex="k = d = 2" /> (not <MathFormula tex="k = m = 4" />), and for any unit with negative
+                pre-activation <MathFormula tex="z_3 \le 0" />, remember the ReLU gate multiplies the entire upstream
+                gradient—including the bias term—by zero.
               </p>
             </>
           ),

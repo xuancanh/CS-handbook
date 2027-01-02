@@ -84,10 +84,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '1. Skip List Express',
     title: 'Skip List Search(40): Express Lanes vs. Linear List (N = 8)',
     questionStem:
-      'Searching for key 40 across [3, 7, 12, 18, 25, 31, 40, 52] with express levels L2=[12] and L1=[12, 31, 52]: how many forward/drop pointer hops reach 40?',
+      'Searching for key 40 across [3, 7, 12, 18, 25, 31, 40, 52] with express levels L2=[12] and L1=[12, 31, 52]: how many total moves (forward hops + level drops) reach 40?',
     options: [
-      { id: 'sl-8-hops', label: '8 hops (scans L0 sequentially)' },
-      { id: 'sl-4-hops', label: '4 hops (H->12 at L2, 12->31 at L1, drop L0->40)' },
+      { id: 'sl-8-hops', label: '8 linear steps (scans L0 sequentially)' },
+      { id: 'sl-4-hops', label: '5 moves (3 forward hops: H->12, 12->31, 31->40 + 2 level drops)' },
       { id: 'sl-1-hop', label: '1 hop (direct hash jump to 40)' },
     ],
     truth: 'sl-4-hops',
@@ -132,7 +132,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     },
     observePanel: {
       heading: 'B. Observe: Top-Down Express Descent to 40',
-      sublabel: 'H(L2) -> 12(L2) -> 31(L1) -> drop L0 -> 40',
+      sublabel: 'H->12 (L2), drop, 12->31 (L1), drop, 31->40 (L0)',
       edges: [
         { x1: 464, y1: 76, x2: 554, y2: 76, tone: 'accent' },
         { x1: 572, y1: 88, x2: 572, y2: 110, tone: 'accent' },
@@ -169,13 +169,13 @@ const PRESETS: Record<PresetId, LabPreset> = {
       caption: 'Skip Lists achieve O(log n) w.h.p. with zero tree rotations',
     },
     stepSummaries: [
-      'Predict how many pointer steps reach key 40 starting from sentinel H at top express level L2.',
-      'Observe: L2 jumps H->12 (skipping 3, 7), L1 jumps 12->31 (skipping 18, 25) and stops before 52 > 40, then drops to L0 and lands on 40.',
+      'Predict how many total moves (forward hops plus downward drops) reach key 40 starting from sentinel H at top express level L2.',
+      'Observe: L2 hops H->12 (skipping 3, 7) and drops to L1 on NIL; L1 hops 12->31 (skipping 18, 25) and drops to L0 on 52 > 40; L0 steps 31->40 (3 forward hops + 2 drops = 5 moves).',
       'Explain: Random coin flips give Pr[level >= k] = p^k. Redis and LevelDB/RocksDB pick p=1/4 so average pointers/node shrink from 2.0 to 1.33 while height stays O(log_4 n) w.h.p.',
     ],
     metrics: {
       before: '8 linear steps',
-      after: '4 express hops (L2->L1->L0)',
+      after: '5 moves (3 fwd hops + 2 drops)',
       metricLabel: 'Pointers/node (p=1/4 vs 1/2)',
       verdict: '1.33 ptrs/node; O(log n) w.h.p.',
     },
@@ -263,10 +263,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
     shortLabel: '3. Splay Zig-Zig',
     title: 'Splay Tree: Zig-Zig Path Halving vs. Naive Move-to-Root',
     questionStem:
-      'Given a linear left-spine [50 -> 40 -> 30 -> 20 -> 10] (height 4), splaying 10 to root via Zig-Zig (rotate grandparent first, then parent): what happens to spine height?',
+      'Given a linear left-spine [50 -> 40 -> 30 -> 20 -> 10] (height 4), splaying 10 to root via Zig-Zig (rotate grandparent first, then parent): what happens to tree height and long-spine depths?',
     options: [
       { id: 'splay-still-4', label: 'Stays height 4 (merely reverses spine direction)' },
-      { id: 'splay-halved', label: 'Halves depth to height 2 (Zig-Zig folds pairs into branches)' },
+      { id: 'splay-halved', label: 'Folds pairs into branches (h = 4 -> 3 here; cuts long chains ~in half)' },
       { id: 'splay-flat', label: 'Collapses into a 1-level flat array' },
     ],
     truth: 'splay-halved',
@@ -292,46 +292,46 @@ const PRESETS: Record<PresetId, LabPreset> = {
       heading: 'B. Observe: Step 1 Zig-Zig on (30, 20, 10)',
       sublabel: 'RotateRight(30) FIRST, then RotateRight(20)',
       edges: [
-        { x1: 650, y1: 68, x2: 605, y2: 102, tone: 'neutral' },
-        { x1: 605, y1: 102, x2: 550, y2: 138, tone: 'accent' },
-        { x1: 550, y1: 138, x2: 595, y2: 172, tone: 'ok' },
-        { x1: 595, y1: 172, x2: 640, y2: 204, tone: 'ok' },
+        { x1: 650, y1: 68, x2: 605, y2: 98, tone: 'neutral' },
+        { x1: 605, y1: 98, x2: 550, y2: 130, tone: 'accent' },
+        { x1: 550, y1: 130, x2: 595, y2: 162, tone: 'ok' },
+        { x1: 595, y1: 162, x2: 640, y2: 194, tone: 'ok' },
       ],
       nodes: [
         { id: 'os50', label: '50', x: 650, y: 68, tone: 'neutral' },
-        { id: 'os40', label: '40', x: 605, y: 102, tone: 'neutral' },
-        { id: 'os10', label: '10*', x: 550, y: 138, tone: 'accent' },
-        { id: 'os20', label: '20', x: 595, y: 172, tone: 'ok' },
-        { id: 'os30', label: '30', x: 640, y: 204, tone: 'ok' },
+        { id: 'os40', label: '40', x: 605, y: 98, tone: 'neutral' },
+        { id: 'os10', label: '10*', x: 550, y: 130, tone: 'accent' },
+        { id: 'os20', label: '20', x: 595, y: 162, tone: 'ok' },
+        { id: 'os30', label: '30', x: 640, y: 194, tone: 'ok' },
       ],
       caption: '20-30 fold right off the spine; next Zig-Zig runs on (50, 40, 10)',
     },
     explainPanel: {
-      heading: 'C. Result: Height Cut in Half (h = 4 -> 2)',
-      sublabel: 'Potential Phi = sum log2(s(x)) drops along the path',
+      heading: 'C. Result: Height Folded (h = 4 -> 3; ~50% on Long Chains)',
+      sublabel: 'Potential Phi drops 6.91 -> 5.32 (-1.58 bits)',
       edges: [
-        { x1: 530, y1: 76, x2: 630, y2: 120, tone: 'ok' },
-        { x1: 630, y1: 120, x2: 585, y2: 172, tone: 'ok' },
-        { x1: 630, y1: 120, x2: 675, y2: 172, tone: 'ok' },
-        { x1: 585, y1: 172, x2: 555, y2: 208, tone: 'ok' },
+        { x1: 530, y1: 76, x2: 630, y2: 118, tone: 'ok' },
+        { x1: 630, y1: 118, x2: 585, y2: 164, tone: 'ok' },
+        { x1: 630, y1: 118, x2: 675, y2: 164, tone: 'ok' },
+        { x1: 585, y1: 164, x2: 555, y2: 198, tone: 'ok' },
       ],
       nodes: [
         { id: 'es10', label: '10', sub: 'root', x: 530, y: 76, tone: 'ok' },
-        { id: 'es40', label: '40', x: 630, y: 120, tone: 'ok' },
-        { id: 'es20', label: '20', x: 585, y: 172, tone: 'ok' },
-        { id: 'es50', label: '50', x: 675, y: 172, tone: 'ok' },
-        { id: 'es30', label: '30', x: 555, y: 208, tone: 'ok' },
+        { id: 'es40', label: '40', x: 630, y: 118, tone: 'ok' },
+        { id: 'es20', label: '20', x: 585, y: 164, tone: 'ok' },
+        { id: 'es50', label: '50', x: 675, y: 164, tone: 'ok' },
+        { id: 'es30', label: '30', x: 555, y: 198, tone: 'ok' },
       ],
-      caption: '20, 30, 40, 50 drop from depth 4 to <= 3 (halving long chains!)',
+      caption: 'Depth drops 4 -> 3 here; on a chain of length k it drops ~k/2!',
     },
     stepSummaries: [
       'Predict the tree height after splaying key 10 from the bottom of a 5-node left spine using Zig-Zig double rotations.',
       'Observe: Zig-Zig rotates the grandparent (30) before the parent (20), folding (20, 30) off the left spine, then repeats on (50, 40, 10).',
-      'Explain: Unlike Move-to-Root (which leaves the spine at height 4), Zig-Zig halves path lengths on every deep access—the exact structural engine behind Sleator & Tarjan O(log n) amortized Access Lemma.',
+      'Explain: Unlike Move-to-Root (which leaves the spine at height 4), Zig-Zig folds pairs off the path (h = 4 -> 3 here, and ~k/2 on a deep length-k chain), releasing 1.58 bits of potential credit!',
     ],
     metrics: {
-      before: 'h = 4 (depth(10) = 4)',
-      after: 'h = 3 (max depth cut ~50%)',
+      before: 'h = 4 (Phi = 6.91)',
+      after: 'h = 3 (Phi = 5.32, ~50% on long chains)',
       metricLabel: 'Amortized Access Bound',
       verdict: '<= 3(r\'(x) - r(x)) + 1',
     },
@@ -388,10 +388,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
         { x1: 520, y1: 172, x2: 690, y2: 172, tone: 'ok' },
       ],
       nodes: [
-        { id: 'ex1', label: 'Splay: 0% read scaling', x: 520, y: 100, w: 165, h: 30, tone: 'danger', shape: 'rect' },
-        { id: 'ex2', label: 'Use thread-local / GC / Zipf cache', x: 705, y: 100, w: 190, h: 30, tone: 'warn', shape: 'rect' },
-        { id: 'ex3', label: 'InlineSkipList: linear reads', x: 520, y: 172, w: 172, h: 30, tone: 'ok', shape: 'rect' },
-        { id: 'ex4', label: 'RocksDB MemTable / crossbeam', x: 705, y: 172, w: 186, h: 30, tone: 'ok', shape: 'rect' },
+        { id: 'ex1', label: 'Splay: 0% read scaling', x: 510, y: 100, w: 156, h: 30, tone: 'danger', shape: 'rect' },
+        { id: 'ex2', label: 'Thread-local / Zipf cache', x: 702, y: 100, w: 188, h: 30, tone: 'warn', shape: 'rect' },
+        { id: 'ex3', label: 'SkipList: linear reads', x: 510, y: 172, w: 156, h: 30, tone: 'ok', shape: 'rect' },
+        { id: 'ex4', label: 'RocksDB / crossbeam', x: 702, y: 172, w: 188, h: 30, tone: 'ok', shape: 'rect' },
       ],
       caption: 'Lock-free Acquire loads keep hot upper levels in L1/L2 Shared (S)',
     },
@@ -518,7 +518,7 @@ function renderPanelContent(panel: PanelSpec, animClass: string) {
       })}
       {panel.caption && (
         <text
-          x={panel === undefined ? 0 : panel.nodes[0]?.x && panel.nodes[0].x > 410 ? 613 : 207}
+          x={panel.nodes[0]?.x && panel.nodes[0].x > 410 ? 613 : 207}
           y="231"
           textAnchor="middle"
           fontSize="8.4"

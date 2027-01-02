@@ -326,6 +326,25 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <RealFailureVsComplexSchurSvg />
+              <div
+                style={{
+                  padding: '0.58rem 0.85rem',
+                  borderRadius: '8px',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Complex Refresher:</strong>{' '}
+                For <MathFormula tex="z = a + bi" /> (<MathFormula tex="i^2 = -1" />), the{' '}
+                <strong>conjugate</strong> <MathFormula tex="\bar{z} = a - bi" /> flips the imaginary sign so{' '}
+                <MathFormula tex="|z|^2 = \bar{z}z = a^2 + b^2 \ge 0" />. The{' '}
+                <strong>conjugate transpose (adjoint)</strong> <MathFormula tex="A^* = \bar{A}^T" /> transposes and
+                conjugates every entry. On <MathFormula tex="R = [[0,-1],[1,0]]" />,{' '}
+                <MathFormula tex="R[1,-i]^T = [i,1]^T = i[1,-i]^T" /> and <MathFormula tex="R^*R = RR^* = I" />.
+              </div>
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger)' }}>
@@ -373,7 +392,15 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           notes: (
             <>
               <p>
-                Check the hand-traceable <MathFormula tex="2 \times 2" /> rotation matrix{' '}
+                <strong>Quick Complex-Number Refresher (Zero External Lookup):</strong> A complex number{' '}
+                <MathFormula tex="z = a + bi" /> uses the imaginary unit <MathFormula tex="i^2 = -1" />. Its{' '}
+                <strong>complex conjugate</strong> flips the sign of the imaginary part (<MathFormula tex="\bar{z} = a - bi" />),
+                giving squared magnitude <MathFormula tex="|z|^2 = \bar{z} z = a^2 + b^2 \ge 0" />. The{' '}
+                <strong>conjugate transpose</strong> (adjoint) <MathFormula tex="A^* = \bar{A}^T" /> both transposes
+                and conjugates every entry!
+              </p>
+              <p>
+                Now check the hand-traceable <MathFormula tex="2 \times 2" /> rotation matrix{' '}
                 <MathFormula tex="R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}" /> over <MathFormula tex="\mathbb{C}^2" />:
               </p>
               <MathFormula
@@ -382,8 +409,10 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
               />
               <p>
                 Over <MathFormula tex="\mathbb{C}^2" />, <MathFormula tex="R" /> suddenly has two orthogonal unit
-                eigenvectors! Why orthogonal? Because <MathFormula tex="R" /> is <strong>Normal</strong> (
-                <MathFormula tex="R^* R = R R^* = I" />)—a class much larger than symmetric matrices!
+                eigenvectors! Check their complex dot product:{' '}
+                <MathFormula tex="[1, i] \cdot [1, i]^T = 1(1) + i(i) = 1 - 1 = 0" /> (because we conjugate the first
+                vector <MathFormula tex="[1, -i]^* = [1, +i]" />!). Why orthogonal? Because <MathFormula tex="R" /> is{' '}
+                <strong>Normal</strong> (<MathFormula tex="R^* R = R R^* = I" />)—a class much larger than symmetric matrices!
               </p>
             </>
           ),
@@ -409,6 +438,27 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <ComplexMatrixHierarchySvg />
+              <div
+                style={{
+                  padding: '0.55rem 0.85rem',
+                  borderRadius: '8px',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.77rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Concrete 2×2 Examples:</strong>{' '}
+                <strong>Hermitian</strong> (<MathFormula tex="H^*=H" />):{' '}
+                <MathFormula tex="[[2, 1-i],[1+i, 3]]" /> ·{' '}
+                <strong>Unitary</strong> (<MathFormula tex="U^*U=I" />):{' '}
+                <MathFormula tex="[[0,-1],[1,0]]" /> ·{' '}
+                <strong>Normal</strong> (<MathFormula tex="N^*N=NN^*=2I" />):{' '}
+                <MathFormula tex="[[1,-1],[1,1]]" /> (<MathFormula tex="\lambda = 1 \pm i" />) ·{' '}
+                <strong>Non-Normal</strong> (<MathFormula tex="M^*M \neq MM^*" />):{' '}
+                <MathFormula tex="[[1,2],[0,1]]" />.
+              </div>
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
@@ -455,13 +505,31 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the complex inner product on <MathFormula tex="u_1 = \frac{1}{\sqrt{2}}[1, -i]^T" /> and{' '}
-                <MathFormula tex="u_2 = \frac{1}{\sqrt{2}}[1, i]^T" /> from our <MathFormula tex="90^\circ" /> rotation:
+                Walk through the taxonomy diagram from the outside in. Every square matrix in{' '}
+                <MathFormula tex="\mathbb{C}^{n \times n}" /> sits in the outer box and always admits a Schur form{' '}
+                <MathFormula tex="A = UTU^*" />. The blue inner box isolates <strong>Normal matrices</strong> (
+                <MathFormula tex="A^*A = AA^*" />), where the upper triangle of <MathFormula tex="T" /> disappears and{' '}
+                <MathFormula tex="A = U\Lambda U^*" /> becomes unitarily diagonalizable.
+              </p>
+              <p>
+                Verify the complex inner product on the two normalized eigenvectors{' '}
+                <MathFormula tex="u_1 = \frac{1}{\sqrt{2}}[1, -i]^T" /> and{' '}
+                <MathFormula tex="u_2 = \frac{1}{\sqrt{2}}[1, i]^T" /> of the <MathFormula tex="90^\circ" /> rotation{' '}
+                <MathFormula tex="R" />. Conjugating <MathFormula tex="u_1" /> flips <MathFormula tex="-i" /> to{' '}
+                <MathFormula tex="+i" />:
               </p>
               <MathFormula
                 tex="u_1^* u_2 = \frac{1}{2}\begin{bmatrix} 1 & +i \end{bmatrix}\begin{bmatrix} 1 \\ i \end{bmatrix} = \frac{1}{2}(1 + i^2) = 0, \qquad u_1^* u_1 = \frac{1}{2}(1 + |{-i}|^2) = 1."
                 display
               />
+              <p>
+                Check the concrete <MathFormula tex="2\times 2" /> examples strip above by hand: for Hermitian{' '}
+                <MathFormula tex="H = [[2, 1-i],[1+i, 3]]" />, transposing swaps the off-diagonals and conjugating flips
+                their imaginary signs right back, giving <MathFormula tex="H^* = H" />. For non-Normal{' '}
+                <MathFormula tex="M = [[1,2],[0,1]]" />, computing <MathFormula tex="M^*M = [[1,2],[2,5]]" /> versus{' '}
+                <MathFormula tex="MM^* = [[5,2],[2,1]]" /> immediately exposes the mismatch—pushing <MathFormula tex="M" />{' '}
+                into the orange right-hand box where transient growth and skewed eigenvectors live.
+              </p>
               <Callout kind="invariant" title="Sesquilinearity Convention (Physics vs. Math)">
                 In linear algebra and numerical computing (Golub &amp; Van Loan, Trefethen, NumPy/LAPACK),{' '}
                 <MathFormula tex="\langle x, y \rangle = x^* y" /> is conjugate-linear in the first slot and linear in the
@@ -593,11 +661,26 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           notes: (
             <>
               <p>
-                Watch out for option (d)’s subtle complex trap: in <MathFormula tex="P^* H P" />, scaling a vector by{' '}
-                <MathFormula tex="i" /> multiplies by <MathFormula tex="\overline{i} \cdot i = (-i)(i) = +1" />, NEVER{' '}
-                <MathFormula tex="-1" />! That is precisely why conjugation in <MathFormula tex="P^*" /> protects
-                Sylvester’s Law of Inertia over <MathFormula tex="\mathbb{C}^n" />.
+                Verify each piece of <strong>Option B</strong> by direct matrix multiplication:
               </p>
+              <ul>
+                <li>
+                  <strong>Rotation <MathFormula tex="R" />:</strong> Because <MathFormula tex="R^*R = R^TR = I = RR^*" />,{' '}
+                  <MathFormula tex="R" /> is unitary and therefore Normal—lacking <em>real</em> eigenvalues does not
+                  prevent unitary diagonalization over <MathFormula tex="\mathbb{C}^2" />!
+                </li>
+                <li>
+                  <strong>Shear <MathFormula tex="M" />:</strong> Upper triangular does <em>not</em> imply Normal. Here{' '}
+                  <MathFormula tex="M^*M = [[1,2],[2,5]] \neq [[5,2],[2,1]] = MM^*" />, confirming <MathFormula tex="M" />{' '}
+                  is non-Normal (and defective).
+                </li>
+                <li>
+                  <strong>Complex inertia trap (Option D):</strong> In <MathFormula tex="P^* H P" />, scaling a column
+                  by <MathFormula tex="i" /> multiplies by <MathFormula tex="\overline{i} \cdot i = (-i)(i) = +1" />,
+                  NEVER <MathFormula tex="-1" />! That conjugation in <MathFormula tex="P^*" /> is precisely what
+                  protects Sylvester’s Law of Inertia <MathFormula tex="(2, 1, 0)" /> over <MathFormula tex="\mathbb{C}^n" />.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -664,6 +747,34 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Step through the 5-step induction carefully—it is one of the cleanest proofs in all of linear algebra
+                because it never assumes a full set of eigenvectors:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–2 (Build one orthonormal frame):</strong> Over <MathFormula tex="\mathbb{C}" />, the
+                  Fundamental Theorem of Algebra guarantees at least <em>one</em> eigenvalue{' '}
+                  <MathFormula tex="\lambda_1" /> and unit eigenvector <MathFormula tex="u_1" />. Extending{' '}
+                  <MathFormula tex="u_1" /> via Gram–Schmidt or Householder reflection creates a unitary matrix{' '}
+                  <MathFormula tex="V_1 = [u_1 \mid W_1]" /> whose columns in <MathFormula tex="W_1" /> are all
+                  orthogonal to <MathFormula tex="u_1" />.
+                </li>
+                <li>
+                  <strong>Step 3 (Zero the first column below the diagonal):</strong> When we form{' '}
+                  <MathFormula tex="V_1^* A V_1" />, the bottom-left block is{' '}
+                  <MathFormula tex="W_1^* (A u_1) = \lambda_1 (W_1^* u_1) = 0" /> because every column of{' '}
+                  <MathFormula tex="W_1" /> is perpendicular to <MathFormula tex="u_1" />. The top-left entry is{' '}
+                  <MathFormula tex="u_1^* (\lambda_1 u_1) = \lambda_1" />.
+                </li>
+                <li>
+                  <strong>Steps 4–5 (Shrink and compose):</strong> The bottom-right <MathFormula tex="(n-1)\times(n-1)" />{' '}
+                  block <MathFormula tex="A_1" /> obeys the exact same theorem by induction (<MathFormula tex="A_1 = \tilde{U}T_1\tilde{U}^*" />).
+                  Multiplying two unitary matrices <MathFormula tex="U = V_1 \operatorname{diag}(1, \tilde{U})" /> keeps{' '}
+                  <MathFormula tex="U^*U = I" /> (so <MathFormula tex="\kappa_2(U) = 1" />!) and produces upper-triangular{' '}
+                  <MathFormula tex="T" />.
+                </li>
+              </ul>
               <p>
                 What if <MathFormula tex="A \in \mathbb{R}^{n \times n}" /> is real and we want to stay entirely in real
                 arithmetic (avoiding complex floats)? By pairing each complex conjugate root pair{' '}
@@ -745,12 +856,36 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           notes: (
             <>
               <p>
+                Compare the three panels of the diagram above to see how production libraries choose the right
+                decomposition for each matrix problem:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (Jordan, proofs only):</strong> Tiny <MathFormula tex="10^{-16}" /> rounding splits a
+                  defective block <MathFormula tex="J_2(\lambda)" /> into separate diagonal entries, making Jordan form
+                  discontinuous and unusable in floating point.
+                </li>
+                <li>
+                  <strong>Panel 2 (Schur, standard <MathFormula tex="Ax = \lambda x" />):</strong> Uses a single unitary
+                  similarity <MathFormula tex="U^* A U = T" /> so <MathFormula tex="\kappa_2(U) = 1" /> and diagonal
+                  entries reveal all eigenvalues cleanly.
+                </li>
+                <li>
+                  <strong>Panel 3 (QZ, generalized <MathFormula tex="Ax = \lambda Bx" />):</strong> Uses <em>two</em>{' '}
+                  unitary matrices <MathFormula tex="Q, Z" /> to triangularize both <MathFormula tex="A" /> and{' '}
+                  <MathFormula tex="B" /> at once (<MathFormula tex="Q^*AZ = S" />, <MathFormula tex="Q^*BZ = T" />).
+                </li>
+              </ul>
+              <p>
                 Notice why <code>scipy.linalg.eig(A, B)</code> and LAPACK <code>dggev</code> return pairs{' '}
                 <MathFormula tex="(\alpha_i, \beta_i)" /> (= <MathFormula tex="(S_{ii}, T_{ii})" />) rather than
                 eagerly dividing <MathFormula tex="\alpha_i / \beta_i" />: if <MathFormula tex="T_{ii} = 0" /> and{' '}
                 <MathFormula tex="S_{ii} \neq 0" />, the generalized eigenvalue is genuinely{' '}
-                <MathFormula tex="\lambda_i = \infty" /> (an algebraic constraint mode in a DAE), and if both{' '}
-                <MathFormula tex="S_{ii} = T_{ii} = 0" />, the pencil <MathFormula tex="A - \lambda B" /> is singular!
+                <MathFormula tex="\lambda_i = \infty" /> (an algebraic constraint mode in a DAE, such as a rigid rod or
+                Kirchhoff voltage constraint in a circuit), and if both <MathFormula tex="S_{ii} = T_{ii} = 0" />, the
+                pencil <MathFormula tex="A - \lambda B" /> is singular! When <MathFormula tex="A = A^*" /> and{' '}
+                <MathFormula tex="B \succ 0" />, Cholesky <MathFormula tex="B = LL^*" /> (Panel 3’s fast path,{' '}
+                <code>dsygv</code>) avoids QZ altogether and guarantees real eigenvalues.
               </p>
             </>
           ),
@@ -828,8 +963,17 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           notes: (
             <>
               <p>
-                How do we prove <strong>Cayley–Hamilton</strong> (<MathFormula tex="p(A) = 0" />) cleanly in 3 lines
-                using Schur decomposition <MathFormula tex="A = U T U^*" />?
+                Walk through the 4 rows of the <code>StateTrace</code> on <MathFormula tex="J_3(2)" /> by hand: squaring
+                the superdiagonal shift matrix <MathFormula tex="N" /> pushes the 1s one step farther up-right (so{' '}
+                <MathFormula tex="N^2" /> has a single 1 at position <MathFormula tex="(1, 3)" />), and cubing pushes
+                them right off the corner so <MathFormula tex="N^3 = 0" />! Because the scalar matrix{' '}
+                <MathFormula tex="2I" /> commutes with <MathFormula tex="N" />, the matrix exponential splits cleanly as{' '}
+                <MathFormula tex="e^{(2I+N)t} = e^{2t}(I + tN + \tfrac{t^2}{2}N^2)" />, explaining why defective modes
+                produce <MathFormula tex="t e^{\lambda t}" /> and <MathFormula tex="t^2 e^{\lambda t}" /> bumps!
+              </p>
+              <p>
+                That same structure gives a 3-line proof of <strong>Cayley–Hamilton</strong> (
+                <MathFormula tex="p(A) = 0" />) using Schur decomposition <MathFormula tex="A = U T U^*" />:
               </p>
               <MathFormula
                 tex="p(A) = U \, p(T) \, U^*, \qquad p(T) = (T - \lambda_1 I)(T - \lambda_2 I)\cdots(T - \lambda_n I)."
@@ -897,11 +1041,23 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Cayley–Hamilton gives an instant algebraic formula for <MathFormula tex="A^{-1}" /> (when{' '}
-                <MathFormula tex="\det(A) \neq 0" />) as a polynomial in <MathFormula tex="A" /> of degree{' '}
-                <MathFormula tex="\le n - 1" />—the exact theoretical foundation behind Krylov subspace solvers in
-                Chapter 8!
+                Two high-value takeaways from <strong>Option B</strong> to keep at your fingertips:
               </p>
+              <ul>
+                <li>
+                  <strong>Cayley–Hamilton inverse trick:</strong> Because <MathFormula tex="p(A) = A^2 - 5A + 6I = 0" />,
+                  rearranging gives <MathFormula tex="A(5I - A) = 6I \implies A^{-1} = \frac{1}{6}(5I - A)" />. That
+                  expresses <MathFormula tex="A^{-1}" />—and any higher power <MathFormula tex="A^k" />—as a polynomial
+                  of degree <MathFormula tex="\le n - 1" />, the exact foundation of Krylov iterative solvers in
+                  Chapter 8!
+                </li>
+                <li>
+                  <strong>Why QZ beats <MathFormula tex="M^{-1}K" />:</strong> When <MathFormula tex="M" /> is singular
+                  (common in circuit DAEs and finite-element constraints), <MathFormula tex="M^{-1}" /> does not exist;
+                  QZ uses two unitary matrices (<MathFormula tex="Q, Z" />) so <MathFormula tex="T_{ii} = 0" /> cleanly
+                  flags infinite generalized eigenvalues without dividing by zero.
+                </li>
+              </ul>
             </>
           ),
         },

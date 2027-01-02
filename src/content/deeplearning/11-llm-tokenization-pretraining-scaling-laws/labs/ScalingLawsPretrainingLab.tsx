@@ -75,9 +75,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     truth: 'worse',
     stepSummaries: [
       'Pick a compute budget C. Every point on the curve uses exactly C FLOPs, trading parameters N against tokens D = C / (6N).',
-      'The curve is U-shaped: small N is capacity-limited (A/N^α dominates), large N is data-starved (B/D^β dominates). The minimum is N_opt = G·(C/6)^{β/(α+β)}.',
+      'The curve is U-shaped: small N is capacity-limited (A/N^α dominates), large N is data-starved (B/D^β dominates). The minimum is N_opt = G·(C/6)^(β/(α+β)).',
       'Slide tokens-per-parameter. 20 tok/param sits near the optimum; Gopher-style ~1 tok/param and heavy over-training both pay a loss penalty, but over-training buys a smaller model.',
-      'Toggle the Epoch AI replication fit: the exponent a = β/(α+β) moves from ≈0.45 to ≈0.51, closer to the "scale N and D equally" rule N ∝ C^0.5, D ∝ C^0.5.',
+      'Toggle the Epoch AI replication fit: the exponent a = β/(α+β) moves from ≈0.45 to ≈0.51, closer to the "scale N and D equally" rule N ∝ √C, D ∝ √C.',
     ],
     verdictSummary:
       'Compute-optimal training balances N and D (~20 tokens/param); deviating either way along an isoFLOP curve costs loss, quantified exactly by the fitted parametric law.',
@@ -98,7 +98,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     truth: 'smaller',
     stepSummaries: [
       'The target loss is fixed to the Chinchilla-optimal loss at the anchor training budget. Every curve point reaches that same loss.',
-      'For each N, solve D_req(N) = (B / (ℓ − E − A·N^{−α}))^{1/β}. Smaller N needs disproportionately more tokens; below a floor, no D can reach ℓ.',
+      'For each N, solve D_req(N) = [B / (ℓ − E − A / N^α)]^(1/β). Smaller N needs disproportionately more tokens; below a floor, no D can reach ℓ.',
       'Add lifetime inference tokens. Inference costs 2N FLOPs/token, so the total-cost minimum slides toward smaller N and far larger tokens/param.',
       'This is the economics behind Llama 3 8B (15T tokens, ~1,875 tok/param) and Qwen3 small models (36T tokens): extra training is amortized over billions of queries.',
     ],
@@ -603,7 +603,7 @@ export function ScalingLawsPretrainingLab() {
           {presetId === 'chinchilla-isoflop' && (
             <>
               <label className="mono" style={{ fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <span>C = 10^{logC.toFixed(1)} FLOPs:</span>
+                <span>C = 10<sup>{logC.toFixed(1)}</sup> FLOPs:</span>
                 <input
                   type="range"
                   min={20}
@@ -899,7 +899,7 @@ export function ScalingLawsPretrainingLab() {
                   Gopher (280B, 300B) ≈ 5.0e23 FLOPs
                 </text>
                 <text x="512" y="238" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                  Kaplan 2020: N ∝ C^0.73, D ∝ C^0.27
+                  Kaplan 2020: N ∝ C<tspan baselineShift="super" fontSize="5.6">0.73</tspan>, D ∝ C<tspan baselineShift="super" fontSize="5.6">0.27</tspan>
                 </text>
               </>
             )}

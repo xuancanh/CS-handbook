@@ -11,7 +11,111 @@ import {
 } from '@/primitives';
 import { RandomizedSketchLab } from './labs/RandomizedSketchLab';
 
+function StreamingReservoirOnRampSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 220"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Streaming model primer showing single-pass unknown-length input and uniform reservoir invariant k/i for k=2 over 4 items"
+    >
+      <defs>
+        <marker id="algo08-stream-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="204"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        The Streaming Model &amp; Small Reservoir Example (k = 2 Slots, Unknown Length N)
+      </text>
+
+      {/* Top row: Streaming constraints */}
+      <rect x="24" y="46" width="792" height="58" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <text x="40" y="69" fontSize="10.2" fontWeight="700" fill="var(--accent)">
+        Single-Pass Stream:
+      </text>
+      {['x1', 'x2', 'x3', 'x4', '...'].map((tok, idx) => {
+        const bx = 178 + idx * 78;
+        return (
+          <g key={`st-${tok}`}>
+            <rect x={bx} y="56" width="54" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.2" />
+            <text x={bx + 27} y="74" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              {tok}
+            </text>
+            {idx < 4 && (
+              <line
+                x1={bx + 54}
+                y1="70"
+                x2={bx + 76}
+                y2="70"
+                stroke="var(--accent)"
+                strokeWidth="1.5"
+                markerEnd="url(#algo08-stream-arrow)"
+              />
+            )}
+          </g>
+        );
+      })}
+      <rect x="578" y="55" width="222" height="38" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="689" y="71" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        1 pass · unknown N · O(k) RAM
+      </text>
+      <text x="689" y="86" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+        Cannot rewind or call len(stream)
+      </text>
+
+      {/* Bottom row: k=2 step-by-step invariant */}
+      <rect x="24" y="116" width="250" height="82" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.3" />
+      <text x="149" y="137" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        After i = 2 items
+      </text>
+      <text x="149" y="158" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        R = [x1, x2]
+      </text>
+      <text x="149" y="180" textAnchor="middle" fontSize="9.6" fill="var(--text-secondary)">
+        Each kept w.p. 2/2 = 100%
+      </text>
+
+      <rect x="295" y="116" width="250" height="82" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.3" />
+      <text x="420" y="137" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Arrive x3 (i = 3)
+      </text>
+      <text x="420" y="158" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        Keep x3 w.p. 2/3 (67%)
+      </text>
+      <text x="420" y="180" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
+        x1 survives: 1 × (2/3) = 2/3
+      </text>
+
+      <rect x="566" y="116" width="250" height="82" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.3" />
+      <text x="691" y="137" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Arrive x4 (i = 4)
+      </text>
+      <text x="691" y="158" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        Keep x4 w.p. 2/4 (50%)
+      </text>
+      <text x="691" y="180" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
+        x1 survives: (2/3) × (3/4) = 2/4
+      </text>
+    </svg>
+  );
+}
+
 function AlgorithmRvsLSvg() {
+  const count = 10;
+  const boxW = 68;
+  const step = 76;
+  const startX = 44;
+
   return (
     <svg
       viewBox="0 0 840 218"
@@ -41,16 +145,16 @@ function AlgorithmRvsLSvg() {
 
       {/* Top row: Algorithm R */}
       <rect x="24" y="46" width="792" height="68" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.3" />
-      <text x="38" y="65" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="44" y="65" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         Algorithm R: O(N) RNG calls — draws j in [0..i] on EVERY stream item
       </text>
-      {Array.from({ length: 12 }).map((_, idx) => {
-        const bx = 38 + idx * 63;
+      {Array.from({ length: count }).map((_, idx) => {
+        const bx = startX + idx * step;
         return (
           <g key={`r-box-${idx}`}>
-            <rect x={bx} y="76" width="54" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.2" />
-            <text x={bx + 27} y="94" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
-              rng({idx + 3})
+            <rect x={bx} y="76" width={boxW} height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.2" />
+            <text x={bx + boxW / 2} y="94" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+              r({idx + 3})
             </text>
           </g>
         );
@@ -58,18 +162,18 @@ function AlgorithmRvsLSvg() {
 
       {/* Bottom row: Algorithm L */}
       <rect x="24" y="124" width="792" height="74" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.4" />
-      <text x="38" y="143" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="44" y="143" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Algorithm L: O(k (1 + log(N/k))) jumps — skips rejected gaps directly
       </text>
-      {Array.from({ length: 12 }).map((_, idx) => {
-        const bx = 38 + idx * 63;
-        const hit = idx === 0 || idx === 3 || idx === 9;
+      {Array.from({ length: count }).map((_, idx) => {
+        const bx = startX + idx * step;
+        const hit = idx === 0 || idx === 3 || idx === 8;
         return (
           <g key={`l-box-${idx}`}>
             <rect
               x={bx}
               y="158"
-              width="54"
+              width={boxW}
               height="28"
               rx="5"
               fill={hit ? 'var(--bg-elevated)' : 'var(--bg-subtle)'}
@@ -77,14 +181,100 @@ function AlgorithmRvsLSvg() {
               strokeWidth={hit ? '1.6' : '1'}
               strokeDasharray={hit ? undefined : '3 3'}
             />
-            <text x={bx + 27} y="176" textAnchor="middle" fontSize="9.5" fontWeight={hit ? '700' : '400'} fontFamily="var(--font-mono)" fill={hit ? 'var(--ok)' : 'var(--text-muted)'}>
+            <text
+              x={bx + boxW / 2}
+              y="176"
+              textAnchor="middle"
+              fontSize="9.4"
+              fontWeight={hit ? '700' : '400'}
+              fontFamily="var(--font-mono)"
+              fill={hit ? 'var(--ok)' : 'var(--text-muted)'}
+            >
               {hit ? 'SWAP' : 'skip'}
             </text>
           </g>
         );
       })}
-      <path d="M 65 158 Q 160 134, 248 156" fill="none" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo08-jump-arc)" />
-      <path d="M 254 158 Q 440 132, 626 156" fill="none" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo08-jump-arc)" />
+      <path d="M 78 158 Q 192 134, 300 156" fill="none" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo08-jump-arc)" />
+      <path d="M 312 158 Q 496 132, 680 156" fill="none" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo08-jump-arc)" />
+    </svg>
+  );
+}
+
+function JaccardMinHashOnRampSvg() {
+  const sCurvePoints = [
+    { s: '0.2', prob: '0.6%', w: 4, tone: 'ok' },
+    { s: '0.4', prob: '18.6%', w: 34, tone: 'accent' },
+    { s: '0.6', prob: '79.9%', w: 144, tone: 'warn' },
+    { s: '0.8', prob: '99.96%', w: 180, tone: 'danger' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 226"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English primer for Jaccard similarity with two small word sets, random-order MinHash collision probability, and LSH banding S-curve intuition"
+    >
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="210"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Set Similarity From Scratch: Jaccard Overlap, Random First Word &amp; Banding Filter
+      </text>
+
+      {/* Left: Concrete Jaccard example */}
+      <rect x="24" y="46" width="388" height="156" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <text x="40" y="68" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        Small Example: Measuring Document Overlap
+      </text>
+      <text x="40" y="92" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+        A = {`{cat, dog, fox, owl}`}   (|A| = 4)
+      </text>
+      <text x="40" y="112" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+        B = {`{dog, fox, bee}`}        (|B| = 3)
+      </text>
+      <rect x="40" y="124" width="356" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="218" y="144" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        J(A,B) = |A ∩ B| / |A ∪ B| = 2 / 5 = 0.40
+      </text>
+      <text x="40" y="176" fontSize="9.6" fill="var(--text-secondary)">
+        Shuffle all 5 union words: dog or fox lands first w.p. 2/5 = 40%
+      </text>
+      <text x="40" y="191" fontSize="9.6" fill="var(--text-secondary)">
+        — exactly when min(A) and min(B) pick the same word!
+      </text>
+
+      {/* Right: LSH Banding S-Curve bars */}
+      <rect x="428" y="46" width="388" height="156" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <text x="444" y="68" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+        LSH S-Curve: Turn Smooth Overlap Into Yes/No Filter
+      </text>
+      <text x="444" y="86" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        b = 20 bands × r = 5 rows → collide prob = 1 − (1 − s^5)^20:
+      </text>
+      {sCurvePoints.map((row, idx) => {
+        const y = 104 + idx * 23;
+        return (
+          <g key={row.s}>
+            <text x="444" y={y + 8} fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+              s = {row.s}
+            </text>
+            <rect x="506" y={y - 2} width="180" height="12" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="0.8" />
+            <rect x="506" y={y - 2} width={row.w} height="12" rx="4" fill={`var(--${row.tone})`} />
+            <text x="698" y={y + 8} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${row.tone})`}>
+              {row.prob}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -116,33 +306,33 @@ function MinHashSignatureSvg() {
         strokeWidth="1.5"
       />
       <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
-        MinHash Unbiased Jaccard Estimator: Pr[min h(A) == min h(B)] = |A intersect B| / |A union B|
+        MinHash Unbiased Jaccard Estimator: Pr[min h(A) == min h(B)] = |A ∩ B| / |A ∪ B|
       </text>
 
       {/* Left: Set overlap */}
-      <rect x="24" y="46" width="278" height="150" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
-      <circle cx="132" cy="116" r="46" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <circle cx="192" cy="116" r="46" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="108" y="119" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="24" y="46" width="290" height="150" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <circle cx="136" cy="114" r="46" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <circle cx="198" cy="114" r="46" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="112" y="118" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         A \ B
       </text>
-      <text x="162" y="119" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        A n B
+      <text x="167" y="118" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        A ∩ B
       </text>
-      <text x="216" y="119" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="222" y="118" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         B \ A
       </text>
-      <text x="163" y="182" textAnchor="middle" fontSize="9.8" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Minimum element in A U B hits A n B w.p. J(A,B)
+      <text x="169" y="182" textAnchor="middle" fontSize="9.8" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        min(A ∪ B) ∈ A ∩ B w.p. J(A, B)
       </text>
 
       {/* Right: k=5 Signature Table */}
-      <rect x="318" y="46" width="498" height="150" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
-      <text x="334" y="66" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="330" y="46" width="486" height="150" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <text x="346" y="66" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         k = 5 Independent Hash Rows -&gt; J_hat(A, B) = 3 / 5 = 0.60
       </text>
       {rows.map((r, idx) => {
-        const rx = 334 + idx * 94;
+        const rx = 346 + idx * 92;
         return (
           <g key={r.fn}>
             <rect
@@ -170,6 +360,100 @@ function MinHashSignatureSvg() {
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+function MisraGriesOnRampSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 220"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English vote-cancellation intuition for Misra-Gries heavy hitters on 8 items with k=3"
+    >
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="204"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Heavy Hitters by Cancellation: Group k = 3 Distinct Votes and Cross Them Out Together
+      </text>
+
+      {/* Stream header */}
+      <rect x="24" y="46" width="792" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <text x="40" y="76" fontSize="10.2" fontWeight="700" fill="var(--text)">
+        Stream (N = 8, threshold &gt; 8/3 = 2.67):
+      </text>
+      {['A', 'B', 'C', 'A', 'D', 'A', 'E', 'A'].map((tok, idx) => {
+        const bx = 330 + idx * 58;
+        const isA = tok === 'A';
+        return (
+          <g key={`mg-or-${idx}`}>
+            <rect
+              x={bx}
+              y="56"
+              width="46"
+              height="32"
+              rx="6"
+              fill={isA ? 'var(--ok-soft)' : 'var(--bg-elevated)'}
+              stroke={isA ? 'var(--ok)' : 'var(--border-strong)'}
+              strokeWidth={isA ? '1.6' : '1.1'}
+            />
+            <text
+              x={bx + 23}
+              y="77"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={isA ? 'var(--ok)' : 'var(--text)'}
+            >
+              {tok}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Cancellation groups */}
+      <rect x="24" y="112" width="250" height="84" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" />
+      <text x="149" y="135" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Cancel Triple #1
+      </text>
+      <text x="149" y="157" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        {`{A, B, C}`}
+      </text>
+      <text x="149" y="179" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
+        3 distinct items removed
+      </text>
+
+      <rect x="295" y="112" width="250" height="84" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.2" />
+      <text x="420" y="135" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Cancel Triple #2
+      </text>
+      <text x="420" y="157" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        {`{A, D, E}`}
+      </text>
+      <text x="420" y="179" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
+        3 distinct items removed
+      </text>
+
+      <rect x="566" y="112" width="250" height="84" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="691" y="135" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Survivors Left Over
+      </text>
+      <text x="691" y="157" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        {`{A: 2}`}
+      </text>
+      <text x="691" y="179" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
+        Max ⌊8/3⌋ = 2 cancels → A survives!
+      </text>
     </svg>
   );
 }
@@ -236,6 +520,69 @@ export const streamingSketchesAndLshTopic: Topic = {
       terms: ['Reservoir Sampling', 'Algorithm R', 'Algorithm L', 'Random Number Generator (RNG)'],
       slides: [
         {
+          id: 'reservoir-streaming-onramp',
+          title: 'The Streaming Model & Uniform Reservoir Sampling',
+          subtitle: 'Pick k fair winners when items fly past once and nobody knows when the stream will stop',
+          tag: 'Primer · Intuitive On-Ramp',
+          fragments: 1,
+          takeaway:
+            'In a single pass with unknown N and O(k) memory, keeping item i with probability k/i makes every seen item equally likely inside the reservoir.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StreamingReservoirOnRampSvg />
+              <Fragment index={1} focusMode="highlight">
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Why Naive Sampling Fails</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      If you flip a fixed coin (say, keep 1% of items), an unexpectedly short stream might yield zero
+                      items, while a billion-item stream blows past your <MathFormula tex="O(k)" /> memory limit. You
+                      must adapt acceptance probability dynamically as items arrive.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      The Uniform Reservoir Invariant: k / i
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      After seeing <MathFormula tex="i" /> items (1-indexed), <em>every single item seen so far</em>{' '}
+                      must sit inside the <MathFormula tex="k" />-slot reservoir with exact probability{' '}
+                      <MathFormula tex="k/i" />. Notice how <MathFormula tex="(2/3) \times (3/4) = 2/4" /> cancels
+                      telescopically above!
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Section 9.2 moves into the <strong>streaming model</strong>, a setting everywhere in telemetry, network
+                monitoring, and database logs. As the top band of the diagram shows, items arrive one by one in a
+                single pass, the total length <MathFormula tex="N" /> is unknown in advance, and you only have{' '}
+                <MathFormula tex="O(k)" /> memory—you cannot save everything in an array and call{' '}
+                <code>random.sample</code> at the end.
+              </p>
+              <p>
+                Follow the three boxes on the bottom row for a tiny reservoir of size <MathFormula tex="k = 2" />.
+                When the first two items <MathFormula tex="x_1, x_2" /> arrive, both fit, so each is kept with
+                probability <MathFormula tex="2/2 = 100\%" />. When <MathFormula tex="x_3" /> arrives, we accept it
+                with probability <MathFormula tex="2/3" /> (overwriting a randomly chosen slot if accepted); that leaves{' '}
+                <MathFormula tex="x_1" /> surviving with probability <MathFormula tex="1 \times (2/3) = 2/3" />. When{' '}
+                <MathFormula tex="x_4" /> arrives, we accept it with probability <MathFormula tex="2/4" />, and{' '}
+                <MathFormula tex="x_1" /> survives with probability <MathFormula tex="(2/3) \times (3/4) = 2/4" />.
+              </p>
+              <p>
+                Because the old denominator cancels the new numerator at every single step, fairness holds no matter
+                when the stream abruptly ends! Next, let’s inspect the exact Python code and formal induction for
+                Vitter’s Algorithm R.
+              </p>
+            </>
+          ),
+          terms: ['Reservoir Sampling'],
+        },
+        {
           id: 'reservoir-algorithm-r',
           title: 'Vitter’s Algorithm R: Uniform Sampling on Unbounded Streams',
           subtitle: 'Maintain exact k / (i + 1) inclusion probability at every index i without knowing total stream length N upfront',
@@ -274,7 +621,7 @@ export const streamingSketchesAndLshTopic: Topic = {
                   steps={[
                     {
                       label: 'Inductive Hypothesis After Step i - 1',
-                      tex: '\\forall t &lt; i,\\quad \\Pr[x_t \\in R_{i-1}] = \\frac{k}{i}',
+                      tex: '\\forall t < i,\\quad \\Pr[x_t \\in R_{i-1}] = \\frac{k}{i}',
                       note: 'True at base case i = k since all first k items sit in R_{k-1} with probability 1.',
                     },
                     {
@@ -290,10 +637,26 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that Algorithm R produces an unweighted uniform sample without replacement in strict{' '}
-                <MathFormula tex="O(k)" /> space. When streams carry positive item weights <MathFormula tex="w_i" />,
-                A-Res (Efraimidis–Spirakis) assigns each item key <MathFormula tex="u_i^{1/w_i}" /> and maintains a
-                size-<MathFormula tex="k" /> min-heap.
+                Notice how remarkably compact Vitter’s Algorithm R is: just nine lines of Python! Pay careful
+                attention to the 0-based indexing in line 9. When we reach index <code>i</code>, we have seen{' '}
+                <code>i + 1</code> items in total, so drawing <code>j = random.randint(0, i)</code> picks uniformly from{' '}
+                <code>i + 1</code> integers. Checking <code>j &lt; k</code> simultaneously does two jobs at once: it
+                accepts the new item with probability <MathFormula tex="k/(i+1)" />, and it selects the exact victim
+                slot <code>reservoir[j]</code> uniformly among the <MathFormula tex="k" /> existing residents.
+              </p>
+              <p>
+                Walk through the two-step induction below to confirm that every older item{' '}
+                <MathFormula tex="x_t" /> keeps the exact same probability. For <MathFormula tex="x_t" /> to be kicked
+                out at step <MathFormula tex="i" />, the single random draw <code>j</code> must land specifically on{' '}
+                <MathFormula tex="x_t" />’s slot—a <MathFormula tex="1/(i+1)" /> event. Surviving that eviction
+                multiplies <MathFormula tex="k/i" /> by <MathFormula tex="i/(i+1)" />, yielding{' '}
+                <MathFormula tex="k/(i+1)" />.
+              </p>
+              <p>
+                That gives an exact unweighted sample without replacement in <MathFormula tex="O(k)" /> space (and for
+                weighted streams, assigning each item a key <MathFormula tex="u_i^{1/w_i}" /> inside a size-
+                <MathFormula tex="k" /> min-heap achieves the weighted generalization). Next, let’s ask a practical
+                performance question: why call the Random Number Generator on every single rejected item?
               </p>
             </>
           ),
@@ -347,10 +710,25 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                For <MathFormula tex="N = 10^9" /> events and sample size <MathFormula tex="k = 1000" />, Algorithm R
-                executes <MathFormula tex="10^9" /> Random Number Generator (RNG) draws, whereas Algorithm L makes
-                roughly <MathFormula tex="k \ln(N/k) \approx 13{,}800" /> draws—over{' '}
-                <strong>70,000x fewer</strong> RNG invocations.
+                Think about what Algorithm R does near the end of a billion-event stream when sampling{' '}
+                <MathFormula tex="k = 1000" /> items: the acceptance probability <MathFormula tex="k/(i+1)" /> is
+                roughly <MathFormula tex="0.0001\%" />. That means Algorithm R wastes 999,999 out of every million
+                Random Number Generator (RNG) calls just to answer “no, skip it.” The top row of the diagram illustrates
+                this per-item tax across ten consecutive slots.
+              </p>
+              <p>
+                Kim-Hung Li’s Algorithm L (bottom row) flips the question around: instead of flipping a biased coin at
+                every item, ask directly <em>“how many consecutive items will be rejected before the next swap?”</em>{' '}
+                Using the order-statistic threshold parameter <code>w</code> (maintained in line 6 and shrunk in line
+                14), line 9 draws that entire geometric skip gap in a single <MathFormula tex="O(1)" /> formula and
+                leaps straight to the next winning item.
+              </p>
+              <p>
+                The output distribution is mathematically identical to Algorithm R, yet the savings are staggering: for{' '}
+                <MathFormula tex="N = 10^9" /> and <MathFormula tex="k = 1000" />, RNG calls plummet from one billion
+                down to roughly <MathFormula tex="k \ln(N/k) \approx 13{,}800" />—over 70,000 times fewer draws! Better
+                still, on columnar files or indexed logs, <code>advance_stream_by</code> can seek right past unread
+                disk blocks.
               </p>
             </>
           ),
@@ -405,8 +783,9 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                Option D describes weighted priority-heap sampling (A-Res), which costs <MathFormula tex="O(N)" /> hash
-                evaluations unless combined with jump skips.
+                Match each algorithm name to the exact mechanism it uses: one tests every single arriving element with
+                a random draw, one jumps directly over rejected gaps, and the min-heap option describes weighted
+                priority sampling rather than unweighted geometric jumping.
               </p>
             </>
           ),
@@ -424,19 +803,84 @@ export const streamingSketchesAndLshTopic: Topic = {
       terms: ['MinHash', 'Jaccard Similarity', 'Locality-Sensitive Hashing (LSH)', 'S-Curve Banding'],
       slides: [
         {
+          id: 'minhash-lsh-onramp',
+          title: 'Jaccard Similarity & LSH Banding: A Plain-English Primer',
+          subtitle: 'Measure set overlap without storing full sets, and find near-duplicates without checking every pair',
+          tag: 'Primer · Intuitive On-Ramp',
+          fragments: 1,
+          takeaway:
+            'Jaccard similarity |A ∩ B| / |A ∪ B| equals the chance two sets share the smallest element under a random order; LSH banding sharpens that smooth probability into an S-curve bucket filter.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <JaccardMinHashOnRampSvg />
+              <Fragment index={1} focusMode="highlight">
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Why Pairwise Comparison Breaks</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Comparing <MathFormula tex="M = 10^7" /> web pages pair-by-pair requires{' '}
+                      <MathFormula tex="\binom{M}{2} \approx 5 \times 10^{13}" /> checks—impossible even on a huge
+                      cluster. We need <em>two</em> tricks: tiny fixed-size summaries (<strong>MinHash</strong>) and
+                      smart bucketing that puts similar summaries together (<strong>LSH</strong>).
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      The Core LSH Banding Idea
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Split a <MathFormula tex="k = b \times r" /> row signature into <MathFormula tex="b" /> short
+                      chunks (“bands”) of <MathFormula tex="r" /> rows each. Two pages become a candidate pair if{' '}
+                      <em>at least one</em> band matches identically—turning a smooth line into the steep S-curve bars
+                      above!
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose you run a search engine and want to detect near-duplicate documents. First, how do you score
+                how similar two sets of words or short phrases are? The left panel introduces{' '}
+                <strong>Jaccard similarity</strong>: divide the number of shared items by the total number of distinct
+                items across both sets. For <code>A = {'{cat, dog, fox, owl}'}</code> and{' '}
+                <code>B = {'{dog, fox, bee}'}</code>, two words overlap out of five unique words, giving{' '}
+                <MathFormula tex="J(A, B) = 2/5 = 0.40" />.
+              </p>
+              <p>
+                Here is the magic connection behind <strong>MinHash</strong>: imagine randomly shuffling all five union
+                words into a list and recording the <em>first</em> word from <code>A</code> and the <em>first</em> word
+                from <code>B</code>. Every union word is equally likely to sit at the very front, so both sets record
+                the exact same word precisely when the winner lies in the overlap <code>{'{dog, fox}'}</code>—probability{' '}
+                <MathFormula tex="2/5" />!
+              </p>
+              <p>
+                The right panel previews why <strong>Locality-Sensitive Hashing (LSH)</strong> banding matters next.
+                With <MathFormula tex="b = 20" /> bands of <MathFormula tex="r = 5" /> rows, dissimilar pairs at{' '}
+                <MathFormula tex="s = 0.2" /> collide only 0.6% of the time, while near-duplicates at{' '}
+                <MathFormula tex="s = 0.8" /> collide 99.96% of the time—acting like a crisp yes/no filter that avoids
+                quadratic comparisons.
+              </p>
+            </>
+          ),
+          terms: ['Jaccard Similarity', 'MinHash', 'Locality-Sensitive Hashing (LSH)'],
+        },
+        {
           id: 'minhash-jaccard-estimator',
           title: 'MinHash: Unbiased Jaccard Similarity in O(k) Fixed Space',
-          subtitle: 'Compress million-shingle documents into k integer minimums whose collision fraction estimates |A n B| / |A U B|',
+          subtitle: 'Compress million-shingle documents into k integer minimums whose collision fraction estimates |A ∩ B| / |A ∪ B|',
           tag: 'Internals · Set Sketching',
           fragments: 2,
           takeaway:
-            'For a random permutation (or min-wise independent hash h), min h(A) == min h(B) occurs iff the global minimum of A U B lies in A n B, which happens with probability J(A, B).',
+            'For a random permutation (or min-wise independent hash h), min h(A) == min h(B) occurs iff the global minimum of A ∪ B lies in A ∩ B, which happens with probability J(A, B).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <MinHashSignatureSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why Permutation Minimums Equal Jaccard</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Let <MathFormula tex="x^* = \arg\min_{x \in A \cup B} \pi(x)" /> under a uniform permutation{' '}
@@ -447,7 +891,7 @@ export const streamingSketchesAndLshTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Standard Error &amp; One-Permutation Optimization
                     </div>
@@ -465,9 +909,25 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                Broder (1997) introduced MinHash for near-duplicate web-page detection at AltaVista. Instead of storing{' '}
-                <MathFormula tex="O(|A|)" /> shingle hashes per document, storing just <MathFormula tex="k \approx 128" />{' '}
-                64-bit integers uses 1 KB per document regardless of document size.
+                Look at the Venn diagram on the left paired with the five-row signature table on the right. Instead of
+                storing a gigantic set of shingles for each web page, we apply <MathFormula tex="k" /> independent hash
+                functions (simulating random permutations) and save only the <em>minimum</em> hash value produced by
+                each function. Every row is an independent Bernoulli trial that matches between <MathFormula tex="A" />{' '}
+                and <MathFormula tex="B" /> with probability exactly <MathFormula tex="J(A, B)" />.
+              </p>
+              <p>
+                Why can elements outside <MathFormula tex="A \cup B" /> be ignored completely? Because they never enter
+                either <MathFormula tex="\min \pi(A)" /> or <MathFormula tex="\min \pi(B)" />. Within{' '}
+                <MathFormula tex="A \cup B" />, if the smallest hash sits in <MathFormula tex="A \setminus B" /> then{' '}
+                <MathFormula tex="\min \pi(A) < \min \pi(B)" />; if it sits in <MathFormula tex="B \setminus A" /> then
+                the reverse holds. Only when it lands in <MathFormula tex="A \cap B" /> do both minimums agree—so in
+                the table, 3 matching rows out of 5 estimate <MathFormula tex="\hat{J}(A, B) = 0.60" />.
+              </p>
+              <p>
+                Because the <MathFormula tex="k" /> rows are independent, variance drops as{' '}
+                <MathFormula tex="1/k" /> and standard error drops as <MathFormula tex="1/(2\sqrt{k})" />—storing just
+                128 64-bit integers uses 1 KB per document regardless of original document size. Next, let’s derive
+                the exact LSH banding formula so we never have to compare all pairs of signatures.
               </p>
             </>
           ),
@@ -525,10 +985,24 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                Indyk and Motwani (1998) formalized Locality-Sensitive Hashing (LSH) for general metrics: any hash family
-                where <MathFormula tex="\Pr[h(x)=h(y)] \ge p_1" /> for near items and <MathFormula tex="\le p_2" />{' '}
-                for far items supports <MathFormula tex="O(n^\rho)" /> query time with{' '}
-                <MathFormula tex="\rho = \frac{\ln(1/p_1)}{\ln(1/p_2)} < 1" />.
+                Follow the three-step AND–OR construction in the derivation above. First, group{' '}
+                <MathFormula tex="k = br" /> MinHash rows into <MathFormula tex="b" /> bands of <MathFormula tex="r" />{' '}
+                rows each. Hash every band vector into its own hash table. Because two documents land in the same bucket
+                for band <MathFormula tex="j" /> only if <em>all</em> <MathFormula tex="r" /> rows agree, low-similarity
+                pairs are crushed down as <MathFormula tex="s^r" />—an AND gate.
+              </p>
+              <p>
+                Second, emit <MathFormula tex="(A, B)" /> as a candidate pair if they collide in <em>at least one</em>{' '}
+                of the <MathFormula tex="b" /> bands—an OR gate. The complement of “no band matches” gives the famous
+                S-curve <MathFormula tex="1 - (1 - s^r)^b" />. High-similarity pairs get <MathFormula tex="b" />{' '}
+                independent chances to match, pushing their recall right up near 100%, while low-similarity pairs stay
+                suppressed.
+              </p>
+              <p>
+                Step 3 locates the steep inflection point at <MathFormula tex="s^* \approx (1/b)^{1/r}" />. In
+                production systems, you always verify emitted candidate pairs with exact Jaccard scoring on the
+                original sets or full signatures—so LSH simply acts as a fast sublinear pre-filter. Test your intuition
+                for tuning <MathFormula tex="(b, r)" /> on the next slide!
               </p>
             </>
           ),
@@ -583,9 +1057,10 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice Option A moves in the wrong direction: at <MathFormula tex="b=50, r=2" />,{' '}
-                <MathFormula tex="1 - (1 - 0.25^2)^{50} \approx 96\%" /> of dissimilar <MathFormula tex="s=0.25" /> pairs
-                would collide!
+                Ask whether lowering or raising <MathFormula tex="r" /> makes it harder for a pair with{' '}
+                <MathFormula tex="s = 0.25" /> to match an entire band identically. Remember that inside each band,{' '}
+                <MathFormula tex="s^r" /> is an AND gate—so test a quick number like{' '}
+                <MathFormula tex="0.25^2" /> versus <MathFormula tex="0.25^5" /> before choosing.
               </p>
             </>
           ),
@@ -606,6 +1081,67 @@ export const streamingSketchesAndLshTopic: Topic = {
       ],
       terms: ['Misra–Gries Summary', 'Heavy Hitters', 'Count–Min Sketch (CMS)', 'HyperLogLog (HLL)'],
       slides: [
+        {
+          id: 'misra-gries-onramp',
+          title: 'Heavy Hitters & Counter Cancellation: Plain-English Primer',
+          subtitle: 'Find every item appearing more than N/k times without storing a count for every key',
+          tag: 'Primer · Intuitive On-Ramp',
+          fragments: 1,
+          takeaway:
+            'Crossing out k distinct items together can happen at most floor(N/k) times—so any heavy hitter with frequency > N/k can never be cancelled down to zero.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <MisraGriesOnRampSvg />
+              <Fragment index={1} focusMode="highlight">
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Count–Min Sketch (CMS) in One Line</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      A compact fixed-size grid of hashed counters. Each item adds <code>+1</code> to one bucket per
+                      row; querying takes the <strong>minimum</strong> row count. Collisions can only add noise, so
+                      CMS slightly <em>overestimates</em> counts—never underestimates.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      HyperLogLog (HLL) in One Line
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Estimates how many <em>distinct</em> items appeared by tracking the longest run of leading zero
+                      bits seen across hashed values: seeing 10 leading zeros suggests roughly{' '}
+                      <MathFormula tex="2^{10}" /> unique items—using only ~1.5 KB of RAM!
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose a router sees millions of network flows and asks: which flows exceed{' '}
+                <MathFormula tex="N/k" /> of all traffic (the <strong>heavy hitters</strong>)? Tracking an exact map of
+                every flow takes gigabytes. The <strong>Misra–Gries</strong> idea solves this with zero randomness by
+                turning it into a vote-cancellation game, illustrated on the 8-item stream above with{' '}
+                <MathFormula tex="k = 3" /> (threshold <MathFormula tex="> 8/3 = 2.67" />).
+              </p>
+              <p>
+                Whenever <MathFormula tex="k = 3" /> <em>distinct</em> items appear together, imagine grouping them
+                into a triple and crossing all three out at once: first <code>{'{A, B, C}'}</code>, then{' '}
+                <code>{'{A, D, E}'}</code>. Each cross-out deletes 3 items from a stream of 8, so at most{' '}
+                <MathFormula tex="\lfloor 8/3 \rfloor = 2" /> cross-outs can ever happen! Because <code>A</code> appears
+                4 times—more than 2—it is mathematically impossible to cancel all copies of <code>A</code>, leaving{' '}
+                <code>A: 2</code> standing at the end.
+              </p>
+              <p>
+                The two cards below give a plain-English preview of two sibling sketches we will compare in a moment:
+                Count–Min Sketch for point-frequency queries and HyperLogLog for distinct counts. First, let’s trace
+                the exact Misra–Gries code step by step.
+              </p>
+            </>
+          ),
+          terms: ['Misra–Gries Summary', 'Heavy Hitters'],
+        },
         {
           id: 'misra-gries-heavy-hitters',
           title: 'Deterministic Heavy Hitters: Misra–Gries k-Counter Summary',
@@ -689,12 +1225,27 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                Set <MathFormula tex="k = \lceil 1/\varepsilon \rceil" /> to capture every key exceeding{' '}
-                <MathFormula tex="\varepsilon N" /> occurrences in <MathFormula tex="O(1/\varepsilon)" /> words—with zero
-                randomness! Note that Misra–Gries can leave low-frequency keys that arrived near the end of the stream,
-                so a second exact pass (or threshold filter <MathFormula tex="c_x > N/k" />? Wait: a heavy hitter can have{' '}
-                <MathFormula tex="c_x" /> down to <MathFormula tex="f_x - N/k" />, so if you need exact frequencies, run a
-                second pass counting only the <MathFormula tex="k-1" /> surviving candidates).
+                Walk through the Python code alongside the four-step trace below it. We only ever allocate at most{' '}
+                <MathFormula tex="k - 1" /> dictionary entries (for <MathFormula tex="k = 3" />, just two slots—note
+                that <MathFormula tex="k = 2" /> reduces directly to Boyer–Moore majority voting with a single
+                counter). When a tracked key arrives, increment it; when a new key arrives and a slot is free, insert
+                it with count 1; only when the map is completely full do lines 9–12 decrement every stored key by 1 and
+                delete zeroes.
+              </p>
+              <p>
+                Watch step 2 (<code>Arrive C</code>) in the trace: discarding <code>C</code> while decrementing{' '}
+                <code>A</code> and <code>B</code> removes three distinct items at once, so{' '}
+                <code>DecrementRounds</code> rises to 1. Step 3 removes three more distinct items{' '}
+                <code>{'{A, D, E}'}</code>, bringing the total to 2 rounds (6 items removed out of 8). Step 4 adds the
+                final <code>A</code>, leaving <MathFormula tex="c_A = 2" />.
+              </p>
+              <p>
+                Set <MathFormula tex="k = \lceil 1/\varepsilon \rceil" /> to guarantee zero false negatives for every
+                key exceeding <MathFormula tex="\varepsilon N" /> in <MathFormula tex="O(1/\varepsilon)" /> words—with
+                zero randomness! One subtlety: a rare key arriving at the very end can survive in the map (a false
+                positive), and a true heavy hitter’s counter can drop as low as <MathFormula tex="f_x - N/k" />. If you
+                need exact counts for the survivors, run a second pass counting only those <MathFormula tex="k - 1" />{' '}
+                candidates.
               </p>
             </>
           ),
@@ -767,10 +1318,24 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the polarity of one-sided error across sketches: Misra–Gries{' '}
-                <em>underestimates</em> (<MathFormula tex="f_x - N/k \le \hat{f}_x \le f_x" />), whereas Count–Min Sketch
-                always <em>overestimates</em> (<MathFormula tex="f_x \le \hat{f}_x \le f_x + \varepsilon N" />) because
-                hash collisions only add positive counts.
+                Pause to appreciate the six-order-of-magnitude leap on this log-scale chart. An exact hash map storing
+                100 million candidate keys eats roughly 3.2 GB of RAM—completely impractical inside a router ASIC or
+                fast per-shard metric collector. By contrast, all three streaming sketches fit comfortably inside a
+                single CPU core’s L1 data cache: 7.6 KB for Count–Min Sketch, 3.2 KB for Misra–Gries, and just 1.5 KB
+                for HyperLogLog.
+              </p>
+              <p>
+                Choosing the right sketch comes down to <strong>question type</strong> and{' '}
+                <strong>error direction</strong>. Misra–Gries is completely deterministic and lists heavy hitters, but
+                its error runs strictly downward (<MathFormula tex="f_x - N/k \le \hat{f}_x \le f_x" />). Count–Min
+                Sketch answers arbitrary point-frequency queries and supports effortless distributed addition across
+                shards, but hash collisions push its error strictly upward (
+                <MathFormula tex="f_x \le \hat{f}_x \le f_x + \varepsilon N" />).
+              </p>
+              <p>
+                HyperLogLog solves a different problem altogether—counting distinct elements—and merges across shards
+                via element-wise <code>max</code>. Next, jump into the interactive lab to step through all four
+                mechanisms from Chapter 9 with live predictions before finishing with the final diagnostic check.
               </p>
             </>
           ),
@@ -802,23 +1367,23 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                Work through all four presets from Step 0 (Predict before advancing):
+                Lock in a prediction at Step 0 for each preset before stepping forward:
               </p>
               <ol>
                 <li>
-                  <strong>Karger Min-Cut:</strong> Watch internal contractions preserve the 2-edge cut and verify the{' '}
-                  <MathFormula tex="1/\binom{n}{2}" /> survival bound.
+                  <strong>Karger Min-Cut:</strong> Confirm why internal contractions preserve the 2-edge cut and verify
+                  the <MathFormula tex="1/\binom{n}{2}" /> survival bound.
                 </li>
                 <li>
-                  <strong>Reservoir Alg R:</strong> Trace slot swaps and skips maintaining exact{' '}
+                  <strong>Reservoir Alg R:</strong> Trace each slot swap and skip to check{' '}
                   <MathFormula tex="k/(i+1)" /> uniformity.
                 </li>
                 <li>
-                  <strong>MinHash + LSH:</strong> Observe how 1 matching 3-row band emits a candidate pair via the
-                  S-curve <MathFormula tex="1 - (1 - s^r)^b" />.
+                  <strong>MinHash + LSH:</strong> Observe how one matching 3-row band triggers a candidate pair under{' '}
+                  <MathFormula tex="1 - (1 - s^r)^b" />.
                 </li>
                 <li>
-                  <strong>Misra–Gries k=3:</strong> Watch two simultaneous decrement rounds leave{' '}
+                  <strong>Misra–Gries k=3:</strong> Watch two decrement rounds leave{' '}
                   <MathFormula tex="c_A = 2 \ge f_A - N/3" />.
                 </li>
               </ol>
@@ -866,9 +1431,9 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                With Chapter 9 complete, you now control the probabilistic and streaming toolkit: Las Vegas vs. Monte
-                Carlo amplification, Quickselect and Karger Min-Cut, Algorithm R/L reservoir sampling, MinHash + LSH
-                sublinear search, and deterministic Misra–Gries vs. CMS/HLL sketches.
+                Match each sketch to two properties: whether it uses hash randomness (vulnerable to adversarial
+                collisions or probabilistic error) and which direction its error runs—overestimation versus
+                underestimation—when distinguishing heavy hitters from rare late arrivals.
               </p>
             </>
           ),

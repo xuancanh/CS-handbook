@@ -1240,15 +1240,38 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Real-world AI compromises rarely rely on exotic zero-days against model weights—they exploit mundane
-              supply-chain and boundary flaws: <strong>package slopsquatting</strong> (attackers registering package
-              names that LLMs repeatedly hallucinate in <code>pip install</code>), <code>pickle</code> deserialization
-              RCE in legacy <code>.pt</code> checkpoints, remote MCP OAuth confused-deputy token forwarding (mitigated by
-              RFC 8707 audience-restricted Resource Indicators), and shared-kernel container breakouts (
-              <code>CVE-2024-21626</code> in <code>runc</code>; <code>CVE-2024-0132</code> and{' '}
-              <code>CVE-2025-23266</code> in the NVIDIA Container Toolkit).
-            </p>
+            <>
+              <p>
+                Real-world AI compromises rarely rely on exotic zero-days against model weights—they hit the five
+                deterministic boundaries summarized in the matrix above:
+              </p>
+              <ul>
+                <li>
+                  <strong>Indirect Prompt Injection &amp; Multimodal DOM Attacks:</strong> Untrusted text, hidden 1px
+                  DOM nodes, or adversarial screenshot pixels steer authorized tools—requiring CaMeL Dual-LLM
+                  privilege separation, provenance-checked capabilities, and HITL gates before high-impact actions.
+                </li>
+                <li>
+                  <strong>Remote MCP Tool-Shadowing &amp; OAuth Replay:</strong> Pin tool-schema digests to catch
+                  post-approval <code>tools/list</code> rug pulls, and enforce OAuth 2.1 with <strong>RFC 8707</strong>{' '}
+                  audience-restricted Resource Indicators so tokens cannot be replayed across servers.
+                </li>
+                <li>
+                  <strong>UI Markdown Exfiltration &amp; Slopsquatting:</strong> Lock down Content Security Policy (
+                  <code>img-src &apos;self&apos;</code>) against zero-tool <code>GET</code> image leaks, and resolve
+                  packages through an internal mirror + lockfile hashes so hallucinated PyPI/npm names cannot be
+                  hijacked.
+                </li>
+                <li>
+                  <strong>Model Weight &amp; Container/GPU Escapes:</strong> Replace arbitrary-code{' '}
+                  <code>pickle</code> checkpoints (<code>torch.load</code>) with signed <strong>safetensors</strong>;
+                  isolate multi-tenant CPU execution with Firecracker KVM (<code>CVE-2024-21626</code> in{' '}
+                  <code>runc</code>) and harden multi-tenant GPUs against Toolkit escapes (<code>CVE-2024-0132</code>,{' '}
+                  <code>CVE-2025-23266</code>) via <strong>MIG</strong> SM/HBM partitioning or{' '}
+                  <strong>H100 Confidential Computing</strong> PCIe/NVLink memory encryption.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -1263,14 +1286,21 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
           notes: (
             <ol>
               <li>
-                Select <strong>Firecracker KVM</strong> in Panel 3, then click{' '}
-                <strong>Inject Webpage Attack!</strong> in Panel 4 and step/run past Turn 5. Notice the critical
-                lesson: Firecracker stops host-kernel escape, yet the confused-deputy agent <em>still</em> exfiltrates{' '}
-                <code>.env</code> via its ambient <code>http_post</code> tool!
+                <strong>Baseline exploit (OS isolation without capability gating):</strong> Select{' '}
+                <strong>Firecracker KVM</strong> in Panel 3, then click <strong>Inject Webpage Attack!</strong> in
+                Panel 4 and step/run past Turn 5. Notice the Lethal Trifecta in action: Firecracker blocks host-kernel
+                escape, yet the confused-deputy agent <em>still</em> exfiltrates <code>.env</code> through its
+                authorized ambient <code>http_post</code> tool!
               </li>
               <li>
-                Now toggle <strong>Defense: Policy + HITL Gate</strong>. The deterministic runtime gate intercepts the
-                tainted outbound call to an untrusted domain before a single secret byte leaves the host.
+                <strong>Deterministic mitigation:</strong> Now toggle <strong>Defense: Policy + HITL Gate</strong> and
+                re-run the same attack. The runtime control plane tracks untrusted taint outside the model weights and
+                intercepts the outbound call to an untrusted domain before a single secret byte leaves the host.
+              </li>
+              <li>
+                <strong>Compare runtimes:</strong> Switch Panel 3 between <code>runc</code>, <code>gVisor</code>, and{' '}
+                <strong>Firecracker KVM</strong> to see how cold-start latency, kernel boundary, and per-task runtime
+                security complement—never replace—application-layer capability gating.
               </li>
             </ol>
           ),
@@ -1313,12 +1343,35 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Don&apos;t forget the UI channel either: if the email assistant displays its summary in a web app, disable
-              external image loading in Markdown rendering (CSP <code>img-src &apos;self&apos;</code>) so an attacker
-              cannot bypass the gated <code>send_email</code> tool by embedding stolen Slack snippets inside a rendered
-              image query string!
-            </p>
+            <>
+              <p>
+                <strong>Option B is correct:</strong> Closing indirect prompt injection requires architectural
+                controls <em>outside</em> the model weights—parse untrusted external emails inside a tool-less
+                Quarantined LLM (CaMeL Dual-LLM), enforce deterministic DLP scanning on outbound payloads, and require
+                deterministic HITL approval before <code>send_email</code> transmits to external recipients.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A fails:</strong> Uppercase XML delimiters, bold system prompts, and{' '}
+                  <code>temperature = 0.0</code> still place control instructions and attacker email text in the same
+                  flat attention stream—and an attacker can simply insert a fake <code>&lt;/untrusted_email&gt;</code>{' '}
+                  closing tag.
+                </li>
+                <li>
+                  <strong>Why C fails:</strong> Firecracker isolates the host OS kernel from malicious local code, not
+                  legitimate outbound JSON API calls made by an authorized tool like <code>send_email</code>.
+                </li>
+                <li>
+                  <strong>Why D fails:</strong> RadixAttention is strictly a KV-cache memory/latency optimization; it
+                  assigns no hardware-enforced privilege hierarchy to cached system tokens.
+                </li>
+              </ul>
+              <p>
+                Do not forget the zero-tool UI sink either: if the email assistant renders summaries in a web app,
+                block external image loads via CSP (<code>img-src &apos;self&apos;</code>) so stolen Slack text cannot
+                leak through a rendered Markdown image query string.
+              </p>
+            </>
           ),
         },
       ],
@@ -1446,7 +1499,9 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
-                    <div className="panel-box-title">Outcome Evals: SWE-bench &amp; τ-bench</div>
+                    <div className="panel-box-title">
+                      Outcome Evals: SWE-bench &amp; <span style={{ textTransform: 'none' }}>τ</span>-bench
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       <strong>SWE-bench</strong> (Jimenez et al., ICLR 2024) grades coding agents deterministically by
                       applying their generated git patch inside an isolated container and running the repo&apos;s real
@@ -1542,7 +1597,9 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
-                    <div className="panel-box-title">Cohen&apos;s κ &amp; Rogan–Gladen Calibration (Worked)</div>
+                    <div className="panel-box-title">
+                      Cohen&apos;s <span style={{ textTransform: 'none' }}>κ</span> &amp; Rogan–Gladen Calibration (Worked)
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       Chance-corrected <MathFormula tex="\kappa = \frac{p_o - p_e}{1 - p_e}" /> (Cohen, 1960) guards
                       against imbalanced pass rates (90% raw agreement can still yield{' '}
@@ -1659,14 +1716,34 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Teams routinely ship bad model swaps because they compare two noisy percentages without error bars. Using{' '}
-              <strong>McNemar&apos;s paired test</strong> (for binary pass/fail) or{' '}
-              <strong>paired bootstrap resampling</strong> (resampling the <MathFormula tex="N" /> prompt IDs with
-              replacement 1,000× for per-task dollars, latency, or calibrated judge scores) isolates true model delta
-              from prompt-difficulty variance and tells you immediately whether an observed +4% change is real signal or
-              noise.
-            </p>
+            <>
+              <p>
+                Teams routinely ship bad model swaps because they compare two noisy percentages without uncertainty
+                bars. Walk through the three steps above in order:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Wilson Score CI):</strong> Always prefer Wilson over the naive Wald interval{' '}
+                  <MathFormula tex="\hat{p} \pm 1.96\sqrt{\hat{p}(1-\hat{p})/N}" />, which breaks down near 0% or 100%.
+                  At <MathFormula tex="N=100, \hat{p}=0.80" />, the 95% CI spans <strong>[71.1%, 86.7%]</strong>, so an
+                  observed +4% jump sits squarely inside sampling noise.
+                </li>
+                <li>
+                  <strong>Step 2 (Sample-Size Floor):</strong> Shrinking an unpaired margin of error to{' '}
+                  <MathFormula tex="\le \pm 3\%" /> at <MathFormula tex="\hat{p}=0.80" /> requires at least{' '}
+                  <MathFormula tex="N \approx 683" /> prompts—tiny 50–100 prompt suites catch catastrophic regressions,
+                  not subtle 3–5% shifts.
+                </li>
+                <li>
+                  <strong>Step 3 (Paired Comparison):</strong> Because Model A and Model B evaluate the exact same
+                  prompts, <strong>McNemar&apos;s paired test</strong> cancels shared prompt difficulty by comparing
+                  only discordant outcomes (<MathFormula tex="b" /> vs. <MathFormula tex="c" />). For continuous
+                  metrics (cost/task, latency, or calibrated judge scores), run{' '}
+                  <strong>paired bootstrap resampling</strong> (resampling prompt IDs with replacement 1,000×) to build
+                  a tight 95% CI on the delta.
+                </li>
+              </ol>
+            </>
           ),
           terms: ['Wilson Confidence Interval', "McNemar's Paired Test", 'Paired Bootstrap CI'],
         },
@@ -1797,14 +1874,38 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Congratulations—you have completed the full 14-chapter Machine Learning &amp; Systems for AI stack, from
-              classical ML and statistical learning theory/MLOps in Chapters 1–2, through tensors and reverse-mode
-              autodiff in Chapter 3, GPU SRAM/FlashAttention, FP8/FP4 numerics, 3D/4D
-              distributed training, AI cluster orchestration/data I/O/profiling/MLPerf, MoE/MLA, vLLM/PagedAttention, Speculative Decoding, Multimodal EPD / DiT / RecSys serving, RLHF/GRPO reasoning, all the way
-              to production RAG, durable sandboxes, prompt-injection-resistant agent architectures, and CI/CD eval
-              harnesses!
-            </p>
+            <>
+              <p>
+                <strong>Option A catches every flaw in the launch review:</strong> the team triggered Position Bias
+                (Model Y always in slot A), Self-Preference Bias (Model Y judging itself), Verbosity Bias (1–10 Likert
+                scale), <MathFormula tex="N=100" /> sampling noise (within Wilson&apos;s ±7.8% half-width), missing Tier
+                1/2 deterministic and Trajectory <MathFormula tex="\text{pass}^k" /> checks, and an unsafe 100% cutover
+                skipping Shadow Replay and Canary auto-rollback SLOs.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why B fails:</strong> +4% at <MathFormula tex="N=100" /> is indistinguishable from noise, and
+                  Likert prose scores never validate tool-call correctness or safety.
+                </li>
+                <li>
+                  <strong>Why C fails:</strong> Scaling <MathFormula tex="N" /> from 100 to 10,000 shrinks random{' '}
+                  <em>variance</em>, but does nothing to remove systematic <em>bias</em> from slot-A ordering or
+                  self-judging.
+                </li>
+                <li>
+                  <strong>Why D fails:</strong> Firecracker latency benchmarks measure sandbox startup/isolation—they
+                  say zero about RAG faithfulness, citation grounding, or agent task accuracy.
+                </li>
+              </ul>
+              <p>
+                Congratulations—you have completed the full 14-chapter Machine Learning &amp; Systems for AI stack, from
+                classical ML and statistical learning theory/MLOps in Chapters 1–2, through tensors and reverse-mode
+                autodiff in Chapter 3, GPU SRAM/FlashAttention, FP8/FP4 numerics, 3D/4D distributed training, AI cluster
+                orchestration/data I/O/profiling/MLPerf, MoE/MLA, vLLM/PagedAttention, Speculative Decoding,
+                Multimodal EPD / DiT / RecSys serving, RLHF/GRPO reasoning, all the way to production RAG, durable
+                sandboxes, prompt-injection-resistant agent architectures, and CI/CD eval harnesses!
+              </p>
+            </>
           ),
         },
       ],

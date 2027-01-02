@@ -302,6 +302,34 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <FourWorkloadsProfileSvg />
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '0.45rem 0.9rem',
+                  padding: '0.45rem 0.7rem',
+                  borderRadius: '8px',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.4,
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Quick Term Primer:</strong>
+                <span>
+                  <strong>VAE</strong> (Variational Autoencoder compressing pixels &harr; latents)
+                </span>
+                <span>
+                  <strong>CFG</strong> (Classifier-Free Guidance combining conditional + unconditional passes)
+                </span>
+                <span>
+                  <strong>All-to-All</strong> (every GPU sends a personalized slice to every other GPU)
+                </span>
+                <span>
+                  <strong>FLOP/Byte</strong> (arithmetic intensity: compute ops per byte moved from memory)
+                </span>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <MetricChart
@@ -368,16 +396,10 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Text Autoregressive Decode:</strong> Generates 1 token per request per step. At small batch size, arithmetic intensity is near <code>1 FLOP/Byte</code> — completely bottlenecked by HBM bandwidth.
+                  <strong>Reading the 4-Card Profile Diagram (<code>FourWorkloadsProfileSvg</code>):</strong> Scan left to right across hardware walls. Card 1 (<strong>Text LLM Decode</strong>) streams ~140 GB of 70B weights per step for 1 token, pinned to HBM bandwidth under a 15–25 ms P99 ITL SLO. Card 2 (<strong>VLM Encode+Prefill</strong>) injects an AnyRes 2,880-token ViT burst with <MathFormula tex="O(N^2)" /> spatial attention before token #1 under a 250–500 ms TTFT SLO. Card 3 (<strong>DiT Video Diffusion</strong>) executes 50 non-autoregressive denoising steps over 32K latent tokens plus a 3D VAE decode under a 5–15 s clip SLO. Card 4 (<strong>DLRM Sparse RecSys</strong>) gathers from 1–10 TB embedding tables across GPUs via <code>All-to-All</code> under a strict 10–30 ms CTR SLO.
                 </li>
                 <li>
-                  <strong>Multimodal Vision-Language Models (VLMs):</strong> Combine a Vision Transformer (<code>ViT</code>) image/video encoder with an LLM decoder. A single high-resolution screenshot or short video clip injects thousands of visual tokens before token #1 is ever decoded.
-                </li>
-                <li>
-                  <strong>Diffusion Transformers (DiTs):</strong> Generate images or video over <MathFormula tex="T \in [20, 50]" /> iterative denoising steps across all spatial-temporal tokens simultaneously — compute-bound throughout, with no autoregressive KV cache across steps, followed by a memory-hungry 3D Variational Autoencoder (VAE) decoder.
-                </li>
-                <li>
-                  <strong>Deep Learning Recommendation Models (DLRMs):</strong> Power ads, feeds, and search ranking. They pair terabyte-scale sparse categorical embedding tables (user ID, item ID, click history) with compact dense MLPs — bottlenecked by random memory gathers and cross-node <code>All-to-All</code> collectives rather than FLOPs.
+                  <strong>Reading the Log-Scale <code>MetricChart</code>:</strong> The chart plots <strong>arithmetic intensity (FLOP/Byte)</strong> on a log scale against the H100 ridge point (<code>~295 FLOP/B</code>). <strong>DLRM Gather</strong> sits three orders of magnitude below the ridge at <code>0.2 FLOP/B</code> (pure memory/network wall), and <strong>Text Decode (B=1)</strong> sits at <code>1.0 FLOP/B</code> (HBM-bandwidth wall). By contrast, <strong>VLM ViT+Prefill</strong> (<code>180 FLOP/B</code>) and <strong>DiT Video Steps</strong> (<code>220 FLOP/B</code>) sit close to the ridge — compute-dense bursts where Tensor Cores dominate.
                 </li>
               </ul>
             </>
@@ -395,6 +417,37 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
             'Even at moderate 55% average GPU utilization, adding just 5% multimodal ViT/Prefill bursts inflates service-time variance σ² by >9×, blowing up P99 text decode latency via M/G/1 Head-of-Line blocking.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ padding: '0.52rem 0.78rem' }}>
+                <div className="panel-box-title">
+                  Symbol Legend (M/G/1 vs. M/M/1 &amp; Variance Terms)
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '0.35rem 1.0rem',
+                    fontSize: '0.77rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.45,
+                  }}
+                >
+                  <span>
+                    <strong>M/G/1 vs. M/M/1</strong> (Kendall notation: Poisson arrivals <em>M</em>, <em>1</em> server; <em>G</em> = arbitrary/heavy-tailed service time vs. <em>M</em> = exponential)
+                  </span>
+                  <span>
+                    <MathFormula tex="\rho = \lambda \mu_S" /> = utilization
+                  </span>
+                  <span>
+                    <MathFormula tex="\mu_S = \mathbb{E}[S]" /> = mean service time
+                  </span>
+                  <span>
+                    <MathFormula tex="\sigma_S^2 = \mathbb{E}[S^2] - \mu_S^2" /> = service-time variance
+                  </span>
+                  <span>
+                    <MathFormula tex="\text{CV}_S^2 = \sigma_S^2 / \mu_S^2" /> = squared coeff. of variation
+                  </span>
+                </div>
+              </div>
               <Derivation
                 title="Pollaczek–Khinchine M/G/1 Queueing Interference Bound (Mixed Text + VLM Pool)"
                 revealAllByDefault={false}
@@ -407,12 +460,12 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
                   {
                     label: '2. Compute Mean Service Time vs. Second Moment E[S²]',
                     tex: String.raw`\mathbb{E}[S] = 0.95(14) + 0.05(210) = 23.8\text{ ms}, \quad \mathbb{E}[S^2] = 0.95(14^2) + 0.05(210^2) = 186.2 + 2205 = 2391.2\text{ ms}^2`,
-                    note: 'Pure text had E[S²] = 196 ms². Just 5% VLM bursts multiply E[S²] by 12.2×!',
+                    note: 'Pure text had E[S²] = 196 ms². Just 5% VLM bursts multiply E[S²] by 12.2×! Before Step 3: ρ = λ·μ_S, σ_S² = E[S²] − μ_S² = 1824.8 ms², CV_S² = σ_S²/μ_S² (M/G/1 arbitrary service vs. M/M/1 where CV² = 1).',
                   },
                   {
                     label: '3. Apply the Pollaczek–Khinchine Mean Waiting Time Formula',
                     tex: String.raw`W_q = \frac{\lambda \, \mathbb{E}[S^2]}{2(1 - \rho)} = \frac{\rho \, (\mu_S^2 + \sigma_S^2)}{2 \, \mu_S \, (1 - \rho)} = \frac{\rho \, \mathbb{E}[S]}{2(1-\rho)}\left(1 + \text{CV}_S^2\right), \quad \text{CV}_S^2 = \frac{\sigma_S^2}{\mu_S^2}`,
-                    note: 'Unlike M/M/1, wait time scales quadratically with variance (1 + CV²)! Here CV² = (2391.2 - 566.4)/566.4 = 3.22.',
+                    note: 'Unlike M/M/1 (CV² = 1) or deterministic M/D/1 (CV² = 0), wait time scales linearly with (1 + CV²)! Here CV² = (2391.2 − 566.4)/566.4 = 3.22.',
                   },
                   {
                     label: '4. Compare Expected Wait at Same Utilization ρ = 0.55',
@@ -429,9 +482,25 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              This M/G/1 derivation explains why a naive continuous-batching scheduler that colocates ViT encoding, long multimodal prefill, and text decode on the same GPU fails production SLAs long before 80% utilization. Even if Chunked Prefill (Ch 10) slices the LLM prefill into 512-token chunks, a monolithic ViT forward pass on a 16-frame video or 5-tile AnyRes image is <strong>not</strong> chunked across decode steps unless explicitly disaggregated or frame-pipelined — directly stalling every concurrent streaming user!
-            </p>
+            <>
+              <p>
+                Walk through the 4 steps of the Pollaczek–Khinchine derivation to see why a colocated continuous-batching scheduler collapses long before 80% GPU utilization:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Distribution):</strong> Only 1 in 20 scheduling steps is a <code>210 ms</code> ViT+Prefill burst; 95% are fast <code>14 ms</code> decode steps. That looks benign on a naive mean latency chart.
+                </li>
+                <li>
+                  <strong>Step 2 (First vs. Second Moment):</strong> The mean <MathFormula tex="\mu_S = \mathbb{E}[S]" /> shifts modestly from <code>14 ms</code> to <code>23.8 ms</code> (<code>1.7×</code>), because the burst only happens 5% of the time. Squaring it in <MathFormula tex="\mathbb{E}[S^2]" />, however, makes <code>0.05 × 210² = 2,205 ms²</code> completely dwarf <code>0.95 × 14² = 186.2 ms²</code> — inflating the second moment by <strong>12.2×</strong>!
+                </li>
+                <li>
+                  <strong>Step 3 (Pollaczek–Khinchine Formula):</strong> In Kendall notation, <strong>M/G/1</strong> models Poisson arrivals (<em>M</em>), arbitrary/heavy-tailed service times (<em>G</em>), and 1 server. Waiting time scales with <MathFormula tex="(1 + \text{CV}_S^2)" />, where <MathFormula tex="\text{CV}_S^2 = \sigma_S^2/\mu_S^2 = 3.22" /> (versus <code>0</code> for deterministic M/D/1 and <code>1</code> for memoryless exponential M/M/1).
+                </li>
+                <li>
+                  <strong>Step 4 (At ρ = 0.55):</strong> At the exact same 55% utilization, mean queue wait jumps over <strong>7×</strong> from <code>8.6 ms</code> (deterministic pure text) to <code>61.4 ms</code> (mixed), pushing P99 past <code>220 ms</code>! Even with Chunked Prefill (Ch 10), an un-chunked ViT forward pass on a 5-tile image or 16-frame clip blocks every concurrent streaming user until explicitly disaggregated.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Pollaczek–Khinchine M/G/1 Bound', 'Head-of-Line (HoL) Blocking'],
           references: [
@@ -480,7 +549,7 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
           ),
           notes: (
             <p>
-              Always examine second moments (<MathFormula tex="\sigma_S^2" />) and tail service times, not just mean utilization <MathFormula tex="\rho" />, whenever heterogeneous modalities share a GPU execution queue.
+              <strong>Why (b) is right and the distractors fail:</strong> Always inspect second moments (<MathFormula tex="\sigma_S^2" />) and tail service times, not just mean utilization <MathFormula tex="\rho" />, whenever heterogeneous modalities share a queue. Because M/G/1 wait time scales with <MathFormula tex="1 + \text{CV}_S^2" />, the rare 210 ms bursts inflate <MathFormula tex="\mathbb{E}[S^2]" /> by 12.2× and stall co-scheduled 14 ms decode steps via Head-of-Line blocking. Distractor <strong>(a)</strong> is false because small-batch text decode stays HBM-bandwidth bound around ~1 FLOP/B far below the H100 ridge; <strong>(c)</strong> reverses hardware reality (L40S GDDR6 is 864 GB/s vs. H100 HBM3 3.35 TB/s); and <strong>(d)</strong> invents a nonexistent All-to-All barrier on single-GPU <code>TP=1</code> ViT inference.
             </p>
           ),
         },
@@ -684,7 +753,7 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
           ),
           notes: (
             <p>
-              This exact <code>varlen</code> unpadding pattern powers both <strong>NaViT/Qwen2-VL encoders</strong> and high-throughput <strong>BERT/BGE Cross-Encoder Rerankers &amp; Embedding servers</strong> (such as Text Embeddings Inference / Infinity / vLLM pooling runners). Without <code>varlen</code> packing, a single 8,192-token document inside a batch of 128-token queries forces every query to burn 64× wasted attention and FFN FLOPs!
+              This exact <code>varlen</code> unpadding pattern powers both <strong>NaViT/Qwen2-VL encoders</strong> and high-throughput <strong>BERT/BGE Cross-Encoder Rerankers &amp; Embedding servers</strong> (such as Text Embeddings Inference, Infinity, and vLLM pooling runners). Without <code>varlen</code> packing, a single 8,192-token document inside a batch of 128-token queries forces every short query to pad out to <code>S_max = 8,192</code> — burning 64× wasted attention and FFN FLOPs. Concatenating valid tokens along <code>dim=0</code> turns QKV and MLP projections into a single zero-waste dense GEMM, while passing <code>cu_seqlens</code> into <code>flash_attn_varlen_func</code> lets each SRAM thread block enforce exact block-diagonal isolation with zero cross-request leakage and zero materialization of a giant <code>[B, S, S]</code> mask.
             </p>
           ),
           terms: ['varlen Ragged Unpadding (cu_seqlens)'],
@@ -786,7 +855,7 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
           visual: <MultimodalEpdDitLab allowedTabs={['epd']} defaultTab="epd" />,
           notes: (
             <p>
-              Experiment with switching from <strong>Single Tile 336²</strong> to <strong>16-Frame Video NaViT</strong> while toggling between <strong>Colocated ViT+LLM</strong> and <strong>3-Tier EPD</strong>. Notice how tiny the RDMA embedding payload is (<code>4.5–36 MiB</code>, under <code>1 ms</code> at 400G) compared to the HoL stall it prevents on the Decode pool, and test Turn-2 <code>mm_hash</code> hits!
+              Run three quick self-study experiments in this lab: <strong>(1)</strong> Keep <em>Colocated ViT+LLM</em> selected and step from <strong>Single Tile 336²</strong> to <strong>AnyRes 2×2+1</strong> to <strong>16-Frame Video NaViT</strong> — watch Decode P99 ITL spike past the 25 ms SLO line as ViT burst duration inflates <MathFormula tex="\text{CV}_S^2" />. <strong>(2)</strong> Flip to <strong>3-Tier EPD</strong> and compare the RDMA embedding payload (<code>4.5–36 MiB</code>, under <code>1 ms</code> at 400 Gbps) against the <code>180–1,440 MiB</code> KV cache — notice Decode P99 ITL snaps back to ~14 ms! <strong>(3)</strong> Toggle a <strong>Turn-2 follow-up</strong> to see <code>mm_hash</code> skip ViT encoding completely (<code>0 ms</code> E-Pool cost) and collapse TTFT.
             </p>
           ),
         },
@@ -827,7 +896,7 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
           ),
           notes: (
             <p>
-              Keep the payload ratio in mind as a Staff design rule of thumb: <MathFormula tex="\text{Embed} = 2 d_{\text{model}}" /> bytes/token vs. <MathFormula tex="\text{KV} = 4 L n_{\text{kv}} d_h" /> bytes/token!
+              <strong>Payload ratio &amp; distractor check:</strong> Keep this Staff design rule handy: <MathFormula tex="\text{Embed} = 2 d_{\text{model}}" /> bytes/token (<code>8 KiB</code> for <code>d=4096</code> BF16) vs. <MathFormula tex="\text{KV} = 4 L n_{\text{kv}} d_h" /> bytes/token (<code>320 KiB</code> for Llama-3 70B GQA) — a <strong>40× smaller</strong> transfer across <code>E → P</code>! For the wrong options: <strong>(a)</strong> ViT never computes LLM KV layers; <strong>(b)</strong> L40S GDDR6 bandwidth loses badly to H100 HBM3 on decode; and <strong>(c)</strong> AnyRes dynamically multiplies tiles (5 × 576 = 2,880 tokens), it does not cap at 576.
             </p>
           ),
         },

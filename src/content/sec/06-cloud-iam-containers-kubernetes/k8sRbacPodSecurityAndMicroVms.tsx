@@ -33,8 +33,9 @@ function ContainerVsMicroVmSvg() {
         Namespaces + Caps + seccomp-bpf
       </text>
 
-      <line x1="144" y1="112" x2="144" y2="140" stroke="var(--danger)" strokeWidth="2" />
-      <text x="144" y="131" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <line x1="144" y1="112" x2="144" y2="144" stroke="var(--danger)" strokeWidth="2" />
+      <rect x="74" y="119" width="140" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="144" y="131" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         ~300+ direct syscalls
       </text>
 
@@ -90,16 +91,17 @@ function ContainerVsMicroVmSvg() {
         + Gofer I/O proxy (no raw host fs)
       </text>
 
-      <line x1="420" y1="190" x2="420" y2="212" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="420" y="205" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="420" y1="190" x2="420" y2="216" stroke="var(--ok)" strokeWidth="1.8" />
+      <rect x="322" y="195" width="196" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="420" y="207" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         ~68 host syscalls (strict seccomp)
       </text>
 
-      <rect x="306" y="214" width="228" height="52" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="420" y="236" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--text)">
+      <rect x="306" y="218" width="228" height="48" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="420" y="238" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--text)">
         Host Linux Kernel (Minimal Surface)
       </text>
-      <text x="420" y="253" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+      <text x="420" y="255" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Higher I/O &amp; syscall proxy overhead
       </text>
 
@@ -135,7 +137,7 @@ function ContainerVsMicroVmSvg() {
         Kernel 0-day trapped inside 1 tenant!
       </text>
 
-      <line x1="696" y1="174" x2="696" y2="192" stroke="var(--ok)" strokeWidth="1.8" />
+      <line x1="696" y1="174" x2="696" y2="194" stroke="var(--ok)" strokeWidth="1.8" />
 
       <rect x="582" y="194" width="228" height="72" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
       <text x="696" y="214" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
@@ -161,7 +163,7 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
   number: '8.3',
   title: 'Kubernetes RBAC, Pod Security & MicroVM Sandboxing',
   summary:
-    'Identify Kubernetes RBAC escalation traps (escalate, bind, impersonate, secrets, pods/exec), enforce Pod Security Standards (Restricted), compare gVisor and Firecracker microVM TCBs, and verify AWS Nitro Enclave PCR attestation.',
+    'Identify Kubernetes RBAC escalation traps (pod create/exec, secret read, wildcards, escalate/bind/impersonate), enforce Pod Security Standards (Privileged vs. Baseline vs. Restricted), compare gVisor and Firecracker microVM TCBs, and verify AWS Nitro Enclave PCR attestation.',
   status: 'ready',
   sections: [
     {
@@ -177,6 +179,7 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
         'BoundServiceAccountToken',
         'Pod Security Standards (PSS)',
         'Pod Security Admission (PSA)',
+        'NetworkPolicy',
         'Firecracker MicroVM',
         'gVisor Sentry',
         'AWS Nitro Enclaves',
@@ -186,53 +189,82 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
         {
           id: 'k8s-rbac-traps-and-tokens',
           title: 'Kubernetes RBAC Escalation Traps & Projected Workload Tokens',
-          subtitle: 'Why secrets, pods/exec, escalate, bind, and impersonate collapse namespace isolation',
+          subtitle: 'Why pod create/exec, secret reads, wildcards, and escalate/bind/impersonate break isolation',
           tag: 'Mechanism · K8s API Plane',
           fragments: 1,
           takeaway:
-            'Guard Kubernetes RBAC verbs (escalate, bind, impersonate, pods/exec, secrets read) and replace static Secret tokens with short-lived BoundServiceAccountTokens.',
+            'Guard Kubernetes RBAC verbs (pods create/exec, secrets read, wildcards, escalate, bind, impersonate) and replace static Secret tokens with short-lived BoundServiceAccountTokens.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Fragment index={0}>
-                <StateTrace
-                  title="Kubernetes (K8s) Role-Based Access Control (RBAC) Traps & Token Hardening"
-                  columns={['Control Plane Surface', 'Dangerous Misconfiguration', 'Hardened Production Pattern']}
-                  steps={[
-                    {
-                      label: '1. Secrets & pods/exec',
-                      summary:
-                        'Granting get/list/watch on secrets exposes every credential in the namespace (and list returns full secret payloads!). Granting pods/exec lets an attacker run commands inside any Pod and steal its identity.',
-                      status: 'fault',
-                      state: {
-                        'RBAC Rule': 'verbs: ["get","list"], resources: ["secrets","pods/exec"]',
-                        'Blast Radius': 'Reads all namespace DB keys + executes into privileged Pods',
-                        'Hardening': 'Scope resourceNames on secrets; block pods/exec in prod',
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div
+                    style={{
+                      padding: '0.42rem 0.62rem',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid var(--border)',
+                      fontSize: '0.73rem',
+                      lineHeight: 1.42,
+                    }}
+                  >
+                    <strong>Plain-English K8s RBAC:</strong> A <em>ServiceAccount</em> is a Pod&apos;s identity. A{' '}
+                    <em>Role</em> lists allowed API verbs inside one namespace (<em>ClusterRole</em> = cluster-wide); a{' '}
+                    <em>RoleBinding</em> attaches that Role to an identity inside one namespace (
+                    <em>ClusterRoleBinding</em> = every namespace). Cluster state &amp; secrets live in <em>etcd</em>.
+                  </div>
+
+                  <StateTrace
+                    title="Kubernetes (K8s) Role-Based Access Control (RBAC) Traps & Token Hardening"
+                    columns={['Control Plane Surface', 'Dangerous Misconfiguration', 'Hardened Production Pattern']}
+                    steps={[
+                      {
+                        label: '1. Pod Create & pods/exec',
+                        summary:
+                          'Allowing pods create lets an attacker launch a Pod mounting a privileged ServiceAccount or hostPath. Allowing pods/exec lets them run a shell inside any existing Pod and steal its mounted token/env.',
+                        status: 'fault',
+                        state: {
+                          'RBAC Rule': 'verbs: ["create"], resources: ["pods", "pods/exec"]',
+                          'Blast Radius': 'Spawns Pod as admin SA or hijacks live prod Pods',
+                          'Hardening': 'Enforce PSS Restricted + restrict pods/exec to break-glass',
+                        },
                       },
-                    },
-                    {
-                      label: '2. escalate / bind / impersonate',
-                      summary:
-                        'Normally K8s blocks creating a Role/Binding with rights you lack—UNLESS you hold escalate (roles), bind (rolebindings), or impersonate (users/groups/serviceaccounts).',
-                      status: 'fault',
-                      state: {
-                        'RBAC Rule': 'verbs: ["escalate","bind","impersonate"]',
-                        'Blast Radius': 'Grants self cluster-admin or impersonates system:masters',
-                        'Hardening': 'Reserve strictly for cluster-admin break-glass roles',
+                      {
+                        label: '2. Secret Reads & Wildcards',
+                        summary:
+                          'Granting get/list/watch on secrets exposes full base64-encoded DB keys (list returns entire payloads, not just names!). Using wildcard "*" silently grants access to sensitive future APIs and subresources.',
+                        status: 'fault',
+                        state: {
+                          'RBAC Rule': 'verbs: ["*"], resources: ["secrets", "*"]',
+                          'Blast Radius': 'Dumps every credential in etcd for the namespace/cluster',
+                          'Hardening': 'List explicit verbs + resourceNames; never use "*" in prod',
+                        },
                       },
-                    },
-                    {
-                      label: '3. BoundServiceAccountToken',
-                      summary:
-                        'Legacy K8s stored non-expiring JSON Web Tokens (JWTs) in Secret objects. Modern K8s (1.22+) mounts projected BoundServiceAccountTokens via TokenRequest.',
-                      status: 'ok',
-                      state: {
-                        'RBAC Rule': 'audiences: ["https://sts.amazonaws.com"], exp: 3600s',
-                        'Blast Radius': 'Audience-bound, Pod-bound, auto-revoked when Pod deletes',
-                        'Hardening': 'Set automountServiceAccountToken: false unless Pod calls K8s/OIDC',
+                      {
+                        label: '3. escalate / bind / impersonate',
+                        summary:
+                          'Normally K8s blocks creating a Role/Binding with rights you lack—UNLESS you hold escalate (roles), bind (rolebindings), or impersonate (users/groups/serviceaccounts).',
+                        status: 'fault',
+                        state: {
+                          'RBAC Rule': 'verbs: ["escalate", "bind", "impersonate"]',
+                          'Blast Radius': 'Grants self cluster-admin or acts as system:masters',
+                          'Hardening': 'Reserve strictly for audited cluster-admin break-glass roles',
+                        },
                       },
-                    },
-                  ]}
-                />
+                      {
+                        label: '4. BoundServiceAccountToken',
+                        summary:
+                          'Legacy K8s stored non-expiring JSON Web Tokens (JWTs) inside Secret objects. Modern K8s (1.22+) mounts projected BoundServiceAccountTokens signed for a specific audience and lifetime.',
+                        status: 'ok',
+                        state: {
+                          'RBAC Rule': 'audiences: ["https://sts.amazonaws.com"], exp: 3600s',
+                          'Blast Radius': 'Audience-bound, Pod-bound, auto-revoked when Pod deletes',
+                          'Hardening': 'Set automountServiceAccountToken: false unless Pod needs API/OIDC',
+                        },
+                      },
+                    ]}
+                  />
+                </div>
               </Fragment>
 
               <Fragment index={1}>
@@ -248,65 +280,138 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           notes: (
             <>
               <p>
-                Two subtle Kubernetes RBAC details often surprise engineers: (1) <code>ClusterRoleBinding</code> grants a{' '}
-                <code>ClusterRole</code> across <em>all namespaces</em>, whereas <code>RoleBinding</code> referencing a
-                shared <code>ClusterRole</code> confines those permissions to a <em>single namespace</em>; and (2)
-                Kubernetes&apos;s <code>list</code> verb on <code>secrets</code> returns the full base64-encoded secret
-                values in the list response—not just names!
+                Kubernetes <strong>RBAC</strong> works just like Cloud IAM, except it guards calls to{' '}
+                <code>kube-apiserver</code> instead of S3 or EC2. Start with the gray definition box: a{' '}
+                <code>Role</code> is scoped to one namespace, whereas a <code>ClusterRole</code> spans the whole cluster.
+                Crucially, binding a <code>ClusterRole</code> with a <code>RoleBinding</code> confines those powers to{' '}
+                <em>one namespace</em>, while a <code>ClusterRoleBinding</code> grants them <em>everywhere</em>.
+              </p>
+              <p>
+                Step through the three red traps in the trace. First, <code>pods</code> create is just as dangerous as{' '}
+                <code>iam:PassRole</code>: an attacker can ask Kubernetes to start a Pod referencing a stronger{' '}
+                <code>ServiceAccount</code> or mounting host disks, while <code>pods/exec</code> lets them hop straight
+                into a running Pod to steal its tokens. Second, <code>list</code> on <code>secrets</code> does not
+                merely list names—it returns every secret&apos;s base64-encoded value in full! And wildcards (
+                <code>*</code>) grant subresources like <code>pods/exec</code> and <code>pods/portforward</code> without
+                naming them.
+              </p>
+              <p>
+                Third, <code>escalate</code>, <code>bind</code>, and <code>impersonate</code> bypass Kubernetes&apos;s
+                built-in anti-escalation checks. Finally, Step 4 shows the modern fix for Pod credentials: projected{' '}
+                <code>BoundServiceAccountToken</code> JWTs expire automatically and are tied to the Pod&apos;s lifecycle
+                and intended OIDC audience, eliminating long-lived cloud keys from <code>etcd</code>.
               </p>
             </>
           ),
         },
         {
           id: 'pod-security-standards-and-netpol',
-          title: 'Pod Security Standards (Baseline vs. Restricted) & NetworkPolicy',
-          subtitle: 'Replacing deprecated PodSecurityPolicy with built-in Pod Security Admission (PSA) profiles',
+          title: 'Pod Security Standards (Privileged, Baseline, Restricted) & NetworkPolicy',
+          subtitle: 'Built-in admission control plus default-deny L3/L4 egress rules blocking IMDS',
           tag: 'Mechanism · Admission Control',
           fragments: 1,
           takeaway:
-            'Enforce Pod Security Standards (Restricted) at namespace admission plus default-deny NetworkPolicies blocking cloud Instance Metadata (169.254.169.254).',
+            'Compare Privileged, Baseline, and Restricted Pod Security Standards—enforce Restricted plus default-deny NetworkPolicies blocking cloud Instance Metadata (169.254.169.254).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Fragment index={0}>
-                <StateTrace
-                  title="Kubernetes Pod Security Admission (PSA): Baseline vs. Restricted Enforcement"
-                  columns={['PodSpec Control', 'PSS Baseline Profile', 'PSS Restricted Profile (Recommended)']}
-                  steps={[
-                    {
-                      label: '1. Host Escape Surfaces',
-                      summary:
-                        'Both Baseline and Restricted block known host-escape flags so workloads cannot touch host devices, host PID trees, or docker.sock.',
-                      status: 'normal',
-                      state: {
-                        'privileged / hostPID / hostIPC': 'FORBIDDEN (rejected at admission)',
-                        'hostPath Volumes': 'FORBIDDEN (blocks /var/run/docker.sock)',
-                        'capabilities.add': 'Small safe list only (no CAP_SYS_ADMIN)',
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                      gap: '0.45rem',
+                    }}
+                  >
+                    {[
+                      {
+                        title: 'Privileged (Unrestricted)',
+                        tone: 'var(--danger)',
+                        bg: 'var(--danger-soft)',
+                        bd: 'var(--danger-border)',
+                        points: [
+                          'Allows privileged: true & hostPID',
+                          'Allows hostPath (/var/run/docker.sock)',
+                          'Allows root UID 0 & any capability',
+                          'Use: system CNI/CSI daemons only',
+                        ],
                       },
-                    },
-                    {
-                      label: '2. Least-Privilege Execution',
-                      summary:
-                        'Restricted closes residual root-inside-container and setuid escalation vectors by forcing non-root UIDs, dropping ALL capabilities, and locking NoNewPrivs.',
-                      status: 'ok',
-                      state: {
-                        'runAsNonRoot / allowPrivEsc': 'MUST be runAsNonRoot: true & allowPrivilegeEscalation: false',
-                        'capabilities.drop': 'MUST drop ["ALL"] (may add back ONLY NET_BIND_SERVICE)',
-                        'seccompProfile.type': 'MUST be RuntimeDefault or Localhost (no Unconfined)',
+                      {
+                        title: 'Baseline (Minimally Restrictive)',
+                        tone: 'var(--warn)',
+                        bg: 'var(--warn-soft)',
+                        bd: 'var(--warn-border)',
+                        points: [
+                          'Blocks privileged, hostPID, hostIPC',
+                          'Blocks hostPath volume mounts',
+                          'Allows small safe cap list (no SYS_ADMIN)',
+                          'Still allows root UID & Unconfined seccomp',
+                        ],
                       },
-                    },
-                    {
-                      label: '3. NetworkPolicy & IMDS Block',
-                      summary:
-                        'Pod Security Admission does not isolate L3/L4 traffic. Pair it with Container Network Interface (CNI) NetworkPolicies (e.g., Cilium/Calico) enforcing default-deny egress.',
-                      status: 'ok',
-                      state: {
-                        'Default Pod Egress': 'Blocked unless explicitly allowlisted',
-                        '169.254.169.254 (IMDS)': 'Blocked from workload Pods (prevents node-role SSRF theft)',
-                        'kube-apiserver / DNS': 'Allowlisted narrowly per namespace/label',
+                      {
+                        title: 'Restricted (Hardened Target)',
+                        tone: 'var(--ok)',
+                        bg: 'var(--ok-soft)',
+                        bd: 'var(--ok-border)',
+                        points: [
+                          'Everything in Baseline, PLUS:',
+                          'runAsNonRoot: true & allowPrivEsc: false',
+                          'capabilities.drop: ["ALL"] (NET_BIND only)',
+                          'seccomp: RuntimeDefault or Localhost',
+                        ],
                       },
-                    },
-                  ]}
-                />
+                    ].map((p) => (
+                      <div
+                        key={p.title}
+                        style={{
+                          minWidth: 0,
+                          padding: '0.48rem 0.6rem',
+                          borderRadius: 'var(--radius-sm)',
+                          background: p.bg,
+                          border: `1px solid ${p.bd}`,
+                          fontSize: '0.72rem',
+                          lineHeight: 1.4,
+                        }}
+                      >
+                        <div style={{ fontWeight: 700, color: p.tone, marginBottom: 4 }}>{p.title}</div>
+                        <ul style={{ margin: 0, paddingLeft: '1.05rem', color: 'var(--text-secondary)' }}>
+                          {p.points.map((pt) => (
+                            <li key={pt}>{pt}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+
+                  <StateTrace
+                    title="NetworkPolicy (L3/L4 Pod Firewall) & Cloud Metadata (IMDS) Protection"
+                    columns={['Traffic Rule', 'Without NetworkPolicy', 'Default-Deny NetworkPolicy']}
+                    steps={[
+                      {
+                        label: '1. Pod-to-Pod Lateral Movement',
+                        summary:
+                          'By default in Kubernetes, every Pod can talk to every other Pod across every namespace (flat network). NetworkPolicy restricts ingress/egress by Pod labels and CIDR blocks.',
+                        status: 'fault',
+                        state: {
+                          'Default Behavior': 'Compromised frontend Pod reaches payments DB directly',
+                          'With NetworkPolicy': 'Default-deny; only explicit app=api -> app=db allowed',
+                          'Enforcement Layer': 'CNI plugin (e.g., Cilium / Calico)',
+                        },
+                      },
+                      {
+                        label: '2. Blocking IMDS (169.254.169.254)',
+                        summary:
+                          'Cloud VMs expose an Instance Metadata Service (IMDS) at 169.254.169.254 that hands out the node’s IAM role keys. A Server-Side Request Forgery (SSRF) bug tricks a web app into fetching that internal URL.',
+                        status: 'ok',
+                        state: {
+                          'Default Behavior': 'SSRF fetches http://169.254.169.254 -> steals node IAM keys!',
+                          'With NetworkPolicy': 'Egress CIDR except: ["169.254.169.254/32"] blocks Pods',
+                          'Extra Defense': 'Require IMDSv2 (session token + hop limit = 1)',
+                        },
+                      },
+                    ]}
+                  />
+                </div>
               </Fragment>
 
               <Fragment index={1}>
@@ -322,11 +427,26 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>NetworkPolicy</strong> bridges Chapter 6 (SSRF against the Cloud Instance Metadata
-                Service at <code>169.254.169.254</code>) and Chapter 8: if a Pod does not block egress to{' '}
-                <code>169.254.169.254/32</code> (and the cloud node still permits Instance Metadata Service v1 or
-                unbounded hop limits), a Server-Side Request Forgery (SSRF) bug inside any web container can steal the
-                worker node&apos;s IAM role credentials!
+                Read the three colored cards across the top as a safety ladder. <strong>Privileged</strong> has no
+                guardrails at all and exists only for cluster infrastructure agents that genuinely need host access.{' '}
+                <strong>Baseline</strong> shuts the door on known host-escape flags (<code>privileged</code>,{' '}
+                <code>hostPID</code>, <code>hostPath</code>, and <code>CAP_SYS_ADMIN</code>), making it a realistic
+                floor for legacy workloads. <strong>Restricted</strong> adds modern defense-in-depth: containers must
+                run as non-root, disable privilege escalation (<code>NoNewPrivs</code>), drop all capabilities, and turn
+                on <code>seccomp-bpf</code>.
+              </p>
+              <p>
+                Remember that Pod Security Admission only checks a Pod&apos;s configuration at creation time—it does not
+                filter network packets. That is where <strong>NetworkPolicy</strong> steps in: enforced by the Container
+                Network Interface (CNI) plugin (such as Cilium or Calico), it acts as an L3/L4 firewall selecting Pods by
+                label.
+              </p>
+              <p>
+                Step 2 of the trace shows the #1 cloud-specific egress rule to add everywhere: block{' '}
+                <code>169.254.169.254/32</code> (the cloud Instance Metadata Service, or IMDS). Without that rule (and
+                IMDSv2 hop limits), a Server-Side Request Forgery (SSRF) bug—where an attacker convinces your app to
+                fetch an internal URL of their choosing—can silently steal the underlying worker node&apos;s IAM
+                credentials.
               </p>
             </>
           ),
@@ -347,44 +467,62 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           takeaway:
             'Firecracker shrinks the Virtual Machine Monitor (VMM) TCB by ~96% vs. QEMU (~50k SLOC in Rust vs. ~1.4M SLOC in C) while booting in <125 ms with <5 MiB overhead.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Fragment index={0}>
-                <MetricChart
-                  title="Order-of-Magnitude Host TCB Code Surface Exposed Across Isolation Models (SLOC)"
-                  defaultScale="log"
-                  allowScaleToggle={true}
-                  footnote="Approximate Source Lines of Code (SLOC) in the host-side Trusted Computing Base (TCB). Firecracker VMM figures (~50k SLOC Rust, <125 ms boot, <5 MiB overhead) per Agache et al., USENIX NSDI 2020."
-                  items={[
-                    {
-                      label: 'Standard OCI Container (runc)',
-                      sublabel: 'Exposes shared host Linux kernel (~300+ syscalls)',
-                      value: 29000000,
-                      displayValue: '~28–30M SLOC (C)',
-                      tone: 'danger',
-                    },
-                    {
-                      label: 'Legacy Hypervisor VMM (QEMU)',
-                      sublabel: 'Broad C device emulation (PCI, BIOS, USB)',
-                      value: 1400000,
-                      displayValue: '~1.4M SLOC (C)',
-                      tone: 'warn',
-                    },
-                    {
-                      label: 'gVisor User-Space Kernel (Sentry)',
-                      sublabel: 'Memory-safe Go syscall layer (~68 host syscalls)',
-                      value: 250000,
-                      displayValue: '~250k SLOC (Go)',
-                      tone: 'accent',
-                    },
-                    {
-                      label: 'Firecracker MicroVM VMM',
-                      sublabel: 'Minimal VirtIO Rust VMM + KVM VT-x/AMD-V',
-                      value: 50000,
-                      displayValue: '~50k SLOC (Rust)',
-                      tone: 'ok',
-                    },
-                  ]}
-                />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div
+                    style={{
+                      padding: '0.4rem 0.62rem',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid var(--border)',
+                      fontSize: '0.73rem',
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    <strong>Plain-English Terms:</strong> <em>TCB (Trusted Computing Base)</em> is all host code that
+                    must be bug-free to keep tenants separated. <em>SLOC</em> = Source Lines of Code. <em>KVM</em> is
+                    Linux&apos;s hardware-virtualization driver; a <em>VMM</em> (Virtual Machine Monitor) emulates
+                    minimal virtual devices around a guest VM.
+                  </div>
+
+                  <MetricChart
+                    title="Order-of-Magnitude Host TCB Code Surface Exposed Across Isolation Models (SLOC)"
+                    defaultScale="log"
+                    allowScaleToggle={true}
+                    footnote="Approximate Source Lines of Code (SLOC) in the host-side Trusted Computing Base (TCB). Firecracker VMM figures (~50k SLOC Rust, <125 ms boot, <5 MiB overhead) per Agache et al., USENIX NSDI 2020."
+                    items={[
+                      {
+                        label: 'Standard OCI Container (runc)',
+                        sublabel: 'Exposes shared host Linux kernel (~300+ syscalls)',
+                        value: 29000000,
+                        displayValue: '~28–30M SLOC (C)',
+                        tone: 'danger',
+                      },
+                      {
+                        label: 'Legacy Hypervisor VMM (QEMU)',
+                        sublabel: 'Broad C device emulation (PCI, BIOS, USB)',
+                        value: 1400000,
+                        displayValue: '~1.4M SLOC (C)',
+                        tone: 'warn',
+                      },
+                      {
+                        label: 'gVisor User-Space Kernel (Sentry)',
+                        sublabel: 'Memory-safe Go syscall layer (~68 host syscalls)',
+                        value: 250000,
+                        displayValue: '~250k SLOC (Go)',
+                        tone: 'accent',
+                      },
+                      {
+                        label: 'Firecracker MicroVM VMM',
+                        sublabel: 'Minimal VirtIO Rust VMM + KVM VT-x/AMD-V',
+                        value: 50000,
+                        displayValue: '~50k SLOC (Rust)',
+                        tone: 'ok',
+                      },
+                    ]}
+                  />
+                </div>
               </Fragment>
 
               <Fragment index={1}>
@@ -403,11 +541,24 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that Firecracker still trusts the host CPU microarchitecture and the small KVM kernel subsystem—it
-                does not eliminate Spectre/Meltdown-style transient-execution side channels by itself (mitigated separately
-                with core scheduling, SMT disablement, and microcode patches). Even so, removing ~28–30M SLOC of general
-                Linux syscalls (<code>io_uring</code>, <code>netfilter</code>, <code>eBPF</code>, filesystems) from the
-                direct unprivileged attack surface drastically shrinks multi-tenant blast radius.
+                Read the chart on its default <strong>log scale</strong>—try toggling to linear scale to feel how huge
+                the gap truly is. A smaller Trusted Computing Base (TCB) means far less host code an attacker can
+                directly poke for memory-corruption bugs. Standard <code>runc</code> containers expose roughly 28–30
+                million lines of C inside the host Linux kernel (all 300+ syscalls, filesystems, networking stacks, and
+                drivers).
+              </p>
+              <p>
+                Legacy QEMU shrinks that exposure by adding a VM boundary, yet still emulates ~1.4 million lines of C
+                for floppy drives, PCI buses, USB controllers, and BIOS code that cloud apps never need.{' '}
+                <strong>gVisor</strong> intercepts syscalls in ~250k lines of memory-safe Go (reducing direct host
+                syscalls to ~68), while <strong>Firecracker</strong> replaces QEMU with ~50k lines of memory-safe Rust
+                exposing only bare-minimum VirtIO network and block devices—a ~96% reduction vs. QEMU!
+              </p>
+              <p>
+                Keep two engineering caveats in mind: first, Firecracker still relies on the host CPU hardware and KVM
+                driver, so transient-execution CPU attacks (like Spectre/Meltdown) require microcode patches and careful
+                CPU scheduling. Second, every microVM pays RAM for its own guest kernel without sharing host page cache,
+                and gVisor slows down metadata-heavy filesystem workloads by 2–10x.
               </p>
             </>
           ),
@@ -419,37 +570,94 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           tag: 'SOTA · Sandbox Isolation',
           fragments: 1,
           takeaway:
-            'When workloads run untrusted code, replace shared-kernel runc with gVisor’s Go Sentry or Firecracker KVM (Kernel-based Virtual Machine) microVMs—and use Nitro Enclave PCR attestation for confidential compute.',
+            'When workloads run untrusted code, replace shared-kernel runc with gVisor’s Go Sentry or Firecracker KVM microVMs—and use Nitro Enclave PCR attestation for confidential compute.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Fragment index={0}>
                 <ContainerVsMicroVmSvg />
               </Fragment>
 
               <Fragment index={1}>
-                <Callout kind="research" title="AWS Nitro Enclaves &amp; Cryptographic PCR Attestation">
-                  <strong>AWS Nitro Enclaves</strong> carve isolated CPU and memory from an EC2 instance into a
-                  hardware-isolated Trusted Execution Environment (TEE) with <strong>zero</strong> persistent storage,
-                  interactive shell, or external network (only a local <code>vsock</code> channel to the parent host). The
-                  Nitro Hypervisor hashes the enclave image (<code>PCR0</code>), kernel/boot (<code>PCR1</code>), and
-                  application (<code>PCR2</code>) into signed <strong>Platform Configuration Registers (PCRs)</strong>,
-                  letting AWS <strong>Key Management Service (KMS)</strong> release plaintext keys <em>only</em> to the
-                  exact attested binary.
-                </Callout>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.5rem',
+                    }}
+                  >
+                    <div
+                      style={{
+                        minWidth: 0,
+                        padding: '0.45rem 0.6rem',
+                        borderRadius: 'var(--radius-sm)',
+                        background: 'var(--ok-soft)',
+                        border: '1px solid var(--ok-border)',
+                        fontSize: '0.73rem',
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      <strong style={{ color: 'var(--ok)' }}>Nitro Attestation Pass (Exact Binary):</strong>
+                      <div className="mono" style={{ fontSize: '0.69rem', marginTop: 3, color: 'var(--text)' }}>
+                        Enclave sends signed PCR0/PCR1/PCR2 over vsock -&gt; KMS verifies PCR2 == expected hash -&gt;
+                        releases plaintext key.
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        minWidth: 0,
+                        padding: '0.45rem 0.6rem',
+                        borderRadius: 'var(--radius-sm)',
+                        background: 'var(--danger-soft)',
+                        border: '1px solid var(--danger-border)',
+                        fontSize: '0.73rem',
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      <strong style={{ color: 'var(--danger)' }}>Nitro Attestation Fail (Tampered Build):</strong>
+                      <div className="mono" style={{ fontSize: '0.69rem', marginTop: 3, color: 'var(--text)' }}>
+                        Host root modifies 1 byte of app -&gt; PCR2 hash changes -&gt; KMS DENIES decryption key even for
+                        an admin!
+                      </div>
+                    </div>
+                  </div>
+
+                  <Callout kind="research" title="AWS Nitro Enclaves &amp; Cryptographic PCR Attestation">
+                    <strong>AWS Nitro Enclaves</strong> carve isolated CPU and memory from an EC2 instance into a
+                    hardware-isolated Trusted Execution Environment (TEE) with <strong>zero</strong> persistent storage,
+                    interactive shell, or external network (only a local <code>vsock</code> channel to the parent host).
+                    The Nitro Hypervisor hashes the enclave image (<code>PCR0</code>), kernel/boot (<code>PCR1</code>),
+                    and application (<code>PCR2</code>) into signed{' '}
+                    <strong>Platform Configuration Registers (PCRs)</strong>, letting AWS{' '}
+                    <strong>Key Management Service (KMS)</strong> release plaintext keys <em>only</em> to the exact
+                    attested binary.
+                  </Callout>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                <strong>Kata Containers</strong> integrates hardware virtualization (using QEMU, Cloud Hypervisor, or{' '}
-                <strong>Firecracker</strong>) behind the standard Kubernetes Container Runtime Interface (CRI) via a{' '}
-                <code>RuntimeClass</code>, so multi-tenant Pods get per-Pod KVM kernels without rewriting Kubernetes YAML
-                manifests. Meanwhile, <strong>gVisor</strong> powers Google Cloud Run and GKE Sandbox by intercepting
-                application syscalls inside a memory-safe Go user-space kernel (<strong>Sentry</strong>), trading
-                <code>2–10x</code> filesystem/syscall overhead for zero hardware virtualization dependencies, whereas
-                Firecracker preserves full Linux ABI compatibility at the cost of lost cross-tenant host page-cache
-                sharing and limited GPU/SR-IOV passthrough.
+                Compare the three columns in the architecture diagram from left to right. In <strong>Column 1 (runc)</strong>,
+                the container calls ~300+ Linux syscalls directly into the shared host kernel—fast and simple, but one
+                kernel 0-day compromises every tenant on the node.
+              </p>
+              <p>
+                In <strong>Column 2 (gVisor)</strong>, Google&apos;s user-space kernel (<strong>Sentry</strong>, written
+                in Go) intercepts and reimplements ~250 Linux syscalls before they ever touch the host, while a separate{' '}
+                <strong>Gofer</strong> proxy mediates file access so the app never touches raw host paths. Only ~68
+                heavily filtered host syscalls reach ring 0. Because gVisor runs entirely in user space, it works even on
+                nested VMs without hardware virtualization, powering Cloud Run and GKE Sandbox.
+              </p>
+              <p>
+                In <strong>Column 3 (Firecracker / Kata)</strong>, each Pod gets its own disposable guest Linux kernel
+                inside a hardware-enforced KVM microVM managed by a tiny ~50k-line Rust VMM. Even if a brand-new kernel
+                exploit hits the guest, it stays trapped inside one tenant. Finally, look at the bottom two attestation
+                cards: <strong>AWS Nitro Enclaves</strong> take isolation one step further—protecting secrets{' '}
+                <em>even from the parent EC2 host&apos;s own root operator</em>. The hypervisor signs cryptographic
+                measurements (<code>PCR0</code> image, <code>PCR1</code> kernel, <code>PCR2</code> app), and AWS KMS
+                refuses to release decryption keys unless the running binary&apos;s hash matches byte for byte.
               </p>
             </>
           ),
@@ -473,10 +681,25 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           notes: (
             <>
               <p>
-                Step through all five presets starting from Step 0. Compare Preset 1 (where an Organization SCP and
-                Permissions Boundary silently block <code>AdministratorAccess</code>) against Preset 3 (where an
-                unbounded <code>iam:PassRole</code> escalates to admin), and Preset 4 (<code>docker.sock</code> escape)
-                against Preset 5 (PSS Restricted + Firecracker containment).
+                Work through all five presets in order, using the <strong>Predict → Observe → Explain</strong> habit on
+                every single one: read the Step 0 setup, click your prediction <em>before</em> advancing, and then step
+                through Next to watch each gate fire.
+              </p>
+              <p>
+                Start with <strong>Preset 1 (Boundary &amp; SCP)</strong>: notice how <code>AdministratorAccess</code>{' '}
+                (<code>*:*</code>) is silently vetoed because neither the Org SCP nor the Permissions Boundary permits{' '}
+                <code>iam:CreateUser</code>. In <strong>Preset 2 (Explicit Deny)</strong>, watch Gate 1 short-circuit
+                immediately even when every other layer allows <code>iam:PassRole</code>. In{' '}
+                <strong>Preset 3 (PassRole Escape)</strong>, remove the boundary and see how{' '}
+                <code>iam:PassRole(*)</code> + <code>lambda:CreateFunction</code> escalates a low-privilege developer
+                straight to AdminRole STS keys.
+              </p>
+              <p>
+                Then switch to the Kubernetes half of the simulator. In <strong>Preset 4 (docker.sock Escape)</strong>,
+                observe why a hardened Pod (<code>drop: ALL</code>, <code>privileged: false</code>, seccomp enabled)
+                still yields full node root the instant it talks to the mounted host Docker socket. Finally, in{' '}
+                <strong>Preset 5 (Restricted + Firecracker)</strong>, verify how pairing PSS Restricted with a dedicated
+                guest kernel over KVM traps even a brand-new kernel 0-day inside one disposable microVM.
               </p>
             </>
           ),
@@ -521,10 +744,19 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           notes: (
             <>
               <p>
-                Real platforms pair <strong>both</strong> layers: keep <strong>PSS Restricted</strong> +{' '}
-                <code>NetworkPolicy</code> + short-lived <code>BoundServiceAccountToken</code> for least privilege
-                within the sandbox, and add <strong>Firecracker</strong> / <strong>Kata</strong> /{' '}
-                <strong>gVisor</strong> whenever executing untrusted third-party or AI-generated code.
+                Notice why each distractor confuses layers from earlier in the chapter. <strong>Option A</strong> moves
+                backwards on API security (static Secret tokens never expire) and does nothing to block kernel syscalls.{' '}
+                <strong>Option B</strong> mixes two unrelated controls: <code>NetworkPolicy</code> filters L3/L4 network
+                packets (not syscalls), and adding <code>CAP_SYS_ADMIN</code> drastically <em>weakens</em> isolation.{' '}
+                <strong>Option D</strong> also weakens security by relaxing admission from Restricted down to Baseline.
+              </p>
+              <p>
+                <strong>Option C</strong> solves the actual root cause: because PSS Restricted still runs on the shared
+                host Linux kernel under <code>runc</code>, you must add a sandboxed <code>RuntimeClass</code>—either{' '}
+                <strong>Firecracker/Kata</strong> (per-Pod guest kernel over KVM hardware isolation) or{' '}
+                <strong>gVisor</strong> (memory-safe Go user-space syscall interception)—while keeping PSS Restricted,
+                NetworkPolicy, and short-lived <code>BoundServiceAccountToken</code>s on underneath for true
+                defense-in-depth.
               </p>
             </>
           ),

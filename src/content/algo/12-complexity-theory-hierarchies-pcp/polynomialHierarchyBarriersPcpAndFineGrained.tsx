@@ -127,7 +127,8 @@ function RandomizedTaxonomySvg() {
           cls: 'ZPP = RP ∩ co-RP',
           yes: '1 (or "?")',
           no: '0 (or "?")',
-          desc: 'Las Vegas: always right, expected poly time',
+          desc1: 'Las Vegas: always right,',
+          desc2: 'expected polynomial time',
           x: 24,
           tone: 'ok',
         },
@@ -135,7 +136,8 @@ function RandomizedTaxonomySvg() {
           cls: 'RP (1-sided YES)',
           yes: 'Pr ≥ 1/2',
           no: 'Pr = 0',
-          desc: 'No false positives (e.g., Miller–Rabin compositeness)',
+          desc1: 'No false positives',
+          desc2: '(Miller–Rabin composite)',
           x: 226,
           tone: 'teal',
         },
@@ -143,7 +145,8 @@ function RandomizedTaxonomySvg() {
           cls: 'co-RP (1-sided NO)',
           yes: 'Pr = 1',
           no: 'Pr ≤ 1/2',
-          desc: 'No false negatives (e.g., Poly. Identity Test)',
+          desc1: 'No false negatives',
+          desc2: '(Poly. Identity Testing)',
           x: 428,
           tone: 'accent',
         },
@@ -151,7 +154,8 @@ function RandomizedTaxonomySvg() {
           cls: 'BPP (2-sided)',
           yes: 'Pr ≥ 2/3',
           no: 'Pr ≤ 1/3',
-          desc: 'Bounded error; amplified to 2^{−k} by Chernoff',
+          desc1: 'Bounded error; amplified',
+          desc2: 'to 2^{−k} via Chernoff',
           x: 630,
           tone: 'purple',
         },
@@ -186,8 +190,11 @@ function RandomizedTaxonomySvg() {
           <text x={card.x + 93} y="125" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">
             x ∉ L: {card.no}
           </text>
-          <text x={card.x + 93} y="156" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
-            {card.desc}
+          <text x={card.x + 93} y="150" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+            {card.desc1}
+          </text>
+          <text x={card.x + 93} y="164" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+            {card.desc2}
           </text>
         </g>
       ))}
@@ -221,27 +228,27 @@ function ThreeBarriersSvg() {
         {
           title: '1. Relativization (1975)',
           who: 'Baker–Gill–Solovay',
-          kills: 'Blocks: Diagonalization & TM simulation',
-          why: '∃A: P^A = NP^A and ∃B: P^B ≠ NP^B',
-          bypass: 'Bypass: Non-black-box inspection (IP = PSPACE)',
+          kills: 'Blocks: Black-box diag & sim',
+          why: '∃A: P^A=NP^A  &  ∃B: P^B≠NP^B',
+          bypass: 'Bypass: Non-black-box (IP = PSPACE)',
           x: 24,
           tone: 'accent',
         },
         {
           title: '2. Natural Proofs (1997)',
           who: 'Razborov–Rudich',
-          kills: 'Blocks: Combinatorial circuit lower bounds',
-          why: 'Constructive + Large + Useful ⇒ breaks PRFs!',
-          bypass: 'Bypass: Non-constructive or non-large (ACC⁰)',
+          kills: 'Blocks: Comb. circuit bounds',
+          why: 'Constr + Large + Useful ⇒ no PRF',
+          bypass: 'Bypass: Non-large / algo (ACC⁰)',
           x: 294,
           tone: 'warn',
         },
         {
           title: '3. Algebrization (2009)',
           who: 'Aaronson–Wigderson',
-          kills: 'Blocks: Arithmetization + low-deg extensions',
-          why: '∃Ã: P^Ã = NP^Ã blocks algebraic P vs NP',
-          bypass: 'Bypass: Combine fast SAT algos + non-natural',
+          kills: 'Blocks: Low-deg oracle ext.',
+          why: '∃Ã: P^Ã = NP^Ã (blocks alg. sep)',
+          bypass: 'Bypass: Fast SAT algo + non-natural',
           x: 564,
           tone: 'danger',
         },
@@ -271,7 +278,7 @@ function ThreeBarriersSvg() {
           <text x={b.x + 126} y="135" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill={`var(--${b.tone})`}>
             {b.why}
           </text>
-          <text x={b.x + 126} y="162" textAnchor="middle" fontSize="8.8" fontWeight="600" fill="var(--ok)">
+          <text x={b.x + 126} y="162" textAnchor="middle" fontSize="8.7" fontWeight="600" fill="var(--ok)">
             {b.bypass}
           </text>
         </g>
@@ -322,16 +329,16 @@ function FineGrainedWebSvg() {
         {"SETH (No O(2^{(1−δ)n}) k-SAT)"}
       </text>
       <rect x="38" y="80" width="224" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="150" y="96" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
-        ⇒ Orthogonal Vectors (OV): n^{'{2−o(1)}'}
+      <text x="150" y="96" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        ⇒ Orthogonal Vectors: n^{'{2−o(1)}'}
       </text>
       <line x1="150" y1="104" x2="150" y2="116" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#algo12-fg-arr)" />
       <rect x="38" y="118" width="224" height="56" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="150" y="137" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="150" y="137" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Edit Distance, LCS, Fréchet:
       </text>
-      <text x="150" y="155" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        No O(n^{'{2−ε}'}) algo unless SETH fails!
+      <text x="150" y="155" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        No O(n^{'{2−ε}'}) unless SETH fails!
       </text>
 
       {/* Column 2: 3SUM */}
@@ -340,17 +347,17 @@ function FineGrainedWebSvg() {
         {"3SUM (No O(n^{2−ε}) a+b+c=0)"}
       </text>
       <rect x="308" y="84" width="224" height="90" rx="5" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-      <text x="420" y="106" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="420" y="106" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Equivalences &amp; Lower Bounds:
       </text>
-      <text x="420" y="126" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="420" y="126" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         • 3 collinear points (geometry)
       </text>
-      <text x="420" y="144" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        • Triangle enumeration in sparse graphs
+      <text x="420" y="144" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        • Sparse triangle enumeration
       </text>
-      <text x="420" y="162" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--warn)">
-        • Dynamic reachability / local query
+      <text x="420" y="162" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+        • Dynamic reachability / queries
       </text>
 
       {/* Column 3: APSP */}
@@ -408,7 +415,22 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'The Polynomial Hierarchy (PH) stacks k alternating ∃/∀ polynomial-length blocks (equivalently NP^{Σ_{k−1}^P}); any collision Σ_k^P = Π_k^P collapses all higher levels to level k.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--purple-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English primer (Oracle Machine &amp; Σ_kᵖ / Π_kᵖ):</strong> An{' '}
+                  <strong>oracle machine</strong> <MathFormula tex="M^A" /> is an ordinary algorithm gifted a magic
+                  “phone-a-friend” button that answers any membership question for problem <MathFormula tex="A" /> in 1
+                  step. The <strong>Polynomial Hierarchy (PH)</strong> stacks a <em>fixed constant</em>{' '}
+                  <MathFormula tex="k" /> of alternating turns: <MathFormula tex="\Sigma_k^P" /> starts with an
+                  optimistic Prover (<MathFormula tex="\exists" />), while <MathFormula tex="\Pi_k^P" /> starts with a
+                  skeptical Adversary (<MathFormula tex="\forall" />)—matching oracle towers like{' '}
+                  <MathFormula tex="\mathbf{NP}^{\mathbf{NP}}" />!
+                </p>
+              </div>
               <PolynomialHierarchySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -448,12 +470,29 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Contrast <MathFormula tex="\mathbf{PH}" /> with <MathFormula tex="\mathbf{PSPACE}" />: in{' '}
-                <MathFormula tex="\mathbf{PH}" />, the number of quantifier alternations <MathFormula tex="k" /> is a
-                fixed constant independent of input size <MathFormula tex="n" /> (so <MathFormula tex="\mathbf{PH}" /> has
-                no known single complete language unless <MathFormula tex="\mathbf{PH}" /> collapses!). In{' '}
-                <MathFormula tex="\mathbf{PSPACE}" /> (<code>TQBF</code>), the number of quantifiers grows linearly{' '}
-                <MathFormula tex="\Theta(n)" /> with the input.
+                Notice how cleanly the Polynomial Hierarchy generalizes <MathFormula tex="\mathbf{NP}" /> and{' '}
+                <MathFormula tex="\mathbf{co\text{-}NP}" />. At level 1, <MathFormula tex="\Sigma_1^P = \mathbf{NP}" />{' '}
+                asks a single “exists a witness?” question (<MathFormula tex="\exists y" />), while{' '}
+                <MathFormula tex="\Pi_1^P = \mathbf{co\text{-}NP}" /> asks a single “holds for every case?” question (
+                <MathFormula tex="\forall y" />). Moving to level 2 adds one alternation—just like the{' '}
+                <code>MIN-DNF</code> problem in Fragment 1, where you existentially guess a small circuit{' '}
+                <MathFormula tex="\psi" /> and universally confirm it matches <MathFormula tex="\phi" /> on every
+                single input!
+              </p>
+              <p>
+                Why is this tower so useful to theorists? Because just like physicists expect atoms not to vanish,
+                complexity theorists strongly believe <MathFormula tex="\mathbf{PH}" /> is infinite—no level collapses
+                into the one below. Fragment 2 shows the domino effect: if even one rung matches its mirror image (
+                <MathFormula tex="\Sigma_k^P = \Pi_k^P" />), every single level above <MathFormula tex="k" /> instantly
+                flattens down to <MathFormula tex="\Sigma_k^P" />. That makes “would collapse PH” a standard red flag
+                for unlikely breakthroughs.
+              </p>
+              <p>
+                Also contrast <MathFormula tex="\mathbf{PH}" /> with <MathFormula tex="\mathbf{PSPACE}" /> on the far
+                right of the diagram: <MathFormula tex="\mathbf{PH}" /> keeps the number of alternations{' '}
+                <MathFormula tex="k" /> fixed forever, whereas <code>TQBF</code> lets alternations grow linearly with
+                input length <MathFormula tex="n" />. Next, we ask whether small hard-wired logic circuits can shortcut
+                this entire hierarchy.
               </p>
               <Callout kind="invariant" title="Oracle Equivalence Theorem (Stockmeyer 1976)">
                 Alternating bounded quantifiers match oracle towers:{' '}
@@ -483,7 +522,19 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'P/poly allows a custom poly(n)-gate circuit C_n per input length n (even solving undecidable unary languages!), but NP ⊆ P/poly collapses PH to Σ_2^P via SAT self-reducibility.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--warn-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English primer (P/poly Circuits):</strong> Instead of one universal program handling
+                  every input size, <strong>P/poly</strong> lets you design a <em>custom hard-wired chip</em> (AND/OR/NOT
+                  logic-gate circuit <MathFormula tex="C_n" /> of polynomial size) separately for each input length{' '}
+                  <MathFormula tex="n" />. It is so generous that it can even embed uncomputable cheat bits—yet
+                  Karp–Lipton proves even that huge power probably cannot solve 3-SAT!
+                </p>
+              </div>
               <Derivation
                 title="Karp–Lipton Theorem: If NP ⊆ P/poly, Then PH = Σ₂ᵖ"
                 revealAllByDefault={false}
@@ -543,11 +594,26 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Two equivalent definitions of <MathFormula tex="\mathbf{P/poly}" />: (1) Languages decided by a family of
-                Boolean circuits <MathFormula tex="\{C_n\}_{n \ge 1}" /> of polynomial size{' '}
-                <MathFormula tex="|C_n| \le n^c" />; (2) Languages decided by a uniform polynomial-time TM given a{' '}
-                <em>polynomial-length advice string</em> <MathFormula tex="a_n" /> depending only on input length{' '}
-                <MathFormula tex="n" />.
+                A helpful way to picture <MathFormula tex="\mathbf{P/poly}" /> is through its two equivalent
+                definitions: either a family of polynomial-size Boolean circuits <MathFormula tex="\{C_n\}_{n \ge 1}" />{' '}
+                (one chip per input length <MathFormula tex="n" />), or a normal polynomial-time Turing Machine handed a
+                polynomial-length <em>advice string</em> <MathFormula tex="a_n" /> that depends only on input length{' '}
+                <MathFormula tex="n" />. Because the advice string does not have to be computable at all, Fragment 1
+                shows the class even contains undecidable unary versions of the Halting Problem!
+              </p>
+              <p>
+                That makes the Karp–Lipton derivation above even more astonishing. Even if someone hands you a magical,
+                uncomputable polynomial-size circuit <MathFormula tex="C_n" /> for SAT, a <MathFormula tex="\Sigma_2^P" />{' '}
+                machine does not need to know how you built <MathFormula tex="C_n" />: it simply guesses the circuit
+                wiring (<MathFormula tex="\exists C_n" />) and then uses <strong>SAT self-reducibility</strong> inside a
+                universal check (<MathFormula tex="\forall y" />) to test whether <MathFormula tex="C_n" /> actually
+                constructs a verifiable satisfying assignment! That swaps the order of quantifiers and flattens the
+                entire Polynomial Hierarchy down to <MathFormula tex="\Sigma_2^P" />.
+              </p>
+              <p>
+                In return, circuit complexity gives theorists concrete logic gates to count instead of abstract Turing
+                Machine tapes. Next, we bring coin flips into the picture and see how randomness connects back to both{' '}
+                <MathFormula tex="\mathbf{P/poly}" /> and <MathFormula tex="\Sigma_2^P" />.
               </p>
               <Callout kind="research" title="Kannan’s Theorem & Meyer’s Collapse">
                 If <MathFormula tex="\mathbf{EXP} \subseteq \mathbf{P/poly}" />, then{' '}
@@ -576,7 +642,18 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'Chernoff bounds amplify Bounded-Error Probabilistic Polynomial Time (BPP) error from 1/3 to 2^{−k} in O(k) trials; Adleman puts BPP ⊆ P/poly and Sipser–Gács–Lautemann puts BPP ⊆ Σ₂ᵖ ∩ Π₂ᵖ.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--teal-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English primer (BPP):</strong> A <strong>BPP</strong> algorithm is allowed to flip fair
+                  coins during execution and be right at least <strong>2/3 of the time</strong> on every input (wrong at
+                  most 1/3). That sounds sloppy—until you repeat it 300 times and take a majority vote, shrinking the
+                  chance of error below <MathFormula tex="10^{-30}" /> (rarer than a cosmic ray flipping your RAM)!
+                </p>
+              </div>
               <RandomizedTaxonomySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -631,11 +708,27 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Bounded-Error Probabilistic Polynomial Time (BPP)</strong> is the complexity-theoretic
-                gold standard for feasible randomized algorithms (e.g., Polynomial Identity Testing via Schwartz–Zippel,
-                streaming sketches, randomized primality before AKS). Every algorithm in{' '}
-                <MathFormula tex="\mathbf{ZPP}" />, <MathFormula tex="\mathbf{RP}" />, or{' '}
-                <MathFormula tex="\mathbf{co\text{-}RP}" /> automatically lies in <MathFormula tex="\mathbf{BPP}" />.
+                Compare the four cards across the top diagram by which direction of mistake is forbidden.{' '}
+                <code>ZPP</code> algorithms (like randomized Quicksort) never lie—they only gamble on runtime.{' '}
+                <code>RP</code> and <code>co-RP</code> allow a one-sided mistake: if an <code>RP</code> algorithm
+                outputs YES, you can bet your life on it; if it outputs NO, run it again. <code>BPP</code> allows rare
+                two-sided mistakes, which is why majority voting across <MathFormula tex="O(k)" /> independent trials
+                amplifies confidence exponentially via the Chernoff bound.
+              </p>
+              <p>
+                The gem of this slide is the Sipser–Gács–Lautemann proof showing randomness cannot even escape level 2
+                of the Polynomial Hierarchy. Once error is shrunk below <MathFormula tex="2^{-n}" />, the accepting coin
+                strings <MathFormula tex="A_x \subseteq \{0,1\}^m" /> are either virtually the <em>entire</em> hypercube
+                (YES case) or a microscopic speck (NO case). Taking just <MathFormula tex="m" /> shifted copies{' '}
+                <MathFormula tex="A_x \oplus s_i" /> easily blankets the whole hypercube when <MathFormula tex="x \in L" />{' '}
+                (checkable with <MathFormula tex="\exists s_1 \dots s_m \forall r" />), yet <MathFormula tex="m" /> tiny
+                specks can never cover everything when <MathFormula tex="x \notin L" />!
+              </p>
+              <p>
+                Meanwhile, Fragment 2 shows Adleman&apos;s one-line union-bound proof that{' '}
+                <MathFormula tex="\mathbf{BPP} \subseteq \mathbf{P/poly}" />: shrink error so much that a single fixed
+                lucky coin string works for every input of length <MathFormula tex="n" /> at once. Try the check
+                question next to lock in Karp–Lipton and randomized classes.
               </p>
               <Callout kind="invariant" title="Chernoff Amplification vs. RP Amplification">
                 For one-sided <MathFormula tex="\mathbf{RP}" /> (no false positives), <MathFormula tex="k" /> runs
@@ -700,10 +793,10 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           ),
           notes: (
             <p>
-              Keep Adleman&apos;s inclusion (<MathFormula tex="\mathbf{BPP} \subseteq \mathbf{P/poly}" />) and
-              Sipser–Gács–Lautemann (<MathFormula tex="\mathbf{BPP} \subseteq \Sigma_2^P \cap \Pi_2^P" />) separate in
-              memory: one uses a single universal good random string as circuit advice; the other uses{' '}
-              <MathFormula tex="m" /> XOR shifts to cover <MathFormula tex="\{0,1\}^m" />.
+              Connect the hypothesis (<MathFormula tex="\text{3-SAT} \in \mathbf{P/poly}" />) to the whole{' '}
+              <MathFormula tex="\mathbf{NP}" /> class via completeness, then ask which theorem links non-uniform
+              circuits back to the Polynomial Hierarchy. Keep Adleman&apos;s <MathFormula tex="\mathbf{BPP} \subseteq \mathbf{P/poly}" />{' '}
+              separate from Sipser–Gács–Lautemann&apos;s XOR-shift covering proof.
             </p>
           ),
         },
@@ -734,7 +827,21 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'Any proof treating Turing Machines as black boxes holds identically relative to every oracle O—yet Baker–Gill–Solovay construct oracles A (P^A = NP^A) and B (P^B ≠ NP^B).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (Relativization):</strong> Our Time &amp; Space Hierarchy proofs
+                  treated Turing Machines like <em>sealed black boxes</em>—only counting steps and flipping outputs. If
+                  a proof works identically even after plugging a magic “oracle tape” into every machine, it{' '}
+                  <strong>relativizes</strong>. Baker–Gill–Solovay built one magic world where{' '}
+                  <MathFormula tex="\mathbf{P}^A = \mathbf{NP}^A" /> and another where{' '}
+                  <MathFormula tex="\mathbf{P}^B \neq \mathbf{NP}^B" />—proving sealed-black-box reasoning can{' '}
+                  <em>never</em> settle <MathFormula tex="\mathbf{P} \stackrel{?}{=} \mathbf{NP}" />!
+                </p>
+              </div>
               <ThreeBarriersSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -772,12 +879,25 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                A technique <em>relativizes</em> if every step (simulation, padding, diagonalization) remains valid when
-                every TM is upgraded with an arbitrary oracle tape <MathFormula tex="O" /> answered in 1 step. Notice
-                that Time Hierarchy, Space Hierarchy, Savitch&apos;s Theorem, and Immerman–Szelepcsényi ALL relativize!
-                Any proof of <MathFormula tex="\mathbf{P} \neq \mathbf{NP}" /> or{' '}
-                <MathFormula tex="\mathbf{P} = \mathbf{NP}" /> MUST fail in at least one oracle world—meaning it must
-                peek inside the concrete Boolean circuit / Cook–Levin local computation tableau of a TM!
+                After seeing diagonalization effortlessly separate <MathFormula tex="\mathbf{P} \subsetneq \mathbf{EXP}" />{' '}
+                and <MathFormula tex="\mathbf{L} \subsetneq \mathbf{PSPACE}" />, it is natural to ask: why can&apos;t
+                we just diagonalize <MathFormula tex="\mathbf{P}" /> against <MathFormula tex="\mathbf{NP}" />? The
+                three-column roadmap above explains the three formal walls discovered over four decades.
+              </p>
+              <p>
+                Baker, Gill, and Solovay (1975) built the first wall by imagining we hand every machine the exact same
+                instantaneous oracle subroutine. In Fragment 1, setting <MathFormula tex="A = \text{TQBF}" /> gives both{' '}
+                <MathFormula tex="\mathbf{P}^A" /> and <MathFormula tex="\mathbf{NP}^A" /> the full power of{' '}
+                <MathFormula tex="\mathbf{PSPACE}" />, collapsing them together. In Fragment 2, diagonalizing against
+                all polynomial-time oracle machines constructs a sparse secret set <MathFormula tex="B" /> where{' '}
+                <MathFormula tex="\mathbf{NP}^B" /> guesses the hidden length-<MathFormula tex="n" /> string effortlessly
+                while every polynomial-time machine misses it.
+              </p>
+              <p>
+                The takeaway is liberating as well as sobering: any winning proof of{' '}
+                <MathFormula tex="\mathbf{P} \neq \mathbf{NP}" /> <em>cannot</em> treat machines as black boxes—it must
+                open the hood and inspect concrete computation gates. Next, we see why even opening the hood runs into
+                Barriers 2 and 3.
               </p>
               <Callout kind="invariant" title="Random Oracle Separation">
                 In fact, Bennett &amp; Gill (1981) showed that for a uniformly random oracle{' '}
@@ -806,7 +926,20 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'Natural Proofs (Constructive + Large + Useful) contradict cryptographically secure Pseudorandom Functions (PRFs); Algebrization blocks proofs that survive low-degree polynomial oracle extensions Ã.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--warn-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (Natural Proofs &amp; Algebrization):</strong> A{' '}
+                  <strong>Natural Proof</strong> looks for a fast-to-check flaw in a huge fraction of random truth
+                  tables that small circuits lack—which would accidentally <em>crack modern cryptography</em> by spotting
+                  pseudorandom functions! <strong>Algebrization</strong> shows that wrapping Boolean oracles into smooth
+                  low-degree polynomials (the exact trick behind <MathFormula tex="\mathbf{IP} = \mathbf{PSPACE}" />)
+                  still cannot separate <MathFormula tex="\mathbf{P}" /> from <MathFormula tex="\mathbf{NP}" />.
+                </p>
+              </div>
               <Derivation
                 title="Razborov–Rudich Natural Proofs Barrier (Assuming Subexponential PRFs Exist)"
                 revealAllByDefault={false}
@@ -866,12 +999,27 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of Natural Proofs as an ironic twist of modern cryptography: if modern cryptography (specifically
-                exponentially hard Pseudorandom Functions, PRFs, or One-Way Functions, OWFs) is secure, then no
-                &quot;natural&quot; combinatorial property of Boolean truth tables can prove{' '}
-                <MathFormula tex="\mathbf{NP} \not\subseteq \mathbf{P/poly}" />! (Because Constructivity is poly in{' '}
-                <MathFormula tex="2^n" />—the size of the truth table—so distinguishing <MathFormula tex="f_k" /> on
-                smaller subcubes of size <MathFormula tex="2^{n^\epsilon}" /> still breaks subexponential PRFs.)
+                Razborov and Rudich uncovered a startling irony in 1997: modern cryptography and circuit lower bounds
+                are locked in a tug-of-war. Almost every combinatorial circuit bound ever invented defines a property{' '}
+                <MathFormula tex="\mathcal{C}_n" /> of Boolean truth tables that is <em>Constructive</em> (testable in
+                time polynomial in the truth-table size <MathFormula tex="2^n" />), <em>Large</em> (satisfied by a big
+                fraction of random functions), and <em>Useful</em> (false for every small circuit in{' '}
+                <MathFormula tex="\mathbf{P/poly}" />). As the derivation shows, such a test instantly distinguishes a
+                Pseudorandom Function (which has a tiny circuit!) from pure randomness—breaking cryptography!
+              </p>
+              <p>
+                Meanwhile, theorists celebrated breaking Relativization in 1990 with algebraic polynomial extensions (
+                <MathFormula tex="\mathbf{IP} = \mathbf{PSPACE}" />). Aaronson and Wigderson (2009) asked whether
+                arithmetization alone could finish the job and prove <MathFormula tex="\mathbf{P} \neq \mathbf{NP}" />.
+                By upgrading Boolean oracles <MathFormula tex="A" /> to low-degree polynomial extensions{' '}
+                <MathFormula tex="\tilde{A}" />, they showed nearly all known algebraic proofs still hit an
+                impassable wall!
+              </p>
+              <p>
+                Fragment 2 points toward the narrow exit door: combine non-black-box algorithmic speedups with
+                non-natural proofs targeting one specific hard function, just as Ryan Williams did for{' '}
+                <MathFormula tex="\mathbf{NEXP} \not\subseteq \mathbf{ACC}^0" />. Next, let us see that celebrated
+                non-relativizing gem—Shamir&apos;s <MathFormula tex="\mathbf{IP} = \mathbf{PSPACE}" />—up close.
               </p>
               <Callout kind="research" title="Why Williams’ NEXP ⊈ ACC⁰ Escapes Natural Proofs">
                 Ryan Williams&apos; proof-by-contradiction converts an <MathFormula tex="\text{ACC}^0" /> circuit lower
@@ -935,9 +1083,10 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how the three barriers form a progression: Relativization (1975) ruled out diagonalization;
-              Natural Proofs (1997) ruled out combinatorial circuit bounds; Algebrization (2009) ruled out standard
-              arithmetization like <code>IP = PSPACE</code>.
+              Check the proposed property against the three Natural Proof criteria (Constructive, Large, Useful)
+              relative to truth-table size <MathFormula tex="2^n" />. Remember the chronological progression of the
+              three barriers: 1975 ruled out black-box diagonalization, 1997 ruled out broad combinatorial bounds, and
+              2009 ruled out naive low-degree arithmetization.
             </p>
           ),
         },
@@ -968,7 +1117,20 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'Arithmetizing TQBF into multilinear polynomials over a finite field 𝔽_p lets a polynomial-time verifier force an untrusted prover to commit round-by-round via the Sum-Check protocol—catching lies with Schwartz–Zippel probability ≤ d/|𝔽_p|.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (Interactive Prover–Verifier, IP = PSPACE):</strong> Picture a tiny
+                  skeptical courtroom judge (<strong>Verifier V</strong>, poly-time + dice) cross-examining a brilliant
+                  but untrusted genius (<strong>Prover P</strong>, unlimited power). Instead of reading an exponential
+                  proof, V translates the Boolean formula into a smooth polynomial over a finite field{' '}
+                  <MathFormula tex="\mathbb{F}_p" /> and forces P to peel off one variable per round—catching any lie
+                  with a single random challenge!
+                </p>
+              </div>
               <SequenceDiagram
                 title="Worked Sum-Check Protocol over 𝔽_p (Proving ∑_{x₁,…,x_v ∈ {0,1}} g(x₁,…,x_v) = S)"
                 actors={[
@@ -1045,12 +1207,27 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the non-relativizing power of arithmetization: Lund, Fortnow, Karloff, and Nisan (1992) first
-                proved <MathFormula tex="\mathbf{PH} \subseteq \mathbf{P}^{\#\mathbf{P}} \subseteq \mathbf{IP}" /> via
-                Sum-Check on Permanent/<code>#SAT</code>; Adi Shamir (1992) immediately extended it to{' '}
-                <MathFormula tex="\mathbf{PSPACE} \subseteq \mathbf{IP}" /> by adding the degree-reduction operator{' '}
-                <MathFormula tex="L_i" /> on <code>TQBF</code> (and <MathFormula tex="\mathbf{IP} \subseteq \mathbf{PSPACE}" />{' '}
-                holds by finding the optimal prover strategy via DFS in poly space!).
+                Walk through the four messages of the Sum-Check sequence diagram above to feel how magical it is. The
+                Prover claims a giant Boolean hypercube sum <MathFormula tex="\sum g(x_1, \dots, x_v) = S" /> with{' '}
+                <MathFormula tex="2^v" /> terms—far too big for the Verifier to add up. In Round 1, the Prover sends
+                only the small univariate polynomial <MathFormula tex="g_1(X_1)" /> summing over all variables except{' '}
+                <MathFormula tex="x_1" />. The Verifier checks <MathFormula tex="g_1(0) + g_1(1) \equiv S" /> and picks
+                a random challenge <MathFormula tex="r_1 \in \mathbb{F}_p" />.
+              </p>
+              <p>
+                Here is why a cheating Prover is trapped: two distinct polynomials of degree <MathFormula tex="d" /> can
+                agree on at most <MathFormula tex="d" /> points in the whole field <MathFormula tex="\mathbb{F}_p" />{' '}
+                (Schwartz–Zippel). So if the Prover lied in Round 1, its fake curve almost certainly misses the true
+                curve at the random point <MathFormula tex="r_1" />, locking it into a <em>false</em> claim for Round 2!
+                After <MathFormula tex="v" /> quick rounds, the Verifier simply evaluates{' '}
+                <MathFormula tex="g(r_1, \dots, r_v)" /> directly in one shot and catches the lie.
+              </p>
+              <p>
+                Fragment 2 shows Adi Shamir&apos;s finishing touch (1992): without degree reduction, multiplying pairs
+                for every <MathFormula tex="\forall" /> quantifier doubles degree to <MathFormula tex="2^n" />. Inserting
+                the linearization operator <MathFormula tex="L_i" /> pins degree back to <MathFormula tex="O(n)" /> on{' '}
+                <MathFormula tex="\{0,1\}^n" />, completing the historic proof that{' '}
+                <MathFormula tex="\mathbf{IP} = \mathbf{PSPACE}" />.
               </p>
               <Callout kind="invariant" title="Why Private Coins Aren’t Needed (Goldwasser–Sipser)">
                 Even if the Verifier reveals every random challenge <MathFormula tex="r_i" /> publicly (Arthur–Merlin
@@ -1085,7 +1262,20 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'NP = PCP[O(log n), O(1)] turns local verification into an algebraic error-correcting code; Håstad’s 3-bit test proves beating random 7/8 on Maximum 3-Literal Satisfiability (MAX-3SAT) implies P = NP.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--warn-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (PCP Theorem):</strong> Imagine checking a 1,000-page math proof by
+                  flipping just <strong><MathFormula tex="O(\log n)" /> coins</strong> and reading only{' '}
+                  <strong>3 single bits (<MathFormula tex="O(1)" /> queries)</strong>! Ordinary proofs fail because one
+                  tiny typo hides easily. A <strong>Probabilistically Checkable Proof (PCP)</strong> re-encodes the
+                  proof like a giant error-correcting code so that <em>any</em> fake claim breaks a huge fraction of
+                  3-bit spot checks—making even approximate MAX-3SAT hard!
+                </p>
+              </div>
               <Derivation
                 title="From NP = PCP[O(log n), 3] to (7/8 + ε) Hardness of MAX-3SAT (Håstad 2001)"
                 revealAllByDefault={false}
@@ -1146,10 +1336,27 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the two milestone proofs of the PCP Theorem: the original algebraic ALMSS proof (Arora, Lund,
-                Motwani, Sudan, Szegedy 1998) composing low-degree tests with Hadamard Long Code tests, and Irit
-                Dinur&apos;s combinatorial proof (2007) iteratively boosting constraint-satisfaction error gaps via
-                expander graph powering and alphabet reduction.
+                The PCP Theorem is arguably the crowning achievement of 1990s complexity theory because it completely
+                reshaped optimization. Follow the four derivation steps from top to bottom: first,{' '}
+                <MathFormula tex="\mathbf{NP} = \mathbf{PCP}[O(\log n), 3]" /> says every <MathFormula tex="\mathbf{NP}" />{' '}
+                proof can be rewritten so a verifier flipping only <MathFormula tex="c \log_2 n" /> random coins and
+                inspecting <strong>3 proof bits</strong> accepts valid proofs 100% of the time yet accepts false claims
+                at most <MathFormula tex="7/8 + \varepsilon" /> of the time.
+              </p>
+              <p>
+                Because <MathFormula tex="c \log_2 n" /> random bits yield only{' '}
+                <MathFormula tex="2^{c \log_2 n} = \text{poly}(n)" /> possible coin flips, we can compile every single
+                verifier check into one explicit 3-literal clause of a giant <code>MAX-3SAT</code> formula{' '}
+                <MathFormula tex="\Psi" />! Every bit of the proof string becomes a Boolean variable. Now an exact
+                gap opens: satisfiable inputs score 100%, while unsatisfiable inputs cap out at{' '}
+                <MathFormula tex="7/8 + \varepsilon" />. Anyone who invents a polynomial-time{' '}
+                <MathFormula tex="(7/8 + \varepsilon)" />-approximation algorithm immediately separates the two cases
+                and solves SAT—proving <MathFormula tex="\mathbf{P} = \mathbf{NP}" />!
+              </p>
+              <p>
+                Since a blind random coin flip already satisfies 7/8 of every 3-SAT formula&apos;s clauses, no efficient
+                algorithm can beat blind guessing by even a tiny constant. Next, we move from deciding or approximating
+                solutions to <em>counting</em> them exactly.
               </p>
               <Callout kind="research" title="3-XOR vs. 3-SAT: Exact Threshold">
                 Håstad (2001) actually proved <MathFormula tex="(1/2 + \varepsilon)" /> hardness for{' '}
@@ -1190,7 +1397,19 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'Valiant proved computing the 0/1 matrix Permanent is #P-Complete (even though Determinant is in P!), and Toda’s Theorem proves PH ⊆ P^{#P}—a single counting oracle outweighs the entire Polynomial Hierarchy.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--purple-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (#P Counting):</strong> Regular <MathFormula tex="\mathbf{NP}" />{' '}
+                  asks a Yes/No question: <em>“does at least one valid solution exist?”</em> The counting class{' '}
+                  <strong>#P (Sharp-P)</strong> asks the far harder follow-up: <em>“exactly how many valid solutions
+                  exist?”</em> (for example, counting all satisfying assignments in <code>#SAT</code> or all perfect
+                  matchings in a bipartite graph).
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
@@ -1263,11 +1482,26 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Remember why <code>det(A)</code> is easy while <code>perm(A)</code> is hard: Gaussian elimination
-                cancels rows using the alternating sign <MathFormula tex="\text{sgn}(\sigma)" /> (which is invariant
-                under basis change). Without minus signs, no polynomial-time linear-algebraic elimination works—except
-                modulo <MathFormula tex="2" />, where <MathFormula tex="+1 \equiv -1 \pmod 2" /> makes{' '}
-                <MathFormula tex="\text{perm}(A) \equiv \det(A) \pmod 2 \in \mathbf{P}" />!
+                Look side by side at the two formulas in the left box above: the determinant{' '}
+                <MathFormula tex="\det(A)" /> and the permanent <MathFormula tex="\text{perm}(A)" /> differ by{' '}
+                <em>one single factor</em>, the alternating sign <MathFormula tex="\text{sgn}(\sigma)" />! Yet that tiny
+                minus sign separates day from night. With minus signs, Gaussian elimination cancels rows in{' '}
+                <MathFormula tex="O(n^3)" /> time. Without minus signs, cancellations vanish—turning an easy polynomial
+                computation into a <MathFormula tex="\#\mathbf{P}" />-complete monster that counts perfect matchings.
+                Even better, notice that deciding whether a bipartite graph has <em>at least one</em> perfect matching
+                (<MathFormula tex="\text{perm}(A) &gt; 0" />) is easy via Hopcroft–Karp!
+              </p>
+              <p>
+                Even more breathtaking is Toda&apos;s Theorem (1991) in the right box: granting a deterministic
+                polynomial-time machine just <strong>one single query</strong> to a <MathFormula tex="\#\mathbf{P}" />{' '}
+                counting oracle lets it solve every problem across the entire infinite Polynomial Hierarchy{' '}
+                <MathFormula tex="\mathbf{PH}" />. Fragment 1 outlines the two clever steps: random hyperplanes isolate
+                a single witness (turning <MathFormula tex="\mathbf{PH}" /> into randomized parity), and a low-degree
+                modular polynomial strips away the randomness into one exact count!
+              </p>
+              <p>
+                Put your intuition to the test on the bipartite matching check next before we dive into modern
+                fine-grained complexity and 2024–2026 zero-knowledge systems.
               </p>
               <Callout kind="production" title="Probabilistic Inference & Model Counting (#SAT) in Industry">
                 Exact Bayesian network inference, probabilistic programming, and quantitative software verification
@@ -1332,9 +1566,11 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how a problem whose decision version sits cleanly in <MathFormula tex="\mathbf{P}" /> can have a{' '}
-              <MathFormula tex="\#\mathbf{P}" />-complete counting version—another example is counting satisfying
-              assignments to a <code>2-SAT</code> or monotone <code>2-DNF</code> formula!
+              Separate <em>deciding existence</em> (<MathFormula tex="\text{perm}(A) &gt; 0" />) from{' '}
+              <em>counting exactly</em> (<MathFormula tex="\text{perm}(A)" />), and check whether{' '}
+              <MathFormula tex="\det(A) = \text{perm}(A)" /> holds over all integers or only modulo 2. Another classic
+              example of an easy decision problem with a <MathFormula tex="\#\mathbf{P}" />-complete count is{' '}
+              <code>2-SAT</code>.
             </p>
           ),
         },
@@ -1365,7 +1601,21 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           takeaway:
             'Under SETH, Orthogonal Vectors (OV) embeds into Edit Distance, Longest Common Subsequence (LCS), and Fréchet Distance—proving O(n^{2−ε}) polynomial algorithms cannot exist unless k-SAT falls below 2^n.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--danger-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (ETH / SETH Fine-Grained Hardness):</strong> Classical{' '}
+                  <MathFormula tex="\mathbf{P}" /> vs. <MathFormula tex="\mathbf{NP}" /> lumps <MathFormula tex="O(n)" />{' '}
+                  and <MathFormula tex="O(n^3)" /> together as “fast”—yet at <MathFormula tex="n = 10^6" />, quadratic{' '}
+                  <MathFormula tex="O(n^2)" /> takes <strong>15+ minutes</strong> while linear takes milliseconds!{' '}
+                  <strong>ETH</strong> conjectures 3-SAT needs exponential time; <strong>SETH</strong> conjectures{' '}
+                  <MathFormula tex="k" />-SAT cannot beat <MathFormula tex="2^n" /> by an exponential factor—locking
+                  Edit Distance, LCS, and Fréchet right at the <MathFormula tex="n^2" /> wall!
+                </p>
+              </div>
               <FineGrainedWebSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -1404,13 +1654,26 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how fine-grained complexity closes a huge gap left by classical <MathFormula tex="\mathbf{P}" /> vs.{' '}
-                <MathFormula tex="\mathbf{NP}" />: at <MathFormula tex="n = 10^6" />, an <MathFormula tex="O(n \log n)" />{' '}
-                algorithm finishes in milliseconds, whereas an <MathFormula tex="O(n^2)" /> dynamic program (Wagner–Fischer
-                Edit Distance, LCS, Fréchet curve matching) performs <MathFormula tex="10^{12}" /> operations and times
-                out! Fine-grained reductions prove that breaking <MathFormula tex="O(n^2)" /> for Edit Distance or{' '}
-                <MathFormula tex="O(n^3)" /> for weighted All-Pairs Shortest Paths (APSP) is as unlikely as beating brute
-                force on <MathFormula tex="k" />-SAT.
+                Every working software engineer has hit a surprise timeout inside <MathFormula tex="\mathbf{P}" />: an{' '}
+                <MathFormula tex="O(n^2)" /> diff, regex, or alignment job works fine on 500-byte test fixtures, then
+                melts a CPU core on a 200-kilobyte production payload. Fine-grained complexity explains <em>why</em>{' '}
+                nobody has ever found a general <MathFormula tex="O(n^{1.5})" /> Edit Distance algorithm—and why you
+                should stop chasing one!
+              </p>
+              <p>
+                The three-column reduction web above anchors exact exponents inside <MathFormula tex="\mathbf{P}" /> to
+                three widely trusted conjectures: <strong>SETH</strong> (for quadratic string/curve problems like Edit
+                Distance, LCS, and Fréchet), <strong>3SUM</strong> (for geometry and sparse-graph triangle counting),
+                and <strong>APSP</strong> (for weighted shortest-path matrix problems stuck near cubic{' '}
+                <MathFormula tex="O(n^3)" />).
+              </p>
+              <p>
+                Trace the Backurs–Indyk bridge in Fragment 2: split <MathFormula tex="n" /> Boolean variables into left
+                and right halves, turning <MathFormula tex="k" />-SAT into Orthogonal Vectors on{' '}
+                <MathFormula tex="N = 2^{n/2}" /> vectors, and encode those vectors into two strings of length{' '}
+                <MathFormula tex="L = \Theta(Nm)" />. Any strongly subquadratic <MathFormula tex="O(L^{2-\varepsilon})" />{' '}
+                Edit Distance solver instantly beats brute-force <MathFormula tex="2^n" /> on <MathFormula tex="k" />-SAT!
+                Next, see how these exact theorems shape 2024–2026 zero-knowledge systems and Transformer attention.
               </p>
               <Callout kind="invariant" title="Small Log-Factor Speedups Still Exist (Four Russians / Masek–Paterson)">
                 SETH forbids <MathFormula tex="O(n^{2-\varepsilon})" /> for any constant{' '}
@@ -1511,11 +1774,25 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Look at the stunning bridge from 1990s complexity theory to 2024–2026 production cryptography and AI:
-                Sum-Check (<MathFormula tex="\mathbf{IP} = \mathbf{PSPACE}" />) and <code>PCP</code> local spot
-                checking evolved into <strong>Interactive Oracle Proofs (IOPs)</strong> (Ben-Sasson–Chiesa–Spooner 2016),
-                powering verifiable zkVM execution (RISC-V / Jolt / SP1) where provers use small-field SIMD/GPU
-                parallelism to avoid giant 256-bit elliptic-curve FFT memory walls.
+                Pure complexity theory has a habit of turning into next decade&apos;s flagship systems engineering. The
+                Sum-Check protocol that Adi Shamir built to prove <MathFormula tex="\mathbf{IP} = \mathbf{PSPACE}" />{' '}
+                in 1992—together with PCP local spot-checking—directly evolved into modern{' '}
+                <strong>Interactive Oracle Proofs (IOPs)</strong>. In 2024–2026 zero-knowledge VMs like{' '}
+                <code>Jolt</code>, <code>HyperNova</code>, and <code>Binius</code>, replacing giant 256-bit FFTs with
+                linear-time <MathFormula tex="O(N)" /> Sum-Check over tiny 31-bit or binary fields unlocks massive GPU
+                throughput and shrinks proof-generation RAM dramatically.
+              </p>
+              <p>
+                At the exact same time, Fragment 1 shows how <strong>SETH</strong> landed right in the middle of modern
+                AI research: Alman and Song (2023) proved that exact softmax attention over <MathFormula tex="n" />{' '}
+                tokens hits the exact same <MathFormula tex="n^{2-o(1)}" /> conditional wall as Edit Distance whenever
+                matrix entries grow beyond <MathFormula tex="o(\sqrt{\log n})" />. That is the mathematical reason
+                systems engineers speed up long-context LLMs with I/O-aware FlashAttention tiling, sliding windows, or
+                low-rank approximations rather than hoping for an exact near-linear miracle.
+              </p>
+              <p>
+                Fragment 2 shows the final cryptographic glue—Fiat–Shamir—turning interactive rounds into a tiny
+                standalone proof. Next, let us put exact GPU memory numbers and production guardrails around both ideas.
               </p>
               <Callout kind="research" title="Bounded-Entry Attention Bypass">
                 Just as Edit Distance drops from <MathFormula tex="O(n^2)" /> to <MathFormula tex="O(n \cdot d)" /> when
@@ -1609,9 +1886,9 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Consider <MathFormula tex="N = 2^{28}" /> (<MathFormula tex="\approx 2.68 \times 10^8" />)
                       witness elements. In a 256-bit curve field (32 B/elem), storing 4 witness/FFT polynomials needs{' '}
-                      <MathFormula tex="4 \times 32\text{ B} \times 2^{28} = 34.4\text{ GiB}" /> (exceeding a 24 GiB GPU
-                      VRAM!). Switching to a 31-bit Mersenne Sum-Check field (4 B/elem) cuts that to{' '}
-                      <strong><MathFormula tex="4.3\text{ GiB}" /></strong>—fitting inside one consumer GPU with{' '}
+                      <MathFormula tex="4 \times 32\text{ B} \times 2^{28} = 32\text{ GiB}" /> (34.4 GB, exceeding a
+                      24 GiB GPU VRAM!). Switching to a 31-bit Mersenne Sum-Check field (4 B/elem) cuts that to{' '}
+                      <strong><MathFormula tex="4\text{ GiB}" /></strong> (4.3 GB)—fitting inside one consumer GPU with{' '}
                       <MathFormula tex="O(N)" /> linear memory bandwidth!
                     </p>
                   </div>
@@ -1636,13 +1913,23 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           notes: (
             <>
               <p>
-                Every Principal Engineer should carry two complexity reflexes into design reviews: (1) Whenever a spec
-                requests exact all-pairs matching, Edit Distance, LCS, or unconstrained softmax over{' '}
-                <MathFormula tex="n &gt; 50\text{k}" />, check <strong>SETH</strong>—you cannot magically optimize an{' '}
-                <MathFormula tex="O(n^2)" /> kernel into <MathFormula tex="O(n \log n)" /> without changing the problem
-                (bounded <MathFormula tex="d" />, sketching/MinHash, or sparsity); (2) Whenever a cryptographic system
-                needs succinct verification of large computations, Sum-Check + FRI over small fields delivers linear{' '}
-                <MathFormula tex="O(N)" /> prover scaling!
+                Walk through <code>seth_guard_edit.py</code> above to see how a Staff engineer responds to a SETH lower
+                bound: if the general problem cannot beat <MathFormula tex="O(n^2)" />, <em>narrow the problem contract</em>!
+                First, reject pairs whose length delta already exceeds <code>max_edits</code> in{' '}
+                <MathFormula tex="O(1)" /> time. Second, only compute DP cells inside a narrow diagonal band of half-width{' '}
+                <code>max_edits</code>, turning quadratic work into linear-times-delta{' '}
+                <MathFormula tex="O(n \cdot d)" /> time and <MathFormula tex="O(n)" /> RAM.
+              </p>
+              <p>
+                On the cryptographic side, Fragment 1 shows why field choice dominates real GPU sizing: shrinking each
+                witness element from a 256-bit elliptic-curve field (32 bytes) down to a 31-bit Mersenne field (4 bytes)
+                cuts 4 witness arrays at <MathFormula tex="N = 2^{28}" /> from 32 GiB (out-of-VRAM crash on a 24 GiB
+                card!) all the way down to 4 GiB. Sum-Check&apos;s linear memory sweeps then run smoothly inside one
+                GPU.
+              </p>
+              <p>
+                Next, step into the interactive Predict → Observe → Explain lab to manipulate every core mechanism of
+                Chapter 15 hands-on, then finish with the capstone check.
               </p>
               <Callout kind="pitfall" title="Do Not Confuse O(n) Space with O(n) Time in Hirschberg DP">
                 Hirschberg&apos;s divide-and-conquer computes exact Edit Distance / LCS alignments in{' '}
@@ -1672,10 +1959,12 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           visual: <ComplexityHierarchyAndPcpLab />,
           notes: (
             <p>
-              Start every preset at <strong>Step 0 (Predict)</strong> and commit an answer before advancing to{' '}
-              <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. Switch between{' '}
-              <strong>Mode A (Space, NL &amp; PH Hierarchies)</strong> and{' '}
-              <strong>Mode B (IP Sum-Check, PCP &amp; SETH)</strong>.
+              Begin each preset at <strong>Step 0 (Predict)</strong> and lock in a choice before revealing{' '}
+              <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. In{' '}
+              <strong>Mode A</strong>, compare how Savitch reuses stack memory versus how Immerman–Szelepcsényi stores
+              only counts, then test Karp–Lipton&apos;s collapse trigger. In <strong>Mode B</strong>, step through the
+              exact <MathFormula tex="\mathbb{F}_7" /> Sum-Check rounds, toggle the 3-bit PCP verifier, and trace the
+              split-in-the-middle SETH → OV → Edit Distance chain.
             </p>
           ),
         },
@@ -1719,10 +2008,11 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           ),
           notes: (
             <p>
-              This concludes Chapter 15 and the Algorithms track: from <MathFormula tex="\mathbf{L}" /> and{' '}
-              <MathFormula tex="\mathbf{NL}" /> up through <MathFormula tex="\mathbf{PSPACE}" />,{' '}
-              <MathFormula tex="\mathbf{PH}" />, <MathFormula tex="\mathbf{IP}" />, <MathFormula tex="\mathbf{PCP}" />,{' '}
-              <MathFormula tex="\#\mathbf{P}" />, and fine-grained <MathFormula tex="\mathbf{SETH}" /> engineering.
+              Separate <em>space complexity</em> from <em>time complexity</em> before selecting an option: ask whether
+              divide-and-conquer actually eliminates quadratic cell evaluations or only avoids storing the full table.
+              This capstone wraps up Chapter 15—from <MathFormula tex="\mathbf{L}" /> and{' '}
+              <MathFormula tex="\mathbf{NL}" /> all the way to <MathFormula tex="\mathbf{IP}" />,{' '}
+              <MathFormula tex="\mathbf{PCP}" />, <MathFormula tex="\#\mathbf{P}" />, and fine-grained SETH bounds.
             </p>
           ),
         },

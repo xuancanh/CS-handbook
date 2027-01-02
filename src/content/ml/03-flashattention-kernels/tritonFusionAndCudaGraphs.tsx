@@ -772,9 +772,19 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact masking bug is one of the top silent accuracy bugs in custom Triton kernels because unit tests with random positive logits or power-of-2 dimensions (<code>N = 4096</code>) pass completely — only failing when tested on non-power-of-2 shapes like <code>N = 3072</code>!
-            </p>
+            <>
+              <p>
+                <strong>Why (a) is correct:</strong> <code>mask=cols &lt; N</code> only guards the <code>tl.load</code> instruction; once values sit in registers, Triton treats padded lanes as normal floats. With <code>other=0.0</code>, those 1,024 out-of-bounds lanes hold <code>0.0</code>. When every real logit in the row is negative (e.g., around <code>−5.0</code>), <code>tl.max</code> returns <code>0.0</code> instead of the true max, and <code>tl.sum(exp(x - row_max))</code> adds <code>1,024 × e⁰ = 1,024</code> bogus mass to the denominator! Always pad with the reduction’s identity element: <code>other=-float(&#39;inf&#39;)</code> for max/softmax, <code>other=0.0</code> for sums.
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong>
+              </p>
+              <ul>
+                <li><strong>(b)</strong> is wrong because <code>mask</code> safely prevents any illegal HBM read at indices <code>3072..4095</code>.</li>
+                <li><strong>(c)</strong> is false: Triton never carries load-mask metadata into downstream <code>tl.max</code> or <code>tl.sum</code> ops.</li>
+                <li><strong>(d)</strong> confuses compile-time and runtime constraints: only <code>BLOCK_SIZE</code> must be a power of 2; <code>N</code> can be any runtime integer.</li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -1190,9 +1200,22 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always inspect <code>TORCH_LOGS=&quot;recompiles,graph_breaks&quot;</code> whenever a compiled PyTorch model fails to deliver its expected speedup in production serving.
-            </p>
+            <>
+              <p>
+                <strong>Why (b) is correct:</strong> The clue “first 8 requests compile in 4s each, then permanent eager speed with 12 µs idle gaps” matches TorchDynamo’s default <code>recompile_limit = 8</code>. Each variable sequence length misses the static shape guard, burning a cold recompile until the 8-miss cap triggers a permanent silent fallback to uncompiled eager Python — bringing back the CPU host launch bubbles visible in Nsight Systems. Marking the sequence dimension symbolic (<code>mark_dynamic</code>) or padding to fixed buckets eliminates the storm.
+              </p>
+              <p>
+                <strong>Why the distractors fail:</strong>
+              </p>
+              <ul>
+                <li><strong>(a)</strong> is false: TorchInductor natively generates Triton kernels and CUDA Graph wrappers on Hopper H100 GPUs.</li>
+                <li><strong>(c)</strong> mixes up hardware terms: bank conflicts happen in SMEM, not HBM3, and 12 µs inter-kernel gaps in <code>nsys</code> are the classic signature of CPU dispatch latency.</li>
+                <li><strong>(d)</strong> is wrong because <code>torch.inference_mode()</code> skips backward-pass tracing and AOTAutograd min-cut recomputation.</li>
+              </ul>
+              <p>
+                Always check <code>TORCH_LOGS=&quot;recompiles,graph_breaks&quot;</code> first whenever <code>torch.compile</code> regresses in serving.
+              </p>
+            </>
           ),
         },
       ],

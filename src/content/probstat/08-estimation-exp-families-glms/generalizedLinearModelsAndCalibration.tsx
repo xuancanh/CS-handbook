@@ -254,6 +254,15 @@ export const generalizedLinearModelsAndCalibrationTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through the three building blocks of every <strong>Generalized Linear Model (GLM)</strong> above:
+                (1) the <strong>random component</strong> picks the outcome distribution (Gaussian for continuous latency,
+                Bernoulli for binary clicks, Poisson for event counts); (2) the <strong>linear predictor</strong>{' '}
+                <MathFormula tex="\eta_i = x_i^\top \beta" /> multiplies features by weights; and (3) the{' '}
+                <strong>link function</strong> <MathFormula tex="g(\mu_i) = \eta_i" /> connects the constrained mean{' '}
+                <MathFormula tex="\mu_i" /> (like <MathFormula tex="p \in (0,1)" /> or <MathFormula tex="\lambda &gt; 0" />)
+                smoothly to the unbounded real line <MathFormula tex="\eta_i \in (-\infty, \infty)" />.
+              </p>
+              <p>
                 Notice a crucial modeling distinction for <strong>Gamma regression</strong> (popular for skewed RPC
                 latency or insurance claim costs): its <em>canonical</em> link is negative inverse{' '}
                 <MathFormula tex="g(\mu) = -1/\mu" />, which can accidentally predict negative means if{' '}
@@ -472,6 +481,16 @@ for step in range(1, 6):
           ),
           notes: (
             <>
+              <p>
+                Trace the separation diagram above from left to right: when a feature cleanly separates all{' '}
+                <MathFormula tex="y=0" /> and <MathFormula tex="y=1" /> cases, making the logistic S-curve steeper and
+                steeper (<MathFormula tex="\hat{\beta} \to +\infty" />) pushes predicted probabilities ever closer to
+                0 and 1, continuously raising the log-likelihood without ever reaching a finite peak! As{' '}
+                <MathFormula tex="\hat{p}_i \to 0" /> or <MathFormula tex="1" />, the IRLS variance weight{' '}
+                <MathFormula tex="W_{ii} = \hat{p}_i(1-\hat{p}_i) \to 0" />, making Fisher Information collapse to zero
+                and exploding <MathFormula tex="\mathrm{SE}(\hat{\beta}) = 1/\sqrt{\mathcal{I}(\hat{\beta})}" /> even
+                faster than <MathFormula tex="\hat{\beta}" /> grows!
+              </p>
               <p>
                 Notice how deceptive the <strong>Hauck–Donner effect</strong> (1977) is in automated feature-importance
                 reports: an engineer looks at the Logistic regression summary table, sees{' '}
@@ -801,7 +820,7 @@ for step in range(1, 6):
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
                       2. Telemetry Offsets &amp; φ̂ Gate
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
@@ -840,6 +859,15 @@ for step in range(1, 6):
           ),
           notes: (
             <>
+              <p>
+                Walk through the three production pillars above: (1) <strong>CTR calibration</strong> ensures predicted
+                click probabilities average to the true click rate—essential whenever downstream auctions multiply{' '}
+                <MathFormula tex="\hat{p} \times \text{value}" /> (recall <em>Expected Calibration Error [ECE]</em>{' '}
+                measures the average gap between predicted and observed click frequency across probability buckets);
+                (2) <strong>exposure offsets</strong> prevent conflating "more traffic" with "higher error rate" by
+                fixing the coefficient of <MathFormula tex="\ln T_i" /> to 1; and (3) <strong>nested ANOVA F-gates</strong>{' '}
+                test whether extra features reduce residual error significantly more than pure chance noise!
+              </p>
               <p>
                 That negative-downsampling offset rule is a classic Staff Ads/ML Systems interview essential: if you train
                 on 100% of clicks and 10% of non-clicks (<MathFormula tex="r_{\text{neg}} = 0.10" />), every predicted

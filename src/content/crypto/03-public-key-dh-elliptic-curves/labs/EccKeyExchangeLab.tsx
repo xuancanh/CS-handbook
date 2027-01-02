@@ -442,7 +442,7 @@ export function EccKeyExchangeLab() {
   return (
     <CustomLab
       title="X25519 Montgomery Ladder & Invalid-Curve Trap Lab"
-      badge="Step-0 POE · Exact 𝔽₁₀₉₃ Arithmetic"
+      badge="Predict → Observe → Explain · Exact 𝔽₁₀₉₃ Arithmetic"
       actions={
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
           <button
@@ -552,7 +552,7 @@ export function EccKeyExchangeLab() {
         {/* Step 0 / 1 Parameter Summary */}
         {computed.kind === 'montgomery' ? (
           <div className="lab-grid-2 ecc-lab-anim">
-            <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+            <div className="panel-box" style={{ padding: '0.7rem 0.85rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span>Peer Coordinate &amp; Curve Membership</span>
                 <span
@@ -579,13 +579,13 @@ export function EccKeyExchangeLab() {
                 <div>
                   <strong>Validation Rule:</strong>{' '}
                   {step >= 1
-                    ? 'x-only ladder never checks Legendre symbol; relies on clamping + twist security'
+                    ? 'x-only ladder never checks Legendre symbol (whether RHS is a square mod p); relies on clamping + twist security'
                     : 'Pending Step 1 inspection…'}
                 </div>
               </div>
             </div>
 
-            <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+            <div className="panel-box" style={{ padding: '0.7rem 0.85rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span>Alice Scalar Policy (10-bit Analog)</span>
                 <span
@@ -620,7 +620,7 @@ export function EccKeyExchangeLab() {
           </div>
         ) : (
           <div className="lab-grid-2 ecc-lab-anim">
-            <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+            <div className="panel-box" style={{ padding: '0.7rem 0.85rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span>Server Static Weierstrass Key</span>
                 <span
@@ -649,7 +649,7 @@ export function EccKeyExchangeLab() {
               </div>
             </div>
 
-            <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+            <div className="panel-box" style={{ padding: '0.7rem 0.85rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span>Attacker’s Invalid Curve E′_W</span>
                 <span className="mono" style={{ color: 'var(--warn)' }}>
@@ -678,7 +678,7 @@ export function EccKeyExchangeLab() {
             <div className="panel-box-title" style={{ display: 'flex', justifyContent: 'space-between' }}>
               <span>Step 2 · Constant-Time Montgomery Ladder Trace (MSB → LSB, 10 bits)</span>
               <span className="mono" style={{ color: 'var(--accent)' }}>
-                CSWAP + xADD + xDBL every bit
+                CSWAP (branchless swap) + xADD + xDBL every bit
               </span>
             </div>
             <div style={{ overflowX: 'auto' }}>
@@ -781,7 +781,7 @@ export function EccKeyExchangeLab() {
                   {presetId === 'small-subgroup-unclamped' && !computed.clamped && (
                     <div style={{ color: 'var(--warn)' }}>
                       <strong>Subgroup Leakage:</strong> k_A mod 8 = {computed.leakedMod8} (±
-                      {computed.leakedMod8} mod 8 exposed by {computed.sharedU?.toString()}!)
+                      {computed.leakedMod8} ≡ 3 or 5 mod 8 exposed by {computed.sharedU?.toString()}!)
                     </div>
                   )}
                   {presetId === 'small-subgroup-unclamped' && computed.clamped && (

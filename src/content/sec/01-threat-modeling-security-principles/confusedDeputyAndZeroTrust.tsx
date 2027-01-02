@@ -256,24 +256,26 @@ export const confusedDeputyAndZeroTrustTopic: Topic = {
           notes: (
             <>
               <p>
-                Norm Hardy discovered this bug in the Tymshare KeyKOS predecessor system (1988,{' '}
-                <em>The Confused Deputy: (or why capabilities might have been invented)</em>). The Fortran compiler had
-                been granted a special home-directory write privilege solely to append usage charges to{' '}
-                <code>(SYSX)BILL</code>—yet also accepted a user-specified path for compiler diagnostics.
+                Follow the sequence diagram above top-to-bottom—this is one of the most important stories in all of
+                computer security. In 1988, Norm Hardy studied a real Fortran compiler on the Tymshare KeyKOS
+                predecessor system. To record usage fees, the compiler had special permission to write to a protected
+                billing file named <code>SYSX/BILL</code>. At the same time, callers could pass a filename telling the
+                compiler where to save debug logs.
               </p>
-              <ul>
-                <li>
-                  <strong>Designation vs. Authority:</strong> With an <strong>Access Control List (ACL)</strong>, a path
-                  string (<em>designation</em>) is decoupled from permission (<em>ambient process identity</em>). When a
-                  deputy mixes two callers&apos; designations with its own ambient authority, it cannot tell whose
-                  permission should apply.
-                </li>
-                <li>
-                  <strong>Capability Fix (Chapter 3 preview):</strong> An unforgeable object capability bundles{' '}
-                  <em>designation + authority</em> into one token. The caller passes a file descriptor or scoped token
-                  for their own output file—never a raw path string evaluated under the compiler&apos;s privileges.
-                </li>
-              </ul>
+              <p>
+                Look at Steps 1–3: an untrusted caller passes <code>out=&quot;SYSX/BILL&quot;</code>. The compiler
+                dutifully asks the Operating System (OS) to open <code>SYSX/BILL</code> for writing. Because the OS
+                relies on an <strong>Access Control List (ACL)</strong>, it checks only <em>who is making the syscall</em>{' '}
+                (the compiler process), not <em>who supplied the filename</em> (the untrusted caller). The compiler has
+                <strong>ambient authority</strong>—broad standing permission attached to its process identity—so Step 3
+                succeeds and Step 4 overwrites the billing ledger!
+              </p>
+              <p>
+                Step 5 shows the root-cause fix you will formalize in Chapter 3: separate <em>designation</em> (naming a
+                file) from <em>authority</em> (holding permission to write it) using an explicit caller-scoped token or
+                unforgeable <strong>object capability</strong>. The compiler simply forwards the caller&apos;s own
+                token, so asking for <code>SYSX/BILL</code> fails cleanly.
+              </p>
             </>
           ),
           references: [
@@ -325,23 +327,27 @@ export const confusedDeputyAndZeroTrustTopic: Topic = {
           notes: (
             <>
               <p>
-                Google launched <strong>BeyondCorp</strong> (Ward &amp; Beyer, USENIX <em>;login:</em> 2014) after
-                Operation Aurora (2009) proved that perimeter firewalls and VPNs cannot contain lateral movement once a
-                single workstation is compromised. The National Institute of Standards and Technology later codified
-                these principles in <strong>NIST Special Publication 800-207</strong> (2020).
+                Compare the two horizontal rows in the diagram above. <strong>Row A (Legacy Castle-and-Moat)</strong>
+                draws one thick wall around the corporate Virtual Private Network (VPN). Once an attacker steals a
+                single VPN token and steps onto subnet <code>10.0.0.0/8</code>, the internal Billing Service assumes
+                every packet from that IP range is friendly and skips per-request authorization—giving 100% lateral
+                blast radius straight to the Ledger Database.
               </p>
-              <ul>
-                <li>
-                  <strong>Policy Decision Point (PDP) vs. Policy Enforcement Point (PEP):</strong> The Access Proxy acts
-                  as the PEP on the data path, querying the PDP (combining User Directory + Device Inventory trust
-                  scores) on every session and request.
-                </li>
-                <li>
-                  <strong>Short-Lived Certificates:</strong> Issuing ephemeral mTLS workload and device certificates
-                  (hours instead of years) enforces <em>Complete Mediation</em> automatically when a device becomes
-                  non-compliant or an employee departs.
-                </li>
-              </ul>
+              <p>
+                Google launched <strong>BeyondCorp</strong> (Ward &amp; Beyer, 2014) after Operation Aurora showed how
+                easily attackers move sideways once inside a perimeter; the National Institute of Standards and
+                Technology later standardized the model in <strong>NIST SP 800-207</strong> (2020). Read{' '}
+                <strong>Row B</strong> left to right: the user&apos;s laptop can sit on coffee-shop Wi-Fi because
+                network location grants zero privilege. Every request hits an <strong>Access Proxy</strong>—the Policy
+                Enforcement Point (PEP)—which requires <strong>mutual Transport Layer Security (mTLS)</strong>,
+                meaning both server <em>and</em> client prove identity with cryptographic certificates.
+              </p>
+              <p>
+                The proxy then consults the <strong>Policy Decision Engine</strong> (PDP), verifying live device health
+                (encrypted disk, patched OS), user role, and exact requested action under a Fail-Safe Default of{' '}
+                <code>DENY</code>. Issuing short-lived certificates (hours instead of years) enforces Complete
+                Mediation automatically whenever a device drifts out of compliance.
+              </p>
             </>
           ),
           references: [
@@ -421,25 +427,29 @@ curl --cacert ca.crt --cert client.crt --key client.key \\
           notes: (
             <>
               <p>
-                Notice how <strong>mTLS</strong> and <strong>caller-scoped tokens</strong> solve two distinct layers of
-                trust:
+                Click through all four steps of <code>verify-zero-trust-boundary.sh</code> above to see how a Staff
+                engineer proves a Zero Trust boundary actually works from a terminal—rather than trusting an
+                architecture diagram.
               </p>
-              <ul>
-                <li>
-                  <strong>Mutual TLS (<code>--cert</code> / <code>--key</code>):</strong> Authenticates the calling{' '}
-                  <em>service or managed device</em> at the transport layer and encrypts the channel against tampering or
-                  sniffing.
-                </li>
-                <li>
-                  <strong>Caller-Scoped Token (<code>Authorization: Bearer ...</code>):</strong> Prevents a trusted
-                  upstream proxy from becoming a <strong>Confused Deputy</strong>: the backend checks the end user&apos;s
-                  scoped rights rather than granting blank access just because the proxy holds a valid mTLS certificate!
-                </li>
-              </ul>
+              <p>
+                <strong>Step 1 (lines 1–3)</strong> reproduces the classic ambient-authority bug: plain HTTP to an
+                internal IP <code>10.0.4.12</code> accepts a caller-chosen <code>out_path</code> of{' '}
+                <code>/sys/bill.dat</code> with zero caller identity. <strong>Step 2 (lines 5–6)</strong> uses{' '}
+                <code>openssl x509</code> to inspect the <code>Subject Alternative Name (SAN)</code> baked into the
+                client certificate—this cryptographic identity replaces fragile IP allowlists.
+              </p>
+              <p>
+                <strong>Step 3 (lines 8–9)</strong> is the negative test many teams forget: run{' '}
+                <code>openssl s_client</code> <em>without</em> <code>-cert</code> or <code>-key</code> to confirm the
+                server actively rejects unauthenticated callers (Fail-Safe Default). Finally, <strong>Step 4 (lines
+                11–15)</strong> sends <em>both</em> layers together: mTLS proves <em>which service</em> is connecting,
+                and the <code>Authorization: Bearer</code> token proves <em>which end user</em> owns{' '}
+                <code>/workspace/user42/diag.log</code>, preventing a trusted proxy from becoming a Confused Deputy.
+              </p>
               <Callout kind="production" title="Checklist When Auditing Service-to-Service Endpoints">
                 Confirm three properties in staging: (1) plain HTTP and unauthenticated TLS connections fail closed,
-                (2) server validates client cert SANs against an explicit allowlist (not any cert signed by a public
-                Certificate Authority), and (3) user-initiated mutations carry and verify a caller-scoped token.
+                (2) the server checks client cert SANs against an explicit allowlist, and (3) user-initiated mutations
+                carry and verify a caller-scoped token.
               </Callout>
             </>
           ),

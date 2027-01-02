@@ -21,14 +21,11 @@ function FalseSharingRingSvg() {
         <marker id="ds-ring-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
         </marker>
-        <marker id="ds-ring-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
-        </marker>
       </defs>
 
       {/* Left: Unpadded False Sharing */}
       <rect x="12" y="10" width="400" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.6" />
-      <text x="28" y="33" fontSize="11.8" fontWeight="700" fill="var(--danger)">
+      <text x="28" y="33" fontSize="11.6" fontWeight="700" fill="var(--danger)">
         A. Unpadded Ring Struct — False Sharing Ping-Pong
       </text>
       <text x="28" y="50" fontSize="9.8" fill="var(--text-muted)">
@@ -37,36 +34,36 @@ function FalseSharingRingSvg() {
 
       {/* Single shared 64 B line */}
       <rect x="28" y="64" width="368" height="50" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="40" y="81" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="40" y="81" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Shared 64 B Cache Line 0 (Offsets +0..+63)
       </text>
       <rect x="40" y="87" width="84" height="21" rx="4" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="82" y="101" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="82" y="101" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         head (8 B)
       </text>
       <rect x="130" y="87" width="84" height="21" rx="4" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="172" y="101" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="172" y="101" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         tail (8 B)
       </text>
       <rect x="220" y="87" width="164" height="21" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="302" y="101" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="302" y="101" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         buf[0..5] (48 B)
       </text>
 
       {/* Core 0 & Core 1 fighting over Line 0 */}
       <rect x="28" y="140" width="156" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="106" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="106" y="156" textAnchor="middle" fontSize="9.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Core 0 (Producer)
       </text>
-      <text x="106" y="170" textAnchor="middle" fontSize="9" fill="var(--danger)">
+      <text x="106" y="170" textAnchor="middle" fontSize="8.9" fill="var(--danger)">
         Writes head → Invalidates!
       </text>
 
       <rect x="240" y="140" width="156" height="36" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="318" y="156" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="318" y="156" textAnchor="middle" fontSize="9.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Core 1 (Consumer)
       </text>
-      <text x="318" y="170" textAnchor="middle" fontSize="9" fill="var(--danger)">
+      <text x="318" y="170" textAnchor="middle" fontSize="8.9" fill="var(--danger)">
         Reads/writes tail → Miss!
       </text>
 
@@ -74,13 +71,13 @@ function FalseSharingRingSvg() {
       <line x1="172" y1="114" x2="290" y2="138" stroke="var(--danger)" strokeWidth="1.7" strokeDasharray="4 3" markerEnd="url(#ds-ring-bad)" />
 
       <rect x="28" y="186" width="368" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--danger-border)" />
-      <text x="212" y="205" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
+      <text x="212" y="205" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--danger)">
         MESI coherence bounces Line 0 across cores (~40–80 ns/op)
       </text>
 
       {/* Right: alignas(64) Isolated */}
       <rect x="428" y="10" width="400" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="444" y="33" fontSize="11.8" fontWeight="700" fill="var(--ok)">
+      <text x="444" y="33" fontSize="11.6" fontWeight="700" fill="var(--ok)">
         B. alignas(64) Padded + Bitmask idx &amp; (N − 1)
       </text>
       <text x="444" y="50" fontSize="9.8" fill="var(--text-muted)">
@@ -89,7 +86,7 @@ function FalseSharingRingSvg() {
 
       {/* Line 0: Producer */}
       <rect x="444" y="62" width="368" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
-      <text x="456" y="77" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="456" y="83" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         CL 0 (+0): head | cached_tail | 48 B pad
       </text>
       <text x="802" y="83" textAnchor="end" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -98,7 +95,7 @@ function FalseSharingRingSvg() {
 
       {/* Line 1: Consumer */}
       <rect x="444" y="102" width="368" height="34" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.4" />
-      <text x="456" y="117" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <text x="456" y="123" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         CL 1 (+64): tail | cached_head | 48 B pad
       </text>
       <text x="802" y="123" textAnchor="end" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -107,12 +104,12 @@ function FalseSharingRingSvg() {
 
       {/* Line 2+: Data slots */}
       <rect x="444" y="142" width="368" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="456" y="163" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="628" y="163" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         CL 2+ (+128): buf[idx &amp; (N − 1)] (N = 2^k, 1-cycle AND)
       </text>
 
       <rect x="444" y="186" width="368" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
-      <text x="628" y="205" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+      <text x="628" y="205" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">
         Zero false sharing · 10×–30× higher SPSC throughput
       </text>
     </svg>
@@ -135,15 +132,15 @@ export function RoaringContainerSvg() {
 
       {/* Top 32-bit split banner */}
       <rect x="14" y="8" width="812" height="58" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="28" y="27" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <text x="28" y="27" fontSize="11.3" fontWeight="700" fill="var(--text)">
         32-Bit Key Partitioning: uint32_t x → (high 16, low 16) = 65,536-Integer Chunks
       </text>
       <rect x="28" y="34" width="360" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="208" y="50" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="208" y="50" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         high 16 = x &gt;&gt; 16 (Sorted Chunk Directory)
       </text>
       <rect x="404" y="34" width="408" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="608" y="50" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="608" y="50" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         low 16 = x &amp; 0xFFFF (Value 0..65,535 Inside Container)
       </text>
 
@@ -275,37 +272,52 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           id: 'power-of-two-ring-false-sharing',
           title: 'Power-of-Two Ring Buffers & False Sharing (alignas(64))',
           subtitle:
-            'Bitmask wrap idx & (N − 1) and isolating Single-Producer Single-Consumer (SPSC) indices under Modified-Exclusive-Shared-Invalid (MESI) cache coherence',
+            'Bitmask wrap idx & (N − 1) and isolating Single-Producer Single-Consumer (SPSC) indices under MESI cache coherence',
           tag: 'Internals · Cache Coherence',
           fragments: 2,
           takeaway:
             'Power-of-two capacities replace 20-cycle division with 1-cycle AND, while alignas(64) plus cached shadow indices prevent MESI false sharing between producer and consumer cores.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--border-strong)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Key terms:</strong> A <strong>ring buffer</strong> is a fixed-size array
+                  whose write index (<code>head</code>) and read index (<code>tail</code>) wrap
+                  around when they reach the end. In <strong>SPSC</strong> (one producer thread, one
+                  consumer thread), <strong>false sharing</strong> happens when two cores update{' '}
+                  <em>separate</em> fields (<code>head</code> and <code>tail</code>) that sit in the
+                  same 64 B cache line. Under <strong>MESI</strong> (Modified / Exclusive / Shared /
+                  Invalid) coherence, each write invalidates the other core’s copy—causing{' '}
+                  <strong>cache-line ping-pong</strong>. <code>alignas(64)</code> forces a field to
+                  start on its own fresh 64-byte line.
+                </p>
+              </div>
               <FalseSharingRingSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Bitmask Wrap vs. Hardware Division (IDIV)</div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Choosing capacity <code>N = 2^k</code> makes{' '}
                       <code>idx &amp; (N - 1)</code> exact for monotonic unsigned{' '}
                       <code>uint64_t</code> counters—replacing a ~20–40 cycle{' '}
-                      <strong>Hardware Integer Division (IDIV)</strong> <code>idx % N</code> with
-                      a 1-cycle bitwise <code>AND</code>.
+                      <strong>integer division (IDIV)</strong> <code>idx % N</code> with a 1-cycle
+                      bitwise <code>AND</code>.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      MESI Coherence &amp; Shadow Indices
+                      Shadow Indices Cut Cross-Core Traffic
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Under the <strong>Modified-Exclusive-Shared-Invalid (MESI)</strong> protocol,
-                      two cores writing independent variables on the same <code>64 B</code> line
-                      invalidate each other endlessly. <code>alignas(64)</code> plus producer-local{' '}
-                      <code>cached_tail</code> cuts cross-core traffic by an order of magnitude.
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Keeping a producer-local <code>cached_tail</code> on Cache Line 0 means Core 0
+                      only touches Core 1’s line when the queue <em>looks</em> full—keeping both
+                      lines privately Modified (M) on almost every operation.
                     </p>
                   </div>
                 </Fragment>
@@ -315,24 +327,26 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that storing <em>monotonic</em> <code>uint64_t</code> counters{' '}
-                <code>head</code> and <code>tail</code> (rather than resetting them modulo{' '}
-                <code>N</code> on every push/pop) solves two classic ring-buffer bugs cleanly:
+                A fixed-size circular queue—a <strong>ring buffer</strong>—is the workhorse behind
+                audio pipelines, network drivers, and lock-free message queues. Even with a single
+                producer on Core 0 and a single consumer on Core 1, a naive struct placing{' '}
+                <code>head</code> and <code>tail</code> side by side suffers terrible slowdowns.
+                Because cache coherence works on whole 64-byte lines rather than individual 8-byte
+                integers, writing <code>head</code> kicks <code>tail</code> out of Core 1’s cache!
               </p>
-              <ul>
-                <li>
-                  <strong>Zero Full-vs-Empty Ambiguity:</strong> All <code>N</code> slots remain
-                  usable because <code>head - tail == 0</code> means empty and{' '}
-                  <code>head - tail == N</code> means full (even across 64-bit unsigned wraparound!).
-                </li>
-                <li>
-                  <strong>Buffer False Sharing at Wraparound:</strong> Even with padded{' '}
-                  <code>head</code> and <code>tail</code>, adjacent slots{' '}
-                  <code>buf[i]</code> and <code>buf[i + 1]</code> (for 8-byte pointers) share a{' '}
-                  <code>64 B</code> line—so batching or 64 B slot padding is used when queues run
-                  nearly empty.
-                </li>
-              </ul>
+              <p>
+                In the diagram, panel A shows that <strong>MESI cache-line ping-pong</strong>: the
+                single line bounces back and forth between Core 0 and Core 1 roughly every 40–80 ns,
+                even though the two threads never logically touch the same variable. Adding{' '}
+                <code>alignas(64)</code> in panel B puts <code>head</code> on line 0,{' '}
+                <code>tail</code> on line 1, and the buffer slots on line 2 onward.
+              </p>
+              <p>
+                Also notice a subtle win from monotonic <code>uint64_t</code> counters: you never
+                reset <code>head</code> or <code>tail</code> back to zero. All <code>N</code> slots
+                stay usable because <code>head - tail == 0</code> unambiguously means empty and{' '}
+                <code>head - tail == N</code> means full—even across 64-bit unsigned wraparound.
+              </p>
               <Callout kind="production" title="LMAX Disruptor &amp; Linux kfifo">
                 Both the LMAX Disruptor (Java) and Linux kernel <code>kfifo</code> combine
                 power-of-two bitmask wrapping with monotonic indices and cache-line padding so
@@ -405,10 +419,26 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why is <code>memory_order_relaxed</code> safe on line 18 when loading{' '}
-                <code>&amp;q-&gt;head</code>? Because in a Single-Producer Single-Consumer queue,
-                the producer thread is the <em>only</em> writer to <code>head</code>, so it always
-                observes its own latest value in program order.
+                Walk through <code>spsc_push</code> from top to bottom and watch how every single
+                line protects a hardware invariant. In lines 10–14, <code>alignas(64)</code> places
+                the producer’s <code>head</code> and <code>cached_tail</code> together on Cache Line
+                0, isolates the consumer’s <code>tail</code> and <code>cached_head</code> on Cache
+                Line 1, and starts <code>buf[]</code> cleanly on Cache Line 2.
+              </p>
+              <p>
+                On line 18, <code>memory_order_relaxed</code> is completely safe when loading{' '}
+                <code>head</code> because in an SPSC queue only the producer ever writes to{' '}
+                <code>head</code>; a thread always sees its own latest write in program order. Line
+                19 compares <code>h - q-&gt;cached_tail</code> against <code>RING_CAP</code> using
+                the producer-local shadow copy first, so on almost every push Core 0 never even
+                peeks at Core 1’s cache line.
+              </p>
+              <p>
+                Only when the ring appears full does line 20 refresh <code>cached_tail</code> with{' '}
+                <code>memory_order_acquire</code>. Finally, line 23 writes the value into{' '}
+                <code>buf[h &amp; RING_MASK]</code> in one bitwise <code>AND</code>, and line 24
+                publishes <code>h + 1</code> with <code>memory_order_release</code> so the consumer
+                never reads a half-written slot.
               </p>
               <Callout kind="invariant" title="Power-of-Two Precondition">
                 Always enforce <code>_Static_assert((RING_CAP &amp; (RING_CAP - 1)) == 0)</code>. A
@@ -436,7 +466,22 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           takeaway:
             'Intrusive links eliminate wrapper allocations and enable O(1) unlink, while chunked arenas replace scattered per-node mallocs with contiguous slab iteration.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Intrusive link vs. arena:</strong> Instead of wrapping your struct inside a
+                  separate heap node, an <strong>intrusive list</strong> embeds the{' '}
+                  <code>prev/next</code> pointers (<code>list_head</code>) directly inside your
+                  struct. Given a pointer <code>p</code> to that embedded link, Linux’s{' '}
+                  <code>container_of(p, type, member)</code> macro computes{' '}
+                  <code>(type *)((char *)p - offsetof(type, member))</code> to recover the enclosing
+                  struct in 1 subtract instruction. A <strong>chunked arena (slab)</strong> instead
+                  packs objects into contiguous 4 KiB arrays for fast sequential scans.
+                </p>
+              </div>
               <StateTrace
                 title="Tracing Linux container_of(ptr, struct Task, link) Pointer Recovery"
                 columns={['Pointer / Field', 'Address / Value', 'Effect']}
@@ -478,9 +523,9 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">When Intrusive Links Win</div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Operating System (<strong>OS</strong>) kernels and async runtimes embed{' '}
                       <code>list_head</code> directly inside structs so an object can join
                       multiple queues simultaneously, unlink in <code>O(1)</code> given only its own
@@ -489,11 +534,11 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Chunked Arenas Beat Per-Node Heap Lists
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       If you iterate or filter thousands of items, even intrusive lists chase
                       pointers across pages. A <strong>chunked arena / slab</strong> (fixed 4 KiB
                       arrays of items) restores sequential Central Processing Unit (<strong>CPU</strong>)
@@ -507,11 +552,27 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           notes: (
             <>
               <p>
-                In C, the Linux kernel macro <code>container_of(ptr, type, member)</code> casts{' '}
-                <code>(char *)ptr - offsetof(type, member)</code> after a compile-time type check.
-                Because <code>offsetof</code> is a compile-time constant, recovering the enclosing
-                struct adds just one immediate subtraction instruction—and if <code>link</code> and
-                hot fields sit in the same 64 B line, zero extra cache misses occur.
+                A textbook <code>std::list&lt;Task*&gt;</code> pays twice for every element: once to
+                allocate the <code>Task</code> struct itself, and a second time to allocate a tiny
+                wrapper node holding <code>prev</code>, <code>next</code>, and a pointer to the{' '}
+                <code>Task</code>. Reading one field forces two separate cache-line hops across the
+                heap.
+              </p>
+              <p>
+                Follow the three steps in the trace above to see how the Linux kernel removes that
+                wrapper completely. By placing <code>struct list_head link</code> right inside{' '}
+                <code>struct Task</code> at byte offset <code>+0x28</code> (40 bytes), one{' '}
+                <code>malloc</code> holds both the task data and its list pointers. The{' '}
+                <code>container_of</code> macro simply casts the link pointer to{' '}
+                <code>char *</code> and subtracts the compile-time constant{' '}
+                <code>offsetof(struct Task, link)</code>—one CPU <code>SUB</code> instruction and
+                zero extra memory reads.
+              </p>
+              <p>
+                Just remember the boundary: intrusive lists shine when objects jump between queues
+                in <code>O(1)</code> (like OS scheduler run queues). When your primary workload is
+                scanning thousands of items in order, reach for a <strong>chunked arena</strong> or
+                slab so neighbors share contiguous 64-byte cache lines again.
               </p>
               <Callout kind="invariant" title="Arena Bulk Lifetime vs. Per-Object Free">
                 Region/arena allocators trade individual <code>free(obj)</code> calls for bump-pointer
@@ -576,11 +637,18 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note that <code>idx &amp; 4095</code> is exact for any unsigned 64-bit index because{' '}
-              <code>4096 = 2^12</code> divides <code>2^64</code> cleanly; modulo <code>% 4096</code>{' '}
-              would only slow down the loop if compiled as signed division or non-power-of-two.
-            </p>
+            <>
+              <p>
+                Each distractor fails quickly: <code>idx &amp; 4095</code> is exact for unsigned
+                64-bit counters (ruling out a), 8-byte pointers fit easily in a 64-byte line (b),
+                and index wrapping never triggers page faults (c).
+              </p>
+              <p>
+                Offsets <code>+0</code> and <code>+8</code> share one 64-byte line. Adding{' '}
+                <code>alignas(64)</code> separates <code>head</code> and <code>tail</code> onto
+                private cache lines and stops MESI ping-pong.
+              </p>
+            </>
           ),
         },
       ],
@@ -610,33 +678,45 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           takeaway:
             'Roaring partitions 32-bit sets into 65,536-value chunks and dynamically switches at 4,096 elements (8 KiB crossover) or RLE runs—delivering SIMD speed without dense memory waste.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--border-strong)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>What is a Roaring Bitmap?</strong> A hybrid compressed set for 32-bit
+                  unsigned integers (such as user IDs or matching document IDs). A flat bitset
+                  wastes megabytes when data is sparse, while older compressed bitsets decode slowly.
+                  Roaring splits each 32-bit ID into a <strong>high 16-bit chunk key</strong>{' '}
+                  (choosing one 65,536-ID bucket) and a <strong>low 16-bit offset</strong>, storing
+                  each bucket as an <em>Array</em>, <em>Bitmap</em>, or <em>Run</em>—whichever is smallest.
+                </p>
+              </div>
               <RoaringContainerSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Why 4,096 Elements &amp; 8 KiB Is the Magic Crossover
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Each <strong>Least Significant 16 Bits (low 16)</strong> fits in{' '}
-                      <code>2 B</code> (<code>uint16_t</code>). A full <code>65,536</code>-bit
-                      bitmap costs <code>65,536 / 8 = 8,192 B</code> (8 KiB, fitting comfortably in
-                      a 32 KiB L1D cache). At <code>k = 4,096</code>,{' '}
-                      <code>4,096 × 2 B = 8,192 B</code>—exact break-even!
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Each low-16 offset fits in <code>2 B</code> (<code>uint16_t</code>). A full{' '}
+                      <code>65,536</code>-bit bitmap costs <code>65,536 / 8 = 8,192 B</code> (8 KiB,
+                      one quarter of a 32 KiB L1D cache). At <code>k = 4,096</code>,{' '}
+                      <code>4,096 × 2 B = 8,192 B</code>—the exact break-even point!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Run-Length Encoding (RLE) &amp; Hybrid Intersections
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Contiguous spans become <code>(start, len − 1)</code> pairs (<code>2 + 4r B</code>).
-                      Querying <code>A ∩ B</code> matches <strong>Most Significant 16 Bits (high 16)</strong>{' '}
-                      chunks and dispatches specialized <strong>SIMD</strong> kernels: Bitmap∩Bitmap
-                      bitwise <code>AND</code>, Array∩Bitmap bit-test, or Array∩Array galloping.
+                      Querying <code>A ∩ B</code> matches high-16 chunks and dispatches specialized{' '}
+                      <strong>SIMD</strong> kernels: Bitmap∩Bitmap bitwise <code>AND</code>,
+                      Array∩Bitmap bit-test, or Array∩Array galloping merge.
                     </p>
                   </div>
                 </Fragment>
@@ -646,23 +726,26 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           notes: (
             <>
               <p>
-                Before Roaring Bitmaps (Chambi et al., 2016), compressed bitsets such as WAH
-                (Word-Aligned Hybrid) and Concise decoded variable-length compressed words serially
-                during random access and intersections. Roaring breaks that trade-off by keeping{' '}
-                <em>uncompressed, cache-sized</em> containers inside a 2-level 16-bit hierarchy:
+                Suppose you want to track which documents out of 100 million match a search filter.
+                A flat uncompressed bitset allocates 12.5 MB even if only ten documents match. Older
+                compressed bitsets (like WAH and Concise) saved space, but forced the CPU to decode
+                variable-length bit runs serially before it could even answer a simple membership
+                check.
               </p>
-              <ul>
-                <li>
-                  <strong>Zero Decompression Overhead:</strong> An Array container supports{' '}
-                  <code>O(log k)</code> binary search directly; a Bitmap container supports{' '}
-                  <code>O(1)</code> bit check <code>(w[x &gt;&gt; 6] &gt;&gt; (x &amp; 63)) &amp; 1</code>.
-                </li>
-                <li>
-                  <strong>64-Bit Roaring64:</strong> Extends the exact design to 64-bit keys via a
-                  sorted map/ART of top-48-bit prefixes pointing to the same 16-bit Array, Bitmap,
-                  and Run containers.
-                </li>
-              </ul>
+              <p>
+                Roaring Bitmaps solve both problems with one elegant 16-bit split. Look at the
+                three container boxes in the diagram: every chunk covers 65,536 consecutive
+                integers. When a chunk has fewer than 4,096 elements, storing sorted{' '}
+                <code>uint16_t</code> offsets takes less than 8 KiB. Once a chunk reaches 4,096
+                elements, it flips to a fixed 8 KiB <strong>Bitmap Container</strong>—small enough
+                to fit comfortably inside a typical 32 KiB L1D cache.
+              </p>
+              <p>
+                When IDs arrive in long contiguous ranges (like sequential timestamps or auto-increment
+                keys), a <strong>Run Container</strong> collapses an entire interval into one
+                4-byte <code>(start, len - 1)</code> pair plus a 2-byte count header. Best of all,
+                there is zero decompression step during reads or intersections.
+              </p>
               <Callout kind="production" title="Where Roaring Runs in Production">
                 Apache Lucene, Elasticsearch, ClickHouse, Apache Pinot, Druid, DuckDB, Spark, and
                 Redis Bitmaps use Roaring Bitmaps for inverted-index posting lists and fast{' '}
@@ -691,7 +774,7 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           id: 'hardware-popcnt-tzcnt-perf-stat',
           title: 'Hardware POPCNT / TZCNT Bit-Parallelism & perf stat Diagnostics',
           subtitle:
-            'Counting 64 bits per cycle with Population Count (POPCNT), extracting set bits via Trailing Zero Count (TZCNT), and profiling L1D / LLC misses',
+            'Counting 64 bits per cycle with POPCNT, extracting set bits via TZCNT, and profiling L1D / LLC misses',
           tag: 'SOTA · Silicon & Profiling',
           fragments: 2,
           takeaway:
@@ -735,21 +818,22 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      POPCNT &amp; TZCNT + BLSR Branchless Inner Loop
+                      POPCNT, TZCNT &amp; BLSR Hardware Instructions
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>Population Count (POPCNT)</strong> counts set bits in a 64-bit word in
-                      1 cycle (or 512 bits/cycle via 512-bit Advanced Vector Extensions (AVX-512){' '}
-                      <code>VPOPCNTDQ</code>). To iterate set IDs without branching on zero bits,
-                      compute <code>bit = tzcnt(w)</code> (<strong>Trailing Zero Count</strong>)
-                      and clear it via <code>w &amp;= w - 1</code> (x86 <code>BLSR</code>).
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                      <strong>POPCNT</strong> (Population Count) counts how many <code>1</code>-bits
+                      sit inside a 64-bit word in 1 instruction (e.g., <code>0b10110 → 3</code>; up
+                      to 512 bits/cycle with AVX-512 <code>VPOPCNTDQ</code>).{' '}
+                      <strong>TZCNT</strong> (Trailing Zero Count) finds the lowest set bit’s index
+                      (<code>0b10100 → 2</code>), and <code>w &amp;= w - 1</code> (x86{' '}
+                      <strong>BLSR</strong>) clears that exact bit with zero branches on zeros.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Linux perf stat &amp; perf c2c Cache Diagnostics
                     </div>
@@ -759,18 +843,21 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
                         padding: '0.45rem',
                         background: 'var(--bg-code)',
                         borderRadius: 6,
-                        fontSize: '0.73rem',
+                        fontSize: '0.72rem',
                         overflowX: 'auto',
+                        maxWidth: '100%',
                       }}
                     >
                       <code>{`perf stat -e cycles,instructions,L1-dcache-loads,\\
   L1-dcache-load-misses,LLC-loads,LLC-load-misses ./bench
 perf c2c record -F 60000 --all-user ./bench && perf c2c report --stdio`}</code>
                     </pre>
-                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      High <strong>Level-1 Data Cache (L1D)</strong> /{' '}
-                      <strong>Last-Level Cache (LLC)</strong> misses expose pointer chasing, while{' '}
-                      <code>perf c2c</code> pinpoints false-sharing Hit-Modified (HITM) lines.
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                      <code>perf stat</code> reads hardware performance counters: high{' '}
+                      <strong>L1D</strong> or <strong>LLC</strong> (Last-Level Cache) misses per
+                      1,000 instructions (<strong>MPKI</strong>) flag pointer chasing or AoS waste.{' '}
+                      <code>perf c2c</code> finds false-sharing <strong>HITM</strong> (Hit-Modified)
+                      lines bounced between cores.
                     </p>
                   </div>
                 </Fragment>
@@ -780,24 +867,28 @@ perf c2c record -F 60000 --all-user ./bench && perf c2c report --stdio`}</code>
           notes: (
             <>
               <p>
-                Notice how <code>while (w != 0) &#123; emit(base + __builtin_ctzll(w)); w &amp;= w - 1; &#125;</code>{' '}
-                visits <em>only</em> the set <code>1</code>-bits—zero iterations are wasted
-                inspecting <code>0</code>-bits inside a sparse 64-bit word!
+                Look at the log-scale footprint chart above first. For 10,000 sorted 32-bit IDs
+                clustered across 100 chunks, Roaring takes just 21.2 KiB—nearly half the size of a
+                raw <code>uint32_t[]</code> array because each chunk shares its high 16 bits once
+                and stores only 2-byte low offsets!
               </p>
-              <ul>
-                <li>
-                  <strong>Fast Bitmap Intersection Cardinality:</strong> Computing{' '}
-                  <code>|A ∩ B|</code> on two 8 KiB Bitmap containers executes just 1,024 iterations
-                  of <code>total += __builtin_popcountll(a[i] &amp; b[i])</code> (256 iterations
-                  with AVX2 Harley-Seal / AVX-512 <code>VPOPCNTDQ</code>)—processing 65,536 element
-                  candidates in ~100–300 nanoseconds inside L1D!
-                </li>
-                <li>
-                  <strong>Using `perf stat`:</strong> Always compare{' '}
-                  <code>L1-dcache-load-misses</code> and <code>LLC-load-misses</code> normalized per
-                  1,000 instructions (MPKI) across AoS vs. SoA or linked lists vs. arenas.
-                </li>
-              </ul>
+              <p>
+                On the CPU side, two tiny hardware instructions turn bitmaps into speed demons.{' '}
+                <strong>POPCNT</strong> lets you count matching elements across two 8 KiB Bitmap
+                containers with 1,024 iterations of{' '}
+                <code>total += __builtin_popcountll(a[i] &amp; b[i])</code>—scanning 65,536
+                candidates in a few hundred nanoseconds inside L1D. To emit the actual matching
+                IDs, the loop{' '}
+                <code>while (w != 0) &#123; emit(base + __builtin_ctzll(w)); w &amp;= w - 1; &#125;</code>{' '}
+                uses <strong>TZCNT</strong> and <strong>BLSR</strong> to jump straight from one set{' '}
+                <code>1</code>-bit to the next without wasting a branch on any zero bit.
+              </p>
+              <p>
+                Finally, never guess whether a change improved cache locality—measure it with{' '}
+                <code>perf stat</code>. Normalize <code>L1-dcache-load-misses</code> and{' '}
+                <code>LLC-load-misses</code> per 1,000 instructions (<strong>MPKI</strong>) so you
+                can compare AoS versus SoA, or linked lists versus arenas, on a fair scale.
+              </p>
               <Callout kind="production" title="Don’t Misread Hardware Prefetcher Effects in perf stat">
                 In sequential SoA scans, the hardware L1/L2 stride prefetcher pulls lines ahead of
                 demand loads—keeping <code>LLC-load-misses</code> near zero even while streaming
@@ -833,13 +924,21 @@ perf c2c record -F 60000 --all-user ./bench && perf c2c report --stdio`}</code>
             'Inspecting byte-level 64 B line fills and 65,536-value chunk budgets turns abstract locality and bitmap compression rules into concrete hardware predictions.',
           visual: <CacheLineAndBitsetLab />,
           notes: (
-            <p>
-              Work through both modes at Step 0 first: commit to a prediction before revealing the
-              64-byte cache-line fills (Mode A) or exact container byte totals (Mode B). Pay special
-              attention to how <strong>AoSoA (W = 8)</strong> packs <code>x[0..7]</code> and{' '}
-              <code>y[0..7]</code> into a single 64 B line, and how <strong>Run Container</strong>{' '}
-              beats Bitmap by 455× on contiguous spans.
-            </p>
+            <>
+              <p>
+                Use this simulator to lock in both mental models from Chapter 2. Start in{' '}
+                <strong>Mode A</strong> at Step 0, pick a prediction button before hitting Next,
+                and watch which 64-byte cache lines actually light up across{' '}
+                <code>AoS</code> (8 lines at 12.5%), <code>SoA</code> (1 line at 100%), and{' '}
+                <code>AoSoA-8</code> (2 lines at 100% for both <code>x</code> and <code>y</code>).
+              </p>
+              <p>
+                Then switch to <strong>Mode B</strong> and test all three Roaring presets:{' '}
+                <em>Sparse</em> (Array wins at 256 B), <em>Dense Random</em> (Bitmap wins at
+                8,192 B), and <em>Contiguous Runs</em> (Run collapses 20,000 IDs into just 18 bytes—a
+                455× win over Bitmap).
+              </p>
+            </>
           ),
         },
         {
@@ -881,11 +980,17 @@ perf c2c record -F 60000 --all-user ./bench && perf c2c report --stdio`}</code>
             />
           ),
           notes: (
-            <p>
-              Every 16-bit Roaring container stays under <code>8,192 B</code>—a fourth of a typical
-              32 KiB L1D cache—meaning container intersections run entirely inside L1D once loaded,
-              making Roaring both space-efficient and cache-resident!
-            </p>
+            <>
+              <p>
+                Compare the three sizes: Array uses <code>2 × 5,000 = 10,000 B</code>, Bitmap uses{' '}
+                <code>8,192 B</code>, and Run uses just <code>2 + 4 × 5 = 22 B</code>. The
+                4,096-item rule separates Array from Bitmap—runs beat both!
+              </p>
+              <p>
+                Every Roaring container stays at or below 8 KiB (one fourth of a 32 KiB L1D cache),
+                keeping <code>POPCNT</code> and <code>TZCNT</code> scans hot inside L1D.
+              </p>
+            </>
           ),
         },
       ],

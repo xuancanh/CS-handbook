@@ -290,10 +290,22 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In Section 10.2.2, we connect complexity theory to 2024–2026 quantum supremacy benchmarks (RCS/XEB, Peaked
-              Circuits) and build a Staff Engineer’s triage framework for evaluating quantum speedup claims!
-            </p>
+            <>
+              <p>
+                Make sure you never conflate the two directions of complexity separation here. Statement (I) captures
+                Beals et al.’s Polynomial Method: every <MathFormula tex="T" />-query quantum circuit produces an
+                acceptance probability polynomial of degree <MathFormula tex="\le 2T" />, and Markov Brothers’ bound
+                locks in <MathFormula tex="T = \Omega(\sqrt{N})" /> for unstructured OR/search.
+              </p>
+              <p>
+                Statement (II) falls for the converse trap: Raz &amp; Tal’s Forrelation theorem proves{' '}
+                <MathFormula tex="\mathrm{BQP}^O \not\subseteq \mathrm{PH}^O" /> (quantum beats the classical Polynomial
+                Hierarchy on a structured Fourier task), <em>not</em> <MathFormula tex="\mathrm{NP} \subseteq \mathrm{BQP}" />.
+                Combined with BBBV (<MathFormula tex="\mathrm{NP}^A \not\subseteq \mathrm{BQP}^A" />), the two classes
+                are conjectured <strong>incomparable</strong>. Section 10.2.2 now connects these limits to 2024–2026
+                supremacy benchmarks (RCS/XEB, Peaked Circuits) and Staff speedup triage!
+              </p>
+            </>
           ),
           terms: ['Polynomial Method', 'Forrelation (BQP ⊄ PH)', 'BBBV Theorem'],
         },
@@ -458,11 +470,21 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              This completes the 9-chapter arc from complex amplitudes (<MathFormula tex="\mathbb{C}^2" />) and Dirac
-              algebra all the way through QFT/Shor, QSVT, QEC Surface Codes/qLDPC, QKD nonlocality, NISQ hardware, and
-              complexity-theoretic lower bounds!
-            </p>
+            <>
+              <p>
+                Walk through the three screening gates in <code>quantum_speedup_triage.py</code> above whenever a vendor
+                or research deck promises quantum advantage: Gate 1 audits dense classical input loading (QRAM &amp;
+                Tang dequantization); Gate 2 checks worst-case NP / QMA hardness boundaries; and Gate 3 computes the
+                Babbush et al. (2021) quadratic breakeven point <MathFormula tex="N \gg (\text{clock slowdown})^2" />{' '}
+                under realistic surface-code distillation speeds.
+              </p>
+              <p>
+                This completes the full <strong>10-chapter</strong> Quantum Computing arc—from complex amplitudes (
+                <MathFormula tex="\mathbb{C}^2" />) and Dirac algebra through Bloch gates, Grover, QFT/Shor, QSVT,
+                compilation &amp; ZX-Calculus, QEC Surface Codes/qLDPC, QKD nonlocality, NISQ hardware, and formal
+                complexity-theoretic lower bounds!
+              </p>
+            </>
           ),
           terms: ['Quadratic FTQC Breakeven', 'Polynomial Method'],
           references: [
@@ -484,11 +506,32 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
             'Sweep degree-2T polynomials against N in Beals et al.’s lower bound, watch 1-query Forrelation interference, probe the XEB spoofing window, and compute Babbush quadratic breakeven N.',
           visual: <QuantumComplexityLowerBoundLab />,
           notes: (
-            <p>
-              Experiment with Preset 1 (<MathFormula tex="T=3" /> vs. <MathFormula tex="T=6" /> at <MathFormula tex="N=64" />)
-              and Preset 4 (switching FTQC rate from <MathFormula tex="10^4" /> to <MathFormula tex="10^5" /> checks/sec)
-              to build ironclad intuition for both mathematical lower bounds and real hardware breakevens!
-            </p>
+            <>
+              <p>
+                Use the four interactive presets to stress-test every limit from Chapter 10:
+              </p>
+              <ul>
+                <li>
+                  <strong>Preset 1 (Polynomial Method):</strong> Compare <MathFormula tex="T = 3" /> vs.{' '}
+                  <MathFormula tex="T = 6" /> at <MathFormula tex="N = 64" /> to watch degree-<MathFormula tex="2T" />{' '}
+                  polynomial curves fight Markov’s slope ceiling.
+                </li>
+                <li>
+                  <strong>Preset 2 (Forrelation):</strong> Inspect how a single pair of queries concentrates amplitude
+                  onto <MathFormula tex="|0^n\rangle" /> whenever <MathFormula tex="g" /> correlates with the Fourier
+                  transform of <MathFormula tex="f" />.
+                </li>
+                <li>
+                  <strong>Preset 3 (RCS / XEB):</strong> Probe how noise attenuation pushes XEB fidelity toward zero
+                  and opens the classical spoofing window.
+                </li>
+                <li>
+                  <strong>Preset 4 (Quadratic Breakeven):</strong> Switch FTQC rate from <MathFormula tex="10^4" /> to{' '}
+                  <MathFormula tex="10^5" /> checks/sec to see why pure <MathFormula tex="O(\sqrt{N})" /> speedups
+                  still demand <MathFormula tex="N \gg 10^{10}\text{–}10^{12}" />!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Polynomial Method', 'Forrelation (BQP ⊄ PH)', 'Linear Cross-Entropy Benchmarking (XEB)', 'Quadratic FTQC Breakeven'],
         },
@@ -531,9 +574,23 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Congratulations on completing the full 9-chapter Quantum Computing curriculum!
-            </p>
+            <>
+              <p>
+                Notice how cleanly all three screening rules eliminate proposals (a)–(c) in seconds: even on a billion
+                items (<MathFormula tex="N = 10^9" />), a <MathFormula tex="10^6\times" /> fault-tolerant clock penalty
+                makes Grover <strong>25× slower</strong> than a classical GPU cluster; worst-case exact 3-SAT collides
+                with conjectured <MathFormula tex="\mathrm{NP} \not\subseteq \mathrm{BQP}" />; and SQL-loaded HHL hits
+                QRAM and Tang dequantization barriers. Only strongly correlated quantum chemistry (compact{' '}
+                <MathFormula tex="O(N^4)" /> Hamiltonian, <MathFormula tex="2^{100}" /> Hilbert space, DMRG warm-start)
+                survives Staff triage.
+              </p>
+              <p>
+                Congratulations on completing the full <strong>10-chapter Quantum Computing handbook</strong>! You now
+                hold an unbroken first-principles chain from <MathFormula tex="z = a + bi" /> all the way to SOTA
+                FTQC resource budgets, qLDPC architectures, lattice-surgery compilation, DI-QKD, and complexity lower
+                bounds.
+              </p>
+            </>
           ),
           terms: ['Quadratic FTQC Breakeven', 'Random Circuit Sampling (RCS)', 'Peaked Quantum Circuits'],
         },

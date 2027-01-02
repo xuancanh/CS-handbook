@@ -55,8 +55,8 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
                     Two Blind Spots Left by TLS 1.3 (Ch 6)
                   </div>
                   <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                    <li><strong>Password Exposure:</strong> Standard HTTPS login sends <code>pw</code> in JSON over TLS. A compromised server, debug logger, or rogue CDN edge captures raw <code>pw</code> (which users reuse across sites!).</li>
-                    <li><strong>Metadata Leakage:</strong> Even with encrypted payloads, TLS handshakes leak Client IP, SNI hostname, request timing, and payload sizes to network observers and target servers.</li>
+                    <li><strong>Password Exposure:</strong> Standard HTTPS login sends <code>pw</code> in JSON over TLS. A compromised server, debug logger, or rogue <strong>CDN</strong> (<em>Content Delivery Network</em>) edge captures raw <code>pw</code> (which users reuse across sites!).</li>
+                    <li><strong>Metadata Leakage:</strong> Even with encrypted payloads, TLS handshakes leak Client IP, <strong>SNI</strong> (<em>Server Name Indication</em>) hostname, request timing, and payload sizes to network observers and target servers.</li>
                   </ul>
                 </div>
 
@@ -91,11 +91,21 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the modular inverse in the toy example: <MathFormula tex="7 \times 10 = 70 = 3 \times 23 + 1 \equiv 1 \pmod{23}" />.
-                Because <MathFormula tex="32 = 2^5 \bmod 47" /> and <MathFormula tex="2^{23} \equiv 1 \pmod{47}" />, raising{' '}
-                <MathFormula tex="B = H(pw)^{r \cdot k_s}" /> to <MathFormula tex="r^{-1} \bmod 23" /> cancels{' '}
-                <MathFormula tex="r" /> cleanly in the exponent! In production, <code>RFC 9497</code> uses{' '}
-                <code>Ristretto255</code> or <code>P-256</code>.
+                <strong>Walk through the two panels above:</strong> The left red card shows why even TLS 1.3 cannot save
+                a password typed into a standard login form: TLS protects bytes <em>in transit</em>, yet terminates at
+                the server or CDN edge where raw <code>pw</code> sits exposed in RAM and logs. The right teal card shows
+                how an <strong>OPRF</strong> (<em>Oblivious Pseudorandom Function</em>) evaluates a server-keyed secret
+                on a password the server never sees, using tiny prime <MathFormula tex="p = 47" /> (subgroup order{' '}
+                <MathFormula tex="q = 23" />).
+              </p>
+              <p>
+                Trace the three steps carefully: (1) Client multiplies the exponent by a secret random blind{' '}
+                <code>r = 7</code> (whose inverse mod 23 is <code>10</code>, since{' '}
+                <MathFormula tex="7 \times 10 = 70 = 3 \times 23 + 1 \equiv 1 \pmod{23}" />), sending{' '}
+                <code>A = 28</code>. (2) Server raises <code>A</code> to its secret key <code>k_s = 11</code> and
+                returns <code>B = 36</code>. (3) Client raises <code>B</code> to <code>r⁻¹ = 10</code>, canceling{' '}
+                <code>r</code> in the exponent to land on <MathFormula tex="32^{11} \bmod 47 = 25" />! Production{' '}
+                <code>RFC 9497</code> uses <code>Ristretto255</code> or <code>P-256</code> instead of mod 47.
               </p>
             </>
           ),
@@ -174,10 +184,18 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of Balanced PAKE as &ldquo;two peers share a weak secret <MathFormula tex="pw" />&rdquo; (ideal for
-                Wi-Fi WPA3 Dragonfly or Matter device pairing), whereas Asymmetric / Augmented PAKE (<code>aPAKE</code>)
-                models client-server accounts where storing <MathFormula tex="pw" /> symmetrically on the server would
-                be catastrophic upon database exfiltration.
+                <strong>Walk through the comparison table row by row:</strong> Row 1 (<code>HTTPS + Argon2id</code>)
+                exposes the raw password inside server RAM on every login. Row 2 (<strong>Balanced PAKE</strong>,{' '}
+                <em>Password-Authenticated Key Exchange</em>) keeps <code>pw</code> off the wire—ideal when two equal
+                peers share a pairing PIN (Wi-Fi WPA3 Dragonfly or Matter smart-home setup)—but a server DB dump lets an
+                attacker impersonate the client instantly!
+              </p>
+              <p>
+                Row 3 (<strong>Augmented PAKE / aPAKE</strong>) fixes client-server logins: the server stores only a
+                one-way salted verifier, so even a full DB breach forces expensive offline guessing. Adding an{' '}
+                <strong>OPRF</strong> key <MathFormula tex="k_s" /> (as in <strong>OPAQUE</strong>) goes even further—an
+                attacker who dumps the user DB <em>without</em> stealing <MathFormula tex="k_s" /> cannot even start
+                offline cracking!
               </p>
             </>
           ),
@@ -210,7 +228,7 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
                       Bellare–Rogaway (BR) &amp; Universal Composability (UC)
                     </div>
                     <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <li><strong>Computational PPT Adversary:</strong> Operates on real bitstrings, reducing forgery/distinguishing advantage to CDH/DDH/PRF assumptions.</li>
+                      <li><strong>Computational PPT Adversary:</strong> Operates on real bitstrings, reducing forgery/distinguishing advantage to <strong>CDH/DDH</strong> (Diffie–Hellman) or <strong>PRF</strong> assumptions.</li>
                       <li><strong>BR Model:</strong> Defines <code>Send/Reveal/Corrupt/Test</code> oracles; proves session key indistinguishability.</li>
                       <li><strong>Canetti UC (<MathFormula tex="\mathcal{F}_{\text{aPAKE}}" />):</strong> Proves a real protocol is indistinguishable from an <em>Ideal Functionality</em>—guaranteeing security even when composed arbitrarily alongside TLS, OHTTP, or browser tabs!</li>
                     </ul>
@@ -230,10 +248,18 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how complementary the two worlds are: Dolev–Yao excels at catching multi-party state-machine logic
-                bugs (reflection, unknown key-share, downgrade, missing authentication checks across 10+ protocol steps),
-                whereas computational provers (<code>CryptoVerif</code>, <code>EasyCrypt</code>, hand UC proofs) bind
-                exact bit-level advantage terms like <MathFormula tex="q^2 / 2^{129} + \text{Adv}^{\text{DDH}}" />.
+                <strong>Walk through the two complementary paradigms side-by-side:</strong> The left purple card shows
+                the <strong>Dolev–Yao symbolic model</strong>—crypto primitives are idealized algebraic boxes (
+                <code>senc/sdec</code>), which lets automated tools like <code>ProVerif</code> and <code>Tamarin</code>{' '}
+                exhaustively search millions of concurrent message interleavings for logic bugs (reflection, UKS,
+                downgrades, missing auth checks).
+              </p>
+              <p>
+                The right green card shows the <strong>computational model</strong> (Bellare–Rogaway and Canetti&apos;s
+                <strong>UC</strong>), where adversaries touch real bitstrings and every security claim yields a
+                concrete advantage bound like <MathFormula tex="q^2 / 2^{129} + \text{Adv}^{\text{DDH}}" />. Neither
+                replaces the other: use symbolic provers to catch state-machine bugs fast, and UC/computational proofs
+                to guarantee exact bit-level security when protocols compose!
               </p>
             </>
           ),
@@ -279,9 +305,13 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep straight: <strong>Dolev–Yao</strong> = symbolic/algebraic black-box crypto; <strong>UC</strong> =
-                computational PPT simulation against an ideal functionality <MathFormula tex="\mathcal{F}" /> under
-                concurrent composition.
+                <strong>How to read this retrieval check:</strong> Keep two pairs strictly separated. First,
+                <strong>OPRF + aPAKE</strong> ensures the server never sees raw <code>pw</code> and prevents offline
+                precomputation unless the attacker steals <em>both</em> the database and OPRF key{' '}
+                <MathFormula tex="k_s" /> (eliminating options a and b). Second, <strong>Dolev–Yao</strong> models
+                perfect symbolic algebra (so it automates trace finding, not timing side channels), while{' '}
+                <strong>UC</strong> proves computational security under arbitrary concurrent composition with an ideal
+                functionality <MathFormula tex="\mathcal{F}" /> (making d the sole accurate answer).
               </p>
             </>
           ),
@@ -313,7 +343,7 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           tag: 'Stage 3 · OPAQUE Internals',
           fragments: 1,
           takeaway:
-            'OPAQUE combines a 2HashDH OPRF, Argon2id memory-hard stretching on the client, an authenticated encrypted credential envelope storing client sk_U and server pk_S, and a 3DH mutual AKE—in just 3 login messages.',
+            'OPAQUE combines a 2HashDH OPRF, Argon2id memory-hard stretching on the client, an authenticated encrypted credential envelope storing client sk_U and server pk_S, and a 3DH (Triple Diffie–Hellman) mutual AKE (Authenticated Key Exchange)—in just 3 login messages.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <SequenceDiagram
@@ -363,10 +393,20 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why OPAQUE piggybacks the OPRF message inside <code>KE1</code> and the 3DH key exchange inside{' '}
-                <code>KE2</code>: login finishes in <strong>1.5 round-trips (3 messages)</strong> instead of running OPRF
-                and AKE sequentially. Also note how the client needs zero persistent local key material—only its
-                memorized password <code>pw</code>—making OPAQUE work across fresh browsers and devices!
+                <strong>Walk through the 3-message OPAQUE sequence diagram top to bottom:</strong> In{' '}
+                <code>KE1</code>, the client blinds its password into <code>A = H(pw)^r</code> and attaches a fresh
+                ephemeral keypair <code>ephem_pk_C</code>. In <code>KE2</code>, the server evaluates the OPRF (
+                <code>B = A^{'{k_s}'}</code>), sends back the masked encrypted <strong>credential envelope</strong>{' '}
+                (which hides the client&apos;s long-term secret key <code>sk_U</code> and the server&apos;s public key{' '}
+                <code>pk_S</code>), runs <strong>3DH</strong> (three Diffie–Hellman combinations mixing ephemeral and
+                static keys), and proves transcript integrity with <code>server_mac</code>.
+              </p>
+              <p>
+                In <code>KE3</code>, the client unblinds <code>N = B^{'{r⁻¹}'}</code>, runs memory-hard{' '}
+                <code>Argon2id</code> locally on its own device (offloading CPU/RAM from auth servers!), decrypts the
+                envelope, verifies <code>server_mac</code>, and sends <code>client_mac</code>. Piggybacking OPRF and
+                3DH completes login in just <strong>1.5 round-trips</strong> with zero persistent keys stored on the
+                client device!
               </p>
             </>
           ),
@@ -386,7 +426,7 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           tag: 'Stage 3 · HPKE Internals',
           fragments: 2,
           takeaway:
-            'HPKE (RFC 9180) composes a KEM (DHKEM), a KDF (HKDF), and an AEAD into a deterministic key schedule that binds mode, ciphersuite, PSK, and application `info`—eliminating historic ECIES key-malleability and nonce traps.',
+            'HPKE (RFC 9180) composes a KEM (Key Encapsulation Mechanism, e.g. DHKEM), a KDF (Key Derivation Function, HKDF), and an AEAD into a deterministic key schedule that binds mode, ciphersuite, PSK (Pre-Shared Key), and application info—eliminating historic ECIES (Elliptic Curve Integrated Encryption Scheme) malleability traps.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <BitField
@@ -471,9 +511,18 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Highlight a subtle security property of HPKE <code>Auth</code> mode: it provides{' '}
-                <em>outsider authentication</em> (only <MathFormula tex="pk_S" /> or <MathFormula tex="pk_R" /> could
-                compute <MathFormula tex="\text{DH}(sk_S, pk_R)" />), which also gives <strong>deniability</strong>—Alice
+                <strong>Walk through the 4-stage HPKE BitField left to right:</strong> First, <code>DHKEM</code>{' '}
+                generates an ephemeral keypair and binds <code>enc || pkR [|| pkS]</code> directly into the shared secret{' '}
+                <code>zz</code>—closing the malleable-ciphertext flaw of ad-hoc ECIES. Second, <code>Context</code>{' '}
+                packs the mode byte, suite IDs, and hashes of <code>psk_id</code> and application <code>info</code>.
+                Third, <code>HKDF</code> expands that context into three isolated outputs: AEAD <code>key</code>,{' '}
+                <code>base_nonce</code>, and <code>exporter_secret</code>. Fourth, each message XORs a monotonic
+                64-bit counter <code>seq</code> into <code>base_nonce</code>—eliminating random-nonce collisions.
+              </p>
+              <p>
+                Note a subtle property of HPKE <code>Auth</code> mode: it provides <em>outsider authentication</em>{' '}
+                (only <MathFormula tex="pk_S" /> or <MathFormula tex="pk_R" /> could compute{' '}
+                <MathFormula tex="\text{DH}(sk_S, pk_R)" />), which also gives <strong>deniability</strong>—Alice
                 cannot prove to a third party that Bob sent the message because Alice herself could have forged it! If you
                 need third-party non-repudiation, sign with Ed25519/ML-DSA separately.
               </p>
@@ -541,10 +590,18 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why UKS is deceptively dangerous even when Eve <em>never learns the session key</em> <MathFormula tex="K" />:
-                suppose Bob is a bank server crediting deposits to whichever identity owns the authenticated channel.
-                Alice sends a signed payment request to Bob, Eve intercepts and replays/relays under Eve&apos;s UKS
-                session, and Bob credits Eve&apos;s account for Alice&apos;s deposit!
+                <strong>Walk through the 3-step Derivation above:</strong> Step 1 (<strong>Reflection</strong>) happens
+                when a symmetric challenge omits who sent it—Eve simply bounces Alice&apos;s own ciphertext back as
+                Bob&apos;s challenge. Step 2 (<strong>UKS, Unknown Key-Share</strong>) happens when Eve registers
+                Alice&apos;s public key under Eve&apos;s name: Bob unknowingly shares a key with Alice while crediting
+                it to Eve! Notice why UKS is deceptively dangerous even when Eve <em>never learns the session key</em>{' '}
+                <MathFormula tex="K" />: if Bob is a bank crediting deposits to the authenticated channel identity, Eve
+                can hijack Alice&apos;s deposit attribution!
+              </p>
+              <p>
+                Step 3 (<strong>Context Confusion</strong>) is the modern HPKE equivalent: omitting endpoint URIs from{' '}
+                <code>info</code> lets an attacker replay ciphertexts across unrelated endpoints that share one
+                receiver key <MathFormula tex="pk_R" />.
               </p>
             </>
           ),
@@ -582,8 +639,12 @@ export const pakeAndHpkeProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Note that (b) is false because DHKEM explicitly binds <code>enc || pkR</code>, and (c) is false because
-                HPKE uses a deterministic <code>base_nonce XOR seq</code> schedule rather than random per-message nonces.
+                <strong>How to read this retrieval check:</strong> Check both halves of the scenario against the HPKE
+                pipeline. Because <code>Mode Base (0x00)</code> takes no sender private key, anyone holding{' '}
+                <code>pk_R</code> can forge valid webhook payloads; and leaving <code>info</code> empty drops endpoint
+                separation so ciphertexts sealed for Service A verify cleanly on Service B! Note why (b) and (c) are
+                false: <code>DHKEM</code> explicitly binds <code>enc || pkR</code>, and HPKE uses a deterministic{' '}
+                <code>base_nonce XOR seq</code> schedule rather than random per-message nonces.
               </p>
             </>
           ),

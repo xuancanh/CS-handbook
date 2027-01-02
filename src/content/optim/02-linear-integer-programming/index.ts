@@ -9,7 +9,7 @@ export const optimModule02LinearIntegerProg: Module = {
   subtitle:
     'Standard-form Linear Programming (LP), polytope extreme points & Basic Feasible Solutions (BFS), Revised Simplex pivoting vs. polynomial Interior-Point Methods (IPM), Totally Unimodular Matrices (TUM) for exact network flow integrality, Branch-and-Bound with Dual Simplex warm-starts, Chvátal–Gomory cutting planes in cluster scheduling, and LpSimplexBranchLab.',
   prerequisites:
-    'Chapter 2 (optim-01-convexity): Affine & convex sets, halfspaces, separating hyperplanes, and Euclidean projection (building on Chapter 1 [optim-04-gradients-linesearch]). Assumes linear algebra (matrix rank, determinants, Cramer’s rule, and basis inverses).',
+    'Self-contained with inline reminders for halfspaces, convex sets, matrix rank, determinants, Cramer’s rule, and bipartite graphs. Builds conceptually on Chapter 2 (convex sets & separating hyperplanes) and Chapter 1 (gradients & line search).',
   status: 'ready',
   topics: [linearProgrammingAndSolversTopic, integerProgrammingAndSchedulingTopic],
 };

@@ -66,8 +66,8 @@ function TriangleBasisAndSawtoothSvg() {
       <text x={mapLX(0.2)} y="166" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">a=0.2</text>
       <text x={mapLX(0.5)} y="166" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">mid=0.5</text>
       <text x={mapLX(0.8)} y="166" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">b=0.8</text>
-      <text x="207" y="180" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Δ(x) = ReLU(x−a) − 2·ReLU(x−m) + ReLU(x−b)
+      <text x="207" y="180" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Δ(x) = [ReLU(x−a) − 2·ReLU(x−m) + ReLU(x−b)] / (m−a)
       </text>
 
       {/* Right: Telgarsky Sawtooth */}
@@ -231,9 +231,12 @@ export const universalApproxAndModernFfnsTopic: Topic = {
                       display
                     />
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Cybenko proved density for sigmoidal <MathFormula tex="\phi" /> using Hahn–Banach + Riesz
-                      Representation; Hornik (1991) extended it to bounded non-constant activations; Leshno et al.
-                      (1993) gave the sharp iff characterization: <strong><MathFormula tex="\phi" /> is not a polynomial</strong>!
+                      <em>Notation:</em> compact <MathFormula tex="K \subset \mathbb{R}^d" /> = closed, bounded input region;{' '}
+                      <MathFormula tex="C(K)" /> = all continuous functions on <MathFormula tex="K" />;{' '}
+                      <MathFormula tex="\sup" /> = worst-case max error; <strong>iff</strong> = if and only if. Cybenko
+                      proved density for sigmoidal <MathFormula tex="\phi" />; Hornik (1991) extended it to bounded
+                      non-constant activations; Leshno et al. (1993) proved the sharp iff rule:{' '}
+                      <strong><MathFormula tex="\phi" /> is not a polynomial</strong>.
                     </div>
                   </div>
                 </Fragment>
@@ -261,16 +264,19 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                A common misconception is that Universal Approximation requires bounded squashing functions like{' '}
-                <MathFormula tex="\sigma(z)" /> or <MathFormula tex="\tanh(z)" />. Leshno, Lin, Pinkus &amp; Schocken
-                (1993) proved that ANY continuous (in fact locally Riemann-integrable) activation works—including
-                unbounded <MathFormula tex="\text{ReLU}(z)" />—as long as it is not an algebraic polynomial.
+                Look at Panel A first to see <em>how</em> a single hidden layer actually builds arbitrary shapes. Combine just
+                three shifted ReLUs—turn on a slope of <MathFormula tex="+1" /> at <MathFormula tex="a=0.2" />, bend it down
+                with <MathFormula tex="-2" /> at the midpoint <MathFormula tex="m=0.5" />, and flatten it back to zero with{' '}
+                <MathFormula tex="+1" /> at <MathFormula tex="b=0.8" />—then divide by <MathFormula tex="m-a=0.3" />. Out pops a
+                neat triangle bump of height 1 that vanishes everywhere outside <MathFormula tex="[0.2, 0.8]" />! Place many
+                narrow bumps side by side, scale each to match your target curve&apos;s height, and their sum hugs any
+                continuous curve arbitrarily closely.
               </p>
               <p>
-                For <MathFormula tex="d > 1" />, how do 1D ridge functions <MathFormula tex="\phi(\mathbf{w}_j^T\mathbf{x}+b_j)" />{' '}
-                localize in all directions? By integrating/summing plane waves across orientations (Radon transform /
-                Fourier slice intuition), two opposed steps isolate a slab, and intersecting slabs across directions
-                creates a multi-dimensional bump.
+                That also clears up a classic myth: Universal Approximation does <em>not</em> need bounded squashing curves
+                like sigmoid or tanh. Leshno et al. (1993) proved any continuous activation—even unbounded ReLU—works <em>if
+                and only if</em> it is not an algebraic polynomial (because sums of degree-<MathFormula tex="p" />{' '}
+                polynomials stay trapped at degree <MathFormula tex="\le p" /> no matter how wide you make the layer).
               </p>
             </>
           ),
@@ -350,6 +356,10 @@ export const universalApproxAndModernFfnsTopic: Topic = {
                       tex="C_f = \int_{\mathbb{R}^d} \|\boldsymbol{\omega}\|_2 |\hat{f}(\boldsymbol{\omega})|\,d\boldsymbol{\omega} < \infty \implies \|f - f_m\|_{L^2(\mu)}^2 \le \frac{(2 C_f)^2}{m}"
                       display
                     />
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                      <strong>Barron space:</strong> functions whose high-frequency Fourier energy decays fast enough that
+                      weighted total frequency <MathFormula tex="C_f" /> stays finite.
+                    </div>
                   </div>
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
@@ -359,6 +369,11 @@ export const universalApproxAndModernFfnsTopic: Topic = {
                       tex="\text{For } f \in W^{n,\infty}([0,1]^d),\quad \text{params } P(\varepsilon) = \Omega\!\left(\varepsilon^{-d/n}\right)"
                       display
                     />
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                      <strong>Lipschitz / Sobolev:</strong> <MathFormula tex="W^{n,\infty}" /> = functions whose derivatives
+                      up to order <MathFormula tex="n" /> stay bounded (for <MathFormula tex="n=1" />, slope-bounded
+                      <strong> Lipschitz</strong> functions). <MathFormula tex="\Omega(\cdot)" /> = lower bound (&ldquo;at least&rdquo;).
+                    </div>
                   </div>
                 </div>
               </Fragment>
@@ -367,20 +382,21 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Whenever someone cites the Universal Approximation Theorem as &ldquo;proof&rdquo; that a 1-hidden-layer
-                MLP can learn anything, remind them of two crucial gaps:
+                Read the log-scale bar chart from top to bottom—every step doubles the input dimension <MathFormula tex="d" />,
+                yet worst-case required width explodes astronomically! Targeting error <MathFormula tex="\varepsilon = 0.01" />{' '}
+                means <MathFormula tex="1/\varepsilon = 100" />. For a merely Lipschitz function, covering every cell of a{' '}
+                <MathFormula tex="d" />-dimensional grid requires <MathFormula tex="100^d" /> neurons: manageable at{' '}
+                <MathFormula tex="d=2" /> (<MathFormula tex="10^4" />), painful at <MathFormula tex="d=4" /> ({' '}
+                <MathFormula tex="10^8" />), and completely impossible at <MathFormula tex="d=8" /> ({' '}
+                <MathFormula tex="10^{16}" />—more weights than all memory on Earth!).
               </p>
-              <ol>
-                <li>
-                  <strong>Parameter Explosion:</strong> Without compositional or Fourier-norm regularity (like Barron&apos;s{' '}
-                  <MathFormula tex="C_f < \infty" />), achieving accuracy <MathFormula tex="\varepsilon" /> in dimension{' '}
-                  <MathFormula tex="d" /> requires exponential parameters <MathFormula tex="\Omega(\varepsilon^{-d/n})" />.
-                </li>
-                <li>
-                  <strong>Optimization &amp; Generalization:</strong> UAT says weights <em>exist</em>; it does not say
-                  Stochastic Gradient Descent (SGD) can find them in polynomial time or generalize from finite samples!
-                </li>
-              </ol>
+              <p>
+                Now contrast the green Barron bar at the top: when a target function is smooth in the Fourier sense ({' '}
+                <MathFormula tex="C_f < \infty" />), error drops as <MathFormula tex="1/\sqrt{m}" /> with <em>no{' '}
+                <MathFormula tex="d" /> in the exponent</em>. Remember both caveats whenever someone invokes Universal
+                Approximation: it guarantees weights exist, not that the network stays small or that gradient descent will
+                find them.
+              </p>
             </>
           ),
           references: [
@@ -446,13 +462,18 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Telgarsky (COLT 2016) settled a decades-old conjecture by proving an unconditional separation between
-                deep and shallow ReLU networks. Notice the simplicity of the core lemma: if a 1D function{' '}
-                <MathFormula tex="f" /> has <MathFormula tex="r" /> affine pieces and we feed it into a function{' '}
-                <MathFormula tex="h" /> with <MathFormula tex="s" /> affine pieces, the composition{' '}
-                <MathFormula tex="h \circ f" /> has at most <MathFormula tex="r \cdot s" /> pieces. For the symmetric
-                triangle map <MathFormula tex="g" /> (<MathFormula tex="s = 2" /> pieces on <MathFormula tex="[0,1]" />),
-                this upper bound <MathFormula tex="2^L" /> is achieved tightly!
+                Recall Panel B from the opening slide of this topic—those stacked sawtooth waves visualize the exact four
+                steps of Telgarsky&apos;s (2016) proof. Step 1 builds a single triangle wave <MathFormula tex="g(x)" /> from
+                just three ReLUs that climbs from 0 to 1 and falls back to 0. Step 2 feeds that wave right back into itself:
+                every time the input goes up the left slope or down the right slope, the next layer runs through an entire
+                fresh triangle, <em>doubling</em> the peaks (<MathFormula tex="L=1 \to 2 \to 3" /> gives 1, 2, then 4 peaks)
+                and doubling the linear pieces (<MathFormula tex="2^L" />) while adding only 3 neurons per layer!
+              </p>
+              <p>
+                Steps 3 and 4 spring the trap on shallow networks. On a 1D line, each neuron in a single hidden layer creates
+                only one bend, so <MathFormula tex="m" /> neurons give at most <MathFormula tex="m+1" /> pieces. To mimic{' '}
+                <MathFormula tex="g^{(L)}" />&apos;s <MathFormula tex="2^L" /> pieces, a shallow network needs exponentially
+                many neurons—proving unconditionally that depth buys exponential compositional power.
               </p>
             </>
           ),
@@ -513,10 +534,11 @@ export const universalApproxAndModernFfnsTopic: Topic = {
                     display
                   />
                   <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                    How does the construction work? Each layer partitions <MathFormula tex="d" /> orthogonal coordinates
-                    into <MathFormula tex="\lfloor m/d \rfloor" /> folded strips and maps them back into the same{' '}
+                    <em>How it works:</em> <MathFormula tex="\Omega(\cdot)" /> means &ldquo;at least proportional to.&rdquo;
+                    Each hidden layer folds <MathFormula tex="d" /> perpendicular coordinates into{' '}
+                    <MathFormula tex="\lfloor m/d \rfloor" /> overlapping strips and maps them back onto the same{' '}
                     <MathFormula tex="[0,1]^d" /> cube, multiplying the region count by{' '}
-                    <MathFormula tex="(\lfloor m/d \rfloor)^d" /> per hidden layer!
+                    <MathFormula tex="(\lfloor m/d \rfloor)^d" /> at every added layer!
                   </div>
                 </div>
               </Fragment>
@@ -525,10 +547,18 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Important nuance (Hanin &amp; Rolnick, 2019): the <em>worst-case maximum</em> number of linear regions is
-                exponential in depth, yet at random initialization and after training, typical ReLU networks only visit
-                a tiny polynomial fraction of those regions along 1D slices—preventing wild fractal overfitting while
-                still retaining the ability to fold hierarchically where the data demands it.
+                Compare the three bars in the chart—every single architecture gets the exact same budget of 120 neurons in{' '}
+                <MathFormula tex="d = 4" /> dimensions, only rearranged from wide-and-shallow to narrow-and-deep! Putting all
+                120 neurons in one wide layer caps out around <MathFormula tex="8.5 \times 10^6" /> linear cells. Splitting
+                them into 3 layers of 40 jumps six orders of magnitude to <MathFormula tex="10^{13}" />, and stacking 10 layers
+                of 12 explodes past <MathFormula tex="10^{20}" />—over ten trillion times more potential cells for the same
+                neuron count!
+              </p>
+              <p>
+                One healthy dose of realism from Hanin and Rolnick (2019): these formulas are <em>worst-case ceilings</em>.
+                Real randomly initialized and trained networks usually occupy only a modest polynomial slice of those cells,
+                giving them smooth generalization in practice while keeping deep folding capacity on tap where the data
+                needs it.
               </p>
             </>
           ),
@@ -588,11 +618,9 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how crisp the arithmetic check is: on <MathFormula tex="\mathbb{R}" />, a single hidden layer of{' '}
-                <MathFormula tex="m" /> ReLU units has at most <MathFormula tex="m + 1" /> affine pieces (one crease per
-                neuron). Matching <MathFormula tex="2^{12} = 4,096" /> pieces requires at least{' '}
-                <MathFormula tex="m = 4,095" /> shallow units—more than <MathFormula tex="100\times" /> the parameters of
-                the 36-unit deep network!
+                Test both claims with one quick calculation each: ask whether combining degree-3 terms can ever raise a
+                polynomial&apos;s degree, and count how many linear pieces a depth-12 sawtooth creates versus a single layer
+                of 500 ReLU creases.
               </p>
             </>
           ),
@@ -667,11 +695,19 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                In deep networks prior to 2015, practitioners used Glorot/Xavier initialization (
-                <MathFormula tex="\mathrm{Var}(W) = 1/d_{\text{in}}" /> or <MathFormula tex="2/(d_{\text{in}}+d_{\text{out}})" />),
-                which was derived for <MathFormula tex="\tanh" /> where <MathFormula tex="\tanh'(0) = 1" />. On a
-                20-layer ReLU MLP, Xavier init shrinks forward activation variance by{' '}
-                <MathFormula tex="2^{-20} \approx 9.5 \times 10^{-7}" />—vanishing into FP16/BF16 underflow!
+                Watch the red bars in Panel A drop like dominoes from left to right. Before 2015, most networks used Xavier
+                initialization (<MathFormula tex="\mathrm{Var}(W) = 1/d_{\text{in}}" />), which assumed symmetric activations
+                like tanh that never discard half the signal. With ReLU, every layer zeroes out roughly half of its negative
+                pre-activations, cutting variance in half each step: 0.50 at layer 1, 0.25 at layer 2, down to just 0.03 by
+                layer 5! By layer 20, the signal shrinks by <MathFormula tex="2^{-20} \approx 10^{-6}" />, disappearing into
+                low-precision rounding noise.
+              </p>
+              <p>
+                The green horizontal line at the top shows Kaiming He&apos;s (2015) exact fix from Box 2: doubling the weight
+                variance to <MathFormula tex="2/d_{\text{in}}" /> cancels the factor of <MathFormula tex="\tfrac{1}{2}" />{' '}
+                removed by ReLU, keeping variance steady at 1.0 across depth. Even then, remember Box 1—if one oversized
+                gradient step pushes a neuron&apos;s hyperplane completely past the data cloud, both forward output and
+                backward gradient lock at zero forever.
               </p>
             </>
           ),
@@ -732,7 +768,8 @@ export const universalApproxAndModernFfnsTopic: Topic = {
                   <Callout kind="production" title="Tensor-Core Hardware Alignment (multiple_of = 256)">
                     Never set raw <MathFormula tex="\lfloor \frac{8}{3} d \rfloor" /> without rounding up to a multiple of
                     128 or 256 (e.g., <code className="mono">4096 * 8/3 = 10922 → 11008</code>): unaligned widths
-                    break Tensor Core MMA tile shapes and degrade GEMM throughput.
+                    break GPU Tensor Core tile shapes (<strong>MMA</strong> = matrix-multiply-accumulate) and slow down
+                    fast matrix multiplies (<strong>GEMM</strong>).
                   </Callout>
                 </Fragment>
               </div>
@@ -741,10 +778,21 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why bias terms disappeared in modern LLM FFNs (PaLM, LLaMA, Qwen, DeepSeek): with RMSNorm
-                stabilizing scale before the FFN, dropping biases reduces memory bandwidth and marginally improves
-                training stability—though Qwen2.5 retains biases specifically on attention QKV projections while keeping
-                biases off in SwiGLU FFNs!
+                Walk through the four derivation steps alongside Panel B of the previous slide&apos;s SwiGLU diagram. A
+                classic Transformer feed-forward layer (FFN) expands a token vector from width <MathFormula tex="d" /> up to{' '}
+                <MathFormula tex="4d" /> and projects back down to <MathFormula tex="d" />: two big matrices totaling{' '}
+                <MathFormula tex="8d^2" /> parameters. Modern LLMs like LLaMA, Qwen, and Mistral replace that with{' '}
+                <strong>SwiGLU</strong>, which splits the upward step into two parallel projections—a SiLU-activated gate{' '}
+                <MathFormula tex="W_{\text{gate}}" /> and a value branch <MathFormula tex="W_{\text{up}}" />—then multiplies
+                them element-by-element (<MathFormula tex="\odot" />) before projecting down via{' '}
+                <MathFormula tex="W_{\text{down}}" />.
+              </p>
+              <p>
+                Because three matrices cost <MathFormula tex="3 \cdot d \cdot d_{\text{ffn}}" /> parameters, Step 3 solves{' '}
+                <MathFormula tex="3 d_{\text{ffn}} = 8d" /> to get the famous <MathFormula tex="\tfrac{8}{3}d" /> rule—keeping
+                total compute and parameter count identical while adding smooth multiplicative gating! Finally, round up to a
+                multiple of 256 so GPU Tensor Core matrix tiles run at peak speed, and note that modern bias-free FFNs pair
+                with RMSNorm to save memory bandwidth.
               </p>
             </>
           ),
@@ -791,14 +839,15 @@ export const universalApproxAndModernFfnsTopic: Topic = {
                     />
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Liu et al. (2024, ICLR 2025) move learnable nonlinearities from fixed <em>nodes</em> onto{' '}
-                      <em>edges</em> via B-splines. Strong on low-dimensional PDE/symbolic scientific fitting, but
-                      spline evaluations lack Tensor-Core GEMM density compared to SwiGLU MLPs at LLM scale.
+                      <em>edges</em> via <strong>B-splines</strong> (smooth piecewise-polynomial curves). Strong on
+                      low-dimensional <strong>PDE</strong> (partial differential equation) and symbolic scientific tasks,
+                      but spline lookups lack GPU Tensor-Core matrix-multiply density compared to SwiGLU MLPs at LLM scale.
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       2. Lazy NTK vs. μP Feature Learning
                     </div>
                     <MathFormula
@@ -806,10 +855,11 @@ export const universalApproxAndModernFfnsTopic: Topic = {
                       display
                     />
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Infinite-width MLPs under standard parameterization freeze in the <strong>Neural Tangent Kernel (NTK)</strong>{' '}
-                      lazy regime (Jacot et al., 2018). <strong>Maximal Update Parameterization (μP)</strong> (Yang &amp;
-                      Hu, 2021) preserves <MathFormula tex="\Theta(1)" /> feature updates so optimal LR transfers from
-                      40M proxy models to 10B+ runs!
+                      Under standard init, infinite-width MLPs freeze in the <strong>Neural Tangent Kernel (NTK)</strong>{' '}
+                      <em>lazy regime</em> (weights barely move from init, acting like a fixed linear kernel; Jacot et al.,
+                      2018). <strong>Maximal Update Parameterization (μP)</strong> (Yang &amp; Hu, 2021) keeps feature updates{' '}
+                      <MathFormula tex="\Theta(1)" /> (constant-size as width grows) so optimal learning rate (LR) transfers
+                      from 40M proxy models to 10B+ runs!
                     </div>
                   </div>
                 </Fragment>
@@ -825,8 +875,9 @@ export const universalApproxAndModernFfnsTopic: Topic = {
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Geva et al. (EMNLP 2021) showed FFN rows act as key-value pattern detectors. Frontier 2024–2025
                       models (e.g., DeepSeek-V3, 2024) split SwiGLU FFNs into many fine-grained{' '}
-                      <strong>Mixture-of-Experts (MoE)</strong> modules with shared + routed experts, scaling capacity
-                      without proportional active FLOPs.
+                      <strong>Mixture-of-Experts (MoE)</strong> modules with shared + routed experts (<strong>Top-K</strong>{' '}
+                      = each token wakes only its <MathFormula tex="K" /> highest-scoring experts), scaling capacity without
+                      proportional active compute (FLOPs).
                     </div>
                   </div>
                 </Fragment>
@@ -844,12 +895,19 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep the distinction between <strong>lazy NTK learning</strong> and <strong>rich feature learning</strong>{' '}
-                sharp: in standard PyTorch parameterization, as width <MathFormula tex="m \to \infty" />, weights move by{' '}
-                <MathFormula tex="O(1/\sqrt{m})" />, meaning the network behaves like a fixed linear kernel machine over
-                its random initial features. Under <MathFormula tex="\mu\text{P}" />, hidden activations stay{' '}
-                <MathFormula tex="\Theta(1)" /> while learning rates scale cleanly, unlocking true feature evolution at
-                any scale.
+                These three cards map out where classic MLP theory meets modern research. Card 1 asks whether we even need
+                fixed node activations: Kolmogorov–Arnold Networks (KANs) place small learnable B-spline curves on every
+                edge, shining on compact physics and symbolic equations where interpretability matters, even though dense
+                SwiGLU matrix multiplies still dominate GPU throughput for large language models.
+              </p>
+              <p>
+                Card 2 explains a subtle scaling breakthrough: in standard PyTorch parameterization, widening a network
+                pushes it into the &ldquo;lazy&rdquo; Neural Tangent Kernel (NTK) regime where weights barely budge from
+                random initialization. Scaling the hidden learning rate down as <MathFormula tex="1/\text{width}" /> under{' '}
+                <MathFormula tex="\mu\text{P}" /> keeps hidden feature updates <MathFormula tex="\Theta(1)" />, letting you
+                tune hyperparameters cheaply on a tiny model and reuse them verbatim at billion-parameter scale. Finally,
+                Card 3 reframes Transformer FFNs as huge key-value lookup memories—and Mixture-of-Experts (MoE) activates only
+                the top-<MathFormula tex="K" /> SwiGLU experts per token to grow knowledge without matching compute cost.
               </p>
             </>
           ),
@@ -951,11 +1009,18 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                That PINN / score-matching warning catches many engineers off-guard: a ReLU MLP is piecewise linear, so
-                its Hessian <MathFormula tex="\nabla_{\mathbf{x}}^2 f(\mathbf{x})" /> is identically zero on the
-                interior of every polytope and undefined (Dirac delta) on the creases! Any objective involving input
-                curvatures (<MathFormula tex="\Delta_{\mathbf{x}} f" /> or Stein score divergence) requires{' '}
-                <MathFormula tex="C^2" /> smooth activations like SiLU or GELU.
+                Before scaling up a training run, treat the two panels above as your pre-flight checklist. On the left
+                (telemetry), three simple per-layer metrics catch almost every MLP failure early: the fraction of dead ReLU
+                neurons stuck at zero across a validation batch (over 30% early on usually means the learning rate is too
+                high or He init is missing), activation RMS drift across layers (telling you if normalization or residual
+                scaling is missing), and SwiGLU gate spikes that risk BF16 overflow.
+              </p>
+              <p>
+                On the right (architecture choice), match the building block to the problem geometry. Use SwiGLU FFNs for
+                sequences and LLMs, tree ensembles (GBDTs) for small raw tabular tables, and smooth activations like SiLU or
+                GELU whenever your loss differentiates twice with respect to inputs. As the pitfall box warns, ReLU&apos;s
+                flat linear patches make its second-derivative matrix (the <strong>Hessian</strong>) identically zero almost
+                everywhere—silently breaking Physics-Informed Neural Network (PINN) curvature terms!
               </p>
             </>
           ),
@@ -1037,10 +1102,9 @@ export const universalApproxAndModernFfnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <MathFormula tex="d_{\text{model}} = 3072" /> (e.g., 3B-class Transformers) aligns with{' '}
-                <MathFormula tex="8/3" />: <MathFormula tex="3072 / 3 = 1024" />, so{' '}
-                <MathFormula tex="8 \times 1024 = 8192" /> gives exact parameter parity AND exact power-of-two Tensor
-                Core alignment simultaneously!
+                Set up the two checks side by side: match <MathFormula tex="3 \cdot d \cdot d_{\text{ffn}}" /> against the
+                old two-matrix <MathFormula tex="8d^2" /> budget (rounding to a multiple of 256 if needed), then recall what
+                missing He&apos;s factor of 2 does to ReLU variance layer by layer.
               </p>
             </>
           ),

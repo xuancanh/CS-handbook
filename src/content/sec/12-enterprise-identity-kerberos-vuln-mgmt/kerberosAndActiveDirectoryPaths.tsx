@@ -7,6 +7,205 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function OfficeLoginOnRampSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 318"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Everyday company laptop login example: Alice signs in once at her laptop, receives a Ticket-Granting Ticket from the company ID Desk (KDC), exchanges it for separate Service Tickets to open Payroll and the Shared Printer, and maps to the three pillars of enterprise security"
+    >
+      <defs>
+        <marker id="ol-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="ol-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="302" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Everyday Example: Alice Logs Into Her Work Laptop ONCE at 9:00 AM
+      </text>
+
+      {/* Alice Laptop */}
+      <rect x="26" y="54" width="178" height="106" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="115" y="77" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+        Alice&apos;s Laptop
+      </text>
+      <text x="115" y="96" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+        alice@corp.local
+      </text>
+      <text x="115" y="116" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        Types password once.
+      </text>
+      <text x="115" y="132" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        Stores stamped passes
+      </text>
+      <text x="115" y="148" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+        (never re-sends password)
+      </text>
+
+      {/* Arrow to KDC */}
+      <line x1="204" y1="88" x2="294" y2="88" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ol-arr-acc)" />
+      <text x="249" y="80" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--accent)">
+        1. Proof of ID
+      </text>
+      <line x1="294" y1="126" x2="204" y2="126" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ol-arr-ok)" />
+      <text x="249" y="142" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+        2. TGT (day pass)
+      </text>
+
+      {/* KDC */}
+      <rect x="298" y="54" width="222" height="106" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="409" y="77" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+        Company ID Desk (KDC)
+      </text>
+      <text x="409" y="96" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--accent)">
+        AS + TGS on Domain Controller
+      </text>
+      <rect x="314" y="108" width="190" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="409" y="125" textAnchor="middle" fontSize="8.7" fill="var(--text)">
+        AS checks who Alice is (gives TGT)
+      </text>
+      <text x="409" y="140" textAnchor="middle" fontSize="8.7" fill="var(--text-secondary)">
+        TGS swaps TGT for door passes (ST)
+      </text>
+
+      {/* Arrows to Payroll & Printer */}
+      <line x1="520" y1="84" x2="604" y2="84" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ol-arr-ok)" />
+      <text x="562" y="76" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        3a. ST (Payroll)
+      </text>
+      <line x1="520" y1="132" x2="604" y2="132" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ol-arr-ok)" />
+      <text x="562" y="148" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        3b. ST (Printer)
+      </text>
+
+      {/* Payroll */}
+      <rect x="608" y="54" width="206" height="48" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="711" y="75" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--text)">
+        Payroll Web App
+      </text>
+      <text x="711" y="92" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        Opens with Payroll door pass
+      </text>
+
+      {/* Shared Printer */}
+      <rect x="608" y="112" width="206" height="48" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="711" y="133" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--text)">
+        Shared Office Printer
+      </text>
+      <text x="711" y="150" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        Opens with Printer door pass
+      </text>
+
+      {/* Divider */}
+      <line x1="26" y1="180" x2="814" y2="180" stroke="var(--border)" strokeWidth="1.2" />
+      <text x="26" y="200" fontSize="10.6" fontWeight="700" fill="var(--text)">
+        The 3 Pillars of Enterprise Security in Chapter 9
+      </text>
+
+      {/* Pillar 1 */}
+      <rect x="26" y="212" width="250" height="84" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.3" />
+      <text x="42" y="233" fontSize="10.4" fontWeight="700" fill="var(--danger)">
+        Pillar 1 · Kerberos &amp; AD (Sec 9.1)
+      </text>
+      <text x="42" y="252" fontSize="9.1" fill="var(--text)">
+        Single sign-on tickets, internal PKI
+      </text>
+      <text x="42" y="268" fontSize="9.1" fill="var(--text-secondary)">
+        certs, and keeping admin logins off
+      </text>
+      <text x="42" y="284" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--danger)">
+        regular employee laptops (Tiering)
+      </text>
+
+      {/* Pillar 2 */}
+      <rect x="295" y="212" width="250" height="84" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.3" />
+      <text x="311" y="233" fontSize="10.4" fontWeight="700" fill="var(--warn)">
+        Pillar 2 · Short-Lived Secrets (Sec 9.2)
+      </text>
+      <text x="311" y="252" fontSize="9.1" fill="var(--text)">
+        Replace forever API keys &amp; DB passwords
+      </text>
+      <text x="311" y="268" fontSize="9.1" fill="var(--text-secondary)">
+        with auto-expiring Vault leases, KMS
+      </text>
+      <text x="311" y="284" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--warn)">
+        envelope keys, Passkeys &amp; SPIFFE
+      </text>
+
+      {/* Pillar 3 */}
+      <rect x="564" y="212" width="250" height="84" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.3" />
+      <text x="580" y="233" fontSize="10.4" fontWeight="700" fill="var(--purple)">
+        Pillar 3 · Risk-Based Vuln Mgmt (9.3)
+      </text>
+      <text x="580" y="252" fontSize="9.1" fill="var(--text)">
+        Fix actively exploited bugs first using
+      </text>
+      <text x="580" y="268" fontSize="9.1" fill="var(--text-secondary)">
+        KEV + EPSS + reachability, cut attack
+      </text>
+      <text x="580" y="284" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--purple)">
+        paths (BloodHound), &amp; run SAR reviews
+      </text>
+    </svg>
+  );
+}
+
+function KerberosTicketContentsSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 168"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Concrete contents of a Kerberos Ticket-Granting Ticket (TGT) sealed with K_krbtgt versus a Service Ticket (ST) sealed with K_service"
+    >
+      <rect x="10" y="6" width="820" height="156" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" />
+
+      {/* TGT Box */}
+      <rect x="26" y="20" width="382" height="128" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
+      <text x="42" y="42" fontSize="10.4" fontWeight="700" fill="var(--danger)">
+        Inside a TGT (Issued by AS · Day Pass for KDC)
+      </text>
+      <text x="42" y="60" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        Outer plaintext: realm=CORP.LOCAL, kvno=4, exp=+10h
+      </text>
+      <rect x="42" y="70" width="350" height="64" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="54" y="88" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Sealed with K_krbtgt (AES-256) — client CANNOT read:
+      </text>
+      <text x="54" y="106" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        user=alice | session_key=K_c,tgs | flags=FORWARDABLE
+      </text>
+      <text x="54" y="122" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        PAC: SID=S-1-5-...-1104, groups=[Finance, Users]
+      </text>
+
+      {/* Service Ticket Box */}
+      <rect x="432" y="20" width="382" height="128" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="448" y="42" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        Inside a Service Ticket / ST (Issued by TGS · Door Pass)
+      </text>
+      <text x="448" y="60" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        Outer plaintext: sname=HTTP/payroll01, etype=18 (AES)
+      </text>
+      <rect x="448" y="70" width="350" height="64" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="460" y="88" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Sealed with K_service (payroll key) — verified offline:
+      </text>
+      <text x="460" y="106" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        user=alice | session_key=K_c,svc | exp=+10h
+      </text>
+      <text x="460" y="122" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        PAC copy: SID=S-1-5-...-1104, groups=[Finance, Users]
+      </text>
+    </svg>
+  );
+}
+
 function AdTieringModelSvg() {
   return (
     <svg
@@ -19,9 +218,6 @@ function AdTieringModelSvg() {
         <marker id="ad-arr-danger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
         </marker>
-        <marker id="ad-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
-        </marker>
       </defs>
 
       {/* Tier 0 */}
@@ -29,11 +225,11 @@ function AdTieringModelSvg() {
       <text x="36" y="36" fontSize="10.8" fontWeight="700" fill="var(--danger)">
         Tier 0 · Identity Control Plane (Root of Trust)
       </text>
-      <text x="36" y="54" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        Domain Controllers (KRBTGT), AD CS Enterprise CAs, Entra Connect / Okta AD Agent
+      <text x="36" y="54" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Domain Controllers (KRBTGT), AD CS Enterprise CAs, Entra/Okta Sync
       </text>
       <text x="36" y="72" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Administer ONLY from Privileged Access Workstations (PAWs) · Never logon to Tier 1/2!
+        Admin ONLY from dedicated PAWs (clean admin laptops) · Never Tier 1/2!
       </text>
 
       {/* Tier 1 */}
@@ -41,11 +237,11 @@ function AdTieringModelSvg() {
       <text x="36" y="130" fontSize="10.8" fontWeight="700" fill="var(--warn)">
         Tier 1 · Enterprise Servers &amp; Databases
       </text>
-      <text x="36" y="148" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="36" y="148" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
         App Servers, SQL Databases, CI Runners, File Shares
       </text>
       <text x="36" y="166" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Separate Tier-1 Admin accounts · Protected Users group · Zero Unconstrained Delegation
+        Separate Tier-1 Admins · Protected Users group · No Unconstrained Deleg.
       </text>
 
       {/* Tier 2 */}
@@ -53,11 +249,11 @@ function AdTieringModelSvg() {
       <text x="36" y="224" fontSize="10.8" fontWeight="700" fill="var(--accent)">
         Tier 2 · User Workstations &amp; Endpoints
       </text>
-      <text x="36" y="242" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        Laptops, Browsers, Phishing / Malware Blast Zone
+      <text x="36" y="242" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Employee Laptops, Browsers, Phishing / Malware Blast Zone
       </text>
       <text x="36" y="260" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        LAPS unique local admin passwords · Tier-2 helpdesk blocked from Tier 0 &amp; Tier 1
+        LAPS unique local admin passwords · Helpdesk blocked from Tier 0 &amp; 1
       </text>
 
       {/* Right Side Panel: Credential Leakage Rule */}
@@ -102,7 +298,7 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
   number: '9.1',
   title: 'Enterprise Identity, Kerberos 5 Ticket Cryptography, AD Tiering & PKI Traps',
   summary:
-    'Trace Kerberos 5 AS/TGS/AP ticket trust boundaries, dissect Pass-the-Ticket, Kerberoasting, Golden/Silver Tickets, Delegation, and AD CS ESC1/ESC8, and enforce Active Directory Tier-0 isolation.',
+    'Start from a plain-English office login example, trace Kerberos 5 AS/TGS/AP ticket trust boundaries, dissect Pass-the-Ticket, Kerberoasting, Golden/Silver Tickets, Delegation, and AD CS ESC1/ESC8, and enforce Active Directory Tier-0 isolation.',
   status: 'ready',
   sections: [
     {
@@ -123,63 +319,136 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'enterprise-id-onramp-office-login',
+          title: 'Start Here: One Laptop Login, Three Enterprise Security Pillars',
+          subtitle: 'Alice signs into her work laptop once to open payroll and a shared printer—introducing every core term in plain English',
+          tag: '9.1 · On-Ramp · Plain-English Primer',
+          fragments: 1,
+          takeaway:
+            'Enterprise security manages three connected jobs: proving identity safely across thousands of machines (Kerberos/AD), eliminating forever-lived secrets (Vault/KMS), and fixing real exploited bugs first (KEV/EPSS/BloodHound/SAR).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Fragment index={0}>
+                <OfficeLoginOnRampSvg />
+              </Fragment>
+
+              <Fragment index={1}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.65rem',
+                  }}
+                >
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Identity &amp; Ticket Terms (Section 9.1)</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                      <li><strong>Kerberos:</strong> Single sign-on protocol using encrypted passes instead of re-sending passwords.</li>
+                      <li><strong>KDC (Key Distribution Center):</strong> Central ID server holding user &amp; service keys (runs on AD Domain Controllers).</li>
+                      <li><strong>AS (Authentication Service):</strong> First KDC check—verifies who Alice is and hands her a <strong>TGT</strong>.</li>
+                      <li><strong>TGS (Ticket-Granting Service):</strong> Second KDC check—trades Alice&apos;s TGT for a target <strong>Service Ticket (ST)</strong>.</li>
+                      <li><strong>TGT (Ticket-Granting Ticket):</strong> Your 10-hour building day pass; only the KDC can open it.</li>
+                      <li><strong>Service Ticket (ST):</strong> A single-room door pass (e.g., Payroll only); only that server can open it.</li>
+                      <li><strong>Active Directory (AD):</strong> Microsoft&apos;s company directory storing users, computers, groups, and security rules.</li>
+                      <li><strong>NTLM:</strong> Older legacy Windows login method using password hashes (easy to relay if left enabled).</li>
+                      <li><strong>AD CS (AD Certificate Services):</strong> Internal company certificate authority that issues login/TLS certificates.</li>
+                    </ul>
+                  </div>
+
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Secrets &amp; Vuln Mgmt Terms (Sections 9.2–9.3)</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                      <li><strong>Vault / KMS:</strong> Tools that hand out temporary auto-expiring passwords (Vault) and wrap encryption keys (KMS).</li>
+                      <li><strong>CVSS:</strong> 0–10 score rating how bad a bug <em>could</em> be if exploited—ignores whether hackers actually use it.</li>
+                      <li><strong>EPSS:</strong> 0–1 probability predicting the chance a bug gets exploited in the wild within the next 30 days.</li>
+                      <li><strong>CISA KEV:</strong> Official US government list of bugs <em>already confirmed</em> as actively exploited by attackers.</li>
+                      <li><strong>BloodHound:</strong> Graph tool mapping who can log into or modify whom across AD/cloud to find hidden paths to admin.</li>
+                      <li><strong>SAR (Security Architecture Review):</strong> Design-time security check run <em>before</em> teams ship risky features or identity changes.</li>
+                    </ul>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before diving into cryptographic equations or attack names, picture an ordinary morning at work. Alice turns on her company laptop and types her password <strong>once</strong>. She does not want to re-type her password every time she opens the Payroll app, reads a shared folder, or prints a PDF—and the company definitely does not want every app server storing or receiving Alice&apos;s password.
+              </p>
+              <p>
+                Look at the top half of the diagram. Instead of sending her password to Payroll or the Printer, Alice&apos;s laptop visits the company ID Desk—called the <strong>KDC (Key Distribution Center)</strong>. Step 1: the KDC&apos;s front desk (<strong>AS</strong>, Authentication Service) verifies Alice knows her password and returns Step 2: a stamped day pass called a <strong>TGT (Ticket-Granting Ticket)</strong>. Step 3a and 3b: whenever Alice wants to open Payroll or print a page, her laptop shows that TGT to the KDC&apos;s ticket window (<strong>TGS</strong>, Ticket-Granting Service) and receives a separate room-specific <strong>Service Ticket (ST)</strong>.
+              </p>
+              <p>
+                Now look at the three colored boxes along the bottom. They map out the entire chapter: <strong>Pillar 1 (Section 9.1)</strong> secures company logins, tickets, certificates, and admin isolation inside Active Directory. <strong>Pillar 2 (Section 9.2)</strong> eliminates long-lived hardcoded passwords and API keys using Vault dynamic leases, KMS envelope encryption, Passkeys, and SPIFFE/OIDC workload identity. <strong>Pillar 3 (Section 9.3)</strong> stops teams from drowning in thousands of scanner alerts by combining CISA KEV, EPSS, reachability, BloodHound graph audits, and Security Architecture Reviews (SAR).
+              </p>
+              <p>
+                Advance to the second step on this slide to skim the plain-English glossary card. Every acronym in this chapter—from Kerberos and NTLM to AD CS, EPSS, and SAR—is defined right here so you never have to leave the page to look up jargon.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'fleet-identity-and-kerberos-5',
           title: 'Fleet Identity vs. Static Secrets & Kerberos 5 (RFC 4120) Flow',
           subtitle: 'Symmetric-key ticket brokering eliminates sending passwords to every application server',
           tag: '9.1 · Concept & Internals · Kerberos 5',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'Kerberos 5 separates authentication (AS issuing a KRBTGT-sealed TGT) from authorization (TGS issuing a service-key-sealed Service Ticket), avoiding password replay across fleet servers.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <SequenceDiagram
                   title="Kerberos 5 (RFC 4120) Three-Legged Ticket Exchange (AS -> TGS -> AP)"
                   actors={[
                     { id: 'client', label: 'Workstation', sublabel: 'Principal alice' },
                     { id: 'kdc', label: 'KDC (AS + TGS)', sublabel: 'Domain Controller' },
-                    { id: 'svc', label: 'Target Service', sublabel: 'SPN: HTTP/app01' },
+                    { id: 'svc', label: 'Target Service', sublabel: 'SPN: HTTP/payroll01' },
                   ]}
                   steps={[
                     {
                       from: 'client',
                       to: 'kdc',
-                      label: '1. AS-REQ (Pre-auth timestamp encrypted with K_alice)',
-                      detail: 'Workstation proves possession of Alice’s derived AES-256 key (never sends plaintext password over the wire).',
+                      label: '1. AS-REQ (timestamp encrypted with K_user = K_alice)',
+                      detail: 'Proves Alice knows her password-derived AES-256 key (K_user) without sending the plaintext password on the wire.',
                     },
                     {
                       from: 'kdc',
                       to: 'client',
-                      label: '2. AS-REP -> Session Key K_c,tgs + TGT = Enc(K_krbtgt, PAC + K_c,tgs)',
-                      detail: 'Key Distribution Center (KDC) returns an encrypted Ticket-Granting Ticket (TGT) sealed with KRBTGT’s secret key plus Alice’s Privilege Attribute Certificate (PAC) group SIDs.',
+                      label: '2. AS-REP -> K_c,tgs + TGT = Enc(K_krbtgt, PAC + K_c,tgs)',
+                      detail: 'KDC sends Alice session key K_c,tgs (wrapped with K_user) plus a TGT sealed with the domain master key K_krbtgt.',
                       kind: 'return',
                     },
                     {
                       from: 'client',
                       to: 'kdc',
-                      label: '3. TGS-REQ (TGT + Authenticator + target SPN HTTP/app01)',
-                      detail: 'To access app01, client presents its TGT and asks the Ticket-Granting Service (TGS) for a service-specific ticket.',
+                      label: '3. TGS-REQ (TGT + Authenticator[K_c,tgs] + SPN HTTP/payroll01)',
+                      detail: 'Client proves it owns K_c,tgs and asks the TGS window for a ticket specifically for HTTP/payroll01.',
                     },
                     {
                       from: 'kdc',
                       to: 'client',
-                      label: '4. TGS-REP -> Service Ticket = Enc(K_svc, PAC + K_c,svc)',
-                      detail: 'KDC decrypts TGT with KRBTGT, copies PAC, and seals the Service Ticket strictly with HTTP/app01’s long-term key (K_svc).',
+                      label: '4. TGS-REP -> K_c,svc + ST = Enc(K_service, PAC + K_c,svc)',
+                      detail: 'KDC opens TGT with K_krbtgt, copies Alice’s PAC groups, and seals the Service Ticket (ST) strictly with payroll01’s key (K_service).',
                       kind: 'return',
                     },
                     {
                       from: 'client',
                       to: 'svc',
-                      label: '5. AP-REQ (Service Ticket + Authenticator encrypted with K_c,svc)',
-                      detail: 'Target server decrypts the Service Ticket offline using K_svc and verifies Alice’s PAC groups—no round-trip to KDC required unless PAC validation is forced!',
+                      label: '5. AP-REQ (ST + Authenticator[K_c,svc])',
+                      detail: 'Payroll decrypts ST offline using K_service and checks Alice’s Authenticator—no KDC round-trip needed!',
                     },
                   ]}
                 />
               </Fragment>
 
               <Fragment index={1}>
+                <KerberosTicketContentsSvg />
+              </Fragment>
+
+              <Fragment index={2}>
                 <Callout kind="invariant" title="Cryptographic Trust Boundaries in Kerberos">
-                  Notice the two high-value keys in every Kerberos realm: <strong><code>K_svc</code></strong> (the target service account&apos;s password hash/AES key) protects Service Tickets for that host, whereas <strong><code>K_krbtgt</code></strong> signs <em>every</em> TGT in the entire domain. Whoever holds <code>K_krbtgt</code> can mint arbitrary identities and group SIDs offline.
+                  Notice the two high-value keys in every Kerberos realm: <strong><code>K_service</code></strong> (the target service account&apos;s AES key/hash) protects Service Tickets for that single server, whereas <strong><code>K_krbtgt</code></strong> signs <em>every</em> TGT in the entire domain. Whoever steals <code>K_krbtgt</code> can mint fake Domain Admin identities offline without touching a password.
                 </Callout>
               </Fragment>
             </div>
@@ -187,10 +456,16 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did enterprises adopt Kerberos instead of local <code>/etc/passwd</code> files or static SSH keys? Synchronizing local credentials across 50,000 hosts creates unrevocable secrets sprawl. Kerberos centralizes trust in a KDC and relies on short-lived (typically 10-hour) encrypted tickets.
+                Why did large enterprises invent Kerberos instead of keeping local passwords or static SSH keys on 50,000 servers? Copying passwords everywhere creates unrevocable sprawl: if one employee leaves, rotating secrets across thousands of machines is nearly impossible. Kerberos solves this with a single trusted KDC and short-lived (typically 10-hour) symmetric-key tickets.
               </p>
               <p>
-                However, Kerberos&apos;s offline verification property (<code>AP-REQ</code> decrypted locally by the service using <code>K_svc</code>) and backward compatibility with weak <code>RC4-HMAC</code> keys create classic offensive primitives when hygiene slips.
+                Walk through the 5 numbered arrows in the sequence diagram one by one. In <strong>Step 1 (<code>AS-REQ</code>)</strong>, Alice&apos;s laptop encrypts the current timestamp using <code>K_user</code> (a key mathematically derived from Alice&apos;s password). That proves she knows the password while never sending the password itself—and the timestamp stops attackers from replaying an old captured login message. In <strong>Step 2 (<code>AS-REP</code>)</strong>, the KDC verifies that timestamp and sends back two things: a temporary session key <code>K_c,tgs</code> (for talking to the TGS) and the <strong>TGT</strong> sealed under <code>K_krbtgt</code>.
+              </p>
+              <p>
+                In <strong>Step 3 (<code>TGS-REQ</code>)</strong>, Alice asks for a specific service by its <strong>SPN (Service Principal Name)</strong>, such as <code>HTTP/payroll01</code>, attaching her TGT and an <em>Authenticator</em> (fresh timestamp encrypted with <code>K_c,tgs</code>). In <strong>Step 4 (<code>TGS-REP</code>)</strong>, the KDC opens the TGT using <code>K_krbtgt</code>, copies Alice&apos;s group memberships (the <strong>PAC</strong>, Privilege Attribute Certificate), and seals a brand-new <strong>Service Ticket (ST)</strong> using <code>K_service</code>. Finally, in <strong>Step 5 (<code>AP-REQ</code>)</strong>, Payroll decrypts the ST <em>offline</em> with its own <code>K_service</code>—no callback to the Domain Controller required!
+              </p>
+              <p>
+                Look at the ticket-contents diagram in step 2. The key insight is what Alice&apos;s laptop <em>cannot</em> read or edit: the inner blob of the TGT is locked with <code>K_krbtgt</code>, and the inner blob of the Service Ticket is locked with <code>K_service</code>. That design is fast and clean—until an attacker steals one of those keys, forces weak encryption, or replays a cached ticket from RAM, which we trace next.
               </p>
             </>
           ),
@@ -208,54 +483,54 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
           title: 'Ticket Attacks: Pass-the-Ticket, Kerberoasting, Golden/Silver Tickets & Delegation',
           subtitle: 'How weak SPN keys, LSASS caches, and delegation flags break Kerberos invariants',
           tag: '9.1 · Internals · Ticket Exploitation',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'Every Kerberos attack targets a specific cryptographic boundary: cached tickets (PtT), weak SPN keys (Kerberoasting), stolen service keys (Silver), KRBTGT (Golden), or forwarded TGTs (Delegation).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <StateTrace
-                  title="Kerberos Exploitation Taxonomy & Cryptographic Root Cause"
+                  title="Kerberos Exploitation Taxonomy & Worked Cryptographic Root Cause"
                   columns={['Attack Primitive', 'Target Secret / Mechanism', 'Primary Engineering Defense']}
                   steps={[
                     {
                       label: 'Pass-the-Ticket (PtT)',
                       status: 'fault',
-                      summary: 'Attacker steals an active TGT or TGS from LSASS memory (Windows) or /tmp/krb5cc_* (Linux) and injects it into their session.',
+                      summary: 'Attacker steals an already-issued TGT or ST from Windows LSASS memory (or Linux /tmp/krb5cc_*) and injects it into their own session.',
                       state: {
-                        'Precondition': 'Local admin / RCE on host holding cached ticket',
-                        'Crypto Broken?': 'No — replays valid bearer session key K_c,tgs + TGT',
-                        'Defense': 'AD Tiering + Windows Credential Guard (VBS) + Protected Users',
+                        'Worked Trace': 'Dump alice.tgt + K_c,tgs from laptop RAM -> inject -> access shares as Alice',
+                        'Crypto Broken?': 'No — simply replays a valid bearer ticket + session key',
+                        'Defense': 'AD Tiering + Credential Guard (VBS isolates LSASS) + Protected Users',
                       },
                     },
                     {
                       label: 'Kerberoasting',
                       status: 'fault',
-                      summary: 'Any domain user requests TGS-REP for any Service Principal Name (SPN) and cracks Enc(K_svc, ...) offline.',
+                      summary: 'Any low-privilege domain user requests a TGS-REP for any SPN (e.g., MSSQLSvc/db01) and cracks Enc(K_service, ...) offline.',
                       state: {
-                        'Precondition': 'User account with SPN set + weak password or RC4 (etype 23)',
-                        'Crypto Broken?': 'Offline brute-force of K_svc with zero DC login failures',
-                        'Defense': 'Use gMSA (240-byte random keys) + disable RC4; enforce AES-256',
+                        'Worked Trace': 'Ask KDC for MSSQLSvc/db01 ticket -> RC4 etype 23 -> crack "Summer2024!" offline',
+                        'Crypto Broken?': 'Offline brute-force of weak K_service with ZERO lockout alerts on DC',
+                        'Defense': 'Migrate to gMSA (240-byte auto-rotated random keys) + disable RC4; AES-256 only',
                       },
                     },
                     {
                       label: 'Silver vs. Golden Ticket',
                       status: 'fault',
-                      summary: 'Stolen K_svc mints forged TGS for one host (Silver); stolen K_krbtgt mints forged TGT for any Domain Admin (Golden).',
+                      summary: 'Stolen K_service forges a Service Ticket (Silver, 1 host); stolen K_krbtgt forges a TGT (Golden, entire domain as fake Admin).',
                       state: {
-                        'Scope & Stealth': 'Silver: skips TGS-REQ on KDC | Golden: total domain persistence',
-                        'PAC Check': 'Silver caught if KDC PAC validation is enabled; Golden signs PAC!',
-                        'Defense': 'Rotate KRBTGT TWICE (>10h apart) for Golden; rotate svc key for Silver',
+                        'Worked Trace': 'Silver: mint ST for CIFS/files01 offline | Golden: mint TGT with DA SID 512',
+                        'Detection': 'Silver skips TGS-REQ (PAC validation catches it); Golden signs its own PAC',
+                        'Defense': 'Silver: rotate svc key | Golden: rotate KRBTGT TWICE (>10h apart)',
                       },
                     },
                     {
                       label: 'Delegation Abuse',
                       status: 'fault',
-                      summary: 'Unconstrained Delegation caches caller TGTs in server memory; Constrained/RBCD S4U2Proxy allows impersonation if misconfigured.',
+                      summary: 'Abuses AD settings that let a server act on behalf of a connecting user (often chained with PrinterBug/PetitPotam coercion).',
                       state: {
-                        'Blast Radius': 'Coerce DC computer account (PrinterBug/PetitPotam) -> DC TGT!',
-                        'Root Cause': 'TRUSTED_FOR_DELEGATION or writable msDS-AllowedToActOnBehalfOfOtherIdentity',
-                        'Defense': 'Ban Unconstrained Delegation; audit S4U2Proxy & RBCD ACLs',
+                        'Worked Trace': 'Coerce DC to auth to compromised host -> steal DC TGT -> DCSync all hashes',
+                        'Root Cause': 'Unconstrained flag OR writable KCD / RBCD delegation ACLs',
+                        'Defense': 'Ban Unconstrained Delegation; audit S4U2Proxy & RBCD write ACLs',
                       },
                     },
                   ]}
@@ -263,8 +538,37 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
               </Fragment>
 
               <Fragment index={1}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.65rem',
+                  }}
+                >
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Delegation Flavors: Unconstrained vs. Constrained vs. RBCD</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                      <li><strong>Unconstrained Delegation:</strong> KDC drops the caller&apos;s full <code>TGT</code> into the server&apos;s RAM so it can impersonate that user <em>anywhere</em>. Compromise the server = steal every visitor&apos;s TGT!</li>
+                      <li><strong>Constrained Delegation (KCD / S4U2Proxy):</strong> Restricts a service to impersonate users <em>only</em> to an explicit allowlist of target SPNs (safer, but still dangerous if it lists Domain Controllers).</li>
+                      <li><strong>RBCD (Resource-Based Constrained Delegation):</strong> Flips control to the target server&apos;s own <code>msDS-AllowedToActOnBehalfOfOtherIdentity</code> ACL. If an attacker can edit that ACL, they grant themselves impersonation rights onto that server!</li>
+                    </ul>
+                  </div>
+
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Worked Trace: Double KRBTGT Rotation</div>
+                    <ol style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                      <li><strong>Before breach fix:</strong> AD trusts <code>kvno N</code> (stolen!) and <code>N-1</code>.</li>
+                      <li><strong>Rotation #1:</strong> AD mints <code>kvno N+1</code>, keeps stolen <code>N</code> as previous key so active tickets don&apos;t instantly break.</li>
+                      <li><strong>Wait &gt;10–24h:</strong> Replication finishes and old legitimate tickets age out.</li>
+                      <li><strong>Rotation #2:</strong> AD mints <code>kvno N+2</code> and moves <code>N+1</code> to previous—<strong>evicting stolen key <code>N</code> forever!</strong></li>
+                    </ol>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
                 <Callout kind="pitfall" title="Why KRBTGT Must Be Rotated TWICE After Compromise">
-                  Active Directory keeps both the current and <strong>previous</strong> <code>KRBTGT</code> key version (`kvno N` and `kvno N-1`) so in-flight TGTs do not instantly break across replicating Domain Controllers. Rotating <code>KRBTGT</code> once leaves the attacker-known key still valid in <code>N-1</code>; you must rotate once, wait for full AD replication plus max TGT lifetime (~10–24h), and rotate a <strong>second time</strong> to purge the compromised key completely.
+                  Active Directory always keeps both the current and <strong>previous</strong> <code>KRBTGT</code> key version (<code>kvno N</code> and <code>kvno N-1</code>) so in-flight TGTs do not instantly break across replicating Domain Controllers. Rotating <code>KRBTGT</code> only once leaves the attacker-known key still accepted in slot <code>N-1</code>—meaning their forged Golden Tickets keep working!
                 </Callout>
               </Fragment>
             </div>
@@ -272,7 +576,16 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also the <strong>Protected Users</strong> security group in Active Directory: members cannot use NTLM, DES, or RC4, cannot delegate via Unconstrained or Constrained Delegation, and have TGT lifetimes capped at 4 hours—dramatically shrinking Pass-the-Ticket and Kerberoasting exposure for Tier-0/Tier-1 operators.
+                Now that you know which two keys lock every Kerberos ticket (<code>K_krbtgt</code> and <code>K_service</code>), every classic Active Directory attack becomes easy to remember—each one targets one specific weak link. Walk through the four rows of the table above in order.
+              </p>
+              <p>
+                <strong>Row 1 (Pass-the-Ticket):</strong> No cryptography is broken at all! Because Alice&apos;s laptop caches her active TGT and session key in Windows <code>LSASS</code> memory (or <code>/tmp/krb5cc_*</code> on Linux), malware with local admin privileges simply copies that ticket out and pastes it into the attacker&apos;s session. <strong>Row 2 (Kerberoasting):</strong> Any normal domain account is allowed to ask the KDC for a Service Ticket for any SPN (Service Principal Name, such as a SQL database). If the service account uses a human-chosen password and permits legacy <code>RC4-HMAC</code> (etype 23), the attacker saves the ticket and runs offline password-guessing tools at millions of guesses per second with zero failed-login alerts.
+              </p>
+              <p>
+                <strong>Row 3 (Silver vs. Golden Ticket):</strong> If an attacker actually steals <code>K_service</code>, they can mint a <em>Silver Ticket</em> offline for that single server—skipping the KDC&apos;s TGS step entirely. If they steal <code>K_krbtgt</code>, they can mint a <em>Golden Ticket</em> claiming to be in Domain Admins (SID 512) and authenticate anywhere in the domain. <strong>Row 4 (Delegation Abuse):</strong> Review the comparison card in step 2. <em>Unconstrained Delegation</em> is the worst offender because it literally copies connecting users&apos; full TGTs into the server&apos;s memory. <em>Constrained Delegation (KCD)</em> limits the server to an allowlist of SPNs, while <em>Resource-Based Constrained Delegation (RBCD)</em> lets the target server specify which account may impersonate users to it—creating a sneaky ACL privilege-escalation bug if low-privileged users can write that attribute.
+              </p>
+              <p>
+                Finally, look at the 4-step double <code>KRBTGT</code> rotation trace. Because Active Directory keeps the last two key versions alive for smooth replication across Domain Controllers, a single reset leaves the attacker&apos;s stolen key valid in the backup slot. Waiting past max TGT lifetime (typically 10–24 hours) and rotating a second time permanently pushes the compromised key out of memory. Also enable the <strong>Protected Users</strong> AD security group for admins: it bans NTLM/DES/RC4, blocks delegation, and caps TGT lifetime at 4 hours.
               </p>
             </>
           ),
@@ -286,7 +599,7 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
           takeaway:
             'AD CS templates permitting enrollee-supplied SANs (ESC1) or HTTP NTLM relay (ESC8) mint Domain Admin certificates via PKINIT—making AD CS a Tier-0 asset requiring strict Tiering isolation.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <AdTieringModelSvg />
               </Fragment>
@@ -300,16 +613,28 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
                   }}
                 >
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">AD CS ESC1 (SAN Forgery)</div>
-                    <p style={{ fontSize: '0.8rem', margin: 0, color: 'var(--text-secondary)' }}>
-                      When a certificate template enables <code>CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT</code>, grants enrollment to Domain Users, and allows the <code>Client Authentication</code> EKU without Manager Approval, any user requests a cert with <code>SAN=Administrator</code> and presents it to Kerberos <code>PKINIT</code> to obtain a Domain Admin TGT!
+                    <div className="panel-box-title">AD CS ESC1 (SAN Forgery Trace)</div>
+                    <p style={{ fontSize: '0.78rem', margin: '0 0 0.35rem', color: 'var(--text-secondary)' }}>
+                      <strong>What breaks:</strong> A certificate template enables <code>CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT</code>, allows <code>Client Authentication</code> EKU, and grants Domain Users enrollment with no Manager Approval.
+                    </p>
+                    <p style={{ fontSize: '0.78rem', margin: 0, color: 'var(--text)' }}>
+                      <strong>Trace:</strong> 1. Low-priv Alice submits CSR with <code>SAN=Administrator</code> → 2. CA signs it without checking → 3. Alice sends cert via Kerberos <code>PKINIT</code> (certificate-based login) → 4. KDC hands Alice a <strong>Domain Admin TGT!</strong>
+                    </p>
+                    <p style={{ fontSize: '0.75rem', margin: '0.35rem 0 0', color: 'var(--ok)' }}>
+                      <strong>Fix:</strong> Bind SAN strictly to AD UPN, require Manager Approval, restrict ACLs.
                     </p>
                   </div>
 
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">AD CS ESC8 (HTTP NTLM Relay)</div>
-                    <p style={{ fontSize: '0.8rem', margin: 0, color: 'var(--text-secondary)' }}>
-                      Default AD CS Web Enrollment (<code>/certsrv/</code>) accepts NTLM over HTTP without Extended Protection for Authentication (<strong>EPA</strong>). Coercing a Domain Controller to authenticate over SMB/HTTP lets an attacker relay that NTLM auth to <code>/certsrv/</code> and enroll a DC machine certificate for instant DCSync!
+                    <div className="panel-box-title">AD CS ESC8 (NTLM Relay Trace)</div>
+                    <p style={{ fontSize: '0.78rem', margin: '0 0 0.35rem', color: 'var(--text-secondary)' }}>
+                      <strong>What breaks:</strong> AD CS Web Enrollment (<code>/certsrv/</code>) accepts legacy <code>NTLM</code> over HTTP without <strong>EPA</strong> (Extended Protection for Authentication, which binds auth to the TLS tunnel).
+                    </p>
+                    <p style={{ fontSize: '0.78rem', margin: 0, color: 'var(--text)' }}>
+                      <strong>Trace:</strong> 1. Attacker coerces Domain Controller (e.g., PetitPotam) to auth → 2. Relays DC&apos;s NTLM handshake to <code>/certsrv/</code> → 3. Enrolls a <strong>DC machine certificate</strong> → 4. Runs <strong>DCSync</strong> to dump every password hash!
+                    </p>
+                    <p style={{ fontSize: '0.75rem', margin: '0.35rem 0 0', color: 'var(--ok)' }}>
+                      <strong>Fix:</strong> Disable HTTP Web Enrollment or enforce HTTPS + EPA + disable NTLM.
                     </p>
                   </div>
                 </div>
@@ -319,10 +644,13 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
           notes: (
             <>
               <p>
-                SpecterOps&apos;s 2021 <em>Certified Pre-Owned</em> research showed that Enterprise Certificate Authorities had silently become the fastest path to Domain Admin because defenders protected Domain Controllers while leaving PKI templates and Web Enrollment servers unhardened.
+                Many companies spend millions protecting passwords and Domain Controllers while overlooking two quieter highways straight to Domain Admin: <strong>flat admin logons</strong> and <strong>internal PKI (AD CS)</strong>.
               </p>
               <p>
-                Modern AD hardening treats Domain Controllers, AD CS, Identity Sync agents (Entra Connect / Okta), and Privileged Access Management (PAM) vaults uniformly as <strong>Tier 0</strong>, enforcing GPO logon restrictions so Tier-0 credentials never touch Tier-1 servers or Tier-2 laptops.
+                Start with the three-layer <strong>Active Directory Tiering</strong> diagram above. <strong>Tier 0</strong> is the root of trust: Domain Controllers (holding <code>KRBTGT</code>), AD CS Enterprise Certificate Authorities, and cloud identity sync servers (like Entra Connect or Okta AD Agents). <strong>Tier 1</strong> holds enterprise servers and databases. <strong>Tier 2</strong> holds everyday employee laptops where phishing links and malware first land. Now read the right-hand panel: if a Tier-0 admin uses their Domain Admin account to RDP into a Tier-2 laptop to fix a printer, their TGT or NTLM hash sits in that laptop&apos;s <code>LSASS</code> memory. Malware dumps it and immediately owns the entire company. GPO rules enforce the golden rule: Tier-0 admins log in <em>only</em> from hardened Privileged Access Workstations (<strong>PAWs</strong>) and are strictly blocked from logging onto Tier-1 or Tier-2 machines. Meanwhile, <strong>LAPS</strong> gives every laptop a unique local admin password so compromising one laptop doesn&apos;t unlock the whole floor.
+              </p>
+              <p>
+                Now reveal step 2 to trace the two most famous AD CS misconfigurations from SpecterOps&apos;s <em>Certified Pre-Owned</em> research. Remember: Kerberos accepts X.509 certificates as proof of identity via <strong>PKINIT</strong>. In <strong>ESC1</strong>, a careless template lets the requester type any <strong>SAN (Subject Alternative Name)</strong>—like <code>Administrator</code>—into a certificate request used for <code>Client Authentication</code> (controlled by the template&apos;s Extended Key Usage, or <strong>EKU</strong>). The CA signs the fake identity, and the KDC trades it for a Domain Admin TGT. In <strong>ESC8</strong>, an attacker tricks a Domain Controller into authenticating over NTLM, relays that handshake to AD CS&apos;s unencrypted <code>/certsrv/</code> web page (lacking <strong>EPA</strong> TLS channel binding), receives a certificate impersonating the Domain Controller, and performs <strong>DCSync</strong>—asking AD to replicate every user&apos;s password hash straight to the attacker.
               </p>
             </>
           ),
@@ -368,9 +696,14 @@ export const kerberosAndActiveDirectoryPathsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Mitigate Issue 1 by migrating service accounts to <code>gMSA</code> + AES-256 only, and mitigate Issue 2 by disabling <code>ENROLLEE_SUPPLIES_SUBJECT</code> (binding SAN to the caller&apos;s AD UPN) and requiring Manager Approval / strict Tier-0 template ACLs.
-            </p>
+            <>
+              <p>
+                Match each clue directly to the cryptographic boundary it weakens. Clue (1) describes a user account with an SPN allowing legacy <code>RC4-HMAC</code> (etype 23). Any authenticated user can request a <code>TGS-REP</code> for that SPN and crack the weak password hash offline—that is the exact definition of <strong>Kerberoasting</strong>. Clue (2) describes a Client Authentication certificate template letting regular Domain Users supply their own Subject Alternative Name with no approval gate—that is <strong>AD CS ESC1</strong>, enabling arbitrary impersonation (such as <code>SAN=Administrator</code>) through Kerberos <code>PKINIT</code>.
+              </p>
+              <p>
+                Why are the other options wrong? <strong>Option (b)</strong> requires stealing <code>K_krbtgt</code> (Golden Ticket) and exploiting an HTTP NTLM Web Enrollment endpoint without EPA (ESC8)—neither appears in the prompt. <strong>Option (c)</strong> requires stealing cached tickets from <code>LSASS</code> memory or finding a server marked <code>TRUSTED_FOR_DELEGATION</code>. <strong>Option (d)</strong> assumes an already-stolen service key (Silver Ticket) plus unrelated DNS spoofing. To fix Issue 1, move the monitoring account to a <code>gMSA</code> with AES-256 only; to fix Issue 2, disable <code>CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT</code> so the CA derives SAN strictly from AD, and enforce Manager Approval and tight Tier-0 template ACLs.
+              </p>
+            </>
           ),
         },
       ],

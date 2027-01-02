@@ -956,7 +956,7 @@ function DfsStageSvg({ step }: { step: number }) {
                 markerEnd={marker}
               />
               {revealed && (
-                <rect x="304" y="10" width="72" height="18" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+                <rect x="294" y="10" width="92" height="18" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
               )}
               {revealed && (
                 <text x="340" y="22" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
@@ -1006,7 +1006,7 @@ function DfsStageSvg({ step }: { step: number }) {
             />
             {revealed && edge.kind === 'cross' && (
               <>
-                <rect x="398" y="196" width="80" height="18" rx="4" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+                <rect x="388" y="196" width="100" height="18" rx="4" fill="var(--purple-soft)" stroke="var(--purple-border)" />
                 <text x="438" y="208" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
                   CROSS (C→E)
                 </text>
@@ -1165,7 +1165,7 @@ function TarjanStageSvg({ step, mode }: { step: number; mode: TarjanMode }) {
             />
             {isBridgeAlert && (
               <>
-                <rect x="292" y="122" width="106" height="20" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
+                <rect x="278" y="122" width="134" height="20" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
                 <text x="345" y="136" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
                   BRIDGE (low 3 &gt; 2)
                 </text>
@@ -1173,7 +1173,7 @@ function TarjanStageSvg({ step, mode }: { step: number; mode: TarjanMode }) {
             )}
             {mode === 'scc' && edge.isBridge && (
               <>
-                <rect x="304" y="122" width="82" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+                <rect x="296" y="122" width="98" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
                 <text x="345" y="134" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   DAG edge 2→3
                 </text>

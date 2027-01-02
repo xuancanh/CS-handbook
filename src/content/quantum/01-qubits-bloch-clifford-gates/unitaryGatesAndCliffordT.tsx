@@ -940,10 +940,15 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice Option C’s subtle trap: even though <code>T</code> is diagonal in the computational{' '}
-                <MathFormula tex="Z" />-basis, when sandwiched between Hadamard gates (<code>H T H</code>) it does not
-                commute with <MathFormula tex="Z" /> or <MathFormula tex="X" /> and splits Pauli stabilizer operators
-                into linear combinations!
+                Look closely at Option C’s subtle trap: even though the <MathFormula tex="T" /> gate matrix{' '}
+                <code>diag(1, e^(iπ/4))</code> is diagonal in the computational <MathFormula tex="Z" />-basis, sandwiching
+                it between Hadamard gates (<code>H T H</code>) rotates around the orthogonal <MathFormula tex="X" />-axis
+                and splits single Pauli stabilizer terms into linear combinations (<MathFormula tex="TXT^\dagger = (X+Y)/\sqrt{2}" />).
+              </p>
+              <p>
+                That branching is why replacing just 40 <code>S</code> gates with 40 <code>T</code> gates breaks the
+                polynomial <MathFormula tex="O(n^2)" /> Gottesman–Knill stabilizer tableau simulation while simultaneously
+                unlocking dense universal quantum computation over <MathFormula tex="\mathrm{SU}(2)" />.
               </p>
             </>
           ),

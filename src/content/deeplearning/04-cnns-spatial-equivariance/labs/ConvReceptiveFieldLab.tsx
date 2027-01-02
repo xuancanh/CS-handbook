@@ -398,7 +398,7 @@ export function ConvReceptiveFieldLab() {
                     <strong>Actual Physics:</strong>
                   )}{' '}
                   Because each pixel's influence equals the number of paths reaching it (an L-fold convolution), the ERF decays as a Gaussian with{' '}
-                  <span className="mono">σ = √(L·Var_k)</span>: only{' '}
+                  <span className="mono">σ = √(L·Var<sub>k</sub>)</span>: only{' '}
                   <strong className="mono">{erfData.erf95Width}×{erfData.erf95Width}</strong> of the{' '}
                   <strong className="mono">{erfData.trfWidth}×{erfData.trfWidth}</strong> TRF holds 95% of the gradient!
                 </span>
@@ -697,12 +697,16 @@ export function ConvReceptiveFieldLab() {
               >
                 <rect x="10" y="8" width="800" height="234" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
                 <text x="26" y="28" fontSize="9.5" fontWeight="700" fill="var(--text)">
-                  Shift Consistency Test: Input x vs. Shifted Input T_{shiftPx}(x) → Downsampled Output (N=16 → 8)
+                  Shift Consistency Test: Input x vs. Shifted Input T
+                  <tspan baselineShift="sub" fontSize="7">{shiftPx}</tspan>
+                  (x) → Downsampled Output (N=16 → 8)
                 </text>
 
                 {/* Top row: Input 16 bins (Base vs Shifted) */}
                 <text x="26" y="50" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                  Input Signal (N=16): Teal = Original x, Purple outline = Shifted T_{shiftPx}(x)
+                  Input Signal (N=16): Teal = Original x, Purple = Shifted T
+                  <tspan baselineShift="sub" fontSize="6.4">{shiftPx}</tspan>
+                  (x)
                 </text>
                 {blurStats.baseSignal.map((v, i) => {
                   const bx = 30 + i * 47.5;

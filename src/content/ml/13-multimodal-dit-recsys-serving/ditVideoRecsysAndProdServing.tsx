@@ -32,8 +32,8 @@ function DitSequenceParallelSvg() {
         GPU0..3 hold S/4 tokens, ALL H heads
       </text>
 
-      <rect x="46" y="96" width="188" height="24" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.2" />
-      <text x="140" y="111" textAnchor="middle" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="28" y="96" width="224" height="24" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.2" />
+      <text x="140" y="111" textAnchor="middle" fontSize="7.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         All-to-All (Q,K,V) ↔ All-to-All (Out)
       </text>
 
@@ -60,8 +60,8 @@ function DitSequenceParallelSvg() {
         Local Q_i attends to local K_i, V_i
       </text>
 
-      <rect x="316" y="96" width="188" height="24" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.2" />
-      <text x="410" y="111" textAnchor="middle" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+      <rect x="298" y="96" width="224" height="24" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.2" />
+      <text x="410" y="111" textAnchor="middle" fontSize="7.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         Async P2P Send/Recv K,V Ring (N-1 hops)
       </text>
 
@@ -88,8 +88,8 @@ function DitSequenceParallelSvg() {
         Compute step t using K,V from step t+1!
       </text>
 
-      <rect x="586" y="96" width="188" height="24" rx="4" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.2" />
-      <text x="680" y="111" textAnchor="middle" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="568" y="96" width="224" height="24" rx="4" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.2" />
+      <text x="680" y="111" textAnchor="middle" fontSize="7.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         AllGather(K_t, V_t) hidden behind compute
       </text>
 
@@ -209,7 +209,7 @@ function DlrmAllToAllArchitectureSvg() {
             x="674"
             y={75 + r * 34}
             textAnchor="middle"
-            fontSize="7.6"
+            fontSize="7.0"
             fontFamily="var(--font-mono)"
             fill="var(--text-secondary)"
           >
@@ -278,13 +278,42 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
             'Batching conditional and unconditional CFG branches doubles Tensor Core efficiency per denoising step, while spatial/temporal 3D VAE tiling prevents late-stage 40+ GiB activation OOM cliffs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
+              <div
+                style={{
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: '8px',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.48,
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Setup:</strong>{' '}
+                A <strong>Diffusion / Flow Matching</strong> model starts from random Gaussian noise inside a compressed <strong>latent space</strong> (much smaller than raw RGB pixels) and runs <MathFormula tex="T" /> iterative <strong>denoising steps</strong>. At each step <MathFormula tex="t" />, the DiT outputs a predicted velocity <MathFormula tex="v_\theta" /> showing how to move the noisy latent <MathFormula tex="x_t" /> toward a clean video/image. Only at the very end does a <strong>3D VAE</strong> (Variational Autoencoder compressing both space and time) expand that latent back into RGB video pixels.
+              </div>
+
               <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
                 <div className="panel-box-title">Classifier-Free Guidance (CFG) &amp; 2× Batching Fusion</div>
                 <div style={{ fontSize: '0.84rem', marginBottom: '0.35rem' }}>
                   <MathFormula tex="\hat{v}_\theta(x_t, c) = v_\theta(x_t, \varnothing) + w \cdot \bigl(v_\theta(x_t, c) - v_\theta(x_t, \varnothing)\bigr)" />
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  Every denoising step <MathFormula tex="t" /> evaluates the DiT twice: once with text condition <MathFormula tex="c" /> and once with null prompt <MathFormula tex="\varnothing" />. Concatenating them along batch dim (<code>[2, S, d]</code>) streams weights from HBM <strong>once instead of twice</strong>, saturating Tensor Cores cleanly! (Note: Flow Matching models using CFG-distillation like Flux-schnell fuse <MathFormula tex="w" /> into a single pass.)
+                  Every denoising step <MathFormula tex="t" /> evaluates the DiT twice: once with text condition <MathFormula tex="c" /> and once with null prompt <MathFormula tex="\varnothing" />. Concatenating them along batch dim (<code>[2, S, d]</code>) streams weights from HBM <strong>once instead of twice</strong>, saturating Tensor Cores cleanly! (Flow Matching models using CFG-distillation like Flux-schnell fuse <MathFormula tex="w" /> into one pass.)
+                </div>
+                <div
+                  style={{
+                    marginTop: '0.42rem',
+                    padding: '0.36rem 0.6rem',
+                    borderRadius: '6px',
+                    background: 'var(--accent-soft)',
+                    border: '1px solid var(--accent-border)',
+                    fontSize: '0.77rem',
+                    fontFamily: 'var(--font-mono)',
+                    color: 'var(--text)',
+                  }}
+                >
+                  Worked CFG trace: v_∅ = 1.0, v_c = 2.5, w = 3.0 &rarr; v̂ = 1.0 + 3.0(2.5 &minus; 1.0) = 1.0 + 4.5 = <strong>5.5</strong> (extrapolates past v_c toward prompt c!)
                 </div>
               </div>
 
@@ -295,7 +324,17 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
                       The 3D VAE Activation Memory Cliff
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      During 50 DiT steps, a 720p×49f video sits compressed as a tiny <code>[16, 13, 90, 160]</code> latent (<code>~32K</code> tokens, <code>&lt;6 GiB</code> activations). At step 0, the <strong>3D Causal ConvNet VAE Decoder</strong> upsamples <code>4×</code> in time and <code>8×8</code> in space into <code>[49, 720, 1280, 128ch]</code> — spiking activation VRAM to <strong><code>42.6 GiB</code></strong> and crashing 40–48 GB GPUs!
+                      During 50 DiT steps, a 720p×49f video sits compressed as a tiny <code>[16, 13, 90, 160]</code> latent (<code>~32K</code> tokens, <code>&lt;6 GiB</code> activations). At step 0, the <strong>3D Causal ConvNet VAE Decoder</strong> upsamples <code>4×</code> in time and <code>8×8</code> in space into <code>[49, 720, 1280, 128ch]</code>:
+                      <div
+                        style={{
+                          marginTop: '0.32rem',
+                          fontSize: '0.74rem',
+                          fontFamily: 'var(--font-mono)',
+                          color: 'var(--danger)',
+                        }}
+                      >
+                        1 buffer: 49×720×1280×128 × 2 B (BF16) = 10.77 GiB &rarr; ~4 live buffers = <strong>~43 GiB peak!</strong>
+                      </div>
                     </div>
                   </div>
                 </Fragment>
@@ -418,6 +457,25 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
                         <strong>FBCache (First-Block Cache):</strong> Evaluates only Transformer Block 0; if <MathFormula tex="\|B_0(x_t) - B_0(x_{t+1})\|_1" /> is below threshold, it skips Blocks <MathFormula tex="1..L-1" /> (~92% compute saved on cached steps).
                       </li>
                     </ul>
+                    <div
+                      style={{
+                        marginTop: '0.42rem',
+                        padding: '0.35rem 0.55rem',
+                        borderRadius: '6px',
+                        background: 'var(--bg-elevated)',
+                        border: '1px solid var(--border)',
+                        fontSize: '0.73rem',
+                        fontFamily: 'var(--font-mono)',
+                        color: 'var(--text)',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      <strong>4-Step TeaCache Trace (τ = 0.15, δ̂ = [0.04, 0.05, 0.08, 0.12]):</strong>
+                      <br />
+                      s1: cum=0.04 &lt; 0.15 (<strong>reuse</strong>) · s2: 0.04+0.05=0.09 (<strong>reuse</strong>)
+                      <br />
+                      s3: 0.09+0.08=<strong>0.17 ≥ 0.15 (recompute &amp; reset → 0.00)</strong> · s4: cum=0.12 (<strong>reuse</strong>)
+                    </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
@@ -435,7 +493,7 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice the complementary nature of <strong>DistriFusion / Sequence Parallelism</strong> (parallelism across GPUs) and <strong>TeaCache / FBCache</strong> (redundancy skipping across time steps). Middle denoising steps (<MathFormula tex="t \in [0.25, 0.75]" />) refine coarse layout slowly, whereas early layout steps and final high-frequency detail steps (<MathFormula tex="t \to 0" />) change rapidly — TeaCache adapts its skip budget automatically to the timestep trajectory!
+              Read the <code>MetricChart</code> top to bottom to see how orthogonal optimizations stack: <strong>4× Ulysses SP + 2× CFG batching</strong> cuts 720p×49f latency from <code>29.25 s → 8.03 s</code> (<code>3.6×</code>) via multi-GPU parallelism; adding <strong>FBCache</strong> drops it to <code>5.36 s</code> (<code>5.5×</code>) by gating Blocks <code>1..L-1</code> behind Block 0; and <strong>TeaCache</strong> reaches <code>4.34 s</code> (<code>6.7×</code>) by skipping 28 of 50 steps completely whenever accumulated drift stays below <MathFormula tex="\tau" />. Middle denoising steps (<MathFormula tex="t \in [0.25, 0.75]" />) evolve slowly and hit cache frequently, while early layout and late fine-detail steps (<MathFormula tex="t \to 0" />) trigger fresh recomputes. Finally, keep the 3D VAE decoder in <code>BF16/FP16</code> — unlike the DiT backbone, low-bit VAE quantization injects high-frequency temporal shimmer across frames!
             </p>
           ),
           terms: ['TeaCache (Timestep Embedding Aware Cache)', 'FBCache (First-Block Cache)'],
@@ -460,6 +518,23 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <DlrmAllToAllArchitectureSvg />
+              <div
+                style={{
+                  padding: '0.46rem 0.72rem',
+                  borderRadius: '8px',
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.76rem',
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.48,
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>4-Rank All-to-All Payload Example:</strong>{' '}
+                Uniform: <code>[4 MB, 4 MB, 4 MB, 4 MB]</code> (balanced <code>4 MB/rank</code>) &nbsp;vs.&nbsp; Zipfian Hot Key (no <code>unique()</code> dedupe): <code>[2 MB, 2 MB, </code>
+                <strong style={{ color: 'var(--danger)' }}>18 MB</strong>
+                <code>, 2 MB]</code> &rarr; Rank 2 carries <strong style={{ color: 'var(--danger)' }}>4.5×</strong> the uniform load (<code>9×</code> its idle peers!), pinning the synchronous barrier!
+              </div>
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="pitfall" title="Why All-to-All Amplifies Zipfian Key Skew (Even at Small Latency)">
                   In production feeds/ads, item popularity follows a steep Zipf distribution: the top 0.1% of viral items appear in <strong>30–50%</strong> of batch rows! Under naive Table-Wise sharding, the GPU holding that hot table performs 10× more HBM gathers and serializes a huge <code>All-to-All</code> slice while every other GPU idles at the synchronous barrier. Mitigations: (1) <strong>Input ID Deduplication</strong> (<code>torch.unique</code> before gather, scatter after), (2) <strong>Column-Wise / Grid Sharding</strong> (split wide embedding vectors across GPUs), and (3) <strong>Data-Parallel Replication / Hot-ID L1 Cache</strong> for the hottest tables!
@@ -539,7 +614,7 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
           ),
           notes: (
             <p>
-              Whenever you scale Sequence Parallelism beyond <MathFormula tex="H" /> GPUs (e.g. 16 or 32 GPUs on 16–24-head DiTs), pair <strong>Ulysses inside the NVLink node</strong> (<MathFormula tex="N_{\text{ul}} \mid H" />) with <strong>Ring Attention across nodes</strong>!
+              <strong>Both bugs hit different layers of the DiT stack:</strong> During denoising, DiT keeps compact compressed latents with zero growing KV cache; peak VRAM explodes only at the end inside the un-tiled 3D Causal VAE upsampler (<code>4×8×8</code>). For parallelism, pure Ulysses transposes <code>[S/N, H] → [S, H/N]</code> and fails whenever GPU count <MathFormula tex="N" /> does not divide head count <MathFormula tex="H" /> (<code>16 &gt; 12</code>). Pairing <strong>Ulysses inside the NVLink node</strong> (<MathFormula tex="N_{\text{ul}} \mid H" />) with <strong>Ring Attention across nodes</strong> solves this cleanly in xDiT. Distractors fail because <strong>(b)</strong> DiT has no causal KV cache across steps, <strong>(c)</strong> TeaCache caches Transformer residuals rather than RGB frames, and <strong>(d)</strong> INT8 shrinks rather than expands activation bytes.
             </p>
           ),
         },
@@ -570,7 +645,7 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
           tag: 'Fleet Sizing',
           fragments: 1,
           takeaway:
-            'Sizing E, P, and D pools independently on L40S and H100/B200 matches silicon to workload bottleneck—cutting multimodal cluster cost ~28% while hitting VLM P99 TTFT ≤ 450 ms and Decode P99 ITL ≤ 25 ms.',
+            'Sizing E, P, and D pools independently on L40S and H100/B200 matches silicon to workload bottleneck—cutting multimodal cluster cost ~25.6% ($410.50/hr saved) while hitting VLM P99 TTFT ≤ 450 ms and Decode P99 ITL ≤ 25 ms.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <Derivation
@@ -595,10 +670,51 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
                   {
                     label: '4. Size Decode Pool (D-Pool on H100 TP=2 @ B=64/replica, 1,900 tok/s/GPU)',
                     tex: String.raw`N_D = \left\lceil \frac{312{,}000}{1{,}900 \times 0.75} \right\rceil = \mathbf{219 \text{ H100 GPUs}} \; \text{(or } \sim \mathbf{96 \text{ B200s}} \text{ at 2.3× HBM3e BW!)}`,
-                    note: 'Result: 15 L40S + 117 P-H100 + 219 D-H100. Putting ViT on H100 instead (or losing Radix isolation) adds ~24 H100s + breaches 25 ms ITL!',
+                    note: 'Result: 15 L40S + 117 P-H100 + 219 D-H100 = 15 L40S + 336 H100. Compare against a colocated all-H100 baseline below!',
                   },
                 ]}
               />
+              <div className="panel-box" style={{ padding: '0.52rem 0.78rem' }}>
+                <div className="panel-box-title">
+                  Worked $/hr Cost Comparison (Heterogeneous EPD vs. Colocated All-H100 Baseline)
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table
+                    style={{
+                      width: '100%',
+                      borderCollapse: 'collapse',
+                      fontSize: '0.77rem',
+                      fontFamily: 'var(--font-mono)',
+                    }}
+                  >
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--text-muted)', textAlign: 'left' }}>
+                        <th style={{ padding: '0.28rem 0.45rem' }}>Fleet Architecture</th>
+                        <th style={{ padding: '0.28rem 0.45rem' }}>GPU Allocation</th>
+                        <th style={{ padding: '0.28rem 0.45rem' }}>Hourly Cost Breakdown</th>
+                        <th style={{ padding: '0.28rem 0.45rem', textAlign: 'right' }}>Total $/hr</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--danger)' }}>
+                        <td style={{ padding: '0.3rem 0.45rem', fontWeight: 700 }}>All-H100 Colocated (55% util cap*)</td>
+                        <td style={{ padding: '0.3rem 0.45rem' }}>11 ViT + 148 P + 299 D = 458 H100</td>
+                        <td style={{ padding: '0.3rem 0.45rem' }}>458 × $3.50/hr</td>
+                        <td style={{ padding: '0.3rem 0.45rem', textAlign: 'right', fontWeight: 700 }}>$1,603.00/hr</td>
+                      </tr>
+                      <tr style={{ color: 'var(--ok)' }}>
+                        <td style={{ padding: '0.3rem 0.45rem', fontWeight: 700 }}>Heterogeneous EPD (70–75% util)</td>
+                        <td style={{ padding: '0.3rem 0.45rem' }}>15 L40S + 117 P + 219 D = 15 L40S + 336 H100</td>
+                        <td style={{ padding: '0.3rem 0.45rem' }}>15 × $1.10 + 336 × $3.50 ($16.50 + $1,176.00)</td>
+                        <td style={{ padding: '0.3rem 0.45rem', textAlign: 'right', fontWeight: 700 }}>$1,192.50/hr (&minus;25.6%)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div style={{ marginTop: '0.3rem', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                  *Colocated all-H100 de-rates to 55% utilization to survive M/G/1 mixed-burst variance (Section 12.1.1); ViT assumed at 50 img/s/H100 (25% mm_hash hit). Savings: <strong>$410.50/hr</strong> (&approx;<strong>$295.6K/month</strong>)!
+                </div>
+              </div>
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="VLM P99 TTFT SLA Budget Breakdown">
                   Treat VLM TTFT as an explicit millisecond budget: <code>TTFT_P99 = T_router + T_ViT_queue + T_ViT_exec + T_RDMA_embed + T_Prefill_queue + T_Prefill_exec + T_RDMA_KV</code>. Always enforce an edge pixel/tile cap (e.g., max <code>6 tiles = 3,456 tok</code>) at the API gateway so one adversarial 8K image cannot blow the <code>T_ViT</code> budget!
@@ -608,7 +724,7 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how cleanly heterogeneous sizing decouples each tier&apos;s scaling driver: <strong>E-Pool</strong> scales with raw image/video pixel rate (cheaper L40S/A10G), <strong>P-Pool</strong> scales with uncached input tokens (FP8 compute FLOPs on H100), and <strong>D-Pool</strong> scales with concurrent KV capacity + output tokens/sec (HBM3e bandwidth on H100/B200).
+              Walk the two-part savings story behind the <strong>$1,192.50/hr vs. $1,603.00/hr</strong> table (<strong>25.6% saved</strong>, <code>$410.50/hr</code>): first, the <strong>E-Pool</strong> offloads ViT bursts onto cheap <code>$1.10/hr</code> L40S GPUs (only <code>$16.50/hr</code> total for all 400 req/s!); second, and even bigger, isolating those bursts lets the <strong>P-Pool</strong> and <strong>D-Pool</strong> run safely at <strong>70–75% utilization</strong> instead of de-rating to the <strong>55%</strong> M/G/1 survival ceiling required on colocated all-H100s (<code>458</code> vs. <code>336</code> H100s). Remember to pair this sizing with an API-gateway tile cap (e.g., max 6 tiles) so adversarial high-res uploads cannot spike <code>T_ViT</code>.
             </p>
           ),
           terms: ['Heterogeneous GPU Pool Sizing', 'VLM P99 TTFT SLA Budget'],
@@ -640,7 +756,7 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
                   lines: [5, 6, 7, 8, 9],
                   tag: 'NCCL Attribution',
                   explanation:
-                    'Run NCCL alltoall_perf with uniform synthetic buffers. If alltoall_perf hits >90% line rate (~45 GB/s per 400G NIC) while production DLRM lags 5×, the RDMA/NVLink fabric is healthy—your straggler is Zipfian hot-key imbalance on one rank! If alltoall_perf itself degrades, inspect RoCEv2 PFC pause frames, ECN drops, or down optical lanes.',
+                    'Run NCCL alltoall_perf with uniform synthetic buffers. If alltoall_perf hits >90% line rate (~45 GB/s per 400G NIC) while production DLRM lags 5×, the RDMA/NVLink fabric is healthy—your straggler is Zipfian hot-key imbalance on one rank! If alltoall_perf itself degrades, inspect RoCEv2 (RDMA over Converged Ethernet) PFC (Priority Flow Control pause frames), ECN (Explicit Congestion Notification) marks/drops, or down optical lanes.',
                 },
                 {
                   title: '3. Attribute VLM P99 TTFT Spikes Across E / RDMA / P',
@@ -654,7 +770,7 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
           ),
           notes: (
             <p>
-              In real incident response, engineers frequently misattribute a <strong>Zipfian hot-ID straggler</strong> in DLRM (or an imbalanced <code>mm_hash</code> shard in EPD) to &quot;slow NCCL.&quot; Running a 5-second uniform <code>alltoall_perf</code> baseline is the fastest scientific binary search between hardware/fabric faults and application load skew!
+              In real incident response, engineers routinely misblame &quot;slow NCCL&quot; when the true culprit is a <strong>Zipfian hot-ID straggler</strong> in DLRM or an overloaded shard in EPD. Treat this 3-step playbook as a fast binary search: <strong>(1)</strong> <code>nvidia-smi dmon</code> confirms GPUs are stalled on communication rather than compute; <strong>(2)</strong> a 5-second uniform <code>alltoall_perf</code> cleanly separates <em>fabric faults</em> — <strong>RoCEv2</strong> (RDMA over Converged Ethernet), <strong>PFC</strong> (Priority Flow Control pause frames), and <strong>ECN</strong> (Explicit Congestion Notification) — from <em>application data skew</em>; and <strong>(3)</strong> OpenTelemetry spans isolate VLM TTFT spikes to E-Pool queueing, RDMA transfer, or P-Pool Radix thrashing.
             </p>
           ),
           terms: ['NCCL All-to-All Straggler Attribution'],
@@ -698,7 +814,7 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
           ),
           notes: (
             <p>
-              With Multimodal VLM EPD, DiT Video Sequence Parallelism + TeaCache, and DLRM Sparse RecSys mastered, Chapter 13 next moves up the stack to <strong>Post-Training, Alignment &amp; Reasoning Scaling</strong> (SFT, RLHF/PPO, DPO, GRPO, and Test-Time Compute) — where inference engines from Chapters 10–12 power massive RL rollout fleets!
+              <strong>Walk both alerts &amp; eliminate distractors:</strong> In <strong>Alert A</strong>, synthetic <code>alltoall_perf</code> hitting 94% line rate immediately clears the RoCEv2 NICs (refuting <strong>a</strong>), and the asymmetric <code>82% mem%</code> on Rank 3 vs. <code>9% SM%</code> on Ranks 0–2 points straight to a Zipfian hot embedding key — not dense Data-Parallel MLP imbalance (refuting <strong>b</strong>). In <strong>Alert B</strong>, steady <code>14.3 ms</code> Decode P99 ITL proves 3-Tier EPD isolation protected the H100 Decode pool (refuting <strong>a</strong>, <strong>b</strong>, and <strong>d</strong>, since colocating would collapse Decode ITL); OpenTelemetry pinpoints the saturated L40S E-Pool queue (<code>t_e_queue = 720 ms</code>). Next, Chapter 13 moves up the stack to <strong>Post-Training, Alignment &amp; Reasoning Scaling</strong> (SFT, RLHF/PPO, DPO, GRPO, and Test-Time Compute), where Chapters 10–12&apos;s inference engines power massive RL rollout fleets!
             </p>
           ),
         },

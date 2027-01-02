@@ -9,6 +9,84 @@ import {
   MetricChart,
 } from '@/primitives';
 
+function FindMaxTraceSvg() {
+  const steps = [
+    { iter: 'Before', i: 'i = 1', seen: '[3]', best: 'max = 3', left: 'V = 3', tone: 'accent' as const },
+    { iter: 'Step 1', i: 'i = 2', seen: '[3, 7]', best: 'max = 7', left: 'V = 2', tone: 'purple' as const },
+    { iter: 'Step 2', i: 'i = 3', seen: '[3, 7, 2]', best: 'max = 7', left: 'V = 1', tone: 'purple' as const },
+    { iter: 'Exit', i: 'i = 4', seen: '[3, 7, 2, 5]', best: 'max = 7', left: 'V = 0', tone: 'ok' as const },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 206"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Concrete trace of finding the maximum of array [3, 7, 2, 5] showing the loop invariant max equals the largest value seen so far and variant V decreasing from 3 to 0"
+    >
+      <defs>
+        <marker id="algo01-max-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)" />
+        </marker>
+      </defs>
+
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="190"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Concrete Example: Find Maximum of a = [3, 7, 2, 5] (Precondition P: array length n &gt;= 1)
+      </text>
+
+      {steps.map((s, idx) => {
+        const x = 26 + idx * 200;
+        const color = `var(--${s.tone})`;
+        const soft = `var(--${s.tone}-soft)`;
+        const border = `var(--${s.tone}-border)`;
+        return (
+          <g key={s.iter}>
+            <rect x={x} y={48} width="184" height="108" rx="8" fill={soft} stroke={border} strokeWidth="1.5" />
+            <text x={x + 14} y={69} fontSize="11" fontWeight="700" fill={color}>
+              {s.iter} ({s.i})
+            </text>
+            <text x={x + 14} y={90} fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              seen: {s.seen}
+            </text>
+            <rect x={x + 12} y={100} width="160" height="22" rx="4" fill="var(--bg-elevated)" stroke={border} />
+            <text x={x + 92} y={115} textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill={color}>
+              I holds: {s.best}
+            </text>
+            <text x={x + 14} y={142} fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              steps left: {s.left}
+            </text>
+            {idx < steps.length - 1 && (
+              <line
+                x1={x + 184}
+                y1={102}
+                x2={x + 200}
+                y2={102}
+                stroke="var(--border-strong)"
+                strokeWidth="1.6"
+                markerEnd="url(#algo01-max-arr)"
+              />
+            )}
+          </g>
+        );
+      })}
+
+      <text x="420" y="180" textAnchor="middle" fontSize="10.2" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Hoare Triple: &#123;n &gt;= 1&#125; find_max(a) &#123;result = max(a[0..n-1])&#125; — Loop stops when V = 0 (i = n)
+      </text>
+    </svg>
+  );
+}
+
 function LoopInvariantCycleSvg() {
   return (
     <svg
@@ -50,64 +128,149 @@ function LoopInvariantCycleSvg() {
       </text>
 
       {/* Arrow P -> Init -> Invariant */}
-      <line x1="162" y1="104" x2="218" y2="104" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo01-inv-arr)" />
-      <text x="190" y="94" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <line x1="162" y1="104" x2="210" y2="104" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo01-inv-arr)" />
+      <text x="186" y="94" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Init
       </text>
 
       {/* Loop Invariant I */}
-      <rect x="224" y="54" width="198" height="100" rx="9" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
-      <text x="323" y="78" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="216" y="54" width="194" height="100" rx="9" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <text x="313" y="78" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Invariant I holds
       </text>
-      <text x="323" y="98" textAnchor="middle" fontSize="10" fill="var(--text-secondary)">
+      <text x="313" y="98" textAnchor="middle" fontSize="10" fill="var(--text-secondary)">
         True before 1st iteration
       </text>
-      <text x="323" y="115" textAnchor="middle" fontSize="10" fill="var(--text-secondary)">
+      <text x="313" y="115" textAnchor="middle" fontSize="10" fill="var(--text-secondary)">
         &amp; preserved by every step
       </text>
-      <rect x="242" y="126" width="162" height="20" rx="4" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="323" y="140" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="230" y="126" width="166" height="20" rx="4" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="313" y="140" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Variant V &gt;= 0 shrinks
       </text>
 
       {/* Maintenance Loop Body */}
       <path
-        d="M 422 80 C 482 40, 560 40, 560 104 C 560 166, 482 166, 428 130"
+        d="M 410 78 C 474 36, 566 36, 566 96 C 566 154, 474 162, 416 128"
         fill="none"
         stroke="var(--accent)"
         strokeWidth="2"
         markerEnd="url(#algo01-inv-arr)"
       />
-      <rect x="472" y="44" width="136" height="44" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="540" y="62" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="454" y="44" width="166" height="44" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="537" y="62" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         If Guard G true:
       </text>
-      <text x="540" y="78" textAnchor="middle" fontSize="9.6" fill="var(--text-secondary)">
-        Run S (V&#39; &lt; V, I stays true)
+      <text x="537" y="78" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Run S: V&#39; &lt; V, keep I
       </text>
 
       {/* Arrow Termination -> Postcondition Q */}
-      <line x1="422" y1="104" x2="636" y2="104" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo01-inv-ok)" />
-      <rect x="466" y="112" width="134" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="533" y="127" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="410" y1="104" x2="640" y2="104" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#algo01-inv-ok)" />
+      <rect x="448" y="114" width="166" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="531" y="129" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Guard G false (V = 0)
       </text>
 
       {/* Postcondition Q */}
-      <rect x="642" y="64" width="170" height="80" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="727" y="90" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="646" y="64" width="166" height="80" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="729" y="90" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Postcondition Q
       </text>
-      <text x="727" y="109" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="729" y="109" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         I and (not G) =&gt; Q
       </text>
-      <text x="727" y="127" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+      <text x="729" y="127" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
         Output proved correct
       </text>
 
       <text x="420" y="193" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Partial Correctness (Init + Maintenance + Exit) + Decreasing Variant V =&gt; Total Correctness
+      </text>
+    </svg>
+  );
+}
+
+function MergeSortTree8Svg() {
+  return (
+    <svg
+      viewBox="0 0 840 228"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Recursion tree for Merge Sort on 8 elements showing T(n) = 2T(n/2) + n expanding into 1 node of size 8, 2 nodes of size 4, 4 nodes of size 2, and 8 leaves of size 1 with total work 8 at every level"
+    >
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="212"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Recursion Tree Picture: Merge Sort T(n) = 2T(n/2) + n on Input Size n = 8 (a = 2, b = 2, f(n) = n)
+      </text>
+
+      {/* Level 0: 1 node of size 8 */}
+      <line x1="330" y1="68" x2="180" y2="92" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <line x1="330" y1="68" x2="480" y2="92" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <rect x="280" y="46" width="100" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="330" y="62" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        size 8
+      </text>
+      <text x="646" y="62" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        1 x 8 = 8 work
+      </text>
+
+      {/* Level 1: 2 nodes of size 4 */}
+      {[180, 480].map((cx) => (
+        <g key={`l1-${cx}`}>
+          <line x1={cx} y1="116" x2={cx - 75} y2="138" stroke="var(--border-strong)" strokeWidth="1.3" />
+          <line x1={cx} y1="116" x2={cx + 75} y2="138" stroke="var(--border-strong)" strokeWidth="1.3" />
+          <rect x={cx - 46} y="92" width="92" height="24" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
+          <text x={cx} y="108" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+            size 4
+          </text>
+        </g>
+      ))}
+      <text x="646" y="108" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        2 x 4 = 8 work
+      </text>
+
+      {/* Level 2: 4 nodes of size 2 */}
+      {[105, 255, 405, 555].map((cx) => (
+        <g key={`l2-${cx}`}>
+          <line x1={cx} y1="162" x2={cx - 32} y2="176" stroke="var(--border-strong)" strokeWidth="1.2" />
+          <line x1={cx} y1="162" x2={cx + 32} y2="176" stroke="var(--border-strong)" strokeWidth="1.2" />
+          <rect x={cx - 38} y="138" width="76" height="24" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.4" />
+          <text x={cx} y="154" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+            size 2
+          </text>
+        </g>
+      ))}
+      <text x="646" y="154" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        4 x 2 = 8 work
+      </text>
+
+      {/* Level 3: 8 leaves of size 1 */}
+      {[73, 137, 223, 287, 373, 437, 523, 587].map((cx) => (
+        <g key={`l3-${cx}`}>
+          <rect x={cx - 24} y="176" width="48" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.3" />
+          <text x={cx} y="191" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+            1
+          </text>
+        </g>
+      ))}
+      <text x="646" y="191" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        8 leaves = 8 work
+      </text>
+
+      {/* Column divider */}
+      <line x1="630" y1="42" x2="630" y2="204" stroke="var(--border)" strokeDasharray="4 3" strokeWidth="1.2" />
+      <text x="730" y="208" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        height = log2(8) = 3 splits
       </text>
     </svg>
   );
@@ -121,7 +284,7 @@ function MasterTheoremRegimesSvg() {
       bound: 'Theta(n^(log_b a))',
       bars: [22, 48, 92],
       tone: 'accent' as const,
-      desc: 'Work explodes downward; leaves dominate sum',
+      desc: 'Leaves dominate total work',
     },
     {
       title: 'Case 2: Balanced',
@@ -129,7 +292,7 @@ function MasterTheoremRegimesSvg() {
       bound: 'Theta(n^(log_b a) log^(k+1) n)',
       bars: [64, 64, 64],
       tone: 'purple' as const,
-      desc: 'Every level does equal work; multiply by depth',
+      desc: 'Equal work at every depth',
     },
     {
       title: 'Case 3: Root-Heavy',
@@ -137,13 +300,13 @@ function MasterTheoremRegimesSvg() {
       bound: 'Theta(f(n)) (+ regularity)',
       bars: [96, 46, 18],
       tone: 'ok' as const,
-      desc: 'Root work f(n) shrinks geometrically per level',
+      desc: 'Root work shrinks downward',
     },
   ];
 
   return (
     <svg
-      viewBox="0 0 840 226"
+      viewBox="0 0 840 236"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Master Theorem three regimes showing level-by-level work distribution for Leaf-Heavy Case 1, Balanced Case 2, and Root-Heavy Case 3"
@@ -152,7 +315,7 @@ function MasterTheoremRegimesSvg() {
         x="10"
         y="8"
         width="820"
-        height="210"
+        height="220"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
@@ -169,31 +332,35 @@ function MasterTheoremRegimesSvg() {
         const border = `var(--${r.tone}-border)`;
         return (
           <g key={r.title} transform={`translate(${x}, 46)`}>
-            <rect x="0" y="0" width="252" height="156" rx="8" fill={soft} stroke={border} strokeWidth="1.5" />
-            <text x="14" y="22" fontSize="11.5" fontWeight="700" fill={color}>
+            <rect x="0" y="0" width="252" height="168" rx="8" fill={soft} stroke={border} strokeWidth="1.5" />
+            <text x="14" y="21" fontSize="11.5" fontWeight="700" fill={color}>
               {r.title}
             </text>
-            <text x="14" y="39" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+            <text x="14" y="37" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
               {r.cond}
             </text>
 
             {/* 3 recursion depth bars: Root, Mid, Leaves */}
             {['Root', 'Mid', 'Leaf'].map((lvl, bIdx) => {
-              const by = 52 + bIdx * 23;
+              const by = 48 + bIdx * 22;
               const bw = r.bars[bIdx] * 1.45;
               return (
                 <g key={lvl}>
                   <text x="14" y={by + 12} fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                     {lvl}
                   </text>
-                  <rect x="52" y={by + 2} width="150" height="13" rx="3" fill="var(--bg-elevated)" stroke="var(--border)" />
-                  <rect x="52" y={by + 2} width={bw} height="13" rx="3" fill={color} opacity={0.85} />
+                  <rect x="52" y={by + 2} width="150" height="12" rx="3" fill="var(--bg-elevated)" stroke="var(--border)" />
+                  <rect x="52" y={by + 2} width={bw} height="12" rx="3" fill={color} opacity={0.85} />
                 </g>
               );
             })}
 
-            <rect x="12" y="124" width="228" height="22" rx="4" fill="var(--bg-elevated)" stroke={border} />
-            <text x="126" y="139" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill={color}>
+            <text x="126" y="127" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+              {r.desc}
+            </text>
+
+            <rect x="12" y="135" width="228" height="23" rx="4" fill="var(--bg-elevated)" stroke={border} />
+            <text x="126" y="150" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill={color}>
               T(n) = {r.bound}
             </text>
           </g>
@@ -230,18 +397,18 @@ function AkraBazziBalanceSvg() {
       <text x="40" y="68" fontSize="11.2" fontWeight="700" fill="var(--accent)">
         A. T(n) = T(n/3) + T(2n/3) + n  (p = 1)
       </text>
-      <rect x="172" y="82" width="90" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="217" y="99" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="167" y="82" width="100" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="217" y="99" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         cost = n
       </text>
-      <line x1="194" y1="108" x2="128" y2="132" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#algo01-ab-arr)" />
-      <line x1="240" y1="108" x2="308" y2="132" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#algo01-ab-arr)" />
-      <rect x="64" y="136" width="112" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="120" y="153" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <line x1="194" y1="108" x2="124" y2="132" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#algo01-ab-arr)" />
+      <line x1="240" y1="108" x2="310" y2="132" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#algo01-ab-arr)" />
+      <rect x="42" y="136" width="152" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="118" y="153" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         T(n/3) depth log3
       </text>
-      <rect x="248" y="136" width="132" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="314" y="153" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="218" y="136" width="174" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="305" y="153" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         T(2n/3) depth log3/2
       </text>
       <text x="217" y="180" textAnchor="middle" fontSize="9.8" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--accent)">
@@ -253,18 +420,18 @@ function AkraBazziBalanceSvg() {
       <text x="446" y="68" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         B. Median-of-Medians: T(n/5) + T(7n/10) + n
       </text>
-      <rect x="578" y="82" width="90" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="623" y="99" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="573" y="82" width="100" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="623" y="99" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         cost = n
       </text>
-      <line x1="600" y1="108" x2="534" y2="132" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#algo01-ab-ok)" />
+      <line x1="600" y1="108" x2="532" y2="132" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#algo01-ab-ok)" />
       <line x1="646" y1="108" x2="714" y2="132" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#algo01-ab-ok)" />
-      <rect x="470" y="136" width="112" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="526" y="153" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="458" y="136" width="142" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="529" y="153" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         T(n/5): 20%
       </text>
-      <rect x="654" y="136" width="132" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="720" y="153" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="640" y="136" width="152" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="716" y="153" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         T(7n/10): 70%
       </text>
       <text x="623" y="180" textAnchor="middle" fontSize="9.8" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -298,8 +465,87 @@ export const correctnessAndRecurrencesTopic: Topic = {
       ],
       slides: [
         {
+          id: 'correctness-vocabulary-primer',
+          title: 'Plain-English Primer: Proving a Loop Never Lies',
+          subtitle: 'Precondition, Postcondition, Invariant, Variant, and Hoare Triple on four numbers',
+          tag: 'Concept · Vocabulary On-Ramp',
+          fragments: 3,
+          takeaway:
+            'Think of a correctness proof as a contract: promise valid input (P), keep one simple fact true on every turn (I), count down to zero (V), and deliver the right answer (Q).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <FindMaxTraceSvg />
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Contract: P, Q &amp; Hoare Triple</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Precondition</strong> (<MathFormula tex="P" />) states what must be true before code
+                      runs (here, <code>n &gt;= 1</code>). A <strong>Postcondition</strong> (<MathFormula tex="Q" />)
+                      states the promised result. A <strong>Hoare Triple</strong>{' '}
+                      <MathFormula tex="\{P\}\;S\;\{Q\}" /> says: if <MathFormula tex="P" /> holds and code{' '}
+                      <MathFormula tex="S" /> finishes, <MathFormula tex="Q" /> holds.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      2. Loop Invariant (I)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      A steady truth that stays unbroken before and after every iteration. While scanning{' '}
+                      <code>[3, 7, 2, 5]</code>, our invariant <MathFormula tex="I" /> is plain English:{' '}
+                      <em>&ldquo;max holds the largest number among the elements inspected so far.&rdquo;</em>
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Termination Variant (V)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      A whole-number countdown that never drops below zero and gets strictly smaller every turn—here{' '}
+                      <MathFormula tex="V = n - i" />, shrinking <code>3 → 2 → 1 → 0</code>. Since you cannot count
+                      down forever in whole numbers, the loop <em>must</em> stop.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose a teammate hands you a loop that scans an array and returns its largest element. Testing it on
+                ten sample arrays gives you confidence, yet a sneaky edge case—like an array of length one, all negative
+                numbers, or the maximum sitting at the very last index—can still slip through. Formal correctness proofs
+                replace guesswork with a tiny, reusable contract.
+              </p>
+              <p>
+                Trace the four boxes for <code>a = [3, 7, 2, 5]</code> from left to right. Before the loop begins, we
+                assume the <strong>Precondition</strong> <MathFormula tex="P" /> (at least one element exists) and set{' '}
+                <code>max = a[0] = 3</code> with <code>i = 1</code>. Notice that the <strong>Loop Invariant</strong>{' '}
+                <MathFormula tex="I" /> already holds: out of the one element seen so far (<code>[3]</code>), <code>3</code>{' '}
+                is indeed the largest. At Step 1 we see <code>7</code> and update <code>max = 7</code>; at Step 2 we see{' '}
+                <code>2</code> and leave <code>max = 7</code>. Every turn shrinks the <strong>Termination Variant</strong>{' '}
+                <MathFormula tex="V = n - i" /> by one (<code>3 → 2 → 1 → 0</code>).
+              </p>
+              <p>
+                When <code>V</code> reaches zero, all four elements have been inspected and the same invariant now reads
+                exactly like our promised <strong>Postcondition</strong> <MathFormula tex="Q" />: <code>max</code> is
+                the largest element in the entire array. That entire promise is written compactly as a{' '}
+                <strong>Hoare Triple</strong> <MathFormula tex="\{P\}\;S\;\{Q\}" />. Next, let us turn this concrete
+                picture into the general inductive proof diagram that works on any loop.
+              </p>
+            </>
+          ),
+          terms: ['Loop Invariant', 'Loop Variant', 'Total Correctness'],
+        },
+        {
           id: 'loop-invariants-total-correctness',
-          title: 'Loop Invariants & Total Correctness: Why Testing Is Not Proof',
+          title: 'Loop Invariants & Total Correctness: The Formal Proof Cycle',
           subtitle: 'Proving correctness for all inputs via Initialization, Maintenance, Termination, and a Variant Function',
           tag: 'Concept · Formal Correctness',
           fragments: 3,
@@ -345,23 +591,28 @@ export const correctnessAndRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Unit tests exercise a handful of inputs, leaving edge-case off-by-one bugs dormant until production.
-                Hoare-style inductive proofs verify <em>all</em> valid inputs simultaneously in three steps:
+                The diagram above generalizes our four-number example to any <code>while (G) do S</code> loop, where{' '}
+                <strong>Guard</strong> <MathFormula tex="G" /> is simply the loop&rsquo;s continuation test (like{' '}
+                <code>i &lt; n</code>) and <strong>body</strong> <MathFormula tex="S" /> is the code inside the braces.
+                Think of the proof as mathematical induction over iterations: <strong>Initialization</strong> is the base
+                case proving <MathFormula tex="I" /> is true before the very first pass, and <strong>Maintenance</strong>{' '}
+                is the inductive step proving that if <MathFormula tex="I" /> and <MathFormula tex="G" /> hold at the top
+                of the loop, running <MathFormula tex="S" /> leaves <MathFormula tex="I" /> true at the bottom.
               </p>
-              <ul>
-                <li>
-                  <strong>Initialization:</strong> <MathFormula tex="I" /> holds immediately before the loop starts.
-                </li>
-                <li>
-                  <strong>Maintenance:</strong> If <MathFormula tex="I \land G" /> holds at the top of an iteration,{' '}
-                  <MathFormula tex="I" /> holds again at the bottom.
-                </li>
-                <li>
-                  <strong>Termination + Variant:</strong> A bounded integer measure <MathFormula tex="V \in \mathbb{N}" />{' '}
-                  strictly decreases each step, guaranteeing <MathFormula tex="\neg G" /> is eventually reached so{' '}
-                  <MathFormula tex="I \land \neg G \implies Q" />.
-                </li>
-              </ul>
+              <p>
+                Notice the subtle gap between <strong>partial correctness</strong> and <strong>total correctness</strong>.
+                Initialization, maintenance, and the exit implication <MathFormula tex="I \land \neg G \implies Q" />{' '}
+                only guarantee that the answer is right <em>if</em> the loop ever finishes—an infinite loop technically
+                satisfies partial correctness because it never returns a wrong answer! That is why the purple box also
+                tracks a non-negative integer <strong>Variant</strong> <MathFormula tex="V \ge 0" />. Because every
+                non-empty set of non-negative integers has a smallest element (the <em>well-ordering principle</em>), a
+                whole number cannot shrink forever.
+              </p>
+              <p>
+                Put together, these four pieces prove <strong>total correctness</strong> for every possible valid input
+                at once, without running a single test case. Next, let us apply this exact cycle to a classic algorithm
+                where subtle bugs love to hide: binary search.
+              </p>
             </>
           ),
           terms: ['Loop Invariant', 'Total Correctness', 'Loop Variant'],
@@ -435,15 +686,25 @@ export const correctnessAndRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Jon Bentley famously observed in <em>Programming Pearls</em> (1986) that over 90% of professional
-                programmers mis-write binary search on their first attempt—and even textbook implementations carried
-                the <code>(lo + hi) / 2</code> signed 32-bit overflow bug for decades until Joshua Bloch documented it
-                in 2006.
+                Jon Bentley famously noted in <em>Programming Pearls</em> (1986) that most engineers mis-write binary
+                search on their first attempt—either getting stuck in an infinite loop on a two-element range or drifting
+                off by one on duplicates. Even widely copied textbook implementations hid the{' '}
+                <code>(lo + hi) / 2</code> integer overflow bug until Joshua Bloch publicized it in 2006.
+              </p>
+              <p>
+                Why does the half-open interval <code>[lo, hi)</code>—meaning <code>lo</code> is included while{' '}
+                <code>hi</code> is excluded—make the proof effortless? Follow the four steps above: initially{' '}
+                <code>lo = 0</code> and <code>hi = n</code>, so zero elements have been ruled out on either side and the
+                invariant is trivially true. On every pass, integer division guarantees <code>lo &lt;= mid &lt; hi</code>.
+                That single inequality proves both branches shrink the candidate count <code>V = hi - lo</code> strictly:
+                raising <code>lo</code> to <code>mid + 1</code> moves it past <code>mid</code>, and lowering{' '}
+                <code>hi</code> to <code>mid</code> drops it below the old <code>hi</code>.
               </p>
               <Callout kind="invariant" title="Why Half-Open [lo, hi) Beats Closed [lo, hi]">
-                With half-open intervals, <code>hi - lo</code> equals the exact candidate count, empty ranges have{' '}
-                <code>lo == hi</code> (handling <code>n = 0</code> without special cases), and <code>hi = mid</code>{' '}
-                never needs <code>mid - 1</code> underflow protection for unsigned <code>size_t</code>.
+                With half-open intervals, <code>hi - lo</code> equals the exact number of remaining candidates, empty
+                ranges cleanly satisfy <code>lo == hi</code> (handling <code>n = 0</code> with zero special cases), and{' '}
+                <code>hi = mid</code> avoids subtracting <code>1</code> from <code>0</code> on unsigned{' '}
+                <code>size_t</code> indices.
               </Callout>
             </>
           ),
@@ -492,7 +753,7 @@ export const correctnessAndRecurrencesTopic: Topic = {
                     tone: 'accent',
                   },
                 ]}
-                footnote="Doubling reaches 16,384 capacity via copies 1+2+4+...+8192 = 16,383 plus 10,000 appends = 26,383 total writes."
+                footnote="Quick reminder: O bounds from above, Omega from below, and Theta bounds tightly as n grows. Doubling copies 1+2+4+...+8192 = 16,383 items plus 10,000 writes."
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -523,22 +784,26 @@ export const correctnessAndRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the crucial distinction between three asymptotic tools used throughout computer science:
+                Once we prove an algorithm produces the right answer, the next question is how fast it runs as input
+                size <MathFormula tex="n" /> grows. As a quick reminder, Big-O (<MathFormula tex="O" />) sets an upper
+                growth ceiling, Big-Omega (<MathFormula tex="\Omega" />) sets a lower floor, and Big-Theta (
+                <MathFormula tex="\Theta" />) pins growth tightly from both sides. Look at the dramatic gap for{' '}
+                <code>10,000</code> appends above: growing a buffer by just one slot each time forces fifty million
+                element writes, whereas doubling capacity cuts total work to just <code>26,383</code> writes—almost
+                matching a pre-sized buffer!
               </p>
-              <ul>
-                <li>
-                  <strong>Worst-Case Per-Op:</strong> <MathFormula tex="\max_x T(x)" /> — guarantees every individual
-                  call finishes fast, even in hard real-time systems.
-                </li>
-                <li>
-                  <strong>Expected / Average-Case:</strong> <MathFormula tex="\mathbb{E}[T(x)]" /> — relies on random
-                  choices inside the algorithm (like Randomized Quicksort) or probabilistic inputs.
-                </li>
-                <li>
-                  <strong>Amortized Worst-Case:</strong> Zero probability involved! Guarantees total sequence cost{' '}
-                  <MathFormula tex="\sum_{i=1}^m c_i \le m \cdot \hat{c}" /> against any adversary.
-                </li>
-              </ul>
+              <p>
+                That example clarifies three distinct cost lenses that learners often confuse. <strong>Worst-case per
+                operation</strong> bounds the single slowest call (<MathFormula tex="O(n)" /> on a resize).{' '}
+                <strong>Expected or average-case</strong> relies on randomness in the algorithm or inputs.{' '}
+                <strong>Amortized worst-case</strong> uses zero probability: against even the nastiest adversarial
+                sequence of <MathFormula tex="m" /> operations, total work stays at most{' '}
+                <MathFormula tex="m \cdot \hat{c}" />.
+              </p>
+              <p>
+                We will prove those amortized bounds rigorously in Topic 2.2. First, let us learn the other classic
+                runtime tool: solving recursive divide-and-conquer formulas in Section 2.1.2.
+              </p>
             </>
           ),
           terms: ['Amortized Cost'],
@@ -564,6 +829,85 @@ export const correctnessAndRecurrencesTopic: Topic = {
       terms: ['Master Theorem', 'Akra–Bazzi Theorem', 'Critical Exponent'],
       slides: [
         {
+          id: 'recurrence-vocabulary-and-tree-primer',
+          title: 'Plain-English Primer: What Is a Recurrence & Recursion Tree?',
+          subtitle: 'Reading a, b, f(n), and leaf count using Merge Sort on n = 8 items',
+          tag: 'Mechanism · Vocabulary On-Ramp',
+          fragments: 3,
+          takeaway:
+            'A recurrence defines runtime in terms of smaller copies of itself; drawing the recursion tree turns that self-reference into a plain sum of work per level.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <MergeSortTree8Svg />
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. What Is a Recurrence T(n)?</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      An equation that expresses the runtime on size <MathFormula tex="n" /> using the runtime on
+                      smaller pieces. For Merge Sort, sorting 8 cards means sorting two halves of 4 cards, then merging
+                      all 8: <MathFormula tex="T(n) = 2T(n/2) + n" />.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      2. Parameters a, b &amp; Combine f(n)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      In <MathFormula tex="T(n) = aT(n/b) + f(n)" />: <strong><MathFormula tex="a" /></strong> is how
+                      many recursive subproblems you spawn (<code>a = 2</code>), <strong><MathFormula tex="b" /></strong>{' '}
+                      is how much smaller each piece gets (<code>b = 2</code>), and{' '}
+                      <strong><MathFormula tex="f(n)" /></strong> is the non-recursive split/merge work at the current
+                      node (<code>f(n) = n</code>).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Leaf Count n^(log_b a)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Halving <code>n = 8</code> takes <MathFormula tex="\log_2 8 = 3" /> levels to hit size 1. Each
+                      level multiplies the node count by <MathFormula tex="a" />, yielding{' '}
+                      <MathFormula tex="a^{\log_b n} = n^{\log_b a}" /> leaves (here{' '}
+                      <MathFormula tex="8^{\log_2 2} = 8" /> leaves).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Loops are easy to time because you just multiply iterations by work per iteration. Recursive algorithms
+                feel trickier because their runtime formula references itself—that self-referencing equation is called a{' '}
+                <strong>recurrence</strong>. The fastest way to build intuition is to unroll it into a{' '}
+                <strong>recursion tree</strong>, just like the <code>n = 8</code> Merge Sort diagram above.
+              </p>
+              <p>
+                Read the standard template <MathFormula tex="T(n) = aT(n/b) + f(n)" /> from left to right. The number{' '}
+                <MathFormula tex="a" /> tells you how many branches grow from each box (branching factor);{' '}
+                <MathFormula tex="b" /> tells you what fraction of the input size goes down each branch; and{' '}
+                <MathFormula tex="f(n)" /> measures the work done outside recursion—such as splitting the array or
+                merging sorted halves.
+              </p>
+              <p>
+                Look down the right-hand column of our tree for <code>n = 8</code>: level 0 does <code>1 × 8 = 8</code>{' '}
+                units of merge work, level 1 does <code>2 × 4 = 8</code>, level 2 does <code>4 × 2 = 8</code>, and the{' '}
+                <code>8</code> leaves of size 1 do <code>8</code> base-case units. Total cost is simply the sum across
+                all levels. Because each level happens to do equal work here, multiplying <code>n</code> by the height{' '}
+                <MathFormula tex="\log_2 n" /> gives <MathFormula tex="\Theta(n \log n)" />. Next, the Master Theorem
+                turns that tug-of-war between root work and leaf count into a three-case shortcut.
+              </p>
+            </>
+          ),
+          terms: ['Master Theorem'],
+        },
+        {
           id: 'master-theorem-three-regimes',
           title: 'The Master Theorem: Leaf-Heavy, Balanced & Root-Heavy Trees',
           subtitle: 'Comparing combine work f(n) against critical leaf-growth power n^(log_b a)',
@@ -579,8 +923,9 @@ export const correctnessAndRecurrencesTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Leaf-Heavy (Case 1)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      If <MathFormula tex="f(n) = O(n^{\log_b a - \epsilon})" /> for some <MathFormula tex="\epsilon &gt; 0" />,
-                      branching outpaces combine work (e.g., Strassen <MathFormula tex="7T(n/2)+n^2 \implies \Theta(n^{\log_2 7})" />).
+                      If <MathFormula tex="f(n) = O(n^{\log_b a - \epsilon})" /> for some constant{' '}
+                      <MathFormula tex="\epsilon &gt; 0" />, branching outpaces combine work (e.g., Strassen matrix
+                      multiply: <MathFormula tex="7T(n/2)+n^2 \implies \Theta(n^{\log_2 7})" />).
                     </p>
                   </div>
                 </Fragment>
@@ -614,16 +959,27 @@ export const correctnessAndRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Every Master Theorem case comes straight from a geometric series! At tree depth <MathFormula tex="i" />,
-                there are <MathFormula tex="a^i" /> subproblems of size <MathFormula tex="n / b^i" />, and the base
-                level <MathFormula tex="i = \log_b n" /> has <MathFormula tex="a^{\log_b n} = n^{\log_b a}" /> leaves.
+                Every Master Theorem case asks one simple question: <em>where does the work live in the recursion
+                tree?</em> Compare the root&rsquo;s combine work <MathFormula tex="f(n)" /> against the leaf count{' '}
+                <MathFormula tex="n^{\log_b a}" />. In <strong>Case 1 (Leaf-Heavy)</strong>, branching multiplies so
+                aggressively that the bottom layer dwarfs everything above it—for instance, Strassen&rsquo;s algorithm
+                has <MathFormula tex="n^{\log_2 7} \approx n^{2.81}" />, which beats <MathFormula tex="f(n) = n^2" />{' '}
+                by a polynomial gap of <MathFormula tex="\epsilon \approx 0.81" />.
+              </p>
+              <p>
+                In <strong>Case 2 (Balanced)</strong>, root work and leaf count grow at the same rate (like Merge Sort
+                with <MathFormula tex="k = 0" />, or Binary Search where <MathFormula tex="a=1, b=2, f(n)=1 = n^0" />{' '}
+                gives <MathFormula tex="\Theta(\log n)" />). Every level pulls equal weight, so we pick up one extra{' '}
+                <MathFormula tex="\log n" /> factor. In <strong>Case 3 (Root-Heavy)</strong>, work at depth 1 is a
+                constant fraction <MathFormula tex="c &lt; 1" /> of the root (the <em>regularity condition</em>), so
+                the geometric series stops right at the top: <MathFormula tex="T(n) = \Theta(f(n))" />.
               </p>
               <Callout kind="pitfall" title="Watch the Polynomial Gap Requirement">
-                Master Theorem Case 1 and Case 3 require a <strong>polynomial</strong> factor{' '}
-                <MathFormula tex="n^\epsilon" /> gap between <MathFormula tex="f(n)" /> and{' '}
-                <MathFormula tex="n^{\log_b a}" />. For <MathFormula tex="T(n) = 2T(n/2) + n / \log n" />,{' '}
-                <MathFormula tex="n / \log n" /> is smaller than <MathFormula tex="n" /> but NOT polynomially smaller—so
-                Master Theorem does not apply (direct summation gives <MathFormula tex="\Theta(n \log \log n)" />).
+                Cases 1 and 3 require a <strong>polynomial</strong> factor <MathFormula tex="n^\epsilon" /> gap
+                between <MathFormula tex="f(n)" /> and <MathFormula tex="n^{\log_b a}" />. In{' '}
+                <MathFormula tex="T(n) = 2T(n/2) + n / \log n" />, the term <MathFormula tex="n / \log n" /> is smaller
+                than <MathFormula tex="n" />, yet not by any fixed power <MathFormula tex="n^\epsilon" />—so Master
+                Theorem leaves a gap. Direct summation yields <MathFormula tex="\Theta(n \log \log n)" />.
               </Callout>
             </>
           ),
@@ -675,10 +1031,22 @@ export const correctnessAndRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Whenever a divide-and-conquer algorithm splits into unequal subproblems—such as deterministic{' '}
-                <strong>Median-of-Medians</strong> selection (<MathFormula tex="T(n/5) + T(7n/10) + \Theta(n)" />) or
-                asymmetric tree partitioning—Master Theorem cannot be applied directly. That is precisely what the
-                Akra–Bazzi theorem solves.
+                Step through the derivation one line at a time to see that the Master Theorem is not magic—it is just
+                bookkeeping on a geometric series. In Step 1, every internal level <MathFormula tex="i" /> contributes{' '}
+                <MathFormula tex="a^i" /> nodes doing <MathFormula tex="f(n / b^i)" /> work each, while the bottom leaves
+                contribute <MathFormula tex="\Theta(n^{\log_b a})" />.
+              </p>
+              <p>
+                Step 2 pulls <MathFormula tex="n^{\log_b a}" /> outside the sum using the identity{' '}
+                <MathFormula tex="a^i = n^{\log_b a} / (n / b^i)^{\log_b a}" />. That single algebraic trick exposes the
+                ratio between combine work and leaf capacity at every subproblem size <MathFormula tex="m = n / b^i" />.
+                Step 3 plugs in Merge Sort to verify that the factors cancel cleanly to <MathFormula tex="n \log_2 n" />.
+              </p>
+              <p>
+                Look closely at Step 4 to see the Master Theorem&rsquo;s blind spot. Real algorithms like deterministic{' '}
+                <strong>Median-of-Medians</strong> selection split into unequal chunks—one-fifth and seven-tenths—so
+                branches hit base cases at different depths. Next, the Akra–Bazzi theorem solves arbitrary unequal splits
+                in one unified equation.
               </p>
             </>
           ),
@@ -699,9 +1067,11 @@ export const correctnessAndRecurrencesTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Critical Exponent Equation</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      For <MathFormula tex="T(x) = g(x) + \sum_{i=1}^k a_i T(b_i x)" /> (<MathFormula tex="0 &lt; b_i &lt; 1" />),
-                      find the unique <MathFormula tex="p" /> satisfying <MathFormula tex="\sum_{i=1}^k a_i b_i^p = 1" />.
-                      Notice <MathFormula tex="1/3 + 2/3 = 1 \implies p = 1" />, whereas{' '}
+                      For <MathFormula tex="T(x) = g(x) + \sum_{i=1}^k a_i T(b_i x)" /> (<MathFormula tex="a_i &gt; 0" />{' '}
+                      copies, shrink ratios <MathFormula tex="0 &lt; b_i &lt; 1" />, non-recursive work{' '}
+                      <MathFormula tex="g(x)" />), find the unique <MathFormula tex="p" /> with{' '}
+                      <MathFormula tex="\sum_{i=1}^k a_i b_i^p = 1" />. Notice{' '}
+                      <MathFormula tex="1/3 + 2/3 = 1 \implies p = 1" />, while{' '}
                       <MathFormula tex="1/5 + 7/10 = 0.9 &lt; 1 \implies p &lt; 1" />.
                     </p>
                   </div>
@@ -713,10 +1083,11 @@ export const correctnessAndRecurrencesTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <MathFormula tex="T(x) = \Theta\!\left(x^p\left(1 + \int_1^x \frac{g(u)}{u^{p+1}}\,du\right)\right)" />.
-                      When <MathFormula tex="g(u) = u" /> and <MathFormula tex="p = 1" />, the integral of{' '}
+                      When <MathFormula tex="g(u) = u" /> and <MathFormula tex="p = 1" />, integrating{' '}
                       <MathFormula tex="1/u" /> gives <MathFormula tex="\Theta(x \log x)" />; when{' '}
-                      <MathFormula tex="p &lt; 1" />, <MathFormula tex="u^{-p}" /> integrates to{' '}
-                      <MathFormula tex="x^{1-p}" />, giving <MathFormula tex="\Theta(x)" />!
+                      <MathFormula tex="p &lt; 1" />, integrating <MathFormula tex="u^{-p}" /> yields{' '}
+                      <MathFormula tex="x^{1-p}" />, canceling <MathFormula tex="x^p" /> to give{' '}
+                      <MathFormula tex="\Theta(x)" />!
                     </p>
                   </div>
                 </Fragment>
@@ -726,15 +1097,29 @@ export const correctnessAndRecurrencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Akra–Bazzi subsumes the Master Theorem (even handling small perturbations like{' '}
-                <MathFormula tex="T(\lfloor n/3 \rfloor)" /> or <MathFormula tex="T(n/2 + \sqrt{n})" /> as long as
-                shifts <MathFormula tex="|h_i(x)| = O(x / \log^2 x)" />) AND handles logarithmic gaps like{' '}
-                <MathFormula tex="g(u) = u / \log u" />!
+                Think of Akra–Bazzi as the universal upgrade to the Master Theorem. Instead of requiring all branches to
+                have identical size <MathFormula tex="n/b" />, it lets branch <MathFormula tex="i" /> appear{' '}
+                <MathFormula tex="a_i" /> times with its own shrink ratio <MathFormula tex="b_i \in (0, 1)" />, while{' '}
+                <MathFormula tex="g(x)" /> plays the same role as <MathFormula tex="f(n)" />. The{' '}
+                <strong>critical exponent</strong> <MathFormula tex="p" /> replaces <MathFormula tex="\log_b a" />: it is
+                the unique exponent where weighted branch sizes balance exactly to <code>1</code>.
               </p>
               <p>
-                Quick check for <MathFormula tex="T(n) = 2T(n/2) + n/\log n" />: <MathFormula tex="2(1/2)^p = 1 \implies p = 1" />,
-                and <MathFormula tex="\int_2^n \frac{du}{u \ln u} = \ln \ln n" />, giving{' '}
-                <MathFormula tex="\Theta(n \log \log n)" /> cleanly in two lines.
+                Compare the two trees above. On the left, <code>1/3 + 2/3 = 1</code> already equals <code>1</code> at{' '}
+                <MathFormula tex="p = 1" />, so every full slice across the tree costs <code>n</code> and the total is{' '}
+                <MathFormula tex="\Theta(n \log n)" />—even though the right branch runs deeper than the left. On the
+                right (Median-of-Medians), <code>1/5 + 7/10 = 0.9 &lt; 1</code>! Because shrinking a fraction raised to a
+                smaller exponent makes it larger, we need <MathFormula tex="p &lt; 1" /> to bring the sum up to{' '}
+                <code>1</code>. Plugging <MathFormula tex="p &lt; 1" /> into the integral makes the work decay
+                geometrically so the entire algorithm runs in linear <MathFormula tex="\Theta(n)" /> time.
+              </p>
+              <p>
+                Better still, Akra–Bazzi effortlessly resolves Master Theorem&rsquo;s logarithmic gap too: for{' '}
+                <MathFormula tex="T(n) = 2T(n/2) + n/\log n" />, <MathFormula tex="p = 1" /> and{' '}
+                <MathFormula tex="\int_2^n \frac{du}{u \ln u} = \ln \ln n" />, giving{' '}
+                <MathFormula tex="\Theta(n \log \log n)" /> in two lines. Notice also that small rounding noise like{' '}
+                <MathFormula tex="\lfloor n/3 \rfloor" /> is harmless as long as shifts stay{' '}
+                <MathFormula tex="O(x / \log^2 x)" />.
               </p>
             </>
           ),
@@ -786,14 +1171,13 @@ export const correctnessAndRecurrencesTopic: Topic = {
             />
           ),
           notes: (
-            <>
-              <p>
-                Notice Option A's classic trap: even though the longest path in <MathFormula tex="R2" /> has depth{' '}
-                <MathFormula tex="\log_{3/2} n" />, the sum of work at level <MathFormula tex="i" /> is bounded by{' '}
-                <MathFormula tex="(11/12)^i n" /> (most levels are incomplete!), so the geometric series converges to{' '}
-                <MathFormula tex="12n = \Theta(n)" />.
-              </p>
-            </>
+            <p>
+              Take a moment to compute both numbers before locking in your choice: for <strong>R1</strong>, compare{' '}
+              <MathFormula tex="n^{\log_2 4}" /> directly against <MathFormula tex="f(n) = n^2" />. For{' '}
+              <strong>R2</strong>, ask whether the sum of subproblem fractions <MathFormula tex="1/4 + 2/3" /> stays
+              below, equals, or exceeds <code>1</code>—and remember that the deepest branch alone does not mean every
+              level is full!
+            </p>
           ),
         },
       ],

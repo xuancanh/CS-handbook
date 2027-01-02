@@ -27,24 +27,27 @@ function Cart8RowSplitSvg() {
       <text x="126" y="54" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         4 High-Risk (+), 4 Low-Risk (−)
       </text>
-      <rect x="34" y="66" width="184" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="126" y="85" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        G(root) = 1 − (0.5² + 0.5²) = 0.500
+      <rect x="26" y="64" width="200" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="126" y="79" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        G(root) = 1 − (0.5² + 0.5²)
+      </text>
+      <text x="126" y="94" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        = 1 − 0.500 = 0.500
       </text>
 
-      <text x="28" y="118" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="28" y="122" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Sample Rows:
       </text>
-      <text x="28" y="135" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="28" y="138" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--danger)">
         #1..#3: Retries≥3, LatePay≥2 → +
       </text>
-      <text x="28" y="150" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="28" y="153" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--danger)">
         #4: Retries=1, LatePay=2 → +
       </text>
-      <text x="28" y="165" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="28" y="168" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
         #5: Retries=3, LatePay=0 → −
       </text>
-      <text x="28" y="180" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="28" y="183" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
         #6..#8: Retries≤2, LatePay≤1 → −
       </text>
       <text x="126" y="204" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
@@ -241,11 +244,11 @@ function BaggingVsBoostingSvg() {
         depth 3..8
       </text>
 
-      <rect x="466" y="150" width="296" height="42" rx="7" fill="var(--bg-subtle)" stroke="var(--ok)" />
+      <rect x="436" y="150" width="356" height="42" rx="7" fill="var(--bg-subtle)" stroke="var(--ok)" />
       <text x="614" y="168" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Additive Sum: F_T(x) = f₀ + Σ η·h_t(x)
       </text>
-      <text x="614" y="183" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+      <text x="614" y="183" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
         Slashes Bias sequentially; shrinkage η + early stop curb variance
       </text>
     </svg>
@@ -376,7 +379,7 @@ function GmmAndPcaSvg() {
       </text>
 
       <line x1="472" y1="164" x2="758" y2="66" stroke="var(--purple)" strokeWidth="2.5" />
-      <text x="720" y="64" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="792" y="57" textAnchor="end" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         PC1 (λ₁ max var)
       </text>
 
@@ -551,11 +554,35 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Think of Bagging vs. Boosting along the Bias–Variance axes: Random Forests take high-variance, low-bias
-              deep trees and drive Variance down via averaging; GBDTs take high-bias, low-variance shallow trees and
-              drive Bias down via additive gradient steps in function space.
-            </p>
+            <>
+              <p>
+                Map Bagging vs. Boosting directly onto the Bias–Variance decomposition from Topic 1.1:
+              </p>
+              <ul>
+                <li>
+                  <strong>Bagging / Random Forests (Parallel, Left Panel):</strong> Each deep tree trains independently
+                  on a bootstrap sample (drawing <MathFormula tex="n" /> rows with replacement leaves{' '}
+                  <MathFormula tex="(1 - 1/n)^n \to e^{-1} \approx 36.8\%" /> out-of-bag for free validation). One deep
+                  tree has low bias and high variance; averaging <MathFormula tex="B" /> trees with pairwise correlation{' '}
+                  <MathFormula tex="\rho" /> reduces variance to{' '}
+                  <MathFormula tex="\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2" />. Feature subsampling{' '}
+                  <MathFormula tex="m \approx \sqrt{d}" /> drives <MathFormula tex="\rho" /> down so the average truly
+                  improves over any single tree.
+                </li>
+                <li>
+                  <strong>Gradient Boosting / GBDT (Sequential, Right Panel):</strong> Starts from a constant baseline{' '}
+                  <MathFormula tex="f_0" /> and chains shallow weak trees (high bias, low variance), where tree{' '}
+                  <MathFormula tex="t" /> fits the negative gradient (for MSE, literally the residual{' '}
+                  <MathFormula tex="y_i - F_{t-1}(x_i)" />). Shrinkage <MathFormula tex="\eta" /> scales each tree’s
+                  step small so later trees refine errors instead of overfitting noise.
+                </li>
+              </ul>
+              <Callout kind="production" title="Tuning Priority Order">
+                For Random Forests, more trees (<code>n_estimators</code>) almost never overfits—only slows inference.
+                For GBDTs, too many trees <em>does</em> overfit once validation loss bottoms out, so always pair low{' '}
+                <code>learning_rate</code> with early stopping!
+              </Callout>
+            </>
           ),
           references: [
             {
@@ -590,7 +617,7 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
                   {
                     label: 'Second-Order Taylor Expansion at Iteration t',
                     tex: '\\tilde{\\mathcal{L}}^{(t)} = \\sum_{i=1}^n \\left[ g_i f_t(x_i) + \\frac{1}{2} h_i f_t(x_i)^2 \\right] + \\gamma T + \\frac{1}{2}\\lambda \\sum_{j=1}^T w_j^2',
-                    note: 'First derivative gᵢ = ∂ŷℓ(yᵢ, ŷ⁽ᵗ⁻¹⁾) and curvature Hessian hᵢ = ∂²ŷℓ(yᵢ, ŷ⁽ᵗ⁻¹⁾) turn arbitrary differentiable losses into quadratics.',
+                    note: 'First derivative gᵢ = ∂ŷℓ(yᵢ, ŷ⁽ᵗ⁻¹⁾) and Hessian (second derivative / curvature) hᵢ = ∂²ŷℓ(yᵢ, ŷ⁽ᵗ⁻¹⁾) turn arbitrary differentiable losses into quadratics.',
                   },
                   {
                     label: 'Group Samples by Leaf j (G_j = Σ gᵢ, H_j = Σ hᵢ)',
@@ -630,9 +657,9 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
                     <div className="panel-box-title">3. CatBoost: Oblivious + Ordered</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Uses the same feature/threshold at every node of depth <MathFormula tex="d" /> (oblivious
-                      tree)—turning inference into a branchless{' '}
-                      <strong>Single Instruction, Multiple Data (SIMD)</strong> <MathFormula tex="2^d" />-entry bit
-                      lookup—plus ordered target encoding to kill prediction shift!
+                      tree)—turning inference into a branchless <strong>SIMD</strong> (one CPU instruction evaluating
+                      multiple values in parallel) <MathFormula tex="2^d" />-entry bit lookup—plus ordered target
+                      encoding to kill prediction shift!
                     </p>
                   </div>
                 </Fragment>
@@ -713,11 +740,33 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Also note that setting <code>max_features='sqrt'</code> in Random Forests is usually critical for high-signal
-              tabular datasets, whereas extra-randomized thresholds (<code>ExtraTrees</code>) push decorrelation even
-              further.
-            </p>
+            <>
+              <p>
+                Walk through both questions and why the distractors fail:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A fails:</strong> Random Forests always train trees independently in parallel regardless
+                  of <code>max_features</code>; it is GBDT (not RF) that fits residuals sequentially. And LightGBM
+                  avoids exact <MathFormula tex="O(n\log n)" /> presorting by using histograms.
+                </li>
+                <li>
+                  <strong>Why B fails:</strong> Bootstrap keeps ~63.2% unique rows (36.8% are OOB), and GOSS keeps
+                  large-gradient rows while downsampling tiny-gradient rows—it does not replace trees with linear
+                  regression.
+                </li>
+                <li>
+                  <strong>Why C is right:</strong> With <code>max_features=1.0</code>, the single strongest column wins
+                  every root split across all 300 trees, keeping inter-tree correlation <MathFormula tex="\rho" /> near
+                  1 so averaging cannot cancel variance. LightGBM’s 256-bin <code>uint8</code> histogram + sibling
+                  subtraction (<code>parent - left = right</code>) cuts memory scans drastically.
+                </li>
+                <li>
+                  <strong>Why D fails:</strong> Random Forests use Gini impurity by default, and LightGBM uses the exact
+                  same second-order gradient/Hessian Taylor gains as XGBoost.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -782,7 +831,8 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Kernel SVM must evaluate an <MathFormula tex="n \times n" /> Gram matrix—at{' '}
                       <MathFormula tex="n=10^6" />, <MathFormula tex="10^{12}" /> entries exceed 8 TB! Also requires
-                      feature scaling and Platt calibration for probabilities.
+                      feature scaling and <strong>Platt calibration</strong> (fitting a tiny sigmoid curve on raw SVM
+                      scores to turn distances into 0–1 probabilities).
                     </p>
                   </div>
                 </Fragment>
@@ -797,6 +847,18 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
                 margin <MathFormula tex="y_i z_i \ge 1" />, producing sparse support vectors) versus smooth Log-Loss
                 (never exactly zero, producing well-calibrated probabilities directly).
               </p>
+              <ul>
+                <li>
+                  <strong>How hyperparameter <MathFormula tex="C" /> works:</strong> Small <MathFormula tex="C" />{' '}
+                  prioritizes a wide, forgiving margin (higher bias, lower variance); large <MathFormula tex="C" />{' '}
+                  heavily penalizes margin violations (narrow margin, risks overfitting noisy outliers).
+                </li>
+                <li>
+                  <strong>How RBF <MathFormula tex="\gamma" /> works:</strong> Small <MathFormula tex="\gamma" /> gives
+                  smooth global decision boundaries; huge <MathFormula tex="\gamma" /> wraps tight islands around
+                  individual training points.
+                </li>
+              </ul>
               <Callout kind="production" title="When to Actually Use Kernel SVM">
                 Use RBF SVMs on small-to-medium (<MathFormula tex="n \le 30{,}000" />), dense, continuous-feature
                 datasets (bioinformatics, calibrated sensor manifolds); switch to <code>LinearSVC</code> or GBDTs for
@@ -824,6 +886,29 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
             'Lloyd’s alternating minimization monotonically decreases WCSS from k-means++ seeds, diagnosed via Elbow and Silhouette scores, but fails on non-convex shapes or unequal variances.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  gap: '0.35rem 0.9rem',
+                  padding: '0.45rem 0.75rem',
+                  borderRadius: '8px',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.75rem',
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ fontFamily: 'inherit', color: 'var(--text)' }}>Exact 2D Points:</strong>
+                <span>P1=(1.0, 1.0)</span>
+                <span>P2=(1.5, 2.0)</span>
+                <span>P3=(2.0, 1.5)</span>
+                <span>P4=(6.0, 5.0)</span>
+                <span>P5=(6.5, 6.0)</span>
+                <span>P6=(7.0, 5.5)</span>
+              </div>
               <StateTrace
                 title="Lloyd’s k-Means Trace on 6 Points (k = 2): C1 near (1.5,1.5), C2 near (6.5,5.5)"
                 columns={['Algorithm State', 'Centroids / Assignments', 'WCSS (Inertia)']}
@@ -895,11 +980,36 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Just like Ridge and SVM, <MathFormula tex="k" />-Means uses isotropic Euclidean distance—always standardize
-              features before clustering so a column in dollars (<MathFormula tex="10^5" />) does not drown out a column
-              in years (<MathFormula tex="10^1" />).
-            </p>
+            <>
+              <p>
+                Verify the exact arithmetic from the 6 coordinates printed above the trace:
+              </p>
+              <ul>
+                <li>
+                  <strong>Init:</strong> With seeds <MathFormula tex="\mu_1=(1.0, 1.0)" /> and{' '}
+                  <MathFormula tex="\mu_2=(2.0, 1.5)" />, only P1 goes to <MathFormula tex="C_1" /> (distance²{' '}
+                  <code>0.00</code>); P2..P6 land in <MathFormula tex="C_2" /> with squared distances{' '}
+                  <code>0.50 + 0.00 + 28.25 + 40.50 + 41.00 = 110.25</code>.
+                </li>
+                <li>
+                  <strong>Iter 1 M-step:</strong> The new mean of P2..P6 is{' '}
+                  <MathFormula tex="\mu_2 = (23/5, 20/5) = (4.6, 4.0)" />, cutting WCSS to{' '}
+                  <code>0 + 13.61 + 13.01 + 2.96 + 7.61 + 8.01 = 45.20</code>. Reassigning moves P2 and P3 to closer{' '}
+                  <MathFormula tex="\mu_1" /> (distance² <code>1.25</code> each, dropping WCSS further to{' '}
+                  <code>21.08</code>).
+                </li>
+                <li>
+                  <strong>Iter 2 (Converged):</strong> Recomputing centroids yields{' '}
+                  <MathFormula tex="\mu_1=(1.5, 1.5)" /> and <MathFormula tex="\mu_2=(6.5, 5.5)" />, each with
+                  intra-cluster WCSS <code>1.00</code> (total <strong>2.00</strong>). Assignments stop changing.
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Always Standardize Before k-Means">
+                Because <MathFormula tex="k" />-Means uses isotropic Euclidean distance, a column in dollars (
+                <MathFormula tex="10^5" />) completely swamps a column in years (<MathFormula tex="10^1" />) unless you
+                Z-score scale features first.
+              </Callout>
+            </>
           ),
           references: [
             {
@@ -975,6 +1085,18 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
                 <strong>minimizes squared orthogonal reconstruction error</strong>{' '}
                 <MathFormula tex="\|\tilde{X} - \tilde{X} V_k V_k^T\|_F^2" />.
               </p>
+              <ul>
+                <li>
+                  <strong>Choosing PCA components <MathFormula tex="k" />:</strong> Plot cumulative explained variance{' '}
+                  <MathFormula tex="\sum_{j=1}^k \lambda_j / \sum_{j=1}^d \lambda_j" /> (a scree plot) and often keep
+                  enough axes to retain 90–95% variance.
+                </li>
+                <li>
+                  <strong>Soft vs. Hard clustering:</strong> Look at the yellow point in Panel A with responsibility{' '}
+                  <MathFormula tex="\gamma = (0.55, 0.45)" />—GMM tells you it sits on the overlap boundary, whereas{' '}
+                  <MathFormula tex="k" />-Means throws away uncertainty and forces a hard 0/1 label.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="Remember: PCA Is Sensitive to Units & Train-Only Fit">
                 Fit both <code>StandardScaler</code> and <code>PCA</code> on <code>X_train</code> only! Also avoid
                 blindly replacing supervised features with top PCA components unless collinearity or memory forces it.
@@ -1034,10 +1156,33 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              To pick <MathFormula tex="k" /> in GMM objectively without infinite likelihood overfitting, minimize
-              Bayesian Information Criterion (BIC): <MathFormula tex="\text{BIC} = p\ln n - 2\ln \hat{L}" />.
-            </p>
+            <>
+              <p>
+                Compare the geometry of k-Means, GMM, and PCA across every option:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A fails:</strong> Standard Lloyd’s k-Means tracks only cluster centroids{' '}
+                  <MathFormula tex="\mu_j" /> (never full covariance matrices <MathFormula tex="\Sigma_j" />), and PCA
+                  chases the <em>highest</em> raw variance—so income dominates!
+                </li>
+                <li>
+                  <strong>Why B is right:</strong> Isotropic Euclidean cells bisect elongated ellipses awkwardly, and
+                  unstandardized income variance (<MathFormula tex="\sim 10^{10}" />) overwhelms debt ratio variance (
+                  <MathFormula tex="\sim 0.05" />), pinning PC1 onto raw income.
+                </li>
+                <li>
+                  <strong>Why C fails:</strong> Both the assignment step and centroid-mean step can only decrease (or
+                  maintain) WCSS—Lloyd’s algorithm is guaranteed to terminate. And PCA is purely unsupervised (never
+                  uses labels <MathFormula tex="y" />).
+                </li>
+                <li>
+                  <strong>Why D fails:</strong> That reverses GMM and k-Means; GMM handles anisotropic ellipses via full{' '}
+                  <MathFormula tex="\Sigma_j" /> (use BIC <MathFormula tex="p\ln n - 2\ln\hat{L}" /> to pick{' '}
+                  <MathFormula tex="k" />). And PCA produces dense orthogonal eigenvectors, not sparse L1 weights.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -1149,9 +1294,14 @@ export const treesEnsemblesSvmUnsupervisedTopic: Topic = {
               </p>
               <Callout kind="research" title="Why Tabular Data Differs from Vision & Text">
                 Images and text have spatial/sequential translation invariance (convolutions and self-attention share
-                weights across pixels/tokens). Tabular columns have no positional symmetry—column 3 (`income`) and
-                column 4 (`zip_code`) are heterogeneous measurements!
+                weights across pixels/tokens). Tabular columns have no positional symmetry—column 3 (
+                <code>income</code>) and column 4 (<code>zip_code</code>) are heterogeneous measurements!
               </Callout>
+              <p>
+                Also factor in operational simplicity: a 500-tree LightGBM model trains in seconds on a laptop CPU,
+                handles native <code>NaN</code> values, requires zero feature scaling, and exposes exact feature
+                attributions—making it the default first baseline before any deep tabular architecture.
+              </p>
             </>
           ),
           references: [
@@ -1226,7 +1376,7 @@ tl_model.export_lib(toolchain="gcc", libpath="./model.so", params={"parallel_com
                     lines: [9, 10, 11, 12, 14, 15, 16],
                     tag: 'SERVING',
                     explanation:
-                      'TreeExplainer runs in O(TLD²) exact time to expose silent leakage features; compiling to Treelite shared objects or ONNX hits sub-millisecond CPU p99 SLOs.',
+                      'SHAP (game-theoretic contribution of each feature to one prediction) runs via TreeExplainer in exact O(TLD²) time to expose leakage; compiling to Treelite or ONNX (portable format runnable outside Python) hits sub-ms CPU p99 SLOs (latency targets).',
                   },
                 ]}
               />
@@ -1300,13 +1450,31 @@ tl_model.export_lib(toolchain="gcc", libpath="./model.so", params={"parallel_com
           notes: (
             <>
               <p>
-                Walk through all 4 modes in Step-0 POE order: commit to a prediction first, then step through the
-                mechanisms and metrics to verify your intuition against the exact numbers.
+                Walk through all 4 lab modes in Step-0 POE order—commit to a prediction before toggling parameters or
+                stepping forward:
               </p>
+              <ol>
+                <li>
+                  <strong>Bias–Variance &amp; Regularization:</strong> Sweep <MathFormula tex="\lambda" /> and watch
+                  Train vs. Validation MSE move in opposite directions across the sweet spot.
+                </li>
+                <li>
+                  <strong>CART Gini Splits:</strong> Compare candidate thresholds on the 8-row loan dataset to confirm
+                  why pure leaves maximize <MathFormula tex="\Delta G" />.
+                </li>
+                <li>
+                  <strong>XGBoost 2nd-Order Boosting:</strong> Observe how L2 leaf penalty <MathFormula tex="\lambda" />{' '}
+                  and shrinkage <MathFormula tex="\eta" /> damp Newton leaf weights <MathFormula tex="-G_j/(H_j+\lambda)" />.
+                </li>
+                <li>
+                  <strong>k-Means &amp; PCA:</strong> Contrast spherical Voronoi splits against the dominant variance
+                  eigenvector.
+                </li>
+              </ol>
               <p>
                 Once comfortable with single-split generalization and production failure modes, Chapter 2 formalizes
                 Empirical Risk Minimization (ERM), PAC/VC generalization bounds, Double Descent, ROC-AUC vs. PR-AUC
-                under extreme class imbalance, and Feature Store point-in-time (`ASOF`) joins.
+                under extreme class imbalance, and Feature Store point-in-time (<code>ASOF</code>) joins.
               </p>
             </>
           ),
@@ -1357,10 +1525,31 @@ tl_model.export_lib(toolchain="gcc", libpath="./model.so", params={"parallel_com
             />
           ),
           notes: (
-            <p>
-              This extrapolation trap also breaks dynamic pricing and capacity-sizing pipelines whenever traffic grows
-              beyond historical peaks—always decompose trend from non-linear seasonal/cohort effects!
-            </p>
+            <>
+              <p>
+                Check why each option either fixes or worsens the extrapolation cliff:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A fails:</strong> L1 Lasso only shrinks leaf scores toward zero; tree outputs remain flat
+                  constants bounded between the minimum and maximum training leaf averages.
+                </li>
+                <li>
+                  <strong>Why B fails:</strong> RBF Kernel SVMs suffer an <MathFormula tex="O(n^2\text{–}n^3)" />{' '}
+                  memory/runtime wall on 50M rows, and Gaussian kernels actually decay back toward the intercept far
+                  outside the training data!
+                </li>
+                <li>
+                  <strong>Why C fails:</strong> Deeper trees only slice historical months into smaller constant boxes—they
+                  still cannot invent a value higher than last year’s maximum observed revenue.
+                </li>
+                <li>
+                  <strong>Why D is right:</strong> Fit a linear/Ridge trend first and train XGBoost on the detrended
+                  residuals (or forecast month-over-month deltas <MathFormula tex="\Delta y" />), validated with
+                  chronological walk-forward CV.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

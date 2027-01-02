@@ -161,10 +161,19 @@ export const fheRlweSchemesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Notice what FHE does NOT guarantee by itself:</strong> Standard FHE guarantees{' '}
-                <em>input confidentiality</em> against a curious server, NOT <em>computational integrity</em> (a malicious
-                server could ignore your encrypted ML query and return <MathFormula tex="\text{Enc}(0)" />). Pairing FHE
-                with a Ch 9 ZKP yields <strong>Verifiable FHE</strong>.
+                <strong>Walk through the 3-column comparison and bottom toy FHE box:</strong> Together, Chapters 9–11
+                cover the three pillars of privacy-enhancing cryptography: <strong>ZKP</strong> (left) proves honest
+                execution when the prover already sees secrets; <strong>MPC</strong> (middle) splits trust across
+                online peers; <strong>FHE</strong> (right) lets one untrusted cloud server compute blindly while the
+                client goes offline!
+              </p>
+              <p>
+                Trace the toy odd-prime example (<code>p = 11</code>) in the bottom green bar: encrypting bit{' '}
+                <code>m = 1</code> with random <code>q = 4</code> and noise <code>e = 1</code> yields{' '}
+                <code>c = 11·4 + 2·1 + 1 = 47</code>. Decrypting takes <code>(47 mod 11) mod 2 = 3 mod 2 = 1</code>.
+                Random noise <code>2e</code> is mandatory—without it, <code>gcd(c₁, c₂)</code> exposes secret{' '}
+                <code>p = 11</code> instantly! Also remember: FHE guarantees <em>confidentiality</em>, NOT{' '}
+                <em>integrity</em> (pair with a ZKP for <strong>Verifiable FHE</strong>).
               </p>
             </>
           ),
@@ -240,10 +249,20 @@ export const fheRlweSchemesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Leveled FHE vs. Pure (Unbounded) FHE:</strong> If your circuit has a small known multiplicative depth{' '}
-                <MathFormula tex="D" /> (e.g., depth 4–10 logistic regression or private database filter), <em>Leveled FHE</em>{' '}
-                picks a modulus <MathFormula tex="q" /> large enough to survive <MathFormula tex="D" /> multiplications
-                without ever running expensive bootstrapping!
+                <strong>Walk through the Noise Budget diagram left to right:</strong> Start at Box 1 (green): a fresh{' '}
+                <strong>RLWE</strong> (<em>Ring Learning With Errors</em>) ciphertext sits safely near the noise floor{' '}
+                <code>|e₀|</code>. Box 2 (blue): homomorphic addition adds noises linearly (<code>e₁ + e₂</code>), so
+                you can run thousands of additions cheaply. Box 3 (amber): multiplication plus relinearization causes a
+                sharp upward jump toward the red dashed ceiling <code>|e| ≥ q / 2t</code> (Box 4). Before noise wraps
+                into plaintext bits, Box 5 either scales down via <code>ModSwitch</code> (dropping an RNS limb) or runs{' '}
+                <code>Bootstrap / PBS</code> to reset noise back near the floor!
+              </p>
+              <p>
+                <strong>Leveled vs. Pure FHE:</strong> If your circuit has a small known multiplicative depth{' '}
+                <MathFormula tex="D" /> (e.g., depth 4–10 logistic regression), <em>Leveled FHE</em> picks a modulus{' '}
+                <MathFormula tex="q" /> large enough to survive without bootstrapping. Note the placement difference:{' '}
+                <strong>BFV</strong> stores plaintext in <strong>MSB</strong> (<em>Most Significant Bits</em>), while{' '}
+                <strong>BGV</strong> stores plaintext in <strong>LSB</strong> (<em>Least Significant Bits</em>).
               </p>
             </>
           ),
@@ -314,10 +333,17 @@ export const fheRlweSchemesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Why does noise flooding work?</strong> If <MathFormula tex="\eta" /> is <MathFormula tex="2^{40}" />{' '}
-                times larger than the circuit-dependent error <MathFormula tex="e" />, the statistical distance between{' '}
-                <MathFormula tex="e + \eta" /> and pure <MathFormula tex="\eta" /> drops below <MathFormula tex="2^{-40}" />,
-                smudging out the key-dependent error bits completely!
+                <strong>Walk through the two security hazards side-by-side:</strong> Left covers{' '}
+                <strong>Circular Security</strong> (<code>KDM</code>, <em>Key-Dependent Message</em> security): unbounded
+                bootstrapping publishes an encryption of the secret key under itself (<code>Enc_pk(sk)</code>), which
+                plain IND-CPA does not cover—you must assume RLWE stays secure under that self-encryption!
+              </p>
+              <p>
+                Right covers the 2021 <strong>CKKS IND-CPA^D attack</strong> (Li–Micciancio): unlike BFV/BGV, CKKS
+                leaves noise inside the returned approximate plaintext <code>m̃ = m + e/Δ</code>. Seeing exact error{' '}
+                <code>e = b − ⟨a, s⟩ − Δm</code> yields linear equations exposing secret key <code>s</code>! Adding{' '}
+                <strong>noise flooding</strong> <MathFormula tex="\sigma_{\text{flood}} \ge 2^{40} \|e\|_{\max}" />{' '}
+                smudges out the key-dependent error bits so statistical distance falls below <MathFormula tex="2^{-40}" />.
               </p>
             </>
           ),
@@ -362,11 +388,15 @@ export const fheRlweSchemesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note that if ONLY the secret-key owner ever sees <MathFormula tex="\tilde{m}" /> (single-client outsourcing),
-              they already know <MathFormula tex="s" />—so IND-CPA^D noise flooding is specifically critical in multi-party
-              or shared-output CKKS systems!
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Distinguish exact schemes (BFV/BGV, which round off
+                noise during decryption) from approximate CKKS, which returns <code>m̃ = m + e</code>. Whenever an
+                untrusted client or third party sees unflooded <code>m̃</code> and knows inputs/circuits, subtracting{' '}
+                <code>m</code> reveals linear equations in secret key <code>s</code>—breaking <code>IND-CPA^D</code>!
+                (Only single-client deployments where the secret-key owner alone reads <code>m̃</code> are exempt.)
+              </p>
+            </>
           ),
         },
       ],
@@ -421,10 +451,11 @@ export const fheRlweSchemesTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       In <MathFormula tex="\mathbb{Z}_t[X]/(X^N+1)" /> (or <MathFormula tex="\mathbb{C}^{N/2}" /> for CKKS),
-                      polynomial factorization splits the ring into <MathFormula tex="N" /> (or <MathFormula tex="N/2" />){' '}
-                      independent <strong>SIMD slots</strong>! Adding or multiplying two ciphertexts performs elementwise
-                      arithmetic on <strong>8,192–16,384 slots simultaneously</strong>—while <strong>Galois automorphism keys</strong>{' '}
-                      rotate slots for matrix-vector dot products.
+                      polynomial factorization via <strong>CRT</strong> (<em>Chinese Remainder Theorem</em>) splits the
+                      ring into <MathFormula tex="N" /> (or <MathFormula tex="N/2" />) independent{' '}
+                      <strong>SIMD</strong> (<em>Single Instruction, Multiple Data</em>) slots! Adding or multiplying two
+                      ciphertexts performs elementwise arithmetic on <strong>8,192–16,384 slots simultaneously</strong>—while{' '}
+                      <strong>Galois automorphism keys</strong> rotate slots for matrix-vector dot products.
                     </div>
                   </div>
                 </Fragment>
@@ -504,9 +535,18 @@ export const fheRlweSchemesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Key-switching is universal in FHE:</strong> The exact same gadget decomposition algorithm powers{' '}
-                <strong>Relinearization</strong> (<MathFormula tex="s^2 \to s" />), <strong>Galois Slot Rotations</strong>{' '}
-                (<MathFormula tex="s(X^g) \to s(X)" />), and <strong>LWE-to-RLWE / RLWE-to-LWE Switching</strong> in TFHE!
+                <strong>Walk through the 3-step Relinearization Derivation above:</strong> Step 1 shows why multiplying
+                two RLWE ciphertexts grows ciphertext length from 2 polynomials to 3 (<code>d₀ + d₁s + d₂s²</code>).
+                Step 2 shows why naively multiplying <code>d₂</code> by <code>Enc(s²)</code> explodes noise immediately:
+                <code>d₂</code> has full-modulus coefficients up to <code>q</code>! Step 3 (<strong>Gadget
+                Decomposition</strong>) splits <code>d₂</code> into small base-<code>B</code> digits so error adds
+                linearly with bounded <code>B/2</code> digits instead of multiplying by <code>q</code>.
+              </p>
+              <p>
+                Notice how universal key-switching is: the exact same gadget trick powers{' '}
+                <strong>Relinearization</strong> (<MathFormula tex="s^2 \to s" />), <strong>Galois Slot
+                Rotations</strong> (<MathFormula tex="s(X^g) \to s(X)" />), and <strong>LWE↔RLWE switching</strong> in
+                TFHE!
               </p>
             </>
           ),
@@ -558,7 +598,8 @@ export const fheRlweSchemesTopic: Topic = {
                 <Callout kind="pitfall" title="CKKS Level & Scale Alignment Trap">
                   You cannot directly add a Level-4 ciphertext (scale <MathFormula tex="\Delta" />, modulus{' '}
                   <MathFormula tex="q_4" />) with a Level-3 ciphertext (modulus <MathFormula tex="q_3" />). FHE compilers
-                  must insert <code>ModReduce</code> / <code>Rescale</code> alignment ops along asymmetric DAG branches!
+                  must insert <code>ModReduce</code> / <code>Rescale</code> alignment ops along asymmetric{' '}
+                  <strong>DAG</strong> (<em>Directed Acyclic Graph</em>) branches!
                 </Callout>
               </Fragment>
             </div>
@@ -566,9 +607,12 @@ export const fheRlweSchemesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Notice why BGV/CKKS shrink ciphertext size as depth progresses:</strong> A fresh Level-10 RNS
-                ciphertext has 11 prime limbs (e.g., 22 polynomials); after 9 modulus switches, the Level-1 ciphertext has
-                only 2 limbs—making deeper layers faster and smaller!
+                <strong>Walk through BGV/BFV Modulus Switching (left) vs. CKKS Rescaling (right):</strong> Both use the
+                exact same operation—dividing a ciphertext by an RNS prime limb <code>p_l</code> and dropping that
+                limb from the modulus chain (<code>q_l → q_{'{l-1}'}</code>). In BGV/BFV, that divides down the
+                multiplied noise so <code>L</code> layers need only <code>O(L log p)</code> modulus bits instead of{' '}
+                <code>O(2^L)</code>! In CKKS, dividing by <code>p_l ≈ Δ</code> shrinks the squared scale factor{' '}
+                <code>Δ² → Δ</code> back to its fixed-point target—and shrinks ciphertext size with every layer!
               </p>
             </>
           ),
@@ -613,12 +657,17 @@ export const fheRlweSchemesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Keep the three key-management mechanics straight: <strong>RNS</strong> splits <MathFormula tex="q" /> into
-              64-bit limbs; <strong>Gadget Relinearization</strong> collapses <MathFormula tex="s^2 \to s" />;{' '}
-              <strong>Modulus Switching / Rescaling</strong> divides by <MathFormula tex="p_l" /> to control noise / scale{' '}
-              <MathFormula tex="\Delta" />.
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Trace both bugs independently. First, multiplying
+                full-modulus <code>d₂</code> directly by <code>Enc(s²)</code> amplifies key-switching error by{' '}
+                <code>q</code>, wiping out the noise budget on the very first multiplication (fixed by gadget
+                decomposition). Second, omitting CKKS rescaling leaves the scale at <MathFormula tex="\Delta^2 = 2^{80}" />,
+                causing the next multiplication to hit <MathFormula tex="2^{160}" /> and overflow the modulus! Keep the
+                trio crisp: <strong>RNS</strong> splits <code>q</code> into 64-bit limbs, <strong>Gadget Relin</strong>{' '}
+                collapses <code>s² → s</code>, and <strong>ModSwitch/Rescale</strong> divides by <code>p_l</code>.
+              </p>
+            </>
           ),
         },
       ],

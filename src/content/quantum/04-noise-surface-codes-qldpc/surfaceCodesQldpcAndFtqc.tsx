@@ -124,8 +124,8 @@ function SurfaceCodeCheckerboardSvg() {
       <text x="444" y="204" fontSize="10.2" fontWeight="700" fill="var(--ok)">
         3. Code Distance d = Minimum Logical Operator Weight
       </text>
-      <text x="444" y="221" fontSize="9.5" fill="var(--text-secondary)">
-        An undetected error must span all d qubits between opposite boundaries
+      <text x="444" y="221" fontSize="9.1" fill="var(--text-secondary)">
+        Undetected fault must span all d qubits edge-to-edge
       </text>
       <text x="444" y="235" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
         Corrects t = ⌊(d−1)/2⌋ faults · Uses 2d² − 1 total physical qubits
@@ -433,12 +433,21 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice the quadratic hardware price: every step in distance <MathFormula tex="d" /> demands{' '}
-              <MathFormula tex="O(d^2)" /> physical qubits to protect a single logical qubit (<MathFormula tex="k = 1" />).
-              Breaking that <MathFormula tex="1/d^2" /> rate barrier is the central goal of modern{' '}
-              <strong>qLDPC</strong> research in Section 7.2.2!
-            </p>
+            <>
+              <p>
+                Look at the quadratic qubit cost when scaling a 2D planar Surface Code: each patch encodes{' '}
+                <MathFormula tex="k = 1" /> logical qubit in <MathFormula tex="2d^2 - 1" /> physical qubits (data +
+                ancilla). Stepping distance from <MathFormula tex="d = 5" /> to <MathFormula tex="d = 7" /> adds one
+                more suppression factor <MathFormula tex="\Lambda = 4" /> while growing patch size from{' '}
+                <MathFormula tex="49" /> to <MathFormula tex="97" /> physical qubits; reaching <MathFormula tex="d = 25" />{' '}
+                requires <MathFormula tex="1{,}249" /> physical qubits per logical qubit!
+              </p>
+              <p>
+                Breaking that quadratic <MathFormula tex="1/d^2" /> rate ceiling is precisely why Section 7.2.2 moves
+                to constant-rate <strong>Quantum Low-Density Parity-Check (qLDPC)</strong> codes using sparse
+                long-range parity checks.
+              </p>
+            </>
           ),
           terms: ['Code Distance (d)', 'Error Suppression Factor (Λ)', 'Threshold Theorem'],
         },
@@ -736,10 +745,22 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Combining high-rate <strong>qLDPC</strong> memory with faster magic-state factories (or magic-state
-              cultivation) is one of the hottest active frontiers in fault-tolerant quantum architecture today.
-            </p>
+            <>
+              <p>
+                Notice the clean division of labor in a fault-tolerant quantum computer: <strong>qLDPC codes</strong>{' '}
+                (such as IBM’s weight-6 Bivariate Bicycle <span className="mono">[[144, 12, 12]]</span> code) solve the{' '}
+                <em>memory</em> problem by breaking the 2D planar <MathFormula tex="1/d^2" /> rate ceiling using sparse
+                long-range parity checks, saving <MathFormula tex="&gt;10\times" /> in physical qubit count.
+              </p>
+              <p>
+                Separately, because the <strong>Eastin–Knill Theorem</strong> forbids any code from performing a
+                universal gate set purely transversally, <strong>Magic-State Distillation</strong> (15-to-1 factories
+                running cheap Clifford checks to purify <MathFormula tex="|A\rangle = T|+\rangle" /> from error{' '}
+                <MathFormula tex="p \to 35p^3" />) solves the <em>non-Clifford compute</em> problem. Pairing high-rate
+                qLDPC memory with faster magic-state factories—or 2024 magic-state cultivation—is a leading frontier in
+                2024–2026 fault-tolerant architecture design.
+              </p>
+            </>
           ),
           terms: ['Quantum Low-Density Parity-Check (qLDPC)', 'Magic-State Distillation', 'Eastin–Knill Theorem'],
         },

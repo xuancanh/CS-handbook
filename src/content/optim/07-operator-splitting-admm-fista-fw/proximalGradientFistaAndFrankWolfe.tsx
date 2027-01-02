@@ -44,48 +44,48 @@ function ForwardBackwardSplitSvg() {
       </defs>
 
       <rect x="14" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--danger)">
+      <text x="30" y="34" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         A. Monolithic KKT / Interior-Point Solve
       </text>
-      <text x="30" y="48" fontSize="9.2" fill="var(--text-muted)">
+      <text x="30" y="51" fontSize="9.2" fill="var(--text-muted)">
         Couples f(x) + g(x) inside one giant linear system per step
       </text>
-      <rect x="52" y="68" width="310" height="58" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
-      <text x="207" y="92" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="44" y="68" width="326" height="60" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
+      <text x="207" y="93" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Factor Dense / Coupled KKT Matrix
       </text>
-      <text x="207" y="112" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        O(d³) FLOPs, O(d²) RAM — dies at d = 10⁵!
+      <text x="207" y="113" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        O(d³) FLOPs, O(d²) RAM — stalls at d = 10⁵!
       </text>
       <text x="207" y="156" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-        Cannot easily handle nonsmooth ‖x‖₁ or ‖X‖_* directly
+        Struggles with sharp nonsmooth corners like ‖x‖₁ or ‖X‖_*
       </text>
       <text x="207" y="176" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
         100×–10,000× slower per step on sparse ML
       </text>
 
       <rect x="420" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="436" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+      <text x="436" y="34" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         B. Operator Splitting: Forward ∇f + Backward prox_g
       </text>
-      <text x="436" y="48" fontSize="9.2" fill="var(--text-muted)">
-        Exploits structure separately: cheap matvec + elementwise shrink
+      <text x="436" y="51" fontSize="9.2" fill="var(--text-muted)">
+        Divide-and-conquer: cheap matvec + elementwise shrink
       </text>
-      <rect x="444" y="72" width="144" height="56" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="516" y="96" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="440" y="70" width="152" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="516" y="95" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         1. Forward ∇f
       </text>
-      <text x="516" y="114" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="516" y="114" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         y − η∇f(y) : O(nnz)
       </text>
 
-      <line x1="588" y1="100" x2="626" y2="100" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#fb-arr)" />
+      <line x1="592" y1="99" x2="624" y2="99" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#fb-arr)" />
 
-      <rect x="630" y="72" width="152" height="56" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="706" y="96" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="628" y="70" width="160" height="58" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="708" y="95" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         2. Backward prox_g
       </text>
-      <text x="706" y="114" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="708" y="114" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         (I + η∂g)⁻¹ : O(d)
       </text>
 
@@ -93,7 +93,129 @@ function ForwardBackwardSplitSvg() {
         Zero matrix inversions; produces exact 0 sparsity!
       </text>
       <text x="613" y="176" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
-        FISTA reaches O(1/k²) rate with 1 vector momentum!
+        FISTA reaches O(1/k²) rate with 1 momentum vector!
+      </text>
+    </svg>
+  );
+}
+
+function Lasso1dTraceSvg() {
+  // Number line from -1 to 3.5 -> x in [70, 750]
+  const mapX = (val: number) => 70 + ((val + 1) / 4.5) * 680;
+  return (
+    <svg
+      viewBox="0 0 820 202"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="1D number line trace of two ISTA soft-thresholding steps on f(x) = 0.5(x - 3)^2 + |x| starting from x0 = 0 with eta = 0.5"
+    >
+      <defs>
+        <marker id="lasso-fwd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="lasso-shr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="14" y="10" width="792" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="32" y="34" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        1D ISTA Hand Trace: min ½(x − 3)² + |x|   (x₀ = 0, η = 0.5, threshold τ = η·1 = 0.5, x* = 2.0)
+      </text>
+
+      {/* Dead zone [-0.5, 0.5] */}
+      <rect
+        x={mapX(-0.5)}
+        y="96"
+        width={mapX(0.5) - mapX(-0.5)}
+        height="34"
+        rx="6"
+        fill="var(--warn-soft)"
+        stroke="var(--warn)"
+        strokeWidth="1.3"
+        strokeDasharray="4 3"
+      />
+      <text x={mapX(0)} y="148" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--warn)">
+        Dead Zone [−0.5, +0.5] → shrinks to EXACT 0
+      </text>
+
+      {/* Main axis */}
+      <line x1="56" y1="113" x2="770" y2="113" stroke="var(--border-strong)" strokeWidth="1.8" />
+      {[-0.5, 0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0].map((v) => (
+        <g key={v}>
+          <line x1={mapX(v)} y1="107" x2={mapX(v)} y2="119" stroke="var(--border-strong)" strokeWidth="1.4" />
+          <text x={mapX(v)} y="131" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+            {v.toFixed(1)}
+          </text>
+        </g>
+      ))}
+
+      {/* Optimum marker */}
+      <circle cx={mapX(2.0)} cy="113" r="6" fill="var(--purple)" />
+      <text x={mapX(2.0)} y="172" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        x* = 2.0 (true optimum)
+      </text>
+      <circle cx={mapX(3.0)} cy="113" r="4.5" fill="var(--text-muted)" />
+      <text x={mapX(3.0)} y="172" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        unreg. min = 3.0
+      </text>
+
+      {/* Step 1: x0=0 -> v1=1.5 -> x1=1.0 */}
+      <circle cx={mapX(0)} cy="113" r="5" fill="var(--accent)" />
+      <path
+        d={`M ${mapX(0)} 104 Q ${(mapX(0) + mapX(1.5)) / 2} 50 ${mapX(1.5) - 4} 102`}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="2"
+        markerEnd="url(#lasso-fwd)"
+      />
+      <text x={mapX(0.72)} y="66" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        1a. forward: 0 − 0.5(−3) = 1.5
+      </text>
+      <path
+        d={`M ${mapX(1.5)} 104 Q ${(mapX(1.5) + mapX(1.0)) / 2} 78 ${mapX(1.0) + 4} 102`}
+        fill="none"
+        stroke="var(--ok)"
+        strokeWidth="2"
+        markerEnd="url(#lasso-shr)"
+      />
+      <text x={mapX(1.25)} y="84" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        1b. shrink −0.5
+      </text>
+      <circle cx={mapX(1.0)} cy="113" r="5.2" fill="var(--ok)" />
+
+      {/* Step 2: x1=1.0 -> v2=2.0 -> x2=1.5 */}
+      <path
+        d={`M ${mapX(1.0)} 122 Q ${(mapX(1.0) + mapX(2.0)) / 2} 166 ${mapX(2.0) - 4} 122`}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="1.9"
+        strokeDasharray="4 2"
+        markerEnd="url(#lasso-fwd)"
+      />
+      <text x={mapX(1.46)} y="156" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        2a. v₂ = 2.0
+      </text>
+      <path
+        d={`M ${mapX(2.0)} 104 Q ${(mapX(2.0) + mapX(1.5)) / 2} 72 ${mapX(1.5) + 4} 102`}
+        fill="none"
+        stroke="var(--ok)"
+        strokeWidth="1.9"
+        strokeDasharray="4 2"
+        markerEnd="url(#lasso-shr)"
+      />
+      <text x={mapX(1.79)} y="79" textAnchor="middle" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        2b. x₂ = 1.5
+      </text>
+      <circle cx={mapX(1.5)} cy="113" r="5.2" fill="var(--teal)" />
+
+      {/* Legend tag */}
+      <rect x="546" y="46" width="240" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="560" y="65" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        x₀=0.0 → x₁=1.0 → x₂=1.5 → … → 2.0
+      </text>
+      <text x="560" y="81" fontSize="8.1" fill="var(--text-muted)">
+        Gap to x* halves each step (2 → 1 → 0.5)!
       </text>
     </svg>
   );
@@ -117,36 +239,155 @@ function FrankWolfeVsPgdSvg() {
       </defs>
 
       <rect x="14" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--warn)">
+      <text x="30" y="34" fontSize="11.2" fontWeight="700" fill="var(--warn)">
         A. Projected GD: Step Out → Expensive Projection Π_C
       </text>
-      <text x="30" y="48" fontSize="9.2" fill="var(--text-muted)">
+      <text x="30" y="51" fontSize="9.2" fill="var(--text-muted)">
         Requires full O(n³) SVD on nuclear-norm balls every step
       </text>
-      <polygon points="207,68 122,122 207,172 292,122" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <polygon points="207,70 122,122 207,170 292,122" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.6" />
       <circle cx="170" cy="134" r="4.5" fill="var(--accent)" />
-      <line x1="170" y1="134" x2="110" y2="78" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="4 2" />
-      <line x1="110" y1="78" x2="152" y2="103" stroke="var(--warn)" strokeWidth="2.2" markerEnd="url(#fw-arr-warn)" />
-      <text x="108" y="70" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--danger)">x_k − η∇f (outside!)</text>
+      <line x1="170" y1="134" x2="112" y2="80" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="4 2" />
+      <line x1="112" y1="80" x2="152" y2="104" stroke="var(--warn)" strokeWidth="2.2" markerEnd="url(#fw-arr-warn)" />
+      <text x="108" y="72" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--danger)">x_k − η∇f (outside!)</text>
       <text x="207" y="188" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         Π_C bottleneck: full SVD or quadratic program
       </text>
 
       <rect x="420" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="436" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+      <text x="436" y="34" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         B. Frank–Wolfe: Projection-Free LMO s_k ∈ argmin ⟨∇f, s⟩
       </text>
-      <text x="436" y="48" fontSize="9.2" fill="var(--text-muted)">
+      <text x="436" y="51" fontSize="9.2" fill="var(--text-muted)">
         Convex combinations (1−γ)x_k + γs_k stay feasible automatically
       </text>
-      <polygon points="613,68 528,122 613,172 698,122" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <polygon points="613,70 528,122 613,170 698,122" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
       <circle cx="576" cy="134" r="4.5" fill="var(--accent)" />
-      <circle cx="613" cy="68" r="5" fill="var(--purple)" />
-      <line x1="576" y1="134" x2="613" y2="68" stroke="var(--purple)" strokeWidth="1.4" strokeDasharray="4 2" />
-      <line x1="576" y1="134" x2="594" y2="102" stroke="var(--ok)" strokeWidth="2.6" markerEnd="url(#fw-arr-ok)" />
-      <text x="624" y="72" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">s_k (LMO vertex)</text>
+      <circle cx="613" cy="70" r="5" fill="var(--purple)" />
+      <line x1="576" y1="134" x2="613" y2="70" stroke="var(--purple)" strokeWidth="1.4" strokeDasharray="4 2" />
+      <line x1="576" y1="134" x2="594" y2="103" stroke="var(--ok)" strokeWidth="2.6" markerEnd="url(#fw-arr-ok)" />
+      <text x="625" y="74" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">s_k (LMO vertex)</text>
       <text x="613" y="188" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
         Rank-1 top SVD only + free duality gap g_FW!
+      </text>
+    </svg>
+  );
+}
+
+function Simplex2dFwSvg() {
+  // x1 in [0,1] -> [100, 340], x2 in [0,1] -> [176, 52]
+  const mapX = (x1: number) => 100 + x1 * 210;
+  const mapY = (x2: number) => 176 - x2 * 116;
+  return (
+    <svg
+      viewBox="0 0 820 212"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="2D simplex triangle showing Frank-Wolfe stepping from x0 = (0,0) toward LMO vertex s0 = (0,1) to land strictly inside at x1 = (0, 0.5), then turning toward s1 = (1,0) to land at x2 = (0.5, 0.25), contrasted with an unconstrained step outside the triangle"
+    >
+      <defs>
+        <marker id="simp-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+        <marker id="simp-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)" />
+        </marker>
+        <marker id="simp-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+        </marker>
+      </defs>
+
+      <rect x="14" y="10" width="420" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="30" y="32" fontSize="10.8" fontWeight="700" fill="var(--text)">
+        2D Simplex Δ = {'{'}x₁ ≥ 0, x₂ ≥ 0, x₁ + x₂ ≤ 1{'}'}
+      </text>
+
+      {/* Simplex triangle */}
+      <polygon
+        points={`${mapX(0)},${mapY(0)} ${mapX(1)},${mapY(0)} ${mapX(0)},${mapY(1)}`}
+        fill="var(--ok-soft)"
+        stroke="var(--ok)"
+        strokeWidth="2"
+      />
+
+      {/* Target outside */}
+      <circle cx={mapX(0.5)} cy={mapY(0.9)} r="4.5" fill="var(--danger)" />
+      <text x={mapX(0.5) + 10} y={mapY(0.9) + 3} fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        target (0.5, 0.9)
+      </text>
+
+      {/* Unconstrained step outside */}
+      <line
+        x1={mapX(0)}
+        y1={mapY(0)}
+        x2={mapX(0.45)}
+        y2={mapY(0.81)}
+        stroke="var(--danger)"
+        strokeWidth="1.6"
+        strokeDasharray="4 3"
+        markerEnd="url(#simp-red)"
+      />
+      <text x={mapX(0.54)} y={mapY(0.72)} fontSize="8" fontFamily="var(--font-mono)" fill="var(--danger)">
+        GD step exits!
+      </text>
+
+      {/* Optimal point on edge */}
+      <circle cx={mapX(0.3)} cy={mapY(0.7)} r="5" fill="var(--purple)" />
+      <text x={mapX(0.3) - 10} y={mapY(0.7) - 7} textAnchor="end" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        x*=(0.3,0.7)
+      </text>
+
+      {/* Vertices */}
+      <circle cx={mapX(0)} cy={mapY(0)} r="4.8" fill="var(--accent)" />
+      <text x={mapX(0) - 8} y={mapY(0) + 14} textAnchor="end" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--accent)">
+        x₀=(0,0)
+      </text>
+      <circle cx={mapX(0)} cy={mapY(1)} r="4.8" fill="var(--purple)" />
+      <text x={mapX(0) - 8} y={mapY(1) + 4} textAnchor="end" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        s₀=(0,1)
+      </text>
+      <circle cx={mapX(1)} cy={mapY(0)} r="4.8" fill="var(--teal)" />
+      <text x={mapX(1) + 8} y={mapY(0) + 12} fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        s₁=(1,0)
+      </text>
+
+      {/* FW step 1: x0 -> x1=(0,0.5) */}
+      <line x1={mapX(0)} y1={mapY(0)} x2={mapX(0)} y2={mapY(0.5) + 4} stroke="var(--ok)" strokeWidth="2.8" markerEnd="url(#simp-ok)" />
+      <circle cx={mapX(0)} cy={mapY(0.5)} r="4.8" fill="var(--ok)" />
+      <text x={mapX(0) - 8} y={mapY(0.5) + 3} textAnchor="end" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        x₁=(0,0.5)
+      </text>
+
+      {/* FW step 2: x1 -> x2=(0.5, 0.25) */}
+      <line x1={mapX(0)} y1={mapY(0.5)} x2={mapX(1)} y2={mapY(0)} stroke="var(--teal)" strokeWidth="1.2" strokeDasharray="3 3" />
+      <line x1={mapX(0)} y1={mapY(0.5)} x2={mapX(0.5) - 5} y2={mapY(0.25) - 2} stroke="var(--teal)" strokeWidth="2.5" markerEnd="url(#simp-teal)" />
+      <circle cx={mapX(0.5)} cy={mapY(0.25)} r="4.8" fill="var(--teal)" />
+      <text x={mapX(0.5)} y={mapY(0.25) + 15} textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        x₂=(0.5,0.25)
+      </text>
+
+      {/* Right panel summary */}
+      <rect x="448" y="10" width="358" height="192" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="466" y="34" fontSize="10.8" fontWeight="700" fill="var(--text)">
+        Step-by-Step Corner Scoring (min ⟨∇f, s⟩)
+      </text>
+
+      <rect x="464" y="48" width="326" height="66" rx="7" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="478" y="67" fontSize="8.9" fontWeight="700" fill="var(--ok)">Step 0: x₀ = (0, 0),  ∇f₀ = (−0.5, −0.9)</text>
+      <text x="478" y="85" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        (0,0)→0.0  |  (1,0)→−0.5  |  (0,1)→−0.9 ★
+      </text>
+      <text x="478" y="102" fontSize="8.2" fill="var(--text-muted)">
+        γ=0.5 → x₁=(0, 0.5) inside! Gap g_FW = 0.90
+      </text>
+
+      <rect x="464" y="124" width="326" height="66" rx="7" fill="var(--bg-elevated)" stroke="var(--teal-border)" />
+      <text x="478" y="143" fontSize="8.9" fontWeight="700" fill="var(--teal)">Step 1: x₁ = (0, 0.5),  ∇f₁ = (−0.5, −0.4)</text>
+      <text x="478" y="161" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        (0,0)→0.0  |  (1,0)→−0.5 ★  |  (0,1)→−0.4
+      </text>
+      <text x="478" y="178" fontSize="8.2" fill="var(--text-muted)">
+        γ=0.5 → x₂=(0.5, 0.25) inside! Gap g_FW = 0.30
       </text>
     </svg>
   );
@@ -166,7 +407,7 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
       title: 'Monotone Operators, Resolvents & Proximal Gradient (ISTA / FISTA)',
       depth: 'concept',
       summary:
-        'Why composite splitting avoids O(d³) KKT solves, formalizing maximal monotone operators and firmly non-expansive resolvents, and contrasting ISTA against Beck–Teboulle FISTA O(1/k²) and adaptive-restart oscillations.',
+        'Why composite splitting avoids O(d³) KKT solves, a 1D hand-traceable LASSO example, formalizing maximal monotone operators and firmly non-expansive resolvents, and contrasting ISTA against Beck–Teboulle FISTA O(1/k²) and adaptive-restart oscillations.',
       prerequisites: ['optim-01-convexity', 'optim-03-kkt-sgd'],
       terms: [
         'Composite Optimization',
@@ -181,43 +422,59 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           id: 'why-split-composite-objectives',
           title: 'Why Split f(x) + g(x)? Escaping Full KKT Factorizations',
           subtitle:
-            'Decomposing smooth data-fit f(x) and nonsmooth structure g(x) into O(d) iterations that beat monolithic KKT solves by 100×–10,000×',
-          tag: 'Basics · Composite Splitting',
+            'Think of divide-and-conquer carpentry: cut with a fast saw (∇f), then sand the corners smooth (prox_g) instead of building one giant machine',
+          tag: 'Intuition & Primer · Start Here',
           fragments: 2,
           takeaway:
             'Evaluating ∇f(x) and a single-block proximal operator prox_{ηg} avoids O(d³) KKT Hessian factorizations while handling nonsmooth regularizers like ‖x‖₁ exactly.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <ForwardBackwardSplitSvg />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. Hand-Traceable 1D Lasso Step
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Plain-English Vocabulary Primer (Composite &amp; Proximal)
                     </div>
-                    <MathFormula
-                      tex="\min_{x \in \mathbb{R}} \; \underbrace{\tfrac{1}{2}(x - 3)^2}_{f(x)} + \underbrace{2|x|}_{g(x)}, \qquad x_0 = 4.0, \; \eta = 0.5"
-                      display
-                    />
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Forward step: <MathFormula tex="v = x_0 - \eta \nabla f(x_0) = 4.0 - 0.5(1.0) = 3.5" />.
-                      Backward soft-threshold with <MathFormula tex="\eta\lambda = 1.0" />:{' '}
-                      <MathFormula tex="x_1 = \mathcal{S}_{1.0}(3.5) = 2.5" /> (hitting <MathFormula tex="x^* = 1.0" />{' '}
-                      cleanly—or exact <MathFormula tex="0" /> whenever <MathFormula tex="|v| \le 1.0" />!).
-                    </p>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.24rem' }}>
+                      <li>
+                        <strong>Composite objective</strong> <MathFormula tex="f(x) + g(x)" />: a sum of a smooth
+                        data-fit term <MathFormula tex="f" /> (easy slope) plus a sharp corner term{' '}
+                        <MathFormula tex="g" /> (like <MathFormula tex="\lambda\|x\|_1" /> for sparsity).
+                      </li>
+                      <li>
+                        <strong>Proximal operator</strong> <MathFormula tex="\mathrm{prox}_{\eta g}(v)" />: a tiny
+                        cleanup step that stays close to <MathFormula tex="v" /> while keeping{' '}
+                        <MathFormula tex="g(x)" /> small—turning <MathFormula tex="|x|" /> into exact zeroing!
+                      </li>
+                      <li>
+                        <strong>Monotone operator &amp; resolvent</strong> <MathFormula tex="J_{\lambda A}" />: the
+                        general math lens that treats slopes and corners as set-valued maps so{' '}
+                        <MathFormula tex="\mathrm{prox}_{\lambda g} = (I + \lambda \partial g)^{-1}" />.
+                      </li>
+                    </ul>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      2. When Splitting Beats Conic IPMs by 100×+
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
+                      2. Algorithm Names You Will Master Here
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      For <MathFormula tex="d = 10^6" /> genomic or recommender features, forming and Cholesky-factoring{' '}
-                      <MathFormula tex="A^T A + D" /> takes gigabytes and minutes. Forward–backward splitting only
-                      multiplies sparse <MathFormula tex="A x" /> and <MathFormula tex="A^T r" /> plus elementwise{' '}
-                      <code>max(|v| - τ, 0)</code>!
-                    </p>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.24rem' }}>
+                      <li>
+                        <strong>ISTA</strong> (Iterative Shrinkage-Thresholding): alternate one gradient step on{' '}
+                        <MathFormula tex="f" /> and one shrink step on <MathFormula tex="g" />. Simple, safe,{' '}
+                        <MathFormula tex="O(1/k)" /> speed.
+                      </li>
+                      <li>
+                        <strong>FISTA</strong> (Fast ISTA): adds one vector of momentum lookahead to jump to{' '}
+                        <MathFormula tex="O(1/k^2)" /> speed—no extra matrix math!
+                      </li>
+                      <li>
+                        <strong>Adaptive restart</strong>: resets momentum to zero the moment it overshoots the valley
+                        floor, stopping bouncy ripples automatically.
+                      </li>
+                    </ul>
                   </div>
                 </Fragment>
               </div>
@@ -226,11 +483,28 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the unifying design rule of Chapter 6: whenever your objective decomposes as{' '}
-                <MathFormula tex="\min_x f(x) + g(x)" /> (smooth + nonsmooth) or{' '}
-                <MathFormula tex="\min_{x,z} f(x) + g(z) \text{ s.t. } Ax + Bz = c" />, never pay for a coupled global
-                factorization if each piece individually has an <MathFormula tex="O(d)" /> gradient, closed-form
-                proximal, or fast linear oracle!
+                Suppose you want to fit a sparse linear model to <MathFormula tex="d = 1{,}000{,}000" /> features—say,
+                genes predicting a disease. You minimize <MathFormula tex="\tfrac{1}{2}\|Ax - b\|_2^2 + \lambda\|x\|_1" />.
+                Notice the headache: the first term is smooth like a bowl, while the second term{' '}
+                <MathFormula tex="|x_j|" /> has a sharp V-shaped crease at zero where no ordinary derivative exists.
+              </p>
+              <p>
+                <strong>How to read the diagram above:</strong> Panel A shows the brute-force way—stuffing both terms
+                into one giant coupled system of equations (a KKT matrix) and factoring it at{' '}
+                <MathFormula tex="O(d^3)" /> cost. At <MathFormula tex="d = 10^5" /> or <MathFormula tex="10^6" />,
+                that runs out of RAM and stalls for minutes. Panel B shows the divide-and-conquer breakthrough:{' '}
+                <strong>operator splitting</strong>. Take one cheap forward gradient step on the smooth bowl{' '}
+                <MathFormula tex="f" /> (just sparse matrix-vector multiplies!), then pass the result through a tiny
+                elementwise backward shrink step (<MathFormula tex="\mathrm{prox}_{\eta g}" />) that handles the sharp
+                corners of <MathFormula tex="g" /> in <MathFormula tex="O(d)" /> time.
+              </p>
+              <p>
+                <em>Quick inline reminder:</em> A <strong>subgradient</strong> generalizes the slope to sharp corners
+                like <MathFormula tex="|x|" /> at <MathFormula tex="0" /> by allowing any slope between{' '}
+                <MathFormula tex="-1" /> and <MathFormula tex="+1" />. And <strong>soft-thresholding</strong>{' '}
+                <MathFormula tex="\mathcal{S}_\tau(v) = \mathrm{sign}(v)\max(|v| - \tau, 0)" /> pulls numbers toward
+                zero by <MathFormula tex="\tau" />, snapping small ones straight to exact <MathFormula tex="0" />. Next,
+                let&rsquo;s trace two concrete steps by hand!
               </p>
             </>
           ),
@@ -242,6 +516,91 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
               year: 2014,
             },
           ],
+        },
+        {
+          id: 'lasso-1d-ista-hand-trace',
+          title: 'Worked Hand Trace: Two Steps of 1D Lasso via ISTA Soft-Thresholding',
+          subtitle: 'Watch forward gradient + backward shrink march cleanly toward x* = 2.0—and snap tiny entries to exact 0',
+          tag: 'Worked Trace · First Numbers',
+          fragments: 2,
+          takeaway:
+            'On f(x) = ½(x − 3)² and g(x) = |x| with x₀ = 0 and η = 0.5, each ISTA step takes one downhill move then shrinks toward 0 by τ = 0.5, cutting the distance to x* = 2.0 in half every step.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Lasso1dTraceSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Exact Arithmetic (f(x)=½(x−3)², g(x)=|x|, η=0.5, τ=0.5)
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                      <div>
+                        <strong>Step 1 (from <MathFormula tex="x_0 = 0.0" />):</strong> slope{' '}
+                        <MathFormula tex="\nabla f(0) = 0 - 3 = -3" />. Forward:{' '}
+                        <MathFormula tex="v_1 = 0 - 0.5(-3) = 1.5" />. Shrink:{' '}
+                        <MathFormula tex="x_1 = \mathcal{S}_{0.5}(1.5) = 1.5 - 0.5 = 1.0" />.
+                      </div>
+                      <div>
+                        <strong>Step 2 (from <MathFormula tex="x_1 = 1.0" />):</strong> slope{' '}
+                        <MathFormula tex="\nabla f(1) = 1 - 3 = -2" />. Forward:{' '}
+                        <MathFormula tex="v_2 = 1.0 - 0.5(-2) = 2.0" />. Shrink:{' '}
+                        <MathFormula tex="x_2 = \mathcal{S}_{0.5}(2.0) = 2.0 - 0.5 = 1.5" />.
+                      </div>
+                      <div>
+                        <strong>Fixed point check at <MathFormula tex="x^* = 2.0" />:</strong>{' '}
+                        <MathFormula tex="v = 2.0 - 0.5(2 - 3) = 2.5 \implies \mathcal{S}_{0.5}(2.5) = 2.0" />!
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Why Exact Sparsity Happens (The Dead Zone)
+                    </div>
+                    <MathFormula
+                      tex="\mathcal{S}_{\tau}(v) = \mathrm{sign}(v)\max(|v| - \tau,\; 0)"
+                      display
+                    />
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Suppose a noisy feature lands at <MathFormula tex="v = 0.4" /> inside the dashed amber zone{' '}
+                      <MathFormula tex="[-0.5, +0.5]" />. Plain subgradient descent oscillates around{' '}
+                      <MathFormula tex="0.002, -0.001, \dots" /> and never hits exact zero! Soft-thresholding checks{' '}
+                      <MathFormula tex="|0.4| \le 0.5" /> and outputs <strong>exact 0</strong> in one operation.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Seeing real numbers move on a line makes operator splitting click permanently. Without the{' '}
+                <MathFormula tex="|x|" /> penalty, minimizing <MathFormula tex="\tfrac{1}{2}(x - 3)^2" /> would stop at{' '}
+                <MathFormula tex="x = 3.0" />. Adding <MathFormula tex="|x|" /> pulls the solution one unit left toward
+                zero, so the true optimum is <MathFormula tex="x^* = 2.0" />.
+              </p>
+              <p>
+                <strong>How to read the diagram above:</strong> Start at the blue dot{' '}
+                <MathFormula tex="x_0 = 0.0" />. The solid blue arc (<code>1a</code>) is the forward gradient step:
+                ignoring the corner <MathFormula tex="|x|" />, we slide halfway toward <MathFormula tex="3.0" /> and
+                land at <MathFormula tex="v_1 = 1.5" />. Then the solid green arc (<code>1b</code>) applies the backward
+                shrink: since <MathFormula tex="\eta \lambda = 0.5 \times 1 = 0.5" />, it pulls <MathFormula tex="1.5" />{' '}
+                back toward zero by <MathFormula tex="0.5" />, landing at <MathFormula tex="x_1 = 1.0" />. The dashed
+                arcs repeat the exact same two-step rhythm from <MathFormula tex="1.0" />, hitting{' '}
+                <MathFormula tex="v_2 = 2.0" /> and shrinking to <MathFormula tex="x_2 = 1.5" />.
+              </p>
+              <p>
+                Notice what happens to the error <MathFormula tex="|x_k - x^*|" />: it drops from{' '}
+                <MathFormula tex="2.0 \to 1.0 \to 0.5 \to 0.25" />, halving every single step! And if you ever wonder
+                why the formula is called <em>forward–backward</em>, the gradient step is called an explicit (forward)
+                Euler step, while <MathFormula tex="\mathrm{prox}_{\eta g}" /> is an implicit (backward) Euler step
+                that evaluates the subgradient at the <em>new</em> point <MathFormula tex="x_{k+1}" />.
+              </p>
+            </>
+          ),
         },
         {
           id: 'monotone-operators-and-resolvents',
@@ -266,7 +625,7 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
                   {
                     label: 'Minty’s Theorem & Firmly Non-Expansive Resolvent',
                     tex: 'J_{\\lambda A}(v) = (I + \\lambda A)^{-1}(v) \\quad \\Longrightarrow \\quad \\|J_{\\lambda A}(u) - J_{\\lambda A}(v)\\|_2^2 \\le \\langle u - v,\\, J_{\\lambda A}(u) - J_{\\lambda A}(v) \\rangle',
-                    note: 'Maximal monotonicity guarantees (I + λA)⁻¹ is uniquely defined everywhere on ℝⁿ and strictly contracts distances!',
+                    note: 'Maximal monotonicity guarantees (I + λA)⁻¹ is uniquely defined everywhere on ℝⁿ and strictly kills rotational cycles!',
                   },
                   {
                     label: 'Specialize A = ∂g → Exact Proximal Operator',
@@ -276,16 +635,16 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
                 ]}
               />
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    Why Firm Non-Expansiveness Matters
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
+                    Plain-English Intuition: Why Firm Non-Expansiveness Kills Cycles
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Standard non-expansive maps (<MathFormula tex="\|Tu - Tv\| \le \|u - v\|" />) can cycle forever—like
-                    a <MathFormula tex="90^\circ" /> rotation <MathFormula tex="T(x) = Rx" />! A{' '}
+                    A plain <strong>non-expansive</strong> map (<MathFormula tex="\|Tu - Tv\| \le \|u - v\|" />) can
+                    orbit forever—like a <MathFormula tex="90^\circ" /> rotation on a circle! A{' '}
                     <strong>firmly non-expansive</strong> resolvent <MathFormula tex="J_{\lambda A}" /> satisfies{' '}
-                    <MathFormula tex="\|J u - J v\|^2 + \|(I-J)u - (I-J)v\|^2 \le \|u - v\|^2" />, killing rotation
-                    cycles and guaranteeing Picard convergence!
+                    <MathFormula tex="\|Ju - Jv\|^2 + \|(I-J)u - (I-J)v\|^2 \le \|u - v\|^2" />: every time it moves a
+                    point, it strictly shrinks its distance to the solution, guaranteeing Picard convergence!
                   </p>
                 </div>
               </Fragment>
@@ -294,10 +653,28 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how operator theory unifies the entire second half of optimization: <strong>ISTA</strong> is
-                forward–backward splitting <MathFormula tex="J_{\eta \partial g}(I - \eta \nabla f)" />;{' '}
-                <strong>ADMM</strong> is Douglas–Rachford splitting on the dual monotone operator; and{' '}
-                <strong>Chambolle–Pock PDHG</strong> is proximal-point iteration on the primal–dual KKT saddle operator!
+                Why bother with the intimidating phrase <em>maximal monotone operator</em>? Think of a 1D curve that
+                never goes downhill—every step right goes up or stays flat (like the slope of a convex bowl!). A{' '}
+                <strong>monotone operator</strong> is just the multi-dimensional version of that nondecreasing rule,
+                where the &ldquo;curve&rdquo; is allowed to have vertical jumps—like the subdifferential{' '}
+                <MathFormula tex="\partial |x|" /> jumping vertically from <MathFormula tex="-1" /> to{' '}
+                <MathFormula tex="+1" /> right at <MathFormula tex="x = 0" />. &ldquo;Maximal&rdquo; simply means there
+                are no missing gaps in the vertical jump.
+              </p>
+              <p>
+                <strong>How to read the three derivation steps:</strong> Step 1 states the nondecreasing inner-product
+                rule. Step 2 forms the <strong>resolvent</strong> <MathFormula tex="J_{\lambda A} = (I + \lambda A)^{-1}" />
+                : even if <MathFormula tex="A" /> has vertical jumps, adding the diagonal line <MathFormula tex="I" />{' '}
+                makes <MathFormula tex="I + \lambda A" /> strictly increasing, so its inverse is guaranteed to return
+                one unique output everywhere! Step 3 plugs in <MathFormula tex="A = \partial g" /> and reveals that
+                the resolvent is literally the <MathFormula tex="\mathrm{prox}_{\lambda g}" /> operator you just traced
+                by hand on the 1D Lasso!
+              </p>
+              <p>
+                This single idea unifies all of Chapter 6: <strong>ISTA</strong> is forward–backward splitting{' '}
+                <MathFormula tex="J_{\eta \partial g}(I - \eta \nabla f)" />; <strong>ADMM</strong> is Douglas–Rachford
+                splitting on the dual monotone operator; and <strong>Chambolle–Pock PDHG</strong> is proximal-point
+                iteration on the primal–dual KKT saddle operator.
               </p>
             </>
           ),
@@ -344,8 +721,8 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
                 ]}
               />
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                     Rate Comparison (L-Smooth f + Convex Nonsmooth g)
                   </div>
                   <MathFormula
@@ -363,6 +740,26 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>How to read the Python loop above:</strong> Picture rolling a heavy marble down a smooth valley.
+                Plain <strong>ISTA</strong> wipes out all velocity after every step—safe, never overshoots, yet painfully
+                slow (<MathFormula tex="O(1/k)" />) in long narrow canyons. <strong>FISTA</strong> keeps a running
+                fraction <MathFormula tex="\beta_k = (t_k - 1)/t_{k+1}" /> of the previous step, peeking forward at{' '}
+                <MathFormula tex="y_k = x_k + \beta_k(x_k - x_{k-1})" /> before computing the gradient and soft-threshold.
+                Because it builds speed down the valley, worst-case error shrinks at the optimal{' '}
+                <MathFormula tex="O(L/k^2)" /> rate!
+              </p>
+              <p>
+                The catch? As <MathFormula tex="k" /> grows, <MathFormula tex="t_k \approx k/2" /> makes{' '}
+                <MathFormula tex="\beta_k \to 1" />—like removing all friction from the marble. It rockets right past the
+                bottom and starts rolling <em>uphill</em> on the opposite wall, creating classic underdamped spring
+                ripples. Notice the clever <strong>one-line fix</strong> on line 10: since{' '}
+                <MathFormula tex="x_{k+1} = y_k - \eta G_\eta(y_k)" />, the vector{' '}
+                <MathFormula tex="y_k - x_{k+1}" /> points in the <em>uphill</em> generalized-gradient direction,
+                while <MathFormula tex="x_{k+1} - x_k" /> is the momentum step direction. When their dot product is
+                positive, momentum is actively fighting the slope—so resetting <MathFormula tex="t = 1" /> slams the
+                brakes cleanly at zero extra cost!
+              </p>
               <Callout kind="pitfall" title="FISTA Is Not a Descent Method">
                 Notice a famous surprise in production logs: unlike ISTA, vanilla <strong>FISTA</strong> is{' '}
                 <em>not monotonically decreasing</em>—objective values <MathFormula tex="F(x_k)" /> routinely bounce upward
@@ -427,8 +824,18 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the gradient-alignment test <MathFormula tex="\langle y_k - x_{k+1}, x_{k+1} - x_k \rangle &gt; 0" />{' '}
-                costs a single <MathFormula tex="O(d)" /> dot product—no extra objective or gradient evaluations!
+                Notice why every distractor fails cleanly: <strong>(a)</strong> blames the proximal map, even though
+                soft-thresholding is the resolvent <MathFormula tex="J_{\eta \partial \|\cdot\|_1}" /> and is always
+                firmly non-expansive; <strong>(b)</strong> breaks the Lipschitz step-size limit{' '}
+                <MathFormula tex="\eta \le 1/L" /> and blows up exponentially; and <strong>(d)</strong> defeats the
+                entire point of Hessian-free splitting.
+              </p>
+              <p>
+                In contrast, <strong>(c)</strong> directly diagnoses the physics: unbounded inertia{' '}
+                <MathFormula tex="\beta_k \to 1" /> acts like a frictionless spring carrying stale velocity past the
+                minimum. Checking <MathFormula tex="\langle y_k - x_{k+1}, x_{k+1} - x_k \rangle &gt; 0" /> costs just a
+                single <MathFormula tex="O(d)" /> dot product—no extra gradient or objective evaluations, and no need to
+                estimate the unknown strong-convexity constant <MathFormula tex="\mu" />!
               </p>
             </>
           ),
@@ -441,7 +848,7 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
       title: 'Frank–Wolfe (Conditional Gradient), Away-Steps & Low-Rank SVDs',
       depth: 'mechanism',
       summary:
-        'Projection-free optimization via Linear Minimization Oracles (LMOs), automatic Frank–Wolfe duality gap certificates, why vanilla FW zig-zags at O(1/k) on polytope faces while Away-Step FW recovers linear convergence, and Staff-level Matrix Completion via rank-1 SVD updates.',
+        'Projection-free optimization via Linear Minimization Oracles (LMOs), a 2D simplex hand-trace, automatic Frank–Wolfe duality gap certificates, why vanilla FW zig-zags at O(1/k) on polytope faces while Away-Step FW recovers linear convergence, and Staff-level Matrix Completion via rank-1 SVD updates.',
       prerequisites: ['monotone-operators-resolvents-fista'],
       terms: [
         'Frank–Wolfe (Conditional Gradient)',
@@ -454,46 +861,46 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           id: 'frank-wolfe-lmo-and-duality-gap',
           title: 'Frank–Wolfe (Conditional Gradient): Projection-Free LMO',
           subtitle:
-            'Replacing expensive O(n³) Euclidean projections with a cheap Linear Minimization Oracle (LMO) and an exact stopping certificate',
-          tag: 'Basics & Theory · Frank–Wolfe',
+            'Stay strictly inside the fence by walking toward the best corner instead of stepping out and paying for a painful projection',
+          tag: 'Intuition & Primer · Frank–Wolfe',
           fragments: 2,
           takeaway:
             'Frank–Wolfe steps toward an extreme atom s_k = argmin_{s ∈ C} ⟨∇f(x_k), s⟩ via convex combination, staying strictly feasible while computing a free primal-dual gap g_FW(x_k) ≥ f(x_k) − f*.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <FrankWolfeVsPgdSvg />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. Frank–Wolfe Update &amp; O(1/k) Convergence
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. Plain-English Vocabulary &amp; FW Update
                     </div>
                     <MathFormula
-                      tex="s_k \in \arg\min_{s \in \mathcal{C}} \langle \nabla f(x_k), s \rangle, \qquad x_{k+1} = (1 - \gamma_k) x_k + \gamma_k s_k \quad \left(\gamma_k = \frac{2}{k+2}\right)"
+                      tex="s_k \in \arg\min_{s \in \mathcal{C}} \langle \nabla f(x_k), s \rangle, \qquad x_{k+1} = (1 - \gamma_k) x_k + \gamma_k s_k \;\; \left(\gamma_k = \frac{2}{k+2}\right)"
                       display
                     />
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Because <MathFormula tex="x_0 \in \mathcal{C}" /> and <MathFormula tex="s_k \in \mathcal{C}" />,
-                      convexity of <MathFormula tex="\mathcal{C}" /> guarantees <MathFormula tex="x_{k+1} \in \mathcal{C}" />{' '}
-                      forever! For <MathFormula tex="L" />-smooth <MathFormula tex="f" /> over compact{' '}
-                      <MathFormula tex="\mathcal{C}" /> of diameter <MathFormula tex="D" />,{' '}
-                      <MathFormula tex="f(x_k) - f^* \le \frac{2 L D^2}{k + 2}" />.
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <strong>LMO (Linear Minimization Oracle)</strong>: finds the feasible corner{' '}
+                      <MathFormula tex="s_k" /> most aligned with downhill slope <MathFormula tex="-\nabla f" />.{' '}
+                      <strong>Convex combination</strong>: blending two feasible points stays inside{' '}
+                      <MathFormula tex="\mathcal{C}" /> forever—zero projection! Error decays as{' '}
+                      <MathFormula tex="\frac{2LD^2}{k+2}" /> (<MathFormula tex="D" /> = set diameter).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Free Primal–Dual Certificate: The FW Gap
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Free Primal–Dual Certificate: The FW Gap (g_FW)
                     </div>
                     <MathFormula
                       tex="g_{\mathrm{FW}}(x_k) = \langle \nabla f(x_k),\, x_k - s_k \rangle = \max_{s \in \mathcal{C}} \langle \nabla f(x_k),\, x_k - s \rangle \ge f(x_k) - f^*"
                       display
                     />
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       By convexity <MathFormula tex="f(x^*) \ge f(x_k) + \langle \nabla f(x_k), x^* - x_k \rangle" />,
-                      the LMO dot product gives a <strong>rigorous upper bound</strong> on suboptimality at zero extra
-                      cost!
+                      the LMO dot product gives a <strong>rigorous stopping bound</strong> on suboptimality at zero
+                      extra cost!
                     </p>
                   </div>
                 </Fragment>
@@ -503,10 +910,27 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Frank–Wolfe</strong> shines whenever linear optimization is orders of magnitude faster
-                than quadratic projection: over the Birkhoff polytope (doubly stochastic matrices), projection is an{' '}
-                <MathFormula tex="O(n^3)" /> QP whereas LMO is the Hungarian/Jonker–Volgenant bipartite matching; over the
-                trace/nuclear-norm ball, projection needs a full SVD while LMO only needs the top singular pair!
+                Imagine standing inside a fenced polygonal park trying to walk to the lowest spot. <strong>Projected
+                Gradient Descent</strong> (Panel A) walks straight downhill right <em>through</em> the fence, then
+                stops and solves a hard geometry problem (<MathFormula tex="\Pi_{\mathcal{C}}" />) to snap back to the
+                nearest point on the fence. When that &ldquo;fence&rdquo; is a nuclear-norm ball of matrices or a
+                doubly-stochastic Birkhoff polytope, projecting back costs an <MathFormula tex="O(n^3)" /> full SVD or
+                quadratic program every single iteration!
+              </p>
+              <p>
+                <strong>How to read Panel B:</strong> <strong>Frank–Wolfe</strong> (also called Conditional Gradient)
+                asks a much simpler question via its <strong>Linear Minimization Oracle (LMO)</strong>: &ldquo;Which
+                corner <MathFormula tex="s_k" /> of the park gives the steepest drop along our current slope?&rdquo; Once
+                it finds that corner, it simply walks part of the way toward <MathFormula tex="s_k" /> using a{' '}
+                <strong>convex combination</strong> <MathFormula tex="(1-\gamma_k)x_k + \gamma_k s_k" />. Because every
+                convex set contains the straight segment between any two points inside it, you never step outside the
+                fence!
+              </p>
+              <p>
+                <em>Quick inline reminder:</em> A <strong>simplex</strong> is the flat set of nonnegative weights that
+                sum to 1 (like probability vectors). On the Birkhoff polytope, the LMO is just Hungarian bipartite
+                matching; on the nuclear-norm ball, it is just the single top singular pair—orders of magnitude cheaper
+                than full projection!
               </p>
             </>
           ),
@@ -520,6 +944,77 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           ],
         },
         {
+          id: 'simplex-2d-frank-wolfe-hand-trace',
+          title: 'Worked Hand Trace: 2D Simplex Vertex Step (x₀ → s₀ → x₁) vs. Projection',
+          subtitle: 'Watch Frank–Wolfe pick winning corners with simple dot products—never stepping outside the triangle',
+          tag: 'Worked Trace · 2D Simplex',
+          fragments: 2,
+          takeaway:
+            'On the 2D simplex x₁, x₂ ≥ 0, x₁ + x₂ ≤ 1, Frank–Wolfe evaluates just 3 corner dot products to pick s_k and blends strictly inside, whereas a gradient step exits immediately.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Simplex2dFwSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      1. Objective: min ½[(x₁ − 0.5)² + (x₂ − 0.9)²] on Δ
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Gradient is simply <MathFormula tex="\nabla f(x) = (x_1 - 0.5,\; x_2 - 0.9)" />. The unconstrained
+                      target <MathFormula tex="(0.5, 0.9)" /> lies <em>outside</em> the triangle (
+                      <MathFormula tex="0.5 + 0.9 = 1.4 &gt; 1" />), so the true constrained optimum sits on the slanted
+                      edge at <MathFormula tex="x^* = (0.3, 0.7)" />.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                      2. Notice What Happens Next (Preview of Zig-Zagging!)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      At <MathFormula tex="x_0" />, FW aims at <MathFormula tex="s_0 = (0, 1)" />. At{' '}
+                      <MathFormula tex="x_1 = (0, 0.5)" />, it flips and aims at <MathFormula tex="s_1 = (1, 0)" />!
+                      With exact line search (<MathFormula tex="\gamma_0 = 0.9 \to (0, 0.9)" />), it keeps bouncing
+                      between top corner <MathFormula tex="(0,1)" /> and right corner <MathFormula tex="(1,0)" /> while
+                      holding leftover weight on <MathFormula tex="(0,0)" />.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Let&rsquo;s trace the exact arithmetic so you feel how effortless a Frank–Wolfe step is. We want the
+                point inside the green triangle <MathFormula tex="x_1 \ge 0,\; x_2 \ge 0,\; x_1 + x_2 \le 1" /> closest
+                to the red target <MathFormula tex="(0.5, 0.9)" />.
+              </p>
+              <p>
+                <strong>Step 0 (green arrow):</strong> Start at the origin <MathFormula tex="x_0 = (0, 0)" />. The
+                gradient is <MathFormula tex="\nabla f_0 = (-0.5, -0.9)" />. If we took a naive Projected GD step with
+                say <MathFormula tex="\eta = 0.9" />, the dashed red arrow shoots straight to{' '}
+                <MathFormula tex="(0.45, 0.81)" />—<em>outside</em> the fence (<MathFormula tex="0.45+0.81=1.26&gt;1" />
+                )! Frank–Wolfe instead scores the three corners with a tiny dot product: <MathFormula tex="(0,0)" />{' '}
+                gives <MathFormula tex="0" />, <MathFormula tex="(1,0)" /> gives <MathFormula tex="-0.5" />, and{' '}
+                <MathFormula tex="(0,1)" /> wins with <MathFormula tex="-0.9" />! Walking halfway toward{' '}
+                <MathFormula tex="s_0 = (0, 1)" /> lands at <MathFormula tex="x_1 = (0, 0.5)" />, strictly inside!
+              </p>
+              <p>
+                <strong>Step 1 (teal arrow):</strong> Now at <MathFormula tex="x_1 = (0, 0.5)" />, the gradient updates
+                to <MathFormula tex="(-0.5, -0.4)" />. Scoring the three corners again, <MathFormula tex="(1,0)" /> wins
+                with <MathFormula tex="-0.5" /> (beating <MathFormula tex="-0.4" />). Blending halfway lands at{' '}
+                <MathFormula tex="x_2 = (0.5, 0.25)" />—still feasible (<MathFormula tex="0.5+0.25=0.75\le 1" />), with
+                duality gap shrinking from <MathFormula tex="0.90" /> to <MathFormula tex="0.30" />! And notice the
+                seed of zig-zagging: it is already bouncing between opposite corners <MathFormula tex="(0,1)" /> and{' '}
+                <MathFormula tex="(1,0)" />—exactly what Away-Step FW fixes next!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'away-step-frank-wolfe-linear-rate',
           title: 'The Zig-Zagging Wall & Away-Step Frank–Wolfe Linear Convergence',
           subtitle:
@@ -530,8 +1025,8 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
             'Vanilla FW can only step toward extreme vertices, causing O(1/k) zig-zagging when x* sits on a face; Away-Step FW moves away from the worst active vertex in S_k to drop stale atoms and achieve global linear convergence on polytopes.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
+                <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                   Why Vanilla FW Zig-Zags on Polytope Facets (Canon &amp; Cullum Ω(1/k) Lower Bound)
                 </div>
                 <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -542,10 +1037,10 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
                   vanilla FW is trapped at <MathFormula tex="\Omega(1/k)" />!
                 </p>
               </div>
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       1. Away-Step Frank–Wolfe (AFW) Rule
                     </div>
                     <MathFormula
@@ -563,8 +1058,8 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       2. Global Linear Convergence &amp; Sparsity Bonus
                     </div>
                     <MathFormula
@@ -584,11 +1079,27 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the trade-off: <strong>Away-Step Frank–Wolfe (AFW)</strong> restores{' '}
-                <MathFormula tex="O(\log(1/\epsilon))" /> linear convergence on polytopes, but requires storing the
-                active atom set <MathFormula tex="\mathcal{S}_k" />. On continuous curved bodies (like nuclear-norm
-                balls), Pairwise or Blended Conditional Gradients use similar active-cache ideas to avoid storing all
-                rank-1 factors forever!
+                Think back to the 2D triangle we just traced: <MathFormula tex="x^* = (0.3, 0.7)" /> sits on the edge
+                connecting <MathFormula tex="(0,1)" /> and <MathFormula tex="(1,0)" />, so it needs{' '}
+                <strong>zero</strong> weight on the origin <MathFormula tex="(0,0)" />. Yet vanilla Frank–Wolfe can
+                only <em>pull toward</em> corners; it multiplies the stale weight on <MathFormula tex="(0,0)" /> by{' '}
+                <MathFormula tex="(1-\gamma_k)" />, shrinking it slowly forever without ever zeroing it out!
+              </p>
+              <p>
+                <strong>Away-Step Frank–Wolfe (AFW)</strong> adds the obvious counterpart: keep a tiny list{' '}
+                <MathFormula tex="\mathcal{S}_k" /> of which corners currently make up <MathFormula tex="x_k" /> and
+                their weights <MathFormula tex="\alpha_v" />. Each step, ask which <em>active</em> corner{' '}
+                <MathFormula tex="a_k" /> is hurting us the most (largest <MathFormula tex="\langle \nabla f, v \rangle" />
+                ). If pushing <em>away</em> from <MathFormula tex="a_k" /> drops the objective faster than pulling toward{' '}
+                <MathFormula tex="s_k" />, shift weight off <MathFormula tex="a_k" />—up to{' '}
+                <MathFormula tex="\gamma_{\max} = \alpha_{a_k}/(1 - \alpha_{a_k})" /> so all weights remain nonnegative
+                and still sum to 1!
+              </p>
+              <p>
+                Once <MathFormula tex="\alpha_{a_k}" /> hits exact zero, that stale corner is kicked out of{' '}
+                <MathFormula tex="\mathcal{S}_k" /> permanently (a &ldquo;drop step&rdquo;). The trade-off is extra
+                memory to cache active atoms <MathFormula tex="\mathcal{S}_k" />—easy on polytopes and sparse vectors,
+                trickier on curved sets like nuclear-norm balls where Blended or Pairwise variants are used in practice.
               </p>
             </>
           ),
@@ -612,8 +1123,8 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
             'For nuclear-norm ball constraints ‖X‖_* ≤ τ, Frank–Wolfe’s LMO needs only the leading singular pair (u₁, v₁) via Lanczos/power iteration in O(|Ω|), adding one rank-1 factor per step.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                   Nuclear-Norm Ball Matrix Completion LMO = Rank-1 Top Singular Vector Pair
                 </div>
                 <MathFormula
@@ -625,10 +1136,10 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
                   display
                 />
               </div>
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       1. Why Proximal Gradient / SDP Fails at Scale
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -640,8 +1151,8 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       2. Why Frank–Wolfe Scales as O(|Ω| + k(m + n))
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -658,6 +1169,24 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <em>Quick inline reminder:</em> The <strong>Singular Value Decomposition (SVD)</strong> writes any
+                matrix as a sum of rank-1 layers <MathFormula tex="\sum_i \sigma_i u_i v_i^T" /> sorted from largest
+                singular value <MathFormula tex="\sigma_1" /> down. The <strong>nuclear norm</strong>{' '}
+                <MathFormula tex="\|X\|_* = \sum_i \sigma_i" /> acts just like the <MathFormula tex="\ell_1" /> norm on
+                singular values—encouraging a low-rank matrix (like explaining 100,000 moviegoers with 20 taste
+                factors).
+              </p>
+              <p>
+                Why does Frank–Wolfe shine so dramatically here? Every matrix <MathFormula tex="S" /> with{' '}
+                <MathFormula tex="\|S\|_* \le \tau" /> is a convex combination of rank-1 atoms{' '}
+                <MathFormula tex="\tau u v^T" />. To minimize <MathFormula tex="\langle G_k, S \rangle" />, you just
+                pick the single direction <MathFormula tex="(u_1, v_1)" /> where <MathFormula tex="G_k" /> stretches
+                vectors the most—its <strong>top singular pair</strong>! And finding just the #1 singular pair via
+                power iteration (repeatedly multiplying <MathFormula tex="v \leftarrow G_k^T u" />,{' '}
+                <MathFormula tex="u \leftarrow G_k v" />) only touches the <em>observed</em> ratings{' '}
+                <MathFormula tex="\Omega" />, never forming a dense matrix!
+              </p>
               <Callout kind="production" title="Low-Rank Memory Footprint">
                 In a recommender with <MathFormula tex="m = 100{,}000" /> users, <MathFormula tex="n = 100{,}000" />{' '}
                 items, and <MathFormula tex="|\Omega| = 5 \times 10^6" /> ratings, storing dense <MathFormula tex="X" />{' '}
@@ -708,8 +1237,17 @@ export const proximalGradientFistaAndFrankWolfeTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep the duality-gap bonus in mind too: <MathFormula tex="g_{\mathrm{FW}}(X_k) = \langle G_k, X_k - S_k \rangle" />{' '}
-                tells you immediately how close your low-rank iterate is to global optimality!
+                Notice how cleanly the wrong options test the core invariants: <strong>(b)</strong> confuses
+                projection-free splitting with dense second-order Cholesky solves; <strong>(c)</strong> forgets that
+                Frank–Wolfe never projects at all (and actually increases rank by at most 1 per step); and{' '}
+                <strong>(d)</strong> ignores Canon &amp; Cullum&rsquo;s <MathFormula tex="\Omega(1/k)" /> zig-zagging
+                lower bound on polytope faces.
+              </p>
+              <p>
+                And don&rsquo;t forget the free stopping bonus of <strong>(a)</strong>: every time you compute{' '}
+                <MathFormula tex="S_k = -\tau u_1 v_1^T" />, the duality gap{' '}
+                <MathFormula tex="g_{\mathrm{FW}}(X_k) = \langle G_k, X_k - S_k \rangle" /> immediately tells you how
+                close your compact low-rank iterate is to the exact global optimum—zero extra work required!
               </p>
             </>
           ),

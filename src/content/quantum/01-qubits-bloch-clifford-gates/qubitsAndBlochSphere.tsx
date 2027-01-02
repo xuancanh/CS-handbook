@@ -852,25 +852,26 @@ export const qubitsAndBlochSphereTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the Bloch vector connects algebra and geometry. Given{' '}
-                <MathFormula tex="|\psi\rangle = \alpha|0\rangle + \beta|1\rangle" />, you don’t even need trigonometric
-                inverses to compute <MathFormula tex="(x, y, z)" />:
+                Walk through the Bloch Sphere diagram above together with the algebraic formulas below. Notice how
+                cleanly the Bloch vector <MathFormula tex="\vec{r} = (x, y, z)" /> connects a complex ket{' '}
+                <MathFormula tex="|\psi\rangle = \alpha|0\rangle + \beta|1\rangle" /> directly to 3D geometry without
+                requiring any inverse trigonometry:
               </p>
               <ul>
                 <li>
-                  <MathFormula tex="x = \langle\psi|X|\psi\rangle = 2\,\mathrm{Re}(\alpha^*\beta)" />
+                  <MathFormula tex="x = \langle\psi|X|\psi\rangle = 2\,\mathrm{Re}(\alpha^*\beta)" /> (horizontal front–back axis linking <MathFormula tex="|+\rangle" /> and <MathFormula tex="|-\rangle" />)
                 </li>
                 <li>
-                  <MathFormula tex="y = \langle\psi|Y|\psi\rangle = 2\,\mathrm{Im}(\alpha^*\beta)" />
+                  <MathFormula tex="y = \langle\psi|Y|\psi\rangle = 2\,\mathrm{Im}(\alpha^*\beta)" /> (left–right axis linking <MathFormula tex="|+i\rangle" /> and <MathFormula tex="|-i\rangle" />)
                 </li>
                 <li>
-                  <MathFormula tex="z = \langle\psi|Z|\psi\rangle = |\alpha|^2 - |\beta|^2" />
+                  <MathFormula tex="z = \langle\psi|Z|\psi\rangle = |\alpha|^2 - |\beta|^2" /> (vertical axis from North Pole <MathFormula tex="|0\rangle" /> to South Pole <MathFormula tex="|1\rangle" />)
                 </li>
               </ul>
               <p>
-                The density matrix <MathFormula tex="\rho = |\psi\rangle\langle\psi|" /> (which generalizes to noisy mixed
-                states inside the sphere in Chapter 7) is literally{' '}
-                <MathFormula tex="\rho = \frac{1}{2}(I + xX + yY + zZ)" />!
+                The single-qubit density matrix <MathFormula tex="\rho = |\psi\rangle\langle\psi|" /> (which generalizes
+                to noisy mixed states strictly inside the sphere in Chapter 7) is simply{' '}
+                <MathFormula tex="\rho = \frac{1}{2}(I + xX + yY + zZ)" />.
               </p>
             </>
           ),
@@ -916,9 +917,17 @@ export const qubitsAndBlochSphereTopic: Topic = {
           notes: (
             <>
               <p>
-                Always factor out the phase of the <MathFormula tex="|0\rangle" /> coefficient before reading the
-                Bloch coordinates! Looking at the sign of <MathFormula tex="|1\rangle" /> alone without factoring out{' '}
-                <MathFormula tex="i" /> from <MathFormula tex="|0\rangle" /> is the most common Bloch Sphere mistake.
+                To check where any ket sits on the Bloch Sphere without guessing, always normalize the phase of the{' '}
+                <MathFormula tex="|0\rangle" /> coefficient to be real and positive first. For{' '}
+                <MathFormula tex="|\psi_1\rangle = (i/\sqrt{2})|0\rangle - (1/\sqrt{2})|1\rangle" />, factoring out
+                global phase <MathFormula tex="i" /> rewrites the minus sign as <MathFormula tex="-1/i = +i" />, turning{' '}
+                <MathFormula tex="|\psi_1\rangle" /> into <MathFormula tex="i \cdot (|0\rangle + i|1\rangle)/\sqrt{2} = i|\psi_2\rangle" />.
+              </p>
+              <p>
+                Because global phase <MathFormula tex="e^{i\pi/2} = i" /> cancels in every Born inner product, both
+                kets map to the exact same <MathFormula tex="+Y" /> pole <MathFormula tex="|+i\rangle" /> with Bloch
+                coordinates <MathFormula tex="(0, +1, 0)" />. Reading the sign of <MathFormula tex="|1\rangle" /> before
+                factoring out <MathFormula tex="i" /> is the single most common phase-reading mistake.
               </p>
             </>
           ),

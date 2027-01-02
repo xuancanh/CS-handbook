@@ -370,8 +370,8 @@ function KvAsymmetrySvg() {
     >
       {/* Left: Key Cache (Per-Channel!) */}
       <rect x="14" y="8" width="388" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="30" y="29" fontSize="11" fontWeight="700" fill="var(--purple)">
-        KEY Cache (K): Persistent Column Outliers → Quantize PER-CHANNEL
+      <text x="30" y="29" fontSize="10" fontWeight="700" fill="var(--purple)">
+        KEY Cache (K): Column Outliers → PER-CHANNEL
       </text>
       <text x="30" y="45" fontSize="8.8" fill="var(--text-muted)">
         Rows = Tokens (t=1..S) · Columns = Head Channels (d_h)
@@ -408,8 +408,8 @@ function KvAsymmetrySvg() {
 
       {/* Right: Value Cache (Per-Token!) */}
       <rect x="418" y="8" width="388" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="434" y="29" fontSize="11" fontWeight="700" fill="var(--teal)">
-        VALUE Cache (V): Smooth Across Channels → Quantize PER-TOKEN
+      <text x="434" y="29" fontSize="10" fontWeight="700" fill="var(--teal)">
+        VALUE Cache (V): Smooth Channels → PER-TOKEN
       </text>
       <text x="434" y="45" fontSize="8.8" fill="var(--text-muted)">
         Rows = Tokens (t=1..S) · Columns = Head Channels (d_h)
@@ -821,7 +821,7 @@ export const productionLlmQuantizationTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">Migration Strength Formula (α = 0.5)</div>
+                    <div className="panel-box-title">Migration Strength Formula (<span style={{ textTransform: 'none' }}>α</span> = 0.5)</div>
                     <MathFormula
                       tex="s_j = \frac{\max(|X_j|)^{\alpha}}{\max(|W_j|)^{1-\alpha}}, \quad Y = \underbrace{(X \operatorname{diag}(s)^{-1})}_{\hat{X}}\underbrace{(\operatorname{diag}(s) W)}_{\hat{W}}"
                       display
@@ -939,6 +939,28 @@ export const productionLlmQuantizationTopic: Topic = {
                 output metric</strong> (<code>‖WX − ŴX‖</code>), never an isolated weight-only metric (
                 <code>‖W − Ŵ‖</code>).
               </p>
+              <p>
+                <strong>Why each distractor fails:</strong>
+              </p>
+              <ul>
+                <li>
+                  <strong>Option (b) fails on both halves:</strong> Weight-only W4A16 does not run Tensor Cores on raw
+                  INT4—Marlin unpacks INT4 to FP16 in registers specifically to feed FP16 Tensor Cores (just like a fused
+                  version of Setup 1’s arithmetic). Meanwhile, inverting the Hessian <code>H⁻¹</code> to compensate
+                  remaining weights is <strong>GPTQ</strong>; AWQ uses activation magnitudes{' '}
+                  <code>mean(|X_j|)</code> to scale salient channels before rounding without any Hessian inversion.
+                </li>
+                <li>
+                  <strong>Option (c) fails on runtime &amp; pruning:</strong> Neither AWQ nor SmoothQuant runs{' '}
+                  <code>diag(s)</code> as an extra runtime pass—AWQ folds scales offline into weights and preceding
+                  norms/projections (zero extra kernel cost), and AWQ never deletes or prunes small weight channels.
+                </li>
+                <li>
+                  <strong>Option (d) fails on bottleneck &amp; precision:</strong> Single-user decode (<code>B = 1</code>)
+                  is strictly HBM memory-bandwidth bound, not compute-bound on Tensor Cores. Moreover, W4A16 keeps
+                  activations in 16-bit (<code>A16</code>); it only quantizes weights to 4-bit (<code>W4</code>).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1341,9 +1363,11 @@ export const productionLlmQuantizationTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.52rem 0.72rem' }}>
                     <div className="panel-box-title">2. Evals &amp; Formats (Server vs. Local)</div>
-                    <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      Gate on reasoning (<code>pass@1</code>) + <strong>KL divergence</strong>, not PPL alone. Servers use{' '}
-                      <code>AWQ</code>/<code>FP8</code>/<code>compressed-tensors</code>; local CPU/Mac uses <code>GGUF</code> (<code>Q4_K_M</code>).
+                    <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                      Gate on <code>pass@1</code> (share of prompts solved on 1 sampled attempt) + <strong>KL divergence</strong>,
+                      not PPL alone. Servers use <code>AWQ</code>/<code>FP8</code>/<code>compressed-tensors</code>{' '}
+                      (vLLM/Neural Magic packed-quant format); local CPU/Mac uses <code>GGUF</code> (<code>Q4_K_M</code>,
+                      llama.cpp mixed-bit container format).
                     </p>
                   </div>
                 </Fragment>
@@ -1356,6 +1380,36 @@ export const productionLlmQuantizationTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
+              </div>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.5rem 0.75rem',
+                  background: 'var(--bg-subtle)',
+                  borderColor: 'var(--accent-border)',
+                  fontSize: '0.74rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.42,
+                }}
+              >
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem 0.8rem', marginBottom: '0.2rem' }}>
+                  <span>
+                    <strong style={{ color: 'var(--accent)' }}>KL Divergence (Quantization Quality Metric):</strong>{' '}
+                    <MathFormula tex="D_{\mathrm{KL}}(P \parallel Q) = \sum_i P(i)\,\ln\!\frac{P(i)}{Q(i)}" />
+                  </span>
+                  <span style={{ fontSize: '0.71rem', color: 'var(--text-muted)' }}>
+                    <strong>P</strong> = BF16 reference · <strong>Q</strong> = quantized · asymmetric · <em>nats</em> · <strong>0</strong> iff identical
+                  </span>
+                </div>
+                <div>
+                  <strong>3-token trace:</strong>{' '}
+                  <span className="mono">P=[0.70, 0.20, 0.10]</span>, <span className="mono">Q=[0.55, 0.30, 0.15]</span> →{' '}
+                  <span className="mono">0.70·ln(0.70/0.55) + 0.20·ln(0.20/0.30) + 0.10·ln(0.10/0.15)</span> ={' '}
+                  <span className="mono">0.70(0.2412) + 0.20(−0.4055) + 0.10(−0.4055)</span> ≈{' '}
+                  <span className="mono">0.1688 − 0.0811 − 0.0405 = <strong>0.0472 nats</strong></span>.{' '}
+                  Because <strong>P</strong> puts 0.70 mass on token 1, shrinking it dominates the penalty—so average PPL
+                  can barely budge while top-token KL spikes! <em>(Forward vs. Reverse KL deep-dive: Ch 13 RLHF.)</em>
+                </div>
               </div>
             </div>
           ),

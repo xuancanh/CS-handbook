@@ -178,9 +178,9 @@ export function SsaPassPipelineSvg() {
         markerEnd="url(#comp02-loop-arr)"
       />
       <rect
-        x="308"
+        x="266"
         y="180"
-        width="380"
+        width="464"
         height="24"
         rx="12"
         fill="var(--bg-subtle)"
@@ -191,7 +191,7 @@ export function SsaPassPipelineSvg() {
         x="498"
         y="196"
         textAnchor="middle"
-        fontSize="9.8"
+        fontSize="9.6"
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fill="var(--accent)"
@@ -202,12 +202,144 @@ export function SsaPassPipelineSvg() {
   );
 }
 
+function MemorySsaDiagramSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 238"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison between naive pairwise alias checking and LLVM MemorySSA using MemoryDef, MemoryUse, and MemoryPhi tokens to skip non-aliasing stores in sparse SSA fashion"
+    >
+      <defs>
+        <marker
+          id="comp02-mssa-arr"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="5.5"
+          markerHeight="5.5"
+          orient="auto"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+        </marker>
+        <marker
+          id="comp02-mssa-ok"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="5.5"
+          markerHeight="5.5"
+          orient="auto"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left panel: MemorySSA token chain */}
+      <rect
+        x="14"
+        y="10"
+        width="444"
+        height="218"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="28" y="32" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        A. MemorySSA Token Chain (Sparse Memory Versioning)
+      </text>
+
+      {/* Token 0: liveOnEntry */}
+      <rect x="34" y="48" width="224" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="46" y="67" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        0 = liveOnEntry  (initial memory)
+      </text>
+
+      <line x1="146" y1="78" x2="146" y2="94" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#comp02-mssa-arr)" />
+
+      {/* Token 1: MemoryDef(0) */}
+      <rect x="34" y="96" width="224" height="32" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="46" y="116" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        1 = MemoryDef(0)  store *f = 3.14
+      </text>
+
+      <line x1="146" y1="128" x2="146" y2="144" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#comp02-mssa-arr)" />
+
+      {/* Token 2: MemoryUse */}
+      <rect x="34" y="146" width="224" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="46" y="166" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        MemoryUse(0)  load *i   (int*)
+      </text>
+
+      {/* Curved bypass showing TBAA skips MemoryDef(1) */}
+      <path d="M 258 162 Q 308 116 258 63" fill="none" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#comp02-mssa-ok)" />
+      <rect x="278" y="98" width="166" height="38" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.3" />
+      <text x="361" y="114" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
+        TBAA: float* ≠ int*
+      </text>
+      <text x="361" y="128" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        clobber jumps 1 → 0!
+      </text>
+
+      {/* Join note */}
+      <rect x="34" y="188" width="404" height="28" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.3" />
+      <text x="236" y="206" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        At join B3:  3 = MemoryPhi(B1: 1, B2: 2)  merges memory versions!
+      </text>
+
+      {/* Right panel: Three Token Types + Payoff */}
+      <rect
+        x="472"
+        y="10"
+        width="354"
+        height="218"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="486" y="32" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        B. How MemorySSA Replaces O(N²) Alias Scans
+      </text>
+
+      <rect x="486" y="48" width="326" height="44" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.3" />
+      <text x="498" y="66" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        MemoryDef(prev)
+      </text>
+      <text x="498" y="82" fontSize="9.1" fill="var(--text-secondary)">
+        Any store, memset, or call that may modify memory.
+      </text>
+
+      <rect x="486" y="102" width="326" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.3" />
+      <text x="498" y="120" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        MemoryUse(def)
+      </text>
+      <text x="498" y="136" fontSize="9.1" fill="var(--text-secondary)">
+        A load pointing directly to its nearest aliasing clobber.
+      </text>
+
+      <rect x="486" y="156" width="326" height="44" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.3" />
+      <text x="498" y="174" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        MemoryPhi(B1: d1, B2: d2)
+      </text>
+      <text x="498" y="190" fontSize="9.1" fill="var(--text-secondary)">
+        Placed at join blocks using the exact same DF algorithm!
+      </text>
+
+      <text x="649" y="216" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        Queries follow 1 cached clobber pointer instead of scanning every prior store.
+      </text>
+    </svg>
+  );
+}
+
 export const ssaMiddleEndOptimizationsTopic: Topic = {
   id: 'ssa-middle-end-optimizations',
   number: '4.2',
   title: 'SSA Middle-End Optimizations, Aliasing, Vectorization & Lab',
   summary:
-    'Trace how Scalar Replacement of Aggregates (SROA), Sparse Conditional Constant Propagation (SCCP), Global Value Numbering (GVN), Loop-Invariant Code Motion (LICM), Type-Based Alias Analysis (TBAA), and SIMD Vectorization compose, then experiment inside the interactive SsaDominanceOptLab.',
+    'Trace how Scalar Replacement of Aggregates (SROA), Sparse Conditional Constant Propagation (SCCP), Global Value Numbering (GVN), Loop-Invariant Code Motion (LICM), Type-Based Alias Analysis (TBAA), MemorySSA, and SIMD Vectorization compose, then experiment inside the interactive SsaDominanceOptLab.',
   status: 'ready',
   sections: [
     {
@@ -216,7 +348,7 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
       title: 'Scalar Middle-End Passes: SROA, SCCP, GVN, LICM & Alias Analysis',
       depth: 'internals',
       summary:
-        'Unpack the core scalar optimization passes on SSA IR: Sparse Conditional Constant Propagation (SCCP), Dominator-scoped Global Value Numbering (GVN), Loop-Invariant Code Motion (LICM) speculation rules, and Escape Analysis / SROA + TBAA aliasing.',
+        'Learn every pass term in plain English first, then unpack the core scalar optimization passes on SSA IR: Sparse Conditional Constant Propagation (SCCP), Dominator-scoped Global Value Numbering (GVN) with a worked hand trace, Loop-Invariant Code Motion (LICM) speculation rules, and Escape Analysis / SROA + TBAA aliasing.',
       prerequisites: ['Section 4.1.2 (Dominator Trees & Minimal SSA Form)'],
       terms: [
         'Sparse Conditional Constant Propagation (SCCP)',
@@ -238,9 +370,9 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <SsaPassPipelineSvg />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why Memory Must Become SSA First</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Frontends emit mutable stack slots (LLVM <code>alloca</code>) for local
@@ -252,7 +384,7 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Pass Synergy &amp; Phase Ordering
                     </div>
@@ -270,11 +402,39 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why production pass managers (LLVM NewPM, GCC GIMPLE pipelines) interleave{' '}
-                <em>cleanup passes</em> (<code>InstCombine</code>, <code>SimplifyCFG</code>,{' '}
-                <code>DCE</code>) between heavy global passes: shrinking dead blocks keeps
-                dominance trees tiny and prevents later passes from wasting compile time on dead
-                code.
+                Read the 5 boxes left to right as a relay race — each pass hands cleaner IR to the
+                next one:
+              </p>
+              <ul>
+                <li>
+                  <strong>Stage 1 (SROA / mem2reg):</strong> Converts local stack slots (like struct
+                  fields) into pure SSA virtual registers. Until this runs, values sit hidden behind
+                  loads and stores.
+                </li>
+                <li>
+                  <strong>Stage 2 (SCCP):</strong> Propagates constants <em>and</em> deletes branches
+                  whose conditions become constant <code>true</code> or <code>false</code>.
+                </li>
+                <li>
+                  <strong>Stage 3 (GVN):</strong> Gives every distinct computed value a unique ID
+                  so duplicate math gets eliminated even when variable names differ.
+                </li>
+                <li>
+                  <strong>Stage 4 (LICM + Alias):</strong> Moves unchanging computations out of
+                  loops so they execute once instead of millions of times — using alias analysis to
+                  prove memory stores inside the loop cannot overwrite the hoisted read.
+                </li>
+                <li>
+                  <strong>Stage 5 (DCE &amp; Vectorize):</strong> Deletes unused instructions and
+                  packs independent scalar lanes into wide SIMD instructions.
+                </li>
+              </ul>
+              <p>
+                Look at the dashed blue feedback arrow running from Stage 5 back to Stage 2:
+                deleting a dead branch or hoisting a store frequently exposes brand-new constants,
+                so production pass managers (LLVM NewPM, GCC GIMPLE) repeat lightweight cleanup
+                passes (like Dead Code Elimination and algebraic simplification) between heavy
+                global passes until nothing more shrinks!
               </p>
             </>
           ),
@@ -288,6 +448,101 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
             },
           ],
           terms: ['SROA & Escape Analysis'],
+        },
+        {
+          id: 'middle-end-passes-primer',
+          title: 'On-Canvas Glossary: Every Middle-End Pass Defined Clearly',
+          subtitle:
+            'Keep these eight pass definitions in view before tracing SCCP, GVN, LICM, TBAA, and Vectorization',
+          tag: 'Primer · Pass Definitions',
+          fragments: 0,
+          takeaway:
+            'Each middle-end pass targets one orthogonal obstacle: SCCP handles constants + dead paths, GVN handles value equivalence, LICM handles loops, SROA/TBAA handle memory, and SIMD widens independent lanes.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.8rem' }}>
+                <div className="panel-box-title">Scalar &amp; Loop Optimization Passes</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                  <li>
+                    <strong>SCCP (Sparse Conditional Constant Propagation):</strong> Tracks every
+                    SSA value on a 3-level lattice{' '}
+                    <code>{'{⊤ (unreached), Constant c, ⊥ (varies)}'}</code> while maintaining a
+                    worklist of <em>only executable</em> CFG edges — folding constants and pruning
+                    unreachable branches in one pass.
+                  </li>
+                  <li>
+                    <strong>GVN (Global Value Numbering):</strong> Assigns an integer{' '}
+                    <em>value number</em> (VN) to every runtime value. Two expressions are{' '}
+                    <strong>congruent</strong> if they apply the same operator to operands with the
+                    same value numbers. <em>Difference vs. CSE:</em> syntactic Common Subexpression
+                    Elimination (CSE) only matches identical text like <code>a + b</code>; GVN
+                    catches <code>c = a + b; d = b + a; e = c + 1; f = d + 1</code> even under
+                    different variable names!
+                  </li>
+                  <li>
+                    <strong>LICM (Loop-Invariant Code Motion):</strong> Moves an instruction whose
+                    result never changes across loop iterations (<strong>loop-invariant</strong>)
+                    into the <strong>Loop Preheader</strong> right before the loop. Must obey{' '}
+                    <strong>hoisting safety</strong>: never speculatively move a trapping op (like{' '}
+                    <code>x / d</code>) outside a loop that might run 0 times.
+                  </li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.8rem', borderColor: 'var(--teal-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                  Memory, Aliasing &amp; Vectorization Terms
+                </div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                  <li>
+                    <strong>Escape Analysis:</strong> Checks whether a pointer or struct address
+                    ever "escapes" the current function (stored to a global, returned, or passed to
+                    an unknown call). Non-escaping objects are private to the function.
+                  </li>
+                  <li>
+                    <strong>SROA (Scalar Replacement of Aggregates):</strong> Splits a non-escaping
+                    stack struct or small array into separate scalar SSA registers (so{' '}
+                    <code>p.x</code> and <code>p.y</code> never touch RAM!).
+                  </li>
+                  <li>
+                    <strong>TBAA (Type-Based Alias Analysis):</strong> Uses language{' '}
+                    <strong>strict aliasing</strong> rules (e.g., in C/C++, an <code>int*</code>{' '}
+                    and a <code>float*</code> cannot legally point to the same object) to prove two
+                    memory accesses do not overlap (<code>NoAlias</code>).
+                  </li>
+                  <li>
+                    <strong>MemorySSA:</strong> Versions memory itself with{' '}
+                    <code>MemoryDef</code>, <code>MemoryUse</code>, and <code>MemoryPhi</code>{' '}
+                    tokens so alias queries jump straight to the nearest clobber instead of scanning
+                    every store.
+                  </li>
+                  <li>
+                    <strong>Loop vs. SLP Vectorization:</strong> <strong>Loop</strong> widens
+                    independent loop iterations into SIMD lanes; <strong>SLP</strong> (Superword-Level
+                    Parallelism) packs identical straight-line operations inside a single block.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Pause on the single contrast students are asked about most often:{' '}
+                <strong>GVN vs. CSE</strong>. Syntactic CSE asks: <em>"Did I already compute the
+                exact text <code>x + y</code>?"</em> If the next line wrote <code>t = x; z = t + y</code>{' '}
+                or <code>y + x</code>, naive CSE treats it as a new expression. GVN asks:{' '}
+                <em>"Did I already compute <code>add(VN(x), VN(y))</code>?"</em> Since{' '}
+                <code>VN(t) == VN(x)</code> and addition is commutative, GVN instantly proves{' '}
+                <code>z</code> and the first sum are congruent and deletes the duplicate!
+              </p>
+              <p>
+                Notice also how <strong>alias analysis</strong> underpins almost every memory
+                optimization: two pointers can answer <code>MustAlias</code> (guaranteed same
+                address), <code>NoAlias</code> (guaranteed disjoint — safe to reorder or hoist!),
+                or <code>MayAlias</code> (conservative "might overlap — do not reorder!").
+              </p>
+            </>
+          ),
         },
         {
           id: 'sccp-wegman-zadeck-trace',
@@ -361,21 +616,39 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Wegman &amp; Zadeck (1991) achieved two breakthroughs over dense iterative constant
-                propagation:
+                Walk through the two worklists side by side — SCCP is famous because it keeps{' '}
+                <strong>two</strong> queues in sync:
               </p>
               <ul>
                 <li>
-                  <strong>Sparse:</strong> Values propagate directly along SSA def-use pointers
-                  instead of copying full environment maps through every intermediate block—running
-                  in <code>O(|Edges| + |SSA Ops|)</code> time.
+                  <strong><code>CFGWorklist</code></strong> tracks control-flow edges proven to be
+                  reachable. Initially only <code>Entry → B0</code> is queued; no other edge is
+                  trusted to execute yet!
                 </li>
                 <li>
-                  <strong>Conditional:</strong> A naive constant propagator cannot fold{' '}
-                  <code>i1 = φ(1, i2)</code> when a dead branch sets <code>i2 = 99</code> because
-                  it assumes all CFG edges run. SCCP tracks reachability per edge!
+                  <strong><code>SSAWorklist</code></strong> tracks SSA values whose lattice cell
+                  just stepped downward (from <code>⊤</code> to <code>Const(c)</code>, or from{' '}
+                  <code>Const(c)</code> to <code>⊥</code>), so only their direct consumers get
+                  re-evaluated.
                 </li>
               </ul>
+              <p>
+                Now trace <strong>Step 2</strong> carefully: when <code>B0</code> computes{' '}
+                <code>i0 = 1</code> and pushes edge <code>B0 → B1</code>, we evaluate{' '}
+                <code>i1 = φ(B0: i0, B2: i2)</code>. Because backedge <code>B2 → B1</code> has{' '}
+                <em>not</em> been marked executable, its contribution is <code>⊤</code> ("ignore
+                for now!"). Since <code>1 ⊓ ⊤ = 1</code>, SCCP optimistically infers{' '}
+                <code>i1 = Const(1)</code> and computes <code>flag = (1 &gt; 5) = Const(false)</code>.
+                That kills the branch into <code>B2</code>! (And if <code>B1 → B2</code>{' '}
+                <em>had</em> been executable, SCCP would later evaluate <code>i2 = 99</code>, drop{' '}
+                <code>i1</code> safely down to <code>1 ⊓ 99 = ⊥</code>, and re-queue{' '}
+                <code>uses(i1)</code> — monotonicity guarantees soundness either way.)
+              </p>
+              <p>
+                Because values jump directly along SSA def-use edges instead of copying full maps
+                through every block, Wegman &amp; Zadeck&apos;s (1991) SCCP runs in{' '}
+                <code>O(|Edges| + |SSA Ops|)</code> time.
+              </p>
             </>
           ),
           references: [
@@ -429,12 +702,41 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how loops must be canonicalized with a single-entry{' '}
-                <strong>Loop Preheader</strong> block (just above the loop header) before{' '}
-                <strong>Loop-Invariant Code Motion (LICM)</strong> runs: if the loop header had two
-                external predecessors, hoisting an instruction would otherwise duplicate it into
-                both entry paths.
+                Decode each equation from top to bottom:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Hash-Consing Key):</strong> For a commutative operator like{' '}
+                  <code>+</code> or <code>*</code>, sorting the two operand value numbers{' '}
+                  <code>sort(VN(a), VN(b))</code> guarantees that <code>a + b</code> and{' '}
+                  <code>b + a</code> produce the exact same hash key! Because we walk the{' '}
+                  <strong>Dominator Tree</strong> top-down, every entry currently in the scoped
+                  hash table is guaranteed to dominate our current block — so reusing that earlier
+                  result is always legal! (When backtracking out of a child subtree, we pop that
+                  child&apos;s hash entries.)
+                </li>
+                <li>
+                  <strong>Step 2 (Congruence &amp; Trivial φs):</strong> If both inputs to a{' '}
+                  <code>φ</code> share the same value number <code>VN₁</code>, the{' '}
+                  <code>φ</code> computes <code>VN₁</code> regardless of which branch ran — so we
+                  delete the <code>φ</code>! And <code>op(v₁, v₂)</code> is equivalent to{' '}
+                  <code>op(v₁&apos;, v₂&apos;)</code> whenever the operands belong to the same
+                  equivalence (congruence) class.
+                </li>
+                <li>
+                  <strong>Step 3 (Loop Invariance):</strong> In SSA, <code>def(a) ∉ L</code> is an{' '}
+                  <code>O(1)</code> check: follow the single definition pointer of <code>a</code>{' '}
+                  and ask whether its block lies outside loop <code>L</code>. (And mark newly
+                  hoisted instructions as outside <code>L</code> iteratively so chains like{' '}
+                  <code>t1 = a + b; t2 = t1 * 2</code> hoist together!)
+                </li>
+                <li>
+                  <strong>Step 4 (Preheader &amp; Hoisting Safety):</strong> Before running LICM,
+                  the compiler inserts a single-entry <strong>Loop Preheader</strong> block right
+                  above the loop header so hoisted code executes exactly once upon entering the
+                  loop.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="Speculating Trapping Operations in LICM">
                 In C/Rust, hoisting <code>x / n</code> or a potentially null pointer load{' '}
                 <code>*p</code> out of an <code>if (n != 0)</code> guarded loop that runs zero
@@ -454,6 +756,101 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
             },
           ],
           terms: ['Global Value Numbering (GVN)', 'Loop-Invariant Code Motion (LICM)'],
+        },
+        {
+          id: 'gvn-worked-trace',
+          title: 'Worked Hand Trace: Global Value Numbering vs. Syntactic CSE',
+          subtitle:
+            'Hand-executing Dominator-Tree GVN hashing to catch commutative & renamed duplicates that CSE misses',
+          tag: 'Worked Trace · GVN Step-by-Step',
+          fragments: 0,
+          takeaway:
+            'Because GVN hashes canonicalized operator + operand value numbers (not raw variable names), a single match cascades into eliminating downstream expressions and redundant φ-nodes.',
+          visual: (
+            <StateTrace
+              title="GVN Dominator-DFS Trace (B0 dominates B1 and B2; B3 joins B1, B2)"
+              columns={['Instruction / Table', 'Value Number (VN)', 'CSE vs. GVN Verdict']}
+              steps={[
+                {
+                  label: 'B0: Seed Params & c',
+                  status: 'normal',
+                  summary:
+                    'Assign fresh value numbers to inputs a (VN1), b (VN2), constant 1 (VN3). Compute c = a + b → hash <+, (1, 2)> = VN4.',
+                  state: {
+                    'params & const': 'VN(a)=1,  VN(b)=2,  VN(1)=3',
+                    'B0: c = a + b': 'key <+, (1,2)> MISS → new VN4 (owner: c)',
+                    'Hash Table': '{ <+,1,2> → c (VN4) }',
+                    'CSE sees': 'records text "a + b" → c',
+                  },
+                },
+                {
+                  label: 'B1: Commutative d',
+                  status: 'normal',
+                  summary:
+                    'Enter B1 (child of B0). Evaluate d = b + a. Sorting operands gives <+, (1, 2)> → HIT! Replace d with c.',
+                  state: {
+                    'B1: d = b + a': 'key <+, (1,2)> HIT → VN4 (reuse c!)',
+                    'B1: e = c + 1': 'key <+, (3,4)> MISS → new VN5 (owner: e)',
+                    'Hash Table': '{ <+,1,2> → c,  <+,3,4> → e }',
+                    'CSE sees': 'MISSES "b + a" (different spelling!)',
+                  },
+                },
+                {
+                  label: 'B2: Cascading f',
+                  status: 'normal',
+                  summary:
+                    'Backtrack to B0 (pop B1 locals: e removed, c stays!). Enter B2: t = b + a hits VN4 (c), then f = t + 1 hits or creates VN5.',
+                  state: {
+                    'Scoped table pop': 'keep B0 {<+,1,2>→c}; drop B1-only e',
+                    'B2: t = b + a': 'key <+, (1,2)> HIT → VN4 (reuse c!)',
+                    'B2: f = t + 1': 'key <+, (3,4)> → VN5 (owner: f in B2)',
+                    'CSE sees': 'MISSES both "b + a" and "t + 1"!',
+                  },
+                },
+                {
+                  label: 'B3: Redundant φ Collapse',
+                  status: 'ok',
+                  summary:
+                    'At join B3, x = φ(B1: d, B2: t) sees φ(VN4, VN4) → identical value numbers! Delete φ and replace x with c everywhere.',
+                  state: {
+                    'B3: x = φ(B1:d, B2:t)': 'φ(VN4, VN4) → VN4 (replace with c!)',
+                    'Instructions deleted': 'd, t, and φ-node x ALL eliminated',
+                    'Note on e vs. f': 'e (B1) & f (B2) share VN5 if hoisted!',
+                    'Result': '3 redundant ops removed in 1 DFS walk',
+                  },
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Notice the subtle but important scoping rule shown in <strong>Step 3</strong>:
+              </p>
+              <ul>
+                <li>
+                  Why did we pop <code>e = c + 1</code> out of the hash table when leaving{' '}
+                  <code>B1</code>? Because <code>B1</code> does <em>not</em> dominate{' '}
+                  <code>B2</code>! Inside <code>B2</code>, variable <code>e</code> wasn&apos;t
+                  computed yet, so replacing <code>f</code> with <code>e</code> would violate SSA
+                  dominance.
+                </li>
+                <li>
+                  Even so, <code>c</code> lives in <code>B0</code> (which dominates both{' '}
+                  <code>B1</code> and <code>B2</code>), so GVN cleanly replaces <code>d</code> in{' '}
+                  <code>B1</code> with <code>c</code>, replaces <code>t</code> in <code>B2</code>{' '}
+                  with <code>c</code>, and then collapses <code>x = φ(B1: d, B2: t)</code> straight
+                  to <code>c</code>!
+                </li>
+                <li>
+                  And if a separate pass (like <strong>GVN-PRE</strong> — Partial Redundancy
+                  Elimination) sees that both branches <code>B1</code> and <code>B2</code> compute{' '}
+                  <code>VN5 = c + 1</code>, it can hoist <code>c + 1</code> up into <code>B0</code>{' '}
+                  so <code>e</code> and <code>f</code> disappear too!
+                </li>
+              </ul>
+            </>
+          ),
         },
         {
           id: 'escape-sroa-and-tbaa-aliasing',
@@ -514,24 +911,51 @@ int sum_with_store(int *i, float *f, int n) {
           notes: (
             <>
               <p>
-                Industrial alias pipelines stack multiple cheap-to-expensive queries before giving up
-                with <code>MayAlias</code>:
+                Walk through both C functions line by line:
               </p>
               <ul>
                 <li>
-                  <strong>BasicAA (Local Structural):</strong> Two distinct <code>alloca</code>s or
-                  non-overlapping constant GEP offsets (<code>&amp;p.x</code> vs{' '}
+                  <strong>Function 1 (<code>dot_local</code>, lines 4–6):</strong> Even though the
+                  source code declares <code>struct Point p</code>, its address <code>&amp;p</code>{' '}
+                  never leaves this function. Escape Analysis marks it local, and SROA cracks the
+                  struct into two independent SSA registers (<code>p_x = a</code>,{' '}
+                  <code>p_y = b</code>). The final machine code emits just two multiplies and an add
+                  — zero stack bytes allocated!
+                </li>
+                <li>
+                  <strong>Function 2 (<code>sum_with_store</code>, lines 10–16):</strong> Inside
+                  the loop, <code>*f = 3.14f</code> writes to memory and <code>*i</code> reads from
+                  memory. Without knowing whether pointers <code>f</code> and <code>i</code> point
+                  to the same address, the compiler must reload <code>*i</code> on every single
+                  iteration. Because C/C++ strict aliasing forbids an <code>int*</code> and a{' '}
+                  <code>float*</code> from aliasing (unless accessed via <code>char*</code> or{' '}
+                  <code>memcpy</code>), TBAA tags answer <code>NoAlias</code> — letting LICM hoist
+                  the load of <code>*i</code> right above the loop!
+                </li>
+              </ul>
+              <p>
+                Industrial alias pipelines stack queries from cheapest to most expensive before
+                giving up with <code>MayAlias</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>BasicAA (Local Structural):</strong> Two separate local stack allocations
+                  or non-overlapping constant struct field offsets (<code>&amp;p.x</code> vs.{' '}
                   <code>&amp;p.y</code>) are trivially <code>NoAlias</code>.
                 </li>
                 <li>
-                  <strong>Language Guarantees:</strong> Rust <code>&amp;mut T</code> (mapped to LLVM{' '}
-                  <code>noalias</code>) and C99 <code>restrict</code> give the optimizer stronger
-                  exclusivity than C TBAA alone.
+                  <strong>Language Guarantees:</strong> Rust&apos;s exclusive mutable references{' '}
+                  <code>&amp;mut T</code> (emitted as LLVM <code>noalias</code>) and C99{' '}
+                  <code>restrict</code> promise the compiler directly that two pointers do not
+                  overlap.
                 </li>
                 <li>
-                  <strong>Points-To (Andersen / Steensgaard):</strong> Whole-function graph analyses
-                  (inclusion-based cubic <code>O(N³)</code> vs. unification-based near-linear{' '}
-                  <code>O(N α(N))</code>) resolve indirect pointer targets across calls.
+                  <strong>Points-To Analysis (Andersen vs. Steensgaard):</strong> Whole-program
+                  pointer graph analyses covered in depth in Chapter 6 —{' '}
+                  <em>inclusion-based</em> (Andersen, more precise, tracks directional edges{' '}
+                  <code>p ⊇ q</code> in up to <code>O(N³)</code>) vs. <em>unification-based</em>{' '}
+                  (Steensgaard, merges pointer targets into shared buckets in near-linear{' '}
+                  <code>O(N α(N))</code>).
                 </li>
               </ul>
             </>
@@ -564,8 +988,8 @@ int sum_with_store(int *i, float *f, int n) {
             'LICM cannot hoist a potentially trapping operation (division, unchecked pointer load) out of a loop that may execute zero times unless dominance or safety is proven.',
           visual: (
             <CheckQuestion
-              scenario="Inside a loop `for (int i = 0; i < n; i++) { sum += (x / d) + a[i]; }`, `x` and `d` are loop-invariant integers defined outside the loop, while `n` is an unknown runtime parameter."
-              prompt="Why must Loop-Invariant Code Motion (LICM) refuse to hoist `x / d` into the loop Preheader unless `d != 0` or `n > 0` is guaranteed?"
+              scenario="Inside a loop for (int i = 0; i < n; i++) { sum += (x / d) + a[i]; }, x and d are loop-invariant integers defined outside the loop, while n is an unknown runtime parameter."
+              prompt="Why must Loop-Invariant Code Motion (LICM) refuse to hoist x / d into the loop Preheader unless d != 0 or n > 0 is guaranteed?"
               options={[
                 {
                   id: 'a',
@@ -593,10 +1017,33 @@ int sum_with_store(int *i, float *f, int n) {
             />
           ),
           notes: (
-            <p>
-              Now we advance to the final State-of-the-Art section: SIMD vectorization (Loop + SLP),
-              LLVM <code>MemorySSA</code>, our interactive POE lab, and the Chapter 4 synthesis check.
-            </p>
+            <>
+              <p>
+                Always run the <strong>zero-trip-count mental test</strong> on LICM! Plug in{' '}
+                <code>n = 0</code> and <code>d = 0</code>:
+              </p>
+              <ul>
+                <li>
+                  In the <strong>original program</strong>, <code>0 &lt; 0</code> is false, the loop
+                  body runs zero times, and no divide-by-zero ever occurs.
+                </li>
+                <li>
+                  If LICM blindly hoisted <code>x / d</code> into the Preheader, it would compute{' '}
+                  <code>x / 0</code> <em>before</em> checking <code>i &lt; n</code> and crash with{' '}
+                  <code>SIGFPE</code>!
+                </li>
+                <li>
+                  Options B, C, and D are red herrings: Preheaders hold ordinary instructions (not
+                  just φ-nodes), TBAA applies only to memory pointers (not SSA integer registers),
+                  and SCCP never destroys dominance trees.
+                </li>
+              </ul>
+              <p>
+                Next, Section 4.2.2 moves to scaling memory queries with <strong>MemorySSA</strong>,
+                widening scalar code into SIMD instructions, and running our interactive{' '}
+                <code>SsaDominanceOptLab</code>!
+              </p>
+            </>
           ),
         },
       ],
@@ -607,7 +1054,7 @@ int sum_with_store(int *i, float *f, int n) {
       title: 'SIMD Vectorization (SLP & Loop), MemorySSA, SOTA & Interactive Lab',
       depth: 'sota',
       summary:
-        'Pack scalar operations into Single-Instruction Multiple-Data (SIMD) lanes via Loop and Superword-Level Parallelism (SLP) vectorization, scale alias queries via MemorySSA, master Dominance Frontiers and SCCP inside SsaDominanceOptLab, and complete Chapter 4.',
+        'Scale alias queries via MemorySSA, pack scalar operations into Single-Instruction Multiple-Data (SIMD) lanes via Loop and Superword-Level Parallelism (SLP) vectorization, master Dominance Frontiers and SCCP inside SsaDominanceOptLab, and complete Chapter 4.',
       prerequisites: ['Section 4.2.1 (SROA, SCCP, GVN, LICM & TBAA)'],
       terms: [
         'Loop Vectorization & Dependency Distance',
@@ -616,8 +1063,56 @@ int sum_with_store(int *i, float *f, int n) {
       ],
       slides: [
         {
+          id: 'memoryssa-worked-diagram',
+          title: 'MemorySSA: Giving Memory the Same Sparse Power as Registers',
+          subtitle:
+            'Using MemoryDef, MemoryUse, and MemoryPhi tokens so alias queries jump straight to the nearest clobber',
+          tag: 'SOTA · Sparse Memory IR',
+          fragments: 0,
+          takeaway:
+            'MemorySSA applies the exact same Dominance Frontier φ-placement algorithm to memory versions — avoiding O(N²) pairwise store-vs-load alias scans.',
+          visual: <MemorySsaDiagramSvg />,
+          notes: (
+            <>
+              <p>
+                Walk through Panel A from top to bottom on the exact <code>sum_with_store</code>{' '}
+                example from the previous section:
+              </p>
+              <ul>
+                <li>
+                  <strong><code>0 = liveOnEntry</code></strong> represents the state of all memory
+                  when the function starts.
+                </li>
+                <li>
+                  <strong><code>1 = MemoryDef(0)</code></strong> is created by{' '}
+                  <code>store *f = 3.14</code>. Notice it points back to version <code>0</code>.
+                </li>
+                <li>
+                  <strong><code>MemoryUse(0)</code></strong> on <code>load *i</code> originally
+                  starts looking at the previous memory version (<code>1</code>). When the memory
+                  walker asks TBAA <em>"can <code>store *f</code> (float*) overwrite{' '}
+                  <code>load *i</code> (int*)?"</em>, TBAA replies <code>NoAlias</code>! So the
+                  walker follows the green curved arrow straight past <code>1</code> and caches{' '}
+                  <code>MemoryUse(0)</code> directly.
+                </li>
+                <li>
+                  At a CFG join block like <code>B3</code>, <strong><code>MemoryPhi</code></strong>{' '}
+                  merges incoming memory versions using the <em>exact same</em> Dominance Frontier
+                  algorithm you learned in Section 4.1.2!
+                </li>
+              </ul>
+              <p>
+                Read Panel B as your compact lookup table for the three token kinds. The massive
+                engineering payoff is speed: instead of scanning backward through 500 prior stores
+                every time GVN or LICM inspects a load, it follows a single cached clobber pointer!
+              </p>
+            </>
+          ),
+          terms: ['MemorySSA'],
+        },
+        {
           id: 'simd-loop-slp-and-memoryssa',
-          title: 'SOTA Middle-End: Loop & SLP Vectorization + MemorySSA',
+          title: 'SOTA Middle-End: Loop & SLP Vectorization + Throughput Scaling',
           subtitle:
             'Unlocking 4x–16x SIMD throughput across loops and straight-line basic blocks while keeping memory-dependence queries O(1)',
           tag: 'SOTA · Vectorization & Memory IR',
@@ -661,39 +1156,50 @@ int sum_with_store(int *i, float *f, int n) {
                 ]}
                 footnote="Illustrative speedups for contiguous float32 kernels; vectorization fails if a loop-carried RAW dependence distance < vector width W or gather/scatter cost exceeds scalar."
               />
-              <Callout kind="production" title="MemorySSA: Giving Memory the Same Sparse Power as Registers">
-                Running pairwise alias queries between every load and store costs{' '}
-                <code>O(N²)</code>! Modern LLVM constructs <strong>MemorySSA</strong>—inserting{' '}
-                <code>MemoryDef</code>, <code>MemoryUse</code>, and <code>MemoryPhi</code> virtual
-                tokens directly into the SSA graph. Combined with <strong>Loop Vectorization</strong>{' '}
-                (widening contiguous <code>i += W</code> iterations) and{' '}
-                <strong>Superword-Level Parallelism (SLP)</strong> (bottom-up packing of isomorphic
-                straight-line trees like <code>x[0..3] += y[0..3]</code>), compilers check memory
-                clobbers in near-constant amortized time!
+              <Callout kind="production" title="When Compilers Emit a Runtime Alias Check + Scalar Epilogue">
+                Suppose a function takes two pointers <code>float *a, float *b</code> with no{' '}
+                <code>restrict</code> / <code>noalias</code> keyword. Instead of giving up, LLVM
+                often emits a tiny runtime bounds check (<code>do a and b overlap?</code>): if
+                disjoint, jump to the fast 8-wide SIMD loop; if overlapping, fall back to the safe
+                scalar loop — plus a short scalar <em>epilogue tail</em> handles any leftover
+                elements when <code>n % 8 != 0</code>!
               </Callout>
             </div>
           ),
           notes: (
             <>
               <p>
-                Contrast the two complementary Single-Instruction Multiple-Data (<strong>SIMD</strong>)
-                vectorizers in LLVM and GCC:
+                Read the four bars from top to bottom to see why real-world vectorization speedups
+                never hit a perfect flat <code>8.0x</code> or <code>16.0x</code>:
               </p>
               <ul>
                 <li>
-                  <strong>Loop Vectorizer:</strong> Targets countable loops. Checks{' '}
-                  <em>loop-carried dependence distance</em> (a backward{' '}
-                  <code>a[i] = a[i - 1] + 1</code> has distance 1 and cannot widen, whereas{' '}
-                  <code>a[i] = a[i - 8] + 1</code> safely runs 8-wide!), emits cheap runtime
-                  pointer-overlap checks when static alias analysis says <code>MayAlias</code>, and
-                  uses an epilogue or masked tail for non-multiple trip counts.
+                  <strong>Bar 1 (1.0x — Scalar Blocked):</strong> A Read-After-Write (RAW)
+                  recurrence like <code>a[i] = a[i - 1] + b[i]</code> has{' '}
+                  <strong>dependence distance = 1</strong>: iteration <code>i</code> needs the
+                  output of iteration <code>i - 1</code>, so running 8 iterations simultaneously
+                  would read stale data! (By contrast, <code>a[i] = a[i - 8] + b[i]</code> has
+                  distance 8, so 8-wide SIMD is legal!)
                 </li>
                 <li>
-                  <strong>Superword-Level Parallelism (SLP, Larsen &amp; Amarasinghe 2000):</strong>{' '}
-                  Needs no loop at all! Starting from adjacent memory stores (e.g., RGBA pixel
-                  channels or 4D vector math), SLP walks use-def chains backward to pack isomorphic
-                  operations (same opcode, independent operands) into SIMD registers—skipping
-                  bundles whenever shuffle/extract overhead exceeds the cost model threshold.
+                  <strong>Bar 2 (~3.6x — SLP Vectorization):</strong> Superword-Level Parallelism
+                  (Larsen &amp; Amarasinghe 2000) needs <em>no loop at all</em>. Starting from
+                  adjacent stores (like RGBA color channels or <code>x, y, z, w</code> vector
+                  fields), SLP walks backward to pack identical independent instructions into one
+                  4-wide vector register — stopping whenever shuffle/extract overhead costs more
+                  than staying scalar.
+                </li>
+                <li>
+                  <strong>Bar 3 (~7.2x — 8-Wide Loop Vectorization):</strong> 256-bit AVX2 holds
+                  eight 32-bit floats at once. Small losses below <code>8.0x</code> come from the
+                  runtime pointer-overlap check and the scalar epilogue loop handling remainder
+                  iterations.
+                </li>
+                <li>
+                  <strong>Bar 4 (~12.8x — Unroll + FMA):</strong> Fused Multiply-Add (FMA) runs{' '}
+                  <code>a * b + c</code> in one instruction, and unrolling 2x feeds both vector
+                  execution ports on modern CPUs so one vector finishes while the other is in
+                  flight.
                 </li>
               </ul>
             </>
@@ -731,12 +1237,37 @@ int sum_with_store(int *i, float *f, int n) {
             'Cooper–Harvey–Kennedy computes minimal φ locations via Reverse Postorder idom() runner walks, while SCCP couples edge reachability with optimistic ⊤ lattices to prune dead loops.',
           visual: <SsaDominanceOptLab />,
           notes: (
-            <p>
-              Start each preset at <strong>Step 0 (0. Predict)</strong> before stepping through the
-              trace: compare minimal diamond and loop-header Dominance Frontier <code>φ</code>{' '}
-              insertion (Presets 1–2) against Wegman–Zadeck SCCP conditional edge pruning and
-              optimistic loop constant folding (Presets 3–4).
-            </p>
+            <>
+              <p>
+                Work through all four presets in order — make your prediction at{' '}
+                <strong>0. Predict</strong> before clicking <strong>Next</strong>, and use the color
+                legend and symbol quick-key beneath the CFG whenever you want a quick reminder:
+              </p>
+              <ul>
+                <li>
+                  <strong>Preset 1 (DF + Minimal φ — Diamond):</strong> Watch the runner walk start
+                  at <code>B1</code> and <code>B2</code>, halt immediately at{' '}
+                  <code>idom(B3) = B0</code>, and place a single <code>φ</code> in <code>B3</code>.
+                </li>
+                <li>
+                  <strong>Preset 2 (Loop Header DF — Backedge φ):</strong> Notice how{' '}
+                  <code>B2</code> dominates itself (a predecessor of header <code>B1</code>) without
+                  strictly dominating <code>B1</code> — placing <code>B1 ∈ DF(B2)</code> and wiring
+                  the induction variable <code>i1 = φ(B0: i0, B2: i2)</code>!
+                </li>
+                <li>
+                  <strong>Preset 3 (SCCP — Dead-Branch φ Pruning):</strong> Watch the red dashed
+                  edge <code>B0 → B2</code> stay unexecutable so <code>x2 = 99</code> never drops{' '}
+                  <code>x3</code> to <code>⊥</code>: the meet stays <code>42 ⊓ ⊤ = 42</code>.
+                </li>
+                <li>
+                  <strong>Preset 4 (SCCP Optimistic Loop Lattice):</strong> Contrast this with a
+                  pessimistic pass that sees <code>x2 = 99</code> and immediately gives up with{' '}
+                  <code>x1 = ⊥</code>. Starting at optimistic <code>⊤</code> lets SCCP prove{' '}
+                  <code>1 &gt; 10</code> is false and delete the entire dead loop!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -749,7 +1280,7 @@ int sum_with_store(int *i, float *f, int n) {
             'Loop Vectorization relies on dependence distance >= W (or independent iterations) and runtime/TBAA alias proofs, while SLP packs isomorphic straight-line scalar ops.',
           visual: (
             <CheckQuestion
-              scenario="A compiler encounters two kernels: Kernel A is `for (i = 1; i < n; i++) a[i] = a[i - 1] * 2 + b[i];`, and Kernel B computes four adjacent struct fields `out.r = r0 + k; out.g = g0 + k; out.b = b0 + k; out.a = a0 + k;` inside one basic block."
+              scenario="A compiler encounters two kernels: Kernel A is for (i = 1; i < n; i++) a[i] = a[i - 1] * 2 + b[i];, and Kernel B computes four adjacent struct fields out.r = r0 + k; out.g = g0 + k; out.b = b0 + k; out.a = a0 + k; inside one basic block."
               prompt="How do the Loop Vectorizer and Superword-Level Parallelism (SLP) Vectorizer handle Kernel A and Kernel B?"
               options={[
                 {
@@ -774,15 +1305,39 @@ int sum_with_store(int *i, float *f, int n) {
                 },
               ]}
               correctId="d"
-              explanation="In Kernel A, a[i] depends directly on a[i-1] from the previous iteration—a loop-carried Read-After-Write (RAW) recurrence of distance 1, so widening to 4 or 8 parallel lanes would read stale values! In Kernel B, the four contiguous stores (`out.r..a`) trace backward to four isomorphic additions (`+ k`), which the SLP Vectorizer packs into one broadcast + 4-wide vector add."
+              explanation="In Kernel A, a[i] depends directly on a[i-1] from the previous iteration—a loop-carried Read-After-Write (RAW) recurrence of distance 1, so widening to 4 or 8 parallel lanes would read stale values! In Kernel B, the four contiguous stores (out.r..a) trace backward to four isomorphic additions (+ k), which the SLP Vectorizer packs into one broadcast + 4-wide vector add."
             />
           ),
           notes: (
-            <p>
-              With SSA IR constructed, simplified via SCCP/GVN/LICM/SROA, and vectorized, your IR is
-              ready for <strong>Chapter 5: Loop Transformations, Dependence Analysis &amp; Polyhedral Compilation</strong>,
-              where canonical loops, dependence vectors, tiling, and polyhedral scheduling optimize cache locality and parallelism!
-            </p>
+            <>
+              <p>
+                Check both kernels one last time:
+              </p>
+              <ul>
+                <li>
+                  <strong>Kernel A (Loop Vectorizer blocked):</strong> Computing <code>a[i]</code>{' '}
+                  requires <code>a[i - 1]</code> from the very previous iteration (dependence
+                  distance 1). No amount of TBAA can change that because both accesses literally hit
+                  the same array <code>a</code>!
+                </li>
+                <li>
+                  <strong>Kernel B (SLP Vectorizer wins):</strong> Even though scalar{' '}
+                  <code>k</code> is shared, CPUs easily <em>broadcast</em> (splat) a single scalar{' '}
+                  <code>k</code> into all 4 lanes of a SIMD register, then add{' '}
+                  <code>[r0, g0, b0, a0] + [k, k, k, k]</code> in a single instruction and store all
+                  four contiguous fields together!
+                </li>
+              </ul>
+              <p>
+                Congratulations on finishing <strong>Chapter 4</strong>! You can now formulate
+                monotone dataflow lattices and RPO worklists, construct minimal SSA IR with
+                Dominance Frontiers and Block Arguments, trace SROA, SCCP, GVN, LICM, TBAA, and
+                MemorySSA by hand, and distinguish Loop vs. SLP vectorization. You are ready for{' '}
+                <strong>Chapter 5: Loop Transformations, Dependence Analysis &amp; Polyhedral Compilation</strong>,
+                where canonical loops, dependence vectors, tiling, and polyhedral scheduling optimize
+                cache locality and parallelism!
+              </p>
+            </>
           ),
         },
       ],

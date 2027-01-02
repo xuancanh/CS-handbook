@@ -57,31 +57,44 @@ function SkipListExpressLaneSvg() {
 
       {/* L2 Express pointer H -> 12 -> NIL */}
       <line x1="120" y1="74" x2="296" y2="74" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#ds11-sl-arr)" />
-      <line x1="342" y1="74" x2="736" y2="74" stroke="var(--border-strong)" strokeWidth="1.3" strokeDasharray="4 3" />
+      <line x1="340" y1="74" x2="736" y2="74" stroke="var(--danger)" strokeWidth="1.4" strokeDasharray="4 3" />
       <text x="210" y="67" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
         1. step H-&gt;12
       </text>
+      <text x="538" y="67" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--danger)">
+        NIL &gt; 40!
+      </text>
 
       {/* L1 Express pointers H -> 12 -> 31 -> 52 -> NIL */}
-      <line x1="120" y1="122" x2="296" y2="122" stroke="var(--border-strong)" strokeWidth="1.3" />
-      <line x1="342" y1="122" x2="518" y2="122" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#ds11-sl-arr)" />
-      <line x1="564" y1="122" x2="668" y2="122" stroke="var(--danger)" strokeWidth="1.6" strokeDasharray="4 3" />
+      <line x1="120" y1="122" x2="302" y2="122" stroke="var(--border-strong)" strokeWidth="1.3" />
+      <line x1="340" y1="122" x2="518" y2="122" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#ds11-sl-arr)" />
+      <line x1="562" y1="122" x2="672" y2="122" stroke="var(--danger)" strokeWidth="1.6" strokeDasharray="4 3" />
+      <line x1="710" y1="122" x2="736" y2="122" stroke="var(--border-strong)" strokeWidth="1.3" strokeDasharray="4 3" />
       <text x="430" y="115" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
         3. step 12-&gt;31
       </text>
-      <text x="616" y="115" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="617" y="115" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--danger)">
         52 &gt; 40!
       </text>
 
       {/* L0 Base linked list */}
-      {[120, 200, 274, 342, 414, 488, 564, 638].map((x1, i) => {
+      {[
+        { x1: 120, x2: 154 },
+        { x1: 192, x2: 228 },
+        { x1: 266, x2: 302 },
+        { x1: 340, x2: 376 },
+        { x1: 414, x2: 450 },
+        { x1: 488, x2: 524 },
+        { x1: 562, x2: 592 },
+        { x1: 636, x2: 672 },
+      ].map((seg, i) => {
         const isHit = i === 6;
         return (
           <line
             key={`l0e-${i}`}
-            x1={x1}
+            x1={seg.x1}
             y1="170"
-            x2={x1 + 32}
+            x2={seg.x2}
             y2="170"
             stroke={isHit ? 'var(--ok)' : 'var(--border-strong)'}
             strokeWidth={isHit ? '2.2' : '1.4'}
@@ -89,6 +102,7 @@ function SkipListExpressLaneSvg() {
           />
         );
       })}
+      <line x1="710" y1="170" x2="736" y2="170" stroke="var(--border-strong)" strokeWidth="1.3" strokeDasharray="4 3" />
 
       {/* Drop arrows inside 12 and 31 */}
       <line x1="321" y1="88" x2="321" y2="108" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ds11-sl-arr)" />
@@ -138,7 +152,7 @@ function SkipListExpressLaneSvg() {
         </text>
       ))}
       <text x="410" y="206" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
-        5. L0 step 31 -&gt; 40 (Found in 5 comparisons instead of 7 linear hops!)
+        5. L0 step 31 -&gt; 40 (3 forward hops + 2 drops = 5 moves vs. 7 linear hops!)
       </text>
     </svg>
   );
@@ -274,11 +288,11 @@ function ArenaSkipListPackingSvg() {
       </text>
       {[68, 114, 160].map((y, idx) => (
         <g key={`nv-${idx}`}>
-          <rect x="30" y={y - 12} width="260" height="24" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.3" />
-          <text x="42" y={y + 3.5} fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--danger)">
+          <rect x="34" y={y - 12} width="344" height="24" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.3" />
+          <text x="206" y={y + 3.5} textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--danger)">
             malloc #{idx + 1}: key | right* | down* (32 B + 16 B hdr)
           </text>
-          {idx < 2 && <line x1="160" y1={y + 12} x2="160" y2={y + 34} stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="3 2" />}
+          {idx < 2 && <line x1="206" y1={y + 12} x2="206" y2={y + 34} stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="3 2" />}
         </g>
       ))}
 
@@ -289,17 +303,17 @@ function ArenaSkipListPackingSvg() {
       <text x="430" y="45" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Flexible array member next[height] inline inside 1 CL!
       </text>
-      <rect x="432" y="64" width="360" height="68" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="444" y="84" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="430" y="64" width="364" height="68" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="612" y="84" textAnchor="middle" fontSize="8.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         struct Node &#123; key_t key; val_t val; uint8_t h; Node* next[h]; &#125;
       </text>
       {[
-        { lbl: 'key (8B)', x: 444, w: 66 },
-        { lbl: 'val (8B)', x: 514, w: 66 },
-        { lbl: 'h', x: 584, w: 28 },
-        { lbl: 'next[0]', x: 616, w: 54 },
-        { lbl: 'next[1]', x: 674, w: 54 },
-        { lbl: 'next[2]', x: 732, w: 52 },
+        { lbl: 'key (8B)', x: 444, w: 62 },
+        { lbl: 'val (8B)', x: 510, w: 62 },
+        { lbl: 'h', x: 576, w: 26 },
+        { lbl: 'next[0]', x: 606, w: 54 },
+        { lbl: 'next[1]', x: 664, w: 54 },
+        { lbl: 'next[2]', x: 722, w: 54 },
       ].map((f) => (
         <g key={f.lbl}>
           <rect x={f.x} y="95" width={f.w} height="26" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
@@ -324,6 +338,7 @@ const TREAP_SPLIT_MERGE_CODE = `typedef struct Node {
 } Node;
 typedef struct { Node *l, *r; } Pair;
 
+// Helper: pull(t) recomputes t->size = 1 + sz(t->left) + sz(t->right)
 // 1. split(t, k): partitions t into L (keys <= k) and R (keys > k)
 Pair split(Node *t, int k) {
     if (!t) return (Pair){NULL, NULL};
@@ -357,24 +372,24 @@ Node *merge(Node *L, Node *R) {
 const TREAP_CODE_STEPS = [
   {
     title: 'Invariant: Split Base Case',
-    lines: [8, 9],
+    lines: [9, 10],
     explanation: 'An empty Treap splits cleanly into two null subtrees with zero allocations.',
   },
   {
     title: 'Key <= Pivot Goes Left',
-    lines: [10, 11, 12, 13, 14],
+    lines: [11, 12, 13, 14, 15],
     explanation:
       't and t->left stay in L. We recursively split t->right at k; its <= k piece (p.l) re-attaches as t->right without changing any heap priority order.',
   },
   {
     title: 'Key > Pivot Goes Right',
-    lines: [15, 16, 17, 18, 19],
+    lines: [16, 17, 18, 19, 20, 21],
     explanation:
       'Symmetric cut: t and t->right stay in R, while the > k piece (p.r) from t->left re-attaches as t->left.',
   },
   {
     title: 'Merge by Min-Heap Priority',
-    lines: [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34],
+    lines: [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36],
     explanation:
       'Since all keys in L <= all keys in R, whichever root has the smaller random priority becomes the new parent and recurses into its inner child.',
   },
@@ -420,29 +435,36 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
               <SkipListExpressLaneSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. Why Rigid Trees Struggle Under Concurrency
+                      1. Why Rigid Balanced Trees Are Hard to Lock
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      AVL and Red-Black trees (Ch 5) require multi-node structural rotations and parent
-                      recoloring across 3–4 nodes at once. Locking those subtrees blocks concurrent
-                      writers. A <strong>Skip List</strong> (Pugh, 1990) builds sorted express lanes
-                      where each node picks its tower height locally via independent coin flips!
+                      AVL and Red-Black trees (self-balancing binary search trees that store exact
+                      heights or red/black colors) keep depth strict by executing multi-node
+                      rotations and recoloring cascades across 3–4 nodes at once. Locking those
+                      subtrees stalls concurrent writers. A <strong>Skip List</strong> (Pugh, 1990)
+                      avoids global repairs entirely: every inserted key picks its own{' '}
+                      <strong>express-lane tower height</strong> by flipping an independent coin
+                      with promotion probability <MathFormula tex="p" /> (heads = promote up one
+                      level, tails = stop).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Top-Down Express Search Rule
+                      2. Worked Trace: Express Search for Key 40
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Every element lives on level <code>L0</code>. An element promotes to level{' '}
-                      <code>L1</code> with probability <MathFormula tex="p" />, level{' '}
-                      <code>L2</code> with <MathFormula tex="p^2" />, and so on. To find key{' '}
-                      <code>40</code>, start at sentinel <code>H</code> on the highest level: step
-                      right while <code>next.key &lt;= 40</code>; otherwise drop down one level.
+                      Every key sits on <code>L0</code>; roughly fraction <MathFormula tex="p" />{' '}
+                      reach <code>L1</code> and <MathFormula tex="p^2" /> reach <code>L2</code>.
+                      Rule: move right while <code>next.key &lt;= target</code>; else drop down one
+                      level. Starting at sentinel <code>H[L2]</code>: (1) peek <code>12 &lt;= 40</code>{' '}
+                      &rarr; step to <code>12</code>; (2) peek <code>NIL</code> &rarr; drop to{' '}
+                      <code>12[L1]</code>; (3) peek <code>31 &lt;= 40</code> &rarr; step to{' '}
+                      <code>31</code>; (4) peek <code>52 &gt; 40</code> &rarr; drop to{' '}
+                      <code>31[L0]</code>; (5) step to <code>40</code>. Found in 5 moves!
                     </p>
                   </div>
                 </Fragment>
@@ -452,15 +474,22 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of a Skip List as a subway map over a sorted street grid. Every station sits
-                on the local line (<code>L0</code>), roughly half (or a quarter) connect to the
-                regional line (<code>L1</code>), and a sparse backbone connects major hubs (
-                <code>L2</code>, <code>L3</code>, ...).
+                Think of a Skip List as a commuter rail map layered above a sorted street line.
+                Every key sits on the base list (<code>L0</code>) so sorted scans always work, while
+                each node flips a biased coin with probability <MathFormula tex="p" />: each heads
+                promotes it into a taller express lane (<code>L1</code>, <code>L2</code>, ...) that
+                jumps over whole clusters of keys.
+              </p>
+              <p>
+                Tracing <code>40</code> above: start at sentinel <code>H[L2]</code>, hop to{' '}
+                <code>12</code> (skipping <code>3, 7</code>), drop on <code>NIL</code> to{' '}
+                <code>12[L1]</code>, hop to <code>31</code> (skipping <code>18, 25</code>), drop
+                on <code>52 &gt; 40</code> to <code>L0</code>, and step onto <code>40</code>.
               </p>
               <Callout kind="invariant" title="Local Insertion Without Global Rebalancing">
-                Inserting a new key into a Skip List only updates the predecessor pointers in{' '}
-                <code>update[0..h-1]</code> recorded along the search path—it never rotates existing
-                neighbors or triggers cascading tree-wide repairs!
+                Inserting a key only updates the predecessor pointers in{' '}
+                <code>update[0..h-1]</code> along the search path—never rotating neighbors or
+                triggering cascading tree-wide repairs.
               </Callout>
             </>
           ),
@@ -488,29 +517,32 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
               <TreapCartesianDualitySvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. Two Simultaneous Invariants
+                      1. BST Key Order + Min-Heap Priority Order
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Every node stores <code>(key, prio)</code>: (a) <strong>BST invariant</strong>{' '}
-                      on <code>key</code> (all left keys &lt; <code>x.key</code> &lt; all right
-                      keys), and (b) <strong>Min-Heap invariant</strong> on random{' '}
-                      <code>prio</code> (<code>parent.prio &lt;= child.prio</code>). The smallest
-                      priority key (<MathFormula tex="k=35, p=4" />) is always the root!
+                      Every node stores <code>(key, prio)</code>: (a) <strong>BST order</strong> on{' '}
+                      <code>key</code> (all left keys &lt; <code>x.key</code> &lt; all right keys),
+                      and (b) <strong>Min-Heap order</strong> on an independent random integer{' '}
+                      <code>prio</code> (<code>parent.prio &lt;= child.prio</code>). A{' '}
+                      <strong>Cartesian Tree</strong> fixes the root to the smallest priority in the
+                      whole range—here <MathFormula tex="(35, p=4)" />—then puts smaller keys left
+                      (root <code>20, p=11</code>) and larger keys right (root <code>45, p=18</code>).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. History Independence (Unique Cartesian Tree)
+                      2. History Independence (Defeats Sorted Skew)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Insert keys <code>[10, 20, 25, 35, 45, 60]</code> in ascending order, descending
-                      order, or random order: as long as priorities are distinct, the resulting Treap
-                      is <strong>100% identical</strong>! Sorted inputs cannot force the{' '}
-                      <MathFormula tex="O(n)" /> skew collapse of plain BSTs (Ch 5).
+                      Unlike plain unbalanced binary search trees (where inserting sorted keys
+                      builds a degenerate chain of height <MathFormula tex="n" />), inserting{' '}
+                      <code>[10, 20, 25, 35, 45, 60]</code> ascending, descending, or shuffled
+                      always builds the <strong>exact same</strong> Treap as long as priorities are
+                      distinct!
                     </p>
                   </div>
                 </Fragment>
@@ -520,14 +552,20 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does a Treap never need AVL balance factors or Red-Black colors? Because sorting
-                keys by random priority is probabilistically equivalent to inserting those keys into
-                a plain BST in a uniformly random permutation!
+                A <strong>Treap</strong> glues together a Binary Search Tree (sorted by key) and a
+                Min-Heap (ordered by a fresh random priority). Look at the six pairs above:{' '}
+                <code>35 (p=4)</code> has the smallest priority overall, so it is forced to be the
+                global root. Smaller keys fall left (winner <code>20, p=11</code>); larger keys fall
+                right (winner <code>45, p=18</code>).
+              </p>
+              <p>
+                Because every key interval has one unique minimum-priority winner, the finished tree
+                shape ignores arrival order completely—it matches an ordinary BST built from a
+                uniformly random shuffle of those keys, with zero balance factors or color bits.
               </p>
               <Callout kind="pitfall" title="Priority Collisions & Weak PRNGs">
-                If priorities are generated from a tiny 16-bit integer space or a predictable key-hash
-                with a known seed, equal or adversarial priorities break history independence. Use
-                64-bit cryptographic/keyed random priorities (or SplitMix64 seeded per structure).
+                Tiny 16-bit priorities or predictable key hashes break history independence. Use
+                64-bit keyed random priorities (or SplitMix64 seeded freshly per structure).
               </Callout>
             </>
           ),
@@ -580,11 +618,17 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              History independence is one of the strongest properties of Treaps (and Skip Lists): an
-              observer looking at the final pointer structure cannot deduce the order in which
-              records arrived.
-            </p>
+            <>
+              <p>
+                History independence guarantees that an observer inspecting a finished Treap cannot
+                tell whether keys arrived sorted, reversed, or shuffled—the minimum priority inside
+                each interval pins down every subtree root uniquely.
+              </p>
+              <p>
+                That rules out the classic sorted-input BST skew attack, provided priorities come
+                from a fresh random generator. Next, we prove exact depth and height bounds.
+              </p>
+            </>
           ),
         },
       ],
@@ -621,22 +665,22 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
                 {
                   label: '1. Tower Height Distribution (Geometric)',
                   tex: '\\Pr[L_i \\ge k] = p^{k}, \\quad \\mathbb{E}[\\text{ptrs/node}] = \\sum_{k=0}^{\\infty} p^k = \\frac{1}{1 - p}',
-                  note: 'Each node starts at level 0 (1 pointer) and advances to level k iff k independent Bernoulli(p) flips succeed. At p=1/2 -> 2 ptrs/node; at p=1/4 -> 4/3 = 1.33 ptrs/node.',
+                  note: 'L_i = random tower level of node i; p = coin-flip promotion probability. Each node starts at level 0 (1 pointer) and reaches level k iff k independent flips land heads. At p=1/2 -> 2.0 ptrs/node; at p=1/4 -> 4/3 = 1.33 ptrs/node.',
                 },
                 {
                   label: '2. Union Bound on Maximum Height H_max',
                   tex: '\\Pr\\!\\left[\\max_{1 \\le i \\le n} L_i \\ge c \\log_{1/p} n\\right] \\le \\sum_{i=1}^{n} p^{c \\log_{1/p} n} = n \\cdot n^{-c} = \\frac{1}{n^{c-1}}',
-                  note: 'Setting c = 3 for n = 10^6 gives probability <= 10^-12 that any tower exceeds 3 log_{1/p} n levels!',
+                  note: 'Here c > 1 is a chosen safety constant. Concrete check: for n = 1,000,000, p = 1/2, and c = 3, the chance that ANY tower exceeds 3 * 20 = 60 levels is at most 1 / (10^6)^2 = 10^-12!',
                 },
                 {
                   label: '3. Backward Search Walk as Coin Flips',
                   tex: '\\text{Steps from } L_0 \\text{ up to } L_k \\le k \\text{ drops (heads)} + \\text{left steps (tails)}',
-                  note: 'Tracing the search path in reverse: every node on the path promotes up with probability p (stopping left steps) or stays at the same level with probability 1-p.',
+                  note: 'Reversing the search path from the target back to H[top]: every step up happened iff that node flipped heads (probability p), and every step left stayed on the same level (tails, probability 1 - p).',
                 },
                 {
                   label: '4. Chernoff Tail Bound on Search Work',
                   tex: 'S \\sim \\text{NegBin}(k, p), \\; \\mathbb{E}[S] = \\frac{k}{p} \\implies \\Pr[S > 4 \\mathbb{E}[S]] \\le \\exp\\!\\left(-\\Omega(\\log n)\\right) = n^{-\\Omega(1)}',
-                  note: 'Because total drops k <= c log_{1/p} n w.h.p., multiplicative Chernoff bounds guarantee O(log n) search time with probability >= 1 - n^-c.',
+                  note: 'S = total steps before observing k heads (a Negative Binomial count). Because k <= c log_{1/p} n with high probability (w.h.p.), multiplicative Chernoff bounds guarantee O(log n) search time with probability >= 1 - n^-c.',
                 },
               ]}
             />
@@ -644,17 +688,23 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                In algorithms, <strong>Expected <MathFormula tex="O(\log n)" /></strong> alone only
-                bounds the average; an adversarial sequence of coin flips could theoretically have
-                high variance. Applying the <strong>Union Bound</strong> and{' '}
-                <strong>Chernoff Bound</strong> proves something much stronger:{' '}
-                <strong>With High Probability (w.h.p.)</strong>, every single lookup across a billion
-                operations stays <MathFormula tex="O(\log n)" />.
+                Saying search takes <strong>expected</strong> <MathFormula tex="O(\log n)" /> time
+                only describes the average. Steps 1 and 2 upgrade that to{' '}
+                <strong>With High Probability (w.h.p.)</strong>: summing the geometric failure tail{' '}
+                <MathFormula tex="n^{-c}" /> across all <MathFormula tex="n" /> keys gives at most{' '}
+                <MathFormula tex="1/n^{c-1}" />. At one million keys and <MathFormula tex="c = 3" />,
+                the odds of any tower exceeding level 60 are below one in a trillion.
+              </p>
+              <p>
+                Steps 3 and 4 walk the search path backwards: going up happens on heads (probability{' '}
+                <MathFormula tex="p" />), stepping left on tails (<MathFormula tex="1-p" />). The
+                resulting negative binomial tail decays exponentially past its mean, bounding lookup
+                work to <MathFormula tex="O(\log n)" /> w.h.p.
               </p>
               <Callout kind="invariant" title="Capping MaxLevel in Production">
-                If you pick <MathFormula tex="p = 1/4" /> and cap <code>MAX_LEVEL = 32</code> (as
-                Redis does), <MathFormula tex="4^{32} = 2^{64}" />—enough to index every 64-bit
-                address without ever resizing the sentinel header tower!
+                With <MathFormula tex="p = 1/4" /> and <code>MAX_LEVEL = 32</code> (as Redis uses),{' '}
+                <MathFormula tex="4^{32} = 2^{64}" />—enough for 64-bit scale without resizing the
+                sentinel header.
               </Callout>
             </>
           ),
@@ -676,22 +726,22 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
                 {
                   label: '1. Sort Keys by Rank 1..n & Define Indicator A_{i,j}',
                   tex: 'A_{i,j} = \\mathbf{1}[x_i \\text{ is an ancestor of } x_j], \\quad \\text{depth}(x_j) = \\sum_{i \\ne j} A_{i,j}',
-                  note: 'Consider the sorted order x_1 < x_2 < ... < x_n regardless of priorities.',
+                  note: 'Sort keys as x_1 < x_2 < ... < x_n regardless of priorities. Indicator A_{i,j} equals 1 if x_i sits strictly above x_j on the search path, and 0 otherwise.',
                 },
                 {
                   label: '2. Cartesian Ancestor Lemma',
                   tex: 'A_{i,j} = 1 \\iff \\text{prio}(x_i) = \\min\\{\\text{prio}(x_m) : m \\text{ between } i \\text{ and } j\\}',
-                  note: 'If any key between x_i and x_j had a smaller priority, it would become root of their LCA first and split x_i and x_j into opposite subtrees!',
+                  note: 'If any key between x_i and x_j held a smaller priority, it would become root of their lowest common ancestor (LCA) first and split x_i and x_j into opposite subtrees!',
                 },
                 {
                   label: '3. Exact Ancestor Probability',
                   tex: '\\Pr[A_{i,j} = 1] = \\frac{1}{|j - i| + 1}',
-                  note: 'Every element in the contiguous interval of length |j - i| + 1 is equally likely to hold the minimum independent random priority.',
+                  note: 'Example: if x_i and x_j have 2 keys between them (|j - i| = 3), the closed interval has 4 keys; each is equally likely (prob 1/4) to hold the minimum random priority.',
                 },
                 {
                   label: '4. Sum Over Left and Right Neighbors -> Harmonic Bound',
                   tex: '\\mathbb{E}[\\text{depth}(x_j)] = \\sum_{i=1}^{j-1} \\frac{1}{j - i + 1} + \\sum_{i=j+1}^{n} \\frac{1}{i - j + 1} = (H_j - 1) + (H_{n-j+1} - 1) < 2 \\ln n',
-                  note: 'Since H_n <= ln(n) + 1, expected depth is ~1.386 log_2 n—tighter than Red-Black worst-case 2 log_2 n! Expected rotations per insert/delete is < 2.',
+                  note: 'Here H_n = 1 + 1/2 + 1/3 + ... + 1/n is the n-th Harmonic Number (<= ln n + 1). So expected depth is ~1.386 log_2 n—shallower than Red-Black worst-case 2 log_2 n!',
                 },
               ]}
             />
@@ -699,16 +749,20 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how remarkably tight <MathFormula tex="2 \ln n \approx 1.386 \log_2 n" /> is:
-                in expectation, a Treap is actually <em>shallower</em> than a worst-case Red-Black
-                tree (<MathFormula tex="2 \log_2 n" />) and nearly matches AVL&apos;s{' '}
-                <MathFormula tex="1.44 \log_2 n" /> bound!
+                Seidel and Aragon (1996) line the keys up in sorted order and ask whether{' '}
+                <MathFormula tex="x_i" /> is an ancestor of <MathFormula tex="x_j" />. If two keys
+                sit between them, the block has 4 keys total; any middle key with the smallest
+                priority separates them forever, so <MathFormula tex="x_i" /> wins with exact
+                probability <MathFormula tex="1/4" />.
+              </p>
+              <p>
+                Summing those probabilities left and right yields two Harmonic Numbers, capping
+                expected depth below <MathFormula tex="2 \ln n \approx 1.386 \log_2 n" />—shallower
+                on average than worst-case Red-Black trees (<MathFormula tex="2 \log_2 n" />).
               </p>
               <Callout kind="research" title="Expected O(1) Rotations Per Update">
-                Seidel &amp; Aragon (1996) also prove that inserting or deleting a node in a Treap
-                performs <strong>fewer than 2 rotations on average</strong>—because the expected
-                length of the right spine of the left subtree plus the left spine of the right
-                subtree is bounded by <MathFormula tex="2" />.
+                Inserting or deleting in a Treap averages <strong>fewer than 2 rotations</strong>,
+                because the expected combined length of the two stitched spines is bounded by 2.
               </Callout>
             </>
           ),
@@ -761,11 +815,17 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact geometric sum <MathFormula tex="1/(1-p)" /> explains why production systems
-              almost universally pick <MathFormula tex="p = 1/4" /> (Redis, LevelDB, RocksDB) rather
-              than textbook <MathFormula tex="p = 1/2" />.
-            </p>
+            <>
+              <p>
+                Lowering <MathFormula tex="p" /> from <MathFormula tex="1/2" /> to{' '}
+                <MathFormula tex="1/4" /> trims expected forward pointers from 2.0 to 1.33 per
+                node—saving a third of pointer RAM for only a few extra comparisons.
+              </p>
+              <p>
+                That memory-to-speed sweet spot explains why Redis, LevelDB, and RocksDB all pick{' '}
+                <MathFormula tex="p = 1/4" /> over textbook <MathFormula tex="p = 1/2" />.
+              </p>
+            </>
           ),
         },
       ],
@@ -835,23 +895,19 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Two classic engineering tricks separate a textbook Skip List from a production engine:
+                Two layout upgrades separate production Skip Lists from naive textbook code. First,
+                instead of calling <code>malloc</code> once per tower tier with duplicate keys and{' '}
+                <code>down*</code> pointers (panel A), pack the entire tower into one allocation
+                using a flexible array member <code>Node* next[h]</code> (panel B). Dropping levels
+                becomes a simple integer decrement (<code>level--</code>) right inside L1D cache.
               </p>
-              <ul>
-                <li>
-                  <strong>Zero <code>down*</code> Pointers:</strong> A naive implementation allocates a
-                  node struct per level with <code>(key, right*, down*)</code>. In production, a
-                  tower is a single contiguous allocation with flexible trailing array{' '}
-                  <code>Node* next[h]</code>. Dropping a level is literally{' '}
-                  <code>level--</code> on the same pointer!
-                </li>
-                <li>
-                  <strong>Arena Bump Allocation + <code>p = 1/4</code>:</strong> LevelDB/RocksDB
-                  carve tower nodes from 4 KiB arena blocks via atomic pointer bump—giving zero{' '}
-                  <code>malloc</code> headers, zero heap fragmentation, and fast bitwise level
-                  generation (<code>(rnd &amp; 3) == 0</code>).
-                </li>
-              </ul>
+              <p>
+                Second, carve nodes sequentially from 4 KiB bump-pointer arenas with{' '}
+                <MathFormula tex="p = 1/4" />: generating random tower heights reduces to a fast
+                two-bit mask test (<code>(rnd &amp; 3) == 0</code>), allocator metadata headers
+                vanish, heap fragmentation drops dramatically, and average pointer overhead shrinks
+                to 10.7 bytes per key on 64-bit CPUs.
+              </p>
             </>
           ),
         },
@@ -875,7 +931,7 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
               />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Universal Primitives: Insert, Delete &amp; Range Cut
                     </div>
@@ -883,11 +939,12 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
                       <code>insert(x)</code> = <code>split(root, x.key)</code> +{' '}
                       <code>merge(merge(L, x), R)</code>. Extracting an entire range{' '}
                       <code>[a, b]</code> in <MathFormula tex="O(\log n)" /> is just two{' '}
-                      <code>split</code> calls! Adding path-copying inside <code>split/merge</code>{' '}
-                      makes the Treap <strong>fully persistent</strong> (Ch 11)!
+                      <code>split</code> calls! Cloning only the modified nodes along the{' '}
+                      <MathFormula tex="O(\log n)" /> recursion path makes the Treap{' '}
+                      <strong>fully persistent</strong> (preserving every prior snapshot untouched).
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Implicit Treap (Key = Subtree Rank)
                     </div>
@@ -895,8 +952,9 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
                       Drop <code>key</code> completely and use <code>size(left)</code> as the
                       implicit 0-based index! Now <code>split(t, pos)</code> +{' '}
                       <code>merge(L, R)</code> supports <MathFormula tex="O(\log n)" /> middle-of-array
-                      insertion, deletion, block cut-and-paste, and lazy range reversal (like an
-                      Editor Rope in Ch 11).
+                      insertion, deletion, block cut-and-paste, and lazy range reversal—acting just
+                      like an <strong>Editor Rope</strong> (a tree-backed text buffer that edits
+                      large documents without shifting contiguous arrays).
                     </p>
                   </div>
                 </div>
@@ -906,18 +964,23 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                In competitive systems and text-buffer engines, <code>split</code>/<code>merge</code>{' '}
-                Treaps eliminate the hardest bug source in balanced trees: multi-case deletion
-                rotations. Even better, augmenting each node with lazy flags (e.g.,{' '}
-                <code>bool rev</code> or <code>int64_t add_delta</code>) turns an Implicit Treap into
-                a dynamic segment tree that can cut, move, or reverse entire array slices in{' '}
-                <MathFormula tex="O(\log n)" />!
+                Notice what is <em>missing</em> from the C code above: zero rotate helpers and zero
+                two-child deletion cases. Two recursive primitives—<code>split</code> and{' '}
+                <code>merge</code>—cover insert, delete, and range extraction in ~30 lines.
               </p>
-              <Callout kind="production" title="Watch the Recursion Stack on C++ Treaps">
-                With expected depth <MathFormula tex="\approx 1.39 \log_2 n" />, a{' '}
-                <MathFormula tex="10^7" />-node Treap has depth ~32–45 (safe for a thread stack),
-                though production systems either write iterative <code>split</code>/<code>merge</code>{' '}
-                loops or verify priority uniqueness to guarantee stack safety.
+              <p>
+                During <code>split(t, k)</code>, each node stays in the left or right half and
+                re-attaches the matching recursive piece underneath. Heap priority order survives
+                automatically because subtrees only move downward beneath smaller-priority roots.
+              </p>
+              <p>
+                Dropping explicit keys and indexing by <code>size(t-&gt;left)</code> yields an{' '}
+                <strong>Implicit Treap</strong> capable of <MathFormula tex="O(\log n)" /> slice
+                moves and lazy reversals.
+              </p>
+              <Callout kind="production" title="Watch the Recursion Stack">
+                At <MathFormula tex="10^7" /> nodes, expected depth is ~32–45 (thread-stack safe),
+                though production engines prefer iterative loops or verified random priorities.
               </Callout>
             </>
           ),
@@ -961,10 +1024,19 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact 3-way split-and-remerge pattern is why Implicit Treaps are a staple for
-              persistent sequence buffers and dynamic order-statistic structures.
-            </p>
+            <>
+              <p>
+                That three-piece split-and-remerge recipe is the signature superpower of Implicit
+                Treaps. Because every node tracks its own subtree size, cutting a sequence at any
+                boundary behaves just like cutting a deck of cards—even when a million items sit
+                in the buffer.
+              </p>
+              <p>
+                When coding this in practice, pay close attention to 0-based inclusive versus
+                exclusive indices: splitting at <code>r</code> (inclusive) followed by{' '}
+                <code>l - 1</code> cleanly isolates <code>[l..r]</code> with zero element shifting.
+              </p>
+            </>
           ),
         },
       ],

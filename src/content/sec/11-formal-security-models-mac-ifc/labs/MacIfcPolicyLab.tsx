@@ -83,13 +83,13 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '2. Trojan Deputy',
         subtitle: 'open("/tmp/leak")',
-        detail: 'Malicious parser copies bytes',
+        detail: 'Parser copies secret out',
         tone: 'warn',
       },
       {
         title: '3. DAC Bypassed',
         subtitle: 'uid=alice matches',
-        detail: 'Discretionary owner check passes',
+        detail: 'Owner check passes',
         tone: 'warn',
       },
       {
@@ -129,19 +129,19 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Guard Read',
         subtitle: 'secret_bit : High',
-        detail: 'Branch condition depends on High',
+        detail: 'Branch tests High secret',
         tone: 'accent',
       },
       {
         title: '2. Raise pc Label',
         subtitle: 'pc <- pc U High',
-        detail: 'Both branches inherit High pc',
+        detail: 'Both branches get pc=High',
         tone: 'warn',
       },
       {
         title: '3. Sink Assign',
         subtitle: 'low = 1 (lit: Low)',
-        detail: 'Value 1 is constant, not tainted',
+        detail: 'Literal 1 is untainted',
         tone: 'warn',
       },
       {
@@ -181,13 +181,13 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Pod Escape Try',
         subtitle: 'uid=0 inside pod',
-        detail: 'Attacker accesses /mnt/tenant-b',
+        detail: 'Reaches /mnt/tenant-b',
         tone: 'warn',
       },
       {
         title: '2. TE Domain Match',
         subtitle: 'container_t -> file_t',
-        detail: 'Type Enforcement rule alone allows',
+        detail: 'TE rule alone allows',
         tone: 'warn',
       },
       {
@@ -233,19 +233,19 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Path Rule',
         subtitle: 'deny /srv/secrets/**',
-        detail: 'AppArmor protects secret path string',
+        detail: 'Guards path string only',
         tone: 'accent',
       },
       {
         title: '2. Alias Exists',
         subtitle: 'ln secret /tmp/alias',
-        detail: 'Pre-existing hardlink or bind mount',
+        detail: 'Hardlink / bind mount',
         tone: 'warn',
       },
       {
         title: '3. Open via Alias',
         subtitle: 'open("/tmp/alias")',
-        detail: 'Pathname matches allow /tmp/** r',
+        detail: 'Matches allow /tmp/** r',
         tone: 'danger',
       },
       {
@@ -378,7 +378,7 @@ export function MacIfcPolicyLab() {
               setStep(0);
               setPrediction(null);
             }}
-            title="Reset to Step 0"
+            title="Reset to Step 1"
           >
             <RotateCcw size={13} /> Reset
           </button>
@@ -689,7 +689,7 @@ export function MacIfcPolicyLab() {
               fontFamily="var(--font-mono)"
               fill={showVerdict ? (isBlocked ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'}
             >
-              {showVerdict ? `${scenario.assurancePct}% Contained` : 'Step 0 · Predict'}
+              {showVerdict ? `${scenario.assurancePct}% Contained` : 'Step 1 · Predict'}
             </text>
           </svg>
         </div>

@@ -302,12 +302,21 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Bind context in <strong>two places</strong>: (1) local AEAD <strong>AAD</strong> (<code>tenant_id || object_path</code>)
-                on the payload, and (2) KMS <strong>EncryptionContext</strong> (AWS KMS) /{' '}
-                <code>additionalAuthenticatedData</code> (GCP KMS) on the <code>GenerateDataKey</code> /{' '}
-                <code>Decrypt</code> KEK unwrap RPC itself, enforcing IAM-level confused-deputy checks inside KMS before
-                any plaintext DEK leaves! Key commitment also defeats &ldquo;invisible salamander&rdquo; attacks where
-                one ciphertext decrypts differently under two keys.
+                <strong>Walk through the Envelope Encryption diagram in numbered order (1 → 4):</strong> On the left (
+                <strong>Data Plane</strong>), the app host draws a fresh 32-byte <strong>DEK</strong> locally via{' '}
+                <code>getrandom</code> (1) and encrypts gigabytes or terabytes directly with local{' '}
+                <code>AES-256-GCM</code> (2)—never pushing bulk data over the network! It sends only the tiny 32-byte
+                DEK across to the right panel (<strong>Control Plane: KMS / HSM</strong>), where a non-exportable{' '}
+                <strong>KEK</strong> wraps it under <strong>IAM</strong> (<em>Identity and Access Management</em>)
+                policy and audit logging (3). Immediately after receiving the wrapped DEK, the app wipes the plaintext
+                DEK from RAM via <code>explicit_bzero</code> (4).
+              </p>
+              <p>
+                Bind context in <strong>two places</strong>: (1) local AEAD <strong>AAD</strong> (
+                <code>tenant_id || object_path</code>) on the payload, and (2) KMS <code>EncryptionContext</code> /{' '}
+                <code>additionalAuthenticatedData</code> on the unwrap RPC itself, stopping confused-deputy attacks!
+                And look at the bottom bar: rotating from <code>kek_v2</code> to <code>kek_v3</code> only re-wraps the
+                48-byte header—never rewriting petabytes of ciphertext.
               </p>
             </>
           ),
@@ -360,7 +369,8 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
                     </div>
                     <div className="kv-list" style={{ fontSize: '0.8rem' }}>
                       <div>
-                        <code>CKA_TOKEN = TRUE</code> — key persists inside HSM NVRAM across host reboots.
+                        <code>CKA_TOKEN = TRUE</code> — key persists inside HSM <strong>NVRAM</strong> (non-volatile
+                        RAM) across host reboots.
                       </div>
                       <div>
                         <code>CKA_SENSITIVE = TRUE</code> &amp; <code>CKA_EXTRACTABLE = FALSE</code> — blocks{' '}
@@ -529,6 +539,16 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Walk through both questions independently. First,
+                envelope encryption decouples <em>data size</em> from <em>key rotation</em>: rotating the KMS{' '}
+                <code>KEK</code> only re-wraps the tiny 48-byte <code>Wrapped_DEK</code> header on each object—all 5 PB
+                of AES-256-GCM payload stays untouched (ruling out a, b, and c). Second, in C, calling standard{' '}
+                <code>memset()</code> right before a stack variable goes out of scope is a classic{' '}
+                <strong>dead-store elimination</strong> target: GCC/Clang <code>-O2</code> strips it completely unless
+                you call <code>explicit_bzero()</code> / C23 <code>memset_explicit()</code> (or Rust{' '}
+                <code>ZeroizeOnDrop</code>).
+              </p>
               <p>
                 Congratulations on completing Chapter 12! Together with Chapters 1–11, you now hold the full stack: from
                 information-theoretic security games and modern AEAD/PQC/ZK/MPC/FHE math down to constant-time silicon,

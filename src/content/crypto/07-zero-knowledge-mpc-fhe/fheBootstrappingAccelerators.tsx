@@ -160,10 +160,20 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Hybrid Scheme Switching (PEGASUS / Chimera):</strong> Modern systems combine both worlds! Run fast{' '}
-                <strong>CKKS</strong> SIMD matrix multiplications for neural-net linear layers, switch ciphertexts via
-                LWE-extraction into <strong>TFHE PBS</strong> to evaluate exact non-linear ReLU/Softmax activations, and pack
-                back into CKKS!
+                <strong>Walk through the 4-stage TFHE Blind Rotation diagram left to right:</strong> Stage 1 takes a
+                noisy <code>LWE(m)</code> ciphertext and scales it down to <MathFormula tex="2N" /> torus ticks. Stage 2
+                loads an arbitrary non-linear <strong>LUT</strong> (<em>Lookup Table</em>, e.g., ReLU, Sign, or S-box)
+                into the coefficients of test polynomial <code>T(X)</code> and shifts by <code>−b̃</code>. Stage 3 runs a
+                loop of <strong>CMUX</strong> (encrypted multiplexer) gates using <code>RGSW(sᵢ)</code> bootstrapping
+                keys—rotating <code>ACC</code> blindly by <code>+Σ ãᵢ sᵢ</code> so the polynomial ends up shifted by
+                the exact phase <code>φ̃ = b̃ − Σ ãᵢ sᵢ</code> with only linear noise growth! Stage 4 pulls coefficient{' '}
+                <code>X⁰</code> (<code>SampleExtract</code>) to output a brand-new, low-noise{' '}
+                <code>LWE(LUT(m))</code>!
+              </p>
+              <p>
+                <strong>Hybrid Scheme Switching (PEGASUS / Chimera):</strong> Modern systems combine both worlds—run
+                fast <strong>CKKS</strong> SIMD linear layers, switch to <strong>TFHE PBS</strong> for exact ReLU
+                activations, and pack back into CKKS!
               </p>
             </>
           ),
@@ -185,9 +195,12 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare Preset 1 (BFV overflow at Mul #4) against Preset 2 (RNS ModSwitch keeping noise bounded), toggle
-                noise flooding in Preset 3 (CKKS <code>IND-CPA^D</code>), and test <code>ReLU</code>/<code>Sign</code>/
-                <code>Sq</code> LUT evaluation inside TFHE Blind Rotation in Preset 4.
+                <strong>How to walk through this interactive FHE lab:</strong> Start by picking Preset 1 (BFV overflow)
+                and locking a prediction on which multiplication crosses <code>q / 2t</code>. Switch to Preset 2 to
+                watch <code>RNS ModSwitch</code> keep noise bounded below the ceiling. In Preset 3, toggle{' '}
+                <strong>noise flooding</strong> on and off to observe CKKS <code>IND-CPA^D</code> error leakage.
+                Finally, test <code>ReLU</code>, <code>Sign</code>, and <code>Sq</code> lookup tables inside TFHE
+                Blind Rotation (Preset 4).
               </p>
             </>
           ),
@@ -224,10 +237,15 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Use <strong>CKKS/BFV</strong> for high-throughput linear algebra/SIMD sums; use <strong>TFHE</strong> for
-              exact comparisons, branching, and non-linear activations.
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Match the workload to the right FHE family! Exact
+                non-linear comparisons (<code>x &gt; threshold</code>) and ReLU activations on small integers are a
+                terrible fit for CKKS (degree-3 Taylor fails sharply) or un-bootstrapped BFV (50 sequential levels
+                explode noise). <strong>TFHE</strong> encodes those exact functions directly inside test polynomial{' '}
+                <code>T(X)</code> and refreshes noise on every gate via <code>RGSW CMUX</code> Blind Rotation!
+              </p>
+            </>
           ),
         },
       ],
@@ -300,10 +318,12 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Why compiler parameter selection matters:</strong> Increasing multiplicative depth <MathFormula tex="L" />{' '}
-                grows <MathFormula tex="\log_2 q" />, which reduces lattice security unless ring degree <MathFormula tex="N" />{' '}
-                doubles (e.g., <MathFormula tex="N = 16384 \to 32768 \to 65536" />)—causing an abrupt 2–4× latency &amp; RAM
-                cliff! Compilers solve the <MathFormula tex="(N, q, \text{dnum})" /> optimization jointly.
+                <strong>Walk through the two compiler stacks above:</strong> Left shows <strong>OpenFHE</strong> (C++/Python,
+                unifying RNS-BGV/BFV/CKKS + BinFHE + Threshold FHE); right shows <strong>Zama Concrete / TFHE-rs</strong>{' '}
+                (compiling Python/Rust into radix chunks + automated PBS). Notice the key cliff both compilers manage:
+                increasing multiplicative depth <MathFormula tex="L" /> forces larger <MathFormula tex="\log_2 q" />,
+                which drops lattice security unless ring degree <MathFormula tex="N" /> doubles (e.g.,{' '}
+                <MathFormula tex="16384 \to 32768 \to 65536" />)—causing an abrupt 2–4× latency &amp; RAM jump!
               </p>
             </>
           ),
@@ -372,10 +392,15 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Note on DARPA DPRIVE &amp; Industry Silicon:</strong> Multiple hardware efforts (including academic
-                architectures <em>F1</em> [MICRO 2021], <em>CraterLake</em> [ISCA 2022], <em>BTS</em> [ISCA 2022],{' '}
-                <em>ARK</em> [MICRO 2022], and <em>Sharp</em> [ISCA 2023]) specifically target the key-switching HBM
-                bottleneck by compressing/streaming evaluation keys and tiling 2D NTTs into SRAM.
+                <strong>Walk through the log-scale latency chart and roofline panels:</strong> Notice the 6-order-of-magnitude
+                gap between plaintext CPU (~1 ns) and single-core CPU FHE (~5 ms). Fused GPU kernels (<code>HBM3</code>{' '}
+                = High-Bandwidth Memory) close ~60× of that gap (~80 µs), while custom <strong>ASICs</strong>{' '}
+                (<em>Application-Specific Integrated Circuits</em> with 256+ MB on-chip <strong>SRAM</strong>) reach ~20 µs!
+              </p>
+              <p>
+                Academic architectures (<em>F1</em> [MICRO 2021], <em>CraterLake</em> [ISCA 2022], <em>BTS</em> [ISCA
+                2022], <em>ARK</em> [MICRO 2022], and <em>Sharp</em> [ISCA 2023]) specifically attack the key-switching
+                HBM bottleneck by compressing/streaming evaluation keys and tiling 2D NTTs inside SRAM.
               </p>
             </>
           ),
@@ -429,7 +454,7 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
                         <li><strong>PRNG Seed Compression:</strong> Send a 32-byte seed for the random polynomial <MathFormula tex="a" /> in fresh ciphertexts &amp; keys—halving wire upload size!</li>
                         <li><strong>Hoisted Rotations:</strong> Run forward NTT/decomposition once on <MathFormula tex="c_1" /> and reuse across all <MathFormula tex="k" /> Galois shifts (baby-step giant-step matrix multiply).</li>
                         <li><strong>Cache Eval Keys Server-Side:</strong> Upload EvalKeys once at tenant onboarding, never per request.</li>
-                        <li><strong>Minimize Rotations:</strong> Diagonal/BSGS packing cuts dot-product rotations from <MathFormula tex="O(d)" /> to <MathFormula tex="O(\sqrt{d})" />.</li>
+                        <li><strong>Minimize Rotations:</strong> Diagonal/<strong>BSGS</strong> (<em>Baby-Step Giant-Step</em>) packing cuts dot-product rotations from <MathFormula tex="O(d)" /> to <MathFormula tex="O(\sqrt{d})" />.</li>
                       </ul>
                     </div>
                   </div>

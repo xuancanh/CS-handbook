@@ -661,7 +661,7 @@ export function CombinatoricsGenFuncLab() {
   return (
     <CustomLab
       title="Interactive Combinatorics & Generating Functions Lab"
-      badge="POE Counter · OGF"
+      badge="Predict · Trace · Verify"
       actions={
         <>
           <button
@@ -690,14 +690,37 @@ export function CombinatoricsGenFuncLab() {
               setStep(0);
               setPrediction(null);
             }}
-            title="Reset to Step 0"
+            title="Reset to Step 1 and clear prediction"
           >
             <RotateCcw size={13} />
           </button>
         </>
       }
     >
-      <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+      <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', minWidth: 0 }}>
+        {/* Quick plain-English symbol key */}
+        <div
+          style={{
+            fontSize: '0.73rem',
+            color: 'var(--text-muted)',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border)',
+            borderRadius: 8,
+            padding: '0.35rem 0.65rem',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.35rem 0.85rem',
+          }}
+        >
+          <span><strong>POE:</strong> Predict–Observe–Explain</span>
+          <span><strong>C(n,k):</strong> n choose k</span>
+          <span><strong>[xⁿ]:</strong> coeff. of xⁿ</span>
+          <span><strong>⌈x⌉:</strong> round up</span>
+          <span><strong>PHP:</strong> Pigeonhole Principle</span>
+          <span><strong>IEP:</strong> Inclusion–Exclusion</span>
+          <span><strong>OGF:</strong> Ordinary Generating Function</span>
+          <span><strong>σ(i):</strong> slot i maps to</span>
+        </div>
         {/* Preset Selector */}
         <div className="step-pills">
           {(Object.keys(PRESETS) as PresetId[]).map((id) => (

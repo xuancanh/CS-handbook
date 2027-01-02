@@ -380,11 +380,22 @@ export const compilationSynthesisAndRoutingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With single- and two-qubit unitary synthesis bounds established, Section 6.1.2 tackles how whole-circuit
-              optimization (commutation &amp; peephole fusion) and <strong>NP-hard SWAP routing</strong> (SABRE) map
-              multi-qubit DAGs onto planar QPU topologies.
-            </p>
+            <>
+              <p>
+                Notice how cleanly the two synthesis bounds split by hardware era. On NISQ superconducting chips,
+                continuous <MathFormula tex="R_z(\theta)" /> gates are executed virtually in software (zero duration),
+                so compilers focus on <strong>Cartan/KAK</strong> to keep every arbitrary 2-qubit{' '}
+                <MathFormula tex="\mathrm{SU}(4)" /> block at <MathFormula tex="\le 3" /> CNOT gates.
+              </p>
+              <p>
+                On fault-tolerant quantum computers (Chapter 7), continuous <MathFormula tex="R_z(\theta)" /> rotations
+                must be discretized into discrete <code>Clifford + T</code> words. At{' '}
+                <MathFormula tex="\epsilon = 10^{-6}" />, algebraic <strong>Ross–Selinger</strong> synthesis hits{' '}
+                <MathFormula tex="\sim 3\log_2(10^6) \approx 60" /> <MathFormula tex="T" /> gates—hundreds of times
+                smaller than generic Solovay–Kitaev. Next, Section 6.1.2 moves from local 1Q/2Q synthesis to whole-circuit
+                commutation and <strong>NP-hard SWAP routing</strong> (SABRE).
+              </p>
+            </>
           ),
           terms: ['Cartan / KAK SU(4) Decomposition', 'Ross–Selinger (gridsynth)'],
         },
@@ -453,10 +464,17 @@ export const compilationSynthesisAndRoutingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how powerful simple conjugation identities are: when two <MathFormula tex="\mathrm{CNOT}" /> gates
-                sandwich a <MathFormula tex="Z" /> rotation on the control wire or an <MathFormula tex="X" /> rotation on
-                the target wire, those gates <em>commute</em> right through! Once moved out of the way, adjacent{' '}
-                <MathFormula tex="\mathrm{CX}\cdot\mathrm{CX} = I" /> annihilate completely.
+                Walk through the four algebraic rewrite lines in the derivation above. Because <MathFormula tex="Z" />{' '}
+                rotations act diagonally on the CNOT control wire and <MathFormula tex="X" /> rotations act cleanly on
+                the CNOT target wire, those single-qubit gates <em>slide right through</em> entangling gates without
+                changing the unitary matrix.
+              </p>
+              <p>
+                Once sliding removes intervening rotations, adjacent identical <MathFormula tex="\mathrm{CX}\cdot\mathrm{CX} = I" />{' '}
+                pairs annihilate completely, and any maximal 2-qubit subcircuit collapses into a single{' '}
+                <MathFormula tex="4\times 4" /> matrix re-synthesized via Cartan/KAK in at most 3 CNOTs. Running this
+                peephole pass both <em>before</em> and <em>after</em> SWAP routing removes dead gates early and fuses
+                newly exposed 1Q gates afterward.
               </p>
             </>
           ),
@@ -514,9 +532,19 @@ export const compilationSynthesisAndRoutingTopic: Topic = {
           notes: (
             <>
               <p>
-                In <strong>Qiskit 1.x/2.x</strong>, <code>SabreLayout</code> and <code>SabreSwap</code> are implemented
-                in <strong>Rust</strong> with multi-threaded random-seed trials, running 50×–100× faster than earlier
-                Python routers while matching near-optimal SMT/ILP SWAP counts on up to thousands of qubits.
+                Trace the Python routing loop above line by line. Lines 6–12 drain every gate in the current DAG{' '}
+                <strong>front layer</strong> <MathFormula tex="F" /> whose mapped qubits are already hardware-adjacent
+                (<MathFormula tex="\text{dist} == 1" />). Only when the front layer stalls do lines 13–19 score
+                candidate adjacent SWAPs using normalized distance over both <MathFormula tex="F" /> and a weighted
+                lookahead window <MathFormula tex="E" /> (<code>W = 0.5</code>), avoiding shortsighted swaps that break
+                the next layer of gates.
+              </p>
+              <p>
+                Lines 22–23 maintain per-qubit decay weights so the router stops ping-ponging the same edge and spreads
+                SWAPs across parallel paths. In production <strong>Qiskit 1.x/2.x</strong>, both{' '}
+                <code>SabreLayout</code> and <code>SabreSwap</code> run in multi-threaded <strong>Rust</strong>,
+                executing 50×–100× faster than pure Python while completing forward–backward–forward layout refinement
+                across thousands of qubits.
               </p>
             </>
           ),
@@ -638,11 +666,21 @@ export const compilationSynthesisAndRoutingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Topic 6.1 focused on circuit-level routing and peephole synthesis. Next, Topic 6.2 introduces{' '}
-              <strong>ZX-Calculus</strong> (diagrammatic tensor-network rewrites that transcend gate boundaries),{' '}
-              <strong>Clifford Tableaus (<code>Stim</code>)</strong>, and <strong>Fault-Tolerant Lattice-Surgery Compilation</strong>.
-            </p>
+            <>
+              <p>
+                Notice the competing physics inside the scheduler: compressing circuit depth shrinks idle{' '}
+                <MathFormula tex="T_2" /> decoherence, yet firing neighboring two-qubit couplers simultaneously triggers
+                coherent <MathFormula tex="ZZ" /> crosstalk that triples 2Q error rates above isolated benchmarks.
+                Staggering colliding edges plus inserting <code>XY4</code> dynamical decoupling pulses protects both
+                active and idle qubits simultaneously.
+              </p>
+              <p>
+                Topic 6.1 focused on gate-level routing and peephole synthesis inside rigid time slices. Next, Topic 6.2
+                breaks free of gate boundaries using <strong>ZX-Calculus</strong> (diagrammatic tensor rewrites),{' '}
+                <strong>Clifford Tableaus (<code>Stim</code>)</strong>, and <strong>Fault-Tolerant Lattice-Surgery
+                Compilation</strong>.
+              </p>
+            </>
           ),
           terms: ['SABRE Routing', 'Crosstalk-Aware Scheduling'],
         },

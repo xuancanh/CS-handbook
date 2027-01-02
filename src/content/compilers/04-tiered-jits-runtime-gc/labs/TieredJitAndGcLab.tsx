@@ -82,7 +82,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
     id: 'ic-mono-poly',
     shortLabel: '1. V8 Inline Cache',
     title: 'V8 Hidden Classes (Maps) & Inline Cache Specialization',
-    specLine: 'sum(p): return p.x + p.y · IC states: Uninit -> Mono -> Poly(<=4) -> Mega',
+    specLine: 'sum(p): return p.x + p.y · IC: Uninit -> Mono -> Poly (<=4) -> Mega',
     ribbon: ['Uninit IC', 'Call {x,y}', 'Mono Hit', 'Call {y,x}', 'Mega >4'],
     question:
       'After 500 calls with {x: 1, y: 2} (Map#1), what happens when {y: 2, x: 1} (Map#2) hits the p.x Inline Cache?',
@@ -140,7 +140,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
         ],
         rightFooter: '100% hit on Map#1; TurboFan hoists CheckMaps.',
         summary:
-          'Calls 1..500 pass {x, y} with Map#1. The IC specializes to Monomorphic (1 Map pointer + fixed byte offset), letting TurboFan inline direct memory loads.',
+          'Calls 1..500 pass {x, y} with Map#1 (Hidden Class). The IC specializes to Monomorphic (1 Map pointer + fixed byte offset), letting TurboFan emit direct memory loads.',
       },
       {
         cursorIdx: 3,
@@ -236,7 +236,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
         ruleBadge: 'Back-edge jumps Ignition [i, acc] to OSR regs',
         leftTitle: 'V8 TIERED COMPILATION PIPELINE',
         leftCards: [
-          { title: 'TurboFan OSR Compile', detail: 'Compiles loop body assuming Smi elements', tone: 'ok' },
+          { title: 'OSR Compile', detail: 'Compiles loop assuming Small Int (Smi)', tone: 'ok' },
           { title: 'OSR Loop Header', detail: 'Unpacks Ignition frame -> r12=i, r13=acc', tone: 'accent' },
           { title: 'Guard Injected', detail: 'CheckSmi(arr[i]) -> DeoptId #7 on fail', tone: 'purple' },
         ],
@@ -263,7 +263,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
         rightTitle: 'ACTIVE EXECUTION STACK FRAME',
         rightMode: 'slots',
         rightSlots: [
-          { title: 'Bailout Input Regs', detail: 'r12 = 900000 | r13 = 404999550000', tone: 'danger' },
+          { title: 'Bailout Input Regs', detail: 'r12 = 900000 | r13 = 404,999,550,000', tone: 'danger' },
           { title: 'Deoptimizer Staging', detail: 'Translates registers into Ignition slots', tone: 'warn' },
         ],
         rightFooter: 'Side-effect free guard keeps exact loop state.',
@@ -298,7 +298,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
     id: 'satb-barrier',
     shortLabel: '3. Tri-Color SATB',
     title: 'Concurrent Marking: Tri-Color Invariant & SATB Pre-Write Barrier',
-    specLine: 'Mutator executes: A.next = null; Root.extra = C; during concurrent GC mark',
+    specLine: 'Mutator executes: Root.extra = C; A.next = null; during concurrent GC mark',
     ribbon: ['Initial Graph', 'Black->White', 'Drop A->C', 'SATB Hook', 'C Preserved'],
     question:
       'GC marked Root Black and A Grey (A->C White). Mutator does A.next = null; Root.extra = C. How does SATB stop C from being lost?',
@@ -443,7 +443,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
       },
       {
         id: 'tlb-remap',
-        label: 'Hardware MMU automatically aliases 0x1000 to 0x8000 inside L1 TLB',
+        label: 'Hardware MMU automatically aliases 0x1000 to 0x8000 inside the L1 TLB (page cache)',
       },
     ],
     correctOptionId: 'self-heal',
@@ -486,7 +486,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
         ],
         rightFooter: 'Only loads pay 1 test+jnz; writes have 0 barrier!',
         summary:
-          'The mutator loads head.next into rcx and runs `test rcx, bad_mask`. Because Marked0 is a bad color in this phase, CPU branches to the slow path.',
+          'The mutator loads head.next into rcx and runs test rcx, bad_mask. Because Marked0 is a bad color in this phase, the CPU branches to the slow path.',
       },
       {
         cursorIdx: 3,
@@ -496,7 +496,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
         leftCards: [
           { title: 'Forwarding Lookup', detail: '0x1000 maps to new address 0x8000', tone: 'ok' },
           { title: 'Re-Color Pointer', detail: '[Color: Remapped (GOOD) | Addr: 0x8000]', tone: 'ok' },
-          { title: 'Self-Healing CAS', detail: 'CAS(&head.next, old, [Remapped|0x8000])', tone: 'purple' },
+          { title: 'Atomic CAS Self-Heal', detail: 'CAS(&head.next, old, [Remapped|0x8000])', tone: 'purple' },
         ],
         rightTitle: 'HEAP & MUTATOR LOAD BARRIER',
         rightMode: 'slots',
@@ -522,7 +522,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
         rightMode: 'slots',
         rightSlots: [
           { title: 'Old Page Reclaimed', detail: '0x1000 freed once relocation set drains', tone: 'ok' },
-          { title: 'Virtual Aliasing', detail: 'Multi-mapped bits keep deref fast on x86/ARM', tone: 'accent' },
+          { title: 'Virtual Aliasing', detail: '3 virtual views share 1 physical RAM page', tone: 'accent' },
         ],
         rightFooter: 'Self-healing bounds slow-path to 1x per heap edge.',
         summary:
@@ -614,6 +614,7 @@ export function TieredJitAndGcLab() {
               setPrediction(null);
             }}
             title="Reset to Step 0"
+            aria-label="Reset simulator to Step 0"
           >
             <RotateCcw size={13} />
           </button>
@@ -771,9 +772,9 @@ export function TieredJitAndGcLab() {
             {/* Active Status Pill strictly below ribbon & strictly above panels */}
             <g className="jit-gc-lab-anim">
               <rect
-                x={230}
+                x={190}
                 y={52}
-                width={380}
+                width={460}
                 height={22}
                 rx={11}
                 fill="var(--accent)"
@@ -971,9 +972,9 @@ export function TieredJitAndGcLab() {
                         {edge.label && edge.labelX !== undefined && edge.labelY !== undefined && (
                           <g>
                             <rect
-                              x={edge.labelX - 38}
+                              x={edge.labelX - 44}
                               y={edge.labelY - 10}
-                              width={76}
+                              width={88}
                               height={18}
                               rx={9}
                               fill="var(--bg-elevated)"
@@ -1065,6 +1066,41 @@ export function TieredJitAndGcLab() {
               )}
             </g>
           </svg>
+
+          {/* Compact color legend so solo learners decode SVG tones immediately */}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: '0.65rem',
+              marginTop: '0.4rem',
+              fontSize: '0.72rem',
+              color: 'var(--text-muted)',
+            }}
+          >
+            {[
+              { label: 'Active / Focus', color: 'var(--accent)' },
+              { label: 'Safe / Fast / Healed', color: 'var(--ok)' },
+              { label: 'Diverged / Gray / Relocating', color: 'var(--warn)' },
+              { label: 'Black / Metadata / Atomic CAS', color: 'var(--purple)' },
+              { label: 'Guard Fail / Hazard / Bad Color', color: 'var(--danger)' },
+            ].map((item) => (
+              <span key={item.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 9,
+                    height: 9,
+                    borderRadius: '50%',
+                    background: item.color,
+                    display: 'inline-block',
+                  }}
+                />
+                {item.label}
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Step Observation & Verdict Banner */}

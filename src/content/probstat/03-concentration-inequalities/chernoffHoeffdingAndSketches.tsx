@@ -22,8 +22,8 @@ function HoeffdingVsChebyshevSvg() {
       <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         A. Samples Needed for ±0.05 Error vs. Failure Target δ
       </text>
-      <text x="30" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Chebyshev costs 1/δ (exponential blowup in bits of certainty); Hoeffding costs ln(2/δ)
+      <text x="30" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Chebyshev costs 1/δ; Hoeffding costs only ln(2/δ) samples
       </text>
 
       {[
@@ -49,8 +49,8 @@ function HoeffdingVsChebyshevSvg() {
       ))}
 
       <rect x="30" y="176" width="376" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="218" y="192" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--accent)">
-        1,000× tighter δ costs 1,000× samples under Chebyshev vs. +1,381 under Hoeffding!
+      <text x="218" y="192" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--accent)">
+        1,000× tighter δ: Chebyshev +999k vs. Hoeffding +1,381!
       </text>
 
       {/* Right: Bounded Range Variance Proxy */}
@@ -58,8 +58,8 @@ function HoeffdingVsChebyshevSvg() {
       <text x="454" y="32" fontSize="11.5" fontWeight="700" fill="var(--teal)">
         B. Hoeffding's Lemma: Bounded X_i ∈ [a_i, b_i]
       </text>
-      <text x="454" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Worst-case variance on [a, b] is a two-point coin at endpoints: (b − a)² / 4
+      <text x="454" y="48" fontSize="8.9" fill="var(--text-muted)">
+        Worst-case variance on [a, b] is endpoints: (b − a)² / 4
       </text>
 
       <line x1="472" y1="118" x2="772" y2="118" stroke="var(--border-strong)" strokeWidth="1.8" />
@@ -80,8 +80,8 @@ function HoeffdingVsChebyshevSvg() {
       <text x="622" y="171" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
         P(|X̄ − μ| ≥ ε) ≤ 2 · exp(-2n²ε² / ∑(b_i − a_i)²)
       </text>
-      <text x="622" y="187" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        For [0, 1] variables: 2 · exp(-2nε²) — zero distribution knowledge needed!
+      <text x="622" y="187" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        For [0, 1] RVs: 2·exp(−2nε²), distribution-free!
       </text>
     </svg>
   );
@@ -100,8 +100,8 @@ function CountMinSketchSvg() {
       <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         A. Count-Min Sketch (CMS): d Rows × w = ⌈e/ε⌉ Counters
       </text>
-      <text x="30" y="48" fontSize="9.5" fill="var(--text-muted)">
-        Each row j uses pairwise-independent hash h_j(x) ∈ &#123;0,…,w−1&#125;; always ≥ true count a_x
+      <text x="30" y="48" fontSize="8.9" fill="var(--text-muted)">
+        Row j uses pairwise hash h_j(x) ∈ &#123;0,…,w−1&#125;; estimate ≥ true a_x
       </text>
 
       {/* Query item box */}
@@ -167,8 +167,8 @@ function CountMinSketchSvg() {
       <text x="492" y="32" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         B. Two-Step Proof: Markov + Independence
       </text>
-      <text x="492" y="48" fontSize="9.5" fill="var(--text-muted)">
-        Pairwise hash inside each row; mutual independence across rows
+      <text x="492" y="48" fontSize="8.9" fill="var(--text-muted)">
+        Pairwise hash inside rows; independent across rows
       </text>
 
       <rect x="492" y="64" width="298" height="58" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
@@ -251,8 +251,8 @@ function BloomAndPacSvg() {
       <text x="42" y="157" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--teal)">
         McDiarmid / Azuma: P(|Z/m − p| ≥ ε) ≤ 2·exp(-2m²ε² / (kn))
       </text>
-      <text x="42" y="176" fontSize="9.2" fill="var(--text-muted)">
-        False positive rate concentrates at (1 − e^(-kn/m))^k ≈ (0.6185)^(m/n)
+      <text x="42" y="176" fontSize="8.8" fill="var(--text-muted)">
+        FPR concentrates at (1 − e^(−kn/m))^k ≈ 0.6185^(m/n)
       </text>
 
       {/* Right: PAC Learning */}

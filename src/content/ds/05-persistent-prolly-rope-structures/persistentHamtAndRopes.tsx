@@ -224,7 +224,7 @@ export function HamtPopcntBitmapSvg() {
               x={x + 73}
               y="241"
               textAnchor="middle"
-              fontSize="9.8"
+              fontSize="9"
               fontWeight="700"
               fontFamily="var(--font-mono)"
               fill={isHit ? 'var(--ok)' : 'var(--text)'}
@@ -247,6 +247,175 @@ export function HamtPopcntBitmapSvg() {
 
       <text x="26" y="288" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         One x86 POPCNT / ARM CNT instruction turns any sparse 32-way trie node into a dense contiguous array.
+      </text>
+    </svg>
+  );
+}
+
+export function RopePieceTableWorkedSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 330"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Worked example inserting big space into hello world at offset 6 comparing flat string memmove, Rope subtree split and concat, and Piece Table append-only add buffer with descriptors"
+    >
+      <defs>
+        <marker id="ds5-rp-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+        </marker>
+        <marker id="ds5-rp-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+        <marker id="ds5-rp-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="314" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="11.5" fontWeight="700" fill="var(--text)">
+        Worked Example: Insert &quot;big &quot; at Offset 6 into &quot;hello world&quot; -&gt; &quot;hello big world&quot;
+      </text>
+      <text x="814" y="30" textAnchor="end" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--accent)">
+        3 ways to represent the exact same edit
+      </text>
+
+      {/* Lane 1: Flat string memmove */}
+      <rect x="26" y="44" width="788" height="78" rx="8" fill="var(--bg-subtle)" stroke="var(--warn-border)" strokeWidth="1.4" />
+      <text x="40" y="63" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        1. Flat String (Contiguous Array) — O(n) memmove
+      </text>
+      <rect x="614" y="50" width="184" height="20" rx="4" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="706" y="64" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Copies tail (N - 6) bytes
+      </text>
+
+      <rect x="40" y="75" width="118" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="99" y="95" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        &quot;hello &quot; [0..5]
+      </text>
+      <rect x="166" y="75" width="98" height="32" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="215" y="95" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        &quot;world&quot; [6..10]
+      </text>
+
+      <line x1="274" y1="91" x2="318" y2="91" stroke="var(--warn)" strokeWidth="1.8" markerEnd="url(#ds5-rp-warn)" />
+      <text x="296" y="84" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+        shift +4
+      </text>
+
+      <rect x="328" y="75" width="118" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="387" y="95" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        &quot;hello &quot; [0..5]
+      </text>
+      <rect x="452" y="75" width="88" height="32" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="496" y="95" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        &quot;big &quot; [6..9]
+      </text>
+      <rect x="546" y="75" width="108" height="32" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="600" y="95" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        &quot;world&quot; [10..14]
+      </text>
+      <text x="668" y="95" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        100 MiB -&gt; stalls!
+      </text>
+
+      {/* Lane 2: Rope split/concat */}
+      <rect x="26" y="134" width="788" height="82" rx="8" fill="var(--bg-subtle)" stroke="var(--ok-border)" strokeWidth="1.4" />
+      <text x="40" y="153" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        2. Rope (Weighted Tree Split + Concat) — O(log n) nodes
+      </text>
+      <rect x="614" y="140" width="184" height="20" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="706" y="154" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Old root kept for Undo!
+      </text>
+
+      <rect x="40" y="167" width="144" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="112" y="182" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Leaf L: &quot;hello &quot;
+      </text>
+      <text x="112" y="195" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        weight = 6 (SHARED)
+      </text>
+
+      <line x1="192" y1="184" x2="218" y2="184" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#ds5-rp-ok)" />
+
+      <rect x="226" y="167" width="138" height="34" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="295" y="182" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        New Leaf: &quot;big &quot;
+      </text>
+      <text x="295" y="195" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        weight = 4 (NEW)
+      </text>
+
+      <line x1="372" y1="184" x2="398" y2="184" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#ds5-rp-ok)" />
+
+      <rect x="406" y="167" width="144" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="478" y="182" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Leaf R: &quot;world&quot;
+      </text>
+      <text x="478" y="195" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        weight = 5 (SHARED)
+      </text>
+
+      <rect x="572" y="167" width="226" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="685" y="182" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        New Root: len = 6 + 4 + 5 = 15
+      </text>
+      <text x="685" y="195" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        zero shift of &quot;hello &quot; or &quot;world&quot;
+      </text>
+
+      {/* Lane 3: Piece Table */}
+      <rect x="26" y="228" width="788" height="82" rx="8" fill="var(--bg-subtle)" stroke="var(--accent-border)" strokeWidth="1.4" />
+      <text x="40" y="247" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        3. Piece Table / Piece Tree — Immutable Original + Append-Only Add Buffer
+      </text>
+      <rect x="614" y="234" width="184" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="706" y="248" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Zero mutation of Original
+      </text>
+
+      <rect x="40" y="260" width="176" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="128" y="275" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        orig: &quot;hello world&quot;
+      </text>
+      <text x="128" y="288" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        read-only (never rewritten)
+      </text>
+
+      <rect x="226" y="260" width="120" height="36" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="286" y="275" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        add: &quot;big &quot;
+      </text>
+      <text x="286" y="288" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--ok)">
+        append-only log
+      </text>
+
+      <line x1="352" y1="278" x2="378" y2="278" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ds5-rp-acc)" />
+
+      <rect x="386" y="260" width="132" height="36" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="452" y="275" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        [orig, 0, len=6]
+      </text>
+      <text x="452" y="288" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        -&gt; &quot;hello &quot;
+      </text>
+
+      <rect x="526" y="260" width="132" height="36" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="592" y="275" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        [add, 0, len=4]
+      </text>
+      <text x="592" y="288" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        -&gt; &quot;big &quot;
+      </text>
+
+      <rect x="666" y="260" width="132" height="36" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="732" y="275" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        [orig, 6, len=5]
+      </text>
+      <text x="732" y="288" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        -&gt; &quot;world&quot;
       </text>
     </svg>
   );
@@ -353,16 +522,27 @@ export const persistentHamtAndRopesTopic: Topic = {
           notes: (
             <>
               <p>
-                Suppose a database holding 10 million keys needs concurrent snapshot isolation
-                under <strong>Multi-Version Concurrency Control (MVCC)</strong>, or an optimizer
-                transforms an <strong>Abstract Syntax Tree (AST)</strong> across compiler passes
-                while retaining earlier states for diagnostics. Deep-copying the tree on every edit
-                costs <code>O(n)</code> time and RAM—an immediate throughput collapse.
+                Think about what happens when a database holding 10 million rows must serve
+                concurrent snapshots under <strong>Multi-Version Concurrency Control (MVCC)</strong>,
+                or when a compiler transforms an <strong>Abstract Syntax Tree (AST)</strong> across
+                optimization passes while keeping earlier states around for diagnostics. If you
+                deep-copy the entire tree on every edit, a single write costs <code>O(n)</code> time
+                and memory—which immediately collapses throughput on real workloads.
+              </p>
+              <p>
+                <strong>Path copying</strong> solves this with one clean rule: treat every published
+                node as immutable. When updating <code>Leaf A</code> to <code>Leaf A&apos;</code> in
+                the diagram above, you allocate only a fresh root-to-leaf ancestor chain (
+                <code>Inner R2</code> and <code>Root v2</code>). Every untouched sibling—including
+                the entire <code>Subtree L [0..511]</code> and <code>Leaf B</code>—is wired in by
+                pointer with zero copying. Readers holding <code>Root v1</code> still see{' '}
+                <code>x = 10</code> safely while new readers follow <code>Root v2</code> to see{' '}
+                <code>x = 99</code>.
               </p>
               <Callout kind="invariant" title="Immutability Enables Lock-Free Multi-Core Reads">
-                Once published, every tree node is read-only. Reclaiming unreachable nodes from
-                expired snapshots is handled cleanly via reference counting or epoch-based
-                reclamation.
+                Publishing a new snapshot requires only a single atomic root pointer swap. Once old
+                readers leave an expired snapshot, unreachable nodes are reclaimed safely with
+                reference counting or epoch-based reclamation.
               </Callout>
             </>
           ),
@@ -426,19 +606,78 @@ export const persistentHamtAndRopesTopic: Topic = {
           notes: (
             <>
               <p>
-                Driscoll et al. (1989) proved that bounded-in-degree pointer structures can be made
-                partially or fully persistent in <code>O(1)</code> amortized space per update via{' '}
-                <strong>fat nodes</strong> (storing an internal history log inside every node) or
-                node splitting.
+                When reading the table above, notice the three levels of persistence introduced by
+                Driscoll, Sarnak, Sleator, and Tarjan (1989). In{' '}
+                <strong>partial persistence</strong>, old versions are read-only history while only
+                the latest version accepts edits (classic MVCC snapshots). In{' '}
+                <strong>full persistence</strong>, you can fork and edit any past version (like Git
+                branches or editor undo trees). In <strong>confluent persistence</strong>, two
+                diverged versions can even merge back together into a single Directed Acyclic Graph
+                (DAG) that shares both parents.
+              </p>
+              <p>
+                The paper also proved a classic theoretical trick called{' '}
+                <strong>fat-node versioning</strong>: instead of copying ancestors, each node stores
+                an internal log of version-stamped pointer updates. That achieves <code>O(1)</code>{' '}
+                amortized space on paper, which sounds tempting until you run it on real multi-core
+                hardware.
               </p>
               <Callout kind="pitfall" title="Why Production Systems Prefer Path Copying Over Fat Nodes">
-                Fat nodes bloat every node with version-stamped pointer logs, destroying cache-line
-                density and forcing locks or atomic CAS on every shared node mutation. Pure{' '}
-                <strong>path copying</strong> keeps nodes immutable and read-only—eliminating
-                reader contention across CPU cores—especially when tree fanout is wide (32-way
-                tries or B-trees) so depth stays tiny.
+                Fat nodes bloat every node with version-stamped history logs, hurting cache-line
+                density and forcing locks or atomic compare-and-swap (CAS) on shared node mutations.
+                Pure <strong>path copying</strong> keeps nodes small and strictly read-only—removing
+                reader contention across CPU cores—especially when wide fanout (32-way tries or
+                B-trees) keeps tree height tiny.
               </Callout>
             </>
+          ),
+        },
+        {
+          id: 'check-path-copying-persistence',
+          title: 'Diagnostic Check: Path-Copying Pointer Counts & Sharing',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 11.1.1',
+          fragments: 0,
+          takeaway:
+            'Updating one leaf in a balanced persistent tree clones only the O(log_B n) nodes along its root-to-leaf path while sharing every unchanged sibling subtree.',
+          visual: (
+            <CheckQuestion
+              scenario="A balanced persistent binary tree holds n = 1,024 leaves (height = 10 edges, 11 nodes on any root-to-leaf path). You persistently update the value of exactly one leaf to produce version v2 while keeping version v1 readable."
+              prompt="How many tree nodes must be newly allocated for v2, and how many unchanged nodes are shared with v1?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Allocate all 2,047 nodes (deep copy); 0 nodes are shared between v1 and v2',
+                  detail: 'Keeping v1 readable requires duplicating the entire binary tree in RAM.',
+                },
+                {
+                  id: 'b',
+                  label: 'Allocate 11 nodes along the root-to-leaf path; share the other 2,036 nodes',
+                  detail: 'Clone only the modified leaf and its 10 ancestors; point siblings at v1.',
+                },
+                {
+                  id: 'c',
+                  label: 'Allocate 1 new leaf only; overwrite its parent pointer in place atomically',
+                  detail: 'Updating the parent link in place leaves v1 pointing to the old leaf.',
+                },
+                {
+                  id: 'd',
+                  label: 'Allocate 512 nodes covering the whole modified half of the tree; share the other half',
+                  detail: 'Every node inside the same root branch must be recreated on any edit.',
+                },
+              ]}
+              correctId="b"
+              explanation="A full binary tree with 1,024 leaves has 2,047 total nodes and depth 10. Path copying clones only the modified leaf plus its 10 ancestors (11 new nodes = O(log n)). Every other node—all 2,036 remaining nodes (~99.5% of the tree)—is immutable and shared safely by pointer between v1 and v2."
+            />
+          ),
+          notes: (
+            <p>
+              Hold onto that ratio: updating one leaf out of a thousand only allocates 11 nodes—less
+              than one percent of the tree. And if you widen each node from 2 children to 32
+              children, the height shrinks from 10 to just 2! Next, we see how{' '}
+              <strong>Hash Array Mapped Tries (HAMTs)</strong> achieve 32-way branching without
+              wasting memory on empty pointer slots.
+            </p>
           ),
         },
       ],
@@ -503,14 +742,23 @@ export const persistentHamtAndRopesTopic: Topic = {
           notes: (
             <>
               <p>
-                A naive persistent 32-way trie wastes 256 bytes per internal node when only 3 or 4
-                children exist, and copying 32 pointers on every path-copied write burns allocator
-                bandwidth.
+                If you build a naive 32-way persistent trie, every internal node must reserve 32
+                pointer slots—256 bytes on a 64-bit machine—even when only 3 or 4 children actually
+                exist. Worse, every path-copied write would copy all 32 slots, wasting allocator
+                space and CPU cache bandwidth on empty <code>NULL</code> entries.
+              </p>
+              <p>
+                Follow the three steps in the diagram above to see Phil Bagwell&apos;s fix. First,
+                slice 5 bits from the hash (<code>0b01101</code> = slot 13). Second, check bit 13 in
+                the 32-bit <code>bitmap</code> to confirm a child exists. Third, mask off every bit
+                strictly below 13 and run hardware <strong>POPCNT</strong>: bits 1, 4, and 7 are
+                set, so the compact array index is <code>3</code>. That shrinks a 256-byte sparse
+                node down to just 40 bytes of live pointers!
               </p>
               <Callout kind="production" title="Bounded Depth (≤ 7 for 32-Bit Hashes)">
-                Taking 5 hash bits per level caps tree height at <code>ceil(32 / 5) = 7</code> (or
-                13 for 64-bit hashes), giving effectively <code>O(1)</code> lookup and path-copy
-                write bounds without tree rotations.
+                Consuming 5 hash bits per level caps tree height at <code>ceil(32 / 5) = 7</code>{' '}
+                (or 13 for 64-bit hashes), delivering effectively <code>O(1)</code> lookup and
+                path-copy write bounds with zero tree rotations.
               </Callout>
             </>
           ),
@@ -614,18 +862,25 @@ export const persistentHamtAndRopesTopic: Topic = {
           notes: (
             <>
               <p>
-                Click any bit slice above to see how HAMT consumes 5 bits per tree level. With{' '}
-                <strong>64-bit hashes</strong>, the same design either uses 5-bit slices (depth{' '}
-                <code>&lt;= 13</code>) or 6-bit slices with a <code>uint64_t</code> bitmap (64-way
-                branching, depth <code>&lt;= 11</code>) depending on whether copy-array size or trie
-                height is prioritized.
+                Click any segment in the bit-field diagram above to trace how a 32-bit hash is
+                consumed from least-significant bits upward. Level 0 reads bits <code>4:0</code>,
+                Level 1 reads bits <code>9:5</code>, and so on until Level 6 uses the final 2 bits
+                (<code>31:30</code>). That 2-bit tail gives up to 4 slots at depth 7, and if two
+                distinct keys somehow match on all 32 hash bits, the trie terminates cleanly in a
+                tiny <code>CollisionNode</code> comparing full keys.
+              </p>
+              <p>
+                When moving to <strong>64-bit hashes</strong>, libraries either keep 5-bit slices
+                (depth <code>&lt;= 13</code>, smaller copy arrays) or switch to 6-bit slices with a{' '}
+                <code>uint64_t</code> bitmap (64-way branching, depth <code>&lt;= 11</code>, fewer
+                pointer hops).
               </p>
               <Callout kind="invariant" title="Why Bitmapped Vector Tries Love Tail Buffers">
                 For sequential integer-indexed vectors (Clojure <code>PersistentVector</code>), a
-                32-element <strong>tail array</strong> sits at the end of the root so{' '}
-                <code>push_back</code> only copies the small tail (&lt;= 32 elements) and flushes
-                into the 32-way trie once every 32 appends—giving amortized <code>O(1)</code> append
-                with <code>&lt;= 7</code> depth!
+                32-element <strong>tail array</strong> sits at the root so <code>push_back</code>{' '}
+                copies only the small tail (&lt;= 32 elements) and flushes into the 32-way trie once
+                every 32 appends—giving amortized <code>O(1)</code> append with <code>&lt;= 7</code>{' '}
+                depth!
               </Callout>
             </>
           ),
@@ -663,13 +918,23 @@ export const persistentHamtAndRopesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Compare this against a persistent binary search tree: at{' '}
-              <code>N = 1,048,576</code> keys, an AVL or Red-Black tree has height{' '}
-              <code>~20–28</code>, allocating 3–4× more pointer hops per lookup and path-copy.
-              Wide 32-way HAMT fanout keeps height flat while <code>POPCNT</code> prevents sparse
-              pointer bloat.
-            </p>
+            <>
+              <p>
+                Step through each line of the derivation carefully to see why wide branching changes
+                everything. Step 1 sets our branching factor to <code>B = 2^5 = 32</code> slots per
+                node, backed by a single 4-byte bitmap. Step 2 shows that taking 5 bits per level
+                bounds worst-case height to <code>ceil(W / 5)</code>—just 7 levels for 32-bit hashes
+                even when a map holds a billion keys.
+              </p>
+              <p>
+                Compare that with a persistent binary search tree (AVL or Red-Black): at{' '}
+                <code>N = 1,048,576</code> keys, binary height is roughly 20 to 28 nodes, requiring
+                3–4× more pointer hops on every lookup and path-copy write. Step 3 shows the real
+                payoff: because leaf-adjacent HAMT nodes rarely hold all 32 children (typically 4 to
+                8 entries), an average persistent insert allocates only around 300–600 bytes—not a
+                full 260-byte copy at every single level.
+              </p>
+            </>
           ),
         },
         {
@@ -722,10 +987,21 @@ export const persistentHamtAndRopesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice line 11: <code>uint32_t mask = (1U &lt;&lt; slot) - 1U;</code> is always
-                well-defined in C because <code>slot</code> is a 5-bit unsigned integer in{' '}
-                <code>0..31</code>, and <code>1U &lt;&lt; 31</code> fits in{' '}
-                <code>uint32_t</code> without undefined shift behavior!
+                Walk through the four highlighted steps above to see how little C code a real
+                persistent HAMT node needs. Lines 5–8 use a C flexible array member so every node
+                stores one <code>uint32_t bitmap</code> immediately followed by exactly{' '}
+                <code>popcnt(bitmap)</code> contiguous pointers. Lines 10–13 compute the dense index
+                using <code>(1U &lt;&lt; slot) - 1U</code> to build a mask of all bits strictly
+                below <code>slot</code>, then call <code>__builtin_popcount</code>, which compiles
+                to a single hardware <code>POPCNT</code> (x86) or <code>CNT</code> (ARM)
+                instruction.
+              </p>
+              <p>
+                The two branches of <code>hamt_clone_insert</code> mirror our diagram: if the slot
+                is already present (lines 15–24), copy the array at the same length and swap one
+                pointer; if it is new (lines 25–30), grow the array by 1 slot and shift only the
+                trailing pointers up by one position. Note that <code>1U &lt;&lt; slot</code> is
+                always safe here because <code>slot</code> is bounded to <code>0..31</code>.
               </p>
               <Callout kind="pitfall" title="Watch 32-Bit Shift UB When Scaling to 64-Way Nodes">
                 If you scale to a 64-way node (<code>uint64_t bitmap</code>, 6-bit slice), always
@@ -775,9 +1051,11 @@ export const persistentHamtAndRopesTopic: Topic = {
           ),
           notes: (
             <p>
-              Combining <code>POPCNT</code> sparse arrays with path copying keeps both memory
-              overhead and per-update allocation small—making persistent maps competitive with
-              mutable structures for multi-version workloads.
+              Always trace the bit positions from bit 0 (least significant) upward before picking an
+              offset. Here the set bits below slot 7 are slots 1 and 4—just two bits—so the compact
+              index is 2, never 7. Notice also that none of the 4 existing sibling subtrees are
+              copied; only this single node allocates a 5-pointer array, keeping both RAM overhead
+              and path-copy latency tiny.
             </p>
           ),
         },
@@ -895,6 +1173,44 @@ export const persistentHamtAndRopesTopic: Topic = {
           ],
         },
         {
+          id: 'rope-piece-table-worked-example',
+          title: 'Worked Example: Inserting "big " into "hello world"',
+          subtitle:
+            'Comparing flat-string memmove, Rope subtree split/concat, and Piece Table append-only descriptors step by step',
+          tag: 'Internals · Worked Trace',
+          fragments: 0,
+          takeaway:
+            'Both Ropes and Piece Tables turn a mid-buffer insert from shifting every trailing byte into linking a tiny new text chunk alongside unchanged original slices.',
+          visual: <RopePieceTableWorkedSvg />,
+          notes: (
+            <>
+              <p>
+                Before reading any more editor theory, trace one tiny concrete edit across all three
+                lanes in the diagram: inserting <code>&quot;big &quot;</code> at byte offset 6
+                inside <code>&quot;hello world&quot;</code> to produce{' '}
+                <code>&quot;hello big world&quot;</code>.
+              </p>
+              <p>
+                In Lane 1 (a flat contiguous string), making room at offset 6 forces a{' '}
+                <code>memmove</code> that slides every byte after index 5 four slots to the right.
+                On 11 bytes that is invisible; on a 100 MiB log file it freezes the UI thread. Lane 2
+                (a <strong>Rope</strong>) avoids shifting characters by splitting at offset 6 into
+                two shared leaves (<code>&quot;hello &quot;</code> weight 6,{' '}
+                <code>&quot;world&quot;</code> weight 5), allocating one tiny new leaf{' '}
+                <code>&quot;big &quot;</code> (weight 4), and concatenating them under a new root
+                whose total length is 15—leaving the old root intact for instant undo.
+              </p>
+              <p>
+                Lane 3 (a <strong>Piece Table</strong>) takes an equally elegant shortcut: the
+                original buffer is strictly read-only, new text is appended to a separate add
+                buffer, and the document is simply a list (or balanced tree) of three lightweight{' '}
+                <code>(buffer, offset, length)</code> descriptors. Undo simply restores the prior
+                descriptor snapshot without touching either byte buffer.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'check-rope-piece-tree',
           title: 'Diagnostic Check: Persistent Ropes & Piece Trees',
           subtitle: 'Predict → Observe → Explain',
@@ -934,10 +1250,12 @@ export const persistentHamtAndRopesTopic: Topic = {
           ),
           notes: (
             <p>
-              With persistent HAMTs and Ropes understood, we now turn to the{' '}
-              <strong>structural diffing problem</strong>: why ordinary path-copied B-trees fail
-              when two independent writers want <code>O(diff)</code> Merkle synchronization—and
-              how <strong>Prolly Trees</strong> solve it.
+              A Gap Buffer works wonderfully when one cursor types sequentially in a small file,
+              because the gap sits right where you type. The moment you place multiple cursors far
+              apart or let a background syntax thread read the same 120 MiB buffer, mutating one
+              flat array breaks down. Persistent B-tree Ropes give both fast local edits and free,
+              lock-free snapshots. Next, we tackle the trickier problem of diffing two giant
+              persistent databases in <code>O(diff)</code> time using <strong>Prolly Trees</strong>.
             </p>
           ),
         },

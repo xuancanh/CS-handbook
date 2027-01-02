@@ -132,10 +132,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
         minCutSurvival: 'P(avoid cut at step 1) = 3/5 = 60%',
         remainingVertices: 4,
         nodes: [
-          { id: 'A', label: 'A', x: 180, y: 84, tone: 'accent' },
-          { id: 'B', label: 'B', x: 180, y: 196, tone: 'accent' },
-          { id: 'C', label: 'C', x: 660, y: 84, tone: 'purple' },
-          { id: 'D', label: 'D', x: 660, y: 196, tone: 'purple' },
+          { id: 'A', label: 'A', x: 196, y: 84, tone: 'accent' },
+          { id: 'B', label: 'B', x: 196, y: 196, tone: 'accent' },
+          { id: 'C', label: 'C', x: 644, y: 84, tone: 'purple' },
+          { id: 'D', label: 'D', x: 644, y: 196, tone: 'purple' },
         ],
         edges: [
           { from: 'A', to: 'B', label: 'e1,e2 (w=2)', labelPos: 'below', kind: 'internal' },
@@ -688,7 +688,7 @@ export function RandomizedSketchLab() {
                     : 'var(--accent)';
                 const midX = (src.x + dst.x) / 2;
                 const midY = (src.y + dst.y) / 2;
-                const pillX = isVertical ? (src.x < 400 ? src.x - 80 : src.x + 80) : midX;
+                const pillX = isVertical ? (src.x < 400 ? src.x - 92 : src.x + 92) : midX;
                 const pillY = isVertical ? midY : edge.labelPos === 'above' ? midY - 26 : midY + 26;
 
                 return (
@@ -703,10 +703,10 @@ export function RandomizedSketchLab() {
                       strokeDasharray={edge.kind === 'cut' ? '6 4' : undefined}
                     />
                     <rect
-                      x={pillX - 66}
-                      y={pillY - 10}
-                      width="132"
-                      height="18"
+                      x={pillX - 74}
+                      y={pillY - 11}
+                      width="148"
+                      height="22"
                       rx="5"
                       fill="var(--bg-subtle)"
                       stroke={stroke}

@@ -407,8 +407,8 @@ export function RateDistortionWaterfillLab() {
             >
               {/* Left Panel: Sub-band Towers & Water Level */}
               <rect x="10" y="8" width="510" height="248" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-              <text x="26" y="30" fontSize="11.5" fontWeight="700" fill="var(--text)">
-                Sub-Band Variance σᵢ² vs. Retained Distortion Dᵢ = min(θ, σᵢ²)
+              <text x="26" y="30" fontSize="11.3" fontWeight="700" fill="var(--text)">
+                Sub-Band Variance σᵢ² vs. Distortion Dᵢ = min(θ, σᵢ²)  (√-scaled height)
               </text>
 
               {/* Baseline */}
@@ -584,9 +584,9 @@ export function RateDistortionWaterfillLab() {
               </text>
 
               {[
-                { label: 'U[0, 0.25] (f=4 > 1)', val: showGeometry ? '−2.000 bits' : '? (Step 2)', barW: 90, xStart: 130, neg: true, tone: 'var(--danger)', soft: 'var(--danger-soft)' },
-                { label: 'N(0, 1 m²) [meters]', val: showGeometry ? '+2.047 bits' : '? (Step 2)', barW: 54, xStart: 220, neg: false, tone: 'var(--accent)', soft: 'var(--accent-soft)' },
-                { label: 'N(0, 100² cm²) [cm]', val: showGeometry ? '+8.691 bits' : '? (Step 2)', barW: 162, xStart: 220, neg: false, tone: 'var(--warn)', soft: 'var(--warn-soft)' },
+                { label: 'U[0, 0.25] (f=4 > 1)', val: showGeometry ? '−2.000 bits' : '? (Step 2)', barW: 36, xStart: 149, neg: true, tone: 'var(--danger)', soft: 'var(--danger-soft)' },
+                { label: 'N(0, 1 m²) [meters]', val: showGeometry ? '+2.047 bits' : '? (Step 2)', barW: 36, xStart: 185, neg: false, tone: 'var(--accent)', soft: 'var(--accent-soft)' },
+                { label: 'N(0, 100² cm²) [cm]', val: showGeometry ? '+8.691 bits' : '? (Step 2)', barW: 126, xStart: 185, neg: false, tone: 'var(--warn)', soft: 'var(--warn-soft)' },
               ].map((row, i) => {
                 const y = 52 + i * 62;
                 return (
@@ -594,9 +594,9 @@ export function RateDistortionWaterfillLab() {
                     <text x="26" y={y + 14} fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                       {row.label}
                     </text>
-                    <line x1="220" y1={y + 20} x2="220" y2={y + 44} stroke="var(--border-strong)" strokeWidth="1.4" />
+                    <line x1="185" y1={y + 20} x2="185" y2={y + 44} stroke="var(--border-strong)" strokeWidth="1.4" />
                     <rect
-                      x={showGeometry ? row.xStart : 220}
+                      x={showGeometry ? row.xStart : 185}
                       y={y + 22}
                       width={showGeometry ? row.barW : 16}
                       height="18"
@@ -606,9 +606,9 @@ export function RateDistortionWaterfillLab() {
                       strokeWidth="1.5"
                     />
                     <text
-                      x={row.neg ? 232 : (showGeometry ? row.xStart + row.barW + 8 : 244)}
+                      x={row.neg ? 196 : (showGeometry ? row.xStart + row.barW + 7 : 209)}
                       y={y + 35}
-                      fontSize="9.8"
+                      fontSize="9.4"
                       fontWeight="700"
                       fontFamily="var(--font-mono)"
                       fill={showGeometry ? row.tone : 'var(--text-faint)'}
@@ -632,16 +632,16 @@ export function RateDistortionWaterfillLab() {
               <text x="448" y="69" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 Meters: I(X; X+Z) = h(X+Z) − h(Z)
               </text>
-              <text x="448" y="90" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill={showRates ? 'var(--accent)' : 'var(--text-faint)'}>
-                {showRates ? '3.208 − 2.047 + … = ½ log₂(1 + 4) = 1.161 bits' : '? (Reveal at Step 3)'}
+              <text x="448" y="90" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill={showRates ? 'var(--accent)' : 'var(--text-faint)'}>
+                {showRates ? '2.208 − 1.047 = ½ log₂(1 + 4) = 1.161 bits' : '? (Reveal at Step 3)'}
               </text>
 
               <rect x="434" y="118" width="358" height="58" rx="8" fill={showRates ? 'var(--teal-soft)' : 'var(--bg-subtle)'} stroke={showRates ? 'var(--teal-border)' : 'var(--border)'} />
               <text x="448" y="139" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 Centimeters: I(100X; 100(X+Z))
               </text>
-              <text x="448" y="160" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill={showRates ? 'var(--teal)' : 'var(--text-faint)'}>
-                {showRates ? '(+6.644) − (+6.644) cancels → 1.161 bits!' : '? (Reveal at Step 3)'}
+              <text x="448" y="160" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill={showRates ? 'var(--teal)' : 'var(--text-faint)'}>
+                {showRates ? '8.852 − 7.691 (+6.644 cancels) → 1.161 bits!' : '? (Reveal at Step 3)'}
               </text>
 
               <rect x="434" y="188" width="358" height="52" rx="8" fill={showVerdict ? 'var(--ok-soft)' : 'var(--bg-subtle)'} stroke={showVerdict ? 'var(--ok-border)' : 'var(--border)'} />
@@ -677,10 +677,10 @@ export function RateDistortionWaterfillLab() {
                 Shannon R(D): 6.02·R dB
               </text>
 
-              {/* 1D Scalar ECSQ line: SQNR = 6.02*R - 1.53 dB (shifted right by +0.255 bits) */}
+              {/* 1D Scalar ECSQ line: SQNR = 6.02*R - 1.53 dB (shifted right by +0.255 bits = +23.5px) */}
               {showGeometry && (
                 <g className="rd-lab-anim">
-                  <line x1="88" y1="214" x2="430" y2="73" stroke="var(--accent)" strokeWidth="2.4" strokeDasharray="5 3" />
+                  <line x1="85.5" y1="214" x2="430" y2="71.2" stroke="var(--accent)" strokeWidth="2.4" strokeDasharray="5 3" />
                   <text x="302" y="122" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
                     1D Scalar + ANS/Huffman
                   </text>
@@ -833,7 +833,10 @@ export function RateDistortionWaterfillLab() {
                 <AlertTriangle size={17} style={{ color: 'var(--warn)', flexShrink: 0, marginTop: 2 }} />
               )}
               <div>
-                <strong>{STEP_LABELS[step]}:</strong> {preset.stepSummaries[step]}
+                <strong>{STEP_LABELS[step]}:</strong>{' '}
+                {isCustomBudget && step >= 1
+                  ? `Custom budget D = ${wf.clampedD.toFixed(2)}: water level θ = ${wf.theta.toFixed(3)} sets Dᵢ = [${wf.distortions.map((x) => x.toFixed(2)).join(', ')}] and optimal rates Rᵢ = [${wf.rates.map((x) => x.toFixed(2)).join(', ')}] bits (total ${wf.totalRate.toFixed(3)} bits vs. equal-rate MSE ${wf.eqTotalMse.toFixed(3)}).`
+                  : preset.stepSummaries[step]}
               </div>
             </div>
 
@@ -851,7 +854,10 @@ export function RateDistortionWaterfillLab() {
                 }}
               >
                 <span>
-                  <strong>Verdict:</strong> {preset.verdictDetail}
+                  <strong>Verdict:</strong>{' '}
+                  {isCustomBudget
+                    ? `At D = ${wf.clampedD.toFixed(2)}, θ = ${wf.theta.toFixed(3)} allocates ${wf.totalRate.toFixed(3)} bits total (${wf.rates.filter((r) => r > 1e-4).length} active band(s)); equal-rate coding suffers MSE = ${wf.eqTotalMse.toFixed(3)}.`
+                    : preset.verdictDetail}
                 </span>
                 {prediction !== null && (
                   <span style={{ color: predictionMatched ? 'var(--ok)' : 'var(--danger)', fontWeight: 700 }}>

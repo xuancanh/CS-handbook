@@ -10,6 +10,70 @@ import {
 } from '@/primitives';
 import { AmortizedPotentialLab } from './labs/AmortizedPotentialLab';
 
+function FourPushCoinBankSvg() {
+  const pushes = [
+    { op: 'push(A)', cap: 'cap 0->1', actual: 1, fee: 3, bank: 2, tone: 'accent' as const, detail: 'alloc+A' },
+    { op: 'push(B)', cap: 'cap 1->2', actual: 2, fee: 3, bank: 3, tone: 'warn' as const, detail: 'copy A+B' },
+    { op: 'push(C)', cap: 'cap 2->4', actual: 3, fee: 3, bank: 3, tone: 'warn' as const, detail: 'copy 2+C' },
+    { op: 'push(D)', cap: 'cap 4', actual: 1, fee: 3, bank: 5, tone: 'ok' as const, detail: 'fits slot' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 208"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Four dynamic array pushes paying a steady amortized fee of 3 coins each, comparing actual costs 1, 2, 3, 1 against a rising piggy-bank balance 2, 3, 3, 5"
+    >
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="192"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Prepaid Fee Analogy: Charge c_hat = 3 Coins Per push() to Absorb Rare Copy Spikes
+      </text>
+
+      {pushes.map((p, idx) => {
+        const x = 24 + idx * 201;
+        const color = `var(--${p.tone})`;
+        const soft = `var(--${p.tone}-soft)`;
+        const border = `var(--${p.tone}-border)`;
+        return (
+          <g key={p.op}>
+            <rect x={x} y={48} width="189" height="114" rx="8" fill={soft} stroke={border} strokeWidth="1.5" />
+            <text x={x + 14} y={69} fontSize="11.2" fontWeight="700" fill={color}>
+              {p.op}
+            </text>
+            <text x={x + 14} y={84} fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              {p.cap} · {p.detail}
+            </text>
+            <text x={x + 14} y={103} fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              actual c_i = {p.actual} write{p.actual === 1 ? '' : 's'}
+            </text>
+            <text x={x + 14} y={120} fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              fee c_hat  = {p.fee} coins
+            </text>
+            <rect x={x + 12} y={131} width="165" height="22" rx="4" fill="var(--bg-elevated)" stroke={border} />
+            <text x={x + 94} y={146} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={color}>
+              bank balance = {p.bank}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x="420" y="185" textAnchor="middle" fontSize="10.2" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Total actual = 1+2+3+1 = 7 writes  |  Total charged = 4 x 3 = 12 coins  |  Leftover credit = 5 (&gt;= 0 always!)
+      </text>
+    </svg>
+  );
+}
+
 function ThreeAmortizedMethodsSvg() {
   const cols = [
     {
@@ -71,7 +135,7 @@ function ThreeAmortizedMethodsSvg() {
               {col.title}
             </text>
             <rect x="12" y="31" width="230" height="22" rx="4" fill="var(--bg-elevated)" stroke={border} />
-            <text x="127" y="46" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={color}>
+            <text x="127" y="46" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill={color}>
               {col.formula}
             </text>
             <text x="14" y="72" fontSize="10" fill="var(--text-secondary)">
@@ -89,6 +153,100 @@ function ThreeAmortizedMethodsSvg() {
 
       <text x="420" y="185" textAnchor="middle" fontSize="10.4" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Telescoping Invariant: Sum(c_hat_i) = Sum(c_i) + Phi_m - Phi_0  =&gt;  Phi_m &gt;= Phi_0 guarantees Sum(c_i) &lt;= Sum(c_hat_i)
+      </text>
+    </svg>
+  );
+}
+
+function DsuFourNodePrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 208"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Four-node Disjoint-Set Union walkthrough showing union(0,1) and union(2,3), merging into one tree with parent [0,0,0,2], and find(3) compressing node 3 directly to root 0"
+    >
+      <defs>
+        <marker id="algo01-pr-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="algo01-pr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="192"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        4-Node Example: Are Two Servers in the Same Connected Group?
+      </text>
+
+      {/* Panel 1: Two separate pairs */}
+      <rect x="24" y="46" width="250" height="136" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.4" />
+      <text x="38" y="66" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        1. union(0,1) &amp; union(2,3)
+      </text>
+      <circle cx="88" cy="96" r="15" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="88" y="100" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">0</text>
+      <line x1="88" y1="127" x2="88" y2="112" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#algo01-pr-arr)" />
+      <circle cx="88" cy="142" r="15" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="88" y="146" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">1</text>
+
+      <circle cx="204" cy="96" r="15" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="204" y="100" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">2</text>
+      <line x1="204" y1="127" x2="204" y2="112" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#algo01-pr-arr)" />
+      <circle cx="204" cy="142" r="15" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="204" y="146" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">3</text>
+      <text x="149" y="174" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        parent = [0, 0, 2, 2]
+      </text>
+
+      {/* Panel 2: Merge roots */}
+      <rect x="295" y="46" width="250" height="136" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.4" />
+      <text x="309" y="66" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+        2. union(1,2): attach root 2 to 0
+      </text>
+      <circle cx="420" cy="86" r="13" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="420" y="90" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">0</text>
+      <line x1="375" y1="112" x2="407" y2="93" stroke="var(--purple)" strokeWidth="1.6" markerEnd="url(#algo01-pr-arr)" />
+      <circle cx="364" cy="118" r="12" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.4" />
+      <text x="364" y="122" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">1</text>
+      <line x1="465" y1="112" x2="433" y2="93" stroke="var(--purple)" strokeWidth="1.6" markerEnd="url(#algo01-pr-arr)" />
+      <circle cx="476" cy="118" r="12" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.4" />
+      <text x="476" y="122" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">2</text>
+      <line x1="476" y1="142" x2="476" y2="132" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#algo01-pr-arr)" />
+      <circle cx="476" cy="154" r="11" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="476" y="158" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">3</text>
+      <text x="420" y="177" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        parent = [0, 0, 0, 2]
+      </text>
+
+      {/* Panel 3: Path compress on find(3) */}
+      <rect x="566" y="46" width="250" height="136" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.4" />
+      <text x="580" y="66" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        3. find(3): flatten 3 -&gt; root 0
+      </text>
+      <circle cx="691" cy="94" r="15" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="691" y="98" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">0</text>
+      {[626, 691, 756].map((cx, i) => (
+        <g key={`flat-p-${i}`}>
+          <line x1={cx} y1="128" x2={691 + (i - 1) * 10} y2="109" stroke="var(--ok)" strokeWidth="1.6" markerEnd="url(#algo01-pr-ok)" />
+          <circle cx={cx} cy="142" r="14" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+          <text x={cx} y="146" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {i + 1}
+          </text>
+        </g>
+      ))}
+      <text x="691" y="174" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+        parent = [0, 0, 0, 0]
       </text>
     </svg>
   );
@@ -155,28 +313,28 @@ function UnionFindForestSvg() {
       </text>
 
       {/* Root at top */}
-      <rect x="590" y="82" width="64" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="622" y="102" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="578" y="82" width="84" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="620" y="102" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         root 0
       </text>
 
       {/* 3 flattened children */}
       {[1, 2, 3].map((child, idx) => {
-        const cx = 486 + idx * 136;
+        const cx = 492 + idx * 128;
         const cy = 148;
         return (
           <g key={`good-${child}`}>
             <line
               x1={cx}
               y1={cy - 16}
-              x2={622 + (idx - 1) * 16}
+              x2={620 + (idx - 1) * 18}
               y2={114}
               stroke="var(--ok)"
               strokeWidth="1.8"
               markerEnd="url(#algo01-uf-ok)"
             />
-            <rect x={cx - 32} y={cy - 16} width="64" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-            <text x={cx} y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <rect x={cx - 42} y={cy - 16} width="84" height="32" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+            <text x={cx} y={cy + 4} textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               node {child}
             </text>
           </g>
@@ -222,8 +380,8 @@ function TailLatencyVsDeamortizedSvg() {
       <text x="230" y="92" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         O(n) pause stalls 1 lucky request!
       </text>
-      <text x="217" y="178" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Mean latency low, but p99/p99.9 spikes break tight latency targets
+      <text x="217" y="178" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Low mean, but p99/p99.9 spikes break SLOs
       </text>
 
       {/* Right: Incremental De-amortization */}
@@ -246,7 +404,7 @@ function TailLatencyVsDeamortizedSvg() {
       <text x="623" y="114" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Migrate k = 1..2 buckets per lookup/insert
       </text>
-      <text x="623" y="178" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="623" y="178" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Old + New table coexist until empty =&gt; bounded O(1)
       </text>
     </svg>
@@ -277,6 +435,79 @@ export const amortizedPotentialAndDsuTopic: Topic = {
         'Golden Ratio Growth',
       ],
       slides: [
+        {
+          id: 'amortized-intuition-primer',
+          title: 'Plain-English Primer: Paying in Advance Like a Prepaid Card',
+          subtitle: 'Actual cost c_i, amortized cost c_hat_i, and stored potential Phi using 4 array pushes',
+          tag: 'Mechanism · Vocabulary On-Ramp',
+          fragments: 3,
+          takeaway:
+            'Overcharging every cheap operation by a tiny fixed amount fills a virtual savings account that pays for rare expensive resizes without ever going negative.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <FourPushCoinBankSvg />
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Actual Cost (c_i)</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      What operation <MathFormula tex="i" /> truly does on the CPU—here, writing <code>1</code> slot on
+                      a normal push, or copying old elements plus writing the new one during a resize (
+                      <code>1, 2, 3, 1</code>).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      2. Amortized Cost (c_hat_i)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      The steady &ldquo;billing price&rdquo; <MathFormula tex="\hat{c}_i" /> we charge each operation
+                      in our proof (here, <code>3</code> coins). It smooths jagged spikes into one predictable ceiling.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Potential / Credit Balance (Phi)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Leftover prepaid coins sitting in the bank, written <MathFormula tex="\Phi_i" /> (pronounced{' '}
+                      <em>&ldquo;phi&rdquo;</em>). As long as the bank balance never dips below its starting value,
+                      total real work never exceeds total billed fees.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Imagine buying a prepaid coffee card that charges a flat $3 per cup even if every fifth visit requires
+                buying a reusable mug. Amortized analysis works the exact same way on a dynamic array (a growable list
+                that doubles its backing memory whenever it runs out of room). Most appends are cheap, while a few copy
+                existing items to a bigger buffer.
+              </p>
+              <p>
+                Follow the four cards above from left to right. The real CPU work—the <strong>actual cost</strong>{' '}
+                <MathFormula tex="c_i" />—bounces between <code>1</code>, <code>2</code>, <code>3</code>, and{' '}
+                <code>1</code>, totaling <code>7</code> writes. Suppose we instead bill every push a steady{' '}
+                <strong>amortized cost</strong> of <MathFormula tex="\hat{c}_i = 3" /> coins. On <code>push(A)</code>,
+                one coin pays for writing <code>A</code> and two go into our savings jar. On <code>push(B)</code> and{' '}
+                <code>push(C)</code>, the resizes stay completely paid for without borrowing. On <code>push(D)</code>,
+                the balance jumps up to <code>5</code> coins—ready to cover the big <code>4 → 8</code> doubling next!
+              </p>
+              <p>
+                That savings jar is what theorists call the <strong>potential</strong> <MathFormula tex="\Phi_i" />. Next,
+                let us formalize this intuition into the three equivalent methods introduced by Robert Tarjan (1985).
+              </p>
+            </>
+          ),
+          terms: ['Aggregate Method', 'Accounting Method', 'Potential Method'],
+        },
         {
           id: 'three-amortized-methods',
           title: 'Aggregate, Accounting & Potential Methods (Phi_i)',
@@ -329,18 +560,28 @@ export const amortizedPotentialAndDsuTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did Robert Tarjan (1985) formalize the <strong>Potential Method</strong>? Because on tree and graph
-                structures (like Splay Trees, Fibonacci Heaps, and Disjoint-Set Union), tracking local coins on
-                individual objects becomes messy when pointers rewire globally—whereas a single scalar potential{' '}
-                <MathFormula tex="\Phi(D_i)" /> cleanly telescopes across all <MathFormula tex="m" /> steps:
+                All three columns above prove the exact same inequality—total real work never exceeds total amortized
+                charges—they just organize the bookkeeping differently. <strong>Aggregate</strong> adds everything up at
+                once and divides by <MathFormula tex="m" />, which is effortless for uniform workloads like a binary
+                counter. <strong>Accounting</strong> attaches prepaid coins directly to individual array slots or items,
+                making the intuition visible on simple structures.
+              </p>
+              <p>
+                Why did Robert Tarjan (1985) formalize the <strong>Potential Method</strong>? On complex trees and
+                graphs (such as Disjoint-Set Union in Section 2.2.2), tracking coins on individual objects gets messy
+                whenever pointers rewire globally. Assigning one single number <MathFormula tex="\Phi(D_i)" /> to the
+                entire data-structure state <MathFormula tex="D_i" /> lets adjacent terms cancel in a{' '}
+                <em>telescoping sum</em>—every <MathFormula tex="+\Phi_i" /> cancels with the next step&rsquo;s{' '}
+                <MathFormula tex="-\Phi_i" />, leaving only the final minus initial potential:
               </p>
               <MathFormula
                 tex="\sum_{i=1}^{m} \hat{c}_i = \sum_{i=1}^{m} \bigl(c_i + \Phi_i - \Phi_{i-1}\bigr) = \Bigl(\sum_{i=1}^{m} c_i\Bigr) + \Phi_m - \Phi_0."
                 display
               />
               <p>
-                As long as <MathFormula tex="\Phi_m \ge \Phi_0" /> holds for every reachable state,{' '}
-                <MathFormula tex="\sum c_i \le \sum \hat{c}_i" /> is airtight.
+                As long as <MathFormula tex="\Phi_m \ge \Phi_0" /> always holds, dropping{' '}
+                <MathFormula tex="\Phi_m - \Phi_0" /> proves <MathFormula tex="\sum c_i \le \sum \hat{c}_i" />. Let us
+                watch this formula in action on a dynamic array that both grows and shrinks.
               </p>
             </>
           ),
@@ -435,23 +676,25 @@ export const amortizedPotentialAndDsuTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <MathFormula tex="\Phi_i = |2s_i - c_i|" /> is so clean when supporting both{' '}
-                <code>push()</code> and <code>pop()</code>:
+                Real dynamic arrays also support <code>pop()</code> so memory can shrink after a burst of deletions. The
+                potential <MathFormula tex="\Phi_i = |2s_i - c_i|" /> handles both directions symmetrically using a
+                V-shape centered at half capacity (<MathFormula tex="s_i = c_i / 2" />), where potential equals zero.
+                Because of the absolute value bars, <MathFormula tex="\Phi_i \ge 0 = \Phi_0" /> always holds.
               </p>
-              <ul>
-                <li>
-                  Above half capacity (<MathFormula tex="s_i \ge c_i / 2" />), <MathFormula tex="\Phi_i = 2s_i - c_i" />{' '}
-                  climbs toward <MathFormula tex="c_i" /> as the array fills, reaching <MathFormula tex="c_i" /> right
-                  before doubling.
-                </li>
-                <li>
-                  Below half capacity (<MathFormula tex="s_i &lt; c_i / 2" />), <MathFormula tex="\Phi_i = c_i - 2s_i" />{' '}
-                  climbs toward <MathFormula tex="c_i / 2" /> as the array empties, reaching <MathFormula tex="c_i / 2" />{' '}
-                  right at <MathFormula tex="s_i = c_i / 4" />—which pays for copying all <MathFormula tex="c_i / 4" />{' '}
-                  remaining elements into a <MathFormula tex="c_i / 2" /> buffer and leaves{' '}
-                  <MathFormula tex="\Phi_{after} = |2(c_i/4) - c_i/2| = 0" />!
-                </li>
-              </ul>
+              <p>
+                Walk through the trace steps. Above half capacity, every push lifts <MathFormula tex="\Phi" /> toward{' '}
+                <MathFormula tex="c_i" /> so it peaks right before doubling—look at <code>push(E)</code>, where{' '}
+                <MathFormula tex="\Phi" /> falls from <code>4</code> to <code>2</code> to pay down the <code>5</code>{' '}
+                writes so <MathFormula tex="\hat{c} = 5 + (2 - 4) = 3" />. Below half capacity, every pop raises{' '}
+                <MathFormula tex="\Phi = c_i - 2s_i" /> instead. Waiting until <MathFormula tex="s_i = c_i / 4" /> lets{' '}
+                <MathFormula tex="\Phi" /> recharge to <MathFormula tex="c_i / 2" />, paying for copying all remaining
+                items into the halved buffer and resetting <MathFormula tex="\Phi" /> cleanly back to zero.
+              </p>
+              <p>
+                Notice a practical engineering follow-up: we doubled capacity by <MathFormula tex="2\times" />, but C++
+                libraries disagree on whether to grow by <MathFormula tex="2\times" /> or <MathFormula tex="1.5\times" />.
+                Let us derive why the golden ratio sits right between them.
+              </p>
             </>
           ),
           terms: ['Shrink Thrashing'],
@@ -494,17 +737,27 @@ export const amortizedPotentialAndDsuTopic: Topic = {
           notes: (
             <>
               <p>
-                Real memory allocators (<code>jemalloc</code>, <code>tcmalloc</code>, <code>glibc ptmalloc</code>)
-                place adjacent freed blocks back onto free lists. With <MathFormula tex="2\times" /> growth (used by
-                GCC <code>libstdc++</code> <code>std::vector</code> and Rust <code>Vec</code>), the new buffer is
-                strictly larger than the sum of all prior buffers combined, preventing immediate address reuse in
-                arena/bump scenarios.
+                Every constant growth factor <MathFormula tex="r &gt; 1" /> keeps amortized <code>push()</code> at{' '}
+                <MathFormula tex="O(1)" />, so choosing between <MathFormula tex="2\times" /> and{' '}
+                <MathFormula tex="1.5\times" /> comes down to how real memory allocators (<code>jemalloc</code>,{' '}
+                <code>tcmalloc</code>, <code>glibc ptmalloc</code>) recycle freed chunks. When an array moves to a
+                bigger buffer, its old chunks sit next to each other and can be <em>coalesced</em> (merged) back into a
+                single larger free hole.
+              </p>
+              <p>
+                Recall the finite geometric series identity{' '}
+                <MathFormula tex="\sum_{j=0}^{k-1} r^j = (r^k - 1)/(r - 1)" />. For <MathFormula tex="r = 2" />, Step 2
+                shows that even merging <em>every</em> earlier chunk produces <MathFormula tex="2^k - 1" />, always one
+                byte short of the next request <MathFormula tex="2^k" />! Stepping down below the golden ratio{' '}
+                <MathFormula tex="\varphi \approx 1.618" />—solving <MathFormula tex="r^2 - r - 1 &lt; 0" />—reverses
+                the inequality so prior freed holes eventually fit the next growth step.
               </p>
               <Callout kind="production" title="2x vs. 1.5x Engineering Trade-Off">
-                <MathFormula tex="2\times" /> minimizes copy count (<MathFormula tex="\approx 2n" /> total copies vs.{' '}
-                <MathFormula tex="\approx 3n" /> for <MathFormula tex="1.5\times" />) and keeps capacity power-of-two
-                aligned; <MathFormula tex="1.5\times" /> caps wasted slack at 33% instead of 50% and enables coalesced
-                buffer reuse below <MathFormula tex="\varphi \approx 1.618" />.
+                <MathFormula tex="2\times" /> (GCC <code>libstdc++</code>, Rust <code>Vec</code>) minimizes total
+                element copies (<MathFormula tex="\approx 2n" /> vs. <MathFormula tex="\approx 3n" /> for{' '}
+                <MathFormula tex="1.5\times" />) and aligns nicely to powers of two. <MathFormula tex="1.5\times" />{' '}
+                (<code>folly::fbvector</code>, MSVC <code>std::vector</code>) caps wasted slack at 33% instead of 50%
+                and allows coalesced buffer reuse below <MathFormula tex="\varphi \approx 1.618" />.
               </Callout>
             </>
           ),
@@ -548,13 +801,12 @@ export const amortizedPotentialAndDsuTopic: Topic = {
             />
           ),
           notes: (
-            <>
-              <p>
-                Option D states a common misconception: amortized <MathFormula tex="O(1)" /> is a <em>worst-case</em>{' '}
-                adversarial guarantee over sequences, not a probabilistic average-case assumption—when the shrink
-                threshold is fixed to <MathFormula tex="s \le c/4" />!
-              </p>
-            </>
+            <p>
+              Trace the very first pair of operations starting from <code>s = 8, c = 8</code>: after one{' '}
+              <code>push()</code>, what are <code>s</code>, <code>c</code>, and <MathFormula tex="\Phi = |2s - c|" />?
+              Now perform one <code>pop()</code> right away and ask whether any stored credit is available to pay for
+              copying all remaining elements.
+            </p>
           ),
         },
       ],
@@ -574,6 +826,81 @@ export const amortizedPotentialAndDsuTopic: Topic = {
         'Inverse Ackermann Function',
       ],
       slides: [
+        {
+          id: 'dsu-vocabulary-primer',
+          title: 'Plain-English Primer: Disjoint-Set Union in 4 Nodes',
+          subtitle: 'Tracking connected groups with parent pointers, roots, rank, and path compression',
+          tag: 'Internals · Vocabulary On-Ramp',
+          fragments: 3,
+          takeaway:
+            'Disjoint-Set Union represents each group as a small upside-down tree pointing toward one leader node called the root, answering “same group?” in near-constant time.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <DsuFourNodePrimerSvg />
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Parent Pointer &amp; Root</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Every node stores one array slot <code>parent[x]</code> pointing toward its group leader. A node
+                      pointing to itself (<code>parent[r] == r</code>) is the <strong>root</strong> (representative).
+                      Two items share a group iff <code>find(a) == find(b)</code>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      2. Rank (Height Upper Bound)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      When merging two groups, we hang the shorter tree under the taller root. <strong>Rank</strong> is
+                      an upper bound on tree height (bumped by 1 only when two equal-rank trees merge)—keeping trees
+                      wide and shallow rather than tall chains.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Path Compression &amp; alpha(n)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Whenever <code>find(x)</code> walks up to root <code>r</code>, it rewires every visited node to
+                      point straight to <code>r</code>. Combined with rank, average cost shrinks to{' '}
+                      <MathFormula tex="O(\alpha(n))" />—the <strong>inverse Ackermann</strong> function, which stays{' '}
+                      <MathFormula tex="\le 4" /> for all real-world datasets!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose servers keep joining a cluster and you constantly ask two questions: <em>merge server A&rsquo;s
+                group with server B&rsquo;s group</em> (<code>union</code>), and <em>are A and B already in the same
+                group?</em> (<code>find</code>). A <strong>Disjoint-Set Union</strong> (often called Union–Find) solves
+                both using nothing more than an integer array <code>parent[]</code>.
+              </p>
+              <p>
+                Walk through the three panels for four servers <code>0, 1, 2, 3</code>. In Panel 1, <code>0</code> leads
+                <code>{`{0, 1}`}</code> and <code>2</code> leads <code>{`{2, 3}`}</code>, so{' '}
+                <code>parent = [0, 0, 2, 2]</code>. In Panel 2, <code>union(1, 2)</code> finds both roots and attaches
+                root <code>2</code> underneath root <code>0</code>. Notice node <code>3</code> now sits two hops away
+                from root <code>0</code>. In Panel 3, calling <code>find(3)</code> discovers root <code>0</code> and
+                rewires <code>parent[3] = 0</code> on the way out—<strong>path compression</strong>—so future queries jump
+                straight to the root in one hop.
+              </p>
+              <p>
+                Next, let us see why pairing path compression with <strong>union-by-rank</strong> crushes naive linked
+                chains down to <MathFormula tex="O(\alpha(n))" /> amortized time.
+              </p>
+            </>
+          ),
+          terms: ['Disjoint-Set Union (DSU)', 'Union-by-Rank', 'Path Compression'],
+        },
         {
           id: 'dsu-rank-and-path-compression',
           title: 'Disjoint-Set Union (DSU): Union-by-Rank & Path Compression',
@@ -614,14 +941,25 @@ export const amortizedPotentialAndDsuTopic: Topic = {
           notes: (
             <>
               <p>
-                Disjoint-Set Union (also called Union–Find) powers Kruskal’s Minimum Spanning Tree, dynamic connected
-                components, equivalence-class unification in Hindley–Milner type inference, and compiler alias analysis.
+                Disjoint-Set Union is a silent workhorse behind Kruskal&rsquo;s Minimum Spanning Tree, dynamic connected
+                components, Hindley–Milner type unification in functional compilers, and alias analysis in optimizers.
+                Compare Panel A and Panel B above to see why heuristic choice matters enormously. If you attach roots
+                arbitrarily, an adversarial sequence like <code>union(0,1), union(1,2), ...</code> stretches the tree into
+                a linked list of depth <MathFormula tex="n - 1" />, turning every <code>find()</code> into an{' '}
+                <MathFormula tex="O(n)" /> scan.
               </p>
               <p>
-                Why keep both heuristics? With Union-by-Rank alone, repeated <code>find()</code> calls on a leaf still
-                cost <MathFormula tex="\Theta(\log n)" /> each. With Path Compression alone (linking arbitrarily), an
-                adversary can still force <MathFormula tex="\Theta(m \log_{1+m/n} n)" /> total work. Combining both
-                drops amortized cost to <MathFormula tex="O(\alpha(n))" />!
+                Why keep <em>both</em> heuristics instead of just one? With Union-by-Rank alone, tree height never
+                exceeds <MathFormula tex="\lfloor \log_2 n \rfloor" /> (because doubling requires merging two trees of
+                equal size, giving at least <MathFormula tex="2^r" /> nodes at rank <MathFormula tex="r" />), yet
+                repeated queries on a deep leaf still walk <MathFormula tex="\Theta(\log n)" /> hops every single time.
+                With Path Compression alone, clever unions can still force{' '}
+                <MathFormula tex="\Theta(m \log_{1+m/n} n)" /> total work. Putting both together flattens trees faster
+                than unions can deepen them, dropping amortized cost to <MathFormula tex="O(\alpha(n))" />.
+              </p>
+              <p>
+                Let us inspect how production C code writes both heuristics cleanly with zero recursion and tiny memory
+                footprint.
               </p>
             </>
           ),
@@ -704,20 +1042,26 @@ bool dsu_union(Dsu *d, int a, int b) {
           notes: (
             <>
               <p>
-                In performance-critical Rust/C++ graph engines, two micro-optimizations matter:
+                Textbook DSU snippets usually write <code>find()</code> recursively in two lines, which is easy to read
+                but wastes function-call overhead on tight inner loops. The iterative version above splits lookup into two
+                flat <code>while</code> loops: Pass 1 climbs to the root, and Pass 2 rewrites every visited{' '}
+                <code>parent[x]</code> straight to that root. Because <code>rank</code> can never exceed{' '}
+                <MathFormula tex="\lfloor \log_2 n \rfloor \le 64" /> even on a 64-bit address space, a single unsigned
+                byte (<code>uint8_t</code>) per node is vastly more than enough.
               </p>
-              <ul>
-                <li>
-                  <strong>Single-Array Negative Size/Rank:</strong> Store <code>parent[root] = -size</code> (or{' '}
-                  <code>-rank - 1</code>) and <code>parent[child] &gt;= 0</code> to halve cache-line footprint and keep
-                  both root flag and size in one <code>int32_t</code> load.
-                </li>
-                <li>
-                  <strong>Path Halving / Splitting:</strong> Tarjan &amp; van Leeuwen (1984) proved single-pass path
-                  halving (<code>p[x] = p[p[x]]; x = p[x];</code>) achieves the exact same{' '}
-                  <MathFormula tex="O(\alpha(n))" /> bound with one traversal instead of two!
-                </li>
-              </ul>
+              <p>
+                In cache-sensitive Rust or C++ graph engines, two small refinements shave even more cycles. First, you
+                can eliminate the separate <code>rank</code> array altogether by storing a negative subtree size inside
+                each root (<code>parent[root] = -size</code>) while non-roots stay non-negative; that cuts memory reads
+                in half so more nodes fit inside each CPU <em>cache line</em> (the 64-byte chunk fetched from RAM at
+                once). Second, <strong>path halving</strong>—pointing each node to its grandparent via{' '}
+                <code>p[x] = p[p[x]]; x = p[x];</code>—finishes in one pass yet Tarjan and van Leeuwen (1984) proved it
+                retains the exact same <MathFormula tex="O(\alpha(n))" /> amortized bound.
+              </p>
+              <p>
+                Next, let us demystify where that astonishing <MathFormula tex="\alpha(n)" /> function actually comes
+                from.
+              </p>
             </>
           ),
         },
@@ -735,13 +1079,13 @@ bool dsu_union(Dsu *d, int a, int b) {
               steps={[
                 {
                   label: 'Ackermann Function A_k(j) Tower',
-                  tex: 'A_0(j) = j + 1, \\quad A_{k}(j) = A_{k-1}^{(j+1)}(j) \\implies A_1(j)=2j+1,\\; A_2(j) \\ge 2^j,\\; A_3(1) \\ge 2^{2^{2^{2}}}',
-                  note: 'Each level k iterates level k-1 (j+1) times: A_1 doubles, A_2 exponentiates, A_3 tetrates, A_4(1) = 2^2^...^2 (65,536 twos)!',
+                  tex: 'A_0(j) = j + 1, \\quad A_{k}(j) = A_{k-1}^{(j+1)}(j) \\implies A_1(j)=2j+1,\\; A_2(j)=2^{j+1}(j+1)-1',
+                  note: 'Each level k applies level k-1 repeatedly (j+1 times): A_1(1)=3, A_2(1)=7, A_3(1)=A_2(7)=2047, and A_4(1)=A_3(2047) >> 10^80!',
                 },
                 {
                   label: 'Inverse Ackermann Function alpha(n)',
-                  tex: '\\alpha(n) = \\min\\{k \\ge 1 : A_k(1) \\ge n\\} \\implies \\alpha(n) \\le 4 \\text{ for all } n \\le 2^{65536^{\\cdot^{\\cdot}}}',
-                  note: 'For every dataset smaller than the number of atoms in the observable universe (~10^80), alpha(n) <= 4.',
+                  tex: '\\alpha(n) = \\min\\{k \\ge 1 : A_k(1) \\ge n\\} \\implies \\alpha(n) \\le 4 \\text{ for all } n \\le A_4(1)',
+                  note: 'Because A_4(1) dwarfs the number of atoms in the observable universe (~10^80), alpha(n) never exceeds 4 on any physical machine.',
                 },
                 {
                   label: 'Level Potential: Tiering Nodes by Rank Jump',
@@ -759,10 +1103,26 @@ bool dsu_union(Dsu *d, int a, int b) {
           notes: (
             <>
               <p>
-                Notice a subtle theoretical gem: Union–Find is famously <strong>not</strong> <MathFormula tex="O(1)" />{' '}
-                amortized! Tarjan (1975) proved an <MathFormula tex="\Omega(m \cdot \alpha(m, n))" /> lower bound in the
-                cell-probe / pointer-separation model—yet because <MathFormula tex="\alpha(n) \le 4" /> for all physical
-                inputs, it behaves like <MathFormula tex="O(1)" /> in practice.
+                Do not let the notation intimidate you—the <strong>Ackermann function</strong>{' '}
+                <MathFormula tex="A_k(j)" /> is simply a ladder of faster-and-faster growth rules. Level 0 adds one; level
+                1 repeatedly adds one to double (<MathFormula tex="A_1(1) = 3" />); level 2 repeatedly doubles (
+                <MathFormula tex="A_2(1) = 7" />, <MathFormula tex="A_2(7) = 2047" />); level 3 repeatedly applies level
+                2 (<MathFormula tex="A_3(1) = 2047" />); and level 4 jumps past <MathFormula tex="A_3(2047)" />, a
+                number so astronomically huge that even writing it in scientific notation is hopeless.
+              </p>
+              <p>
+                The <strong>inverse Ackermann</strong> function <MathFormula tex="\alpha(n)" /> flips that question
+                around: <em>how many rungs up the ladder do you have to climb to pass <MathFormula tex="n" />?</em> For
+                every dataset smaller than the observable universe, four rungs are plenty. During a <code>find()</code>{' '}
+                walk, Step 3 groups nodes by how huge the rank gap is between a node and its parent. Most hops along a
+                long path permanently upgrade a node into a strictly steeper gap tier when compressed—so only a handful
+                of nodes per query (at most <MathFormula tex="O(\alpha(n))" />) fail to pay for themselves via potential.
+              </p>
+              <p>
+                One delightful theoretical footnote: Union–Find is famously <em>not</em> strictly{' '}
+                <MathFormula tex="O(1)" /> amortized! Tarjan proved a matching lower bound of{' '}
+                <MathFormula tex="\Omega(m \cdot \alpha(m, n))" />. Practically, of course, <MathFormula tex="\le 4" />{' '}
+                feels indistinguishable from constant time.
               </p>
             </>
           ),
@@ -820,12 +1180,11 @@ bool dsu_union(Dsu *d, int a, int b) {
             />
           ),
           notes: (
-            <>
-              <p>
-                Notice why Option A fails: updating exact heights after path compression could require scanning all
-                sibling subtrees under <code>r</code>, destroying the <MathFormula tex="O(\alpha(n))" /> bound.
-              </p>
-            </>
+            <p>
+              Think carefully about cost before answering: if <code>r</code> has thousands of other sibling branches
+              that <code>find(u)</code> never visited, how expensive would it be to know the tree&rsquo;s exact new
+              height? Remember also whether <code>rank</code> represents exact height or an upper bound.
+            </p>
           ),
         },
       ],
@@ -886,11 +1245,24 @@ bool dsu_union(Dsu *d, int a, int b) {
           notes: (
             <>
               <p>
-                Amortized <MathFormula tex="O(1)" /> optimizes <em>total throughput</em> over a batch, whereas modern
-                low-latency services (in-memory caches, trading engines, kernel networking) optimize{' '}
-                <strong>tail latency</strong> (p99 / p99.9). Understanding both sides lets you choose when an amortized
-                dynamic array is ideal (offline batch pipelines, graph algorithms) versus when de-amortization or pre-sizing is
-                mandatory.
+                Look at the sharp contrast between average speed and user experience in Panel A above.{' '}
+                <strong>Tail latency</strong>—metrics like <code>p99</code> or <code>p99.9</code>—measures the slowest 1%
+                or 0.1% of requests. When an amortized <MathFormula tex="O(1)" /> hash table hits capacity and stops
+                everything to rehash millions of entries in one shot, average latency barely budges, yet the unlucky
+                request that triggered the resize stalls for hundreds of milliseconds and breaks your service-level
+                objective (SLO).
+              </p>
+              <p>
+                Panel B shows the classic fix called <strong>de-amortization</strong>, pioneered formally by Mark
+                Overmars (1983) and used in production inside Redis&rsquo;s <code>dict</code> table. Keep both the old and
+                new tables alive side by side, and migrate a tiny constant slice (say, one or two buckets) on every
+                normal lookup or insert until the old table drains dry. Alternatively, reserve capacity upfront or use{' '}
+                <strong>Read-Copy-Update (RCU)</strong>—a lock-free technique where a background writer builds the new
+                table off to the side and swaps a single pointer once ready so readers never pause.
+              </p>
+              <p>
+                With that production bridge in place, test your intuition directly inside our interactive Potential &amp;
+                DSU Lab next.
               </p>
             </>
           ),
@@ -913,30 +1285,14 @@ bool dsu_union(Dsu *d, int a, int b) {
             'Stored potential Phi absorbs O(n) resizes and deep DSU path walks only when structural invariants (s <= c/4 shrink, union-by-rank + compression) hold.',
           visual: <AmortizedPotentialLab />,
           notes: (
-            <>
-              <p>
-                Step through all four scenarios starting at Step 0 (Predict first, then advance):
-              </p>
-              <ol>
-                <li>
-                  <strong>Array 2x Doubling:</strong> Watch <MathFormula tex="\Phi = 2s - c = 4" /> drop by{' '}
-                  <MathFormula tex="-2" /> during the 4→8 copy so <MathFormula tex="\hat{c} = 5 - 2 = 3" />.
-                </li>
-                <li>
-                  <strong>Shrink-at-1/2 Thrashing:</strong> See why triggering shrink immediately at{' '}
-                  <MathFormula tex="s = c/2" /> leaves <MathFormula tex="\Phi = 0" /> and explodes to{' '}
-                  <MathFormula tex="\Theta(n)" /> per op.
-                </li>
-                <li>
-                  <strong>DSU Rank Only:</strong> Observe repeated 3-hop walks paying <MathFormula tex="\Theta(\log n)" />{' '}
-                  every time because pointers stay uncompressed.
-                </li>
-                <li>
-                  <strong>DSU Rank + Path Compression:</strong> Watch <code>find(3)</code> spend potential once to
-                  rewire nodes 2 and 3 directly to root 0, dropping future lookups to 1 hop.
-                </li>
-              </ol>
-            </>
+            <p>
+              Work through all four presets from Step 0—pick a prediction <em>before</em> advancing:
+              (1) in <strong>Array 2x Doubling</strong>, watch <MathFormula tex="\Phi" /> drop from <code>4 → 2</code>{' '}
+              during the <code>4 → 8</code> copy so <MathFormula tex="\hat{c} = 3" />;
+              (2) in <strong>Shrink-at-1/2</strong>, observe why popping at <code>c/2</code> thrashes;
+              (3) in <strong>DSU Rank Only</strong>, watch every repeated <code>find(3)</code> replay all 3 hops;
+              (4) enable <strong>Path Compression</strong> to see <code>find(3)</code> collapse future queries to 1 hop.
+            </p>
           ),
         },
         {
@@ -977,13 +1333,11 @@ bool dsu_union(Dsu *d, int a, int b) {
             />
           ),
           notes: (
-            <>
-              <p>
-                With Chapter 2 complete, you now have the full proof toolkit used throughout Chapters 3–12: loop
-                invariants for correctness, Master Theorem and Akra–Bazzi for divide-and-conquer recurrences, and
-                Potential functions (<MathFormula tex="\Phi_i" />) + de-amortization for stateful algorithms.
-              </p>
-            </>
+            <p>
+              Ask yourself what happens to one individual write when a single-threaded table hits capacity and must
+              re-insert all 8 million keys before replying. Once you finish, you hold Chapter 2&rsquo;s full proof
+              toolkit—invariants, recurrences, potential functions, and de-amortization—for the rest of the book.
+            </p>
           ),
         },
       ],

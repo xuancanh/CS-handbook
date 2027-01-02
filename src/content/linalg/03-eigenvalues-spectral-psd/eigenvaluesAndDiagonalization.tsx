@@ -34,8 +34,8 @@ function EigenGeometrySvg() {
       <text x="30" y="32" fontSize="11.8" fontWeight="700" fill="var(--text)">
         A. Invariant Directions: Ax = λx vs. Generic Vectors
       </text>
-      <text x="30" y="48" fontSize="9.8" fill="var(--text-muted)">
-        Most vectors change direction under A; eigenvectors only stretch or flip by λ
+      <text x="30" y="48" fontSize="9.1" fill="var(--text-muted)">
+        Generic vectors turn under A; eigenvectors only stretch or flip by λ
       </text>
 
       {/* Axes */}
@@ -61,7 +61,7 @@ function EigenGeometrySvg() {
         v
       </text>
       <line x1="236" y1="126" x2="366" y2="83" stroke="var(--ok)" strokeWidth="2.8" markerEnd="url(#eig-geo-ok)" />
-      <text x="342" y="114" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="438" y="114" textAnchor="end" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Av = λv (invariant!)
       </text>
 
@@ -75,8 +75,8 @@ function EigenGeometrySvg() {
       <text x="484" y="32" fontSize="11.8" fontWeight="700" fill="var(--purple)">
         B. Spectral Invariants (No Solving Needed!)
       </text>
-      <text x="484" y="48" fontSize="9.8" fill="var(--text-muted)">
-        Sum &amp; product of all n eigenvalues (counted with multiplicity)
+      <text x="484" y="48" fontSize="9.1" fill="var(--text-muted)">
+        Sum &amp; product of all n eigenvalues (w/ multiplicity)
       </text>
 
       <rect x="484" y="64" width="306" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
@@ -96,11 +96,11 @@ function EigenGeometrySvg() {
       </text>
 
       <rect x="484" y="168" width="306" height="38" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="496" y="185" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Shift rule: eig(A + cI) = &#123;λᵢ + c&#125; (same vᵢ!)
+      <text x="637" y="185" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Shift: eig(A+cI) = &#123;λᵢ+c&#125; (same vᵢ!)
       </text>
-      <text x="496" y="199" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Power rule: eig(Aᵏ) = &#123;λᵢᵏ&#125;, eig(A⁻¹) = &#123;1/λᵢ&#125;
+      <text x="637" y="199" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Power: eig(Aᵏ)=&#123;λᵢᵏ&#125;, eig(A⁻¹)=&#123;1/λᵢ&#125;
       </text>
     </svg>
   );
@@ -293,8 +293,12 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how shifting or inverting <MathFormula tex="A" /> acts directly on eigenvalues while preserving
-                every eigenvector:
+                Check the concrete <MathFormula tex="2 \times 2" /> matrix{' '}
+                <MathFormula tex="A = \begin{bmatrix} 4 &amp; 1 \\ 2 &amp; 3 \end{bmatrix}" />: pick{' '}
+                <MathFormula tex="x = [1, 1]^T" /> and multiply:{' '}
+                <MathFormula tex="Ax = [4+1, 2+3]^T = [5, 5]^T = 5[1, 1]^T" />! The vector never turned—it just
+                stretched by <MathFormula tex="\lambda = 5" />. Notice how shifting or inverting <MathFormula tex="A" />{' '}
+                acts directly on eigenvalues while preserving every eigenvector:
               </p>
               <ul>
                 <li>
@@ -310,8 +314,8 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
                 <li>
                   <strong>2×2 Fast Trick:</strong> Any <MathFormula tex="2 \times 2" /> matrix has characteristic
                   polynomial <MathFormula tex="\lambda^2 - \operatorname{tr}(A)\lambda + \det(A) = 0" />, so you can read
-                  off <MathFormula tex="\lambda_1 + \lambda_2 = \operatorname{tr}(A)" /> and{' '}
-                  <MathFormula tex="\lambda_1 \lambda_2 = \det(A)" /> immediately!
+                  off <MathFormula tex="\lambda_1 + \lambda_2 = \operatorname{tr}(A) = 7" /> and{' '}
+                  <MathFormula tex="\lambda_1 \lambda_2 = \det(A) = 10" /> immediately (<MathFormula tex="\lambda = 5, 2" />)!
                 </li>
               </ul>
             </>
@@ -371,9 +375,14 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that subtracting <MathFormula tex="\lambda I" /> changes the <em>diagonal</em> entries only, and
-                solving <MathFormula tex="(A - \lambda_i I)x = 0" /> reuses Chapter 2’s exact Row-Reduced Echelon Form
-                (RREF) nullspace machinery!
+                Walk through the four steps above carefully—every single one reuses machinery you already know from
+                Chapters 1 and 2. Subtracting <MathFormula tex="\lambda I" /> changes only the <em>diagonal</em>{' '}
+                entries of <MathFormula tex="A" />, and once you have a root <MathFormula tex="\lambda_i" />, finding
+                its eigenspace <MathFormula tex="\mathcal{N}(A - \lambda_i I)" /> is literally solving a homogeneous
+                nullspace system by row reduction! Notice that in Step 4, the two eigenvectors{' '}
+                <MathFormula tex="v_1 = [1, 1]^T" /> and <MathFormula tex="v_2 = [1, -2]^T" /> are linearly independent
+                (they point in different directions) yet <em>not</em> perpendicular ({' '}
+                <MathFormula tex="v_1^T v_2 = -1 \neq 0" />) because <MathFormula tex="A" /> is not symmetric.
               </p>
               <Callout kind="pitfall" title="Elimination Does NOT Preserve Eigenvalues!">
                 Row operations (<MathFormula tex="E A" />) preserve the nullspace <MathFormula tex="\mathcal{N}(A)" />{' '}
@@ -466,6 +475,15 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           notes: (
             <>
               <p>
+                Keep the plain-English meaning of both multiplicities clear when reading the two cards above:
+                <strong>algebraic multiplicity</strong> counts how many times a root <MathFormula tex="\lambda" />{' '}
+                repeats in the factored polynomial <MathFormula tex="\det(A - \lambda I)" />, while{' '}
+                <strong>geometric multiplicity</strong> counts how many independent eigenvector directions actually live
+                inside <MathFormula tex="\mathcal{N}(A - \lambda I)" />. Card 1 shows a rotation with no real invariant
+                lines at all; Card 2 shows a shear where <MathFormula tex="\lambda = 2" /> repeats twice algebraically
+                yet leaves only a single invariant line (<MathFormula tex="[1, 0]^T" />).
+              </p>
+              <p>
                 In Section 4.2.1 we will prove the <strong>Spectral Theorem</strong>: when <MathFormula tex="A" /> is{' '}
                 <strong>real symmetric</strong> (<MathFormula tex="A = A^T" />), <em>both</em> failures vanish forever—every
                 eigenvalue is guaranteed real (zero <MathFormula tex="a \pm bi" /> rotations), and{' '}
@@ -532,12 +550,22 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the classic trap in Options C and D: <strong>invertibility</strong> (<MathFormula tex="0 \notin \operatorname{spec}(A)" />)
-                and <strong>diagonalizability</strong> (having <MathFormula tex="n" /> independent eigenvectors) are
-                completely independent properties! The zero matrix <MathFormula tex="0_{n\times n}" /> is diagonalizable
-                yet maximally singular; the shear <MathFormula tex="[[2, 1], [0, 2]]" /> is invertible yet
-                non-diagonalizable.
+                Walk through the two fast spectral invariants to see why <strong>Option B</strong> is uniquely true:
               </p>
+              <ul>
+                <li>
+                  <strong>Sum &amp; Product:</strong> <MathFormula tex="\operatorname{tr}(A) = 4 + (-1) + 0 = 3" />{' '}
+                  (ruling out Option C) and <MathFormula tex="\det(A) = 4(-1)(0) = 0" /> (ruling out Option A—a zero
+                  eigenvalue always makes <MathFormula tex="A" /> singular!).
+                </li>
+                <li>
+                  <strong>Invertible ≠ Diagonalizable:</strong> Option D assumes singular matrices cannot be
+                  diagonalized. False! The zero matrix <MathFormula tex="0_{n\times n}" /> is diagonalizable yet
+                  maximally singular; the shear <MathFormula tex="[[2, 1], [0, 2]]" /> is invertible yet defective
+                  (non-diagonalizable). Because all 3 eigenvalues here are distinct, <MathFormula tex="A" /> definitely
+                  has 3 independent eigenvectors and <em>is</em> diagonalizable!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -599,7 +627,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
                       3. Stability &amp; Spectral Radius ρ(A)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -616,8 +644,18 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle difference between <strong>discrete</strong> stability (<MathFormula tex="x^{(k+1)} = Ax^{(k)}" />)
-                and <strong>continuous</strong> Ordinary Differential Equation (ODE) stability (<MathFormula tex="dx/dt = Ax" />):
+                Follow the three-step pipeline across the diagram above: <MathFormula tex="S^{-1}" /> translates the
+                starting vector <MathFormula tex="x" /> into eigenbasis weights <MathFormula tex="c" />;{' '}
+                <MathFormula tex="\Lambda^k" /> multiplies each independent weight by <MathFormula tex="\lambda_i^k" />{' '}
+                with zero cross-talk; and <MathFormula tex="S" /> translates the answer back to standard coordinates.
+                Two matrices <MathFormula tex="A" /> and <MathFormula tex="B = M^{-1}AM" /> are called{' '}
+                <strong>similar</strong> because they represent the exact same linear map viewed in two different
+                coordinate bases—which is why their eigenvalues must match!
+              </p>
+              <p>
+                Also notice a subtle difference between <strong>discrete</strong> stability (
+                <MathFormula tex="x^{(k+1)} = Ax^{(k)}" />) and <strong>continuous</strong> Ordinary Differential
+                Equation (ODE) stability (<MathFormula tex="dx/dt = Ax" />):
               </p>
               <ul>
                 <li>
@@ -719,11 +757,31 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what happens as <MathFormula tex="k \to \infty" />: because <MathFormula tex="|\lambda_1| = 5 &gt; |\lambda_2| = 2" />,
-                the normalized iterate <MathFormula tex="A^k x^{(0)} / \|A^k x^{(0)}\|_2" /> converges to{' '}
-                <MathFormula tex="v_1 / \|v_1\|_2" /> regardless of the initial vector <MathFormula tex="x^{(0)}" />—as
-                long as <MathFormula tex="c_1 \neq 0" />!
+                Step through all four rows of the trace above so the matrix-power shortcut clicks concretely:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Decompose once):</strong> Check the weights <MathFormula tex="c = S^{-1} x^{(0)} = [2, 1]^T" />{' '}
+                  by adding the two modes right back together:{' '}
+                  <MathFormula tex="2[1, 1]^T + 1[1, -2]^T = [3, 0]^T = x^{(0)}" />.
+                </li>
+                <li>
+                  <strong>Steps 2 &amp; 3 (Scale each mode independently):</strong> Instead of multiplying by{' '}
+                  <MathFormula tex="A" /> repeatedly, we simply multiply Mode 1 by <MathFormula tex="5" /> and Mode 2 by{' '}
+                  <MathFormula tex="2" /> at each step. At <MathFormula tex="k = 1" />,{' '}
+                  <MathFormula tex="[10, 10]^T + [2, -4]^T = [12, 6]^T" /> (which matches direct{' '}
+                  <MathFormula tex="Ax^{(0)}" />!). At <MathFormula tex="k = 2" />, squaring gives{' '}
+                  <MathFormula tex="2 \cdot 25[1, 1]^T + 4[1, -2]^T = [54, 42]^T" />.
+                </li>
+                <li>
+                  <strong>Step 4 (Dominant-mode intuition):</strong> As <MathFormula tex="k \to \infty" />, because{' '}
+                  <MathFormula tex="|\lambda_1| = 5 &gt; |\lambda_2| = 2" />, the ratio{' '}
+                  <MathFormula tex="(2/5)^k \to 0" />. Mode 1 completely takes over, so the normalized direction{' '}
+                  <MathFormula tex="A^k x^{(0)} / \|A^k x^{(0)}\|_2" /> locks onto <MathFormula tex="v_1 / \|v_1\|_2" />{' '}
+                  for any starting vector with <MathFormula tex="c_1 \neq 0" />—that is exactly why Power Iteration
+                  works!
+                </li>
+              </ul>
             </>
           ),
           terms: ['Diagonalization', 'Power Iteration'],
@@ -777,7 +835,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       1. Two Obstructions Against det(A − λI) = 0
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -805,6 +863,15 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Compare the two functions in the code walkthrough above: <code>power_iteration</code> finds just the
+                single largest-magnitude eigenpair using cheap matrix-vector products, while{' '}
+                <code>pure_qr_eigenvalues</code> finds the entire spectrum by repeatedly factoring{' '}
+                <MathFormula tex="A_k = Q_k R_k" /> and swapping the factors to form{' '}
+                <MathFormula tex="A_{k+1} = R_k Q_k = Q_k^T A_k Q_k" />. Because every <MathFormula tex="Q_k" /> is
+                orthogonal (condition number 1), IEEE-754 rounding noise never blows up—unlike expanding{' '}
+                <MathFormula tex="\det(A - \lambda I)" /> into fragile polynomial coefficients!
+              </p>
               <p>
                 In practice, running unshifted <MathFormula tex="QR" /> directly costs <MathFormula tex="O(n^3)" />{' '}
                 <em>per iteration</em>. Production Linear Algebra Package (LAPACK) routines first reduce{' '}
@@ -873,12 +940,28 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           notes: (
             <>
               <p>
-                Good subtlety to note in Option C: while non-normal matrices with <MathFormula tex="\rho(A) &lt; 1" />{' '}
-                can experience <em>transient</em> norm growth for small <MathFormula tex="k" /> (due to ill-conditioned{' '}
-                <MathFormula tex="S" />), asymptotically <MathFormula tex="\lim_{k\to\infty} A^k = 0" /> holds for{' '}
-                <strong>every</strong> square matrix with <MathFormula tex="\rho(A) &lt; 1" /> (Gelfand’s formula:{' '}
-                <MathFormula tex="\lim_{k\to\infty} \|A^k\|^{1/k} = \rho(A)" />)!
+                Double-check all three facts bundled in <strong>Option D</strong>:
               </p>
+              <ul>
+                <li>
+                  <strong>Spectral radius decay:</strong> Even for non-symmetric matrices (which may grow{' '}
+                  <em>transiently</em> due to ill-conditioned <MathFormula tex="S" />),{' '}
+                  <MathFormula tex="\rho(A) = \max_i |\lambda_i| = 0.9 &lt; 1" /> guarantees{' '}
+                  <MathFormula tex="\lim_{k\to\infty} A^k = 0" /> (Gelfand’s formula:{' '}
+                  <MathFormula tex="\|A^k\|^{1/k} \to \rho(A)" />).
+                </li>
+                <li>
+                  <strong>Why QR preserves eigenvalues:</strong> Since <MathFormula tex="A_k = Q_k R_k" />, multiplying
+                  on the left by <MathFormula tex="Q_k^T" /> gives <MathFormula tex="R_k = Q_k^T A_k" />, so{' '}
+                  <MathFormula tex="A_{k+1} = R_k Q_k = Q_k^T A_k Q_k" />—an orthogonal similarity transform with
+                  identical eigenvalues!
+                </li>
+                <li>
+                  <strong>Power iteration ratio:</strong> The dominant eigenvalue is <MathFormula tex="0.9" /> and the
+                  second-largest in <em>magnitude</em> is <MathFormula tex="|-0.5| = 0.5" />, so error shrinks by{' '}
+                  <MathFormula tex="0.5 / 0.9 \approx 0.556" /> per step.
+                </li>
+              </ul>
             </>
           ),
         },

@@ -354,10 +354,14 @@ export const multipleComparisonsSequentialAndAbPitfallsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every production A/B dashboard tracks 15–50 secondary metrics alongside the primary conversion metric.
-                If an engineer "cherry-picks" the one metric out of 20 that hit <MathFormula tex="p = 0.03" />, the
-                probability of seeing at least one spurious win under zero true effect is{' '}
-                <MathFormula tex="1 - 0.95^{20} = 64.2\%" />!
+                Read the escalation curve in the diagram above from left (<MathFormula tex="m = 1" />) to right (
+                <MathFormula tex="m = 20" />): checking 1 metric at <MathFormula tex="\alpha = 0.05" /> keeps false
+                alarms at 5%. Checking 20 independent null metrics simultaneously drives the probability of{' '}
+                <em>at least one</em> false alarm up to <MathFormula tex="1 - 0.95^{20} = 64.2\%" />! Inline reminder of{' '}
+                <strong>Boole’s Union Bound</strong>: for any events <MathFormula tex="E_1, \dots, E_m" /> (even heavily
+                correlated!), <MathFormula tex="\mathbb{P}(\bigcup_i E_i) \le \sum_i \mathbb{P}(E_i)" />—which is why
+                dividing each test’s bar by <MathFormula tex="m" /> (Bonferroni) guarantees total FWER{' '}
+                <MathFormula tex="\le \alpha" /> unconditionally.
               </p>
               <Callout kind="production" title="Tiered Metric Governance">
                 Mature experimentation platforms split metrics into <strong>Primary OEC</strong> (Overall Evaluation
@@ -534,7 +538,7 @@ export const multipleComparisonsSequentialAndAbPitfallsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
-                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                   Why Daily Dashboard Peeking Under H₀ (Δ = 0) Ruins Fixed-Horizon p-Values
                 </div>
                 <div
@@ -682,6 +686,15 @@ export const multipleComparisonsSequentialAndAbPitfallsTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through the <strong>boundary plot above</strong> comparing the three stopping lines as data
+                accumulates from left (<MathFormula tex="t=0.1" />) to right (<MathFormula tex="t=1.0" />): the flat
+                dashed <MathFormula tex="\pm 1.96" /> line lets random noise poke through early, whereas{' '}
+                <strong>O’Brien–Fleming (OBF)</strong> starts ultra-strict (~<MathFormula tex="\pm 4\sigma" />) and
+                relaxes down to <MathFormula tex="\approx \pm 1.98" /> at the end—preserving almost full power!
+                Meanwhile, <strong>Mixture SPRT (mSPRT)</strong> constructs a nonnegative martingale whose running max
+                is controlled forever by <strong>Ville’s inequality</strong> (<MathFormula tex="\mathbb{P}(\exists t: \Lambda_t \ge 1/\alpha) \le \alpha" />).
+              </p>
               <p>
                 Compare the engineering tradeoff: <strong>Group Sequential Testing (GST)</strong> with OBF gives higher
                 statistical power at a fixed maximum sample size <MathFormula tex="N_{\max}" />, but requires committing
@@ -892,9 +905,18 @@ print(f"SRM chi2={chi2:.1f}, p_srm={p_srm:.2e}")`}
           notes: (
             <>
               <p>
-                Notice how cleanly <code>math.erfc(math.sqrt(chi2 / 2.0))</code> computes the exact{' '}
-                <MathFormula tex="\text{df}=1" /> Chi-squared survival p-value with zero external dependencies like
-                SciPy—making SRM gating trivial to embed in any lightweight telemetry pipeline.
+                Follow the two parts of <code>ab_sequential_and_srm_audit.py</code> side by side: lines 9–20 simulate
+                4,000 A/A tests (zero true lift) where an impatient team peeks 20 times. Checking{' '}
+                <code>abs(z) &gt;= 1.96</code> at every look fires falsely ~25.4% of the time (more than 5× the promised
+                5%!), whereas checking <code>msprt_lambda(z, s2) &gt;= 20.0</code> holds false alarms well under 5%
+                (~2.5%) because <MathFormula tex="\Lambda_n^{\text{mix}}" /> is a valid nonnegative martingale!
+              </p>
+              <p>
+                Lines 24–26 then show a zero-dependency <strong>Sample Ratio Mismatch (SRM)</strong> integrity check:
+                <code>math.erfc(math.sqrt(chi2 / 2.0))</code> computes the exact <MathFormula tex="\text{df}=1" />{' '}
+                Chi-squared survival p-value without SciPy. On a 52/48 split (10,400 vs. 9,600 users),{' '}
+                <MathFormula tex="\chi^2 = 32.0" /> yields <MathFormula tex="p_{\text{SRM}} = 1.54 \times 10^{-8}" />,
+                immediately halting the experiment before anyone reads misleading lift metrics.
               </p>
             </>
           ),

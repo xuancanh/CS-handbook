@@ -850,7 +850,7 @@ export function SwissTableAndFilterLab() {
                       x={colX + 22.5}
                       y="157"
                       textAnchor="middle"
-                      fontSize="7.8"
+                      fontSize="7.1"
                       fontWeight={slotTouched ? '700' : '500'}
                       fontFamily="var(--font-mono)"
                       fill={slotTouched ? 'var(--ok)' : 'var(--text-secondary)'}
@@ -899,7 +899,7 @@ export function SwissTableAndFilterLab() {
                     className="ds2-lab-anim"
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '190px 1fr 220px',
+                      gridTemplateColumns: '190px minmax(0, 1fr) 220px',
                       alignItems: 'center',
                       gap: '0.55rem',
                       padding: '0.35rem 0.55rem',
@@ -908,7 +908,7 @@ export function SwissTableAndFilterLab() {
                       background: isWinner ? 'var(--ok-soft)' : 'var(--bg-subtle)',
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <div className="mono" style={{ fontSize: '0.79rem', fontWeight: 700 }}>
                         {row.name}
                       </div>
@@ -916,7 +916,7 @@ export function SwissTableAndFilterLab() {
                         Delete: {row.supportsDelete ? 'Yes' : 'No'} · {row.cacheMisses}
                       </div>
                     </div>
-                    <div className="metric-track" style={{ height: 12 }}>
+                    <div className="metric-track" style={{ height: 12, minWidth: 0 }}>
                       <div
                         className="metric-fill"
                         style={{

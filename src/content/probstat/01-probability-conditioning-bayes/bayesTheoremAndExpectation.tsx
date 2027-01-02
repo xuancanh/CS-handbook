@@ -84,26 +84,26 @@ function BayesInversionSvg() {
       <line x1="536" y1="96" x2="554" y2="96" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#bayes-arr-acc)" />
 
       <rect x="558" y="68" width="112" height="56" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="614" y="90" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="614" y="90" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Likelihood Ratio
       </text>
-      <text x="614" y="108" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        P(E|H) / P(E|¬H)
+      <text x="614" y="108" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        P(E|H)/P(E|¬H)
       </text>
 
       <line x1="670" y1="96" x2="688" y2="96" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#bayes-arr-ok)" />
 
       <rect x="692" y="68" width="98" height="56" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="741" y="90" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="741" y="90" textAnchor="middle" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Post. Odds
       </text>
-      <text x="741" y="108" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="741" y="108" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
         P(H|E)/P(¬H|E)
       </text>
 
       <rect x="434" y="138" width="356" height="40" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="612" y="162" textAnchor="middle" fontSize="9.8" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Sequential updates simply multiply Likelihood Ratios (or add log-LRs)!
+      <text x="612" y="162" textAnchor="middle" fontSize="8.8" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Sequential updates multiply LRs (or add log-LRs)!
       </text>
     </svg>
   );
@@ -216,11 +216,11 @@ function RandomVariableExpectationSvg() {
 
       {/* Left: Mapping Omega -> R */}
       <rect x="14" y="10" width="380" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--accent)">
-        A. Random Variable X : Ω → ℝ (Not a "Random" Variable, a Function!)
+      <text x="30" y="32" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        A. Random Variable X : Ω → ℝ (A Function!)
       </text>
-      <text x="30" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Example: X = number of cache misses across 2 independent requests (miss p = 0.25)
+      <text x="30" y="48" fontSize="8.8" fill="var(--text-muted)">
+        X = cache misses in 2 independent requests (miss p = 0.25)
       </text>
 
       {[
@@ -250,8 +250,8 @@ function RandomVariableExpectationSvg() {
       <text x="424" y="32" fontSize="11.5" fontWeight="700" fill="var(--teal)">
         B. Probability Mass Function (PMF) &amp; Fulcrum E[X]
       </text>
-      <text x="424" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Expectation E[X] = ∑ x · p_X(x) is the exact center of gravity on the number line
+      <text x="424" y="48" fontSize="9.0" fill="var(--text-muted)">
+        Expectation E[X] = ∑ x · p_X(x) is the center of gravity
       </text>
 
       {/* Number line */}
@@ -284,7 +284,7 @@ function RandomVariableExpectationSvg() {
 
       {/* Fulcrum Triangle at x = 0.50 (midpoint between x=0 at 500 and x=1 at 610 -> 555) */}
       <polygon points="555,148 545,166 565,166" fill="var(--warn)" />
-      <text x="555" y="184" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="607" y="184" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         E[X] = 0(0.5625) + 1(0.375) + 2(0.0625) = 0.50
       </text>
     </svg>
@@ -304,8 +304,8 @@ function IndicatorDecompositionSvg() {
       <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         A. Random Permutation Fixed Points (Hat-Check)
       </text>
-      <text x="30" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Shuffle n items uniformly; let Iᵢ = 1 if item i lands in slot i (DEPENDENT!)
+      <text x="30" y="48" fontSize="8.9" fill="var(--text-muted)">
+        Shuffle n items; let Iᵢ = 1 if item i lands in slot i (dependent!)
       </text>
 
       {[
@@ -338,8 +338,8 @@ function IndicatorDecompositionSvg() {
       ))}
 
       <rect x="30" y="136" width="354" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="207" y="156" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        E[Iᵢ] = P(slot i gets i) = 1/n  ⇒  E[∑ Iᵢ] = n · (1/n) = 1
+      <text x="207" y="156" textAnchor="middle" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        E[Iᵢ] = 1/n  ⇒  E[∑ Iᵢ] = n · (1/n) = 1
       </text>
       <text x="207" y="174" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
         Always 1 fixed point on average—for n = 5 or n = 5,000,000!
@@ -350,16 +350,16 @@ function IndicatorDecompositionSvg() {
       <text x="436" y="32" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         B. Hash Table Collisions (m Keys → B Buckets)
       </text>
-      <text x="436" y="48" fontSize="9.6" fill="var(--text-muted)">
-        Let I_&#123;i,j&#125; = 1 if h(kᵢ) = h(kⱼ); pairs share keys so I_&#123;1,2&#125;, I_&#123;2,3&#125; are coupled
+      <text x="436" y="48" fontSize="8.8" fill="var(--text-muted)">
+        Let I_&#123;i,j&#125; = 1 if h(kᵢ)=h(kⱼ); pairs share keys (coupled!)
       </text>
 
       <rect x="436" y="64" width="354" height="58" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="613" y="85" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="613" y="85" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Total pairs: C(m, 2) = m(m − 1) / 2
       </text>
-      <text x="613" y="106" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--purple)">
-        Each pair collides with E[I_&#123;i,j&#125;] = P(h(kᵢ) = h(kⱼ)) = 1 / B
+      <text x="613" y="106" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Each pair collides with E[I_&#123;i,j&#125;] = 1 / B
       </text>
 
       <rect x="436" y="136" width="354" height="50" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
@@ -1045,10 +1045,16 @@ def predict_spam_probability(tokens, p_spam, spam_counts, ham_counts,
           notes: (
             <>
               <p>
-                Notice how Option B (<MathFormula tex="31.1\%" />) vs. Option C (<MathFormula tex="64.4\%" />) shows the
-                exact sequential power of Bayes’ Odds Rule: S1 alone leaves fraud below one-third probability, while
-                adding a relatively weak second signal (<MathFormula tex="\text{LR}_2 = 4" />) lifts posterior
-                confidence to nearly two-thirds!
+                Trace the odds multiplication step by step: starting at prior odds{' '}
+                <MathFormula tex="0.005 / 0.995 = 1 : 199" />, Signal 1 multiplies odds by{' '}
+                <MathFormula tex="\text{LR}_1 = 0.90/0.01 = 90" /> (giving <MathFormula tex="90/199 \approx 31.1\%" />),
+                and Signal 2 multiplies again by <MathFormula tex="\text{LR}_2 = 0.80/0.20 = 4" /> (giving{' '}
+                <MathFormula tex="360/199" />). Converting odds <MathFormula tex="a/b" /> back to probability via{' '}
+                <MathFormula tex="a/(a+b)" /> yields <MathFormula tex="360/559 \approx 64.4\%" />!
+              </p>
+              <p>
+                Notice how combining two conditionally independent signals lifts posterior confidence from below
+                one-third to nearly two-thirds—without ever recomputing the denominator <MathFormula tex="P(E_1, E_2)" />.
               </p>
             </>
           ),

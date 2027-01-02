@@ -43,8 +43,8 @@ function LinearProbingClusteringSvg() {
       <text x="28" y="32" fontSize="11.5" fontWeight="700" fill="var(--text)">
         Open Addressing with Linear Probing (m = 11): Contiguous Array vs. Primary Clustering
       </text>
-      <text x="28" y="48" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Probe sequence h(k, i) = (h₁(k) + i) mod m · Sequential probes share one 64-byte Central Processing Unit (CPU) cache line
+      <text x="28" y="48" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Probe h(k, i) = (h₁(k) + i) mod m · Sequential slots share one 64 B CPU cache line
       </text>
 
       {/* Cache line bracket spanning slots 0..7 */}
@@ -338,24 +338,26 @@ export const openAddressingAndRehashingTopic: Topic = {
           notes: (
             <>
               <p>
-                In 1963, Donald Knuth wrote his famous parking-function analysis of Linear Probing (widely regarded as
-                the birth of average-case analysis of algorithms). Notice why Linear Probing exhibits a steep phase
-                transition above <MathFormula tex="\alpha = 0.7" />:
+                Look at the dashed 64-byte cache-line frame in the diagram above. Because Open Addressing places every
+                key-value slot back-to-back in one flat array, stepping through slots <code>2, 3, 4, 5, 6</code> touches
+                memory that the CPU already pulled into L1 cache on the first probe. At low load factors, that spatial
+                locality beats pointer-chasing Separate Chaining decisively.
               </p>
-              <ul>
-                <li>
-                  <strong>Rich-get-richer cluster growth:</strong> An isolated occupied slot has probability{' '}
-                  <MathFormula tex="2/m" /> of growing to length 2 (either a key hits it or the empty slot right before
-                  it? Specifically, any key hashing into a run of length <MathFormula tex="L" /> extends that run to{' '}
-                  <MathFormula tex="L+1" /> with probability <MathFormula tex="(L+1)/m" />!).
-                </li>
-                <li>
-                  <strong>Practical cap:</strong> Classical Linear Probing is usually capped at{' '}
-                  <MathFormula tex="\alpha_{\max} = 0.5" /> (2.5 avg miss probes) or{' '}
-                  <MathFormula tex="0.65" />—unless upgraded with Robin Hood hashing or SwissTable SIMD control bytes
-                  (Chapter 4).
-                </li>
-              </ul>
+              <p>
+                The danger is the rich-get-richer feedback loop Knuth famously analyzed in 1963. A contiguous run of
+                length <MathFormula tex="L" /> captures any new key hashing into any of its <MathFormula tex="L" />{' '}
+                slots, plus the slot immediately before it if that merges two runs—extending the cluster with probability{' '}
+                <MathFormula tex="(L + 1)/m" />. Miss probes climb sharply as{' '}
+                <MathFormula tex="\frac{1}{2}(1 + 1/(1-\alpha)^2)" />, jumping past 50 probes at{' '}
+                <MathFormula tex="\alpha = 0.90" />.
+              </p>
+              <p>
+                Because of that cliff, classic Linear Probing usually caps <MathFormula tex="\alpha_{\max}" /> near{' '}
+                <code>0.50–0.65</code>. Modern engines push higher load factors safely using two upgrades explored in
+                Chapter 4: <strong>Robin Hood hashing</strong> swaps displaced entries with closer-to-home keys to keep
+                maximum probe distance tiny, while <strong>SwissTable</strong> stores 1-byte metadata fingerprints per
+                slot so SIMD instructions check 16 slots in a single cycle.
+              </p>
             </>
           ),
           terms: ['Open Addressing', 'Linear Probing', 'Primary Clustering'],
@@ -467,23 +469,25 @@ export const openAddressingAndRehashingTopic: Topic = {
           notes: (
             <>
               <p>
-                Two classic exam and production pitfalls live right here:
+                The bar chart above makes the difference between Linear Probing and Double Hashing unmistakable. At{' '}
+                <MathFormula tex="\alpha = 0.50" /> they look almost tied (2.5 vs. 2.0 miss probes), so Linear Probing
+                usually wins on CPU cache hits. By <MathFormula tex="\alpha = 0.90" />, however, Linear Probing hits a
+                cliff at 50.5 probes while Double Hashing stays at 10.0 probes because every key follows its own stride{' '}
+                <MathFormula tex="h_2(k)" />.
               </p>
-              <ul>
-                <li>
-                  <strong>Why <MathFormula tex="h_2(k) = 0" /> or <MathFormula tex="\gcd(h_2, m) > 1" /> is fatal:</strong>{' '}
-                  If <MathFormula tex="h_2(k) = 0" />, the probe sequence stalls forever at <MathFormula tex="h_1(k)" />{' '}
-                  in an infinite loop or premature insertion failure! If <MathFormula tex="m = 12" /> and{' '}
-                  <MathFormula tex="h_2(k) = 4" />, probing visits only <MathFormula tex="12/\gcd(4,12) = 3" /> slots
-                  before looping.
-                </li>
-                <li>
-                  <strong>Hardware trade-off:</strong> Double Hashing minimizes probe <em>count</em>, but jumps to random
-                  offsets across RAM (each probe beyond <code>i = 0</code> risks a new cache miss!). That is why Google
-                  SwissTable (Ch 4) combines Linear/Triangular probing <em>inside</em> a 16-byte SIMD group with a
-                  tiny 7-bit filter!
-                </li>
-              </ul>
+              <p>
+                Watch out for the classic coprimality bug when coding Double Hashing. If{' '}
+                <MathFormula tex="h_2(k) = 0" />, probing loops forever on the home slot. If{' '}
+                <MathFormula tex="\gcd(h_2(k), m) &gt; 1" />—for example <MathFormula tex="m = 12" /> and{' '}
+                <MathFormula tex="h_2(k) = 4" />—the probe sequence cycles through only{' '}
+                <MathFormula tex="12 / 4 = 3" /> slots and reports “table full” even when nine slots are empty.
+              </p>
+              <p>
+                On real hardware, Double Hashing’s lower probe count comes with a catch: every step jumps to an
+                unrelated cache line in RAM. That is why Google’s SwissTable design (detailed in Chapter 4) keeps local
+                probing inside each 16-slot group and stores a 7-bit fingerprint byte per slot, letting one SIMD compare
+                reject almost every non-matching key before touching the full key array.
+              </p>
             </>
           ),
           terms: ['Quadratic Probing', 'Secondary Clustering', 'Double Hashing'],
@@ -544,12 +548,25 @@ export const openAddressingAndRehashingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Look closely at lines 35–46: stopping at the first <code>SLOT_DELETED</code> without checking the rest of
-              the probe chain is one of the most common subtle hash-table bugs in interview implementations and custom C
-              caches. Always record <code>first_del</code> and continue until <code>SLOT_EMPTY</code> or an exact key
-              match!
-            </p>
+            <>
+              <p>
+                Walk through <code>oa_double_find</code> first. Line 16 computes{' '}
+                <code>step = 1 + (h2 % (m - 1))</code>, which stays strictly between <code>1</code> and{' '}
+                <code>m - 1</code> so it is coprime to prime table size <code>m</code>. Inside the loop,{' '}
+                <code>SLOT_EMPTY</code> is the only definitive stop sign for a miss; both colliding keys and{' '}
+                <code>SLOT_DELETED</code> tombstones force probing to continue.
+              </p>
+              <p>
+                Now look closely at lines 35–46 of <code>oa_double_insert</code>. A notoriously common bug is writing
+                the new key into the very first <code>SLOT_DELETED</code> slot you see and returning immediately. If
+                that same key already lives further down the probe sequence, you accidentally create a duplicate entry!
+              </p>
+              <p>
+                Saving <code>first_del</code> while continuing the scan until <code>SLOT_EMPTY</code> or an existing
+                key match keeps both invariants intact: updates overwrite the existing slot cleanly, and truly new keys
+                still recycle the earliest tombstone so probe chains stay as short as possible.
+              </p>
+            </>
           ),
         },
         {
@@ -591,11 +608,18 @@ export const openAddressingAndRehashingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always verify the permutation property of any custom probe schedule: for <MathFormula tex="m = 2^p" />,
-              forcing <code>step |= 1</code> guarantees <MathFormula tex="\gcd(\text{step}, 2^p) = 1" /> in one bitwise
-              instruction!
-            </p>
+            <>
+              <p>
+                Any time you write a custom open-addressed table, test the permutation property before benchmarking
+                speed. A probe sequence that silently skips slots can fail insertions while the table is mostly empty.
+              </p>
+              <p>
+                When capacity is a power of two (<MathFormula tex="m = 2^p" />), you get full coverage cheaply in one
+                bitwise instruction: force the Double Hashing stride odd with <code>step |= 1</code> so{' '}
+                <MathFormula tex="\gcd(\text{step}, 2^p) = 1" />, or switch Quadratic Probing to triangular steps{' '}
+                <MathFormula tex="i(i+1)/2 \bmod 2^p" />.
+              </p>
+            </>
           ),
         },
       ],
@@ -655,15 +679,24 @@ export const openAddressingAndRehashingTopic: Topic = {
           notes: (
             <>
               <p>
-                Real-world incident pattern: a fixed-size or low-churn cache using naive tombstone open addressing
-                slowly degrades over 48 hours from 200 ns/lookup to 50 µs/lookup while RAM usage and active key count
-                appear flat!
+                Compare Panel A and Panel B in the diagram above. Writing <code>EMPTY</code> into slot 2 silently
+                severs the probe chain, causing <code>lookup(25)</code> to stop too early and report a key missing even
+                though it is sitting right next door in slot 3. Replacing the deleted entry with a{' '}
+                <code>DEL</code> tombstone repairs correctness immediately because searches know to keep stepping past
+                it.
               </p>
-              <Callout kind="pitfall" title="Double-Check Rehash Trigger Logic">
-                If your resize check only tests <code>if (n_live &gt; 0.75 * m)</code> and ignores{' '}
-                <code>n_tombstones</code>, steady-state insert/delete workloads never trigger a rehash and eventually
-                have zero <code>EMPTY</code> slots left—forcing every miss to scan all <code>m</code> slots!
-              </Callout>
+              <p>
+                The hidden danger appears over days of steady insert-and-delete churn. Imagine a fixed-size cache that
+                keeps only 25% live keys while rotating entries continuously. Over 48 hours, tombstones gradually
+                consume every remaining <code>EMPTY</code> slot, dragging lookups from 200 nanoseconds into tens of
+                microseconds even though memory usage and live key count look completely flat.
+              </p>
+              <p>
+                This is why the resize check must never look solely at <code>n_live</code>. Always track{' '}
+                <code>n_live + n_deleted</code> separately: when their combined load crosses{' '}
+                <MathFormula tex="\alpha_{\max}" /> while live occupancy stays low, trigger an in-place same-size
+                rehash to scrub every tombstone cleanly back to <code>EMPTY</code>.
+              </p>
             </>
           ),
           terms: ['Tombstone (DELETED Sentinel)', 'Tombstone Contamination'],
@@ -744,25 +777,25 @@ export const openAddressingAndRehashingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the exact cyclic condition for Linear Probing Backward-Shift when the current hole is at{' '}
-                <code>hole</code> and candidate is at <code>cur = (hole + 1) % m</code>:
+                Step through the four-row state trace above to feel why Backward-Shift deletion is so elegant. Deleting
+                key <code>17</code> creates a hole at slot 2. We check the next slot, <code>[3]</code>, and find key{' '}
+                <code>25</code> sitting two slots away from its home bucket (<code>dist = 2</code>). Because Linear
+                Probing always steps by <code>+1</code>, sliding <code>25</code> left into slot 2 moves it closer to
+                home without breaking any probe path.
               </p>
-              <ul>
-                <li>
-                  Stop immediately if <code>slot[cur]</code> is <code>EMPTY</code> or if{' '}
-                  <code>dist(slot[cur]) == 0</code> (i.e., <code>home(slot[cur]) == cur</code>).
-                </li>
-                <li>
-                  Wait—what if <code>cur</code> wrapped around index <code>0</code>? Using probe distance{' '}
-                  <code>d = (cur - home) &amp; (m - 1)</code> (or checking cyclic interval{' '}
-                  <code>(cur - hole) &amp; (m - 1) &lt;= d</code>) handles wrap-around cleanly even across{' '}
-                  <code>slot[m-1] → slot[0]</code>!
-                </li>
-                <li>
-                  Bonus benefit: Backward-Shift not only avoids tombstones, it actually <em>improves</em> probe lengths
-                  for every shifted key (Celis 1986; Robin Hood hashing in Chapter 4 extends this further!).
-                </li>
-              </ul>
+              <p>
+                That shifts the hole to slot 3, so we inspect slot 4. Key <code>4</code> already sits at its exact home
+                slot (<code>dist = 0</code>), meaning it cannot legally slide left past its own starting index. We stop
+                immediately and mark slot 3 <code>EMPTY</code>—zero tombstones created!
+              </p>
+              <p>
+                When implementing this in code, handle array wrap-around from slot <code>m - 1</code> back to{' '}
+                <code>0</code> cleanly by computing cyclic distance{' '}
+                <code>d = (cur - home) &amp; (m - 1)</code> for power-of-two tables and shifting while{' '}
+                <code>d &gt; 0</code>. As a bonus, every shifted key actually gets <em>faster</em> to look up—an idea
+                that pairs naturally with Robin Hood hashing, which balances probe distances across inserts as well
+                (Chapter 4).
+              </p>
             </>
           ),
           terms: ['Backward-Shift Deletion'],
@@ -815,11 +848,18 @@ export const openAddressingAndRehashingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Remember the clean pairing: <strong>Linear Probing / Robin Hood</strong> → Backward-Shift possible (zero
-              tombstones); <strong>Double Hashing / Quadratic Probing</strong> → Tombstones required (track{' '}
-              <code>n_live + n_del</code> for rehash!).
-            </p>
+            <>
+              <p>
+                Keep the exact pairing straight when choosing a deletion strategy. Single-stride schemes—Linear Probing
+                and Robin Hood hashing—can run Backward-Shift cleanly because every key in a cluster shares the same{' '}
+                <code>+1</code> step.
+              </p>
+              <p>
+                Multi-stride schemes like Double Hashing and Quadratic Probing cannot pull arbitrary neighbors backward
+                because each neighbor owns an unrelated probe path. Those tables must use tombstones and trigger an
+                in-place rehash whenever <code>n_live + n_del</code> climbs past the load ceiling.
+              </p>
+            </>
           ),
         },
       ],
@@ -888,20 +928,27 @@ export const openAddressingAndRehashingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why amortized <MathFormula tex="O(1)" /> is <strong>average over a sequence of operations</strong>,
-                NOT worst-case <MathFormula tex="O(1)" /> for a single operation!
+                Follow the four steps of the potential-function proof as a savings-account analogy. Define{' '}
+                <MathFormula tex="\Phi(T) = 2n - m" /> to measure banked credits: every normal insert past the halfway
+                point pays 1 unit to write itself and deposits 2 credits into the bank, for an amortized cost of 3.
+                When the table finally hits <MathFormula tex="n = m" /> and doubles, the bank holds exactly{' '}
+                <MathFormula tex="m" /> credits—enough to pay for moving all <MathFormula tex="m" /> existing keys into
+                the new array, leaving the amortized cost of the resize insert at the exact same 3!
               </p>
-              <ul>
-                <li>
-                  <strong>Total cost over <MathFormula tex="N" /> inserts:</strong> Guaranteed{' '}
-                  <MathFormula tex="\le 3N" /> total operations across all resizes combined.
-                </li>
-                <li>
-                  <strong>Single-op worst case:</strong> The <MathFormula tex="(2^k + 1)" />-th insert still pauses for{' '}
-                  <MathFormula tex="\Theta(n)" /> work to allocate the <MathFormula tex="2\times" /> array and re-hash
-                  every existing key—which directly causes the production tail-latency cliff on the next slide!
-                </li>
-              </ul>
+              <p>
+                That same credit intuition explains why shrinking requires hysteresis. If you halved capacity the moment{' '}
+                <MathFormula tex="n" /> dipped below <MathFormula tex="m/2" />, alternating insert and delete operations
+                right at the boundary would trigger expensive full-table copies over and over. Waiting until{' '}
+                <MathFormula tex="n = m/4" /> guarantees at least <MathFormula tex="m/4" /> cheap operations before the
+                next resize can ever fire.
+              </p>
+              <p>
+                Remember, though, that amortized <MathFormula tex="O(1)" /> averages cost across a sequence—it does not
+                erase single-operation stalls. Over <MathFormula tex="N" /> inserts total work stays under{' '}
+                <MathFormula tex="3N" />, yet the single insert that triggers doubling still pauses for{' '}
+                <MathFormula tex="\Theta(n)" /> work to rehash every key, motivating the production mitigations on the
+                next slide.
+              </p>
             </>
           ),
           terms: ['Amortized Doubling & Shrinking', 'Hysteresis'],
@@ -955,15 +1002,14 @@ export const openAddressingAndRehashingTopic: Topic = {
               <Fragment index={3} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    3. Go 1.24 (2025) &amp; Ch 4 SOTA Bridge
+                    3. Go 1.24 (2025) &amp; SwissTable Design
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    In 2025, <strong>Go 1.24</strong> replaced Go’s classic 8-entry <code>bmap</code> bucket-chaining
-                    map with a SwissTable-based design (<code>internal/runtime/maps</code>), cutting map CPU by 20–50%.
-                    Together with C++/Rust <code>rapidhash</code> and{' '}
-                    <strong>Single Instruction, Multiple Data (SIMD)</strong> SwissTable +{' '}
-                    <strong>Hash Denial-of-Service (HashDoS)</strong> SipHash defense, that is our exact launchpad into{' '}
-                    <strong>Chapter 4</strong>!
+                    In 2025, <strong>Go 1.24</strong> replaced classic 8-entry bucket chaining with a SwissTable-based
+                    map (<code>internal/runtime/maps</code>), cutting map CPU by 20–50%. SwissTable stores 1-byte
+                    fingerprint control bytes so <strong>Single Instruction, Multiple Data (SIMD)</strong> checks 16
+                    slots in parallel—paired in modern stacks with <code>rapidhash</code> and seeded SipHash defense
+                    against <strong>HashDoS</strong>.
                   </p>
                 </div>
               </Fragment>
@@ -972,27 +1018,26 @@ export const openAddressingAndRehashingTopic: Topic = {
           notes: (
             <>
               <p>
-                Staff/Principal Production Sizing &amp; Diagnostics Checklist for Hash Tables:
+                These three production designs show how engineers solve the exact bottlenecks uncovered in this chapter.
+                When you know the approximate key count ahead of time, always pre-size with <code>reserve(n)</code> or{' '}
+                <code>make(map[K]V, n)</code> to skip intermediate doubling allocations and GC churn. Where cardinality
+                grows unpredictably inside a latency-sensitive single-threaded server like Redis, incremental rehashing
+                spreads migration across commands—just budget for the dual-table memory spike, because{' '}
+                <code>ht[0]</code> and <code>ht[1]</code> coexist briefly at <MathFormula tex="1.5\times\text{–}3\times" />{' '}
+                live size and can trigger the Linux Out-Of-Memory killer on tight hosts.
               </p>
-              <ul>
-                <li>
-                  <strong>Pre-size when cardinality is known:</strong> Calling <code>reserve(n)</code> /{' '}
-                  <code>make(map[K]V, n)</code> eliminates <MathFormula tex="\lceil \log_2 n \rceil" /> intermediate
-                  allocations, copies, and <strong>Garbage Collector (GC)</strong> / allocator churn.
-                </li>
-                <li>
-                  <strong>Watch out for Redis dual-table memory spike:</strong> During incremental rehashing,{' '}
-                  <code>ht[0]</code> and <code>ht[1]</code> coexist simultaneously—meaning RAM briefly hits{' '}
-                  <MathFormula tex="1.5\times\text{–}3\times" /> active size, which can trigger Linux Out-Of-Memory
-                  killer if memory headroom is &lt; 35%!
-                </li>
-                <li>
-                  <strong>Choosing your engine (Ch 3 → Ch 4):</strong> Need pointer stability? Use Separate Chaining
-                  (<code>std::unordered_map</code>) or node-based maps. Need raw throughput and small footprint? Use
-                  Open Addressing with Linear/Triangular probing + SIMD control bytes (<code>absl::flat_hash_map</code>,
-                  Rust <code>hashbrown</code>, Go 1.24 <code>map</code> — all unpacked at instruction level in Ch 4).
-                </li>
-              </ul>
+              <p>
+                Python’s compact dict solves a different waste: keeping sparse <code>int8/16/32</code> slot indices
+                separate from dense key-value entries cuts memory roughly 20–24% while giving deterministic insertion
+                order for free.
+              </p>
+              <p>
+                Putting it all together, choose Separate Chaining (<code>std::unordered_map</code>) when you need strict
+                pointer stability across inserts. Choose flat Open Addressing when throughput and RAM density matter
+                most—like <code>absl::flat_hash_map</code>, Rust’s <code>hashbrown</code>, and Go 1.24’s SwissTable,
+                whose 1-byte SIMD control groups and randomized HashDoS defenses we unpack at instruction level in
+                Chapter 4.
+              </p>
             </>
           ),
           terms: ['Incremental Rehashing', 'Compact Dictionary (PEP 412)'],
@@ -1033,27 +1078,16 @@ export const openAddressingAndRehashingTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all 4 scenarios using <strong>Predict → Observe → Explain</strong>:
+                Use the <strong>Predict → Observe → Explain</strong> rhythm on all four presets before peeking at the
+                verdict banner. In Presets 1 and 2, compare the exact same cluster <code>[2..5]</code> under Linear
+                Probing versus Double Hashing: watch how a single <code>+1</code> collision extends the run and forces
+                subsequent misses to walk 6 slots, while stride <code>h₂(24) = 5</code> vaults straight to slot 7.
               </p>
-              <ol>
-                <li>
-                  <strong>Linear Probing Cluster:</strong> Watch how inserting <code>24</code> at <code>h₁=2</code>{' '}
-                  walks 5 slots and grows the run to length 5, inflating subsequent miss searches to 6 probes.
-                </li>
-                <li>
-                  <strong>Double Hashing Jump:</strong> Watch <code>h₂(24) = 5</code> vault directly from slot 2 to slot
-                  7 in 2 probes, leaving cluster <code>[2..5]</code> untouched.
-                </li>
-                <li>
-                  <strong>Tombstone vs. Naive Delete:</strong> See why clearing slot 2 to <code>EMPTY</code> breaks{' '}
-                  <code>lookup(25)</code> and how <code>DEL</code> fixes it at the cost of Tombstone Contamination.
-                </li>
-                <li>
-                  <strong>Backward-Shift Deletion:</strong> Trace how Linear Probing slides <code>25</code> (with{' '}
-                  <code>dist = 2</code>) left from <code>3 → 2</code> and halts before <code>4</code> (
-                  <code>dist = 0</code>), leaving zero tombstones!
-                </li>
-              </ol>
+              <p>
+                Then step through Presets 3 and 4 to contrast deletion semantics: first see how clearing slot 2 to{' '}
+                <code>EMPTY</code> silently breaks <code>lookup(25)</code> and why <code>DEL</code> restores it, and
+                finally watch Backward-Shift pull key <code>25</code> left without creating a single tombstone.
+              </p>
             </>
           ),
         },
@@ -1096,11 +1130,18 @@ export const openAddressingAndRehashingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With core hash functions, Separate Chaining, Open Addressing, Tombstones/Backward-Shift, and Amortized
-              Rehashing mastered, you are ready for <strong>Chapter 4 (Hashing, SwissTable &amp; Probabilistic Filters)</strong>—universal
-              hashing against HashDoS, Robin Hood hashing, 16-byte SIMD control groups, and Bloom/Cuckoo/XOR filters!
-            </p>
+            <>
+              <p>
+                This closing check pairs the two resize traps that catch real services off guard: putting expand and
+                shrink thresholds at the same count destroys hysteresis, causing repeated full-table reallocations under
+                tiny traffic oscillations, and synchronous doubling still freezes tail latency at p99.9.
+              </p>
+              <p>
+                You now own the complete foundation of core hash tables. Next, Chapter 4 builds directly on these ideas
+                with secret-seeded SipHash against HashDoS, low-variance Robin Hood probing, 16-slot SIMD SwissTable
+                control groups, and space-efficient probabilistic filters (Bloom, Cuckoo, and XOR).
+              </p>
+            </>
           ),
         },
       ],

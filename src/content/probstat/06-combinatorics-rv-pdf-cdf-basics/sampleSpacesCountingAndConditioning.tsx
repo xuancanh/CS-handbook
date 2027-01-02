@@ -9,6 +9,142 @@ import {
   MetricChart,
 } from '@/primitives';
 
+function CoinDiceWarmupSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 218"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Small probability examples: 1 fair coin with 2 outcomes, 2 fair coins with 4 ordered outcomes, and two 6-sided dice grid with 36 pairs and the sum-equals-7 diagonal highlighted"
+    >
+      {/* Panel 1: 1 Fair Coin */}
+      <rect x="14" y="10" width="196" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="30" y="32" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        1. One Fair Coin
+      </text>
+      <text x="30" y="48" fontSize="9.3" fill="var(--text-muted)">
+        |Ω| = 2 outcomes
+      </text>
+      <circle cx="72" cy="108" r="28" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="72" y="112" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">H</text>
+      <circle cx="152" cy="108" r="28" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="152" y="112" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">T</text>
+      <rect x="28" y="152" width="168" height="42" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="112" y="170" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Ω = &#123;H, T&#125;
+      </text>
+      <text x="112" y="185" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        P(H) = 1/2 = 0.50
+      </text>
+
+      {/* Panel 2: 2 Fair Coins */}
+      <rect x="224" y="10" width="234" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="240" y="32" fontSize="11.2" fontWeight="700" fill="var(--teal)">
+        2. Two Fair Coins (Ordered)
+      </text>
+      <text x="240" y="48" fontSize="9.3" fill="var(--text-muted)">
+        |Ω| = 2 × 2 = 4 traces
+      </text>
+      {[
+        { lbl: 'HH', sub: '2 Heads', x: 242, y: 66, hi: false },
+        { lbl: 'HT', sub: '1 Head', x: 348, y: 66, hi: true },
+        { lbl: 'TH', sub: '1 Head', x: 242, y: 108, hi: true },
+        { lbl: 'TT', sub: '0 Heads', x: 348, y: 108, hi: false },
+      ].map((c) => (
+        <g key={c.lbl}>
+          <rect
+            x={c.x}
+            y={c.y}
+            width="92"
+            height="34"
+            rx="6"
+            fill={c.hi ? 'var(--teal-soft)' : 'var(--bg-subtle)'}
+            stroke={c.hi ? 'var(--teal)' : 'var(--border)'}
+            strokeWidth={c.hi ? 1.5 : 1}
+          />
+          <text x={c.x + 46} y={c.y + 15} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={c.hi ? 'var(--teal)' : 'var(--text)'}>
+            ({c.lbl[0]}, {c.lbl[1]})
+          </text>
+          <text x={c.x + 46} y={c.y + 28} textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+            {c.sub}
+          </text>
+        </g>
+      ))}
+      <rect x="240" y="152" width="202" height="42" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="341" y="170" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        Event &ldquo;exactly 1 Head&rdquo;
+      </text>
+      <text x="341" y="185" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
+        A = &#123;HT, TH&#125; → P(A) = 2/4
+      </text>
+
+      {/* Panel 3: Two 6-Sided Dice */}
+      <rect x="472" y="10" width="334" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="488" y="32" fontSize="11.2" fontWeight="700" fill="var(--purple)">
+        3. Two 6-Sided Dice (Sum = 7)
+      </text>
+      <text x="488" y="48" fontSize="9.3" fill="var(--text-muted)">
+        |Ω| = 6 × 6 = 36 equally likely pairs
+      </text>
+
+      {/* 6x6 mini grid */}
+      {[1, 2, 3, 4, 5, 6].map((d1) =>
+        [1, 2, 3, 4, 5, 6].map((d2) => {
+          const isSeven = d1 + d2 === 7;
+          const gx = 516 + (d2 - 1) * 26;
+          const gy = 62 + (d1 - 1) * 21;
+          return (
+            <g key={`${d1}-${d2}`}>
+              <rect
+                x={gx}
+                y={gy}
+                width="24"
+                height="19"
+                rx="3"
+                fill={isSeven ? 'var(--purple-soft)' : 'var(--bg-subtle)'}
+                stroke={isSeven ? 'var(--purple)' : 'var(--border)'}
+                strokeWidth={isSeven ? 1.4 : 0.8}
+              />
+              <text
+                x={gx + 12}
+                y={gy + 13}
+                textAnchor="middle"
+                fontSize="8.2"
+                fontWeight={isSeven ? '700' : '500'}
+                fontFamily="var(--font-mono)"
+                fill={isSeven ? 'var(--purple)' : 'var(--text-muted)'}
+              >
+                {d1 + d2}
+              </text>
+            </g>
+          );
+        })
+      )}
+      <text x="502" y="128" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">d₁</text>
+      <text x="594" y="198" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">d₂ (1..6)</text>
+
+      {/* Right summary callout inside Panel 3 */}
+      <rect x="684" y="64" width="108" height="122" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="738" y="84" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">Sum = 7</text>
+      <text x="738" y="102" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        (1,6)(2,5)
+      </text>
+      <text x="738" y="116" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        (3,4)(4,3)
+      </text>
+      <text x="738" y="130" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        (5,2)(6,1)
+      </text>
+      <text x="738" y="154" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        6 / 36
+      </text>
+      <text x="738" y="170" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        = 1/6 ≈ 16.7%
+      </text>
+    </svg>
+  );
+}
+
 function SampleSpaceSigmaSvg() {
   return (
     <svg
@@ -66,8 +202,8 @@ function SampleSpaceSigmaSvg() {
       <text x="442" y="33" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         B. Why Event Family ℱ Must Be a σ-Algebra
       </text>
-      <text x="442" y="49" fontSize="9.6" fill="var(--text-muted)">
-        Closed under logical operations so P(not A) &amp; P(any Aᵢ) always exist
+      <text x="442" y="49" fontSize="9.1" fill="var(--text-muted)">
+        Closed under NOT and OR so every event query has a valid P(·)
       </text>
 
       {[
@@ -262,8 +398,8 @@ function LotpAndDisjointVsIndepSvg() {
       <text x="434" y="32" fontSize="11.4" fontWeight="700" fill="var(--danger)">
         B. Disjoint ≠ Independent (The #1 Exam &amp; Design Trap)
       </text>
-      <text x="434" y="48" fontSize="9.6" fill="var(--text-muted)">
-        If P(A) &gt; 0 and P(B) &gt; 0, mutually exclusive events CANNOT be independent!
+      <text x="434" y="48" fontSize="9.1" fill="var(--text-muted)">
+        If P(A), P(B) &gt; 0, disjoint events can NEVER be independent!
       </text>
 
       {/* Top box: Mutually Exclusive */}
@@ -281,17 +417,17 @@ function LotpAndDisjointVsIndepSvg() {
 
       {/* Bottom box: Independent */}
       <rect x="434" y="132" width="356" height="60" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <rect x="454" y="144" width="96" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.4" />
-      <rect x="454" y="144" width="52" height="36" rx="4" fill="var(--accent-soft)" opacity="0.8" />
-      <rect x="454" y="144" width="96" height="18" rx="4" fill="var(--teal-soft)" opacity="0.7" />
-      <text x="502" y="166" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="448" y="144" width="110" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.4" />
+      <rect x="448" y="144" width="56" height="36" rx="4" fill="var(--accent-soft)" opacity="0.8" />
+      <rect x="448" y="144" width="110" height="18" rx="4" fill="var(--teal-soft)" opacity="0.7" />
+      <text x="503" y="166" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         P(A∩B)=P(A)P(B)
       </text>
-      <text x="564" y="155" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+      <text x="570" y="155" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         Independent (A ⊥ B) MUST Overlap
       </text>
-      <text x="564" y="173" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
-        P(A | B) = P(A) (same fraction in B!)
+      <text x="570" y="173" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text)">
+        P(A | B) = P(A) (same share in B!)
       </text>
     </svg>
   );
@@ -414,6 +550,99 @@ export const sampleSpacesCountingAndConditioningTopic: Topic = {
       ],
       slides: [
         {
+          id: 'ch1-zero-jargon-coin-dice-onramp',
+          title: 'First Principles: Outcomes, Events & Counting Chance With Coins and Dice',
+          subtitle:
+            'A zero-jargon starting point: turning uncertainty into a list of equally likely outcomes before introducing any advanced notation',
+          tag: 'Basics · Opening On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Probability starts with listing every possible atomic result (Sample Space Ω), grouping the ones you care about into a set (Event A), and dividing |A| by |Ω| when every outcome is equally likely.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <CoinDiceWarmupSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      Plain-English Vocabulary Primer
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <strong>Experiment:</strong> a repeatable random action (flipping 2 coins, rolling 2 dice).{' '}
+                      <strong>Outcome</strong> (<MathFormula tex="\omega" />): one exact atomic result, such as{' '}
+                      <MathFormula tex="(H, T)" />. <strong>Sample Space</strong> (<MathFormula tex="\Omega" />): the
+                      set of <em>all</em> possible outcomes. <strong>Event</strong> (<MathFormula tex="A" />): a subset
+                      of outcomes answering a question (e.g., &ldquo;sum equals 7&rdquo;).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      Classical Counting Rule &amp; Complement
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      When every outcome <MathFormula tex="\omega \in \Omega" /> is <em>equally likely</em>,{' '}
+                      <MathFormula tex="P(A) = |A| / |\Omega|" /> (number of favorable outcomes divided by total
+                      outcomes). The <strong>complement</strong> <MathFormula tex="A^c" /> means &ldquo;event{' '}
+                      <MathFormula tex="A" /> did NOT happen&rdquo;, so{' '}
+                      <MathFormula tex="P(A^c) = 1 - P(A)" />.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Welcome to <strong>Book #04: Probability &amp; Statistics</strong>! Read the three panels in the
+                diagram above from left to right—every idea in this entire handbook builds upward from these tiny
+                counting pictures:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 (One Fair Coin):</strong> There are only two possible atomic results:{' '}
+                  <MathFormula tex="H" /> (Heads) and <MathFormula tex="T" /> (Tails). We collect them into the{' '}
+                  <strong>Sample Space</strong> <MathFormula tex="\Omega = \{H, T\}" />, whose size is{' '}
+                  <MathFormula tex="|\Omega| = 2" />. Asking &ldquo;did I flip Heads?&rdquo; picks the single-element
+                  event <MathFormula tex="A = \{H\}" />, giving <MathFormula tex="P(H) = 1/2 = 0.50" />.
+                </li>
+                <li>
+                  <strong>Panel 2 (Two Fair Coins):</strong> We keep <em>order</em> so every trace is equally likely:
+                  coin 1 can be H or T (2 ways) and coin 2 can be H or T (2 ways), giving{' '}
+                  <MathFormula tex="2 \times 2 = 4" /> ordered outcomes: <MathFormula tex="(H,H), (H,T), (T,H), (T,T)" />.
+                  Notice why &ldquo;exactly 1 Head&rdquo; has probability <MathFormula tex="2/4 = 0.50" />—not{' '}
+                  <MathFormula tex="1/3" />! Two distinct traces produce 1 Head: <MathFormula tex="(H,T)" /> and{' '}
+                  <MathFormula tex="(T,H)" />.
+                </li>
+                <li>
+                  <strong>Panel 3 (Two 6-Sided Dice):</strong> The <MathFormula tex="6 \times 6" /> table lists all
+                  36 ordered pairs <MathFormula tex="(d_1, d_2)" />. Inside each cell we print the sum{' '}
+                  <MathFormula tex="d_1 + d_2" />. Highlighted along the diagonal are the 6 ways to roll a 7:{' '}
+                  <MathFormula tex="(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)" />. Dividing gives{' '}
+                  <MathFormula tex="P(\text{sum}=7) = 6/36 = 1/6 \approx 16.7\%" />—making 7 the most likely sum (while
+                  2 and 12 appear in only 1 cell each, <MathFormula tex="1/36" />).
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Always Check: Are Your Outcomes Equally Likely?">
+                The shortcut <MathFormula tex="P(A) = |A|/|\Omega|" /> only works when every outcome in{' '}
+                <MathFormula tex="\Omega" /> has the exact same chance. Keep coin flips and dice rolls{' '}
+                <em>ordered</em> (distinguishing die 1 from die 2) so that condition stays true!
+              </Callout>
+            </>
+          ),
+          terms: ['Sample Space (Ω)'],
+          references: [
+            {
+              label: 'Introduction to Probability (2nd ed.) — Chapter 1 (Probability & Counting)',
+              authors: 'Blitzstein, J. K. & Hwang, J.',
+              venue: 'CRC Press',
+              year: 2019,
+            },
+          ],
+        },
+        {
           id: 'sample-spaces-and-sigma-algebra',
           title: 'Outcomes, Events & Sigma-Algebra (σ-Algebra) Intuition',
           subtitle:
@@ -428,26 +657,30 @@ export const sampleSpacesCountingAndConditioningTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Outcomes vs. Events &amp; Uniform Counting</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. From Finite Sets to Power Set 2^Ω
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      When rolling two 6-sided dice, <MathFormula tex="\Omega" /> has{' '}
-                      <MathFormula tex="|\Omega|=36" /> ordered outcomes <MathFormula tex="\omega=(d_1,d_2)" />.
-                      An event such as &ldquo;sum equals 7&rdquo; is the subset{' '}
-                      <MathFormula tex="A=\{(1,6),\dots,(6,1)\}" />, so{' '}
-                      <MathFormula tex="P(A)=|A|/|\Omega|=6/36=1/6" />.
+                      For two coins <MathFormula tex="\Omega = \{HH, HT, TH, TT\}" />, the event &ldquo;first coin is
+                      Heads&rdquo; is <MathFormula tex="A = \{HH, HT\}" />, and its complement is{' '}
+                      <MathFormula tex="A^c = \{TH, TT\}" />. With finite <MathFormula tex="\Omega" />, every subset
+                      is allowed in <MathFormula tex="\mathcal{F} = 2^\Omega" /> (all <MathFormula tex="2^4 = 16" />{' '}
+                      subsets).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       2. Why Real Intervals Need a σ-Algebra ℱ
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      On <MathFormula tex="[0,1]" />, exotic non-measurable sets (Vitali sets) break countable additivity.
-                      Restricting <MathFormula tex="P" /> to a <strong>σ-algebra</strong> <MathFormula tex="\mathcal{F}" />{' '}
-                      (such as Borel intervals and their complements/unions) ensures every normal query—like{' '}
-                      <MathFormula tex="P(X &gt; 50\text{ ms})" />—is well-defined.
+                      A <strong>σ-algebra</strong> (pronounced &ldquo;sigma-algebra&rdquo;) <MathFormula tex="\mathcal{F}" />{' '}
+                      is simply the curated collection of &ldquo;valid yes/no questions&rdquo; you are allowed to ask
+                      about <MathFormula tex="\Omega" />. On the continuous line <MathFormula tex="[0,1]" />, exotic
+                      non-measurable sets (Vitali sets) break probability addition; restricting{' '}
+                      <MathFormula tex="\mathcal{F}" /> to Borel intervals (and their NOTs/ORs) ensures every normal
+                      query—like <MathFormula tex="P(X &gt; 50\text{ ms})" />—is always well-defined.
                     </p>
                   </div>
                 </Fragment>
@@ -457,21 +690,35 @@ export const sampleSpacesCountingAndConditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Begin every probabilistic model by writing down the exact <strong>Sample Space</strong>{' '}
-                <MathFormula tex="\Omega" /> before touching a formula. Half of combinatorics bugs come from
-                confusing ordered traces (e.g., <MathFormula tex="(1,6) \neq (6,1)" />) with unordered sets.
+                Walk through the two panels of the diagram above to connect concrete coin flips to formal measure
+                theory:
               </p>
               <ul>
                 <li>
-                  <strong>Finite spaces:</strong> Every subset of <MathFormula tex="\Omega" /> can live in{' '}
-                  <MathFormula tex="\mathcal{F}=2^{\Omega}" /> (the power set).
+                  <strong>Panel A (Left — Sample Space &amp; Complement):</strong> The outer gray box is the entire
+                  sample space <MathFormula tex="\Omega" /> of 2 coin flips, carrying total probability{' '}
+                  <MathFormula tex="P(\Omega) = 1" />. Inside, the blue box groups the two traces starting with Heads
+                  into event <MathFormula tex="A = \{HH, HT\}" /> (<MathFormula tex="P(A) = 2/4 = 0.50" />), and the
+                  teal box collects everything left over into the complement{' '}
+                  <MathFormula tex="A^c = \{TH, TT\}" /> (<MathFormula tex="P(A^c) = 1 - 0.50 = 0.50" />). Notice that{' '}
+                  <MathFormula tex="A" /> and <MathFormula tex="A^c" /> never overlap and cover all of{' '}
+                  <MathFormula tex="\Omega" />.
                 </li>
                 <li>
-                  <strong>Continuous spaces:</strong> Using <MathFormula tex="\mathcal{F}" /> closed under
-                  complements and countable unions prevents measure-theoretic paradoxes while supporting every
-                  threshold, interval, and limit event engineers ever write.
+                  <strong>Panel B (Right — The 3 σ-Algebra Closure Rules):</strong> If you are allowed to ask a
+                  question <MathFormula tex="A" />, you must also be allowed to ask &ldquo;NOT{' '}
+                  <MathFormula tex="A" />&rdquo; (Rule 2) and &ldquo;did at least one of{' '}
+                  <MathFormula tex="A_1, A_2, \dots" /> happen?&rdquo; (Rule 3), plus the trivial question &ldquo;did
+                  anything happen?&rdquo; (Rule 1: <MathFormula tex="\Omega \in \mathcal{F}" />, which forces{' '}
+                  <MathFormula tex="\emptyset = \Omega^c \in \mathcal{F}" />). By De Morgan&rsquo;s laws, closure
+                  under NOT and countable OR automatically guarantees closure under countable AND (intersections).
                 </li>
               </ul>
+              <p>
+                <strong>Intuition check:</strong> You never need to construct a Vitali set in engineering work—just
+                remember that <MathFormula tex="\mathcal{F}" /> is the &ldquo;legal query menu&rdquo; attached to{' '}
+                <MathFormula tex="\Omega" /> so that probability rules never contradict themselves.
+              </p>
             </>
           ),
           terms: ['Sample Space (Ω)', 'Sigma-Algebra (σ-Algebra ℱ)'],
@@ -552,6 +799,29 @@ export const sampleSpacesCountingAndConditioningTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Read the derivation steps from top to bottom as a simple decision tree: first ask{' '}
+                <em>&ldquo;Does order matter?&rdquo;</em>, then ask <em>&ldquo;Can items repeat?&rdquo;</em>
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 — Order matters, no repeats (<MathFormula tex="P(n,k)" />):</strong> Pick slot 1 in{' '}
+                  <MathFormula tex="n" /> ways, slot 2 in <MathFormula tex="n-1" /> ways, stopping after{' '}
+                  <MathFormula tex="k" /> slots. With 7 servers and 3 distinct roles (Primary, Secondary, Tertiary),
+                  that gives <MathFormula tex="7 \times 6 \times 5 = 210" /> assignments.
+                </li>
+                <li>
+                  <strong>Step 2 — Order does NOT matter, no repeats (<MathFormula tex="\binom{n}{k}" />):</strong>{' '}
+                  Every group of 3 servers can be arranged in <MathFormula tex="3! = 6" /> ways, so dividing{' '}
+                  <MathFormula tex="210 / 6 = 35" /> removes the duplicate orderings.
+                </li>
+                <li>
+                  <strong>Step 3 — Repeats allowed (<MathFormula tex="m^n" /> vs. Stars &amp; Bars):</strong> Routing{' '}
+                  <MathFormula tex="n" /> labeled requests to <MathFormula tex="m" /> shards gives{' '}
+                  <MathFormula tex="m^n" /> ordered choices. Stars &amp; Bars counts only the final bin tallies{' '}
+                  <MathFormula tex="(c_1, \dots, c_m)" /> summing to <MathFormula tex="n" />.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="The Bose–Einstein (Unlabeled) Equiprobability Trap">
                 Tossing two fair coins gives 3 unordered counts (2 Heads, 1 Head + 1 Tail, 2 Tails), yet those 3
                 histograms have probabilities <MathFormula tex="1/4, 1/2, 1/4" />, NOT <MathFormula tex="1/3" /> each!
@@ -611,8 +881,14 @@ export const sampleSpacesCountingAndConditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the 6x ratio reflects <MathFormula tex="3! = 6" /> ways to permute any fixed 3-node
-                set into Primary, Secondary, and Witness roles.
+                Verify the exact ratio between your two numbers: <MathFormula tex="336 / 56 = 6 = 3!" />. Whenever
+                two problems share the same pool (<MathFormula tex="n=8" />) and sample size (<MathFormula tex="k=3" />),
+                forgetting whether roles are identical or distinct always creates a factor-of-<MathFormula tex="k!" />{' '}
+                error.
+              </p>
+              <p>
+                Also watch option <code>c</code> (<MathFormula tex="8^3 = 512" />): that counts triples where the{' '}
+                <em>same</em> node can vote three times, which breaks quorum fault tolerance!
               </p>
             </>
           ),
@@ -695,10 +971,29 @@ export const sampleSpacesCountingAndConditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                In cryptographic hashes and distributed IDs, engineers constantly distinguish{' '}
-                <strong>second-preimage resistance</strong> (matching a given target in{' '}
-                <MathFormula tex="O(N)" /> work) from <strong>collision resistance</strong> (finding any colliding
-                pair in <MathFormula tex="O(\sqrt{N})" /> work).
+                Follow the diagram above to see why the Birthday Paradox feels paradoxical at first glance:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Left — Pair Counting):</strong> With 23 people in a room, there are only 22 other
+                  people who can match <em>your</em> birthday (<MathFormula tex="22/365 \approx 6\%" />). But there are{' '}
+                  <MathFormula tex="\binom{23}{2} = 23 \times 22 / 2 = 253" /> <em>total</em> pairs of people! That
+                  quadratic growth in pairs drives the exponent <MathFormula tex="253/365 \approx 0.693 \approx \ln 2" />,
+                  pushing the collision chance to <MathFormula tex="1 - e^{-0.693} = 50\%" />.
+                </li>
+                <li>
+                  <strong>Panel B (Right — Growth Curve):</strong> The faint dashed line shows naive linear intuition{' '}
+                  <MathFormula tex="k/365" /> (still under 17% at <MathFormula tex="k=60" />). The bold blue S-curve
+                  tracks the actual collision probability, crossing the 50% dashed line at{' '}
+                  <MathFormula tex="k = 23" /> (orange dot, right near <MathFormula tex="\sqrt{365} \approx 19.1" />)
+                  and passing 99% before <MathFormula tex="k = 60" />!
+                </li>
+              </ul>
+              <p>
+                In cryptographic hashes and distributed IDs, this is the exact gap between{' '}
+                <strong>second-preimage resistance</strong> (matching a fixed target in <MathFormula tex="O(N)" />{' '}
+                work) and <strong>collision resistance</strong> (finding any colliding pair in{' '}
+                <MathFormula tex="O(\sqrt{N})" /> work).
               </p>
             </>
           ),
@@ -835,6 +1130,12 @@ safe_uuid = max_safe_keys(122, target_risk=1e-9) # ~1.03e14 keys`}
           ),
           notes: (
             <>
+              <p>
+                Read the log-scale chart from top to bottom: each time you double the bit-width, the exponent in{' '}
+                <MathFormula tex="2^{b/2}" /> doubles too—so going from 32 bits to 64 bits increases safe key capacity
+                by <MathFormula tex="2^{16} = 65{,}536\times" /> (not <MathFormula tex="2\times" />), yet 64 bits is
+                still surprisingly small under modern request rates!
+              </p>
               <Callout kind="production" title="Why Git Migrated Toward SHA-256 and UUIDv4 Uses 122 Random Bits">
                 UUIDv4 reserves 6 bits for version/variant metadata, leaving <MathFormula tex="122" /> random bits (
                 <MathFormula tex="N = 2^{122} \approx 5.3 \times 10^{36}" />). Generating 1 billion UUIDv4 tokens per
@@ -895,9 +1196,14 @@ safe_uuid = max_safe_keys(122, target_risk=1e-9) # ~1.03e14 keys`}
           notes: (
             <>
               <p>
-                Memorize the power-of-two shortcut: for a <MathFormula tex="b" />-bit hash, the 50% collision point
-                sits right near <MathFormula tex="1.177 \cdot 2^{b/2}" /> (<MathFormula tex="2^{10} = 1{,}024" /> for
-                20 bits).
+                Memorize the power-of-two shortcut for fast mental sizing: for a <MathFormula tex="b" />-bit hash,
+                cut the bit count in half (<MathFormula tex="b/2" />) and multiply by <MathFormula tex="1.177" />.
+                Here <MathFormula tex="b = 20 \implies 2^{10} = 1{,}024" />, and{' '}
+                <MathFormula tex="1.177 \times 1{,}024 \approx 1{,}205" /> keys.
+              </p>
+              <p>
+                The key engineering intuition is how <em>empty</em> the table still looks: 1,206 keys in 1,048,576
+                buckets is only <strong>0.115% full</strong>, yet a collision is already a coin flip!
               </p>
             </>
           ),
@@ -962,20 +1268,24 @@ safe_uuid = max_safe_keys(122, target_risk=1e-9) # ~1.03e14 keys`}
           notes: (
             <>
               <p>
-                Everyday English blurs &ldquo;separate&rdquo; (mutually exclusive) with &ldquo;unrelated&rdquo;
-                (independent). Mathematically they are near-opposites:
+                Use the two panels above to cement both conditioning rules visually:
               </p>
               <ul>
                 <li>
-                  <strong>Mutually exclusive:</strong> Knowing <MathFormula tex="B" /> occurred tells you{' '}
-                  <em>everything</em> about <MathFormula tex="A" />—specifically, <MathFormula tex="A" /> definitely
-                  did NOT occur (<MathFormula tex="P(A \mid B) = 0" />).
+                  <strong>Panel A (Left — Law of Total Probability):</strong> Imagine cutting the sample space into
+                  three non-overlapping vertical strips <MathFormula tex="B_1 (50\%), B_2 (30\%), B_3 (20\%)" /> that
+                  cover 100% of <MathFormula tex="\Omega" />. Event <MathFormula tex="A" /> spans across them; its
+                  total area is simply the sum of the three colored slices{' '}
+                  <MathFormula tex="P(A \cap B_1) + P(A \cap B_2) + P(A \cap B_3)" />, where each slice equals{' '}
+                  <MathFormula tex="P(A \mid B_i) \cdot P(B_i)" />.
                 </li>
                 <li>
-                  <strong>Independent:</strong> Knowing <MathFormula tex="B" /> occurred tells you{' '}
-                  <em>nothing</em> about <MathFormula tex="A" /> (<MathFormula tex="P(A \mid B) = P(A)" />), which
-                  forces <MathFormula tex="A" /> and <MathFormula tex="B" /> to intersect with exact probability{' '}
-                  <MathFormula tex="P(A)P(B)" />.
+                  <strong>Panel B (Right — Disjoint vs. Independent):</strong> The red box shows two circles with zero
+                  overlap (<MathFormula tex="A \cap B = \emptyset" />). Knowing <MathFormula tex="B" /> happened
+                  instantly drops <MathFormula tex="P(A \mid B)" /> to <strong>0</strong>—maximum dependence! The
+                  green box shows true independence: <MathFormula tex="A" /> occupies the <em>exact same fraction</em>{' '}
+                  inside <MathFormula tex="B" /> as it does inside <MathFormula tex="\Omega" />, forcing them to
+                  overlap with area <MathFormula tex="P(A)P(B)" />.
                 </li>
               </ul>
             </>
@@ -1030,6 +1340,27 @@ safe_uuid = max_safe_keys(122, target_risk=1e-9) # ~1.03e14 keys`}
           ),
           notes: (
             <>
+              <p>
+                Trace the probability tree from left to right using concrete headcounts—no abstract algebra needed:
+              </p>
+              <ul>
+                <li>
+                  <strong>Start with <MathFormula tex="N = 100{,}000" /> people (left box):</strong> Because the
+                  disease prevalence is <MathFormula tex="0.5\%" />, only <strong>500</strong> people actually have it
+                  (top green branch) while <strong>99,500</strong> are healthy (bottom gray branch).
+                </li>
+                <li>
+                  <strong>Apply the test accuracy to each branch:</strong> The test catches 98% of the 500 sick
+                  people (<MathFormula tex="0.98 \times 500 = 490" /> True Positives, 10 missed). On the huge healthy
+                  group, a tiny 2% false-positive rate still flags <MathFormula tex="0.02 \times 99{,}500 = 1{,}990" />{' '}
+                  healthy people!
+                </li>
+                <li>
+                  <strong>Zoom into all positive flags (right amber box):</strong> There are{' '}
+                  <MathFormula tex="490 + 1{,}990 = 2{,}480" /> total positive alerts. Only{' '}
+                  <MathFormula tex="490 / 2{,}480 = 19.76\%" /> are truly sick!
+                </li>
+              </ul>
               <Callout kind="pitfall" title="The Prosecutor’s / Transposed Conditional Fallacy">
                 Confusing <MathFormula tex="P(+ \mid D) = 98\%" /> (<strong>True Positive Rate</strong>) with{' '}
                 <MathFormula tex="P(D \mid +) = 19.76\%" /> (<strong>Positive Predictive Value</strong>) is the single
@@ -1096,9 +1427,16 @@ safe_uuid = max_safe_keys(122, target_risk=1e-9) # ~1.03e14 keys`}
           notes: (
             <>
               <p>
-                Verify via odds too: Prior odds <MathFormula tex="1:99" /> multiplied by Likelihood Ratio{' '}
+                Draw the same natural-frequency tree mentally: 100,000 requests split into{' '}
+                <strong>1,000 Fraud</strong> and <strong>99,000 Benign</strong>. The detector flags{' '}
+                <MathFormula tex="900" /> Fraud and <MathFormula tex="4{,}950" /> Benign requests, for{' '}
+                <MathFormula tex="5{,}850" /> total flags—so <MathFormula tex="900 / 5{,}850 \approx 15.38\%" />.
+              </p>
+              <p>
+                Double-check using odds (which we formalize as Bayes&rsquo; Theorem in Chapter 2): prior odds{' '}
+                <MathFormula tex="1:99" /> multiplied by the Likelihood Ratio{' '}
                 <MathFormula tex="0.90 / 0.05 = 18" /> yields posterior odds <MathFormula tex="18:99 = 2:11" />,
-                and <MathFormula tex="2 / (2 + 11) = 2/13 \approx 15.38\%" />!
+                and <MathFormula tex="2 / (2 + 11) = 2/13 \approx 15.38\%" />.
               </p>
             </>
           ),

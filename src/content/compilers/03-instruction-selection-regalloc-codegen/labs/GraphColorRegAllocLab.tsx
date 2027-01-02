@@ -75,10 +75,10 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
     title: 'Chaitin–Briggs Simplify & Select',
     kRegs: 3,
     irSnippet: [
-      'v0 = load [rdi]',
-      'v1 = add v0, 1      ; v2 live across',
-      'v3 = mul v2, 3      ; deg(v2) = 4 >= K',
-      'v4 = sub v3, v2     ; peel deg < 3 first',
+      'v0 = load [rdi]     ; lives while v2 active',
+      'v1 = add v0, 1      ; overlaps v0 and v2',
+      'v3 = mul v2, 3      ; overlaps v2 and v4',
+      'v4 = sub v3, v2     ; deg(v2) = 4 >= K = 3',
     ],
     edges: [
       { from: 'v0', to: 'v1' },
@@ -172,10 +172,10 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
     title: 'Briggs Optimistic Coloring on C4 (K=2)',
     kRegs: 2,
     irSnippet: [
-      'C4 interference cycle, K = 2 regs (R0, R1)',
-      'every node has deg = 2 >= K (pessimistic fails)',
-      'Briggs pushes v0 as potential spill, NOT actual',
-      'Select checks if neighbors reused same color',
+      'C4 = 4-node cycle, K = 2 regs (R0, R1)',
+      'every node has deg = 2 >= K (stuck!)',
+      'Briggs pushes v0* as potential spill',
+      'Select checks if neighbors share a color',
     ],
     edges: [
       { from: 'v0', to: 'v1' },
@@ -206,9 +206,9 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
       {
         phaseBadge: 'Potential Spill: Push v0 Optimistically',
         nodes: [
-          { id: 'v0', label: 'v0*', sub: 'pot. spill', x: 208, y: 74, removed: true },
-          { id: 'v1', label: 'v1', sub: 'deg 1 < 2', x: 102, y: 156, tone: 'ok' },
-          { id: 'v2', label: 'v2', sub: 'deg 1 < 2', x: 314, y: 156, tone: 'ok' },
+          { id: 'v0', label: 'v0*', sub: 'pot. sp', x: 208, y: 74, removed: true },
+          { id: 'v1', label: 'v1', sub: 'deg=1<2', x: 102, y: 156, tone: 'ok' },
+          { id: 'v2', label: 'v2', sub: 'deg=1<2', x: 314, y: 156, tone: 'ok' },
           { id: 'v3', label: 'v3', sub: 'deg 2', x: 208, y: 238, tone: 'accent' },
         ],
         stack: [
@@ -262,8 +262,8 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
     irSnippet: [
       'v2 = mov v0           ; candidate MOVE edge',
       'N(v0) ∪ N(v2) = {v1, v3, v4}',
-      'deg(v1)=3, deg(v3)=4, deg(v4)=3 (all >= K=3)',
-      'aggressive merge forms K4 clique → guaranteed spill',
+      'deg(v1)=3, deg(v3)=4, deg(v4)=3 (all >= K)',
+      'unsafe merge -> K4 clique -> forced spill',
     ],
     edges: [
       { from: 'v0', to: 'v2', kind: 'move', pillLabel: 'MOVE' },
@@ -301,8 +301,8 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
       {
         phaseBadge: 'Reject Coalesce: 3 Sig-Deg Neighbors >= K',
         nodes: [
-          { id: 'v0', label: 'v0', sub: 'deg 2 < 3', x: 88, y: 84, tone: 'ok' },
-          { id: 'v2', label: 'v2', sub: 'deg 2 < 3', x: 88, y: 228, tone: 'ok' },
+          { id: 'v0', label: 'v0', sub: 'deg=2<3', x: 88, y: 84, tone: 'ok' },
+          { id: 'v2', label: 'v2', sub: 'deg=2<3', x: 88, y: 228, tone: 'ok' },
           { id: 'v1', label: 'v1', sub: 'deg 3', x: 300, y: 78, tone: 'warn' },
           { id: 'v3', label: 'v3', sub: 'deg 4', x: 216, y: 156, tone: 'warn' },
           { id: 'v4', label: 'v4', sub: 'deg 3', x: 300, y: 234, tone: 'warn' },
@@ -361,7 +361,7 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
       'v0 = mov 0x1000       ; remat cost = 1',
       'v1 = loop_acc(...)    ; hot loop, cost = 20',
       'v2 = loop_idx(...)    ; hot loop, cost = 20',
-      'K = 2 regs (R0, R1) on K3 triangle → must evict v0',
+      'K3 clique vs K = 2 regs -> must evict v0',
     ],
     edges: [
       { from: 'v0', to: 'v1' },
@@ -393,8 +393,8 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
         phaseBadge: 'Push v0* as Spill/Remat Victim',
         nodes: [
           { id: 'v0', label: 'v0*', sub: 'victim', x: 208, y: 76, removed: true },
-          { id: 'v1', label: 'v1', sub: 'deg 1 < 2', x: 108, y: 226, tone: 'ok' },
-          { id: 'v2', label: 'v2', sub: 'deg 1 < 2', x: 308, y: 226, tone: 'ok' },
+          { id: 'v1', label: 'v1', sub: 'deg=1<2', x: 108, y: 226, tone: 'ok' },
+          { id: 'v2', label: 'v2', sub: 'deg=1<2', x: 308, y: 226, tone: 'ok' },
         ],
         stack: [
           { text: 'v2 (top)', detail: 'deg=0 < 2 → Simplify', tone: 'accent' },
@@ -407,7 +407,7 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
       {
         phaseBadge: 'Select: v0* Has No Free Color',
         nodes: [
-          { id: 'v0', label: 'v0*', sub: 'UNCOLORED', x: 208, y: 76, tone: 'danger' },
+          { id: 'v0', label: 'v0*', sub: '0 FREE', x: 208, y: 76, tone: 'danger' },
           { id: 'v1', label: 'v1', sub: 'R1', x: 108, y: 226, tone: 'ok' },
           { id: 'v2', label: 'v2', sub: 'R0', x: 308, y: 226, tone: 'accent' },
         ],
@@ -708,14 +708,14 @@ export function GraphColorRegAllocLab() {
               x={204}
               y={319}
               textAnchor="middle"
-              fontSize="10"
+              fontSize="9.6"
               fontWeight="700"
               fontFamily="var(--font-mono)"
               fill="var(--text)"
             >
               {preset.kRegs === 3
-                ? 'K = 3 Physical Regs: R0 (Blue) · R1 (Green) · R2 (Purple)'
-                : 'K = 2 Physical Regs: R0 (Blue) · R1 (Green)'}
+                ? 'Colors: R0 (Blue) · R1 (Green) · R2 (Purple)'
+                : 'Colors: R0 (Blue) · R1 (Green) · K = 2'}
             </text>
 
             {/* Right Panel: Interference Graph */}
@@ -795,7 +795,7 @@ export function GraphColorRegAllocLab() {
                     <circle
                       cx={node.x}
                       cy={node.y}
-                      r={27}
+                      r={30}
                       fill={node.removed ? 'var(--bg-subtle)' : p.fill}
                       stroke={node.removed ? 'var(--border-strong)' : p.stroke}
                       strokeWidth={node.removed ? 1.3 : 2}
@@ -891,6 +891,30 @@ export function GraphColorRegAllocLab() {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Self-contained Glossary Legend */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '0.5rem 1.1rem',
+            padding: '0.45rem 0.75rem',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border)',
+            fontSize: '0.75rem',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          <span><strong>vreg</strong> (<code>v0, v1…</code>): virtual register</span>
+          <span><strong>K</strong>: available physical regs</span>
+          <span><strong>deg</strong>: live interference neighbors</span>
+          <span><strong>LIFO</strong>: last-in, first-out stack</span>
+          <span><strong>MOVE</strong>: copy edge (<code>a = mov b</code>)</span>
+          <span><strong>K3 / K4</strong>: clique (all mutually interfere)</span>
+          <span><strong>C4</strong>: 4-node cycle (bipartite, 2-colorable)</span>
+          <span><strong>REMAT</strong>: recompute constant (no stack spill)</span>
         </div>
       </div>
     </CustomLab>

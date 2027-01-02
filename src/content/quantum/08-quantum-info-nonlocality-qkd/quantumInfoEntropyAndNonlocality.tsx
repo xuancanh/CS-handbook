@@ -155,6 +155,113 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
       ],
       slides: [
         {
+          id: 'qinfo-plain-english-onramp',
+          title: 'What Is Quantum Information Theory? Zero-Jargon Opening On-Ramp',
+          subtitle:
+            'Why textbook kets |ψ⟩ and Z-basis measurements are only half the story—and a plain-English map of POVMs, entropy & nonlocality',
+          tag: 'Concept · Opening On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Quantum information generalizes Shannon entropy, measurements, and channel capacity from classical probability distributions to density matrices ρ and entangled states—answering how much classical data qubits can carry and how strongly remote particles can correlate.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">On-Canvas Vocabulary Primer</div>
+                  <div style={{ fontSize: '0.82rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    <div>
+                      <strong>PVM (Projective Measurement):</strong> Standard orthogonal basis readout (like measuring{' '}
+                      <MathFormula tex="\{|0\rangle, |1\rangle\}" />), capped at <MathFormula tex="d" /> outcomes for a{' '}
+                      <MathFormula tex="d" />-level system.
+                    </div>
+                    <div style={{ marginTop: '0.32rem' }}>
+                      <strong>POVM (Generalized Measurement):</strong> Positive matrices{' '}
+                      <MathFormula tex="\{E_m \ge 0, \sum E_m = I\}" /> allowing <em>more</em> than{' '}
+                      <MathFormula tex="d" /> outcomes (e.g., <code>0</code>, <code>1</code>, or{' '}
+                      <code>inconclusive ?</code>) for optimal discrimination!
+                    </div>
+                    <div style={{ marginTop: '0.32rem' }}>
+                      <strong>Partial Trace (<MathFormula tex="\mathrm{Tr}_B" />):</strong> Averaging out an unobserved
+                      partner qubit <MathFormula tex="B" /> to compute the local density matrix{' '}
+                      <MathFormula tex="\rho_A" /> visible to Alice alone.
+                    </div>
+                    <div style={{ marginTop: '0.32rem' }}>
+                      <strong>Von Neumann Entropy (<MathFormula tex="S(\rho)" />):</strong> Quantum version of Shannon’s{' '}
+                      <MathFormula tex="-\sum p\log_2 p" />: zero for pure states, <MathFormula tex="1" /> bit for a
+                      maximally mixed qubit <MathFormula tex="I/2" />.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    Tiny 2-Coin Intuition: Why Mixed States Matter
+                  </div>
+                  <div style={{ fontSize: '0.82rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Suppose Bob flips a fair coin and hands Alice either <MathFormula tex="|0\rangle" /> (Heads) or{' '}
+                    <MathFormula tex="|1\rangle" /> (Tails). Alice’s local density matrix is:
+                    <MathFormula tex="\rho_A = \frac{1}{2}|0\rangle\langle 0| + \frac{1}{2}|1\rangle\langle 1| = \frac{1}{2}I" display />
+                    Now suppose instead they share Bell pair <MathFormula tex="|\Phi^+\rangle = (|00\rangle+|11\rangle)/\sqrt{2}" />{' '}
+                    and Bob hides his qubit. Tracing out Bob gives the <strong>exact same</strong>{' '}
+                    <MathFormula tex="\rho_A = \frac{1}{2}I" />! Every local test Alice runs looks 50/50—only joint
+                    correlations (Section 8.1.2) expose entanglement and power QKD (Topic 8.2).
+                  </div>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                  <div className="panel-box-title">Why This Chapter Matters: Two Unbreakable Information Ceilings</div>
+                  <div style={{ fontSize: '0.84rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    1. <strong>How strong can correlations be?</strong> Bell’s CHSH inequality limits classical local
+                    hidden variables to <MathFormula tex="|S| \le 2" />, while quantum entanglement hits Tsirelson’s{' '}
+                    <MathFormula tex="2\sqrt{2} \approx 2.828" />—enabling certifiably unbreakable key exchange (BB84,
+                    E91, DI-QKD).<br />
+                    2. <strong>How much classical data fits in <MathFormula tex="n" /> qubits?</strong> Holevo’s bound
+                    proves <MathFormula tex="n" /> unentangled qubits carry at most <MathFormula tex="n" /> classical
+                    bits—killing "infinite-angle compression" myths forever!
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2} focusMode="highlight">
+                <Callout kind="invariant" title="Three Pillars You Will Master in Chapter 8">
+                  <strong>8.1.1</strong> generalizes measurements (POVMs) and measures entanglement (Schmidt rank &amp;
+                  Von Neumann entropy). <strong>8.1.2</strong> proves nonlocality (CHSH / Tsirelson) and channel capacity
+                  (Holevo). <strong>8.2</strong> turns those physics laws into production Quantum Key Distribution (QKD)
+                  and finite-key security budgets!
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Pause here and read both panels before diving into formulas. In Chapters 1–7, we mostly asked "how do we
+                compute with qubits and protect them from noise?" Chapter 8 flips the lens to{' '}
+                <strong>information and communication limits</strong>: what can a receiver learn from non-orthogonal
+                qubits, how do we tell classical ignorance apart from true entanglement, and how do those laws guarantee
+                cryptographic security?
+              </p>
+              <p>
+                Look at the two-coin example on the right: Alice sees the exact same local density matrix{' '}
+                <MathFormula tex="\rho_A = I/2" /> whether Bob handed her a random classical bit or kept half of a
+                maximally entangled Bell pair. The vocabulary primer on the left gives you every symbol needed for the
+                rest of the chapter—<code>PVM</code>, <code>POVM</code>, partial trace <MathFormula tex="\mathrm{Tr}_B" />,
+                and Von Neumann entropy <MathFormula tex="S(\rho)" />—before Slide 2 formalizes unambiguous state
+                discrimination.
+              </p>
+            </>
+          ),
+          terms: ['Positive Operator-Valued Measure (POVM)', 'Von Neumann Entropy'],
+        },
+        {
           id: 'povms-and-classical-vs-entangled',
           title: 'Generalized Measurements (POVMs) & Classical Ensembles vs. Entanglement',
           subtitle: 'Why Positive Operator-Valued Measures (POVMs) have more outcomes than Hilbert dimension—and why ρ = I/2 hides two totally different worlds',
@@ -201,10 +308,20 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice <strong>Naimark’s Dilation Theorem</strong>: every POVM <MathFormula tex="\{E_m\}" /> on system{' '}
-                <MathFormula tex="S" /> is physically realized by adjoining an ancilla <MathFormula tex="|0\rangle_A" />,
-                applying a joint unitary <MathFormula tex="U_{SA}" />, and performing an ordinary projective measurement on
-                the ancilla!
+                Walk through Panels A and B above side by side. In Panel A, a standard orthogonal projective measurement
+                (PVM) on a single qubit can only return 2 outcomes, so it must occasionally mislabel{' '}
+                <MathFormula tex="|0\rangle" /> as <MathFormula tex="|+\rangle" />. Adding a third inconclusive operator{' '}
+                <MathFormula tex="E_? = I - E_0 - E_1" /> eliminates false positives completely: whenever outcome{' '}
+                <code>0</code> fires, the state could never have been <MathFormula tex="|0\rangle" /> (since{' '}
+                <MathFormula tex="E_0 = \alpha|1\rangle\langle 1|" /> is orthogonal to <MathFormula tex="|0\rangle" />),
+                certifying <MathFormula tex="|+\rangle" /> with zero error; similarly, firing <code>1</code> with{' '}
+                <MathFormula tex="E_1 = \alpha|-\rangle\langle -|" /> certifies <MathFormula tex="|0\rangle" />.
+              </p>
+              <p>
+                Notice <strong>Naimark’s Dilation Theorem</strong> underneath: every POVM <MathFormula tex="\{E_m\}" />{' '}
+                on system <MathFormula tex="S" /> is physically realized by coupling <MathFormula tex="S" /> to a clean
+                ancilla <MathFormula tex="|0\rangle_A" /> via a joint unitary <MathFormula tex="U_{SA}" /> and then
+                performing an ordinary projective measurement on the ancilla.
               </p>
             </>
           ),
@@ -312,11 +429,22 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Never eyeball entanglement from the number of computational-basis terms—always compute the{' '}
-              <strong>Schmidt coefficients</strong> (singular values of the <MathFormula tex="2 \times 2" /> coefficient
-              matrix) or <MathFormula tex="\mathrm{Tr}(\rho_A^2)" />!
-            </p>
+            <>
+              <p>
+                Never judge entanglement by counting how many computational-basis terms appear in a ket string! State{' '}
+                <MathFormula tex="|\psi_1\rangle" /> looks "spread out" across all four terms{' '}
+                <MathFormula tex="|00\rangle, |01\rangle, |10\rangle, |11\rangle" />, yet factoring it reveals a pure
+                product state <MathFormula tex="|+\rangle \otimes |+\rangle" /> with Schmidt rank <MathFormula tex="r = 1" />{' '}
+                and subsystem entropy <MathFormula tex="S(\rho_A) = 0" />.
+              </p>
+              <p>
+                Always arrange the amplitudes into a <MathFormula tex="2\times 2" /> matrix and check its singular
+                values (Schmidt coefficients) or purity <MathFormula tex="\mathrm{Tr}(\rho_A^2)" />: for Bell state{' '}
+                <MathFormula tex="|\Phi^+\rangle" />, the eigenvalues of <MathFormula tex="\rho_A = I/2" /> are{' '}
+                <MathFormula tex="\{1/2, 1/2\}" />, giving <MathFormula tex="S(\rho_A) = 1" /> ebit even though the
+                global pure state has <MathFormula tex="S(\rho_{AB}) = 0" />!
+              </p>
+            </>
           ),
           terms: ['Schmidt Decomposition', 'Von Neumann Entropy', 'Entanglement Entropy'],
         },
@@ -541,10 +669,20 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In Topic 8.2, we turn these exact principles—no-cloning, measurement disturbance, and Bell nonlocality—into
-              unconditionally secure <strong>Quantum Key Distribution (QKD)</strong>!
-            </p>
+            <>
+              <p>
+                Even though a single qubit can hold infinitely many continuous Bloch angles{' '}
+                <MathFormula tex="(\theta, \phi)" />, <strong>Holevo’s Bound</strong> guarantees you cannot sneak
+                32 bits of classical data through a single unentangled qubit: non-orthogonal states overlap and cannot
+                be distinguished without errors, capping mutual information at{' '}
+                <MathFormula tex="\chi \le S(\bar{\rho}) \le \log_2(2) = 1" /> bit!
+              </p>
+              <p>
+                In Topic 8.2, we turn these exact quantum limits—no-cloning, measurement disturbance of non-orthogonal
+                states, and CHSH Bell nonlocality (<MathFormula tex="|S| &gt; 2" />)—into provably secure{' '}
+                <strong>Quantum Key Distribution (QKD)</strong> protocols (BB84, E91, MDI-QKD, and DI-QKD)!
+              </p>
+            </>
           ),
           terms: ['Holevo’s Bound', 'Tsirelson Bound (2√2)', 'CHSH Bell Inequality'],
         },

@@ -615,7 +615,7 @@ fn demo() {
                     'The three traits map directly to `self` receiver modes: `Fn(&self)` (shared read-only capture), `FnMut(&mut self)` (mutates captured fields), and `FnOnce(self)` (consumes captured fields). Note: `Fn : FnMut : FnOnce`.',
                 },
                 {
-                  title: '3. Why `move` Enables Stack-Free Return Without GC',
+                  title: '3. Why move Enables Stack-Free Return Without GC',
                   lines: [1, 2, 4, 15],
                   tag: 'Ownership Escape',
                   explanation:
@@ -989,17 +989,17 @@ fn demo() {
                 },
                 {
                   id: 'b',
-                  label: 'Capture-by-reference into `buf` on the stack, and a recursive Big-Step evaluator',
-                  detail: 'Keeping `buf` on the stack lets the closure read it safely after return.',
+                  label: 'Capture-by-reference into buf on the stack, and a recursive Big-Step evaluator',
+                  detail: 'Keeping buf on the stack lets the closure read it safely after return.',
                 },
                 {
                   id: 'c',
-                  label: 'A flat closure capturing only `len` (O(1) space-safe), and Proper Tail Calls (PTC) for ping/pong',
-                  detail: 'Flat closures drop dead `buf`, and PTC reuses the caller continuation κ without pushing frames.',
+                  label: 'A flat closure capturing only len (O(1) space-safe), and Proper Tail Calls (PTC) for ping/pong',
+                  detail: 'Flat closures drop dead buf, and PTC reuses the caller continuation κ without pushing frames.',
                 },
                 {
                   id: 'd',
-                  label: 'Converting the closure to Dynamic Scoping, and running `ping` inside a CEK machine without `κ`',
+                  label: 'Converting the closure to Dynamic Scoping, and running ping inside a CEK machine without κ',
                   detail: 'Dynamic scoping frees outer frames immediately on return.',
                 },
               ]}

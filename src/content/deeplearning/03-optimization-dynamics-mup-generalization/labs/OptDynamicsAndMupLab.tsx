@@ -435,24 +435,24 @@ export function OptDynamicsAndMupLab() {
 
                 <rect x="484" y="142" width="290" height="16" rx="4" fill="var(--bg-subtle)" />
                 {showStep2 && (
-                  <rect x="484" y="142" width="248" height="16" rx="4" fill="var(--ok)" className="optlab-anim" />
+                  <rect x="484" y="142" width="202" height="16" rx="4" fill="var(--ok)" className="optlab-anim" />
                 )}
                 <text x="492" y="153" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill={showStep2 ? '#ffffff' : 'var(--text-muted)'}>
-                  {showStep2 ? 'σ₁′ ≈ 0.96 (clamped to polar band)' : 'σ₁′ pending'}
+                  {showStep2 ? 'σ₁′ ≈ 0.70 (polar band [0.7, 1.2])' : 'σ₁′ pending'}
                 </text>
 
                 <rect x="484" y="164" width="290" height="16" rx="4" fill="var(--bg-subtle)" />
                 {showStep2 && (
-                  <rect x="484" y="164" width="218" height="16" rx="4" fill="var(--teal)" className="optlab-anim" />
+                  <rect x="484" y="164" width="262" height="16" rx="4" fill="var(--teal)" className="optlab-anim" />
                 )}
                 <text x="492" y="175" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill={showStep2 ? '#ffffff' : 'var(--text-muted)'}>
-                  {showStep2 ? 'σ₂′ ≈ 0.84 (boosted 54×!)' : 'σ₂′ pending'}
+                  {showStep2 ? 'σ₂′ ≈ 0.90 (boosted 58×!)' : 'σ₂′ pending'}
                 </text>
 
                 {/* Summary Box */}
                 <rect x="484" y="198" width="308" height="56" rx="7" fill={showVerdict ? 'var(--ok-soft)' : 'var(--bg-subtle)'} stroke={showVerdict ? 'var(--ok-border)' : 'var(--border)'} />
                 <text x="496" y="217" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill={showVerdict ? 'var(--ok)' : 'var(--text)'}>
-                  {showVerdict ? 'Effective κ drops 64.0 → 1.14' : 'Optimizer State Footprint'}
+                  {showVerdict ? 'Effective κ drops 64.0 → 1.29' : 'Optimizer State Footprint'}
                 </text>
                 <text x="496" y="234" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
                   AdamW: 2 buffers (m, v) | Muon: 1 buffer (M)

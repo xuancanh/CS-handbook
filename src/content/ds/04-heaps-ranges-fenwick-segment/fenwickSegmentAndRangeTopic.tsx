@@ -32,15 +32,6 @@ function FenwickLsbTreeSvg() {
       role="img"
       aria-label="Fenwick Binary Indexed Tree responsibility intervals bit[1..8] partitioned by LSB(i) = i & -i, showing prefix query 7 -> 6 -> 4 and point update 3 -> 4 -> 8"
     >
-      <defs>
-        <marker id="ds4-fw-q" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-        </marker>
-        <marker id="ds4-fw-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
-        </marker>
-      </defs>
-
       {/* Top banner */}
       <text x="24" y="24" fontSize="11.5" fontWeight="700" fill="var(--text)">
         bit[i] stores sum over [ i - LSB(i) + 1 .. i ], where LSB(i) = i &amp; -i
@@ -232,8 +223,8 @@ function SparseTableOverlapSvg() {
       <text x="753" y="147" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Overlap A[3..4]
       </text>
-      <text x="753" y="164" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        Safe iff idempotent!
+      <text x="753" y="164" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        Safe: f(x, x) = x
       </text>
     </svg>
   );
@@ -305,8 +296,9 @@ function SpatialTreesSvg() {
       <line x1="454" y1="116" x2="552" y2="116" stroke="var(--teal)" strokeWidth="1.8" />
       <line x1="552" y1="102" x2="650" y2="102" stroke="var(--teal)" strokeWidth="1.8" />
       {/* Query AABB */}
-      <rect x="524" y="84" width="66" height="46" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" strokeDasharray="4 2" strokeWidth="1.6" />
-      <text x="557" y="111" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="520" y="84" width="74" height="46" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" strokeDasharray="4 2" strokeWidth="1.6" />
+      <rect x="526" y="99" width="62" height="16" rx="3" fill="var(--bg-elevated)" opacity="0.9" />
+      <text x="557" y="110" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Query Box
       </text>
 
@@ -386,11 +378,31 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           takeaway:
             'Each slot bit[i] aggregates exactly LSB(i) = i & -i elements ending at i, giving O(log N) updates and prefix queries in a compact 1N array.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.78rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                  <strong>Why plain prefix sums break:</strong> A static prefix-sum array answers{' '}
+                  <code>sum(l, r)</code> in <code>O(1)</code>, but updating a single element{' '}
+                  <code>a[i]</code> forces rewriting every prefix after <code>i</code>—an{' '}
+                  <code>O(N)</code> rebuild per write. A Fenwick Tree solves both in{' '}
+                  <code>O(log N)</code> using two’s-complement lowest set bit{' '}
+                  <code>LSB(i) = i &amp; -i</code>. Concrete example: for <code>i = 6 (0110₂)</code>,
+                  flip bits and add 1 to get <code>-6 = 1010₂</code>, so{' '}
+                  <code>6 &amp; -6 = 0010₂ = 2</code>—meaning <code>bit[6]</code> sums a block of
+                  width 2 ending at 6 (<code>a[5..6]</code>).
+                </p>
+              </div>
               <FenwickLsbTreeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Prefix Query: Strip LSB (i -= i &amp; -i)
                     </div>
@@ -403,7 +415,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Point Update: Add LSB (i += i &amp; -i)
                     </div>
@@ -420,25 +432,25 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           notes: (
             <>
               <p>
-                Peter Fenwick (1994) originally invented the <strong>Binary Indexed Tree</strong>{' '}
-                to maintain cumulative symbol frequencies for adaptive arithmetic coding—not for
-                competitive programming!
+                A plain prefix-sum array gives <code>O(1)</code> range sums on static data, but
+                updating <code>a[3]</code> forces rewriting <code>P[3..N]</code> in <code>O(N)</code>.
+                Peter Fenwick (1994) solved this for arithmetic coding by having each slot{' '}
+                <code>bit[i]</code> aggregate a power-of-two block ending at <code>i</code>.
               </p>
-              <ul>
-                <li>
-                  <strong>Why it beats a Segment Tree for invertible ops:</strong> A Fenwick Tree
-                  uses exactly <code>N</code> elements (half of an iterative <code>2N</code> Segment
-                  Tree and one-quarter of a <code>4N</code> lazy tree), fits in half the CPU cache
-                  lines, and compiles each loop body into 3–4 register instructions (<code>neg</code>,{' '}
-                  <code>and</code>, <code>add</code>/<code>sub</code>).
-                </li>
-                <li>
-                  <strong>Limitation (Invertibility):</strong> Because{' '}
-                  <code>range_sum(l, r) = prefix(r) - prefix(l - 1)</code> subtracts the left
-                  prefix, standard Fenwick Trees require an invertible group operator (<code>+</code>
-                  , <code>XOR</code>), not <code>min</code>/<code>max</code>.
-                </li>
-              </ul>
+              <p>
+                In the 8-element diagram, odd indices hold single elements, <code>bit[6]</code>{' '}
+                (<code>0110₂</code>, LSB 2) holds <code>[5..6]</code>, and <code>bit[4]</code>{' '}
+                (<code>0100₂</code>, LSB 4) holds <code>[1..4]</code>. Watch <code>Query(7)</code>{' '}
+                peel off lowest bits across <code>bit[7], bit[6], bit[4]</code> while{' '}
+                <code>Update(3)</code> climbs <code>bit[3], bit[4], bit[8]</code>—meeting at the
+                purple bar <code>bit[4]</code>.
+              </p>
+              <p>
+                Using strictly <code>N</code> slots makes Fenwick half the size of an iterative
+                Segment Tree and super cache-friendly. Just remember its boundary: subtracting
+                prefixes requires an invertible op (<code>+</code>, <code>XOR</code>), not{' '}
+                <code>min</code> or <code>max</code>.
+              </p>
             </>
           ),
           references: [
@@ -499,14 +511,27 @@ export const fenwickSegmentAndRangeTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              If your application uses 0-based indices <code>0..N-1</code>, wrap every Fenwick call
-              at the boundary with <code>i + 1</code> inside <code>point_add</code> and{' '}
-              <code>prefix_sum</code>. Also note <strong>O(N) linear-time construction</strong>:
-              initializing <code>bit[i] = a[i]</code> and running one pass{' '}
-              <code>for (i = 1..n) &#123; p = i + (i &amp; -i); if (p &lt;= n) bit[p] += bit[i]; &#125;</code>{' '}
-              builds the entire table in <code>O(N)</code> instead of <code>O(N log N)</code>.
-            </p>
+            <>
+              <p>
+                Follow the four steps with <code>i = 12 (00001100₂)</code>, whose lowest{' '}
+                <code>1</code>-bit sits at <code>k = 2</code>. Inverting all bits turns the trailing
+                zeros into <code>11</code> and bit <code>k</code> into <code>0</code>; adding{' '}
+                <code>1</code> carries back across those ones to restore bit <code>k</code> alone,
+                giving <code>-12 = 11110100₂</code>.
+              </p>
+              <p>
+                Intersecting <code>i &amp; -i</code> cancels every bit above <code>k</code> (since{' '}
+                <code>x &amp; ~x = 0</code>) and keeps both zeros below <code>k</code>, isolating{' '}
+                <code>2^2 = 4</code>. Subtracting <code>LSB(i)</code> therefore peels off disjoint
+                blocks <code>[i - 2^k + 1 .. i]</code> until <code>i</code> hits 0.
+              </p>
+              <p>
+                Two quick safeguards: always shift 0-based caller indices by <code>+1</code> so
+                index <code>0</code> never loops forever, and initialize in <code>O(N)</code> by
+                copying <code>a[1..N]</code> into <code>bit</code> and adding each{' '}
+                <code>bit[i]</code> once to its parent <code>i + (i &amp; -i)</code>.
+              </p>
+            </>
           ),
         },
         {
@@ -622,12 +647,26 @@ export const fenwickSegmentAndRangeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice the symmetry: <code>point_add(3, +5)</code> and <code>prefix_sum(7)</code>{' '}
-              never read or wrote raw elements <code>a[1..8]</code>—their paths intersected at
-              exactly one common block, <code>bit[4]</code>, guaranteeing consistency in 3 array
-              accesses each.
-            </p>
+            <>
+              <p>
+                Watch the bitwalk on real numbers for <code>a = [3, 1, 4, 2, 5, 2, 6, 1]</code>,
+                whose initial prefix sum through index 7 is 23.
+              </p>
+              <p>
+                First, <code>add(3, +5)</code> adds <code>i &amp; -i</code> at each stop:{' '}
+                <code>bit[3]</code> jumps 4→9 (step <code>+1</code>), <code>bit[4]</code> jumps
+                10→15 (step <code>+4</code>), and <code>bit[8]</code> jumps 24→29 before{' '}
+                <code>8 + 8 = 16 &gt; 8</code> exits. Slots 5, 6, and 7 stay untouched because they
+                do not cover index 3.
+              </p>
+              <p>
+                Next, <code>sum(7)</code> strips <code>i &amp; -i</code> downward: it adds{' '}
+                <code>bit[7] = 6</code>, jumps to <code>bit[6] = 7</code> (running total 13), and
+                finishes with <code>bit[4] = 15</code> for <code>28</code>—matching{' '}
+                <code>23 + 5</code>! Both walks met cleanly at the single shared block{' '}
+                <code>bit[4]</code> without touching raw elements.
+              </p>
+            </>
           ),
         },
       ],
@@ -652,7 +691,27 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           takeaway:
             'Placing leaves at tree[N .. 2N-1] and walking half-open [l, r) upward with bitshifts computes any associative monoid query in O(log N) without recursion.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.78rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                  <strong>Segment node range &amp; 2N array layout (N = 4 example):</strong> Every
+                  internal node stores the aggregate (sum, min, max) over a contiguous range of
+                  input indices. In a bottom-up <code>2N</code> layout, input{' '}
+                  <code>A = [3, 1, 4, 2]</code> sits at leaves <code>tree[4..7] = [3, 1, 4, 2]</code>.
+                  Parents fill backward using <code>2i</code> and <code>2i+1</code>:{' '}
+                  <code>tree[3] = 4 + 2 = 6</code> (<code>[2..3]</code>),{' '}
+                  <code>tree[2] = 3 + 1 = 4</code> (<code>[0..1]</code>), and root{' '}
+                  <code>tree[1] = 4 + 6 = 10</code> (<code>[0..3]</code>). Slot <code>tree[0]</code>{' '}
+                  stays unused—only <code>2N = 8</code> slots, no pointers, and no recursion.
+                </p>
+              </div>
               <CodeWalkthrough
                 title="Iterative Bottom-Up 2N Segment Tree"
                 filename="iter_segtree.c"
@@ -684,7 +743,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
               />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       When Iterative 2N Segment Tree Wins
                     </div>
@@ -695,7 +754,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
                       updates and range queries in <code>16N</code> bytes and zero stack frames.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Order-Sensitive Monoids Need L/R Accumulators
                     </div>
@@ -710,12 +769,27 @@ export const fenwickSegmentAndRangeTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how clean the <code>2N</code> layout is: unlike top-down recursive trees that
-              round up to <code>4N</code> slots to avoid out-of-bounds child checks, bottom-up
-              iterative trees work for <em>any</em> <code>N</code> (not even required to be a power
-              of two!) in strictly <code>2N</code> elements.
-            </p>
+            <>
+              <p>
+                Because Segment Trees merge disjoint children directly instead of subtracting
+                prefixes, they handle non-invertible operations like <code>min</code>,{' '}
+                <code>max</code>, and <code>gcd</code>. Al.Cash’s bottom-up layout uses strictly{' '}
+                <code>2N</code> elements—half of a recursive <code>4N</code> tree—and works even when{' '}
+                <code>N</code> is not a power of two.
+              </p>
+              <p>
+                Trace the three loops: <code>build</code> sweeps backward from <code>n - 1</code> to{' '}
+                <code>1</code> so children <code>2i</code> and <code>2i+1</code> are ready before
+                their parent. <code>point_update</code> uses <code>i ^ 1</code> to toggle between
+                even/odd siblings while climbing <code>i &gt;&gt;= 1</code> to root 1.
+              </p>
+              <p>
+                In half-open <code>range_query([l, r))</code>, odd <code>l</code> is a right child
+                whose parent reaches too far left, so we include <code>tree[l++]</code>. Odd{' '}
+                <code>r</code> makes <code>r - 1</code> an included left child, so we grab{' '}
+                <code>tree[--r]</code> before shifting both pointers up.
+              </p>
+            </>
           ),
         },
         {
@@ -728,7 +802,26 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           takeaway:
             'Lazy Propagation keeps tree[v] immediately accurate for v’s span while parking unpushed child debt in lazy[v], bounding both range writes and reads to O(log N).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.78rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                  <strong>What is a deferred lazy tag?</strong> Updating every element of{' '}
+                  <code>[0..3]</code> by <code>+5</code> would normally rewrite all four leaves—or{' '}
+                  <code>O(N)</code> leaves for a wide range. Instead, when node{' '}
+                  <code>n2 [0..3]</code> matches the update completely, we update{' '}
+                  <code>n2.sum</code> right away (<code>10 + 4 × 5 = 30</code>) and park{' '}
+                  <code>lazy[n2] = +5</code> as a deferred “IOU” meaning “every descendant under{' '}
+                  <code>n2</code> still owes <code>+5</code> per element.” We only push that debt
+                  down when a later read or partial write needs to split inside <code>[0..3]</code>.
+                </p>
+              </div>
               <StateTrace
                 title="Lazy Segment Tree Trace: range_add([0..3], +5) then query_sum([1..2])"
                 columns={['Tree Node / Span', 'sum / lazy', 'Transition']}
@@ -792,12 +885,26 @@ export const fenwickSegmentAndRangeTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              For composable operations like <code>range_assign</code> + <code>range_add</code>, tag
-              composition order matters (assign wipes prior pending add tags, while add increments
-              an existing assign tag). In general, Lazy Segment Trees generalize to any affine map{' '}
-              <code>x -&gt; a*x + b</code>!
-            </p>
+            <>
+              <p>
+                Follow the four rows of the trace. Initially, <code>n1 [0..7]</code> sums to 24,{' '}
+                <code>n2 [0..3]</code> sums to 10, and every lazy tag is 0.
+              </p>
+              <p>
+                When <code>range_add([0..3], +5)</code> reaches <code>n2</code>, it matches the
+                span exactly—so it updates <code>n2.sum</code> to 30, parks{' '}
+                <code>n2.lazy = +5</code>, pulls root <code>n1</code> up to 44, and stops without
+                touching leaves.
+              </p>
+              <p>
+                Later, <code>query([1..2])</code> splits inside <code>n2</code>, forcing{' '}
+                <code>push(n2)</code> to apply <code>+10</code> to <code>n4</code> and{' '}
+                <code>n5</code> and pass down <code>+5</code> tags before clearing{' '}
+                <code>n2.lazy</code>. One more push to leaves yields <code>n9 (9) + n10 (6) = 15</code>.
+                When combining <code>range_assign</code> and <code>range_add</code>, remember tag
+                order: assign clears pending adds, while add increments an existing assign.
+              </p>
+            </>
           ),
         },
         {
@@ -814,7 +921,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
               <SparseTableOverlapSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       O(1) Query Formula via __builtin_clz
                     </div>
@@ -829,7 +936,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Idempotent vs. Non-Idempotent Guardrail
                     </div>
@@ -848,11 +955,17 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Sparse Table Cache Layout Tip:</strong> Always index as{' '}
-                <code>st[k][i]</code> (row = power <code>k</code>, column = start index{' '}
-                <code>i</code>), NOT <code>st[i][k]</code>! During the <code>O(N log N)</code>{' '}
-                build, level <code>k</code> reads sequentially from level <code>k - 1</code>, giving
-                100% cache-line prefetcher efficiency.
+                On a static array, query <code>[1, 7)</code> (length 6) has largest power-of-two
+                block <code>2^2 = 4</code> via single-cycle <code>__builtin_clz</code>. Snapping
+                one block to the left (<code>st[2][1]</code>) and one to the right (
+                <code>st[2][3]</code>) covers the whole interval in <code>O(1)</code>.
+              </p>
+              <p>
+                The overlap on <code>A[3..4]</code> stays exact only for idempotent operators (
+                <code>f(x, x) = x</code>) like <code>min</code>, <code>max</code>, <code>gcd</code>,{' '}
+                <code>&amp;</code>, and <code>|</code>. Always store rows as <code>st[k][i]</code>{' '}
+                (power first, index second) so building level <code>k</code> sweeps level{' '}
+                <code>k - 1</code> sequentially with full cache prefetching.
               </p>
               <Callout kind="research" title="Lowest Common Ancestor (LCA) Reduction">
                 Bender &amp; Farach-Colton (2000) proved that any static tree’s{' '}
@@ -898,23 +1011,20 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           ),
           notes: (
             <>
-              <ul>
-                <li>
-                  <strong>Augmented Interval Trees (CLRS):</strong> Store intervals{' '}
-                  <code>[low, high]</code> ordered by <code>low</code> inside an RB or AVL tree,
-                  maintaining <code>max_high = max(high, left.max_high, right.max_high)</code> in{' '}
-                  <code>O(1)</code> per rotation. Finding one overlapping interval takes{' '}
-                  <code>O(log N)</code>; enumerating all <code>k</code> overlaps takes{' '}
-                  <code>O(k log N)</code> (or <code>O(log N + k)</code> with centered interval
-                  trees). Used in OS kernels (e.g., Linux virtual memory area overlap checks) and
-                  genomic BED intersection tools.
-                </li>
-                <li>
-                  <strong>2D/3D KD-Trees:</strong> Best for static point clouds (built via{' '}
-                  <code>nth_element</code> median partitioning in <code>O(N log N)</code>) or
-                  bounding-volume hierarchies (BVH) in graphics/physics.
-                </li>
-              </ul>
+              <p>
+                Panel A applies subtree augmentation to 1D intervals: an{' '}
+                <strong>Interval Tree</strong> orders nodes by <code>low</code> inside a balanced
+                BST and tracks subtree <code>max_high</code> in <code>O(1)</code> per rotation. For
+                query <code>[12, 17]</code>, left child <code>[5, 8] max=10</code> fails{' '}
+                <code>10 &lt; 12</code>, so the entire left subtree is pruned safely. OS kernels
+                and genomic BED tools use this to find overlaps in <code>O(log N + k)</code>.
+              </p>
+              <p>
+                Panel B shows a 2D <strong>KD-Tree</strong> alternating vertical X and horizontal Y
+                splits to form nested axis-aligned bounding boxes (AABBs). Static median builds via{' '}
+                <code>nth_element</code> excel in 2D/3D range and nearest-neighbor search, skipping
+                any subtree whose bounding box misses the query.
+              </p>
             </>
           ),
           references: [
@@ -970,10 +1080,12 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           ),
           notes: (
             <p>
-              Note that a <em>Disjoint</em> Sparse Table can answer static non-idempotent queries in{' '}
-              <code>O(1)</code> using divide-and-conquer prefix/suffix halves, though for static{' '}
-              <code>+</code> or <code>XOR</code> a plain <code>O(N)</code> prefix array already gives{' '}
-              <code>O(1)</code> queries in <code>8N</code> bytes!
+              Addition is not idempotent, so overlapping <code>[1..4]</code> and <code>[3..6]</code>{' '}
+              counts <code>A[3]</code> and <code>A[4]</code> twice and returns the wrong sum! Even
+              better, for static range sums or XOR you do not need a Sparse Table at all: a plain{' '}
+              <code>O(N)</code> prefix-sum array already answers every query in <code>O(1)</code>{' '}
+              using just <code>8N</code> bytes. (For general static non-idempotent monoids like
+              matrices, a Disjoint Sparse Table solves <code>O(1)</code> queries.)
             </p>
           ),
         },
@@ -1047,12 +1159,24 @@ export const fenwickSegmentAndRangeTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Before reaching for a heavy recursive Lazy Segment Tree, always verify whether the
-              workload actually needs non-invertible range updates: static RMQ fits Sparse Tables,
-              mutable invertible ops fit Fenwick Trees, and mutable non-invertible point-updates fit
-              Iterative <code>2N</code> Segment Trees.
-            </p>
+            <>
+              <p>
+                Pause and compare the four bars on a logarithmic scale for one million 64-bit
+                values. A <strong>Fenwick Tree</strong> takes just <code>7.6 MiB</code>—fitting
+                comfortably inside a modern 16–32 MiB Last-Level Cache so most queries avoid DRAM.
+                An <strong>Iterative 2N Segment Tree</strong> doubles that to <code>15.3 MiB</code>{' '}
+                to unlock non-invertible operations like <code>min</code>, <code>max</code>, and{' '}
+                <code>gcd</code>, while a <strong>Lazy 4N tree</strong> (<code>61.0 MiB</code>) and
+                a <strong>Sparse Table</strong> (<code>152.6 MiB</code>) spill solidly into DRAM.
+              </p>
+              <p>
+                Follow the leanest-fit ladder before coding: static sums or XOR use a prefix array;
+                static idempotent RMQ uses a Sparse Table; mutable invertible point updates use one
+                Fenwick Tree (or two Fenwick Trees for range-add + range-sum in <code>16N</code>{' '}
+                bytes); and mutable range updates paired with non-invertible queries warrant a Lazy{' '}
+                <code>4N</code> Segment Tree.
+              </p>
+            </>
           ),
         },
         {
@@ -1066,13 +1190,22 @@ export const fenwickSegmentAndRangeTopic: Topic = {
             'Tracing the exact indices touched by i +/- (i & -i) and lazy[] push boundaries turns range-engine Big-O guarantees into concrete array and tree steps.',
           visual: <SegmentAndFenwickLab />,
           notes: (
-            <p>
-              Start both modes at Step 0 and commit to a prediction before revealing the trace. In{' '}
-              <strong>Mode A</strong>, watch how <code>add(3, +5)</code> and <code>sum(7)</code>{' '}
-              intersect exclusively at <code>bit[4]</code>. In <strong>Mode B</strong>, watch{' '}
-              <code>range_add([0..3], +5)</code> stop at <code>n2</code>, and then watch{' '}
-              <code>query([1..2])</code> trigger <code>push(n2)</code> downward.
-            </p>
+            <>
+              <p>
+                Treat both modes of this lab as a Predict → Observe → Explain exercise. Start at
+                Step 0, pick a hypothesis button, and only then click <strong>Next</strong> to
+                reveal the animated trace. In <strong>Mode A (Fenwick Tree)</strong>, try all three
+                presets and watch the binary arcs jump across the array—especially how{' '}
+                <code>add(3, +5)</code> and <code>sum(7)</code> cross paths solely at{' '}
+                <code>bit[4]</code>.
+              </p>
+              <p>
+                Switch to <strong>Mode B (Lazy Segment Tree)</strong> next. Watch{' '}
+                <code>range_add([0..3], +5)</code> park its deferred tag right on <code>n2</code>,
+                then run <code>query([1..2])</code> to see <code>push(n2)</code> ripple that debt
+                downward only where the query splits.
+              </p>
+            </>
           ),
         },
         {
@@ -1111,9 +1244,12 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice why option C is subtly tricky: a standard bottom-up Iterative <code>2N</code>{' '}
-              Segment Tree handles <em>point</em> updates + range queries, not arbitrary deferred
-              top-down lazy pushes without extra ancestor-push machinery.
+              Eliminate each distractor by its core invariant: standard Fenwick Trees require an
+              invertible operator to subtract prefixes (ruling out <code>range_min</code>), Sparse
+              Tables are strictly static (ruling out dynamic updates), and a bare bottom-up{' '}
+              <code>2N</code> Segment Tree lacks deferred top-down lazy pushes. That leaves the
+              Lazy <code>4N</code> Segment Tree to support both range updates and range queries in{' '}
+              <code>O(log N)</code>.
             </p>
           ),
         },

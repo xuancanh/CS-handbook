@@ -10,6 +10,120 @@ import {
 } from '@/primitives';
 import { CombinatoricsGenFuncLab } from './labs/CombinatoricsGenFuncLab';
 
+function Topic2VocabularyPrimerSvg() {
+  const iepTerms = [
+    { sym: '|A ∪ B|', desc: 'Inclusion–Exclusion: |A| + |B| − |A ∩ B| (fix overlap)', color: 'var(--accent)' },
+    { sym: 'Dₙ', desc: 'Derangement: nobody gets their own hat/key (σ(i) ≠ i)', color: 'var(--purple)' },
+    { sym: 'Surj', desc: 'Surjection (onto map): every bin gets ≥ 1 ball', color: 'var(--teal)' },
+    { sym: 'S(m,n)', desc: 'Stirling #2: m labeled → n nonempty unlabeled groups', color: 'var(--ok)' },
+  ];
+
+  const gfTerms = [
+    { sym: 'OGF', desc: 'A(x) = Σ aₙxⁿ — clothesline holding sequence a₀,a₁,…', color: 'var(--accent)' },
+    { sym: 'x', desc: 'Formal placeholder (NOT a number to plug in/evaluate!)', color: 'var(--warn)' },
+    { sym: '[xⁿ]A(x)', desc: 'Extractor: read off the number hanging on hook xⁿ (= aₙ)', color: 'var(--ok)' },
+    { sym: 'EGF / Cₙ', desc: 'EGF divides by n! (labeled); Cₙ = Catalan tree counts', color: 'var(--purple)' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 264"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Plain-English vocabulary primer for Inclusion-Exclusion, derangements D_2 and D_3 hand trace, surjections, Ordinary and Exponential Generating Functions with formal indeterminate x as a clothesline, coefficient extractor, and Catalan numbers"
+    >
+      {/* Left: IEP, Derangements, Surjections */}
+      <rect x="12" y="10" width="390" height="244" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="28" y="33" fontSize="11.5" fontWeight="700" fill="var(--accent)">
+        A. Overlapping Sets, Derangements &amp; Onto Maps
+      </text>
+      <text x="28" y="49" fontSize="9.4" fill="var(--text-muted)">
+        Hand-trace small n before trusting alternating formulas
+      </text>
+
+      {iepTerms.map((item, idx) => {
+        const y = 60 + idx * 26;
+        return (
+          <g key={item.sym}>
+            <rect x="24" y={y} width="64" height="21" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+            <text x="56" y={y + 14.5} textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill={item.color}>
+              {item.sym}
+            </text>
+            <text x="98" y={y + 14.5} fontSize="9.4" fill="var(--text-secondary)">
+              {item.desc}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Mini Derangement hand-trace box */}
+      <rect x="24" y="168" width="366" height="74" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.3" />
+      <text x="38" y="186" fontSize="9.8" fontWeight="700" fill="var(--purple)">
+        Tiny Hat-Check Trace (nobody gets own hat back):
+      </text>
+      <text x="38" y="204" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        n=2: (1,2)✗  (2,1)✓  ⇒  D₂ = 1
+      </text>
+      <text x="38" y="220" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        n=3: 123✗ 132✗ 213✗ 321✗ | 231✓ 312✓  ⇒  D₃ = 2
+      </text>
+      <text x="38" y="235" fontSize="8.9" fill="var(--text-secondary)">
+        Crossed-out orders keep ≥ 1 hat at its original owner (fixed point).
+      </text>
+
+      {/* Right: Generating Function Vocabulary */}
+      <rect x="418" y="10" width="390" height="244" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="434" y="33" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+        B. Generating-Function Vocabulary (Read First!)
+      </text>
+      <text x="434" y="49" fontSize="9.4" fill="var(--text-muted)">
+        Turn whole sequences into one algebraic clothesline
+      </text>
+
+      {gfTerms.map((item, idx) => {
+        const y = 60 + idx * 26;
+        return (
+          <g key={item.sym}>
+            <rect x="430" y={y} width="72" height="21" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+            <text x="466" y={y + 14.5} textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill={item.color}>
+              {item.sym}
+            </text>
+            <text x="512" y={y + 14.5} fontSize="9.4" fill="var(--text-secondary)">
+              {item.desc}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Clothesline illustration */}
+      <rect x="430" y="168" width="366" height="74" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.3" />
+      <text x="444" y="186" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+        The Clothesline Analogy for A(x) = a₀ + a₁x + a₂x² + a₃x³ + …
+      </text>
+      <line x1="454" y1="202" x2="772" y2="202" stroke="var(--ok)" strokeWidth="1.5" strokeDasharray="4 3" />
+      {[
+        { hook: 'x⁰', val: 'a₀=1', x: 476 },
+        { hook: 'x¹', val: 'a₁=1', x: 554 },
+        { hook: 'x²', val: 'a₂=2', x: 632 },
+        { hook: 'x³', val: 'a₃=5', x: 710 },
+      ].map((h) => (
+        <g key={h.hook}>
+          <rect x={h.x - 28} y="195" width="56" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+          <text x={h.x} y="207" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            {h.hook}
+          </text>
+          <text x={h.x} y="219" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {h.val}
+          </text>
+        </g>
+      ))}
+      <text x="613" y="236" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Read [x³]A(x) = 5 (Catalan C₃) — you never plug in x = 2!
+      </text>
+    </svg>
+  );
+}
+
 function IepVennCancellationSvg() {
   return (
     <svg
@@ -60,20 +174,20 @@ function IepVennCancellationSvg() {
       </text>
 
       {[
-        { m: 'm = 1 (in 1 set)', expr: '+ C(1,1) = +1', net: '= 1 ✓', y: 68 },
-        { m: 'm = 2 (in 2 sets)', expr: '+ C(2,1) − C(2,2) = 2 − 1', net: '= 1 ✓', y: 102 },
-        { m: 'm = 3 (in 3 sets)', expr: '+ C(3,1) − C(3,2) + C(3,3) = 3 − 3 + 1', net: '= 1 ✓', y: 136 },
-        { m: 'm = 0 (in 0 sets)', expr: 'Complement: +1 (U) − 0', net: '= 1 in ∩Āᵢ ✓', y: 170 },
+        { m: 'm = 1 (1 set)', expr: '+C(1,1) = 1', net: '= 1 ✓', y: 68 },
+        { m: 'm = 2 (2 sets)', expr: '+2 − 1 = 1', net: '= 1 ✓', y: 102 },
+        { m: 'm = 3 (3 sets)', expr: '+3 − 3 + 1 = 1', net: '= 1 ✓', y: 136 },
+        { m: 'm = 0 (0 sets)', expr: '+1(U) − 0 = 1', net: 'in ∩Āᵢ ✓', y: 170 },
       ].map((row) => (
         <g key={row.m}>
           <rect x="430" y={row.y - 12} width="360" height="26" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
-          <text x="440" y={row.y + 4} fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x="442" y={row.y + 4} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {row.m}
           </text>
-          <text x="646" y={row.y + 4} textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+          <text x="634" y={row.y + 4} textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             {row.expr}
           </text>
-          <text x="780" y={row.y + 4} textAnchor="end" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+          <text x="778" y={row.y + 4} textAnchor="end" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
             {row.net}
           </text>
         </g>
@@ -164,7 +278,7 @@ function CatalanStructureSvg() {
   const trees: { title: string; parens: string; edges: [number, number, number, number][]; nodes: [number, number][] }[] = [
     {
       title: 'Split (0, 2)',
-      parens: '() (())',
+      parens: '()()()',
       edges: [
         [20, 0, 34, 20],
         [34, 20, 48, 40],
@@ -177,7 +291,7 @@ function CatalanStructureSvg() {
     },
     {
       title: 'Split (0, 2)',
-      parens: '() (()())',
+      parens: '()(())',
       edges: [
         [20, 0, 38, 20],
         [38, 20, 24, 40],
@@ -190,7 +304,7 @@ function CatalanStructureSvg() {
     },
     {
       title: 'Split (1, 1)',
-      parens: '(()) ()',
+      parens: '(())()',
       edges: [
         [28, 0, 12, 20],
         [28, 0, 44, 20],
@@ -290,6 +404,87 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'iep-derangements-and-ogf-primer',
+          title: 'Plain-English Primer: Overlapping Sets, Derangements & Generating Functions',
+          subtitle: 'Hand-tracing hats and keys plus the clothesline analogy for formal power series before any heavy algebra',
+          tag: 'Foundations · Zero-Jargon On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Inclusion–Exclusion fixes double-counting on overlapping sets, a derangement Dₙ puts zero items back in their own slot (D₂ = 1, D₃ = 2), and a generating function hangs a sequence aₙ on formal xⁿ hooks—you multiply polynomials to combine counts without ever plugging in a number for x.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Topic2VocabularyPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Everyday Overlap Example: |A ∪ B|</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Suppose 10 servers run Python (<code>A</code>), 8 run Rust (<code>B</code>), and 3 run{' '}
+                      <strong>both</strong> (<code>A ∩ B</code>). Simply adding <code>10 + 8 = 18</code> counts those 3
+                      dual-stack servers twice! Subtracting the overlap once gives the true total:{' '}
+                      <code>|A ∪ B| = 10 + 8 − 3 = 15</code>. That one fix is the entire spirit of Inclusion–Exclusion!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Why x Is a Clothesline Hook, Not a Variable
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      In algebra class, writing <code>f(x)</code> means plugging in <code>x = 3</code> to get a number.
+                      In combinatorics, <MathFormula tex="A(x) = a_0 + a_1 x + a_2 x^2 + \dots" /> is just a{' '}
+                      <strong>labeled clothesline</strong>: <MathFormula tex="a_n" /> hangs on hook{' '}
+                      <MathFormula tex="x^n" />. When you multiply two polynomials, exponent addition{' '}
+                      <MathFormula tex="x^i \cdot x^j = x^{i+j}" /> automatically pairs counts whose sizes sum to{' '}
+                      <MathFormula tex="n" />!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before diving into alternating sums and partial fractions, take 60 seconds to read both cards in the
+                diagram above aloud. Every fancy symbol in the second half of this chapter has a completely concrete,
+                everyday meaning:
+              </p>
+              <ul>
+                <li>
+                  <strong>Inclusion–Exclusion (<MathFormula tex="|A \cup B|" />):</strong> When sets overlap, the Sum
+                  Rule breaks because shared items get counted twice. You add individual sets, subtract double overlaps,
+                  add back triple overlaps, and repeat.
+                </li>
+                <li>
+                  <strong>Derangement (<MathFormula tex="D_n" />):</strong> Picture <MathFormula tex="n" /> guests
+                  checking their hats (or keys) at a door and leaving with a random shuffle so <em>nobody</em> gets
+                  their own back (<MathFormula tex="\sigma(i) \ne i" /> for every <MathFormula tex="i" />). Check the
+                  purple trace box by hand: for <code>n = 2</code>, only <code>(2, 1)</code> works so{' '}
+                  <MathFormula tex="D_2 = 1" />. For <code>n = 3</code>, list all <code>3! = 6</code> orders—cross off
+                  the four where at least one digit stays home (<code>123, 132, 213, 321</code>) and only{' '}
+                  <code>231</code> and <code>312</code> survive, so <MathFormula tex="D_3 = 2" />!
+                </li>
+                <li>
+                  <strong>Surjection (onto map) &amp; Stirling number <MathFormula tex="S(m, n)" />:</strong> A
+                  function where every target bin receives <em>at least one</em> ball (no empty bins allowed).
+                </li>
+                <li>
+                  <strong>OGF, <MathFormula tex="[x^n]A(x)" />, EGF, and Catalan <MathFormula tex="C_n" />:</strong>{' '}
+                  Look at the green clothesline at the bottom-right. Each hook <MathFormula tex="x^n" /> holds one
+                  sequence term <MathFormula tex="a_n" />. The bracket notation <MathFormula tex="[x^n]A(x)" /> simply
+                  asks: <em>&quot;What number is hanging on hook xⁿ?&quot;</em> Here <MathFormula tex="[x^3]A(x) = 5" />{' '}
+                  reads off the Catalan count <MathFormula tex="C_3 = 5" /> binary tree shapes. Later we also peek at
+                  <strong> Exponential Generating Functions (EGFs)</strong>, which hang <MathFormula tex="a_n / n!" />{' '}
+                  for <em>labeled</em> objects.
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Inclusion–Exclusion Principle (IEP)', 'Derangement (Dₙ)', 'Stirling Number of the Second Kind S(m, n)'],
+        },
+        {
           id: 'inclusion-exclusion-principle',
           title: 'The Inclusion–Exclusion Principle (IEP): Exact Overlap Cancellation',
           subtitle: 'Counting unions and complements across overlapping sets by alternating intersection sizes',
@@ -360,15 +555,46 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the <strong>Inclusion–Exclusion Principle (IEP)</strong> pairs naturally with Stars-and-Bars:
-                lower bounds shift the origin directly, while upper bounds <MathFormula tex="x_i \le u_i" /> become "bad
-                events" <MathFormula tex="A_i : x_i \ge u_i + 1" /> that are alternatingly added and subtracted!
+                Trace the three-circle Venn diagram on the left to see why the alternating signs <code>+ − +</code>{' '}
+                cancel every overlap with surgical precision. Imagine an element sitting right in the dead center—inside
+                all <code>m = 3</code> sets <MathFormula tex="A_1, A_2, A_3" />:
+              </p>
+              <ul>
+                <li>
+                  Adding the three single circles (<MathFormula tex="|A_1| + |A_2| + |A_3|" />) counts it{' '}
+                  <strong>+3 times</strong>.
+                </li>
+                <li>
+                  Subtracting the three pairwise overlaps (<MathFormula tex="|A_1 \cap A_2|" />,{' '}
+                  <MathFormula tex="|A_1 \cap A_3|" />, <MathFormula tex="|A_2 \cap A_3|" />) subtracts it{' '}
+                  <strong>−3 times</strong> (net count drops to <code>0</code>!).
+                </li>
+                <li>
+                  Adding back the triple intersection (<MathFormula tex="|A_1 \cap A_2 \cap A_3|" />) puts it back{' '}
+                  <strong>+1 time</strong>—so the center is counted <em>exactly once</em>!
+                </li>
+              </ul>
+              <p>
+                The right-hand table proves this same miracle works for <em>any</em> number of sets{' '}
+                <MathFormula tex="m" />: by the Binomial Theorem identity{' '}
+                <MathFormula tex="(1 - 1)^m = 0" />, the alternating sum over all non-empty intersections containing
+                that element always collapses to <code>1</code>, while an element inside <code>m = 0</code> sets survives
+                with weight <code>1</code> in the complement form!
+              </p>
+              <p>
+                Now read the bottom-right worked example to see why IEP pairs so cleanly with Stars-and-Bars. Lower
+                bounds shift the origin directly, while upper bounds (<MathFormula tex="x_i \le 5" />) are flipped into
+                &quot;bad violation&quot; sets <MathFormula tex="A_i : x_i \ge 6" />. Starting from{' '}
+                <MathFormula tex="|U| = \binom{14}{2} = 91" /> unconstrained tuples, we subtract the 3 single-violation
+                cases (<MathFormula tex="3 \times \binom{8}{2} = 84" />), add back the 3 double-violation cases where
+                two variables are both <MathFormula tex="\ge 6" /> (forcing <code>(6,6,0)</code>, <code>(6,0,6)</code>,{' '}
+                <code>(0,6,6)</code> = 3 tuples), and get <code>91 − 84 + 3 = 10</code> valid solutions!
               </p>
               <Callout kind="invariant" title="Number-Theoretic Preview: Euler’s Totient φ(n)">
-                How many integers in <MathFormula tex="\{1, \dots, n\}" /> are coprime to <MathFormula tex="n" />? Let{' '}
-                <MathFormula tex="A_i" /> be multiples of prime factor <MathFormula tex="p_i \mid n" />. Applying IEP
-                immediately yields <MathFormula tex="\varphi(n) = n \prod_{p \mid n}\left(1 - \frac{1}{p}\right)" />{' '}
-                (Chapter 5)!
+                How many integers in <MathFormula tex="\{1, \dots, n\}" /> share no prime factor with{' '}
+                <MathFormula tex="n" /> (are coprime to <MathFormula tex="n" />)? Let <MathFormula tex="A_i" /> be
+                multiples of each distinct prime factor <MathFormula tex="p_i \mid n" />. Applying IEP immediately
+                yields <MathFormula tex="\varphi(n) = n \prod_{p \mid n}\left(1 - \frac{1}{p}\right)" />!
               </Callout>
             </>
           ),
@@ -484,9 +710,46 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the astonishing stability of random derangements: whether you shuffle 10 packets or 10 million
-                packets, the probability that <em>nobody</em> stays in their original slot is virtually constant at{' '}
-                <MathFormula tex="1/e \approx 36.79\%" />!
+                Walk step by step through the trace table above for <MathFormula tex="D_4" />—shuffling 4 hats so
+                nobody receives their own back. Notice the wild pendulum swing on the first two rows:
+              </p>
+              <ul>
+                <li>
+                  <strong>k = 0:</strong> Start with all <MathFormula tex="4! = 24" /> possible permutations.
+                </li>
+                <li>
+                  <strong>k = 1:</strong> Subtract all permutations where person 1 gets hat 1 (<code>3! = 6</code>),
+                  person 2 gets hat 2 (<code>6</code>), person 3 gets hat 3 (<code>6</code>), and person 4 gets hat 4 (
+                  <code>6</code>). Subtracting <code>24</code> slams the running sum all the way down to{' '}
+                  <code>0</code>—an obvious under-count because anyone who kept <em>two or more</em> hats got subtracted
+                  multiple times!
+                </li>
+                <li>
+                  <strong>k = 2:</strong> Add back the <MathFormula tex="\binom{4}{2} = 6" /> pairs of fixed hats, each
+                  leaving <code>2! = 2</code> ways for the other two guests (<code>+12</code>). Now we&apos;re up to{' '}
+                  <code>12</code>.
+                </li>
+                <li>
+                  <strong>k = 3 &amp; k = 4:</strong> Subtract the <MathFormula tex="\binom{4}{3} \cdot 1! = 4" />{' '}
+                  triples (down to <code>8</code>), then add back the <code>1</code> identity permutation{' '}
+                  <code>(1,2,3,4)</code> where all four stayed fixed. Final exact count: <MathFormula tex="D_4 = 9" />!
+                </li>
+              </ul>
+              <p>
+                Factoring out <code>4!</code> exposes the famous Taylor series for <MathFormula tex="e^{-1}" />:{' '}
+                <MathFormula tex="1 - 1 + \frac{1}{2!} - \frac{1}{3!} + \frac{1}{4!} - \dots \approx 0.36788" />. That is
+                why the probability a random shuffle is a complete derangement stays almost flat at{' '}
+                <strong>36.79%</strong> whether you shuffle 10 packets or 10 million! Check the left card&apos;s
+                recurrence on <code>n = 4</code> too: <MathFormula tex="D_4 = 3(D_3 + D_2) = 3(2 + 1) = 9" />.
+              </p>
+              <p>
+                The right card reuses the exact same IEP pattern to count <strong>surjections</strong> (onto functions
+                where no bin stays empty). Subtracting functions that miss bin <MathFormula tex="i" /> gives{' '}
+                <MathFormula tex="\text{Surj}(m, n) = \sum_{k=0}^{n} (-1)^k \binom{n}{k}(n - k)^m" />. Dividing out
+                the <MathFormula tex="n!" /> labelings of the bins defines the{' '}
+                <strong>Stirling number of the second kind</strong> <MathFormula tex="S(m, n)" />: the number of ways
+                to partition <MathFormula tex="m" /> labeled items into <MathFormula tex="n" /> non-empty{' '}
+                <em>unlabeled</em> groups.
               </p>
             </>
           ),
@@ -575,9 +838,33 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why generating functions are treated as <strong>formal power series</strong>: we care about the
-                ring operations on coefficient sequences, not analytic convergence radii! Even if <MathFormula tex="a_n = n!" />{' '}
-                diverges for every <MathFormula tex="x \ne 0" />, its generating series is still well-defined formally.
+                Read the four-card <strong>OGF Dictionary</strong> above left to right—these four identities solve a
+                huge fraction of counting problems by pure algebra. The leftmost card is the master key: the geometric
+                series <MathFormula tex="\frac{1}{1-x} = 1 + x + x^2 + x^3 + \dots" /> hangs a <code>1</code> on every
+                hook (meaning &quot;exactly 1 way to choose any count 0, 1, 2, … of items&quot;). Swapping{' '}
+                <MathFormula tex="x" /> for <MathFormula tex="cx" /> multiplies each hook by <MathFormula tex="c^n" />.
+                For a finite binary choice (take 0 or 1 of each item), each item contributes{' '}
+                <MathFormula tex="(1 + x)" />, so <MathFormula tex="n" /> items multiply to{' '}
+                <MathFormula tex="(1 + x)^n" />—producing Pascal&apos;s row of binomial coefficients!
+              </p>
+              <p>
+                To feel polynomial multiplication (the <strong>Cauchy product</strong>) in your bones, multiply two tiny
+                2-option series by hand:{' '}
+                <MathFormula tex="(1 + x + x^2)(1 + x + x^2) = 1 + 2x + 3x^2 + 2x^3 + x^4" />. Look at the hook{' '}
+                <MathFormula tex="x^2" />: its coefficient <code>3</code> automatically adds up all pairs of exponents
+                summing to 2—namely <code>(0,2)</code>, <code>(1,1)</code>, and <code>(2,0)</code>!
+              </p>
+              <p>
+                Now step through the bottom-left <strong>Derivation</strong> card to see Stars-and-Bars emerge without
+                drawing a single star or bar: each unconstrained bin contributes <MathFormula tex="(1-x)^{-1}" />, so{' '}
+                <MathFormula tex="n" /> bins give <MathFormula tex="(1-x)^{-n}" />. By{' '}
+                <strong>Newton&apos;s Generalized Binomial Theorem</strong>, negative binomial coefficients simplify via{' '}
+                <MathFormula tex="\binom{-n}{k}(-1)^k = \frac{(-n)(-n-1)\cdots(-n-k+1)}{k!}(-1)^k = \binom{n+k-1}{k}" />
+                —every minus sign cancels cleanly! And notice the bottom-right card&apos;s shift tools: multiplying by{' '}
+                <MathFormula tex="x" /> shifts a sequence right, while dividing by <MathFormula tex="1 - x" /> turns
+                any sequence into its running prefix sums. Remember, these are <strong>formal power series</strong>: we
+                only care about matching coefficient rules on each hook, never about whether plugging in a real number{' '}
+                <MathFormula tex="x" /> would converge (even <MathFormula tex="\sum n!\,x^n" /> works formally!).
               </p>
             </>
           ),
@@ -668,10 +955,51 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every linear homogeneous recurrence with constant coefficients{' '}
-                <MathFormula tex="a_n = c_1 a_{n-1} + \dots + c_d a_{n-d}" /> yields a rational generating function{' '}
-                <MathFormula tex="A(x) = P(x) / Q(x)" /> where <MathFormula tex="Q(x) = 1 - c_1 x - \dots - c_d x^d" />{' '}
-                is the reversed characteristic polynomial (Chapter 9)!
+                Linear recurrences like Fibonacci (<MathFormula tex="F_0 = 0, F_1 = 1, F_n = F_{n-1} + F_{n-2}" />) look
+                recursive forever until generating functions collapse the entire infinite sequence into one tiny
+                fraction. Walk through the 4-step <strong>Derivation</strong> card on the left—paying extra attention
+                to Step 1 and Step 2, where solo learners usually pause:
+              </p>
+              <ul>
+                <li>
+                  <strong>Align the sums:</strong> Multiply <MathFormula tex="F_n = F_{n-1} + F_{n-2}" /> by{' '}
+                  <MathFormula tex="x^n" /> and sum over all <MathFormula tex="n \ge 2" /> (where the recurrence is
+                  valid). On the left side, <MathFormula tex="\sum_{n \ge 2} F_n x^n" /> is just{' '}
+                  <MathFormula tex="F(x)" /> missing its first two terms <MathFormula tex="F_0 + F_1 x = x" />.
+                </li>
+                <li>
+                  <strong>Re-index the shifts:</strong> For <MathFormula tex="\sum_{n \ge 2} F_{n-1} x^n" />, pull out
+                  one <MathFormula tex="x" /> and substitute <MathFormula tex="m = n - 1" /> to get{' '}
+                  <MathFormula tex="x \sum_{m \ge 1} F_m x^m = x(F(x) - F_0) = x F(x)" />. Similarly, pulling out{' '}
+                  <MathFormula tex="x^2" /> gives <MathFormula tex="x^2 F(x)" />. Solving for{' '}
+                  <MathFormula tex="F(x)" /> yields the compact rational function{' '}
+                  <MathFormula tex="F(x) = \frac{x}{1 - x - x^2}" />!
+                </li>
+                <li>
+                  <strong>Split by partial fractions:</strong> Using the golden ratio{' '}
+                  <MathFormula tex="\varphi = \frac{1+\sqrt{5}}{2} \approx 1.618" /> and its conjugate{' '}
+                  <MathFormula tex="\psi = \frac{1-\sqrt{5}}{2} \approx -0.618" /> (which satisfy{' '}
+                  <MathFormula tex="\varphi + \psi = 1" />, <MathFormula tex="\varphi\psi = -1" />, and{' '}
+                  <MathFormula tex="\varphi - \psi = \sqrt{5}" />), the denominator factors into{' '}
+                  <MathFormula tex="(1 - \varphi x)(1 - \psi x)" />. Check the split by putting{' '}
+                  <MathFormula tex="\frac{1}{1-\varphi x} - \frac{1}{1-\psi x}" /> over a common denominator: the
+                  numerator becomes <MathFormula tex="(\varphi - \psi)x = \sqrt{5}\,x" />, so dividing by{' '}
+                  <MathFormula tex="\sqrt{5}" /> matches <MathFormula tex="F(x)" /> exactly!
+                </li>
+                <li>
+                  <strong>Read off hook <MathFormula tex="x^n" />:</strong> Each fraction is a basic geometric series
+                  from the OGF Dictionary, so <MathFormula tex="[x^n]F(x) = (\varphi^n - \psi^n)/\sqrt{5}" /> pops right
+                  out—Binet&apos;s formula!
+                </li>
+              </ul>
+              <p>
+                Finally, study the code on the right before trusting Binet&apos;s formula in production. Standard 64-bit
+                IEEE-754 floating-point numbers only store 53 bits of exact integer precision, so rounding{' '}
+                <MathFormula tex="\varphi^{71}/\sqrt{5}" /> drifts off by 1 at <MathFormula tex="F_{71}" />! For exact
+                large Fibonacci numbers, use the integer fast-doubling identities on lines 5–8 (only{' '}
+                <MathFormula tex="O(\log n)" /> steps, zero floating-point error). More generally, any constant-coefficient
+                linear recurrence turns into a rational OGF whose denominator is its reversed characteristic polynomial{' '}
+                <MathFormula tex="1 - c_1 x - \dots - c_d x^d" />.
               </p>
             </>
           ),
@@ -749,12 +1077,37 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also the classic <strong>André Reflection Method</strong> proof of{' '}
-                <MathFormula tex="C_n = \binom{2n}{n} - \binom{2n}{n-1} = \frac{1}{n+1}\binom{2n}{n}" />: out of all{' '}
-                <MathFormula tex="\binom{2n}{n}" /> strings with <MathFormula tex="n" /> <code>(</code> and{' '}
-                <MathFormula tex="n" /> <code>)</code>, reflecting the prefix after the first invalid <code>)</code>{' '}
-                maps invalid paths bijectively to <MathFormula tex="\binom{2n}{n-1}" /> paths with <MathFormula tex="n+1" />{' '}
-                <code>)</code>s and <MathFormula tex="n-1" /> <code>(</code>s!
+                Look at the top row of <strong>all 5 rooted binary trees</strong> on <code>n = 3</code> nodes. Every
+                non-empty binary tree spends 1 node on the root and splits the remaining <code>2</code> nodes between
+                its left subtree <MathFormula tex="T_L" /> and right subtree <MathFormula tex="T_R" />: either{' '}
+                <code>(0, 2)</code> (2 trees), <code>(1, 1)</code> (1 tree), or <code>(2, 0)</code> (2 trees). Beneath
+                each tree sits its exact 3-pair balanced parentheses string produced by the recursive bijection{' '}
+                <code>encode(T) = &quot;(&quot; + encode(T_L) + &quot;)&quot; + encode(T_R)</code> (with{' '}
+                <code>encode(Empty) = &quot;&quot;</code>)—verify each card yourself: e.g., the balanced{' '}
+                <code>(1, 1)</code> tree becomes <code>(&quot;()&quot;) + &quot;()&quot; = &quot;(())()&quot;</code>,
+                and the right-right chain becomes <code>&quot;()()()&quot;</code>!
+              </p>
+              <p>
+                Now step through the bottom-left <strong>Derivation</strong> card to see how that recursive rule turns
+                straight into algebra. Because picking a root adds 1 node (factor <MathFormula tex="x" />) and picking
+                an ordered pair of subtrees multiplies <MathFormula tex="C(x) \cdot C(x)" />, we get the quadratic
+                equation <MathFormula tex="C(x) = 1 + x\,C(x)^2" />. Solving with the standard quadratic formula gives{' '}
+                <MathFormula tex="\frac{1 \pm \sqrt{1 - 4x}}{2x}" />. Why do we pick the <em>minus</em> sign? Because as{' '}
+                <MathFormula tex="x \to 0" />, the plus sign blows up to <MathFormula tex="2/(2x) \to \infty" />,
+                whereas the minus sign cancels the constant <code>1</code> so the limit equals{' '}
+                <MathFormula tex="C_0 = 1" /> (the single empty tree)!
+              </p>
+              <p>
+                Want a purely visual proof without square roots? <strong>André&apos;s Reflection Method</strong> counts
+                all <MathFormula tex="\binom{2n}{n}" /> strings with <MathFormula tex="n" /> <code>(</code> and{' '}
+                <MathFormula tex="n" /> <code>)</code>, then removes the bad ones that ever have more closing than
+                opening parentheses so far. Take an invalid <code>n = 3</code> string like <code>())(()</code>: stop at
+                the first dip (prefix <code>())</code>, which has two <code>)</code> vs. one <code>(</code>) and flip
+                every symbol in the remaining suffix (<code>(() → ))(</code>). Joining them gives <code>())))(</code>—a
+                6-character string with exactly two <code>(</code> and four <code>)</code> (<code>n − 1</code> vs.{' '}
+                <code>n + 1</code>)! Because you can always find that exact first dip and flip back, this pairs bad
+                strings bijectively with all <MathFormula tex="\binom{2n}{n-1}" /> imbalanced strings, leaving{' '}
+                <MathFormula tex="\binom{2n}{n} - \binom{2n}{n-1} = \frac{1}{n+1}\binom{2n}{n}" />!
               </p>
             </>
           ),
@@ -901,12 +1254,32 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the EGF identity <MathFormula tex="e^x \hat{D}(x) = \frac{1}{1-x}" /> works: every
-                permutation of <MathFormula tex="n" /> elements splits uniquely into its fixed-point set (size{' '}
-                <MathFormula tex="n - k" />, EGF <MathFormula tex="e^x" />) and a derangement of the remaining{' '}
-                <MathFormula tex="k" /> elements (EGF <MathFormula tex="\hat{D}(x)" />)! Dividing by <MathFormula tex="e^x" />{' '}
-                gives <MathFormula tex="\hat{D}(x) = e^{-x}(1-x)^{-1}" />, whose <MathFormula tex="[x^n / n!]" />{' '}
-                coefficient is immediately <MathFormula tex="n! \sum_{k=0}^n (-1)^k / k!" />.
+                This final conceptual slide zooms out to show how modern combinatorics and fast algorithms build directly
+                on the Ordinary Generating Functions (OGFs) you just mastered.
+              </p>
+              <p>
+                Start with Card 1: why do <strong>Exponential Generating Functions (EGFs)</strong> divide each term by{' '}
+                <MathFormula tex="n!" />? When you combine two <em>labeled</em> objects of sizes <MathFormula tex="k" />{' '}
+                and <MathFormula tex="n - k" />, you must also choose <em>which</em> <MathFormula tex="k" /> labels out
+                of <MathFormula tex="\{1, \dots, n\}" /> go to the first object—and multiplying{' '}
+                <MathFormula tex="\frac{a_k}{k!} \cdot \frac{b_{n-k}}{(n-k)!}" /> automatically produces{' '}
+                <MathFormula tex="\frac{1}{n!}\binom{n}{k} a_k b_{n-k}" />! Look at derangements through that lens:
+                every permutation of <MathFormula tex="n" /> labeled items splits uniquely into a set of fixed points
+                (count <code>1</code> per size, so EGF <MathFormula tex="\sum x^n / n! = e^x" />) paired with a
+                derangement on the remaining items (EGF <MathFormula tex="\hat{D}(x)" />). Multiplying them equals the
+                EGF of <em>all</em> permutations (<MathFormula tex="\sum n! x^n / n! = \frac{1}{1-x}" />), so dividing
+                by <MathFormula tex="e^x" /> immediately gives <MathFormula tex="\hat{D}(x) = e^{-x}(1 - x)^{-1}" />!
+              </p>
+              <p>
+                Card 2 connects these algebraic recipes directly to software testing: compilers and fuzzers turn
+                language grammars into generating-function equations so <strong>Boltzmann samplers</strong> can emit
+                uniformly random large Abstract Syntax Trees (ASTs) in linear expected time. Finally, Card 3 solves the
+                speed bottleneck: multiplying two degree-<MathFormula tex="n" /> generating polynomials term by term
+                costs <MathFormula tex="O(n^2)" />, which stalls at <MathFormula tex="n = 10^6" />. Both{' '}
+                <strong>FFT</strong> (complex roots of unity) and <strong>NTT</strong> (exact modular arithmetic modulo
+                primes like <MathFormula tex="998244353 = 119 \cdot 2^{23} + 1" />) convert polynomials to point values
+                in <MathFormula tex="O(n \log n)" />, multiply pointwise in <MathFormula tex="O(n)" />, and invert back
+                in <MathFormula tex="O(n \log n)" />!
               </p>
             </>
           ),
@@ -933,7 +1306,7 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
         {
           id: 'combinatorics-genfunc-lab',
           title: 'Interactive Lab: Combinatorics & Generating Functions Explorer',
-          subtitle: 'Predict the count at Step 0, then trace bijections, Pigeonhole collisions, IEP sums, and Catalan trees',
+          subtitle: 'Predict the count at Step 1, then trace bijections, Pigeonhole collisions, IEP sums, and Catalan trees',
           tag: 'Interactive Lab · POE',
           takeaway:
             'Every counting strategy—Stars-and-Bars bijections, Pigeonhole lower bounds, Inclusion–Exclusion alternating sums, and Catalan OGF convolutions—gives an exact algebraic witness that you can verify step by step.',
@@ -942,7 +1315,7 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
             <>
               <p>
                 Work through all four presets in <strong>Predict–Observe–Explain (POE)</strong> order: commit to a
-                prediction at Step 0 before stepping through the structure and algebraic verification!
+                prediction at Step 1 before stepping through the structure and algebraic verification!
               </p>
               <ul>
                 <li>
@@ -1006,9 +1379,16 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
             <>
               <p>
                 Notice that gorgeous bridge: multiplying out <MathFormula tex="(1 - x^5)^3" /> in the numerator of the
-                OGF <em>is</em> the Inclusion–Exclusion alternating sum in algebraic disguise! With Chapter 4 complete,
-                you are ready for Chapter 5 (Modular Number Theory &amp; Chinese Remainder Theorem), Chapter 8
-                (Probabilistic Method &amp; Expander Graphs), and Chapter 9 (Recurrences &amp; Asymptotic Bounds).
+                OGF <em>is</em> the Inclusion–Exclusion alternating sum in algebraic disguise! You can even sanity-check
+                the answer <code>6</code> by hand—the only sorted triples of integers <MathFormula tex="\le 4" />{' '}
+                summing to 10 are <code>(4, 4, 2)</code> (3 server assignments) and <code>(4, 3, 3)</code> (3 server
+                assignments), totaling <code>3 + 3 = 6</code>.
+              </p>
+              <p>
+                With this toolkit in hand—Sum/Product/Division/Complement, Binomials &amp; Stars-and-Bars, Pigeonhole
+                bounds, Inclusion–Exclusion &amp; derangements, and Ordinary/Exponential Generating Functions—you have
+                every core counting engine needed for modular number theory, randomized algorithms, and recurrence
+                analysis!
               </p>
             </>
           ),

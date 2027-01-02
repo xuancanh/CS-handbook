@@ -242,10 +242,19 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Sublinear-Time Stateful PIR (Batch/Preprocessing):</strong> While stateless single-server PIR
-                must scan <MathFormula tex="\Omega(N)" /> bits per query, preprocessing PIR schemes (like{' '}
-                <em>Checklist</em>, <em>Piano</em>) let a client download a <MathFormula tex="O(\sqrt{N})" /> local hint
-                once so subsequent online queries touch only <MathFormula tex="O(\sqrt{N})" /> rows!
+                <strong>Walk through the two cards side-by-side:</strong> Left explains why plain{' '}
+                <strong>PIR</strong> (<em>Private Information Retrieval</em>) either splits trust across 2 non-colluding
+                servers (<code>IT-PIR</code>, sending <code>r</code> and <code>r ⊕ e_i</code>) or uses a single server
+                with <code>LWE/RLWE</code> encryption so the server computes blindly across every row at GB/s SIMD speed.
+                Right highlights 2023–2025 systems: <strong>SimplePIR / FrodoPIR</strong> precompute a client hint for
+                blazing &gt;10 GB/s/core native matrix-vector scans, while <strong>Spiral</strong> packs queries with
+                RLWE+RGSW down to ~14 KB with zero offline hint!
+              </p>
+              <p>
+                <strong>Sublinear-Time Stateful PIR:</strong> While stateless single-server PIR must touch{' '}
+                <MathFormula tex="\Omega(N)" /> bits per query, preprocessing PIR schemes (<em>Checklist</em>,{' '}
+                <em>Piano</em>) download an <MathFormula tex="O(\sqrt{N})" /> local hint once so online queries touch
+                only <MathFormula tex="O(\sqrt{N})" /> rows!
               </p>
             </>
           ),
@@ -311,11 +320,18 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Recursive Path ORAM for small client memory:</strong> What if <MathFormula tex="N = 2^{30}" />{' '}
-                blocks and the client cannot store a 4 GB <code>PositionMap</code> in trusted SRAM? Store the{' '}
-                <code>PositionMap</code> itself inside a smaller recursive ORAM (packing 4–8 leaf pointers per block),
-                shrinking client trusted storage to <MathFormula tex="O(1)" /> registers at <MathFormula tex="O(\log^2 N)" />{' '}
-                total bandwidth—used in Signal Private Contact Discovery (SGX) and oblivious cloud DBs!
+                <strong>Walk through the Path ORAM diagram left to right:</strong> The trusted client (left) keeps two
+                tiny structures: a <code>PositionMap</code> mapping logical block <code>B1</code> to a random leaf{' '}
+                <code>Leaf 2</code>, and a small local <code>Stash</code>. When reading <code>B1</code>, the client
+                downloads the entire green root-to-leaf path (<code>Root → Node 2..3 → Leaf 2</code>) from the untrusted
+                server binary tree (right), decrypts it into the Stash, <strong>remaps <code>B1</code> to a fresh
+                random leaf</strong> (<code>Leaf 1</code>), re-encrypts every block, and greedily pushes blocks as deep
+                back down that path as their assigned leaves allow!
+              </p>
+              <p>
+                Because every access touches an independent uniform random path and hides reads vs. writes identically,
+                the server learns nothing about which block you fetched—and recursive Path ORAM shrinks the client map
+                to <MathFormula tex="O(1)" /> registers at <MathFormula tex="O(\log^2 N)" /> bandwidth.
               </p>
             </>
           ),
@@ -360,11 +376,15 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Keep the distinction sharp: <strong>PIR</strong> hides which record in a <em>public</em> database you read;{' '}
-              <strong>Path ORAM</strong> hides your read/write access sequence to your own <em>private</em> encrypted storage;{' '}
-              <strong>OPRF-PSI</strong> reveals only <MathFormula tex="A \cap B" />.
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Keep the three privacy goals strictly distinct:
+                <strong>PIR</strong> hides which record in a <em>public</em> DB you read; <strong>Path ORAM</strong>{' '}
+                hides your read/write access sequence to your own <em>private</em> encrypted storage (fixing AES-GCM
+                page-index leakage); and <strong>OPRF-PSI</strong> computes only <MathFormula tex="A \cap B" />{' '}
+                without letting a server brute-force low-entropy passwords from raw <code>SHA-256</code> hashes!
+              </p>
+            </>
           ),
         },
       ],
@@ -625,10 +645,19 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Choosing the right threshold signature scheme in 2026:</strong> Whenever the verifier supports
+                <strong>Walk through the two panels and the latency bar chart above:</strong> Left describes two major
+                production deployments: institutional MPC custody quorums (splitting keys across enclave + policy
+                co-signer + cold DR share) and Google/Apple breach-password checks (bucketed prefix + commutative{' '}
+                <code>DH-OPRF</code>). Right plots real wall-clock latency on an 80 ms WAN: <strong>FROST</strong>{' '}
+                pre-signed needs 1 RTT (~80 ms) and <strong>Yao Half-Gates</strong> needs 2 RTT (~180 ms), whereas{' '}
+                <strong>SPDZ</strong> stalls across 40 sequential round-trips (~3,200 ms)!
+              </p>
+              <p>
+                <strong>Choosing the right threshold scheme in 2026:</strong> Whenever the verifier supports
                 Schnorr/Ed25519/BIP-340 (Bitcoin Taproot, Solana, SSH, Nostr, DNSSEC-Ed25519), pick{' '}
-                <strong>FROST (RFC 9591)</strong>—it avoids 2048-bit Paillier keys and range proofs completely. Reserve{' '}
-                <strong>CGGMP21 / DKLs23</strong> strictly for legacy ECDSA verifiers (Ethereum EOAs, secp256r1 WebAuthn/TLS).
+                <strong>FROST (RFC 9591)</strong>—avoiding 2048-bit Paillier keys completely. Reserve{' '}
+                <strong>CGGMP21 / DKLs23</strong> strictly for legacy ECDSA verifiers (Ethereum EOAs, secp256r1
+                WebAuthn/TLS).
               </p>
             </>
           ),
@@ -673,10 +702,18 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Unlike single-signer Ed25519 (RFC 8032 deterministic nonces), threshold FROST requires fresh randomness on
-              every signing round—never rely on non-atomic cache reads for preprocessed Round-1 commitments!
-            </p>
+            <>
+              <p>
+                <strong>How to read this retrieval check:</strong> Check both mechanisms independently. First,
+                <strong>proactive share refresh</strong> adds a zero-intercept polynomial{' '}
+                <MathFormula tex="\delta(0) = 0" />, leaving public key <code>Q = [s]G</code> identical while rendering
+                old stolen shares unusable. Second, <strong>threshold FROST</strong> is <em>not</em> deterministic
+                single-signer Ed25519 (RFC 8032): if a Redis failover replays a Round-1 nonce pair{' '}
+                <code>(d_i, e_i)</code> across two distinct messages/challenges, solving the two linear Round-2
+                equations exposes signer <code>i</code>&apos;s secret share <code>s_i</code> immediately! Always mark
+                nonces spent atomically inside a durable database before broadcasting Round 2.
+              </p>
+            </>
           ),
         },
       ],

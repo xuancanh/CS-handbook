@@ -8,6 +8,107 @@ import {
 } from '@/primitives';
 import { PersistentHamtProllyLab } from './labs/PersistentHamtProllyLab';
 
+export function BTreeSplitCascadeSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 318"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Concrete worked trace showing fixed-capacity B-Tree (B=3) building [1,2,3,4,5,6] versus prepending 0 to get [0,1,2,3,4,5,6], shifting every downstream leaf boundary and changing every Merkle hash"
+    >
+      <defs>
+        <marker id="ds5-bc-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="ds5-bc-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="302" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="11.5" fontWeight="700" fill="var(--text)">
+        Fixed-Capacity B-Tree (B = 3 Keys / Leaf): Prepending 0 Shifts EVERY Downstream Leaf
+      </text>
+      <text x="814" y="30" textAnchor="end" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--warn)">
+        0 shared Merkle hashes!
+      </text>
+
+      {/* Tree A: [1,2,3,4,5,6] */}
+      <text x="26" y="54" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Tree A — Built from [1, 2, 3, 4, 5, 6]
+      </text>
+      <rect x="305" y="42" width="230" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="420" y="61" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Root A: Merkle = 0xA91F
+      </text>
+
+      <line x1="365" y1="72" x2="210" y2="94" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#ds5-bc-acc)" />
+      <line x1="475" y1="72" x2="630" y2="94" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#ds5-bc-acc)" />
+
+      <rect x="80" y="96" width="260" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="210" y="117" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Leaf A1: [ 1, 2, 3 ]
+      </text>
+      <text x="210" y="136" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--accent)">
+        hash = 0x11C4 (full: 3/3)
+      </text>
+
+      <rect x="500" y="96" width="260" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="630" y="117" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Leaf A2: [ 4, 5, 6 ]
+      </text>
+      <text x="630" y="136" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--accent)">
+        hash = 0x44E2 (full: 3/3)
+      </text>
+
+      {/* Cascade warning bar */}
+      <rect x="26" y="160" width="788" height="24" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="420" y="176" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Prepend 0 -&gt; key 3 spills from Leaf 1 into Leaf 2, key 6 spills into NEW Leaf 3!
+      </text>
+
+      {/* Tree B: [0,1,2,3,4,5,6] */}
+      <text x="26" y="203" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Tree B — Same 6 Keys PLUS 0 at Front: [0, 1, 2, 3, 4, 5, 6]
+      </text>
+
+      <rect x="28" y="212" width="244" height="54" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="150" y="233" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Leaf B1: [ 0, 1, 2 ]
+      </text>
+      <text x="150" y="252" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        hash = 0x7B03 (CHANGED!)
+      </text>
+
+      <line x1="274" y1="239" x2="294" y2="239" stroke="var(--warn)" strokeWidth="1.8" markerEnd="url(#ds5-bc-warn)" />
+
+      <rect x="298" y="212" width="244" height="54" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="420" y="233" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Leaf B2: [ 3, 4, 5 ]
+      </text>
+      <text x="420" y="252" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        hash = 0x9D50 (CHANGED!)
+      </text>
+
+      <line x1="544" y1="239" x2="564" y2="239" stroke="var(--warn)" strokeWidth="1.8" markerEnd="url(#ds5-bc-warn)" />
+
+      <rect x="568" y="212" width="244" height="54" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="690" y="233" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Leaf B3: [ 6 ]
+      </text>
+      <text x="690" y="252" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        hash = 0xF218 (NEW LEAF!)
+      </text>
+
+      {/* Bottom synthesis bar */}
+      <rect x="26" y="276" width="788" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="420" y="292" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Root B = 0x62C8 != Root A (0xA91F): Diff sees 0 matching leaf hashes across ALL 1,000,000+ rows!
+      </text>
+    </svg>
+  );
+}
+
 export function ProllyRollingSplitSvg() {
   return (
     <svg
@@ -291,19 +392,118 @@ export const prollyTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Suppose you combine a persistent B-tree with cryptographic hashes (a{' '}
-                <strong>Merkle Directed Acyclic Graph (DAG)</strong>) to version a 100-million-row
-                table like Git versions source trees. If a leaf splits whenever it reaches 64 keys,
-                inserting a single key at the beginning shifts key #64 into leaf 2, key #128 into
-                leaf 3, and so on—changing <em>every</em> leaf hash in the entire database!
+                Suppose you want Git-style branching and synchronization for a 100-million-row SQL
+                database (like Dolt). When two replicas sync, you want diff time proportional to
+                the <em>changed</em> rows <code>O(diff)</code>—never the entire table{' '}
+                <code>O(n)</code>. To make that possible, define four plain terms right up front:
               </p>
+              <ul>
+                <li>
+                  <strong>Merkle hash:</strong> A content hash stored on every node summarizing all
+                  rows or child hashes beneath it—so two identical subtrees always share the exact
+                  same hash.
+                </li>
+                <li>
+                  <strong>Canonical tree:</strong> A tree whose exact shape and leaf groupings are
+                  uniquely determined by its current set of sorted key-value pairs.
+                </li>
+                <li>
+                  <strong>History independence:</strong> Building the same sorted dataset in two
+                  different insertion or deletion orders yields the exact same canonical tree.
+                </li>
+                <li>
+                  <strong>B-Tree split cascade:</strong> What goes wrong when nodes split at a fixed
+                  count <code>B</code>—inserting one key at the front nudges every downstream
+                  boundary sideways, changing every single leaf hash in the database.
+                </li>
+              </ul>
               <Callout kind="invariant" title="History Independence Is Required for O(diff) Sync">
-                For two replicas to compare and synchronize only changed rows in{' '}
-                <code>O(d log N)</code> time (where <code>d</code> is the number of differing keys),
-                the tree&apos;s chunk boundaries must be a pure function of the sorted{' '}
-                <code>(key, value)</code> content—never the order in which rows arrived.
+                For two replicas to prune identical subtrees in <code>O(1)</code> and sync in{' '}
+                <code>O(d log N)</code> time, chunk boundaries must depend purely on the sorted{' '}
+                <code>(key, value)</code> content—never on when or where earlier rows arrived.
               </Callout>
             </>
+          ),
+        },
+        {
+          id: 'btree-split-cascade-worked-trace',
+          title: 'Worked Trace: Prepending 0 Breaks Every Fixed B-Tree Leaf',
+          subtitle:
+            'Side-by-side comparison of [1,2,3,4,5,6] vs. [0,1,2,3,4,5,6] with fixed leaf capacity B = 3',
+          tag: 'Concept · Worked Trace',
+          fragments: 0,
+          takeaway:
+            'Even though keys 1..6 never changed, a single prepend shifts every fixed-capacity boundary by +1 slot—producing zero matching leaf hashes between Tree A and Tree B.',
+          visual: <BTreeSplitCascadeSvg />,
+          notes: (
+            <>
+              <p>
+                Walk through the tiny 6-key example above slowly—it captures the entire reason
+                Prolly Trees were invented. <strong>Tree A</strong> stores{' '}
+                <code>[1, 2, 3, 4, 5, 6]</code> in fixed-capacity leaves of size <code>B = 3</code>:
+                Leaf A1 holds <code>[1, 2, 3]</code> (<code>0x11C4</code>) and Leaf A2 holds{' '}
+                <code>[4, 5, 6]</code> (<code>0x44E2</code>).
+              </p>
+              <p>
+                Now build <strong>Tree B</strong> from the exact same six keys after prepending a
+                single key <code>0</code> at the front. Because each leaf still splits strictly at
+                3 keys, Leaf B1 absorbs <code>[0, 1, 2]</code>, pushing <code>3</code> across the
+                boundary into Leaf B2 (<code>[3, 4, 5]</code>), which in turn pushes <code>6</code>{' '}
+                into a brand-new Leaf B3. Every single leaf hash changes—none of{' '}
+                <code>0x7B03</code>, <code>0x9D50</code>, or <code>0xF218</code> matches Tree A! Now
+                imagine 1 million leaves instead of 2: a single prepend invalidates the entire
+                Merkle tree.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'check-history-dependence',
+          title: 'Diagnostic Check: Why Fixed B-Tree Merkle Diffs Hit O(n)',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 11.2.1',
+          fragments: 0,
+          takeaway:
+            'Fixed-capacity splits couple every leaf boundary to the total count of earlier keys, so one prepend cascades across all N/B leaves and forces an O(n) diff.',
+          visual: (
+            <CheckQuestion
+              scenario="A 10-million-row table uses a Merkle B-Tree whose leaves split strictly at fixed capacity B = 100 keys (100,000 leaves). Replica B inserts exactly 1 new row whose key is smaller than every existing key in Replica A."
+              prompt="When Replica A and Replica B compare Merkle hashes to find the 1 changed row, how many leaf chunks have mismatched hashes?"
+              options={[
+                {
+                  id: 'a',
+                  label: '1 leaf chunk — only the very first leaf containing the prepended row',
+                  detail: 'Fixed-count leaves isolate prepends so keys 100..10M remain aligned.',
+                },
+                {
+                  id: 'b',
+                  label: 'All 100,000 leaf chunks — every boundary shifts by +1 key downstream',
+                  detail: 'Each full leaf spills its last key into the next leaf, cascading O(n).',
+                },
+                {
+                  id: 'c',
+                  label: 'log_100(10M) = 4 leaf chunks — equal to the height of the B-Tree',
+                  detail: 'Path copying limits leaf hash mismatches to tree height only.',
+                },
+                {
+                  id: 'd',
+                  label: '0 leaf chunks — Merkle root hashes ignore insertion position shifts',
+                  detail: 'Sorting keys guarantees identical leaf hashes regardless of splits.',
+                },
+              ]}
+              correctId="b"
+              explanation="Because fixed-capacity leaves split strictly every 100 keys, inserting 1 key at the front pushes key #100 into leaf 2, key #200 into leaf 3, and so on across all 100,000 leaves. Every single leaf changes content and hash, degrading Merkle diffing from O(diff) back to a full O(n) scan."
+            />
+          ),
+          notes: (
+            <p>
+              If your mental model caught the 100,000-leaf ripple, you understand the exact failure
+              mode behind history dependence. Path copying alone cannot fix a shifted chunk
+              boundary because the boundary rule itself counts positions instead of inspecting
+              content. Next, we replace fixed-count splits with{' '}
+              <strong>rolling Content-Defined Chunking (CDC)</strong> so boundaries heal themselves
+              automatically.
+            </p>
           ),
         },
       ],
@@ -368,15 +568,25 @@ export const prollyTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>Prolly (Probabilistic B-) Tree</strong> replaces fixed-capacity B-tree
-                node splits with <strong>Content-Defined Chunking (CDC)</strong>—the same principle
-                used by <code>rsync</code> and deduplicating backup systems (Rabin fingerprinting,
-                Rabin 1981; or cyclic <code>buzhash</code>).
+                Look at the diagram above and compare it directly against the fixed B-Tree cascade
+                you just saw. A <strong>Prolly (Probabilistic B-) Tree</strong> replaces
+                fixed-count splits with <strong>Content-Defined Chunking (CDC)</strong>—the same
+                rolling-hash trick used by <code>rsync</code> and backup deduplicators (Rabin
+                fingerprinting, 1981; or cyclic <code>buzhash</code>).
+              </p>
+              <p>
+                In Commit v1, keys <code>k03*</code>, <code>k05*</code>, and <code>k08*</code>{' '}
+                happen to produce a rolling hash ending in <code>00</code>, so they mark the end of
+                each leaf chunk. Now insert <code>k00</code> at the very front in Commit v2. Leaf B1
+                becomes <code>[k00, k01, k02, k03*]</code> and gets a new hash (<code>0x2F7B</code>)
+                —but because <code>k03*</code> still triggers the exact same boundary marker, Leaf
+                B2 (<code>0x5A19</code>) and Leaf B3 (<code>0xE2C7</code>) snap right back into
+                alignment untouched!
               </p>
               <Callout kind="invariant" title="History-Independent Self-Healing Chunks">
-                Because split points depend purely on local sorted <code>(key, value)</code> bytes,
-                inserting or deleting a key at index 0 only rehashes the enclosing chunk before the
-                very next boundary marker realigns all downstream chunks.
+                Applying the same rolling-hash rule recursively to internal nodes yields expected
+                height <code>O(log_B N)</code> and ensures two replicas with the same sorted rows
+                converge to the exact same Merkle root hash.
               </Callout>
             </>
           ),
@@ -447,17 +657,25 @@ export const prollyTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an important subtlety in production Prolly Trees: naive pure geometric chunk
-                sizes have high variance (occasionally producing a 2-key chunk or a 500-key chunk).
-                Dolt uses a bounded rolling distribution (clamping minimum/maximum chunk bytes and
-                using a deterministic pseudo-random distribution tailored to target ~4 KiB pages)
-                while keeping the boundary predicate strictly content-dependent!
+                Trace <code>prolly_diff</code> one phase at a time—it is essentially a two-cursor
+                merge over two Merkle trees that aggressively skips matching subtrees. Lines 11–15
+                define the split predicate: end a chunk whenever the low <code>k</code> bits of the
+                rolling hash are zero. Lines 42–45 are the magic speedup: whenever two internal
+                children carry the same <code>merkle_hash</code>, both cursors jump past them in{' '}
+                <code>O(1)</code> without reading a single descendant page!
+              </p>
+              <p>
+                Lines 46–51 handle shifted boundaries cleanly by comparing{' '}
+                <code>[min_key, max_key]</code> ranges—emitting disjoint subtrees immediately and
+                descending whichever side stretches further. Finally, lines 55–74 run a sorted
+                two-pointer merge only on the few leaf chunks that actually differ. Production
+                engines like Dolt also clamp min/max chunk bytes around ~4 KiB so rare long runs
+                never create huge pages.
               </p>
               <Callout kind="pitfall" title="Avoid Keyed-Secret Hash Salting on Shared Replicas">
                 Unlike in-RAM hash tables (where keyed SipHash prevents HashDoS), a shared
                 content-addressed Merkle DAG must use a deterministic unkeyed cryptographic hash
-                (e.g., SHA-256 / BLAKE3) for content addressing so independent replicas derive
-                identical chunk hashes.
+                (e.g., SHA-256 / BLAKE3) so independent replicas compute identical chunk hashes.
               </Callout>
             </>
           ),
@@ -502,9 +720,11 @@ export const prollyTreesAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              History independence turns storage trees into content-addressed Git commits:
-              branching, diffing, cloning, and three-way merging become algebraic operations on
-              Merkle roots.
+              The key takeaway is simple: history independence turns a sorted database table into a
+              canonical, content-addressed Merkle DAG. No matter what order inserts, updates, or
+              deletes arrived in, identical datasets produce identical chunk boundaries and root
+              hashes—making Git-style branching, diffing, cloning, and three-way SQL merges fast
+              algebraic operations on Merkle roots.
             </p>
           ),
         },
@@ -632,13 +852,20 @@ export const prollyTreesAndSotaTopic: Topic = {
             'Stepping through HAMT popcnt index derivation and Prolly rolling-hash boundaries reveals why 5-bit bitmaps bound RAM copies and CDC prevents cascading rehashes.',
           visual: <PersistentHamtProllyLab />,
           notes: (
-            <p>
-              Start both modes at <strong>Step 0 (1. Predict)</strong> before advancing: in{' '}
-              <strong>Mode A</strong>, predict how <code>POPCNT(bitmap &amp; ((1 &lt;&lt; slot) - 1))</code>{' '}
-              places or updates entries and handles depth-7 collisions; in <strong>Mode B</strong>,
-              contrast fixed-offset B-tree cascading rehashes against Prolly Tree local boundary
-              resynchronization and <code>O(1)</code> Merkle subtree pruning.
-            </p>
+            <>
+              <p>
+                Take your time with both modes of this lab and always commit a prediction at{' '}
+                <strong>Step 0 (1. Predict)</strong> before advancing. In <strong>Mode A</strong>,
+                trace how <code>POPCNT(bitmap &amp; ((1 &lt;&lt; slot) - 1))</code> maps each 5-bit
+                radix slot into the dense array, check what changes (and what stays shared) on an
+                overwrite, and see how a depth-7 collision terminates gracefully.
+              </p>
+              <p>
+                In <strong>Mode B</strong>, compare Preset 1 (fixed B-Tree cascading rehash) side
+                by side with Preset 2 (Prolly local resynchronization) and Preset 3 (
+                <code>O(1)</code> Merkle subtree pruning).
+              </p>
+            </>
           ),
         },
         {
@@ -681,8 +908,11 @@ export const prollyTreesAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              You have completed Chapter 10 on Persistent Data Structures, HAMTs, Ropes, and Prolly
-              Trees. Next in Chapter 11, we compress sets and graphs down to the{' '}
+              Nice work—you have completed <strong>Chapter 11</strong> on Persistent Data
+              Structures, HAMTs, Ropes, Piece Trees, and Prolly Trees! Keep the core pairing in
+              mind: HAMTs for immutable hash maps, SumTree Ropes for concurrent text buffers, and
+              Prolly Trees for ordered Merkle sync. Next in <strong>Chapter 12</strong>, we wrap up
+              Data Structures by compressing sets and graphs down to the{' '}
               <strong>information-theoretic lower bound</strong> with Succinct Rank/Select,
               Compressed Sparse Row (CSR) graphs, and streaming sketches.
             </p>

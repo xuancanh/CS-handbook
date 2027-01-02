@@ -156,6 +156,18 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <CpVsTuckerVsTtSvg />
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>Shape &amp; Rank Legend:</strong> For a 3-way tensor{' '}
+                  <MathFormula tex="\mathcal{X} \in \mathbb{R}^{I_1 \times I_2 \times I_3}" />, CP stores 3 factor
+                  matrices <MathFormula tex="A \in \mathbb{R}^{I_1 \times R}" />,{' '}
+                  <MathFormula tex="B \in \mathbb{R}^{I_2 \times R}" />,{' '}
+                  <MathFormula tex="C \in \mathbb{R}^{I_3 \times R}" /> whose columns <MathFormula tex="a_r, b_r, c_r" />{' '}
+                  form <MathFormula tex="R" /> rank-1 blocks: <MathFormula tex="(a_r \circ b_r \circ c_r)_{ijk} = a_{ir} b_{jr} c_{kr}" />.
+                  (E.g. a <MathFormula tex="2\times 2\times 2" /> rank-1 tensor stores just <MathFormula tex="2+2+2=6" />{' '}
+                  numbers instead of 8!)
+                </div>
+              </div>
 
               <Fragment index={1}>
                 <Derivation
@@ -195,17 +207,28 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why CP is favored for <em>interpretable latent factor discovery</em> (neuroscience EEG, recommender
-                systems, chemometrics): when Kruskal’s <MathFormula tex="k" />-rank condition holds, the rank-1
-                components <MathFormula tex="a_r \circ b_r \circ c_r" /> are unique without imposing artificial
-                orthogonality!
+                Compare the three architecture panels in the diagram from left to right before stepping through the
+                CP-ALS derivation:
               </p>
               <ul>
                 <li>
-                  <strong>Why ALS Can Slow Down ("Swamps"):</strong> Even when no De Silva–Lim non-existence occurs,
-                  collinear factor columns create nearly flat valleys where alternating updates take tiny zig-zagging
-                  steps. Gauss–Newton / damped Levenberg–Marquardt (<code>tensorly</code> / <code>TensorToolbox</code>)
-                  escapes swamps far faster than plain ALS.
+                  <strong>CP (Panel 1) vs. Tucker (Panel 2):</strong> CP restricts interactions to a strictly{' '}
+                  <em>diagonal</em> core (only matching indices <MathFormula tex="a_r, b_r, c_r" /> multiply), keeping
+                  parameter count linear in order <MathFormula tex="d" />. Under Kruskal’s <MathFormula tex="k" />-rank
+                  condition, the rank-1 components are <em>essentially unique</em>—making CP a favorite for
+                  interpretable latent factors in neuroscience, chemometrics, and recommender systems.
+                </li>
+                <li>
+                  <strong>How to read the Derivation:</strong> Freezing <MathFormula tex="B" /> and <MathFormula tex="C" />{' '}
+                  turns a hard non-convex problem into ordinary linear least squares for <MathFormula tex="A" />. The
+                  normal equations split into two pieces: the tiny <MathFormula tex="R \times R" /> Hadamard Gram inverse
+                  (cheap!) and the <strong>MTTKRP</strong> <MathFormula tex="X_{(1)}(C \odot B)" /> (the runtime
+                  bottleneck).
+                </li>
+                <li>
+                  <strong>Production Caveat ("Swamps"):</strong> Near collinear factors or De Silva–Lim boundaries,
+                  plain ALS zig-zags slowly; damped Gauss–Newton / Levenberg–Marquardt escapes swamps dramatically
+                  faster.
                 </li>
               </ul>
             </>
@@ -229,6 +252,16 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
             'HOSVD computes top-R_n left singular vectors of each mode unfolding X_(n) and projects the core 𝒢 = 𝒳 ×₁ U⁽¹⁾ᵀ … ×_N U⁽ᴺ⁾ᵀ, guaranteeing error ≤ √N · ‖𝒳 − 𝒳*‖_F.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.75rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>Tucker Notation &amp; Shapes:</strong> Original tensor{' '}
+                  <MathFormula tex="\mathcal{X} \in \mathbb{R}^{I_1 \times \dots \times I_N}" /> compresses into a
+                  smaller dense core <MathFormula tex="\mathcal{G} \in \mathbb{R}^{R_1 \times \dots \times R_N}" /> plus
+                  orthonormal factor matrices <MathFormula tex="U^{(n)} \in \mathbb{R}^{I_n \times R_n}" /> (with{' '}
+                  <MathFormula tex="R_n \le I_n" />). The <MathFormula tex="\sigma_i^{(n)}" /> are the singular values of
+                  unfolding <MathFormula tex="X_{(n)}" />.
+                </div>
+              </div>
               <Derivation
                 title="De Lathauwer–De Moor–Vandewalle (2000) HOSVD Error Theorem"
                 revealAllByDefault={false}
@@ -287,12 +320,29 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how HOSVD generalizes 2D SVD: when <MathFormula tex="N = 2" />,{' '}
-                <MathFormula tex="X = U \Sigma V^T" /> has <MathFormula tex="G = \Sigma" /> diagonal! For{' '}
-                <MathFormula tex="N \ge 3" />, the core tensor <MathFormula tex="\mathcal{G}" /> is{' '}
-                <em>all-orthogonal</em> (every pair of slices along the same mode is orthogonal) rather than strictly
-                diagonal.
+                Follow the four steps of the HOSVD proof—it is one of the cleanest arguments in all of numerical
+                multilinear algebra:
               </p>
+              <ul>
+                <li>
+                  <strong>Generalizing 2D SVD:</strong> When <MathFormula tex="N = 2" />,{' '}
+                  <MathFormula tex="X = U \Sigma V^T" /> has a <em>diagonal</em> core <MathFormula tex="G = \Sigma" />.
+                  For <MathFormula tex="N \ge 3" />, the core <MathFormula tex="\mathcal{G}" /> is no longer diagonal;
+                  instead it is <em>all-orthogonal</em> (every pair of slices along the same mode is orthogonal), and
+                  orthogonal invariance gives Pythagoras: <MathFormula tex="\|\mathcal{X} - \hat{\mathcal{X}}\|_F^2 = \|\mathcal{X}\|_F^2 - \|\mathcal{G}\|_F^2" />.
+                </li>
+                <li>
+                  <strong>Why <MathFormula tex="\sqrt{N}" /> appears:</strong> Each orthogonal projector{' '}
+                  <MathFormula tex="P_n" /> satisfies <MathFormula tex="\|P_n\|_2 = 1" />, so telescoping mode-by-mode
+                  truncations never amplify prior errors. Each mode’s discarded tail energy is bounded by the true
+                  optimal error, so summing <MathFormula tex="N" /> modes yields at most <MathFormula tex="\sqrt{N}" />{' '}
+                  times optimal in <em>one deterministic pass</em>.
+                </li>
+                <li>
+                  <strong>ST-HOSVD vs. HOOI:</strong> Always use ST-HOSVD in practice to shrink modes immediately
+                  before the next SVD; run a few HOOI sweeps afterward only if you need the last few percent of accuracy.
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -351,10 +401,22 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how practical ST-HOSVD is for CNN / ViT patch-embedding 4D kernels: modes 3 and 4 only have size
-                3, so you leave them untruncated (<MathFormula tex="R_3 = R_4 = 3" />) and compress the large channel
-                modes (<MathFormula tex="256 \to 32" />) with zero error on the spatial modes!
+                Check every option against the 4D Tucker / ST-HOSVD mechanics:
               </p>
+              <ul>
+                <li>
+                  <strong>Option B (correct):</strong> With <MathFormula tex="N = 4" /> modes, HOSVD / ST-HOSVD
+                  guarantees error at most <MathFormula tex="\sqrt{4} = 2\times" /> the intractable global optimum.
+                  Projecting mode 1 first shrinks the tensor from <MathFormula tex="256\times 256\times 3\times 3" />{' '}
+                  to <MathFormula tex="32\times 256\times 3\times 3" />, cutting mode 2’s SVD columns by 8× (from{' '}
+                  <MathFormula tex="2304" /> down to <MathFormula tex="288" />)!
+                </li>
+                <li>
+                  <strong>Why A, C, D fail:</strong> Only in 2D (<MathFormula tex="N=2" />, Eckart–Young) is one-pass
+                  SVD globally optimal (A); Tucker cores remain dense <MathFormula tex="32\times 32\times 3\times 3" />{' '}
+                  arrays, not diagonal vectors (C); and SVD works on <em>every</em> rectangular matrix without symmetry (D).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -401,6 +463,13 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
                   Each physical index <MathFormula tex="i_k \in \{1, \dots, n_k\}" /> selects an{' '}
                   <MathFormula tex="r_{k-1} \times r_k" /> slice matrix <MathFormula tex="\mathbf{G}_k[i_k]" />, with
                   boundary ranks <MathFormula tex="r_0 = r_d = 1" /> so the chain product evaluates to a scalar!
+                </div>
+                <div style={{ marginTop: '0.45rem', background: 'var(--bg-subtle)', padding: '0.4rem 0.6rem', borderRadius: '6px', fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                  <strong>Tiny Worked Evaluation (<MathFormula tex="d=3, n=2, r=2" />):</strong> Given slices{' '}
+                  <MathFormula tex="\mathbf{G}_1[0] = \begin{bmatrix}1 &amp; 2\end{bmatrix}" /> (<MathFormula tex="1\times 2" />),{' '}
+                  <MathFormula tex="\mathbf{G}_2[1] = \begin{bmatrix}3 &amp; 0\\ 1 &amp; 2\end{bmatrix}" /> (<MathFormula tex="2\times 2" />), and{' '}
+                  <MathFormula tex="\mathbf{G}_3[0] = \begin{bmatrix}2\\ 1\end{bmatrix}" /> (<MathFormula tex="2\times 1" />):{' '}
+                  <MathFormula tex="\mathcal{X}(0,1,0) = \begin{bmatrix}1 &amp; 2\end{bmatrix}\begin{bmatrix}3 &amp; 0\\ 1 &amp; 2\end{bmatrix}\begin{bmatrix}2\\ 1\end{bmatrix} = \begin{bmatrix}5 &amp; 4\end{bmatrix}\begin{bmatrix}2\\ 1\end{bmatrix} = 14" />!
                 </div>
               </div>
 
@@ -456,18 +525,29 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the unifying bridge across two communities: in numerical linear algebra it was named{' '}
-                <strong>Tensor Train (TT)</strong> by Ivan Oseledets (2011), while in condensed-matter and quantum
-                physics it has been used since White’s DMRG (1992) under the name{' '}
-                <strong>Matrix Product State (MPS)</strong>!
+                Walk through the tiny <MathFormula tex="d = 3" /> worked evaluation first: indexing into{' '}
+                <MathFormula tex="(i_1, i_2, i_3)" /> simply picks one row vector, one square transfer matrix, and one
+                column vector, multiplying <MathFormula tex="(1\times r_1)(r_1\times r_2)(r_2\times 1) \to \text{scalar}" />.
+                That matrix-chain picture explains why two different fields independently invented it:
               </p>
-              <p>
-                Furthermore, reshaping an <MathFormula tex="N_{\text{in}} \times N_{\text{out}}" /> weight matrix into a{' '}
-                <MathFormula tex="2d" />-way tensor with paired input/output modes{' '}
-                <MathFormula tex="(m_k, n_k)" /> turns each core into a 4D tensor{' '}
-                <MathFormula tex="r_{k-1} \times m_k \times n_k \times r_k" />, called a{' '}
-                <strong>Matrix Product Operator (MPO)</strong> or <strong>TT-Matrix</strong>.
-              </p>
+              <ul>
+                <li>
+                  <strong>Two names, one math:</strong> Numerical linear algebra calls it{' '}
+                  <strong>Tensor Train (TT)</strong> (Oseledets, 2011), while condensed-matter and quantum physics call
+                  it a <strong>Matrix Product State (MPS)</strong> (White’s DMRG, 1992).
+                </li>
+                <li>
+                  <strong>Reading the chart (Fragment 1):</strong> At <MathFormula tex="d = 20, n = 4" />, even a tiny
+                  Tucker rank <MathFormula tex="R = 4" /> leaves a <MathFormula tex="4^{20}" /> core—zero compression!
+                  Tensor Train cuts storage from 4.4 TB down to 74 KB because each core only connects to its two
+                  immediate neighbors along the 1D chain.
+                </li>
+                <li>
+                  <strong>Bonus — TT-Matrix (MPO):</strong> Splitting each weight matrix’s input and output dims into
+                  paired axes <MathFormula tex="(m_k, n_k)" /> upgrades 3D cores into 4D{' '}
+                  <strong>Matrix Product Operators (MPOs)</strong> for compressing giant neural linear layers.
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -489,6 +569,16 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
             'TT-SVD runs d−1 sequential SVDs across prefix/suffix bipartitions with global error ≤ √(∑ ε_k²), but capping bond dimension r below a cut’s Schmidt rank triggers an abrupt entanglement cliff.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.5rem 0.75rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>Tucker Notation &amp; Shapes:</strong> Original tensor{' '}
+                  <MathFormula tex="\mathcal{X} \in \mathbb{R}^{I_1 \times \dots \times I_N}" /> compresses into a
+                  smaller dense core <MathFormula tex="\mathcal{G} \in \mathbb{R}^{R_1 \times \dots \times R_N}" /> plus
+                  orthonormal factor matrices <MathFormula tex="U^{(n)} \in \mathbb{R}^{I_n \times R_n}" /> (with{' '}
+                  <MathFormula tex="R_n \le I_n" />). The <MathFormula tex="\sigma_i^{(n)}" /> are the singular values of
+                  unfolding <MathFormula tex="X_{(n)}" />.
+                </div>
+              </div>
               <Derivation
                 title="Sequential TT-SVD Algorithm & Exact Global Error Bound"
                 revealAllByDefault={false}
@@ -531,13 +621,30 @@ export const tensorDecompositionsAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a critical architectural sensitivity of Tensor Train that Tucker does <em>not</em> share:
-                <strong>mode ordering matters!</strong> Because TT only connects adjacent modes{' '}
-                <MathFormula tex="k" /> and <MathFormula tex="k+1" /> along a 1D chain, placing two strongly correlated
-                modes at opposite ends (<MathFormula tex="i_1" /> and <MathFormula tex="i_d" />) forces every
-                intermediate bond <MathFormula tex="r_1, \dots, r_{d-1}" /> to carry their mutual rank! Permuting modes
-                so correlated dimensions sit adjacent can slash bond dimension <MathFormula tex="r" /> by 10×.
+                Read the TT-SVD derivation as a zip-like left-to-right sweep peeling off one physical mode at a time:
               </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Bipartition Rank = TT-Rank):</strong> Cut the chain between modes{' '}
+                  <MathFormula tex="k" /> and <MathFormula tex="k+1" />. The minimum exact bond dimension{' '}
+                  <MathFormula tex="r_k" /> is literally the 2D matrix rank of <MathFormula tex="X_{\langle k \rangle}" />
+                  —identical to the <em>Schmidt rank</em> in quantum physics.
+                </li>
+                <li>
+                  <strong>Steps 2–3 (Core Peeling):</strong> Each truncated SVD folds the orthonormal{' '}
+                  <MathFormula tex="U_k" /> into core <MathFormula tex="G_k" /> and passes the much smaller remainder{' '}
+                  <MathFormula tex="\Sigma_k V_k^T" /> rightward. By Step <MathFormula tex="d - 1" />, all{' '}
+                  <MathFormula tex="d - 1" /> truncation errors combine via Pythagoras inside{' '}
+                  <MathFormula tex="\sqrt{\sum \epsilon_k^2}" />.
+                </li>
+                <li>
+                  <strong>Why Mode Ordering Matters (Entanglement Cliff):</strong> Unlike Tucker, TT only connects
+                  adjacent modes along a 1D line. If mode 1 and mode <MathFormula tex="d" /> are strongly correlated,
+                  their rank must be carried across <em>every</em> intermediate bond—and capping{' '}
+                  <MathFormula tex="r_k" /> below a flat singular-value plateau drops massive energy immediately!
+                  Permuting correlated modes together can cut <MathFormula tex="r" /> by 10×.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -722,12 +829,28 @@ def compress_moe_experts_tucker_like(W_bank: torch.Tensor, r_out: int, r_in: int
           notes: (
             <>
               <p>
-                Notice how <strong>index slicing</strong> in <code>cotengra</code> trades modest extra FLOPs for massive
-                VRAM reductions: fixing one index <MathFormula tex="s" /> of size 16 inside a contraction cuts peak
-                intermediate memory by <MathFormula tex="16\times" />, turning an OOM 500 GB intermediate tensor into a
-                sequence of 16 independent 31 GB contractions that stream across multi-GPU MPI/NCCL ranks with zero
-                communication during the sliced loop!
+                Step through the three rows of the comparison table above to see how every idea from Chapter 7 powers
+                2024–2026 production systems:
               </p>
+              <ul>
+                <li>
+                  <strong>Row 1 (<code>cotengra</code> &amp; Index Slicing):</strong> When a contraction tree’s peak
+                  intermediate tensor exceeds GPU VRAM, slicing a single index <MathFormula tex="s" /> of size 16 splits
+                  one OOM 500 GB contraction into 16 independent 31 GB contractions. They stream cleanly across H100/B200
+                  ranks with zero inter-GPU communication during the sliced loop!
+                </li>
+                <li>
+                  <strong>Row 2 (Cross-Expert MoE Tucker):</strong> Look at the code walkthrough (Fragment 1): stacking{' '}
+                  <MathFormula tex="E" /> experts into a 3D tensor lets us extract shared orthonormal bases{' '}
+                  <code>U_out, U_in</code> across experts, shrinking each expert to a tiny{' '}
+                  <MathFormula tex="r_{\text{out}} \times r_{\text{in}}" /> core matrix <code>G_e</code>.
+                </li>
+                <li>
+                  <strong>Row 3 (Quantum MPS / PEPS):</strong> Shallow circuits obey area-law entanglement so bond
+                  dimension <MathFormula tex="r" /> stays small; deep random 2D circuits hit volume-law saturation where
+                  even sliced tensor networks grow exponentially.
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -830,10 +953,22 @@ def compress_moe_experts_tucker_like(W_bank: torch.Tensor, r_out: int, r_in: int
           notes: (
             <>
               <p>
-                Everything in Chapter 7 comes full circle: higher-order tensors generalize Chapter 6’s 2D SVD,
-                optimal <code>einsum</code> paths prevent <MathFormula tex="O(N^4)" /> and HBM blowups, and
-                Tucker/Tensor-Train architectures power modern SOTA foundation-model compression and quantum simulation!
+                Use this final synthesis question to sanity-check every major decision boundary from Chapter 7:
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A wins both workloads:</strong> Stacking 64 MoE experts turns 64 separate 2D
+                  matrices into a 3D bank where Tucker shares <code>U_out, U_in</code> across experts while keeping
+                  expert-specific behavior in compact <code>r×r</code> cores. For the 60-qubit network,{' '}
+                  <code>cotengra</code> index slicing eliminates the 400 GB intermediate OOM with <em>zero</em>{' '}
+                  truncation error—only modest extra compute across independent GPU streams.
+                </li>
+                <li>
+                  <strong>Why B, C, D collapse:</strong> Tucker’s <MathFormula tex="4^{60}" /> core (B) and a dense{' '}
+                  <MathFormula tex="2^{60}" /> statevector (D) both exceed planetary-scale RAM, while ignoring
+                  contraction order (C) mistakes mathematical associativity for memory invariance.
+                </li>
+              </ul>
             </>
           ),
         },

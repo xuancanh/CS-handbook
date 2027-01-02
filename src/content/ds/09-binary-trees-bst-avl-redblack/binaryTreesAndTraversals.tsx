@@ -8,6 +8,162 @@ import {
   MathFormula,
 } from '@/primitives';
 
+function WhyBinaryTreesSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 236"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison showing why sorted arrays and linked lists from Chapter 1 cannot simultaneously offer fast search and fast insert, next to a 5-node rooted binary tree with plain-English labels for root, parent, child, leaf, edge, and subtree"
+    >
+      {/* Left panel: Ch 1 Trade-off */}
+      <rect x="12" y="8" width="330" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <text x="26" y="30" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        A. The Chapter 1 Trade-off
+      </text>
+      <text x="26" y="46" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Flat layouts force one slow operation
+      </text>
+
+      {/* Sorted Array */}
+      <rect x="26" y="60" width="302" height="46" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="38" y="79" fontSize="10.0" fontWeight="700" fill="var(--text)">
+        Sorted Array (contiguous memory)
+      </text>
+      <text x="38" y="96" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Search: O(log n)
+      </text>
+      <text x="160" y="96" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Insert: O(n) shifts
+      </text>
+
+      {/* Linked List */}
+      <rect x="26" y="114" width="302" height="46" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="38" y="133" fontSize="10.0" fontWeight="700" fill="var(--text)">
+        Linked List (one next pointer)
+      </text>
+      <text x="38" y="150" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Search: O(n) walk
+      </text>
+      <text x="160" y="150" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Splice: O(1) link
+      </text>
+
+      {/* Branching Tree */}
+      <rect x="26" y="168" width="302" height="46" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="38" y="187" fontSize="10.0" fontWeight="700" fill="var(--accent)">
+        Binary Tree (left + right branches)
+      </text>
+      <text x="38" y="204" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        No shifts; discard half per hop (if balanced)
+      </text>
+
+      {/* Right panel: 5-node concrete example */}
+      <rect x="358" y="8" width="450" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="374" y="30" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        B. Concrete 5-Node Lookup Tree (Plain-English Map)
+      </text>
+      <text x="374" y="46" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Search for 12: compare 15 (go left) -&gt; 10 (go right) -&gt; found!
+      </text>
+
+      {/* Subtree dashed region */}
+      <rect
+        x="384"
+        y="102"
+        width="180"
+        height="112"
+        rx="10"
+        fill="var(--accent-soft)"
+        fillOpacity="0.45"
+        stroke="var(--accent)"
+        strokeWidth="1.2"
+        strokeDasharray="4 3"
+      />
+      <text x="474" y="207" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        left subtree of 15
+      </text>
+
+      {/* Edges */}
+      <line x1="568" y1="74" x2="474" y2="126" stroke="var(--border-strong)" strokeWidth="2" />
+      <line x1="568" y1="74" x2="662" y2="126" stroke="var(--border-strong)" strokeWidth="2" />
+      <line x1="474" y1="126" x2="424" y2="176" stroke="var(--border-strong)" strokeWidth="1.8" />
+      <line x1="474" y1="126" x2="524" y2="176" stroke="var(--border-strong)" strokeWidth="1.8" />
+
+      {/* Edge label */}
+      <text x="628" y="96" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        edge (link)
+      </text>
+
+      {/* Nodes */}
+      {[
+        { x: 568, y: 74, k: '15', leaf: false },
+        { x: 474, y: 126, k: '10', leaf: false },
+        { x: 662, y: 126, k: '22', leaf: true },
+        { x: 424, y: 176, k: '8', leaf: true },
+        { x: 524, y: 176, k: '12', leaf: true },
+      ].map((n) => (
+        <g key={`intro-${n.k}`}>
+          <circle
+            cx={n.x}
+            cy={n.y}
+            r="16"
+            fill={n.leaf ? 'var(--ok-soft)' : 'var(--bg-elevated)'}
+            stroke={n.leaf ? 'var(--ok)' : 'var(--accent)'}
+            strokeWidth="2"
+          />
+          <text
+            x={n.x}
+            y={n.y + 4}
+            textAnchor="middle"
+            fontSize="11"
+            fontWeight="700"
+            fontFamily="var(--font-mono)"
+            fill={n.leaf ? 'var(--ok)' : 'var(--accent)'}
+          >
+            {n.k}
+          </text>
+        </g>
+      ))}
+
+      {/* Plain-English labels */}
+      <text x="592" y="72" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        root (d=0, h=2)
+      </text>
+      <text x="592" y="83" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        no parent above
+      </text>
+
+      <text x="394" y="128" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        parent
+      </text>
+      <text x="394" y="139" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        of 8 &amp; 12
+      </text>
+
+      <text x="686" y="125" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        leaf (d=1, h=0)
+      </text>
+      <text x="686" y="136" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        child of 15;
+      </text>
+      <text x="686" y="147" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        no children
+      </text>
+
+      <text x="576" y="182" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+        green = leaves (h=0)
+      </text>
+      <text x="576" y="195" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        depth(8) = 2 edges down
+      </text>
+      <text x="576" y="208" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        height(15) = 2 edges to leaf
+      </text>
+    </svg>
+  );
+}
+
 function RootedTreeDepthHeightSvg() {
   const nodes = [
     { id: 'A', label: 'A', x: 215, y: 66, d: 'd=0', h: 'h=3', tone: 'accent' as const },
@@ -277,8 +433,8 @@ function EulerTourDfsSvg() {
       aria-label="Euler tour visit dots around a 7-node binary search tree showing Pre-order on the left, In-order underneath, and Post-order on the right"
     >
       <rect x="12" y="8" width="398" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="26" y="29" fontSize="11.2" fontWeight="700" fill="var(--text)">
-        Euler-Tour Visit Positions (Left=Pre, Bottom=In, Right=Post)
+      <text x="26" y="29" fontSize="10.6" fontWeight="700" fill="var(--text)">
+        Euler-Tour Visit Dots (Left=Pre, Bottom=In, Right=Post)
       </text>
 
       {edges.map(([i, j]) => (
@@ -396,6 +552,76 @@ export const binaryTreesAndTraversalsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'why-binary-trees-first-principles',
+          title: 'Why Binary Trees? Breaking the Array vs. Linked List Trade-off',
+          subtitle:
+            'A zero-jargon on-ramp introducing root, parent, child, leaf, edge, subtree, depth, and height on a 5-node example',
+          tag: 'Concept · Motivation',
+          fragments: 2,
+          takeaway:
+            'A rooted binary tree blends branching search with pointer-based inserts, introducing hierarchies where each step narrows the problem down a single root-to-leaf path.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <WhyBinaryTreesSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Everyday Tree Vocabulary</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Think of a family tree or org chart. The single top node is the{' '}
+                      <strong>root</strong> (15). Connecting lines are <strong>edges</strong>. A
+                      node directly above another is its <strong>parent</strong>; nodes below are
+                      its <strong>children</strong>. Bottom nodes with zero children are{' '}
+                      <strong>leaves</strong> (8, 12, 22).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Subtrees, Depth &amp; Height
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Any node together with all descendants beneath it forms a{' '}
+                      <strong>subtree</strong> (the dashed box around 10, 8, 12).{' '}
+                      <strong>Depth</strong> counts edges walking down from the root to a node,
+                      while <strong>height</strong> counts edges on the longest path downward from a
+                      node to a leaf.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before introducing formulas or balancing rules, pause on the simple limitation we
+                inherited from Chapter 1. A sorted array lets you jump to the middle with binary
+                search, yet inserting one new key forces you to shift up to half the array to make
+                room. A linked list splices a new node in constant time once you arrive, yet finding
+                where to insert forces a slow linear walk because there are no random-access
+                indices.
+              </p>
+              <p>
+                A rooted binary tree breaks that deadlock by letting every node point to up to two
+                ordered children instead of just one successor. Look at the five-node lookup tree
+                on the right: to find 12, you start at the root (15), notice 12 is smaller and step
+                left to 10, then step right to 12 in just two hops. Every node beneath 15 on the
+                left side forms its own self-contained subtree, which is why tree algorithms feel so
+                naturally recursive.
+              </p>
+              <p>
+                Keep the eight plain-English terms beside the diagram handy as we move forward:
+                root, edge, parent, child, leaf, subtree, depth (edges down from the root), and
+                height (edges down to the farthest leaf). In the next slide, we tighten these
+                intuitive ideas into exact memory layouts and structural invariants.
+              </p>
+            </>
+          ),
+          terms: ['Rooted Binary Tree', 'Depth vs. Height'],
+        },
+        {
           id: 'rooted-binary-tree-anatomy',
           title: 'Rooted Binary Tree Anatomy: Depth, Height & Path Uniqueness',
           subtitle:
@@ -436,31 +662,29 @@ export const binaryTreesAndTraversalsTopic: Topic = {
           notes: (
             <>
               <p>
-                Linear structures (arrays and linked lists from Chapter 1) impose a single total order:
-                every node has at most one successor. A <strong>rooted binary tree</strong> relaxes
-                this to at most <strong>two ordered children</strong> (<code>left</code> and{' '}
-                <code>right</code>) while forbidding cycles and multiple parents.
+                Move from our five-node warm-up to the formal six-node anatomy diagram on the left.
+                Unlike a general graph or an unordered family chart, a rooted binary tree enforces
+                strict order between its two child slots: a node with only a left child represents a
+                different structure than one with only a right child. That distinction is essential
+                later when left means smaller keys and right means larger keys.
               </p>
-              <ul>
-                <li>
-                  <strong>Depth of node <MathFormula tex="u" />:</strong> length (edge count) of the
-                  unique simple path from <code>root</code> to <MathFormula tex="u" />. Thus{' '}
-                  <MathFormula tex="\text{depth}(\text{root}) = 0" />.
-                </li>
-                <li>
-                  <strong>Height of node <MathFormula tex="u" />:</strong> length of the longest
-                  downward path from <MathFormula tex="u" /> to a descendant leaf. Thus{' '}
-                  <MathFormula tex="\text{height}(\text{leaf}) = 0" /> and{' '}
-                  <MathFormula tex="\text{height}(\text{NULL}) = -1" />.
-                </li>
-                <li>
-                  <strong>Tree height:</strong> <MathFormula tex="h = \text{height}(\text{root}) = \max_u \text{depth}(u)" />.
-                </li>
-              </ul>
+              <p>
+                Read the paired badges beside each circle from top to bottom. Node A sits at the top
+                with depth zero because zero edges lie between A and itself, while its height is
+                three because the longest downward path (A to B to E to F) crosses three edges. Leaf
+                nodes C, D, and F each carry height zero because you are already at a leaf.
+              </p>
+              <p>
+                On the right panel, notice the compact node struct: one key plus two child pointers
+                (24 bytes on 64-bit systems, or 32 bytes with an optional parent pointer). Because a
+                tree is connected and contains zero cycles, every node has exactly one simple path
+                from the root, guaranteeing exactly one fewer edge than nodes.
+              </p>
               <Callout kind="invariant" title="Edge-Count vs. Node-Count Conventions">
-                Some texts define height as the number of <em>nodes</em> on the longest path (so
-                leaf height = 1, empty = 0). Always verify which convention a codebase uses before
-                writing balance-factor checks—off-by-one bugs here silently break rotations.
+                Setting empty-pointer height to -1 makes the recursive rule 1 + max(h(left),
+                h(right)) return 0 automatically for leaves. Some textbooks count nodes instead
+                (leaf height = 1, empty = 0), so always check which convention a codebase uses
+                before writing balance-factor comparisons.
               </Callout>
             </>
           ),
@@ -515,36 +739,31 @@ export const binaryTreesAndTraversalsTopic: Topic = {
           notes: (
             <>
               <p>
-                Distinguishing the three canonical shapes prevents subtle bugs in heaps, expression
-                trees, and segment trees:
+                The three panels above compare the canonical binary tree shapes you will encounter
+                across compilers, databases, and scheduling algorithms. A Full (or Strict) binary
+                tree forbids single-child nodes: every internal node splits into exactly two
+                branches, which guarantees that leaves outnumber internal nodes by exactly one.
+                Binary operator syntax trees always take this shape.
               </p>
-              <ul>
-                <li>
-                  <strong>Full (Proper / Strict) Binary Tree:</strong> Every node has either{' '}
-                  <code>0</code> or <code>2</code> children. An expression{' '}
-                  <strong>Abstract Syntax Tree (AST)</strong> for binary operators (<code>+</code>,{' '}
-                  <code>*</code>) is always a Full tree, and its leaf count obeys{' '}
-                  <MathFormula tex="L = I + 1" />.
-                </li>
-                <li>
-                  <strong>Complete Binary Tree:</strong> Every level <MathFormula tex="0 \dots h-1" />{' '}
-                  is completely filled, and level <MathFormula tex="h" /> is filled contiguously from
-                  left to right. Because there are zero gaps, a Complete tree maps bijectively onto
-                  a contiguous array (<code>left = 2i + 1</code>, <code>right = 2i + 2</code>), forming
-                  the Binary Heap layout (Chapter 8).
-                </li>
-                <li>
-                  <strong>Perfect Binary Tree:</strong> Simultaneously Full and Complete with all{' '}
-                  <MathFormula tex="2^h" /> leaves at depth <MathFormula tex="h" />, giving exact
-                  node count <MathFormula tex="n = 2^{h+1} - 1" />. Note that more than half of all
-                  nodes (<MathFormula tex="(n+1)/2" />) sit on the single bottom level!
-                </li>
-              </ul>
+              <p>
+                A Complete binary tree packs every upper level solidly and fills the bottom level
+                strictly from left to right with zero gaps. That gap-free order maps directly onto a
+                contiguous array using arithmetic offsets (left at 2i + 1, right at 2i + 2) without
+                storing any child pointers. That array-backed layout powers the Binary Heap in
+                Chapter 8—a priority queue that keeps the smallest or largest key at index 0 and
+                restores order after each insert or pop by swapping along a single logarithmic path.
+              </p>
+              <p>
+                Finally, a Perfect binary tree is both Full and Complete, packing all 2 to the h
+                leaves onto the exact same bottom row. Step through the derivation below to verify
+                the fundamental logarithmic lower bound: no binary tree of n nodes can ever be
+                shorter than floor(log2 n), and more than half of a perfect tree sits on its single
+                bottom level.
+              </p>
               <Callout kind="invariant" title="Complete Implies Minimal Height, Not Full">
-                A Complete tree can have one node with a single left child on level{' '}
-                <MathFormula tex="h-1" /> (when <MathFormula tex="n" /> is even), so Complete does{' '}
-                <em>not</em> imply Full; and a Full tree can be deeply lopsided (one long zig-zag
-                spine with single leaves), so Full does <em>not</em> imply logarithmic height.
+                When n is even, a Complete tree contains one node with only a left child on level
+                h - 1, so Complete does not imply Full. Conversely, a Full tree can form a tall,
+                lopsided zig-zag spine of single leaves, so Full does not imply logarithmic height.
               </Callout>
             </>
           ),
@@ -618,35 +837,33 @@ export const binaryTreesAndTraversalsTopic: Topic = {
           notes: (
             <>
               <p>
-                Every recursive <strong>Depth-First Search (DFS)</strong> visits each node{' '}
-                <MathFormula tex="u" /> three times during an Euler tour around the tree perimeter:
+                Think of Depth-First Search (DFS) as tracing a finger smoothly around the outside
+                perimeter of the tree on the left, starting at root 4 and keeping the tree on your
+                left side. Your finger passes every single node three times: once along its left
+                edge (the blue dot), once underneath between its children (the green dot), and once
+                along its right edge on the way back up (the purple dot).
               </p>
-              <ol>
-                <li>
-                  <strong>Pre-order (Node → Left → Right):</strong> Processes <MathFormula tex="u" />{' '}
-                  on arrival. Used for top-down tree duplication, prefix notation of an Abstract
-                  Syntax Tree (AST), and structural serialization (paired with sentinel{' '}
-                  <code>#</code> markers for NULLs, Pre-order alone reconstructs the tree).
-                </li>
-                <li>
-                  <strong>In-order (Left → Node → Right):</strong> Processes <MathFormula tex="u" />{' '}
-                  after its entire left subtree finishes. On any valid Binary Search Tree (BST),
-                  In-order emits keys in <strong>strictly sorted ascending order</strong> in{' '}
-                  <MathFormula tex="\Theta(n)" /> time.
-                </li>
-                <li>
-                  <strong>Post-order (Left → Right → Node):</strong> Processes <MathFormula tex="u" />{' '}
-                  only after both subtrees complete. Mandatory whenever parent computation depends
-                  on children: bottom-up <code>free(u)</code> destructors (otherwise freeing{' '}
-                  <code>u</code> leaks or causes use-after-free on <code>u-&gt;left</code>), subtree
-                  size/height aggregation, and Reverse Polish Notation (RPN) AST evaluation.
-                </li>
-              </ol>
+              <p>
+                Recording keys at the blue dots yields Pre-order (parent before children), which is
+                ideal for cloning a tree or serializing an Abstract Syntax Tree (AST). Recording at
+                the green dots yields In-order (left, parent, right), which magically emits strictly
+                sorted ascending keys on any valid Binary Search Tree. Recording at the purple dots
+                yields Post-order (children before parent), which is mandatory whenever you must
+                finish both subtrees first—such as freeing heap nodes safely or evaluating expression
+                trees bottom-up.
+              </p>
+              <p>
+                Because all three orders share the same Euler tour, every one runs in O(n) time and
+                O(h) stack space. Watch out for the subtle uniqueness rule in Fragment 1: pairing
+                In-order with either Pre-order or Post-order uniquely reconstructs a tree with
+                distinct keys, whereas Pre-order plus Post-order alone stays ambiguous on nodes with
+                only one child.
+              </p>
               <Callout kind="pitfall" title="Drop/Destructor Stack Overflow in Rust & C++">
-                In C++ or Rust, naive recursive <code>Drop</code> on a singly-linked spine of{' '}
-                <MathFormula tex="10^6" /> tree nodes overflows the default 8 MiB call stack.
-                Production compilers and tree libraries write an explicit heap-stack loop or
-                day-stout-warren / pointer-rotation unwind in their destructor.
+                On a skewed chain of one million nodes, naive recursive destructors or Drop
+                implementations overflow the default 8 MiB Linux thread stack and crash with
+                SIGSEGV. Production libraries replace recursion with an explicit heap-allocated
+                stack loop or pointer-rotation unwind.
               </Callout>
             </>
           ),
@@ -729,30 +946,27 @@ export const binaryTreesAndTraversalsTopic: Topic = {
           notes: (
             <>
               <p>
-                Staff engineers pick between <strong>Depth-First Search (DFS)</strong> and{' '}
-                <strong>Breadth-First Search (BFS)</strong> by examining tree shape and early-exit
-                criteria:
+                Walk through the two C functions above side by side to see how iterative traversals
+                mirror the shape of the tree in memory. In iterative post-order DFS, the explicit
+                LIFO stack plunges straight down the left spine, and the single prev pointer solves
+                the trickiest bookkeeping question: when you peek back at a parent, did you just
+                finish its left subtree (so you still need to explore right), or did you already
+                return from its right subtree (so it is safe to visit or free the parent)?
               </p>
-              <ul>
-                <li>
-                  <strong>Use BFS</strong> when you need the <em>shallowest</em> node satisfying a
-                  condition (minimum depth to a leaf, unweighted shortest path in a tree/graph) or
-                  level-by-level grouping (right-side view, zigzag level dump).
-                </li>
-                <li>
-                  <strong>Use DFS</strong> when exploring deep paths with low memory overhead on
-                  wide balanced trees (<MathFormula tex="O(\log n)" /> vs.{' '}
-                  <MathFormula tex="O(n)" />), evaluating bottom-up subtree aggregates, or freeing
-                  nodes.
-                </li>
-                <li>
-                  <strong>Morris Traversal (<MathFormula tex="O(1)" /> auxiliary space):</strong>{' '}
-                  Temporarily links each node’s in-order predecessor’s empty <code>right</code>{' '}
-                  pointer back to the node, then restores <code>NULL</code> on the second visit—zero
-                  stack needed, though mutating pointers temporarily makes it unsafe under
-                  concurrent readers!
-                </li>
-              </ul>
+              <p>
+                In Breadth-First Search (BFS), swapping the stack for a FIFO queue sweeps across
+                entire depth levels one band at a time. Capturing level_len before the inner loop
+                freezes the boundary between depth d and depth d + 1 so newly enqueued children wait
+                for the next round. Choose BFS whenever you want the shallowest match or level
+                grouping; choose DFS when working on wide balanced trees where memory stays tiny.
+              </p>
+              <p>
+                If you ever need O(1) auxiliary space without even a heap stack, Morris threaded
+                traversal temporarily rewires each in-order predecessor’s empty right pointer back
+                to its ancestor and restores NULL on the second visit. Because it mutates pointers
+                mid-read, however, never run Morris traversal concurrently across threads sharing
+                the same tree.
+              </p>
             </>
           ),
           terms: ['Breadth-First Search (BFS)', 'Iterative Explicit-Stack DFS'],
@@ -797,10 +1011,11 @@ export const binaryTreesAndTraversalsTopic: Topic = {
           ),
           notes: (
             <p>
-              Opposite extremes flip the winner: on a skewed chain of <MathFormula tex="10^6" />{' '}
-              nodes, BFS holds only <strong>1</strong> node in its queue at a time (width{' '}
-              <MathFormula tex="w = 1" />), while DFS holds all <MathFormula tex="10^6" /> nodes on
-              its stack!
+              This contrast is worth keeping in muscle memory before choosing a traversal in memory-tight
+              code. On a wide, balanced tree, DFS hugs a single thin root-to-leaf path while BFS
+              must hold the massive bottom frontier all at once. Flip the shape to a tall skewed
+              chain of one million nodes and the winner completely reverses: BFS holds just a single
+              node in its queue (width 1), whereas DFS stacks every single node along the chain.
             </p>
           ),
         },

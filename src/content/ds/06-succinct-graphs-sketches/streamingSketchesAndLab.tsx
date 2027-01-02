@@ -145,6 +145,28 @@ export const streamingSketchesAndLabTopic: Topic = {
             'Count-Min Sketch uses w = ⌈e/ε⌉ columns and d = ⌈ln(1/δ)⌉ rows to guarantee f_x <= f_hat_x <= f_x + εN with probability >= 1 - δ in O(d) updates.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  (ε, δ) Error &amp; Failure Probability (Building on Ch 4 Universal Hashing)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>ε (error budget):</strong> maximum overestimate allowed as a fraction of
+                  total stream volume <code>N = Σ f_y</code>, so estimates stay inside{' '}
+                  <code>[f_x, f_x + εN]</code>. <strong>δ (failure probability):</strong> maximum
+                  chance a query exceeds that error budget, giving confidence <code>≥ 1 − δ</code>.
+                  Just as Ch 4&apos;s Bloom filter hashes each key into <code>d</code> independent bit
+                  arrays, Count-Min Sketch uses <code>d</code> pairwise-independent universal hash
+                  functions (Ch 4) to increment <code>d</code> rows of integer counters of width{' '}
+                  <code>w</code>.
+                </p>
+              </div>
               <Derivation
                 title="Deriving the Count-Min Sketch (ε, δ) Overestimate Bound"
                 revealAllByDefault={false}
@@ -168,7 +190,7 @@ export const streamingSketchesAndLabTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Conservative Update (Estan &amp; Varghese)
                     </div>
@@ -181,7 +203,7 @@ export const streamingSketchesAndLabTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Heavy Hitters vs. Long-Tail Noise
                     </div>
@@ -198,11 +220,16 @@ export const streamingSketchesAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <code>min</code> works without signed <code>±1</code> hash flips (unlike
-                Count Sketch): since all counter updates are non-negative, every cell{' '}
-                <code>C[j, h_j(x)]</code> is a valid upper bound on <code>f_x</code>, so taking the
-                minimum strictly tightens the upper bound! If deletions are allowed (turnstile model),
-                use the median of signed Count Sketch rows instead.
+                Walk through the derivation top to bottom. Pairwise-independent hashing (Ch 4) limits
+                expected collision noise per row to <code>N / w</code>; picking{' '}
+                <code>w = ⌈e / ε⌉</code> makes Markov&apos;s inequality cap single-row failure at{' '}
+                <code>1 / e</code>, and <code>d = ⌈ln(1 / δ)⌉</code> independent rows drive the
+                joint failure probability down to <code>e⁻ᵈ ≤ δ</code>.
+              </p>
+              <p>
+                Because insert-only collisions only add non-negative mass, every row is a valid
+                upper bound on <code>f_x</code>, so taking <code>min</code> strictly tightens the
+                estimate (if deletions exist, switch to signed Count Sketch with median).
               </p>
               <Callout kind="production" title="Sizing CMS in Real Systems">
                 For <code>ε = 0.001</code> (0.1% of total traffic) and <code>δ = 0.01</code> (99%
@@ -268,24 +295,47 @@ export const streamingSketchesAndLabTopic: Topic = {
                 ]}
                 footnote="At p = 14 (12 KiB), HyperLogLog++ achieves ~0.81% Relative Standard Error (RSE) — 1.3 million times smaller than an exact HashSet."
               />
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--purple-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  Core Vocabulary: Leading Zeros ρ, Harmonic Mean &amp; LinearCounting
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>Leading-zero rank ρ(w):</strong> hash each key with a 64-bit uniform hash
+                  (Ch 4); the top <code>p</code> bits choose bucket <code>j ∈ [0, m)</code> where{' '}
+                  <code>m = 2^p</code>, and the remaining bits <code>w</code> give{' '}
+                  <code>ρ(w) = CLZ(w) + 1</code> (hardware <code>CLZ</code>/<code>LZCNT</code>,
+                  sibling to Ch 2&apos;s <code>POPCNT</code>/<code>TZCNT</code>)—just like counting
+                  coin flips until the first heads (probability <code>2⁻ᵏ</code>).{' '}
+                  <strong>Harmonic mean:</strong> averages reciprocals{' '}
+                  <code>m / Σ 2⁻ᴹ⁽ʲ⁾</code> so one lucky outlier barely moves the estimate.{' '}
+                  <strong>Small-range LinearCounting:</strong> while <code>V &gt; 0</code> registers
+                  remain empty, estimate <code>m · ln(m / V)</code> (using bucket presence like a
+                  compact bitmap) instead of letting raw HLL overestimate small streams.
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Leading Zeros (CLZ) &amp; Harmonic Mean
+                      Register Update Rule &amp; α_m Scaling
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Split a 64-bit hash: top <code>p</code> bits pick register{' '}
-                      <code>j ∈ [0, m)</code>; remaining <code>64 − p</code> bits yield{' '}
-                      <code>ρ(w) = clz(w) + 1</code> (<strong>Count Leading Zeros, CLZ</strong>).
-                      Store <code>M[j] = max(M[j], ρ(w))</code>, and estimate{' '}
-                      <code>E = α_m m² / Σ 2^(-M[j])</code>—harmonic mean prevents one lucky outlier
-                      from blowing up the estimate!
+                      Store <code>M[j] = max(M[j], ρ(w))</code> in every bucket (6 bits per register
+                      hold <code>ρ ≤ 51</code> for 64-bit hashes at <code>p = 14</code>). Compute{' '}
+                      <code>E = α_m m² / Σ 2^(-M[j])</code>, where <code>α_m ≈ 0.7213/(1 + 1.079/m)</code>{' '}
+                      cancels systematic multiplicative bias—yielding <code>1.04 / √m</code> RSE!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       HyperLogLog++ (Google EDBT 2013) Upgrades
                     </div>
@@ -304,22 +354,23 @@ export const streamingSketchesAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Two properties make HLL++ ubiquitous in distributed analytics (Redis{' '}
-                <code>PFADD</code>/<code>PFMERGE</code>, Google BigQuery{' '}
-                <code>APPROX_COUNT_DISTINCT</code>, ClickHouse <code>uniqHLL12</code>):
+                Look at the log-scale bar chart above: counting 1 billion unique 64-bit IDs with an
+                exact HashSet burns 16 GiB of DRAM, whereas HyperLogLog++ at <code>p = 14</code>{' '}
+                (<code>16,384 × 6 / 8 = 12 KiB</code>) stays within roughly ±0.81% Relative Standard
+                Error—over 1.3 million times smaller. The intuition is a coin-flipping game: if someone
+                tells you the longest run of tails they saw before the first heads was 20, they
+                probably flipped on the order of <code>2²⁰</code> times.
               </p>
-              <ul>
-                <li>
-                  <strong>Trivially Mergeable (Join Semilattice):</strong> Merging two HLL++
-                  sketches is an element-wise <code>M[j] = max(M_A[j], M_B[j])</code> across{' '}
-                  <code>m</code> registers—commutative, associative, and idempotent!
-                </li>
-                <li>
-                  <strong>6-Bit Register Width:</strong> With a 64-bit hash and <code>p = 14</code>,{' '}
-                  <code>ρ(w) ≤ 51</code> fits comfortably in <code>6 bits</code>, yielding{' '}
-                  <code>16,384 × 6 / 8 = 12,288 bytes = 12 KiB</code>.
-                </li>
-              </ul>
+              <p>
+                One lucky run of 20 tails on a small stream would ruin a plain average, so HLL
+                splits the stream into <code>m = 2^p</code> independent buckets using the top bits of
+                a uniform hash (Ch 4), measures <code>ρ(w) = CLZ(w) + 1</code>, and combines buckets
+                with a <em>harmonic</em> mean so a single huge outlier contributes a tiny reciprocal{' '}
+                <code>2⁻ᴹ</code>. When most registers are still zero, HLL++ swaps in compact sparse
+                pairs and small-range LinearCounting (<code>m · ln(m / V)</code>). Better yet,
+                merging shards in Redis, BigQuery, or ClickHouse is just an element-wise{' '}
+                <code>max(M_A[j], M_B[j])</code>—commutative, associative, and idempotent.
+              </p>
             </>
           ),
           references: [
@@ -378,11 +429,18 @@ export const streamingSketchesAndLabTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Both sketches are linear/monoidal across partitions: summing CMS matrices or taking
-              element-wise <code>max</code> on HLL++ registers merges distributed shard telemetry
-              with zero loss of accuracy guarantees.
-            </p>
+            <>
+              <p>
+                Option (d) nails both invariants. With non-negative CMS updates, every row stays{' '}
+                <code>≥ f_x</code>, so taking the <code>min</code> never underestimates. Meanwhile,
+                HLL++ sums reciprocals <code>2⁻ᴹ⁽ʲ⁾</code> in the harmonic denominator, neutralizing
+                rare leading-zero spikes.
+              </p>
+              <p>
+                Both sketches also merge cleanly across shards—sum CMS tables cell-by-cell and take
+                element-wise maxima on HLL++ registers without losing either bound.
+              </p>
+            </>
           ),
         },
       ],
@@ -449,22 +507,16 @@ export const streamingSketchesAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Choosing between KLL and DDSketch comes down to the error metric your SLA cares
-                about:
+                Match the sketch to your SLA error metric. In Panel A, KLL compactors sort full
+                levels, flip a coin to promote half at weight <code>2^h</code>, and guarantee{' '}
+                <code>±εN</code> <em>rank</em> error in optimal{' '}
+                <code>O((1/ε) √log(1/δ))</code> space—ideal for arbitrary values in Druid and Spark.
               </p>
-              <ul>
-                <li>
-                  <strong>Use KLL</strong> when data ranges are unbounded or non-positive and you
-                  need strict <em>rank</em> guarantees (<code>±εN</code> items) in minimal fixed
-                  memory (e.g., Apache Druid, Spark, DataSketches).
-                </li>
-                <li>
-                  <strong>Use DDSketch</strong> for positive latency/size metrics spanning orders of
-                  magnitude (50 µs to 60 s) where <code>p99.9</code> must stay within{' '}
-                  <code>±1%</code> of true millisecond value across merged microservices (e.g.,
-                  Datadog Agent, OpenTelemetry Exponential Histograms).
-                </li>
-              </ul>
+              <p>
+                In Panel B, DDSketch maps positive metrics spanning orders of magnitude into log
+                buckets <code>[γ^i, γ^(i+1))</code> with <code>γ = (1+α)/(1−α)</code>, bounding{' '}
+                <em>value</em> error within <code>±α</code> while merging pods by summing bins.
+              </p>
               <Callout kind="pitfall" title="Why Rank Error Breaks at p99.99 on Heavy Tails">
                 If <code>ε = 0.01</code> (1% rank error), querying <code>p99</code> allows returning
                 any rank in <code>[98.0%, 100%]</code>—which on a bimodal latency distribution with
@@ -501,14 +553,21 @@ export const streamingSketchesAndLabTopic: Topic = {
             'Tracing Superblock R1 + relative Subblock R2 + POPCNT alongside HLL++ harmonic-mean registers turns abstract sublinear space and outlier-robustness bounds into concrete intuition.',
           visual: <SuccinctRankSelectLab />,
           notes: (
-            <p>
-              Commit to a prediction at <strong>Step 0 (1. Predict)</strong> before stepping: in
-              Mode A, verify how <code>R1[sb] + R2[sb][sub] + POPCNT</code> answers{' '}
-              <code>rank_1</code> and <code>select_1</code> in <code>O(1)</code>; in Mode B, watch
-              why raw harmonic mean overestimates sparse streams (requiring HLL++ Sparse /
-              LinearCounting) while neutralizing single-register <code>M[4]=12</code> spikes that
-              destroy arithmetic means.
-            </p>
+            <>
+              <p>
+                Commit to a prediction at <strong>Step 0</strong> before pressing Next. In{' '}
+                <strong>Mode A</strong>, watch <code>R1</code> skip 16-bit superblocks,{' '}
+                <code>R2</code> add relative 4-bit offsets, and masked <code>POPCNT</code> finish
+                both <code>rank₁</code> and <code>select₁</code> in <code>O(1)</code>.
+              </p>
+              <p>
+                In <strong>Mode B</strong>, step through all three presets: <em>Sparse</em> shows
+                raw HLL overestimating <code>n = 5</code> (+158%) while LinearCounting stays sharp;{' '}
+                <em>Dense</em> tracks <code>n = 48</code>; and <em>Lucky Outlier</em> shows{' '}
+                <code>M[4] = 12</code> exploding arithmetic mean to 4,176 while harmonic mean holds
+                steady at 55.1.
+              </p>
+            </>
           ),
         },
         {
@@ -550,11 +609,19 @@ export const streamingSketchesAndLabTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Succinct Rank/Select, Wavelet Trees, CSR/Aspen, Count-Min Sketch, HyperLogLog++,
-              KLL, and DDSketch, you now hold the complete toolkit for fitting massive graphs, text
-              indexes, and telemetry streams inside sublinear RAM budgets.
-            </p>
+            <>
+              <p>
+                Option (c) fits heavy-tailed latencies across six orders of magnitude: DDSketch
+                keeps relative error within <code>±α</code> from 50 µs to 60 s and merges 500 pods
+                by summing bucket counts. HLL++ counts distinct items, CMS drops order, and linear
+                histograms explode in bins or error.
+              </p>
+              <p>
+                Together, Ch 12&apos;s succinct structures (Rank/Select, Wavelet Trees, CSR, Aspen)
+                and sketches (CMS, HLL++, KLL, DDSketch) keep massive graphs, text, and telemetry
+                inside tight RAM budgets.
+              </p>
+            </>
           ),
         },
       ],

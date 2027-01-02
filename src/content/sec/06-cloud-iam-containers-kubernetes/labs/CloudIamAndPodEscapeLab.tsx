@@ -246,9 +246,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { stepMin: 3, check: '3. dockerd launches privileged sibling container mounting /', result: 'fail' },
     ],
     stepSummaries: [
-      'A CI runner Pod drops ALL Linux capabilities and enables seccomp, yet mounts hostPath /var/run/docker.sock so builds can invoke `docker build`. Predict whether a compromised build escapes to host root.',
-      'Linux capabilities and seccomp only restrict system calls made by processes *inside* the Pod’s namespaces—they do not block talking over a bind-mounted UNIX domain socket.',
-      'The attacker uses `curl --unix-socket /var/run/docker.sock` to instruct the host’s Docker daemon (running as root in the host namespace) to start a new container with `-v /:/host --privileged`.',
+      'A CI runner Pod drops ALL Linux capabilities and enables seccomp, yet mounts hostPath /var/run/docker.sock so builds can invoke docker build. Predict whether a compromised build escapes to host root.',
+      'Linux capabilities and seccomp only restrict system calls made by processes inside the Pod’s namespaces—they do not block talking over a bind-mounted UNIX domain socket.',
+      'The attacker sends an HTTP request over /var/run/docker.sock to instruct the host’s Docker daemon (running as root in the host namespace) to start a new privileged container mounting / at /host.',
       'FULL HOST NODE ESCAPE: The sibling container mounts the host root filesystem at /host, giving the attacker kubelet credentials, etcd/node secrets, and every Pod’s memory on that node.',
     ],
     invariant: 'Mounting a container runtime socket (/var/run/docker.sock or containerd.sock) grants ambient host-root control, completely bypassing Pod namespaces and caps.',
@@ -270,9 +270,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     nodes: [
       { id: 'pod', x: 18, y: 80, w: 152, label: 'Untrusted Pod', sub: 'UID 1000, drop: ALL', tone: 'accent', stepMin: 0 },
       { id: 'pss', x: 204, y: 30, w: 182, label: '1. PSS Restricted', sub: 'No hostPath / PrivEsc', tone: 'ok', stepMin: 1 },
-      { id: 'sec', x: 204, y: 130, w: 182, label: '2. seccomp-bpf', sub: 'Blocks ~44 risky syscalls', tone: 'ok', stepMin: 1 },
+      { id: 'sec', x: 204, y: 130, w: 182, label: '2. seccomp-bpf', sub: 'Blocks ~44 syscalls', tone: 'ok', stepMin: 1 },
       { id: 'kvm', x: 422, y: 80, w: 188, label: '3. Firecracker VMM', sub: 'Guest Kernel + KVM VT-x', tone: 'ok', stepMin: 2 },
-      { id: 'host', x: 644, y: 80, w: 160, label: 'Host Node Safe', sub: 'Blast radius = 1 microVM', tone: 'ok', stepMin: 3 },
+      { id: 'host', x: 644, y: 80, w: 160, label: 'Host Node Safe', sub: '1 microVM blast radius', tone: 'ok', stepMin: 3 },
     ],
     edges: [
       { from: 'pod', to: 'pss', label: 'admitted', tone: 'ok', stepMin: 1, pillPos: { x: 160, y: 62 } },
@@ -295,7 +295,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'A multi-tenant workload runs under Pod Security Standards (Restricted) inside a Firecracker KVM MicroVM. An attacker inside the container triggers a newly disclosed Linux kernel syscall 0-day. Predict the blast radius.',
       'First, Pod Security Admission blocks hostPath, hostPID, and root execution; inside the container, drop: ["ALL"], allowPrivilegeEscalation: false, and seccomp-bpf block standard user-space escalation.',
-      'Even if a brand-new Linux kernel 0-day gives the attacker root inside the kernel they talk to, that kernel is the disposable *guest* Linux kernel running inside a hardware-virtualized KVM microVM—not the host kernel!',
+      'Even if a brand-new Linux kernel 0-day gives the attacker root inside the kernel they talk to, that kernel is the disposable guest Linux kernel running inside a hardware-virtualized KVM microVM—not the host kernel!',
       'HOST NODE CONTAINED: To reach the host, the attacker must chain a second exploit against the jailed ~50k-line Rust Firecracker VMM or hardware VT-x/AMD-V KVM boundary.',
     ],
     invariant: 'Defense-in-depth pairs PSS Restricted (least-privilege user space) with a hardware KVM microVM boundary so a guest kernel 0-day stays inside one tenant.',
@@ -369,7 +369,7 @@ export function CloudIamAndPodEscapeLab() {
   return (
     <CustomLab
       title="Cloud IAM Policy Algebra & Kubernetes Pod Isolation Simulator"
-      badge="POE Lab · Step 0"
+      badge="POE Simulator · Predict First"
       actions={
         <>
           <button
@@ -421,6 +421,20 @@ export function CloudIamAndPodEscapeLab() {
             ))}
           </div>
           <span className="status-pill">{preset.category}</span>
+        </div>
+
+        <div
+          style={{
+            fontSize: '0.75rem',
+            color: 'var(--text-muted)',
+            padding: '0.32rem 0.55rem',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--bg-subtle)',
+            border: '1px solid var(--border)',
+          }}
+        >
+          <strong>How to use (Predict → Observe → Explain):</strong> At Step 0, pick your predicted verdict first, then
+          click <strong>Next</strong> to watch each Cloud IAM policy gate or Kubernetes/Firecracker sandbox boundary evaluate.
         </div>
 
         {/* Step Pills & POE Prediction Row */}
@@ -513,7 +527,7 @@ export function CloudIamAndPodEscapeLab() {
               const y1 = src.y + 24;
               const x2 = dst.x - 4;
               const y2 = dst.y + 24;
-              const pillW = Math.max(52, edge.label.length * 5.8 + 14);
+              const pillW = Math.max(58, edge.label.length * 5.6 + 24);
               const pillX = edge.pillPos.x;
               const pillY = edge.pillPos.y;
               const edgeColor = toneVars(edge.tone).fg;

@@ -322,14 +322,18 @@ export const complexAmplitudesAndUnitariesTopic: Topic = {
 
               <Fragment index={1}>
                 <div className="panel-box" style={{ padding: '0.65rem 0.9rem' }}>
-                  <div className="panel-box-title">The Core Algebraic Shift: Cartesian Form &amp; Born Magnitude</div>
+                  <div className="panel-box-title">The Core Algebraic Shift: Complex Numbers, Dirac Kets &amp; Born Rule</div>
                   <div style={{ fontSize: '0.88rem', lineHeight: 1.55 }}>
                     A <strong>complex number</strong> <MathFormula tex="z = a + bi \in \mathbb{C}" /> pairs two real numbers{' '}
                     <MathFormula tex="a, b \in \mathbb{R}" /> using the imaginary unit <MathFormula tex="i^2 = -1" />.
-                    When an isolated quantum state <MathFormula tex="|\psi\rangle = \alpha|0\rangle + \beta|1\rangle" /> is
-                    measured, the <strong>Born Rule</strong> converts amplitudes into observable probabilities:{' '}
+                    In <strong>Dirac ket notation</strong>, a column vector is written inside a vertical bar and angle
+                    bracket: <MathFormula tex="|0\rangle = [1, 0]^T" /> (classical bit <code>0</code>),{' '}
+                    <MathFormula tex="|1\rangle = [0, 1]^T" /> (bit <code>1</code>), and a general single-qubit{' '}
+                    <strong>superposition</strong> is <MathFormula tex="|\psi\rangle = \alpha|0\rangle + \beta|1\rangle = [\alpha, \beta]^T" />{' '}
+                    with complex amplitudes <MathFormula tex="\alpha, \beta \in \mathbb{C}" />.
+                    When measured, the <strong>Born Rule</strong> turns amplitudes into probabilities:{' '}
                     <MathFormula tex="P(0) = |\alpha|^2 = a^2 + b^2" /> and <MathFormula tex="P(1) = |\beta|^2" />,
-                    subject to normalization <MathFormula tex="|\alpha|^2 + |\beta|^2 = 1" />.
+                    always normalized so <MathFormula tex="|\alpha|^2 + |\beta|^2 = 1" />.
                   </div>
                 </div>
               </Fragment>
@@ -348,15 +352,19 @@ export const complexAmplitudesAndUnitariesTopic: Topic = {
           notes: (
             <>
               <p>
-                In classical randomized algorithms (Monte Carlo simulation or Markov chains), state transitions use
-                non-negative weights <MathFormula tex="p_k \ge 0" /> summing to <MathFormula tex="\sum p_k = 1" /> (an{' '}
-                <MathFormula tex="L_1" /> norm). Adding another path to an event can never reduce its probability.
+                Read Panel A on the left first: in classical randomized algorithms (Monte Carlo simulation or Markov
+                chains), state transitions carry non-negative real weights <MathFormula tex="p_k \ge 0" /> summing to{' '}
+                <MathFormula tex="\sum p_k = 1" /> (an <MathFormula tex="L_1" /> norm). When Path 1 (<MathFormula tex="0.50" />)
+                and Path 2 (<MathFormula tex="0.50" />) both lead to the target outcome, their weights can only add up
+                to <MathFormula tex="1.00" /> — opening an extra classical path can never lower detection odds.
               </p>
               <p>
-                In quantum computing, states live in a complex vector space weighted by an <MathFormula tex="L_2" /> norm{' '}
-                (<MathFormula tex="\sum |z_k|^2 = 1" />). Before measurement, amplitudes add linearly; two paths with
-                equal magnitude and opposite sign (<MathFormula tex="+1/\sqrt{2}" /> and <MathFormula tex="-1/\sqrt{2}" />)
-                sum to <MathFormula tex="0" />, steering probability away from wrong answers and toward correct ones.
+                Now contrast Panel B on the right: quantum states are column vectors written in <strong>Dirac ket
+                notation</strong> (<MathFormula tex="|\psi\rangle = [\alpha, \beta]^T" />) weighted by an{' '}
+                <MathFormula tex="L_2" /> norm (<MathFormula tex="|\alpha|^2 + |\beta|^2 = 1" />). Here, the two
+                incoming complex amplitudes <MathFormula tex="+1/\sqrt{2}" /> and <MathFormula tex="-1/\sqrt{2}" />{' '}
+                sum linearly <em>before</em> squaring: <MathFormula tex="|(+1/\sqrt{2}) + (-1/\sqrt{2})|^2 = |0|^2 = 0" />.
+                That destructive interference steers probability away from wrong answers and toward correct ones.
               </p>
             </>
           ),
@@ -869,11 +877,24 @@ export const complexAmplitudesAndUnitariesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In production test suites for quantum SDKs (such as Qiskit, Cirq, or NVIDIA cuQuantum bindings), every
-              custom gate definition is property-tested against <code>U.conj().T @ U == I</code> and norm preservation
-              across randomized Haar states before release.
-            </p>
+            <>
+              <p>
+                Follow the four numbered steps in the code listing above from top to bottom. In lines 3–8, each{' '}
+                <code>complex128</code> entry stores two IEEE-754 64-bit floating-point numbers (16 bytes total: 8 B real
+                plus 8 B imaginary) to represent the Hadamard gate <MathFormula tex="H" /> and Phase gate{' '}
+                <MathFormula tex="S" />. Lines 10–12 implement the exact adjoint check{' '}
+                <code>U.conj().T @ U == I</code> rather than plain transpose <code>U.T</code>.
+              </p>
+              <p>
+                Lines 14–15 demonstrate why that distinction is critical: for the complex gate <MathFormula tex="S" />,{' '}
+                <code>S.T @ S</code> evaluates to Pauli-<MathFormula tex="Z" /> instead of the identity matrix{' '}
+                <MathFormula tex="I_2" />, silently flipping phase signs in custom simulators! Finally, lines 17–22
+                multiply right-to-left on <MathFormula tex="|0\rangle = [1, 0]^T" /> (<MathFormula tex="H|0\rangle = [1/\sqrt{2}, 1/\sqrt{2}]^T" />,
+                then <MathFormula tex="S" /> multiplies the bottom entry by <MathFormula tex="i" />, then the second{' '}
+                <MathFormula tex="H" /> recombines them into <MathFormula tex="[(1+i)/2, (1-i)/2]^T" />), verifying that
+                Born probabilities <code>np.abs(psi)**2 = [0.5, 0.5]</code> sum cleanly to <MathFormula tex="1.0" />.
+              </p>
+            </>
           ),
         },
         {
@@ -913,11 +934,22 @@ export const complexAmplitudesAndUnitariesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Do not confuse Unitary (<MathFormula tex="U^\dagger U = I" />, norm-preserving evolution) with Hermitian (
-              <MathFormula tex="O^\dagger = O" />, real-valued observables). Only special involutions like{' '}
-              <MathFormula tex="X, Y, Z, H" /> happen to be both!
-            </p>
+            <>
+              <p>
+                The key distinction here is between the two core matrix families you just met: <strong>Unitary</strong>{' '}
+                matrices (<MathFormula tex="U^\dagger U = I" />) describe reversible closed-system <em>gates</em> whose
+                columns form an orthonormal basis, so they preserve vector length and guarantee Born probabilities sum to{' '}
+                <MathFormula tex="1" />. <strong>Hermitian</strong> matrices (<MathFormula tex="O^\dagger = O" />)
+                describe physical <em>observables</em> whose eigenvalues are real numbers labeled on a detector.
+              </p>
+              <p>
+                Gates such as <MathFormula tex="S = \mathrm{diag}(1, i)" /> and <MathFormula tex="T = \mathrm{diag}(1, e^{i\pi/4})" />{' '}
+                are strictly Unitary without being Hermitian: they have complex eigenvalues on the unit circle (
+                <MathFormula tex="|\lambda| = 1" />) and satisfy <MathFormula tex="U^\dagger \neq U" />. Only special
+                self-inverse involutions like <MathFormula tex="X, Y, Z" /> and <MathFormula tex="H" /> happen to belong
+                to both families simultaneously.
+              </p>
+            </>
           ),
         },
       ],

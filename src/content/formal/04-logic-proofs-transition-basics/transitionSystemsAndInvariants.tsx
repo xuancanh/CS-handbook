@@ -383,21 +383,31 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly a Transition System unifies hardware circuits, Operating System (OS) schedulers, and
-                distributed protocols:
+                Everything you sketched informally on Slide 1—circles for the traffic light and boxes for the 2-process
+                mutex—now gets its universal mathematical name: a <strong>Transition System</strong>{' '}
+                <MathFormula tex="(S, S_0, \to)" />. Look at Panel A above. The state space <MathFormula tex="S" /> is
+                every conceivable assignment to all modeled variables (such as program counters, locks, queues, and
+                clocks). The starting subset <MathFormula tex="S_0 \subseteq S" /> pins down legal boot states (here{' '}
+                <code>s0</code>, where the process is <code>idle</code> and the lock is <code>0</code>). And the
+                transition relation <MathFormula tex="\to \;\subseteq S \times S" /> lists every legal single-step hop{' '}
+                <MathFormula tex="(s, s')" />.
               </p>
-              <ul>
-                <li>
-                  <strong>State = Snapshot:</strong> A state <MathFormula tex="s \in S" /> is a complete valuation of
-                  all modeled variables (program counters, flags, queues, clocks) at an instant in time.
-                </li>
-                <li>
-                  <strong>Reachable Set <MathFormula tex="R" />:</strong> Defined inductively—every{' '}
-                  <MathFormula tex="s \in S_0" /> is reachable, and if <MathFormula tex="s \in R" /> and{' '}
-                  <MathFormula tex="s \to s'" />, then <MathFormula tex="s' \in R" />. States in{' '}
-                  <MathFormula tex="S \setminus R" /> exist algebraically yet can never occur in real runs.
-                </li>
-              </ul>
+              <p>
+                Notice the dashed box labeled &quot;Unreachable&quot; on the right side of Panel A. State{' '}
+                <code>u0 = (done, 1)</code> belongs to the Cartesian product <MathFormula tex="S" />—nothing stops you
+                from plugging those values into the struct fields—yet no chain of arrows starting at <code>s0</code> can
+                ever reach it. We define the <strong>reachable set <MathFormula tex="R" /></strong> inductively: every
+                state in <MathFormula tex="S_0" /> is in <MathFormula tex="R" />, and whenever{' '}
+                <MathFormula tex="s \in R" /> and <MathFormula tex="s \to s'" />, the successor{' '}
+                <MathFormula tex="s'" /> joins <MathFormula tex="R" /> as well.
+              </p>
+              <p>
+                Panel B shows how non-determinism produces branching execution traces from the exact same starting
+                state. At <code>s0</code>, the system can either acquire the lock directly (<MathFormula tex="\sigma_1" />)
+                or take a contention path first (<MathFormula tex="\sigma_2" />). Whether you are modeling a hardware
+                pipeline, an Operating System (OS) scheduler, or a consensus cluster, this single three-part tuple lets
+                us describe <em>all</em> valid behaviors without committing to any single test schedule.
+              </p>
             </>
           ),
           terms: ['Transition System (S, S0, ->)', 'Execution Trace'],
@@ -501,20 +511,27 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                In formal verification (and later in Linear Temporal Logic (LTL) and Temporal Logic of Actions Plus
-                (TLA+)), separating the <em>state space</em> from the <em>Atomic Propositions (AP)</em> is essential:
+                A raw transition system knows how variables change, yet logical formulas like{' '}
+                <code>safe_mutex</code> speak in terms of named Boolean facts rather than raw struct fields. Adding a
+                set of <strong>Atomic Propositions (AP)</strong> and a labeling function{' '}
+                <MathFormula tex="L: S \to 2^{\text{AP}}" /> produces a <strong>Kripke Structure</strong>, giving every
+                state snapshot a precise logical badge. Notice how clean this abstraction is: two distinct concrete
+                states with different epoch numbers—say <code>fence_epoch = 2</code> versus{' '}
+                <code>fence_epoch = 99</code>—can share the exact same Kripke label{' '}
+                <code>&#123;c1_active, safe_mutex&#125;</code>, letting temporal logics such as Linear Temporal Logic
+                (LTL) and Temporal Logic of Actions Plus (TLA+) reason cleanly without getting bogged down in low-level
+                encodings.
               </p>
-              <ul>
-                <li>
-                  Multiple concrete states with different epoch numbers (<code>fence_epoch = 2</code> vs{' '}
-                  <code>fence_epoch = 99</code>) can share the exact same Kripke label{' '}
-                  <code>&#123;c1_active, safe_mutex&#125;</code>.
-                </li>
-                <li>
-                  Notice step 3 vs. step 4 above: lease Time-To-Live (TTL) expiration creates a split-brain window unless
-                  storage servers validate monotonic fencing tokens!
-                </li>
-              </ul>
+              <p>
+                Click through the four lease-protocol steps in the trace above and watch the <code>L(s)</code> row. At{' '}
+                <code>s0</code>, neither client is active so <code>safe_mutex</code> holds vacuously. At <code>s1</code>,
+                Client 0 acquires the lease at epoch 1. Then <code>s2</code> shows the classic distributed Time-To-Live
+                (TTL) bug: Client 0 stalls long enough for the lease to expire, Client 1 acquires epoch 2, and both
+                clients believe they own the resource—<code>L(s2)</code> flips to{' '}
+                <code>&#123;c0_active, c1_active&#125;</code>, breaking <code>safe_mutex</code>! Step <code>s3</code>{' '}
+                shows the fix: enforcing monotonic fencing tokens lets storage reject the stale epoch-1 write safely and
+                restore the invariant.
+              </p>
             </>
           ),
           terms: ['Kripke Structure', 'Atomic Propositions (AP)'],
@@ -568,18 +585,26 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Contrast Breadth-First Search (BFS) vs. Depth-First Search (DFS) when exploring reachability graphs:
+                Once a system is encoded as a transition graph, the most direct way to check a safety property{' '}
+                <MathFormula tex="P" /> (&quot;nothing bad ever happens&quot;) is to explore every reachable state from{' '}
+                <code>s0</code>. Look at Panel A above: <strong>Breadth-First Search (BFS)</strong> expands depth 0, then
+                depth 1, then depth 2 layer by layer. That layer-by-layer order gives model checkers a superpower when
+                things go wrong. The moment BFS lands on a bad state like <code>s4: BUG (¬P)</code>, it is guaranteed to
+                hand you a <em>minimal-length counterexample trace</em>—here <code>s0 → s1 → s4</code> in two hops—rather
+                than a sprawling 400-step wandering path that Depth-First Search (DFS) might stumble into.
               </p>
-              <ul>
-                <li>
-                  <strong>BFS Advantage:</strong> Explores depth 0, 1, 2, ... layer-by-layer, guaranteeing the{' '}
-                  <em>minimal-length</em> counterexample trace (e.g., 3 steps instead of a 400-step wandering DFS path).
-                </li>
-                <li>
-                  <strong>Deadlock Check:</strong> A state <MathFormula tex="s \in R" /> with zero non-stuttering
-                  outgoing transitions (unless intentionally terminal) signals an unexpected deadlock!
-                </li>
-              </ul>
+              <p>
+                Explicit graph exploration also catches a second class of failure for free: <strong>deadlocks</strong>.
+                Whenever BFS discovers a reachable state with zero outgoing non-stuttering transitions (and it is not an
+                intentionally halted end state), the system has jammed with no legal next move.
+              </p>
+              <p>
+                Unfortunately, explicit BFS runs head-first into <strong>state-space explosion</strong>. Just four
+                64-bit integer variables span <MathFormula tex="2^{256}" /> possible states—far beyond all memory on
+                Earth. That hard ceiling explains why we do not stop at graph search: whenever reachable graphs outgrow
+                RAM, we switch to <strong>inductive proofs</strong> in the very next section to establish safety over
+                unbounded or astronomical state spaces in a single step.
+              </p>
             </>
           ),
           terms: ['Reachability Graph'],
@@ -625,9 +650,14 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep this distinction sharp: <strong>Reachability</strong> asks whether a bad state lies in{' '}
-                <MathFormula tex="R" />. Next section shows what happens when an unreachable state like{' '}
-                <code>(0, 1)</code> interferes with a 1-step <em>inductive proof</em>!
+                Start at <code>S0 = &#123;(0, 0)&#125;</code> and follow every outgoing transition to compute the exact
+                reachable set: <code>(0, 0) → (1, 0) → (1, 1)</code>, and then it stops. That means{' '}
+                <MathFormula tex="R = \{(0, 0), (1, 0), (1, 1)\}" />. Every single state in <MathFormula tex="R" />{' '}
+                satisfies <code>!(a == 0 &amp;&amp; b == 1)</code>, so safety property <MathFormula tex="P" /> holds!
+                State <code>(0, 1)</code> is a red herring inside the raw Cartesian product <MathFormula tex="S" />—Option
+                A confuses syntactic states with reachable behaviors. In Section 1.2.2, you will see how unreachable
+                states like <code>(0, 1)</code> come back to bite 1-step <em>inductive</em> proofs unless we strengthen
+                our invariant to exclude them.
               </p>
             </>
           ),
@@ -717,8 +747,28 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how a <strong>loop invariant</strong> is literally a state-machine inductive invariant where each
-                loop iteration is one transition <MathFormula tex="s \to s'" />!
+                Think of a loop invariant as a state-machine inductive invariant in disguise: every iteration of the{' '}
+                <code>while</code> loop is simply one transition <MathFormula tex="s \to s'" /> updating local variables{' '}
+                <code>lo</code> and <code>hi</code>. Step through the three highlights in <code>binary_search.rs</code>{' '}
+                above. At <strong>Initialization</strong> (lines 4–5), setting <code>lo = 0</code> and{' '}
+                <code>hi = arr.len()</code> establishes the half-open slice <code>[0, arr.len())</code>, which contains
+                every index of <code>arr</code>—including empty arrays where <code>lo == hi == 0</code>.
+              </p>
+              <p>
+                At <strong>Maintenance</strong> (lines 10–18), assume the invariant holds at the top of the loop and
+                that <code>lo &lt; hi</code>. Computing <code>mid = lo + (hi - lo) / 2</code> avoids integer overflow
+                on huge slices. If <code>arr[mid] == target</code>, we return immediately; if{' '}
+                <code>arr[mid] &lt; target</code>, sortedness guarantees the target cannot sit in{' '}
+                <code>[0..=mid]</code>, so moving <code>lo = mid + 1</code> preserves the invariant; otherwise moving{' '}
+                <code>hi = mid</code> preserves it on the left half.
+              </p>
+              <p>
+                Finally, at <strong>Exit</strong> (line 20), the invariant guarantees <code>lo &lt;= hi</code> while the
+                negated loop guard guarantees <code>lo &gt;= hi</code>, forcing <code>lo == hi</code>. Because the
+                half-open interval <code>[lo, lo)</code> is empty, the target cannot exist anywhere in <code>arr</code>,
+                proving <code>None</code> is exact. Notice that <code>hi - lo</code> is a non-negative integer that
+                shrinks strictly on every non-returning iteration, supplying the <em>termination variant</em> that turns
+                partial correctness into total correctness.
               </p>
               <Callout kind="invariant" title="Three-Legged Stool of Loop Proofs">
                 (1) <strong>Initialization:</strong> Holds before the first check; (2) <strong>Maintenance:</strong> If it
@@ -790,19 +840,30 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                This is the single most important concept separating beginners from principal verification engineers:
+                Here is the single biggest conceptual hurdle between beginners and principal verification engineers—and
+                the Venn diagram above makes it crystal clear. Remember why we wanted <strong>1-step induction</strong>
+                in the first place: enumerating the exact reachable set <MathFormula tex="R" /> fails on huge or
+                unbounded state spaces, whereas checking a single step (<MathFormula tex="P(s) \land s \to s' \Rightarrow P(s')" />)
+                never unrolls long traces at all.
               </p>
-              <ul>
-                <li>
-                  <strong>Reachability (<MathFormula tex="R" />)</strong> is exact, yet computing <MathFormula tex="R" />{' '}
-                  explicitly fails on unbounded or huge state spaces.
-                </li>
-                <li>
-                  <strong>1-Step Induction (<MathFormula tex="I" />)</strong> is purely local (needs only 1 transition,{' '}
-                  <MathFormula tex="k = 1" />, solvable without unrolling traces!)—yet demands an{' '}
-                  <em>inductive</em> superset <MathFormula tex="R \subseteq I \subseteq P" />.
-                </li>
-              </ul>
+              <p>
+                The catch is that 1-step induction is <em>blind to reachability</em>. It drops you into{' '}
+                <strong>any</strong> state inside the blue box <MathFormula tex="P" /> and asks whether one legal step
+                can carry you outside <MathFormula tex="P" />. Look at the yellow state{' '}
+                <code>u0 ∈ P \ I</code>: even though no real run starting from <MathFormula tex="S_0" /> can ever reach{' '}
+                <code>u0</code>, it still satisfies <MathFormula tex="P" />, and one step pushes it across the red arrow
+                to <code>u1 ∉ P</code>. That pair <MathFormula tex="(u_0, u_1)" /> is a{' '}
+                <strong>Counterexample to Induction (CTI)</strong>.
+              </p>
+              <p>
+                On our fixed atomic Compare-and-Swap (CAS) mutex, the safety property{' '}
+                <MathFormula tex="P = \neg(\text{CS}_0 \land \text{CS}_1)" /> is 100% true on every real execution, yet
+                direct induction rejects it with <code>u0 = (CS, idle, lock=0)</code>! Why? Because{' '}
+                <MathFormula tex="P" /> never mentioned <code>lock</code>, so the solver was free to invent an
+                impossible state where Thread 0 is in the critical section while the lock reads zero—allowing Thread 1 to
+                enter too. To finish the proof, we carve away those unreachable states using a tighter green box{' '}
+                <MathFormula tex="I" /> obeying <MathFormula tex="S_0 \subseteq R \subseteq I \subseteq P" />.
+              </p>
             </>
           ),
           terms: ['Inductive Invariant', 'Counterexample to Induction (CTI)'],
@@ -873,9 +934,32 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>Aux</code> in the mutex proof relied directly on <strong>vacuous truth</strong> from
-                Topic 1.1: in <code>s0 = (idle, idle, lock=0)</code>, <code>(pc0 = CS \/ pc1 = CS)</code> is{' '}
-                <code>False</code>, so <code>Aux</code> holds cleanly at initialization!
+                Walk through the four derivation steps above to see inductive strengthening in full motion. Step 1
+                states the safety goal we actually care about—mutual exclusion,{' '}
+                <MathFormula tex="P = \neg(\text{pc}_0 = \text{CS} \land \text{pc}_1 = \text{CS})" />—and records the
+                exact CTI that breaks direct induction: <code>u0 = (CS, idle, lock=0)</code>. Step 2 repairs the gap by
+                conjoining a simple ownership rule: whenever either thread is in <code>CS</code>, <code>lock</code> must
+                equal <code>1</code>. Notice how directly this borrows <strong>vacuous truth</strong> from Topic 1.1:
+                when both threads are idle, the left-hand side of the implication is false, so the auxiliary clause holds
+                trivially.
+              </p>
+              <p>
+                Steps 3 and 4 discharge all three proof obligations required for unbounded safety. First,{' '}
+                <strong>Initiation</strong> checks that <code>s0 = (idle, idle, lock=0)</code> satisfies{' '}
+                <MathFormula tex="I" /> (it does, vacuously on the auxiliary clause). Second,{' '}
+                <strong>Consecution</strong> checks one step from any <MathFormula tex="I" />-state: if{' '}
+                <code>lock == 0</code>, the auxiliary clause guarantees neither thread is in <code>CS</code>, so an
+                atomic CAS lets exactly one enter while setting <code>lock&apos; = 1</code>; if <code>lock == 1</code>,
+                CAS is disabled so nobody else can enter. Third, <strong>Safety</strong> (<MathFormula tex="I \Rightarrow P" />)
+                is immediate by <code>∧-E</code> because <MathFormula tex="P" /> is literally the first conjunct of{' '}
+                <MathFormula tex="I" />.
+              </p>
+              <p>
+                In real verification work you almost never nail <MathFormula tex="I" /> on the first try. Instead, run a
+                disciplined CTI-driven loop: test <MathFormula tex="I_0 = P" />, inspect the unreachable CTI the solver
+                hands back, ask what real-world relationship makes that state impossible, conjoin that clause, and
+                re-check. Stop when zero CTIs remain—and take care never to over-strengthen by adding a claim that fails
+                on some genuinely reachable state.
               </p>
             </>
           ),
@@ -936,20 +1020,22 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Many engineers jump straight into a model checker with an unfactored 800-line script and drown in state
-                explosion. Applying this 3-step hygiene checklist first forces you to notice:
+                Many engineers jump straight into a model checker with an unfactored 800-line specification and promptly
+                drown in state-space explosion and unreadable counterexamples. Walking through the three cards above on
+                paper first forces the subtle bugs into plain sight. First, write an <strong>explicit state tuple</strong>
+                naming every persistent variable and its exact domain; whenever you catch yourself waving your hands and
+                saying &quot;the server remembers,&quot; that hidden assumption belongs in the tuple as a concrete field.
               </p>
-              <ul>
-                <li>
-                  <strong>Stale-message queues:</strong> Can a duplicate network packet arrive after a retry or restart?
-                  Model the network as a <em>set</em> of in-flight messages rather than a FIFO pipe unless TCP ordering is
-                  strictly preserved across crashes.
-                </li>
-                <li>
-                  <strong>Crash recovery transitions:</strong> Explicitly add a <code>Crash</code> transition that
-                  resets volatile Central Processing Unit (CPU) / memory variables while keeping durable disk state!
-                </li>
-              </ul>
+              <p>
+                Second, split every multi-step operation into separate <strong>guarded atomic steps</strong> wherever a
+                scheduler switch, retry, or crash can land in between—just like we split checking <code>lock == 0</code>{' '}
+                from setting <code>lock = 1</code> back on Slide 1. Model the network as an unordered <em>set</em> of
+                in-flight messages unless strict FIFO ordering genuinely survives crashes, and add an explicit{' '}
+                <code>Crash</code> transition that wipes volatile memory while preserving durable disk state. Third,
+                once the state tuple, guards, and candidate invariant <code>I</code> are crisp on paper, translating
+                them into Temporal Logic of Actions Plus (TLA+) in Chapter 2 or Alloy in Chapter 3 takes roughly thirty
+                lines—and every counterexample points straight back to a missing guard or strengthening clause.
+              </p>
             </>
           ),
         },
@@ -994,8 +1080,15 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                You can test this exact system interactively in the <strong>Transition Reachability &amp; Inductive
-                Strengthening Lab</strong> in the next section!
+                Check the arithmetic one step at a time to see why Option D is exact. Starting from{' '}
+                <code>(0, 0)</code>, every transition adds a non-negative <code>x</code> to <code>y</code> and increments{' '}
+                <code>x</code>, so reachable executions follow <code>(0, 0) → (1, 0) → (2, 1) → (3, 3) → …</code> and
+                never drop below zero. Option A fails because <code>(-1, 0)</code> is unreachable. Yet 1-step induction
+                evaluates <MathFormula tex="P \land \text{Next} \Rightarrow P'" /> on <em>every</em> state satisfying{' '}
+                <code>y &gt;= 0</code>, including <code>(-1, 0)</code>, which steps to <code>(0, -1)</code> and breaks{' '}
+                <code>y&apos; &gt;= 0</code>. Strengthening to <code>I = (x &gt;= 0 ∧ y &gt;= 0)</code> eliminates that
+                unreachable CTI and completes the proof immediately. You can explore this exact system interactively in
+                the lab coming up next!
               </p>
             </>
           ),
@@ -1068,20 +1161,24 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did neuro-symbolic verification explode in 2024–2026? Because guessing inductive invariants is hard to
-                synthesize yet <em>cheap and 100% sound to verify</em>!
+                Everything we built by hand in this chapter—state tuples, BFS reachability, CTI discovery, and inductive
+                strengthening—now powers modern automated verification engines. First,{' '}
+                <strong>IC3 / PDR</strong> (Property-Directed Reachability) automates the exact CTI-blocking loop you
+                just practiced: whenever a solver finds an unreachable Counterexample to Induction, it derives a minimal
+                inductive clause ruling that bad cube out without unrolling giant execution traces. Second, code-level
+                verifiers such as <strong>Dafny</strong>, <strong>Verus</strong> (for Rust), and <strong>Kani</strong>{' '}
+                embed Hoare pre/post-conditions and loop invariants directly beside production code so every Pull
+                Request re-verifies in Continuous Integration (CI).
               </p>
-              <ul>
-                <li>
-                  <strong>Asymmetry of proof search vs. proof checking:</strong> An LLM never needs to be trusted—if it
-                  proposes a bogus strengthening clause, the SMT solver immediately returns either an Initiation failure
-                  or a new CTI that feeds back into the next prompt iteration.
-                </li>
-                <li>
-                  <strong>Deterministic CI gate:</strong> Once the inductive invariant <MathFormula tex="I" /> is found,
-                  it is checked into source control so future Pull Requests (PRs) re-verify in milliseconds.
-                </li>
-              </ul>
+              <p>
+                Why did neuro-symbolic verification surge in 2024–2026? Because invariant discovery has a remarkable
+                asymmetry: <em>guessing</em> a clever strengthening clause is hard, whereas <em>checking</em> it with a
+                Satisfiability Modulo Theories (SMT) solver is fast and 100% sound. A Large Language Model (LLM) never
+                needs to be trusted—if it hallucinates a wrong invariant clause, the SMT solver instantly returns either
+                an Initiation failure or a fresh CTI that guides the next iteration. Once a valid invariant{' '}
+                <MathFormula tex="I" /> passes, it is committed to version control as a deterministic, zero-hallucination
+                CI gate.
+              </p>
             </>
           ),
           terms: ['IC3 / PDR (Property-Directed Reachability)', 'Satisfiability Modulo Theories (SMT)'],
@@ -1150,21 +1247,22 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the common architectural pattern across all three Staff/Principal examples:
+                Step back and spot the single architectural move unifying all three production systems above: principal
+                engineers turn fragile, implicit assumptions into <strong>explicit state variables and inductive
+                invariants</strong>. In AWS Cedar, policy evaluation (&quot;forbid overrides permit&quot;) is modeled
+                directly in pure propositional and quantifier logic so corner cases cannot sneak past authorization
+                boundaries. In database storage engines, adding an explicit durable-log horizon turns crash recovery
+                into a clean Write-Ahead Log (WAL) invariant checked across non-deterministic <code>Crash</code>{' '}
+                transitions.
               </p>
-              <ul>
-                <li>
-                  <strong>Turn implicit assumptions into explicit state variables:</strong> Just as{' '}
-                  <code>lock == 1</code> made mutex ownership explicit and <code>x &gt;= 0</code> made accumulator bounds
-                  inductive, adding a monotonic <code>fence_epoch</code> turns a fragile timing assumption (&quot;no
-                  thread pauses longer than TTL&quot;) into an unconditional safety invariant!
-                </li>
-                <li>
-                  <strong>Design reviews with invariants:</strong> Asking &quot;What is the inductive invariant across
-                  crashes and retries?&quot; during RFC review catches split-brain and silent data corruption before a
-                  single line of production code ships.
-                </li>
-              </ul>
+              <p>
+                And across both the formally verified seL4 microkernel and everyday distributed lock services, monotonic{' '}
+                <code>fence_epoch</code> tokens replace wishful thinking (&quot;surely no GC pause lasts longer than the
+                TTL&quot;) with an unconditional safety guarantee checked on every write. You do not even need to run a
+                theorem prover to borrow this superpower: simply asking &quot;What is our inductive invariant across
+                crashes, retries, and stale interleavings?&quot; during an RFC design review catches split-brain and
+                data-corruption bugs before a single line of production code ships.
+              </p>
             </>
           ),
           terms: ['Fencing Token Invariant', 'Write-Ahead Log (WAL) Crash Invariant'],
@@ -1196,29 +1294,21 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Explore all four presets starting from Step 0 (Predict → Reachability BFS → Induction &amp; CTI Check →
-                Verdict):
+                Work through all four presets inside the interactive lab using a strict{' '}
+                <strong>Predict → Observe → Explain</strong> rhythm. At Step 0, commit to a prediction before clicking
+                forward—guessing honestly trains your eye to separate genuine protocol bugs from weak invariants. Start
+                with Preset 1 (the non-atomic check-then-set lock from the opening of Chapter 1): BFS reaches{' '}
+                <code>(CS, CS)</code> in three transitions, proving no strengthening trick can rescue a broken protocol.
               </p>
-              <ol>
-                <li>
-                  <strong>Reachable Bug:</strong> Non-atomic check-then-set lets both threads pass <code>lock == 0</code>{' '}
-                  and reach <code>(CS, CS)</code> in 3 transitions.
-                </li>
-                <li>
-                  <strong>Needs Strengthening (Arithmetic):</strong> <code>y &gt;= 0</code> holds on all reachable states{' '}
-                  <code>(0,0) -&gt; (1,0) -&gt; (2,1)</code>, yet fails 1-step induction at unreachable CTI{' '}
-                  <code>(-1, 0)</code> until strengthened with <code>x &gt;= 0</code>.
-                </li>
-                <li>
-                  <strong>Needs Strengthening (Mutex):</strong> Atomic Compare-and-Swap (CAS) never violates{' '}
-                  <code>!(CS, CS)</code>, yet 1-step induction hits unreachable CTI <code>(CS, idle, lock=0)</code>{' '}
-                  until strengthened with lock ownership.
-                </li>
-                <li>
-                  <strong>Directly Inductive:</strong> Guarded ring buffer capacity <code>0 &lt;= cnt &lt;= 2</code> has
-                  zero CTIs and passes 1-step induction directly!
-                </li>
-              </ol>
+              <p>
+                Next, test Presets 2 and 3—the arithmetic accumulator and the atomic Compare-and-Swap (CAS) mutex. Watch
+                the dashed induction box light up with unreachable Counterexamples to Induction: <code>(-1, 0)</code> for
+                the accumulator and <code>(CS, idle, lock=0)</code> for the mutex. Click the{' '}
+                <strong>Strengthened I</strong> toggle to see the auxiliary clause dim and exclude those impossible
+                states, closing the 1-step induction proof cleanly! Finish with Preset 4 (the guarded ring buffer),
+                where the reachable states match <MathFormula tex="P" /> identically so zero CTIs appear and induction
+                passes straight out of the box.
+              </p>
             </>
           ),
         },
@@ -1263,9 +1353,14 @@ export const transitionSystemsAndInvariantsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how every theme from Chapter 1 converges in this single question: vacuous truth at{' '}
-                <code>S0</code>, quantifier/predicate precision, reachable vs. unreachable states in transition systems,
-                and inductive strengthening <MathFormula tex="S_0 \subseteq R \subseteq I \subseteq P" />!
+                Every core idea in Chapter 1 snaps together in Option B. At initialization (<code>S0</code>), zero clients
+                are active, so the guarded implication <code>client_active(c) =&gt; c.epoch &gt;= storage.max_epoch</code>{' '}
+                holds by <em>vacuous truth</em>. Because the auxiliary clause excludes the unreachable CTI{' '}
+                <code>u0</code> (where an active client lagged behind <code>max_epoch</code>), Consecution now goes
+                through while Safety (<MathFormula tex="I \Rightarrow P" />) stays intact—giving you the complete chain{' '}
+                <MathFormula tex="S_0 \subseteq R \subseteq I \subseteq P" />. Option A throws away correctness, Option
+                C breaks soundness at boot, and Option D only changes graph-traversal order without touching 1-step
+                induction. You are now fully equipped for Temporal Logic of Actions Plus (TLA+) in Chapter 2!
               </p>
             </>
           ),

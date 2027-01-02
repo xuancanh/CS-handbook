@@ -9,10 +9,123 @@ import {
   StateTrace,
 } from '@/primitives';
 
-function FlowNetworkAxiomsSvg() {
+function WaterPipesPrimerSvg() {
   return (
     <svg
       viewBox="0 0 840 232"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Everyday 4-node water pipe network from pumping station s to reservoir t illustrating flow, pipe capacity, and a bottleneck cut"
+    >
+      <defs>
+        <marker id="algo06-wp-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="algo06-wp-full" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="216"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Everyday Analogy: Pumping Maximum Water from Station s to Reservoir t
+      </text>
+      <text x="814" y="31" textAnchor="end" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Delivered = 9 gal/s (Cut = 9)
+      </text>
+
+      {/* Bottleneck Cut Line */}
+      <line x1="504" y1="44" x2="504" y2="190" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="6 4" />
+      <rect x="432" y="44" width="144" height="20" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="504" y="57.5" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        s-t Cut (cap 4+5=9)
+      </text>
+
+      {/* Pipes */}
+      <line x1="168" y1="106" x2="310" y2="78" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#algo06-wp-arr)" />
+      <line x1="168" y1="128" x2="310" y2="162" stroke="var(--ok)" strokeWidth="2.4" markerEnd="url(#algo06-wp-full)" />
+      <line x1="428" y1="78" x2="626" y2="108" stroke="var(--ok)" strokeWidth="2.4" markerEnd="url(#algo06-wp-full)" />
+      <line x1="428" y1="162" x2="626" y2="128" stroke="var(--ok)" strokeWidth="2.4" markerEnd="url(#algo06-wp-full)" />
+
+      {/* Pipe Labels */}
+      {[
+        { x: 238, y: 72, txt: '4 of 6 gal/s', w: 98, tone: 'accent' },
+        { x: 238, y: 164, txt: '5 of 5 full', w: 96, tone: 'ok' },
+        { x: 584, y: 80, txt: '4 of 4 full', w: 94, tone: 'ok' },
+        { x: 584, y: 164, txt: '5 of 5 full', w: 94, tone: 'ok' },
+      ].map((p) => (
+        <g key={`${p.x}-${p.y}`}>
+          <rect
+            x={p.x - p.w / 2}
+            y={p.y - 11}
+            width={p.w}
+            height="20"
+            rx="5"
+            fill="var(--bg-subtle)"
+            stroke={`var(--${p.tone})`}
+            strokeWidth="1.2"
+          />
+          <text
+            x={p.x}
+            y={p.y + 3}
+            textAnchor="middle"
+            fontSize="9.3"
+            fontWeight="700"
+            fontFamily="var(--font-mono)"
+            fill={`var(--${p.tone})`}
+          >
+            {p.txt}
+          </text>
+        </g>
+      ))}
+
+      {/* Nodes */}
+      {[
+        { title: 'Source s', sub: 'pumps 9 gal/s', x: 108, y: 118, tone: 'accent' },
+        { title: 'Junction A', sub: '4 in = 4 out', x: 372, y: 78, tone: 'purple' },
+        { title: 'Junction B', sub: '5 in = 5 out', x: 372, y: 162, tone: 'purple' },
+        { title: 'Sink t', sub: 'receives 9 gal/s', x: 696, y: 118, tone: 'ok' },
+      ].map((n) => (
+        <g key={n.title}>
+          <rect
+            x={n.x - 62}
+            y={n.y - 24}
+            width="124"
+            height="48"
+            rx="8"
+            fill={`var(--${n.tone}-soft)`}
+            stroke={`var(--${n.tone})`}
+            strokeWidth="1.8"
+          />
+          <text x={n.x} y={n.y - 3} textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.title}
+          </text>
+          <text x={n.x} y={n.y + 13} textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            {n.sub}
+          </text>
+        </g>
+      ))}
+
+      <text x="420" y="209" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Even though s-&gt;A has 2 gal/s spare room, the red cut across A-&gt;t (4) and B-&gt;t (5) caps total delivery at 9 gal/s.
+      </text>
+    </svg>
+  );
+}
+
+function FlowNetworkAxiomsSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 234"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Directed flow network from source s to sink t showing edge flow over capacity labels and Kirchhoff conservation at intermediate nodes"
@@ -30,7 +143,7 @@ function FlowNetworkAxiomsSvg() {
         x="10"
         y="8"
         width="820"
-        height="216"
+        height="218"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
@@ -44,26 +157,26 @@ function FlowNetworkAxiomsSvg() {
       </text>
 
       {/* Edges */}
-      <line x1="142" y1="106" x2="294" y2="76" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo06-fn-sat)" />
-      <line x1="142" y1="126" x2="294" y2="164" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo06-fn-arr)" />
-      <line x1="346" y1="94" x2="346" y2="146" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo06-fn-arr)" />
-      <line x1="398" y1="74" x2="548" y2="104" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo06-fn-arr)" />
-      <line x1="398" y1="168" x2="548" y2="128" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo06-fn-sat)" />
+      <line x1="150" y1="106" x2="286" y2="76" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo06-fn-sat)" />
+      <line x1="150" y1="128" x2="286" y2="164" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo06-fn-arr)" />
+      <line x1="346" y1="98" x2="346" y2="142" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo06-fn-arr)" />
+      <line x1="404" y1="76" x2="538" y2="106" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo06-fn-arr)" />
+      <line x1="404" y1="168" x2="538" y2="128" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#algo06-fn-sat)" />
 
       {/* Edge Pills */}
       {[
-        { x: 214, y: 74, txt: '10/10 (sat)', tone: 'ok' },
-        { x: 214, y: 164, txt: '5/8', tone: 'accent' },
-        { x: 396, y: 120, txt: '4/6', tone: 'accent' },
-        { x: 478, y: 72, txt: '6/9', tone: 'accent' },
-        { x: 478, y: 168, txt: '9/9 (sat)', tone: 'ok' },
+        { x: 218, y: 72, txt: '10/10 (sat)', w: 94, tone: 'ok' },
+        { x: 218, y: 166, txt: '5/8', w: 58, tone: 'accent' },
+        { x: 392, y: 120, txt: '4/6', w: 58, tone: 'accent' },
+        { x: 472, y: 72, txt: '6/9', w: 58, tone: 'accent' },
+        { x: 472, y: 168, txt: '9/9 (sat)', w: 88, tone: 'ok' },
       ].map((p) => (
         <g key={p.txt}>
           <rect
-            x={p.x - 40}
+            x={p.x - p.w / 2}
             y={p.y - 10}
-            width="80"
-            height="18"
+            width={p.w}
+            height="19"
             rx="5"
             fill="var(--bg-subtle)"
             stroke={`var(--${p.tone})`}
@@ -85,26 +198,26 @@ function FlowNetworkAxiomsSvg() {
 
       {/* Nodes */}
       {[
-        { id: 's', sub: 'out = 15', x: 96, y: 116, tone: 'accent' },
-        { id: 'u', sub: '10 in = 4+6 out', x: 346, y: 74, tone: 'purple' },
-        { id: 'v', sub: '5+4 in = 9 out', x: 346, y: 168, tone: 'purple' },
-        { id: 't', sub: 'in = 15', x: 600, y: 116, tone: 'ok' },
+        { id: 's', sub: 'out = 15', x: 92, y: 118, w: 112, tone: 'accent' },
+        { id: 'u', sub: '10 in = 4+6 out', x: 346, y: 74, w: 116, tone: 'purple' },
+        { id: 'v', sub: '5+4 in = 9 out', x: 346, y: 168, w: 116, tone: 'purple' },
+        { id: 't', sub: 'in = 15', x: 596, y: 118, w: 112, tone: 'ok' },
       ].map((n) => (
         <g key={n.id}>
           <rect
-            x={n.x - 46}
-            y={n.y - 22}
-            width="92"
-            height="44"
+            x={n.x - n.w / 2}
+            y={n.y - 23}
+            width={n.w}
+            height="46"
             rx="8"
             fill={`var(--${n.tone}-soft)`}
             stroke={`var(--${n.tone})`}
             strokeWidth="1.8"
           />
-          <text x={n.x} y={n.y - 2} textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={n.x} y={n.y - 3} textAnchor="middle" fontSize="11.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             node {n.id}
           </text>
-          <text x={n.x} y={n.y + 14} textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+          <text x={n.x} y={n.y + 13} textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
             {n.sub}
           </text>
         </g>
@@ -112,23 +225,23 @@ function FlowNetworkAxiomsSvg() {
 
       {/* Right Summary Box */}
       <rect x="668" y="54" width="146" height="128" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="680" y="76" fontSize="10.5" fontWeight="700" fill="var(--text)">
+      <text x="682" y="76" fontSize="10.5" fontWeight="700" fill="var(--text)">
         Three Flow Axioms
       </text>
-      <text x="680" y="98" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="682" y="98" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         1. 0 &lt;= f(e) &lt;= c(e)
       </text>
-      <text x="680" y="118" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="682" y="118" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         2. Sum_in = Sum_out
       </text>
-      <text x="680" y="135" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="682" y="135" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         for all v != s, t
       </text>
-      <text x="680" y="158" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="682" y="158" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
         3. |f| = Sum f(s, v)
       </text>
 
-      <text x="420" y="209" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="420" y="211" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Conservation guarantees flow never vanishes inside V \ &#123;s, t&#125;: total flow leaving s equals total flow entering t.
       </text>
     </svg>
@@ -138,7 +251,7 @@ function FlowNetworkAxiomsSvg() {
 function ResidualUndoSvg() {
   return (
     <svg
-      viewBox="0 0 840 226"
+      viewBox="0 0 840 228"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Comparison of greedy augmenting paths stuck without back-edges versus residual graph backward edges cancelling committed flow to reach optimal flow 2"
@@ -155,18 +268,17 @@ function ResidualUndoSvg() {
         </marker>
       </defs>
 
-      <rect x="10" y="8" width="820" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="10" y="8" width="820" height="212" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
         Why Residual Back-Edges (f(u,v) &gt; 0 =&gt; c_f(v,u) = f(u,v)) Are Essential
       </text>
 
       {/* Left: Greedy Without Undo */}
-      <rect x="24" y="44" width="386" height="158" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.4" />
-      <text x="38" y="64" fontSize="11" fontWeight="700" fill="var(--danger)">
+      <rect x="24" y="44" width="386" height="160" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.4" />
+      <text x="40" y="65" fontSize="10.8" fontWeight="700" fill="var(--danger)">
         A. Greedy Forward-Only (No Undo) -&gt; Stuck at |f| = 1
       </text>
 
-      {/* Nodes Left */}
       {[
         { id: 's', x: 64, y: 122 },
         { id: 'u', x: 214, y: 86 },
@@ -185,20 +297,20 @@ function ResidualUndoSvg() {
       <line x1="234" y1="152" x2="344" y2="128" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#algo06-res-bad)" />
       <line x1="84" y1="130" x2="190" y2="154" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="4 3" />
       <line x1="234" y1="90" x2="344" y2="114" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="4 3" />
-      <text x="214" y="191" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Greedy commits s-&gt;u-&gt;v-&gt;t (1/1); s-&gt;v and u-&gt;t stay stranded!
+      <text x="217" y="191" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Commits s-&gt;u-&gt;v-&gt;t (1/1); s-&gt;v &amp; u-&gt;t stay stranded!
       </text>
 
       {/* Right: Residual Back-Edge Undo */}
-      <rect x="430" y="44" width="386" height="158" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.4" />
-      <text x="444" y="64" fontSize="11" fontWeight="700" fill="var(--ok)">
+      <rect x="430" y="44" width="386" height="160" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.4" />
+      <text x="446" y="65" fontSize="10.8" fontWeight="700" fill="var(--ok)">
         B. Residual Graph G_f Uses v -&gt; u Undo -&gt; Reaches |f| = 2
       </text>
 
       {[
         { id: 's', x: 470, y: 122 },
-        { id: 'u', x: 620, y: 86 },
-        { id: 'v', x: 620, y: 158 },
+        { id: 'u', x: 604, y: 86 },
+        { id: 'v', x: 604, y: 158 },
         { id: 't', x: 774, y: 122 },
       ].map((n) => (
         <g key={`R-${n.id}`}>
@@ -208,15 +320,118 @@ function ResidualUndoSvg() {
           </text>
         </g>
       ))}
-      <line x1="490" y1="130" x2="596" y2="154" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-res-ok)" />
-      <line x1="620" y1="142" x2="620" y2="106" stroke="var(--warn)" strokeWidth="2.2" strokeDasharray="4 2" markerEnd="url(#algo06-res-back)" />
-      <line x1="640" y1="90" x2="750" y2="114" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-res-ok)" />
-      <rect x="646" y="114" width="76" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--warn)" />
-      <text x="684" y="126" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <line x1="490" y1="130" x2="580" y2="154" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-res-ok)" />
+      <line x1="604" y1="142" x2="604" y2="106" stroke="var(--warn)" strokeWidth="2.2" strokeDasharray="4 2" markerEnd="url(#algo06-res-back)" />
+      <line x1="624" y1="90" x2="750" y2="114" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#algo06-res-ok)" />
+      <rect x="624" y="113" width="116" height="20" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.2" />
+      <text x="682" y="127" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         v-&gt;u undo (1)
       </text>
-      <text x="623" y="191" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Augment s-&gt;v-&gt;u-&gt;t (+1): cancels u-&gt;v, unlocks s-&gt;u-&gt;t &amp; s-&gt;v-&gt;t!
+      <text x="623" y="191" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Push s-&gt;v-&gt;u-&gt;t (+1): cancels u-&gt;v, unlocks flow 2!
+      </text>
+    </svg>
+  );
+}
+
+function DinicIntuitionSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 236"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Dinic level graph layering showing L=0 source s, L=1 nodes a and b, L=2 nodes c and d, L=3 sink t, and a same-level edge d to c paused until Phase 2"
+    >
+      <defs>
+        <marker id="algo06-di-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="algo06-di-skip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="220" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
+        Dinic Phase 1 Level Graph (L[v] = L[u] + 1): Forward-Only Stripes Eliminate Cycles
+      </text>
+
+      {/* Level Stripes */}
+      {[
+        { lbl: 'Level 0', x: 52, w: 120 },
+        { lbl: 'Level 1', x: 226, w: 140 },
+        { lbl: 'Level 2', x: 430, w: 140 },
+        { lbl: 'Level 3', x: 642, w: 136 },
+      ].map((s) => (
+        <g key={s.lbl}>
+          <rect x={s.x} y="44" width={s.w} height="150" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" strokeDasharray="4 3" />
+          <text x={s.x + s.w / 2} y="60" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            {s.lbl}
+          </text>
+        </g>
+      ))}
+
+      {/* Allowed Level Edges */}
+      <line x1="146" y1="114" x2="262" y2="92" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#algo06-di-ok)" />
+      <line x1="146" y1="130" x2="262" y2="156" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#algo06-di-ok)" />
+      <line x1="330" y1="90" x2="466" y2="90" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#algo06-di-ok)" />
+      <line x1="330" y1="96" x2="466" y2="154" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo06-di-ok)" />
+      <line x1="330" y1="158" x2="466" y2="158" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#algo06-di-ok)" />
+      <line x1="534" y1="92" x2="676" y2="114" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#algo06-di-ok)" />
+      <line x1="534" y1="156" x2="676" y2="130" stroke="var(--accent)" strokeWidth="2.1" markerEnd="url(#algo06-di-ok)" />
+
+      {/* Same-level edge skipped in Phase 1 */}
+      <line x1="500" y1="140" x2="500" y2="110" stroke="var(--warn)" strokeWidth="2" strokeDasharray="4 3" markerEnd="url(#algo06-di-skip)" />
+      <rect x="514" y="114" width="128" height="20" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.1" />
+      <text x="578" y="128" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        d-&gt;c: wait Phase 2
+      </text>
+
+      {/* Edge Cap Pills */}
+      {[
+        { x: 202, y: 84, txt: 'cap 10' },
+        { x: 202, y: 158, txt: 'cap 10' },
+        { x: 398, y: 74, txt: 'cap 4' },
+        { x: 398, y: 176, txt: 'cap 9' },
+        { x: 604, y: 82, txt: 'cap 10' },
+        { x: 604, y: 162, txt: 'cap 10' },
+      ].map((p) => (
+        <g key={`${p.x}-${p.y}`}>
+          <rect x={p.x - 32} y={p.y - 9} width="64" height="18" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+          <text x={p.x} y={p.y + 3} textAnchor="middle" fontSize="8.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+            {p.txt}
+          </text>
+        </g>
+      ))}
+
+      {/* Nodes */}
+      {[
+        { id: 's', x: 112, y: 122, tone: 'accent' },
+        { id: 'a', x: 296, y: 90, tone: 'purple' },
+        { id: 'b', x: 296, y: 158, tone: 'purple' },
+        { id: 'c', x: 500, y: 90, tone: 'purple' },
+        { id: 'd', x: 500, y: 158, tone: 'purple' },
+        { id: 't', x: 710, y: 122, tone: 'ok' },
+      ].map((n) => (
+        <g key={n.id}>
+          <rect
+            x={n.x - 32}
+            y={n.y - 18}
+            width="64"
+            height="36"
+            rx="7"
+            fill={`var(--${n.tone}-soft)`}
+            stroke={`var(--${n.tone})`}
+            strokeWidth="1.7"
+          />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.id}
+          </text>
+        </g>
+      ))}
+
+      <text x="420" y="213" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Phase 1 pushes +14 along L=0-&gt;1-&gt;2-&gt;3 paths; only after no 3-hop path remains does Phase 2 unlock d-&gt;c at L[t]=4.
       </text>
     </svg>
   );
@@ -266,10 +481,74 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
       title: 'Flow Networks, Residual Graphs & Max-Flow Min-Cut Duality',
       depth: 'concept',
       summary:
-        'Model capacity-constrained routing via Kirchhoff conservation, construct residual networks G_f with backward undo edges, and prove strong duality between maximum s–t flow and minimum s–t cut.',
+        'Start from a plain-English pipe-network model, formalize Kirchhoff conservation and residual undo edges, and prove strong duality between maximum s–t flow and minimum s–t cut.',
       prerequisites: ['Chapter 6 (algo-05-shortest-paths): Directed graphs and Breadth-First Search (BFS)'],
       terms: ['Residual Graph', 'Augmenting Path', 'Max-Flow Min-Cut Theorem'],
       slides: [
+        {
+          id: 'flow-water-pipes-primer',
+          title: 'First Principles: Pumping Water Through a Pipe Network',
+          subtitle: 'Plain-English vocabulary before equations: capacity, flow, undo edges, and bottlenecks',
+          tag: 'Primer · Everyday Analogy',
+          fragments: 2,
+          takeaway:
+            'Every network-flow algorithm simply looks for a pipe route with spare room (an augmenting path) until a bottleneck cut completely separates source s from sink t.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <WaterPipesPrimerSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">Core Pipe Vocabulary</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <strong>Source s</strong> supplies water; <strong>sink t</strong> receives it. Each one-way
+                      pipe has a <strong>capacity c(u, v)</strong> (max gallons/sec) and a current{' '}
+                      <strong>flow f(u, v)</strong> (gallons/sec actually sent). At every middle junction,{' '}
+                      <strong>conservation</strong> says water cannot pile up or vanish: inflow must equal outflow.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Undo Edges, Paths &amp; Bottleneck Cuts
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      A <strong>residual graph</strong> tracks spare room left in each pipe <em>plus</em> a reverse
+                      &ldquo;undo&rdquo; edge letting us take back water we sent earlier. An{' '}
+                      <strong>augmenting path</strong> is any route from s to t with room left in that residual map.
+                      An <strong>s–t cut</strong> splits the network so s and t sit on opposite sides; its capacity is
+                      the sum of pipes crossing from s&rsquo;s side to t&rsquo;s side.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose a city water engineer wants to pump as many gallons per second as possible from a pumping
+                station <em>s</em> to a reservoir <em>t</em> through a web of one-way pipes. Unlike Chapter 6, where we
+                cared about finding one fastest path for a single packet, here we want maximum combined throughput
+                across all pipes running at the same time.
+              </p>
+              <p>
+                Look at the four-node network above. Pipe <em>s → A</em> can carry 6 gal/s, yet only 4 gal/s flow
+                through it because <em>A → t</em> tops out at 4 gal/s. Meanwhile, the lower route sends 5 gal/s, giving
+                a total delivery of 9 gal/s. The dashed red line slices across <em>A → t</em> and <em>B → t</em>,
+                showing why no clever routing can beat 9 gal/s: every drop entering <em>t</em> must cross those two full
+                pipes.
+              </p>
+              <p>
+                Keep the six plain-English terms in the two panels below close at hand. In the next slide, we translate
+                this exact pipe intuition into the three crisp mathematical axioms that govern every flow algorithm in
+                this chapter.
+              </p>
+            </>
+          ),
+          terms: ['Flow Conservation', 's-t Cut', 'Residual Graph', 'Augmenting Path'],
+        },
         {
           id: 'flow-conservation-axioms',
           title: 'Flow Networks & Kirchhoff Conservation Axioms',
@@ -315,9 +594,26 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly network flow generalizes shortest paths from Chapter 6: instead of routing a single
-                unit packet along one path, we route maximum aggregate throughput across parallel, capacity-bounded
-                links simultaneously.
+                Translating our water-pipe analogy into algebra gives the three rules summarized on the right side of
+                the diagram. Every pipe respects its capacity ceiling, every intermediate junction obeys Kirchhoff
+                conservation (just like electric current in a circuit), and the value of the flow{' '}
+                <MathFormula tex="|f|" /> is simply the total rate leaving source <MathFormula tex="s" />.
+              </p>
+              <p>
+                Trace the numbers in the graph to see conservation in action. Source <MathFormula tex="s" /> emits 10
+                units toward <MathFormula tex="u" /> and 5 units toward <MathFormula tex="v" />, totaling 15. Junction{' '}
+                <MathFormula tex="u" /> receives 10 and immediately splits them into 4 along the middle pipe{' '}
+                <MathFormula tex="u \to v" /> and 6 toward <MathFormula tex="t" />. Junction <MathFormula tex="v" />{' '}
+                combines its 5 direct units with the 4 from <MathFormula tex="u" /> and delivers all 9 to{' '}
+                <MathFormula tex="t" />. No water appears or disappears anywhere in between, so{' '}
+                <MathFormula tex="t" /> receives exactly 6 + 9 = 15.
+              </p>
+              <p>
+                Notice why this immediately bounds the best possible flow: draw any dividing line separating{' '}
+                <MathFormula tex="s" /> from <MathFormula tex="t" />, and every unit of flow must cross from{' '}
+                <MathFormula tex="S" /> to <MathFormula tex="T" />. Next, we discover the clever &ldquo;undo&rdquo;
+                mechanism that lets a greedy algorithm revise early routing choices so it actually achieves that upper
+                bound.
               </p>
               <Callout kind="invariant" title="Skew-Symmetry Representation">
                 Many implementations store pairs of directed darts <MathFormula tex="(u \to v)" /> and{' '}
@@ -372,10 +668,26 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of a residual back-edge <MathFormula tex="(v, u)" /> not as sending physical packets backward,
-                but as cancelling a previous flow assignment on <MathFormula tex="(u, v)" /> so upstream capacity at{' '}
-                <MathFormula tex="u" /> can serve <MathFormula tex="u \to t" /> while <MathFormula tex="s \to v" />{' '}
-                feeds <MathFormula tex="v \to t" /> directly.
+                A natural first instinct for maximizing flow is purely greedy: pick any path with spare room from{' '}
+                <MathFormula tex="s" /> to <MathFormula tex="t" />, push as much as possible, and repeat. Panel A on
+                the left shows why that fails on even a tiny four-node diamond where every pipe has capacity 1. If the
+                first path happens to zig-zag down the middle bridge <MathFormula tex="s \to u \to v \to t" />, it
+                consumes the only route out of <MathFormula tex="s \to u" /> and the only route into{' '}
+                <MathFormula tex="v \to t" />. Both <MathFormula tex="s \to v" /> and <MathFormula tex="u \to t" />{' '}
+                sit completely unused, leaving us stuck at flow 1 when the true answer is 2.
+              </p>
+              <p>
+                Panel B fixes this without throwing away previous work. Whenever we send 1 unit along{' '}
+                <MathFormula tex="u \to v" />, the residual graph creates a dashed amber reverse edge{' '}
+                <MathFormula tex="v \to u" /> with capacity 1. Think of it not as pumping water backward, but as an
+                &ldquo;undo coupon&rdquo;: sending 1 unit along <MathFormula tex="s \to v \to u \to t" /> cancels the
+                middle assignment so <MathFormula tex="s \to u" /> feeds <MathFormula tex="u \to t" /> directly and{' '}
+                <MathFormula tex="s \to v" /> feeds <MathFormula tex="v \to t" /> directly, doubling total flow to 2.
+              </p>
+              <p>
+                This undo mechanism raises a deeper question: once no augmenting path remains anywhere in{' '}
+                <MathFormula tex="G_f" />, can we be 100% certain we didn&rsquo;t miss a cleverer arrangement? The next
+                slide proves the answer is always yes.
               </p>
               <Callout kind="pitfall" title="Forgetting Reverse Edges in Adjacency Lists">
                 If you forget to insert a zero-capacity reverse edge <MathFormula tex="(v, u)" /> with{' '}
@@ -424,10 +736,24 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                This theorem is a constructive special case of Linear Program (LP) strong duality. Even better, the
-                proof immediately gives an <MathFormula tex="O(V + E)" /> algorithm to extract a minimum cut after any
-                max-flow solver finishes: run one final Breadth-First Search (BFS) in <MathFormula tex="G_f" /> from{' '}
-                <MathFormula tex="s" /> to collect <MathFormula tex="S" />.
+                Walk through the four proof steps slowly, revealing each step only after you see why the previous one
+                forces it. Step 1 establishes <em>weak duality</em>: no matter how clever your routing is, you can never
+                push more water than the narrowest wall separating <MathFormula tex="s" /> from <MathFormula tex="t" />.
+                That means if we ever produce a flow and a cut whose numbers match exactly, both must be optimal at
+                once.
+              </p>
+              <p>
+                Steps 2 through 4 construct that matching cut automatically when the algorithm stops. Run one Breadth-First
+                Search (BFS) from <MathFormula tex="s" /> inside the residual graph <MathFormula tex="G_f" /> and put
+                every reachable vertex in <MathFormula tex="S" />. Any edge leaving <MathFormula tex="S" /> into{' '}
+                <MathFormula tex="T" /> must be completely full—otherwise BFS would have stepped across it. Any edge
+                pointing back from <MathFormula tex="T" /> into <MathFormula tex="S" /> must carry zero flow—otherwise
+                its residual undo edge would have pulled that node into <MathFormula tex="S" />.
+              </p>
+              <p>
+                That gives us a practical bonus too: finding a minimum cut takes only one extra{' '}
+                <MathFormula tex="O(V + E)" /> BFS after max-flow finishes. Test your grasp of the direction of those
+                cut edges on the next slide before we look at fast algorithms.
               </p>
               <Callout kind="invariant" title="Integrality Theorem">
                 When all edge capacities <MathFormula tex="c(e) \in \mathbb{Z}_{\ge 0}" /> are integers, every
@@ -486,9 +812,11 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option A is a classic trap: an edge directed <em>from</em> <MathFormula tex="T" /> back{' '}
-                <em>into</em> <MathFormula tex="S" /> does not contribute capacity to <MathFormula tex="c(S, T)" />,
-                and must carry zero flow so <MathFormula tex="|f| = f(S, T) - f(T, S) = c(S, T) - 0" />.
+                Pause and trace which direction BFS can walk in <MathFormula tex="G_f" /> starting from{' '}
+                <MathFormula tex="a \in S" /> and <MathFormula tex="b \in S" />. Check both forward slack and reverse
+                undo capacity for each boundary edge: if either edge left a positive arrow pointing into{' '}
+                <MathFormula tex="T" />, vertex <MathFormula tex="c" /> or <MathFormula tex="d" /> would belong in{' '}
+                <MathFormula tex="S" />.
               </p>
             </>
           ),
@@ -501,7 +829,7 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
       title: 'Ford–Fulkerson vs. Edmonds–Karp & Dinic’s Blocking Flows',
       depth: 'mechanism',
       summary:
-        'Contrast pseudo-polynomial Ford–Fulkerson with shortest-augmenting-path Edmonds–Karp O(V E^2), then build Dinic’s level graphs, current-arc pointers, and O(E sqrt(V)) unit-capacity bounds.',
+        'Contrast pseudo-polynomial Ford–Fulkerson with shortest-augmenting-path Edmonds–Karp O(V E^2), explain Dinic’s level graphs and current-arc pointers plainly, then derive O(V^2 E) and O(E sqrt(V)) bounds.',
       prerequisites: ['Section 7.1.1 (Residual Graphs & Max-Flow Min-Cut)'],
       terms: ['Edmonds–Karp Algorithm', 'Level Graph', 'Blocking Flow', 'Current-Arc Optimization'],
       slides: [
@@ -592,9 +920,23 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                Ford–Fulkerson with irrational capacities (Zwick, 1995) can even fail to terminate and converge to less
-                than the maximum flow! Shortest-path selection (Edmonds–Karp, 1972; Dinic, 1970) completely eliminates
-                capacity dependence.
+                Ford–Fulkerson is really a <em>method</em>, not a single path-picking strategy—and choosing paths carelessly
+                can hurt badly. Step through the first two rows of the trace: on a diamond whose four outer pipes hold{' '}
+                <MathFormula tex="10^9" /> and whose middle bridge holds just 1, Depth-First Search (DFS) can ping-pong
+                forward and backward across that tiny bridge two billion times, adding only 1 unit of flow per round.
+                With irrational capacities (Zwick, 1995), careless choices can even loop forever!
+              </p>
+              <p>
+                Edmonds–Karp (1972) fixes that with one tiny rule: always pick the augmenting path with the{' '}
+                <em>fewest hops</em> using Breadth-First Search (BFS). Now the algorithm ignores the 3-hop detour across
+                the bridge, immediately pushes <MathFormula tex="10^9" /> down <MathFormula tex="s \to u \to t" />, and
+                finishes in two steps. More broadly, shortest-path distances never shrink, capping total augmentations at{' '}
+                <MathFormula tex="V E / 2" /> regardless of capacity size.
+              </p>
+              <p>
+                Still, throwing away the entire BFS scan after pushing a single path wastes work when many paths share
+                the same shortest hop count. In the next slide, Dinic&rsquo;s algorithm keeps that BFS layering and
+                drains all shortest paths together in one batch.
               </p>
             </>
           ),
@@ -607,6 +949,72 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
               year: 1972,
             },
           ],
+        },
+        {
+          id: 'dinic-blocking-flow-intuition',
+          title: 'Dinic’s Big Idea: Layering the Graph, Blocking Flows & Dead-End Bookmarks',
+          subtitle: 'Understanding level graphs, blocking flows, and current-arc pointer ptr[u] with small numbers first',
+          tag: 'Primer · Dinic Intuition',
+          fragments: 2,
+          takeaway:
+            'Dinic builds one BFS layer map per distance tier, pushes a blocking flow that fills every path in that map, and uses ptr[u] as a bookmark to skip dead ends in O(1).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <DinicIntuitionSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Level Graph &amp; Blocking Flow</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      BFS labels each node with its hop distance from <MathFormula tex="s" />. Keeping only edges
+                      that step strictly one layer right (<code>L[v] = L[u] + 1</code>) forms a cycle-free{' '}
+                      <strong>level graph</strong>. A <strong>blocking flow</strong> pushes water until every route
+                      inside <em>this</em> layer map hits at least one full pipe—even if paused side-edges like{' '}
+                      <code>d -&gt; c</code> still have room for Phase 2.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      2. Current-Arc Bookmark ptr[u]
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Suppose node <code>u</code> has 10 outgoing pipes and the first 4 lead to dead ends. Without a
+                      bookmark, every new DFS arrival at <code>u</code> would re-check those 4 useless pipes! The{' '}
+                      <strong>current-arc pointer</strong> <code>ptr[u]</code> stays parked at pipe #5 for the rest
+                      of the phase, so dead ends are only tested once.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Think of Dinic&rsquo;s algorithm as a smart shift manager who runs one map-making survey (BFS) and then
+                sends dozens of small trucks (DFS) down every shortest route before surveying again. Look at the diagram
+                above: every node sits in a numbered column representing its fewest-hop distance from{' '}
+                <MathFormula tex="s" />. Only blue arrows stepping strictly one column rightward belong to Phase 1, so
+                a truck can never wander in a loop.
+              </p>
+              <p>
+                Watch the small numbers carefully. Phase 1 sends 4 along <MathFormula tex="s \to a \to c \to t" />, 6
+                along <MathFormula tex="s \to a \to d \to t" /> (filling <MathFormula tex="s \to a" /> to 10/10), and 4
+                along <MathFormula tex="s \to b \to d \to t" /> (filling <MathFormula tex="d \to t" /> to 10/10), for
+                +14 total. At that moment Phase 1 holds a <em>blocking flow</em>: no 3-hop path remains. Yet max flow is
+                not finished! In Phase 2, a fresh BFS discovers the paused amber edge <MathFormula tex="d \to c" />,
+                places <MathFormula tex="c" /> at Level 3 and <MathFormula tex="t" /> at Level 4, and routes the final
+                +5 along <MathFormula tex="s \to b \to d \to c \to t" />.
+              </p>
+              <p>
+                With this visual model in mind—strict layers, blocking flows, and the dead-end bookmark{' '}
+                <code>ptr[u]</code>—the C implementation on the next slide reads almost like plain English.
+              </p>
+            </>
+          ),
+          terms: ['Level Graph', 'Blocking Flow', 'Current-Arc Optimization'],
         },
         {
           id: 'dinic-level-graph-code',
@@ -656,11 +1064,22 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>blocking flow</strong> does <em>not</em> mean no flow can ever reach <MathFormula tex="t" />{' '}
-                again—it means every <MathFormula tex="s\text{--}t" /> path inside the <em>current</em> level graph{' '}
-                <MathFormula tex="L_f" /> has at least one saturated edge. Same-level or backward edges excluded from{' '}
-                <MathFormula tex="L_f" /> become eligible in the next phase at a strictly larger{' '}
-                <code>level[t]</code>.
+                Notice how compact real-world Dinic code is—under thirty lines of C! Function <code>bfs_levels</code>{' '}
+                resets <code>level[]</code> to <code>-1</code> and expands only edges with positive slack{' '}
+                <code>e-&gt;cap - e-&gt;flow &gt; 0</code>. The instant sink <MathFormula tex="t" /> stays unreachable
+                (<code>level[t] &lt; 0</code>), the Max-Flow Min-Cut Theorem guarantees we are completely done.
+              </p>
+              <p>
+                Inside <code>dfs_push</code>, line 19 is the heart of Dinic&rsquo;s speed: instead of starting a fresh
+                loop variable at 0, <code>cid</code> aliases the vertex&rsquo;s persistent bookmark <code>ptr[u]</code>.
+                Line 21 filters strictly to forward-layer edges so DFS marches downhill without ever needing a{' '}
+                <code>visited</code> array. When a recursive call succeeds and returns <code>tr &gt; 0</code>, lines
+                24–25 add <code>tr</code> forward and subtract <code>tr</code> on the reverse undo dart.
+              </p>
+              <p>
+                Now that you see how cleanly the two functions cooperate, let&rsquo;s pin down exact worst-case runtime
+                bounds—both for general capacities and for the special unit-capacity graphs that power bipartite
+                matching.
               </p>
               <Callout kind="pitfall" title="Forgetting to Advance ptr[u] Only on Failure">
                 Notice line 19: if <code>tr &gt; 0</code> returns immediately on line 26, <code>(*cid)++</code> does{' '}
@@ -718,12 +1137,25 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle Even–Tarjan (1975) distinction: on <em>general</em> unit-capacity graphs (where
-                vertices may have multiple unit inputs and outputs), Dinic runs in{' '}
-                <MathFormula tex="O(\min(V^{2/3}, E^{1/2}) \cdot E)" />. On <em>simple</em> unit networks (every
-                intermediate vertex has in-degree <MathFormula tex="\le 1" /> or out-degree{' '}
-                <MathFormula tex="\le 1" />, such as unit bipartite matching), paths are vertex-disjoint, sharpening
-                the bound to <MathFormula tex="O(E \sqrt{V})" />.
+                Steps 1 and 2 build the general bound directly from what we just coded. Because every blocking flow
+                seals off all shortest paths of the current length, the sink&rsquo;s level must climb by at least 1 in
+                every new phase—limiting us to at most <MathFormula tex="V - 1" /> phases. Within a single phase,
+                failed edge checks move <code>ptr[u]</code> forward at most <MathFormula tex="E" /> times total, and each
+                successful path saturates at least one edge in at most <MathFormula tex="V" /> steps, yielding{' '}
+                <MathFormula tex="O(VE)" /> per phase and <MathFormula tex="O(V^2 E)" /> overall.
+              </p>
+              <p>
+                Steps 3 and 4 explain why Dinic shines even brighter on unit-capacity networks (every pipe has capacity
+                1). Pushing 1 unit fills <em>every</em> edge along the path at once, dropping phase cost from{' '}
+                <MathFormula tex="O(VE)" /> straight to <MathFormula tex="O(E)" />. On <em>simple</em> unit networks
+                (every middle node has at most one edge in or one edge out, as in bipartite matching), any remaining
+                flow decomposes into vertex-disjoint paths of length at least <MathFormula tex="\sqrt{V}" /> after{' '}
+                <MathFormula tex="\sqrt{V}" /> phases—so at most <MathFormula tex="\sqrt{V}" /> units of flow remain!
+              </p>
+              <p>
+                That Even–Tarjan (1975) balancing trick gives <MathFormula tex="O(E\sqrt{V})" /> total time (general
+                unit graphs without the degree-1 property hit <MathFormula tex="O(\min(V^{2/3}, E^{1/2}) E)" />). Let&rsquo;s
+                check one crucial detail of <code>ptr[u]</code> before moving to Push–Relabel in Section 7.2.
               </p>
             </>
           ),
@@ -777,9 +1209,9 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                Another helpful optimization in competitive and production Dinic solvers is setting{' '}
-                <code>level[u] = -1</code> immediately when <code>dfs_push(u, ...)</code> returns <code>0</code> on
-                all remaining arcs, pruning dead vertices even earlier.
+                Imagine arriving at vertex <MathFormula tex="u" /> from the first of those 500 incoming paths and
+                discovering a branch leads nowhere. Ask yourself whether correctness changes—or only how many times
+                DFS knocks on that same useless branch before the phase ends.
               </p>
             </>
           ),

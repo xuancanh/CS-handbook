@@ -160,6 +160,16 @@ function SigstoreFulcioRekorSvg() {
   );
 }
 
+const cardStyle = {
+  minWidth: 0,
+  padding: '0.6rem 0.75rem',
+  borderRadius: '8px',
+  background: 'var(--bg-elevated)',
+  border: '1px solid var(--border-strong)',
+  fontSize: '0.82rem',
+  lineHeight: 1.42,
+} as const;
+
 export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
   id: 'slsa-sigstore-sbom-and-reproducible',
   number: '10.2',
@@ -178,6 +188,7 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
       terms: [
         'SLSA v1.0',
         'Non-Falsifiable Provenance',
+        'Hermeticity',
         'Sigstore',
         'Fulcio',
         'Rekor',
@@ -190,11 +201,11 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
           title: 'SLSA v1.0: Non-Falsifiable Provenance Across Build Levels',
           subtitle: 'Moving from unsigned artifacts to isolated, ephemeral builders that attackers cannot forge',
           tag: 'Mechanism · Build Integrity',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'SLSA Build Level 3 isolates every build inside an ephemeral platform-controlled runner so user build scripts cannot tamper with provenance generation or signing keys.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <MetricChart
                   title="SLSA v1.0 (Supply-chain Levels for Software Artifacts) Build Track Assurance"
@@ -235,8 +246,31 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
               </Fragment>
 
               <Fragment index={1}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.55rem',
+                  }}
+                >
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--warn)' }}>Build L0 vs. L1</strong> — <strong>L0</strong> ships binaries with zero metadata. <strong>L1</strong> outputs an <em>unsigned</em> JSON birth certificate—useful to catch accidental typos, but anyone can edit it.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--accent)' }}>Build L2 (Hosted &amp; Signed)</strong> — A hosted CI platform signs provenance outside the user&apos;s step, blocking tampering <em>in transit</em>. Risk left: shared persistent runners can leak state across jobs.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--ok)' }}>Build L3 (Isolated &amp; Ephemeral)</strong> — Every build runs in a fresh, locked-down container/VM destroyed afterward. Keys live outside user code, making provenance <strong>non-falsifiable</strong>.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--purple)' }}>Hermeticity &amp; in-toto Statement</strong> — <strong>Hermetic</strong> builds pull zero live internet files after deps are fetched. An <strong>in-toto attestation</strong> is the JSON envelope binding <code>subject</code> SHA-256 + <code>source</code> commit + <code>builder</code> ID.
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
                 <Callout kind="invariant" title="What Makes Provenance Non-Falsifiable?">
-                  Under <strong>Supply-chain Levels for Software Artifacts (SLSA) v1.0</strong>, Level 2 still lets a rogue process on a shared persistent runner overwrite sibling build state. Only <strong>Build Level 3</strong> enforces strong ephemeral isolation so the build platform—not user code—records the Git commit, builder ID, and output digest.
+                  Under <strong>Supply-chain Levels for Software Artifacts (SLSA) v1.0</strong>, even a malicious <code>Makefile</code> inside a Build L3 job cannot steal the signing key or lie about which Git commit it compiled—because the trusted outer platform, not user code, records and signs the output digest.
                 </Callout>
               </Fragment>
             </div>
@@ -244,10 +278,13 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>SLSA v1.0</strong> (pronounced &ldquo;salsa&rdquo;, 2023) separated its Build Track (Levels 0–3) cleanly around build-platform integrity. A SLSA provenance predicate (serialized as an in-toto attestation statement) binds three concrete facts: <em>Subject</em> (artifact <code>sha256</code> digest), <em>Source</em> (exact Git URI + commit SHA), and <em>Builder</em> (verified CI platform identity).
+                Read the bar chart from top to bottom as a trust ladder. <strong>SLSA v1.0</strong> (pronounced &ldquo;salsa&rdquo;, published in 2023) defines four Build Track levels—L0 through L3—measuring how hard it is for an attacker to tamper with the build process or fake the artifact&apos;s birth certificate (provenance). At <strong>L0</strong>, someone compiles a binary on a laptop with zero record. At <strong>L1</strong>, a script prints an unsigned JSON summary—helpful for debugging mistakes, useless against a determined attacker who can simply rewrite the JSON.
               </p>
               <p>
-                Importantly, SLSA Level 3 stops cross-build tampering and secret theft on the build host, but does not by itself verify that the upstream source commit was honest—which is why SLSA pairs with source code review, <strong>Software Bill of Materials (SBOM)</strong> auditing, and reproducible builds.
+                At <strong>L2</strong>, a hosted CI platform signs the provenance record outside the user&apos;s script so downstream consumers can spot post-build tampering. However, if that CI server is reused across jobs, a compromised earlier job might leave malicious files behind. <strong>L3</strong> closes that loophole with strict, ephemeral isolation: every build starts inside a brand-new sandbox, runs without access to the platform&apos;s signing key, and is wiped immediately afterward. That is what &ldquo;non-falsifiable provenance&rdquo; means.
+              </p>
+              <p>
+                Look at the bottom-right card for two key companion terms. <strong>Hermeticity</strong> means a build is sealed off from live internet calls and hidden machine settings once dependencies are fetched, preventing mid-build surprises. An <strong>in-toto attestation</strong> is the standard JSON format carrying three core facts: the <em>subject</em> (artifact SHA-256 digest), the <em>source</em> (exact Git repo + commit SHA), and the <em>builder</em> (verified CI platform identity). Keep in mind that SLSA L3 proves the build server stayed honest—it still pairs with code review, SBOMs, and reproducible builds to catch bad commits upstream.
               </p>
             </>
           ),
@@ -265,18 +302,41 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
           title: 'Sigstore Keyless Signing: OIDC + Fulcio + Rekor',
           subtitle: 'Eliminating long-lived GPG/signing keys with short-lived X.509 certificates and transparency logs',
           tag: 'Internals · Cryptographic Attestation',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'Sigstore binds an ephemeral ECDSA public key to a workload OIDC identity via Fulcio and freezes the signing moment inside Rekor’s immutable CT-style Merkle tree.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <SigstoreFulcioRekorSvg />
               </Fragment>
 
               <Fragment index={1}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.55rem',
+                  }}
+                >
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--accent)' }}>ECDSA Ephemeral Keypair (pk, sk)</strong> — A temporary Elliptic Curve signing key generated fresh in RAM for one build. The private key <code>sk</code> signs the artifact hash and is wiped seconds later—nothing to steal or rotate.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--purple)' }}>Fulcio CA &amp; X.509 SAN</strong> — A free Certificate Authority (CA) that checks the CI&apos;s OIDC JWT and hands back a ~10-minute <strong>X.509 certificate</strong> whose Subject Alternative Name (<code>SAN</code>) stamps the exact repo/workflow URL.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--ok)' }}>Rekor Merkle Log &amp; SET</strong> — A public, append-only ledger modeled on HTTPS <strong>Certificate Transparency (CT)</strong>. It stamps each entry with a <strong>Signed Entry Timestamp (SET)</strong> and cryptographic Merkle proof—nobody can quietly rewrite history.
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--teal)' }}>Cosign CLI</strong> — The developer tool that orchestrates Steps 1–4 when signing (<code>cosign sign</code>) and checks Checks 1–3 automatically before deployment (<code>cosign verify</code>).
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
                 <Callout kind="production" title="Why Short-Lived Keys + Transparency Beat Static GPG Keys">
-                  Traditional PGP/GPG keys fail in practice: maintainers lose keys, never rotate them, or leak passphrases. In <strong>Sigstore</strong>, the <strong>Elliptic Curve Digital Signature Algorithm (ECDSA)</strong> private key lives in RAM for seconds, <strong>Fulcio</strong> binds the public key to an <strong>OIDC</strong> workload identity inside an <strong>X.509</strong> certificate, and <strong>Rekor</strong> provides a <strong>Certificate Transparency (CT)</strong>-style append-only log proving when the signature existed.
+                  Traditional PGP/GPG keys are fragile: maintainers lose them, forget to rotate them, or leak passphrases into CI secrets. With <strong>Sigstore</strong>, there is no long-lived private key to guard—and any unauthorized signing using a hijacked repo shows up publicly in <strong>Rekor</strong> immediately.
                 </Callout>
               </Fragment>
             </div>
@@ -284,10 +344,13 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
           notes: (
             <>
               <p>
-                Because Fulcio certificates expire in roughly 10 minutes, an attacker who later compromises a build runner cannot sign artifacts under an old certificate, and maintainers never store a long-lived private signing key in CI secrets.
+                Follow Panel A of the diagram from left to right to watch the four-step &ldquo;keyless&rdquo; signing ceremony—it is called keyless not because there are no keys, but because no human or server ever stores a <em>long-lived</em> private key. In Step 1, the CI runner generates a brand-new temporary keypair (<code>pk</code>, <code>sk</code>) in RAM and grabs its signed GitHub <strong>OIDC JWT</strong> proving which repo and commit are building.
               </p>
               <p>
-                How does <code>cosign verify</code> trust an expired 10-minute certificate months later? Rekor issues a cryptographically signed entry timestamp (SET) and Merkle tree inclusion proof showing that the signature entered the public append-only log <em>within</em> the certificate&apos;s 10-minute validity window. Moreover, because Rekor is publicly auditable, unauthorized signings by a hijacked repository trigger immediate monitor alerts.
+                In Step 2, the runner sends its public key <code>pk</code> and that JWT to <strong>Fulcio</strong>. Fulcio verifies the JWT, then issues an <strong>X.509 certificate</strong> valid for only ~10 minutes, stamping the repo and workflow path into the certificate&apos;s Subject Alternative Name (<code>SAN</code>). In Step 3, the runner signs the artifact&apos;s <code>SHA-256</code> fingerprint with <code>sk</code> and immediately zeroes out <code>sk</code> from memory. In Step 4, the signature, certificate, and artifact hash are appended to <strong>Rekor</strong>, a public tamper-evident Merkle tree log that returns a cryptographically signed timestamp proof (SET).
+              </p>
+              <p>
+                Now trace Panel B months later when a customer runs <code>cosign verify</code>. Because the Fulcio certificate expired after 10 minutes, a naive checker would reject it! Instead, <code>cosign verify</code> runs three checks together: (1) the certificate chains to Fulcio and its <code>SAN</code> matches the expected GitHub org/repo, (2) Rekor&apos;s <strong>Signed Entry Timestamp (SET)</strong> proves the signature was recorded <em>during</em> that valid 10-minute window, and (3) the signature matches the artifact&apos;s exact <code>SHA-256</code> digest. Because Rekor is public, monitors catch rogue releases right away.
               </p>
             </>
           ),
@@ -297,11 +360,11 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
           title: 'Software Bill of Materials (SBOM: SPDX & CycloneDX) and Reproducible Builds',
           subtitle: 'Inventory every transitive dependency via an SBOM—and prove the compiled binary matches source bit-for-bit',
           tag: 'Internals · Inventory & Determinism',
-          fragments: 1,
+          fragments: 2,
           takeaway:
             'Software Bills of Materials (SBOMs: SPDX and CycloneDX) expose transitive libraries for Common Vulnerabilities and Exposures (CVE) triage, while Reproducible Builds (SOURCE_DATE_EPOCH) let rebuilders verify binaries without trusting the builder.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
                 <Derivation
                   title="Closing the Verification Loop: Provenance + SBOM + Deterministic Rebuilds"
@@ -315,20 +378,48 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
                     {
                       label: '2. Inventory (Software Bill of Materials — SBOM: SPDX / CycloneDX)',
                       tex: '\\text{SBOM} = \\{\\text{pkg}_{i}, \\text{version}_{i}, \\text{PURL}_{i}, \\text{SHA256}_{i}\\}_{i=1}^{n}',
-                      note: 'Software Package Data Exchange (SPDX, ISO/IEC 5962) and OWASP CycloneDX inventory transitive components so teams locate Common Vulnerabilities and Exposures (CVE) like CVE-2021-44228 or liblzma in seconds.',
+                      note: 'SPDX (ISO/IEC 5962) and OWASP CycloneDX (ECMA-424) list every direct and nested library so teams find affected apps during new CVE alerts (e.g., Log4Shell or liblzma) in seconds.',
                     },
                     {
                       label: '3. Reproducible Builds -> Eliminates blind builder trust',
                       tex: '\\text{Build}_1(\\text{Src}, \\text{SOURCE\\_DATE\\_EPOCH}) \\stackrel{?}{=} \\text{Build}_2(\\text{Src}, \\text{SOURCE\\_DATE\\_EPOCH})',
-                      note: 'By pinning timestamps via SOURCE_DATE_EPOCH, sorting filesystem inputs, and stripping absolute build paths, independent rebuilders reproduce the identical SHA-256 binary.',
+                      note: 'Pinning timestamps, sorting file order, and stripping absolute build paths lets independent rebuilders reproduce the identical SHA-256 binary.',
                     },
                   ]}
                 />
               </Fragment>
 
               <Fragment index={1}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: '0.55rem',
+                  }}
+                >
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--accent)' }}>SPDX vs. CycloneDX (SBOM Formats)</strong>
+                    <div style={{ marginTop: '0.25rem', color: 'var(--text-secondary)' }}>
+                      Both tag libraries with a uniform <strong>Package URL (PURL)</strong> like <code>pkg:npm/lodash@4.17.21</code>. <strong>SPDX</strong> (Linux Foundation / ISO/IEC 5962) excels at <em>licensing &amp; provenance</em> graphs. <strong>CycloneDX</strong> (OWASP / ECMA-424) excels at <em>security triage</em> &amp; VEX (whether a CVE is actually exploitable).
+                    </div>
+                  </div>
+                  <div style={cardStyle}>
+                    <strong style={{ color: 'var(--ok)' }}>Worked Trace · Bit-for-Bit SHA-256 Match</strong>
+                    <div className="mono" style={{ marginTop: '0.25rem', fontSize: '0.75rem', lineHeight: 1.5 }}>
+                      <div style={{ color: 'var(--danger)' }}>
+                        Unpinned: B1(10:00:01, /home/a) = a91f..c2 != B2(10:00:09, /home/b) = 4d80..1e
+                      </div>
+                      <div style={{ color: 'var(--ok)' }}>
+                        Pinned (SOURCE_DATE_EPOCH + -ffile-prefix-map): B1 = 7b3e..9f == B2 = 7b3e..9f
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
                 <Callout kind="pitfall" title="Common Reproducibility Breakers & SBOM Blind Spots">
-                  Unpinned <code>__DATE__</code> macros, unsorted <code>readdir()</code> link orders, and embedded <code>/home/runner/...</code> debug paths break bit-for-bit reproducibility even when source is identical—use <code>SOURCE_DATE_EPOCH</code> and <code>-ffile-prefix-map</code>. Likewise, build-time <strong>SBOMs</strong> miss dependencies injected only inside container base images unless you also scan runtime layers.
+                  Unpinned <code>__DATE__</code> macros, unsorted <code>readdir()</code> link orders, and embedded <code>/home/runner/...</code> debug paths break bit-for-bit reproducibility even when source is identical—use <code>SOURCE_DATE_EPOCH</code> and <code>-ffile-prefix-map</code>. Likewise, build-time <strong>SBOMs</strong> miss dependencies baked into container base images unless you also scan runtime layers.
                 </Callout>
               </Fragment>
             </div>
@@ -336,10 +427,13 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Software Bill of Materials (SBOM)</strong> formats solve two complementary needs: <strong>Software Package Data Exchange (SPDX)</strong> (Linux Foundation / ISO/IEC 5962:2021) excels at licensing and component provenance graphs, while <strong>OWASP CycloneDX</strong> (ECMA-424) focuses tightly on security vulnerability exploitability (VEX) and dependency trees. Both identify packages uniformly via Package URLs (<code>pkg:npm/...</code>, <code>pkg:deb/...</code>).
+                Reveal the three equations inside the derivation box one by one—together they close the entire supply-chain trust loop. Equation 1 (<strong>Provenance</strong>) answers <em>who</em> built the binary and from which commit. Equation 2 (<strong>SBOM</strong>) answers <em>what ingredients</em> are tucked inside, including nested (&ldquo;transitive&rdquo;) libraries pulled in five levels deep that no developer directly typed. Equation 3 (<strong>Reproducible Builds</strong>) answers <em>did the builder cheat?</em> by letting a second independent machine compile the exact same source and check whether the <code>SHA-256</code> hash matches bit-for-bit.
               </p>
               <p>
-                <strong>Reproducible Builds</strong> close the final gap left by Ken Thompson&apos;s Trusting Trust and SolarWinds: if two independent builders in different environments produce the exact same binary hash from the same source + toolchain specification, any single-builder backdoor immediately produces a hash mismatch.
+                In the two cards below, compare the two leading SBOM standards first: <strong>SPDX</strong> is widely favored for legal license compliance and provenance graphs, while <strong>CycloneDX</strong> shines in security workflows (including VEX statements showing whether a known CVE in a dependency is actually reachable). Both use standard <strong>PURL</strong> identifiers like <code>pkg:npm/lodash@4.17.21</code> so scanners agree on package names.
+              </p>
+              <p>
+                Now study the tiny worked hash trace on the right. Compilers normally embed wall-clock timestamps and local folder paths inside binaries, so two completely honest builds (<code>B1</code> and <code>B2</code>) produce wildly different hashes (<code>a91f..c2</code> vs. <code>4d80..1e</code>)—making a real attack indistinguishable from normal build noise! Setting the <code>SOURCE_DATE_EPOCH</code> environment variable (pinning one fixed timestamp), stripping local directory paths with <code>-ffile-prefix-map</code>, and sorting file inputs forces both clean builds to emit the exact same digest (<code>7b3e..9f</code>). If a compromised builder sneaks in even a single instruction, the mismatch jumps right off the screen.
               </p>
             </>
           ),
@@ -380,7 +474,10 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option C would destroy keyless security: archiving private keys in an SBOM would let anyone forge signatures later. Option B would defeat expiration entirely. Only an append-only transparency log timestamp (Rekor) binds the signature to the exact 10-minute issuance window.
+                Match this question straight back to Panel B of the Sigstore diagram. Option <strong>D</strong> captures the exact role of <strong>Rekor</strong>: its immutable append-only Merkle log freezes the signing event inside a Signed Entry Timestamp (SET), proving that the signature existed while the 10-minute Fulcio certificate was legitimately alive.
+              </p>
+              <p>
+                Look at why the three distractors would break security immediately: Option <strong>A</strong> describes an impossible perpetual renewal loop (and would keep compromised certs alive forever); Option <strong>B</strong> would turn off expiration checking altogether, letting attackers backdate fake signatures; and Option <strong>C</strong> would publish the secret signing key to the whole world inside an SBOM, allowing anyone to forge releases.
               </p>
             </>
           ),

@@ -70,12 +70,12 @@ const PRESETS: Record<PresetId, LabPreset> = {
     truth: 'restart-grad',
     stepSummaries: [
       'Inspect the composite error curves from x₀ = (4.0, 1.0): plain ISTA takes η = 1/16 gradient + soft-thresholding steps (no inertia). Predict how vanilla FISTA vs. Adaptive-Restart FISTA behaves over 28 steps.',
-      'Steps 1–8: FISTA’s Nesterov extrapolation y_k = x_k + β_k(x_k − x_{k−1}) shoots rapidly past ISTA, cutting ‖x_k − x*‖₂ over 4× faster in the early transient.',
-      'Steps 9–28: Vanilla FISTA carries stale momentum past x₁* = 1.5 and oscillates! Adaptive Restart detects ⟨y_k − x_{k+1}, x_{k+1} − x_k⟩ > 0 (gradient opposing motion) and resets t = 1—crushing error monotonically!',
-      'Optimal O(1/k²) + Linear Restart: Adaptive-Restart FISTA eliminates Nesterov’s oscillatory ripples without tuning μ, dropping error below 10⁻³ while vanilla FISTA bounces!',
+      'Steps 1–8: FISTA’s Nesterov extrapolation y_k = x_k + β_k(x_k − x_{k−1}) shoots ahead of ISTA, cutting error from 1.49 → 0.95 at k=8 (and over 13× lower by k=15!).',
+      'Steps 9–28: Vanilla FISTA carries stale momentum past x₁* = 1.5 and ripples back up to 0.18 near k=20! Adaptive Restart detects ⟨y_k − x_{k+1}, x_{k+1} − x_k⟩ > 0 (gradient opposing motion) and resets t = 1—crushing error monotonically!',
+      'Optimal O(1/k²) + Linear Restart: Adaptive-Restart FISTA eliminates Nesterov’s oscillatory ripples without tuning μ, dropping error to 0.0032 while vanilla FISTA bounces!',
     ],
     verdictSummary:
-      'At k=28: ISTA error = 0.41, Vanilla FISTA ripples around 0.16, Adaptive-Restart FISTA plunges monotonically below 0.004!',
+      'At k=28: ISTA = 0.410, Vanilla FISTA ripples up to 0.18 (ending 0.029), Adaptive-Restart FISTA plunges monotonically to 0.0032!',
     isOkVerdict: true,
   },
   'frank-wolfe': {
@@ -102,12 +102,12 @@ const PRESETS: Record<PresetId, LabPreset> = {
     truth: 'afw-drop',
     stepSummaries: [
       'Inspect the ℓ₁ diamond ‖x‖₁ ≤ 1 starting at bottom vertex x₀ = (0, −1): target (0.5, 0.9) lies outside, so x* = (0.3, 0.7) sits on the interior of edge [(1,0), (0,1)]. Predict Vanilla FW vs. Away-Step FW.',
-      'Steps 1–4: Vanilla FW calls Linear Minimization Oracle (LMO) s_k = argmin ⟨∇f, s⟩, bouncing between (0, 1) and (1, 0) while keeping lingering weight on bottom vertex (0, −1)!',
-      'Steps 5–12: Vanilla FW zig-zags asymptotically toward the edge at O(1/k). Away-Step FW identifies a_k = (0, −1) as the worst active atom, steps AWAY from it to zero out its weight, and slides cleanly along the facet!',
+      'Steps 1–4: Vanilla FW bounces between (0, 1) and (1, 0) while holding lingering weight on (0, −1) (err = 0.045 at k=4); AFW drops (0, −1) to exact 0 and lands on x* = (0.300, 0.700) by k=4!',
+      'Steps 5–10: Vanilla FW keeps zig-zagging asymptotically toward the edge (still stuck at (0.286, 0.673), err = 0.030 at k=10), while AFW stays parked at exact optimality x* = (0.300, 0.700)!',
       'Projection-Free Linear Rate: AFW maintains an active atom set S_k and achieves O(exp(−k/κ_py)) linear convergence on polytopes while keeping each step strictly inside ‖x‖₁ ≤ 1!',
     ],
     verdictSummary:
-      'Vanilla FW zig-zags at O(1/k) from residual (0,−1) weight; Away-Step FW drops (0,−1) cleanly to achieve linear convergence along edge x₁ + x₂ = 1.',
+      'At k=10: Vanilla FW stalls at (0.286, 0.673) from lingering (0,−1) weight; Away-Step FW drops (0,−1) and hits exact x* = (0.300, 0.700) in 4 steps!',
     isOkVerdict: true,
   },
   'admm-rho': {
@@ -134,12 +134,12 @@ const PRESETS: Record<PresetId, LabPreset> = {
     truth: 'rho-balance',
     stepSummaries: [
       'Inspect ADMM splitting min ½(x − 3)² + |z| s.t. x = z (exact optimum x* = z* = 2.0) across ρ = 0.05 (tiny), ρ = 25 (huge), and Adaptive ρ (starting at 0.05). Predict the residual dynamics.',
-      'Steps 1–4: ρ = 25 forces x ≈ z immediately (‖r‖ tiny!) yet stalls z near 0.25 (‖s‖ large!); conversely ρ = 0.05 leaves huge constraint gap ‖r_4‖ > 2.4!',
-      'Steps 5–14: Adaptive ρ checks ‖r_k‖ > 10‖s_k‖ and doubles ρ (0.05 → 0.1 → 0.2 → 0.4 → 0.8), rapidly synchronizing both residuals into fast balanced decay!',
+      'Steps 1–4: ρ = 25 pins x ≈ z (r≈0) yet stalls z at 0.29 (s=1.71!); ρ = 0.05 leaves huge gap r=2.47 (z=0.00!). Adaptive ρ grows 0.05→0.40, balancing r=0.41 and s=0.45!',
+      'Steps 5–14: Adaptive ρ reaches z = 2.000 by k=8 with r, s < 0.001, while fixed ρ = 25 is still dragging at z = 0.844 with huge dual residual s = 1.156!',
       'Residual-Balanced Convergence: Production solvers (OSQP, COSMO) adapt ρ dynamically whenever primal and dual residuals diverge by > 10×, avoiding manual hyperparameter tuning.',
     ],
     verdictSummary:
-      'Fixed ρ=0.05 or ρ=25 stalls on one residual; Adaptive ρ keeps ‖r_k‖ and ‖s_k‖ balanced and converges cleanly to x* = z* = 2.00.',
+      'Fixed ρ=25 stalls at z=0.844 (s=1.16) at k=14; Adaptive ρ balances ‖r_k‖ and ‖s_k‖ to hit z* = 2.000 by k=8!',
     isOkVerdict: true,
   },
   'pdlp-ruiz': {
@@ -152,7 +152,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     options: [
       {
         id: 'ruiz-equilibrate',
-        label: 'Unscaled PDHG step size τσ < 1/‖K‖₂² = 10⁻⁴ crawls on row 2; Ruíz scales rows/cols to ℓ_∞ norm 1.0, collapsing κ from 10,000 → 1.001',
+        label: 'Unscaled PDHG step size τσ < 1/‖K‖₂² = 10⁻⁴ crawls on row 2; Ruíz scales rows/cols to ℓ_∞ norm 1.0, collapsing κ from 10,000 → 1.058',
       },
       {
         id: 'ruiz-dense-lu',
@@ -167,11 +167,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect constraint matrix K = [[100, 0.1], [0, 0.01]]: row 1 norm is 100 while row 2 norm is 0.01 (10,000:1 scale mismatch!). Predict how Ruíz equilibration transforms K for GPU PDHG.',
       'Unscaled PDHG bottleneck: stability requires τσ < 1/‖K‖₂² ≈ 10⁻⁴, which shrinks updates along row 2 (scale 0.01) to ~10⁻⁶ per SpMV—taking millions of steps!',
-      'Run 3 Ruíz iterations: alternate dividing each row by √‖row‖_∞ and each column by √‖col‖_∞. Row/col norms converge to 1.000, yielding D₁ K D₂ ≈ [[1.00, 0.001], [0, 1.00]] (κ = 1.001)!',
+      'Run 2 Ruíz passes: divide rows by √‖row‖_∞ and cols by √‖col‖_∞ simultaneously. Row/col norms converge to exact 1.000, giving K̂ = [[1.000, 0.056], [0, 1.000]] (κ = 1.058)!',
       'GPU LP & 1 kHz MPC Synergy: Ruíz + adaptive restart lets PDLP/cuOpt solve 10⁸-nonzero LPs via pure GPU SpMVs; meanwhile OSQP caches one QDLDL KKT factorization for <0.4 ms 1 kHz MPC QPs!',
     ],
     verdictSummary:
-      'Ruíz equilibration drops ‖K‖₂/σ_min from 10,000:1 to 1.001:1 in 3 O(nnz) passes, unlocking 100× larger PDHG steps on GPUs.',
+      'Ruíz equilibration drops κ(K) from 10,000:1 to 1.058:1 in just 2 O(nnz) passes, unlocking ~10,000× larger τσ for GPU PDHG.',
     isOkVerdict: true,
   },
 };
@@ -329,11 +329,11 @@ function computeAdmmTraces() {
       rows.push({ k, r, s, rho, z: zNext });
       z = zNext;
       u = uNext;
-      if (adaptive) {
-        if (r > 10 * s) {
+      if (adaptive && (r > 1e-6 || s > 1e-6)) {
+        if (r > 10 * s && rho < 100) {
           rho *= 2;
           u /= 2;
-        } else if (s > 10 * r) {
+        } else if (s > 10 * r && rho > 0.01) {
           rho /= 2;
           u *= 2;
         }
@@ -432,6 +432,20 @@ export function AdmmFistaFrankWolfeLab() {
       }
     >
       <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <div
+          style={{
+            fontSize: '0.78rem',
+            color: 'var(--text-secondary)',
+            padding: '0.35rem 0.65rem',
+            borderRadius: '6px',
+            background: 'var(--accent-soft)',
+            border: '1px solid var(--accent-border)',
+          }}
+        >
+          <strong>How to use this lab:</strong> (1) Pick one of the 4 solver tabs below, (2) click your{' '}
+          <strong>Predict</strong> guess on Step 0 before peeking, then (3) step through <strong>Next</strong> to
+          compare exact computed iterates against your intuition.
+        </div>
         <div className="step-pills">
           {(Object.keys(PRESETS) as PresetId[]).map((id) => (
             <button
@@ -794,19 +808,19 @@ export function AdmmFistaFrankWolfeLab() {
                 {/* Scaled Matrix */}
                 <rect x="276" y="52" width="216" height="196" rx="8" fill="var(--bg-subtle)" stroke={showStep2 ? 'var(--ok)' : 'var(--border-strong)'} strokeWidth="1.5" />
                 <text x="384" y="74" textAnchor="middle" fontSize="9.4" fontWeight="700" fill={showStep2 ? 'var(--ok)' : 'var(--text-muted)'}>
-                  {showStep2 ? 'After 3 Ruíz Passes: K̂' : 'Ruíz Scaled Matrix (Step 2)'}
+                  {showStep2 ? 'After 2 Ruíz Passes: K̂' : 'Ruíz Scaled Matrix (Step 2)'}
                 </text>
                 <text x="384" y="106" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill={showStep2 ? 'var(--ok)' : 'var(--text-muted)'}>
-                  {showStep2 ? '[ 1.000  0.001 ]' : '[  ?.??   ?.?? ]'}
+                  {showStep2 ? '[ 1.000  0.056 ]' : '[  ?.??   ?.?? ]'}
                 </text>
                 <text x="384" y="128" textAnchor="middle" fontSize="10.2" fontFamily="var(--font-mono)" fill={showStep2 ? 'var(--ok)' : 'var(--text-muted)'}>
                   {showStep2 ? '[ 0.000  1.000 ]' : '[  ?.??   ?.?? ]'}
                 </text>
                 <text x="384" y="164" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill={showStep2 ? 'var(--ok)' : 'var(--text-muted)'}>
-                  {showStep2 ? 'κ(K̂) = 1.001 : 1!' : 'Divides rows/cols by √‖·‖_∞'}
+                  {showStep2 ? 'κ(K̂) = 1.058 : 1!' : 'Divides rows/cols by √‖·‖_∞'}
                 </text>
                 <text x="384" y="186" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
-                  {showStep2 ? 'τσ ≈ 1.0 (10,000× larger!)' : 'Pure O(nnz) diagonal scaling'}
+                  {showStep2 ? 'τσ < 0.94 (~9,400× larger!)' : 'Pure O(nnz) diagonal scaling'}
                 </text>
                 <text x="384" y="204" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
                   Pure GPU SpMV (cuOpt / PDLP)

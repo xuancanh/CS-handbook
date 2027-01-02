@@ -274,7 +274,23 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           takeaway:
             'Sound over-approximation computes A# ⊇ R (never misses a real bug, may emit false positives); under-approximation explores U ⊆ R (every warning is real, may miss deep bugs).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.55rem 0.85rem',
+                  background: 'var(--bg-subtle)',
+                  borderLeft: '3px solid var(--accent)',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong style={{ color: 'var(--text)' }}>Opening Question:</strong> Imagine shipping a payment
+                  service containing <code>avg = total / count;</code> and asking a tool: &ldquo;Can{' '}
+                  <code>count</code> <em>ever</em> be zero across every possible input, request order, and loop
+                  count?&rdquo; Running tests checks only finite examples, while checking every execution path literally
+                  hits an infinite state space. Static analyzers solve this by trading exactness for guaranteed bounds.
+                </p>
+              </div>
               <OverVsUnderApproxSvg />
               <div
                 style={{
@@ -314,16 +330,25 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           notes: (
             <>
               <p>
-                By <strong>Rice&apos;s Theorem</strong> (1953) and the Halting Problem, deciding any non-trivial semantic
-                property of arbitrary Turing-complete code (e.g., &ldquo;can line 42 ever divide by zero?&rdquo;) is
-                undecidable. Automated analyzers therefore compute an <em>approximation</em> of the concrete reachable
-                set <MathFormula tex="\mathcal{R}" />.
+                Suppose you ask an automated tool whether a line like <code>total / count</code> can ever divide by
+                zero across every possible input. Because arbitrary programs can simulate Turing machines,{' '}
+                <strong>Rice&apos;s Theorem</strong> (1953) proves that no algorithm can decide any non-trivial runtime
+                behavior exactly for every program while always terminating. Rather than giving up, verification tools
+                deliberately approximate the true set of reachable states <MathFormula tex="\mathcal{R}" />.
+              </p>
+              <p>
+                There are only two safe directions to approximate. An <strong>over-approximation</strong>{' '}
+                <MathFormula tex="\mathcal{A}^\sharp \supseteq \mathcal{R}" /> widens the reachable set until it is
+                easy to compute; if none of those states trigger division by zero, the real program cannot either,
+                though extra invented states may raise false alarms. An <strong>under-approximation</strong>{' '}
+                <MathFormula tex="\mathcal{U} \subseteq \mathcal{R}" /> explores only guaranteed-real executions; any
+                bug it hits is real, yet staying quiet never rules out bugs lurking past the explored region.
               </p>
               <Callout kind="invariant" title="Soundness vs. Soundiness in Practice">
                 A verifier is <strong>sound</strong> when <MathFormula tex="\mathcal{R} \subseteq \gamma(\mathcal{A}^\sharp)" />{' '}
-                holds without exceptions. Many developer linters deliberately trade soundness for low noise (what
-                Livshits et al. term <em>soundiness</em>, e.g., ignoring reflection or inline assembly), whereas kernel
-                verifiers like <strong>eBPF</strong> and avionics tools like <strong>Astrée</strong> enforce strict
+                holds without exceptions. Many developer linters deliberately trade strict soundness for low alert noise
+                (known as <em>soundiness</em>, for instance ignoring reflection or inline assembly), whereas kernel
+                verifiers like <strong>eBPF</strong> and avionics tools like <strong>Astrée</strong> enforce full
                 mathematical soundness so zero unsafe memory accesses slip past.
               </Callout>
             </>
@@ -336,6 +361,130 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
               venue: 'ACM SIGACT-SIGPLAN Symposium on Principles of Programming Languages (POPL)',
               year: 1977,
             },
+          ],
+        },
+        {
+          id: 'vocabulary-primer-and-tool-map',
+          title: 'Vocabulary Primer & Map of the Three Verification Families',
+          subtitle:
+            'Every core Chapter 4 term defined in plain English alongside how Abstract Interpretation, CEGAR, and BMC fit together',
+          tag: 'Basics · Zero-Lookup Primer',
+          fragments: 3,
+          takeaway:
+            'Abstract Interpretation computes sound over-approximations via lattices and widening; BMC (CBMC/Kani) checks exact bit-level paths up to bound k; CEGAR iteratively refines coarse abstractions using SMT feasibility checks.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: '0.45rem',
+                  fontSize: '0.75rem',
+                  lineHeight: 1.38,
+                }}
+              >
+                {[
+                  ['Soundness', 'No real bug is missed (safe verdict guarantees safety).'],
+                  ['Completeness', 'No false alarms (every warning is a real bug).'],
+                  ['Over-Approximation', 'Includes all real states plus possible extra ones (A# ⊇ R).'],
+                  ['Under-Approximation', 'Covers a real subset of runs; can miss deep bugs (U ⊆ R).'],
+                  ['False Positive (FP)', 'Tool warns about a bug that cannot happen at runtime.'],
+                  ['False Negative (FN)', 'Tool reports safe even though a real bug exists.'],
+                  ["Rice's Theorem", 'No terminating tool decides non-trivial runtime properties exactly.'],
+                  ['Lattice', 'Ordered set where any two items have a unique merge and overlap.'],
+                  ['Join (⊔) / Meet (⊓)', 'Join merges possibilities (least upper bound); Meet intersects (greatest lower).'],
+                  ['Galois Connection', 'Formal link (α, γ) keeping abstract values aligned with concrete sets.'],
+                  ['Widening (∇)', 'Extrapolation operator that forces loop analysis to finish finitely.'],
+                  ['CEGAR / SSA / BMC', 'CEGAR refines predicates; SSA assigns each write once; BMC unrolls k steps.'],
+                ].map(([term, def]) => (
+                  <div
+                    key={term}
+                    style={{
+                      minWidth: 0,
+                      padding: '0.42rem 0.55rem',
+                      borderRadius: '6px',
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid var(--border)',
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '0.1rem' }}>{term}</div>
+                    <div style={{ color: 'var(--text-secondary)' }}>{def}</div>
+                  </div>
+                ))}
+              </div>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.75rem', borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)', marginBottom: '0.3rem' }}>
+                      1. Abstract Interpretation
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                      <strong>Always sound over-approximation</strong> for unbounded loops. Uses domains like Signs,
+                      Intervals, or Octagons plus widening (<MathFormula tex="\nabla" />) to guarantee termination.
+                      Examples: <em>Astrée, Frama-C, Linux eBPF</em>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.75rem', borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)', marginBottom: '0.3rem' }}>
+                      2. Bounded Model Checking (BMC)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                      <strong>Exact bit-precise checking up to bound k.</strong> Unrolls loops into Single Static
+                      Assignment (SSA) equations for a SAT/SMT solver. Proves full safety only if unwinding assertions
+                      pass. Examples: <em>CBMC, AWS Kani</em>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, padding: '0.65rem 0.75rem', borderColor: 'var(--purple-border, var(--border-strong))' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)', marginBottom: '0.3rem' }}>
+                      3. CEGAR Refinement Loop
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                      <strong>Iterative abstraction refinement.</strong> Starts with coarse Boolean predicates, checks
+                      any reported error trace with an SMT solver, and adds new predicates whenever a trace turns out
+                      impossible. Examples: <em>SLAM, CPAchecker</em>.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Verification literature often blends three distinct techniques together, so it helps to anchor the
+                vocabulary before diving into equations. Think of <strong>Join (<MathFormula tex="\sqcup" />)</strong> as
+                the safe union when two code branches reconverge, and <strong>Meet (<MathFormula tex="\sqcap" />)</strong>{' '}
+                as the intersection when an <code>if</code> guard filters out impossible values. A{' '}
+                <strong>Galois connection</strong> simply formalizes how exact sets of integers relate to compact
+                summaries like intervals, while <strong>widening (<MathFormula tex="\nabla" />)</strong> prevents a loop
+                analysis from counting upward forever.
+              </p>
+              <p>
+                The three panels at the bottom preview the entire chapter. <strong>Abstract Interpretation</strong>{' '}
+                trades some precision for speed and guaranteed unbounded soundness, making it ideal inside compilers
+                and the Linux kernel. <strong>Bounded Model Checking (CBMC and Kani)</strong> flips the trade-off: it
+                models every single bit of machine arithmetic faithfully, but only up to a chosen loop-unrolling depth{' '}
+                <MathFormula tex="k" /> unless an unwinding check proves the loop always exits earlier.{' '}
+                <strong>CEGAR</strong> sits in between, starting with a cheap coarse model and asking an SMT solver to
+                sharpen it on demand whenever a suspicious path appears.
+              </p>
+            </>
+          ),
+          terms: [
+            'Soundness (Over-Approximation)',
+            'Under-Approximation',
+            'False Positive vs. False Negative',
+            'Join (⊔)',
           ],
         },
         {
@@ -376,7 +525,7 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
                   label: '3. CFG Merge (Join ⊔)',
                   status: 'fault',
                   summary:
-                    'At the join after `if/else`, both Sign (`− ⊔ + = ⊤`) and Interval (`[-1,-1] ⊔ [5,5] = [-1,5]`) include 0!',
+                    'At the join after if/else, both Sign (− ⊔ + = ⊤) and Interval ([-1,-1] ⊔ [5,5] = [-1,5]) include 0!',
                   state: {
                     'Concrete Set': '{ -1, 5 }  (never 0!)',
                     'Signs {⊥,-,0,+,⊤}': '⊤  (may be negative, 0, or positive)',
@@ -387,7 +536,7 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
                   label: '4. Check assert(x != 0)',
                   status: 'ok',
                   summary:
-                    'Non-relational domains emit a False Positive on `x != 0`; only a disjunctive/parity domain (`x odd`) preserves safety.',
+                    'Non-relational domains emit a False Positive on x != 0; only a disjunctive or parity domain (x odd) preserves safety.',
                   state: {
                     'Concrete Set': 'SAFE (neither -1 nor 5 is 0)',
                     'Signs {⊥,-,0,+,⊤}': 'FALSE POSITIVE (⊤ overlaps 0)',
@@ -400,17 +549,21 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice what happened in Step 3: the <strong>Control-Flow Graph (CFG)</strong> merge forced the analyzer to
-                summarize <MathFormula tex="\{-1\} \cup \{5\}" /> inside a single element of the abstract domain.
-                Because neither Signs nor Intervals can express &ldquo;either -1 or 5, excluding 0&rdquo;, their{' '}
-                <strong>Join (<MathFormula tex="\sqcup" />)</strong> widens to <MathFormula tex="\top" /> and{' '}
-                <MathFormula tex="[-1, 5]" />—both containing <MathFormula tex="0" />.
+                Walk through Step 3 closely, because it exposes the core trade-off behind every static analyzer. On the
+                true branch, <code>x</code> holds exactly <code>-1</code>; on the false branch, <code>x</code> holds
+                exactly <code>5</code>. In real execution, <code>x</code> can only ever be <code>-1</code> or{' '}
+                <code>5</code>—never zero. Yet when the two edges of the Control-Flow Graph (CFG) reconverge, the
+                analyzer must combine those two abstract facts into a <em>single</em> element of its chosen domain.
               </p>
               <p>
-                That extra state <MathFormula tex="0" /> is the textbook source of <strong>false positives</strong>: the
-                analyzer never missed a real zero-division, yet it cannot refute <MathFormula tex="x = 0" /> without a
-                richer domain (such as <em>Congruences</em> <MathFormula tex="x \equiv 1 \pmod 2" /> or path-sensitive
-                disjunctions).
+                Neither Signs nor Intervals can express a gap in the middle of the number line. The Sign{' '}
+                <strong>Join (<MathFormula tex="\sqcup" />)</strong> merges strictly negative (<MathFormula tex="-" />)
+                and strictly positive (<MathFormula tex="+" />) into unknown (<MathFormula tex="\top" />), while the
+                Interval Join stretches <MathFormula tex="[-1, -1]" /> and <MathFormula tex="[5, 5]" /> into the
+                continuous range <MathFormula tex="[-1, 5]" />. Both summaries are completely sound because they still
+                cover <code>-1</code> and <code>5</code>, yet both accidentally swallow <code>0</code>—producing a
+                classic <strong>false positive</strong> on <code>assert(x != 0)</code> unless the analyzer adds parity
+                tracking (<MathFormula tex="x \equiv 1 \pmod 2" />) or keeps branches separate.
               </p>
             </>
           ),
@@ -457,9 +610,12 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep this duality crystal-clear: <strong>Over-approximation</strong> proves safety (no bugs missed;
-                alarms may be spurious), while <strong>Under-approximation</strong> proves bug existence (no false
-                alarms; passing tests leave deep bugs possible).
+                Whenever you evaluate a verification report in practice, ask one question first: did this tool{' '}
+                <strong>over-approximate</strong> or <strong>under-approximate</strong>? A silent run from a sound
+                over-approximating verifier like Tool Alpha carries the weight of a mathematical proof because every
+                reachable execution was accounted for, even though its warnings require checking for false positives.
+                By contrast, Tool Beta&apos;s depth-limited exploration gives high confidence when it flags a real crash
+                trace, yet silence beyond depth 8 leaves deeper packet loops unverified.
               </p>
             </>
           ),
@@ -493,8 +649,27 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           takeaway:
             'A Galois connection α(C) ⊑ a ⇔ C ⊆ γ(a) anchors every abstract element to concrete states, and an abstract transformer f# is sound iff α ∘ f ∘ γ ⊑ f#.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <GaloisConnectionSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.76rem',
+                  lineHeight: 1.42,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Inline Symbol Key &amp; 3-Element Example:</strong>{' '}
+                <MathFormula tex="\Sigma" /> = program states; <MathFormula tex="\mathcal{P}(\Sigma)" /> = all subsets of
+                states; <MathFormula tex="C" /> = a concrete set; <MathFormula tex="D^\sharp" /> = abstract domain ordered
+                by precision <MathFormula tex="\sqsubseteq" /> (&ldquo;at least as precise as&rdquo;). Example:{' '}
+                <MathFormula tex="C = \{-2, 0, 4\} \subseteq \mathbb{Z}" /> abstracts via{' '}
+                <MathFormula tex="\alpha(C) = [-2, 4]" /> (Intervals) or <MathFormula tex="\top" /> (Signs), and{' '}
+                <MathFormula tex="\gamma([-2, 4]) = \{-2, -1, 0, 1, 2, 3, 4\}" />—clearly{' '}
+                <MathFormula tex="C \subseteq \gamma(\alpha(C))" />!
+              </div>
               <div
                 style={{
                   display: 'grid',
@@ -535,28 +710,29 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>complete lattice</strong> <MathFormula tex="(D^\sharp, \sqsubseteq, \sqcup, \sqcap, \bot, \top)" />{' '}
-                ensures every subset <MathFormula tex="S \subseteq D^\sharp" /> has a least upper bound{' '}
-                <MathFormula tex="\bigsqcup S" /> and greatest lower bound <MathFormula tex="\bigsqcap S" />. From the
-                Galois adjunction <MathFormula tex="\alpha(C) \sqsubseteq a \iff C \subseteq \gamma(a)" />, two
-                fundamental laws follow immediately:
+                No external Discrete Math reference is needed to read these symbols. A <strong>partial order</strong>{' '}
+                simply ranks abstract values from more precise to less precise (so{' '}
+                <MathFormula tex="[2, 4] \sqsubseteq [0, 10]" /> because the narrower interval makes a stronger claim). A{' '}
+                <strong>lattice</strong> adds unique least upper bounds (<strong>Join</strong>{' '}
+                <MathFormula tex="\sqcup" />) and greatest lower bounds (<strong>Meet</strong>{' '}
+                <MathFormula tex="\sqcap" />) for every pair of values, and a <strong>complete lattice</strong> extends
+                those merges to arbitrary—even infinite—subsets, anchoring everything between bottom{' '}
+                <MathFormula tex="\bot" /> (unreachable / empty) and top <MathFormula tex="\top" /> (completely unknown).
               </p>
-              <ul>
-                <li>
-                  <strong>Extensivity:</strong> <MathFormula tex="C \subseteq \gamma(\alpha(C))" /> (abstraction never
-                  loses concrete states).
-                </li>
-                <li>
-                  <strong>Reductivity:</strong> <MathFormula tex="\alpha(\gamma(a)) \sqsubseteq a" /> (and for Intervals,{' '}
-                  <MathFormula tex="\alpha(\gamma(a)) = a" />, a <em>Galois insertion</em> where no two distinct abstract
-                  values represent the exact same concrete set).
-                </li>
-              </ul>
+              <p>
+                The Galois adjunction <MathFormula tex="\alpha(C) \sqsubseteq a \iff C \subseteq \gamma(a)" /> guarantees
+                two everyday sanity laws. First, <em>extensivity</em> (<MathFormula tex="C \subseteq \gamma(\alpha(C))" />)
+                says abstracting a concrete set like <MathFormula tex="\{-2, 0, 4\}" /> into{' '}
+                <MathFormula tex="[-2, 4]" /> and expanding it back never drops any real number. Second,{' '}
+                <em>reductivity</em> (<MathFormula tex="\alpha(\gamma(a)) \sqsubseteq a" />) says re-abstracting a
+                concretized summary never loses precision—and for Intervals it is an exact equality (a{' '}
+                <em>Galois insertion</em>), meaning no two distinct intervals represent the exact same set of integers.
+              </p>
               <Callout kind="research" title="When γ Exists Without α (Polyhedra)">
                 Convex Polyhedra do <em>not</em> have a best abstraction <MathFormula tex="\alpha" /> for infinite sets
-                like a circle <MathFormula tex="x^2 + y^2 \le 1" /> (no smallest finite-sided polygon encloses a disk!).
-                Cousot &amp; Cousot (1992) showed soundness only requires monotonic <MathFormula tex="\gamma" /> and{' '}
-                <MathFormula tex="f(\gamma(a)) \subseteq \gamma(f^\sharp(a))" />.
+                like a circle <MathFormula tex="x^2 + y^2 \le 1" /> because no smallest finite-sided polygon encloses a
+                smooth disk. Cousot &amp; Cousot (1992) showed that soundness only requires a monotonic{' '}
+                <MathFormula tex="\gamma" /> satisfying <MathFormula tex="f(\gamma(a)) \subseteq \gamma(f^\sharp(a))" />.
               </Callout>
             </>
           ),
@@ -580,47 +756,77 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           takeaway:
             'Kleene iteration converges finitely only under the Ascending Chain Condition (ACC); infinite-height domains like Intervals rely on Widening (∇) to jump to a sound post-fixpoint and Narrowing (Δ) to trim excess over-approximation.',
           visual: (
-            <Derivation
-              title="Fixed-Point Soundness & Acceleration on `i = 0; while (i < 100) i++;`"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: '1. Knaster–Tarski Theorem (Least Fixed Point)',
-                  tex: '\\text{lfp}(F^\\sharp) = \\bigsqcap \\{ x \\in D^\\sharp \\mid F^\\sharp(x) \\sqsubseteq x \\}, \\quad \\alpha(\\text{lfp}(F)) \\sqsubseteq \\text{lfp}(F^\\sharp)',
-                  note: 'Every monotone transformer F# on a complete lattice has a least fixed point, which soundly over-approximates concrete reachable states lfp(F).',
-                },
-                {
-                  label: '2. Kleene Iteration Fails ACC on Intervals',
-                  tex: 'X_0 = [0, 0], \\; X_1 = [0, 1], \\; X_2 = [0, 2], \\; \\dots \\; (101 \\text{ steps, or } \\infty \\text{ if unbounded!})',
-                  note: 'Intervals have infinite ascending chains (violating Ascending Chain Condition): waiting for X_{k+1} == X_k can take millions of steps or never terminate!',
-                },
-                {
-                  label: '3. Interval Widening (∇) Operator',
-                  tex: '[a, b] \\nabla [c, d] = \\big[(c < a ? -\\infty : a), \\; (d > b ? +\\infty : b)\\big] \\implies [0,0] \\nabla [0,1] = [0, +\\infty)',
-                  note: 'Widening satisfies x ⊔ y ⊑ x ∇ y and stabilizes every infinite chain in finite steps—jumping immediately to post-fixpoint X_post = [0, +∞).',
-                },
-                {
-                  label: '4. Descending Narrowing (Δ) Recovers Guard Precision',
-                  tex: 'Y_0 = [0, +\\infty), \\quad Y_1 = Y_0 \\Delta F^\\sharp(Y_0) = [0, +\\infty) \\Delta ([0, 0] \\sqcup ([0, 99] + 1)) = [0, 100]',
-                  note: 'Narrowing satisfies (y ⊑ x) ⇒ y ⊑ (x Δ y) ⊑ x, descending strictly inside sound post-fixpoints to recover i ∈ [0, 100] in one step!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.76rem',
+                  lineHeight: 1.4,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Equation Key:</strong>{' '}
+                <MathFormula tex="F" /> = concrete loop-body transformer; <MathFormula tex="F^\sharp" /> = its sound
+                abstract version on <MathFormula tex="D^\sharp" />; <MathFormula tex="\text{lfp}(F^\sharp)" /> = smallest
+                stable invariant (<MathFormula tex="F^\sharp(x) \sqsubseteq x" />, called a <em>post-fixpoint</em>);{' '}
+                <MathFormula tex="\nabla" /> = widening (jumps up to terminate); <MathFormula tex="\Delta" /> = narrowing
+                (steps down to recover precision); <strong>ACC</strong> = no infinite strictly rising sequence.
+              </div>
+              <Derivation
+                title="Fixed-Point Soundness & Acceleration on i = 0; while (i < 100) i++;"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. Knaster–Tarski Theorem (Least Fixed Point)',
+                    tex: '\\text{lfp}(F^\\sharp) = \\bigsqcap \\{ x \\in D^\\sharp \\mid F^\\sharp(x) \\sqsubseteq x \\}, \\quad \\alpha(\\text{lfp}(F)) \\sqsubseteq \\text{lfp}(F^\\sharp)',
+                    note: 'Every monotone transformer F# on a complete lattice has a least fixed point, which soundly over-approximates concrete reachable states lfp(F).',
+                  },
+                  {
+                    label: '2. Kleene Iteration Fails ACC on Intervals',
+                    tex: 'X_0 = [0, 0], \\; X_1 = [0, 1], \\; X_2 = [0, 2], \\; \\dots \\; (101 \\text{ steps, or } \\infty \\text{ if unbounded!})',
+                    note: 'Intervals have infinite ascending chains (violating Ascending Chain Condition): waiting for X_{k+1} == X_k can take millions of steps or never terminate!',
+                  },
+                  {
+                    label: '3. Interval Widening (∇) Operator',
+                    tex: '[a, b] \\nabla [c, d] = \\big[(c < a ? -\\infty : a), \\; (d > b ? +\\infty : b)\\big] \\implies [0,0] \\nabla [0,1] = [0, +\\infty)',
+                    note: 'Widening satisfies x ⊔ y ⊑ x ∇ y and stabilizes every infinite chain in finite steps—jumping immediately to post-fixpoint X_post = [0, +∞).',
+                  },
+                  {
+                    label: '4. Descending Narrowing (Δ) Recovers Guard Precision',
+                    tex: 'Y_0 = [0, +\\infty), \\quad Y_1 = Y_0 \\Delta F^\\sharp(Y_0) = [0, +\\infty) \\Delta ([0, 0] \\sqcup ([0, 99] + 1)) = [0, 100]',
+                    note: 'Narrowing satisfies (y ⊑ x) ⇒ y ⊑ (x Δ y) ⊑ x, descending strictly inside sound post-fixpoints to recover i ∈ [0, 100] in one step!',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice a subtle algebraic trap: <strong>widening (<MathFormula tex="\nabla" />) is NOT commutative and NOT
-                associative</strong>, and it is not even monotone in its standard interval definition! That is completely
-                sound because widening only needs to compute an upper bound (<MathFormula tex="x \sqcup y \sqsubseteq x \nabla y" />)
-                and satisfy the termination condition: for any sequence <MathFormula tex="y_0, y_1, \dots" />, the
-                widened sequence <MathFormula tex="x_0 = y_0,\; x_{k+1} = x_k \nabla y_{k+1}" /> stabilizes in finite steps.
+                A loop invariant is mathematically a <em>fixed point</em>: an abstract state that does not grow any
+                larger when you run the loop body one more time. By the <strong>Knaster–Tarski Theorem</strong>, every
+                monotone function <MathFormula tex="F^\sharp" /> on a complete lattice has a smallest such invariant,
+                computed conceptually by intersecting all states that already satisfy{' '}
+                <MathFormula tex="F^\sharp(x) \sqsubseteq x" />. On a tiny lattice like Signs, you simply iterate until
+                two steps match. On Intervals, however, climbing <MathFormula tex="[0, 0], [0, 1], [0, 2], \dots" />{' '}
+                never stops unless we intervene.
+              </p>
+              <p>
+                That intervention is <strong>widening (<MathFormula tex="\nabla" />)</strong>, which detects any bound
+                that keeps growing and extrapolates it straight to infinity. Interestingly, widening is neither
+                commutative, associative, nor even monotone in its standard interval formula—yet it remains 100% sound
+                because every step still satisfies <MathFormula tex="x \sqcup y \sqsubseteq x \nabla y" />. Once
+                widening halts at a safe over-approximation like <MathFormula tex="[0, +\infty)" />, a descending pass
+                with <strong>narrowing (<MathFormula tex="\Delta" />)</strong> feeds that state back through the loop
+                guard <code>i &lt; 100</code> to recover the crisp invariant <MathFormula tex="[0, 100]" />.
               </p>
               <Callout kind="production" title="Delayed Widening & Thresholds in Astrée">
                 Jumping to <MathFormula tex="+\infty" /> on iteration 1 can destroy precision for short bounded loops.
                 Production analyzers apply <em>widening with thresholds</em> (stepping through constants harvested from
-                loop guards, e.g., <MathFormula tex="\{0, 8, 64, 100, +\infty\}" />) or <em>delayed widening</em> (run 2–3
-                joins before enabling <MathFormula tex="\nabla" />).
+                loop guards, such as <MathFormula tex="\{0, 8, 64, 100, +\infty\}" />) or <em>delayed widening</em> (running
+                2–3 exact joins before enabling <MathFormula tex="\nabla" />).
               </Callout>
             </>
           ),
@@ -636,22 +842,22 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
             'Soundness demands f(γ(a)) ⊆ γ(f#(a)), and Widening (∇) forces loop convergence on infinite-height domains before Narrowing (Δ) tightens guard bounds.',
           visual: (
             <CheckQuestion
-              scenario="An engineer implements an Interval analyzer for `for (int i = 0; i < 64; i++) { ... }`. On iteration 1, `i` grows from `[0, 0]` to `[0, 1]`, so widening `∇` jumps to `[0, +∞)`."
-              prompt="Which algebraic condition proves an abstract transformer f# is sound, and how does the analyzer tighten `[0, +∞)` back to `[0, 64]`?"
+              scenario="An engineer implements an Interval analyzer for for (int i = 0; i < 64; i++) { ... }. On iteration 1, i grows from [0, 0] to [0, 1], so widening ∇ jumps to [0, +∞)."
+              prompt="Which algebraic condition proves an abstract transformer f# is sound, and how does the analyzer tighten [0, +∞) back to [0, 64]?"
               options={[
                 {
                   id: 'a',
-                  label: 'Soundness requires α(f(γ(a))) ⊑ f#(a); applying Narrowing (Δ) with the loop guard `i < 64` recovers `[0, 64]`',
-                  detail: 'Post-fixpoint `[0, +∞)` filtered by `i < 64` yields `([0, 63] + 1) ⊔ [0, 0] = [0, 64]`, which Narrowing retains safely.',
+                  label: 'Soundness requires α(f(γ(a))) ⊑ f#(a); applying Narrowing (Δ) with the loop guard i < 64 recovers [0, 64]',
+                  detail: 'Post-fixpoint [0, +∞) filtered by i < 64 yields ([0, 63] + 1) ⊔ [0, 0] = [0, 64], which Narrowing retains safely.',
                 },
                 {
                   id: 'b',
                   label: 'Soundness requires f#(α(C)) ⊑ α(f(C)); re-running Join (⊔) from [0, +∞) shrinks +∞ to 64',
-                  detail: 'Reversing ⊑ breaks soundness, and Join with +∞ stays +∞ (`[0,+∞) ⊔ [0,64] = [0,+∞)`).',
+                  detail: 'Reversing ⊑ breaks soundness, and Join with +∞ stays +∞ ([0,+∞) ⊔ [0,64] = [0,+∞)).',
                 },
                 {
                   id: 'c',
-                  label: 'Intervals satisfy the Ascending Chain Condition, so widening is never needed when `i < 64`',
+                  label: 'Intervals satisfy the Ascending Chain Condition, so widening is never needed when i < 64',
                   detail: 'The Interval lattice over Z has infinite ascending chains; static analyzers do not wait for arbitrary N.',
                 },
                 {
@@ -667,10 +873,13 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Widening and Narrowing separate <strong>termination</strong> (ascending phase with{' '}
-                <MathFormula tex="\nabla" />) from <strong>precision</strong> (descending phase with{' '}
-                <MathFormula tex="\Delta" />)—a cornerstone of every industrial abstract interpreter from 1977 through
-                today&apos;s Linux kernel and Rust verifiers.
+                Separating <strong>termination</strong> from <strong>precision</strong> is one of Cousot &amp;
+                Cousot&apos;s cleanest design ideas. During the ascending phase, widening (<MathFormula tex="\nabla" />)
+                makes no attempt to guess the exact loop trip count—its sole job is reaching a sound post-fixpoint in
+                finite steps. Then the descending phase with narrowing (<MathFormula tex="\Delta" />) safely trims away
+                impossible values using the program&apos;s own branch guards, never dropping below the true reachable
+                states. Because Join (<MathFormula tex="\sqcup" />) always expands toward the larger bound, it can never
+                shrink <MathFormula tex="+\infty" /> back down on its own.
               </p>
             </>
           ),
@@ -753,27 +962,26 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the sharp complexity cliff:
+                Choosing an abstract domain is always a tug-of-war between <strong>shape expressiveness</strong> and{' '}
+                <strong>runtime cost</strong>. Non-relational domains—Signs, Intervals, and Congruences (
+                <MathFormula tex="x \equiv r \pmod m" />, meaning <MathFormula tex="x" /> leaves remainder{' '}
+                <MathFormula tex="r" /> when divided by <MathFormula tex="m" />, merged via the greatest common divisor{' '}
+                <MathFormula tex="\gcd" />)—keep one independent summary per variable, so memory and joins grow linearly
+                in <MathFormula tex="O(n)" />. They excel at single-variable bounds and pointer alignment, yet they
+                cannot link two variables together.
               </p>
-              <ul>
-                <li>
-                  <strong>Non-Relational Domains</strong> (Signs, Intervals, Bitwise Constant Propagation, Congruences{' '}
-                  <MathFormula tex="x \equiv r \pmod m" />) store one abstract value per variable{' '}
-                  <MathFormula tex="V \to D^\sharp" />. Time and memory grow linearly <MathFormula tex="O(n)" />.
-                </li>
-                <li>
-                  <strong>Difference-Bound Matrices (DBMs) &amp; Octagons</strong> (Miné 2006) encode constraints of the
-                  form <MathFormula tex="\pm x \pm y \le c" /> over <MathFormula tex="2n" /> signed variables{' '}
-                  <MathFormula tex="\{x^+, x^-\}" />. Enforcing transitivity (<MathFormula tex="x - y \le c_1 \land y - z \le c_2 \implies x - z \le c_1 + c_2" />)
-                  uses Floyd–Warshall shortest paths in <MathFormula tex="O(n^3)" /> time and <MathFormula tex="O(n^2)" />{' '}
-                  memory.
-                </li>
-                <li>
-                  <strong>Convex Polyhedra</strong> (Cousot &amp; Halbwachs 1978) capture arbitrary linear inequalities{' '}
-                  <MathFormula tex="\sum a_i x_i \le c" />, but converting between constraint matrices and generator
-                  vertices/rays via the Chernikova algorithm can explode exponentially in <MathFormula tex="n" />.
-                </li>
-              </ul>
+              <p>
+                Relational domains pay higher polynomial or exponential cost to preserve links across variables.
+                Difference-Bound Matrices (DBMs) and <strong>Octagons</strong> (Miné 2006) encode constraints of the
+                form <MathFormula tex="\pm x \pm y \le c" /> using <MathFormula tex="2n" /> signed entries (one for{' '}
+                <MathFormula tex="+x" /> and one for <MathFormula tex="-x" />). Keeping those bounds transitive—so{' '}
+                <MathFormula tex="x - y \le c_1" /> and <MathFormula tex="y - z \le c_2" /> imply{' '}
+                <MathFormula tex="x - z \le c_1 + c_2" />—runs the classic Floyd–Warshall all-pairs shortest-path loop in{' '}
+                <MathFormula tex="O(n^3)" /> time. Full <strong>Convex Polyhedra</strong> (Cousot &amp; Halbwachs 1978)
+                capture arbitrary sloped inequalities <MathFormula tex="\sum a_i x_i \le c" />, yet switching between
+                linear inequalities and geometric corner vertices (Chernikova&apos;s algorithm) can explode exponentially
+                as variable counts grow.
+              </p>
             </>
           ),
           terms: [
@@ -800,7 +1008,7 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
         },
         {
           id: 'coupled-loop-intervals-vs-octagons',
-          title: 'Worked Collapse: Why Intervals Miss `i == j` & Reduced Products',
+          title: 'Worked Collapse: Why Intervals Miss i == j & Reduced Products',
           subtitle:
             'Tracing a real buffer-zeroing loop where non-relational Intervals emit a false positive that Octagons eliminate',
           tag: 'Internals · Precision & Reduced Products',
@@ -808,7 +1016,7 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           takeaway:
             'Intervals forget diagonal relations like i == j; Octagons preserve j − i ≤ 0 in O(n³), and Reduced Products cross-tighten Interval × Congruence × Bitwise domains.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <CodeWalkthrough
                 title="Coupled Loop Counters: Interval False Alarm vs. Octagon Proof"
                 filename="coupled_loop.c"
@@ -822,19 +1030,35 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
                       'Intervals record i ∈ [0, 0] and j ∈ [0, 0]. Octagon additionally records j − i ≤ 0 and i − j ≤ 0 (hence j == i).',
                   },
                   {
-                    title: '2. Loop Guard Filters Only `i`',
+                    title: '2. Loop Guard Filters Only i',
                     lines: [5, 6, 7],
                     explanation:
-                      'Condition `i < n` refines `i ∈ [0, n-1]` in Intervals, but leaves `j ∈ [0, n]` untouched because Cartesian boxes cannot propagate bounds across variables!',
+                      'Condition i < n refines i ∈ [0, n-1] in Intervals, but leaves j ∈ [0, n] untouched because Cartesian boxes cannot propagate bounds across variables!',
                   },
                   {
-                    title: '3. Octagon Closure Proves `buf[j]` Safe',
+                    title: '3. Octagon Closure Proves buf[j] Safe',
                     lines: [8, 9, 10],
                     explanation:
-                      'Octagon combines `(i ≤ n − 1)` with `(j − i ≤ 0)` via Floyd–Warshall closure to deduce `j ≤ n − 1`, proving `buf[j]` is strictly in-bounds—and `i++; j++;` preserves `j − i == 0`!',
+                      'Octagon combines (i ≤ n − 1) with (j − i ≤ 0) via Floyd–Warshall closure to deduce j ≤ n − 1, proving buf[j] is strictly in-bounds—and i++; j++; preserves j − i == 0!',
                   },
                 ]}
               />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.7rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.75rem',
+                  fontFamily: 'var(--font-mono)',
+                  lineHeight: 1.45,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ fontFamily: 'var(--font-sans)', color: 'var(--text)' }}>Iteration Trace:</strong>{' '}
+                (i=0, j=0) → (i=1, j=1) → … → (i=k, j=k) &nbsp;|&nbsp;{' '}
+                <span style={{ color: 'var(--warn)' }}>Intervals:</span> i∈[0, n−1], j∈[0, n] (misses j=i!) &nbsp;|&nbsp;{' '}
+                <span style={{ color: 'var(--ok)' }}>Octagon:</span> j−i≤0 ∧ i≤n−1 ⇒ j≤n−1 (SAFE)
+              </div>
               <div
                 style={{
                   display: 'grid',
@@ -844,7 +1068,9 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
               >
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">1. Variable Packing for Scalability</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Variable Packing for Scalability
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Running one giant Octagon over 10,000 program variables would cost{' '}
                       <MathFormula tex="10^{12}" /> ops! Instead, production analyzers group variables syntactically
@@ -854,7 +1080,9 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">2. Reduced Product (<MathFormula tex="D_1 \times D_2" />)</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      2. Reduced Product (<MathFormula tex="D_1 \times D_2" />)
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Combining <strong>Intervals</strong> (<MathFormula tex="x \in [1, 7]" />) with{' '}
                       <strong>Congruences</strong> (<MathFormula tex="x \equiv 0 \pmod 4" />) via a reduction operator{' '}
@@ -870,11 +1098,25 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>Reduced Product</strong> <MathFormula tex="D_1 \sqcap_{\rho} D_2" /> is strictly more precise
-                than running two domains independently and intersecting warnings at the end. When Interval learns{' '}
-                <MathFormula tex="x \in [0, 10]" /> and Congruence learns <MathFormula tex="x \equiv 0 \pmod 8" />,
-                reduction <MathFormula tex="\rho" /> narrows the interval to <MathFormula tex="[0, 8]" /> immediately—which
-                can unblock downstream bounds checks inside loops!
+                Follow the concrete counter sequence <code>i = 0, j = 0</code> → <code>i = 1, j = 1</code> → … →{' '}
+                <code>i = k, j = k</code>. Every real iteration increments both variables in lockstep, so{' '}
+                <code>j</code> is always strictly equal to <code>i</code>. Yet once widening and narrowing finish for
+                an Interval analyzer, the box only remembers <MathFormula tex="i \in [0, n]" /> and{' '}
+                <MathFormula tex="j \in [0, n]" /> separately. When execution enters the loop body, the guard{' '}
+                <code>i &lt; n</code> trims <code>i</code> down to <MathFormula tex="[0, n - 1]" />, while{' '}
+                <code>j</code> remains stuck at <MathFormula tex="[0, n]" />—allowing the impossible corner{' '}
+                <code>(i = 0, j = n)</code> and triggering a false out-of-bounds warning on <code>buf[j]</code>.
+              </p>
+              <p>
+                An Octagon solves this cleanly because it tracks <em>differences</em>: entering the loop preserves both{' '}
+                <MathFormula tex="j - i \le 0" /> and <MathFormula tex="i - j \le 0" />, and applying{' '}
+                <code>i &lt; n</code> lets Floyd–Warshall closure deduce <MathFormula tex="j \le n - 1" /> immediately.
+                To keep that cubic cost practical on real programs, analyzers pack only coupled loop variables together
+                rather than building one giant matrix. Even better, a <strong>Reduced Product</strong>{' '}
+                <MathFormula tex="D_1 \sqcap_{\rho} D_2" /> lets two domains share discoveries mid-analysis rather than
+                merely intersecting final reports: knowing both <MathFormula tex="x \in [1, 7]" /> and{' '}
+                <MathFormula tex="x \equiv 0 \pmod 4" /> immediately shrinks <MathFormula tex="x" /> to{' '}
+                <MathFormula tex="[4, 4]" />.
               </p>
             </>
           ),
@@ -887,10 +1129,10 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
           tag: 'Retrieval Check · Section 4.1.3',
           fragments: 0,
           takeaway:
-            'Difference-Bound / Octagon domains capture linear pairs (±x ± y ≤ c) like `len <= cap` in O(n³) without the exponential dualization blowup of full Convex Polyhedra.',
+            'Difference-Bound / Octagon domains capture linear pairs (±x ± y ≤ c) like len <= cap in O(n³) without the exponential dualization blowup of full Convex Polyhedra.',
           visual: (
             <CheckQuestion
-              scenario="A static verifier for a ring-buffer library needs to prove `read_pos <= write_pos` and `write_pos - read_pos <= capacity` across 40 local variables per function, without exponential worst-case solver blowup."
+              scenario="A static verifier for a ring-buffer library needs to prove read_pos <= write_pos and write_pos - read_pos <= capacity across 40 local variables per function, without exponential worst-case solver blowup."
               prompt="Which abstract domain is the sweet spot for these invariants, and what is its per-pack closure complexity?"
               options={[
                 {
@@ -915,15 +1157,19 @@ export const abstractInterpretationAndDomainsTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Both `read_pos <= write_pos` (`read_pos - write_pos <= 0`) and `write_pos - read_pos <= capacity` (when `capacity` is constant or partitioned) are difference-bound / octagonal constraints of the form ±x ± y ≤ c. Octagons maintain them exactly with O(n²) storage and O(n³) Floyd–Warshall closure, avoiding Convex Polyhedra's exponential worst case."
+              explanation="Both read_pos <= write_pos (read_pos - write_pos <= 0) and write_pos - read_pos <= capacity (when capacity is constant or partitioned) are difference-bound / octagonal constraints of the form ±x ± y ≤ c. Octagons maintain them exactly with O(n²) storage and O(n³) Floyd–Warshall closure, avoiding Convex Polyhedra's exponential worst case."
             />
           ),
           notes: (
             <>
               <p>
-                Notice how cleanly the hierarchy scales: <strong>Signs / Intervals</strong> for single-variable bounds,{' '}
-                <strong>Congruences / tnum</strong> for stride and bit-mask properties, <strong>Octagons</strong> for
-                coupled pointer/length bounds, and <strong>Polyhedra</strong> only on tiny 2–5 variable hot kernels.
+                Match each invariant shape to the cheapest domain that can actually hold it. Single-variable ranges
+                belong in <strong>Signs</strong> or <strong>Intervals</strong>; pointer alignment, strides, and bitmasks
+                belong in <strong>Congruences</strong> or tristate numbers; and coupled buffer indices like{' '}
+                <code>read_pos</code> and <code>write_pos</code> belong in <strong>Difference-Bound Matrices</strong> or{' '}
+                <strong>Octagons</strong>. Reserve full <strong>Convex Polyhedra</strong> for tiny hot kernels with
+                only a handful of variables where arbitrary sloped coefficients truly justify the exponential worst-case
+                risk.
               </p>
             </>
           ),

@@ -92,8 +92,8 @@ function MarkovGraphAndMatrixSvg() {
 
       {/* Right Card: Row-Stochastic Matrix P */}
       <rect x="444" y="10" width="362" height="200" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="460" y="32" fontSize="11.5" fontWeight="700" fill="var(--teal)">
-        B. Row-Stochastic Matrix P (P_ij = P(X_t+1 = j | X_t = i))
+      <text x="460" y="32" fontSize="10.8" fontWeight="700" fill="var(--teal)">
+        B. Row-Stochastic Matrix P (P_ij = P(j | i))
       </text>
       <text x="460" y="48" fontSize="9.4" fill="var(--text-muted)">
         Row vector μ_t updates by right-multiplication: μ_(t+1) = μ_t · P
@@ -101,8 +101,8 @@ function MarkovGraphAndMatrixSvg() {
 
       {/* Matrix table */}
       <rect x="462" y="64" width="326" height="96" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="536" y="82" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        → H       → D       → F      (Σ)
+      <text x="536" y="82" textAnchor="start" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        → H      → D      → F      (Σ)
       </text>
       {[
         { row: 'H', vals: '0.85    0.15    0.00   (1.0)', y: 102, color: 'var(--ok)' },
@@ -178,8 +178,8 @@ function CtmcGeneratorSvg() {
       <text x="215" y="166" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Minimum of independent Exp(q_ij) clocks = Exp(∑ q_ij)
       </text>
-      <text x="215" y="183" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-        Non-exponential dwell times break the Markov property unless time-elapsed is tracked!
+      <text x="215" y="183" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+        Non-exponential dwells break Markov unless elapsed time is tracked
       </text>
 
       {/* Right Card: Generator Matrix Q */}
@@ -203,8 +203,8 @@ function CtmcGeneratorSvg() {
       </text>
 
       <rect x="454" y="148" width="334" height="46" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="621" y="167" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Rate out = Rate in:  π_i ∑_(j≠i) q_ij = ∑_(k≠i) π_k q_ki
+      <text x="621" y="167" textAnchor="middle" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Out = In: π_i ∑_(j≠i) q_ij = ∑_(k≠i) π_k q_ki
       </text>
       <text x="621" y="184" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
         Exact foundation of M/M/1, M/M/c, and Erlang-C birth–death queues
@@ -513,7 +513,9 @@ export const markovChainsAndSpectralMixingTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Solving πP = π on the H/D/F Cluster</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Solving πP = π on the H/D/F Cluster
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       For the 3-state server chain (<MathFormula tex="H,D,F" />), solving{' '}
                       <MathFormula tex="\pi(P - I) = 0" /> with <MathFormula tex="\pi_H+\pi_D+\pi_F=1" /> yields{' '}
@@ -580,7 +582,9 @@ export const markovChainsAndSpectralMixingTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Embedded Jump Chain vs. Time-Average π</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. Embedded Jump Chain vs. Time-Average π
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Watch out! The embedded DTMC jump probabilities <MathFormula tex="P_{ij} = q_{ij}/q_i" /> track the
                       fraction of <em>transitions</em> into state <MathFormula tex="i" />, NOT the fraction of{' '}

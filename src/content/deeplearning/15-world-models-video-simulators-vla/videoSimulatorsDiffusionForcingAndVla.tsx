@@ -84,7 +84,7 @@ function GenieLamSvg() {
         • 3 bits/frame cannot encode pixel textures; it must encode the single global control factor (jump/left/right)
       </text>
       <text x="42" y="173" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--warn)">
-        • Genie 2 (Dec 2024) scales this paradigm to persistent 3D worlds playable from a single prompt image
+        • Genie 2 (Dec 2024) switches to AR latent diffusion conditioned on explicit keyboard/mouse actions for 3D worlds
       </text>
     </svg>
   );
@@ -112,8 +112,8 @@ function DiffusionForcingSvg() {
       {[0, 1, 2, 3].map((i) => (
         <g key={i}>
           <rect x={28 + i * 56} y="62" width="48" height="44" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-          <text x={38 + i * 56} y="81" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-            x_{i + 1}
+          <text x={42 + i * 56} y="81" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+            x<tspan baselineShift="sub" fontSize="5.5">{i + 1}</tspan>
           </text>
           <text x={36 + i * 56} y="97" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             k=0.6
@@ -149,8 +149,8 @@ function DiffusionForcingSvg() {
             fill={k === 0 ? 'var(--bg-subtle)' : 'var(--danger-soft)'}
             stroke={k === 0 ? 'var(--border-strong)' : 'var(--danger-border)'}
           />
-          <text x={306 + i * 56} y="81" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-            x_{i + 1}
+          <text x={310 + i * 56} y="81" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            x<tspan baselineShift="sub" fontSize="5.5">{i + 1}</tspan>
           </text>
           <text x={304 + i * 56} y="97" fontSize="7.2" fontFamily="var(--font-mono)" fill={k === 0 ? 'var(--text-muted)' : 'var(--danger)'}>
             k={k}.0
@@ -186,8 +186,8 @@ function DiffusionForcingSvg() {
             fill={k === 0 ? 'var(--ok-soft)' : 'var(--accent-soft)'}
             stroke={k === 0 ? 'var(--ok-border)' : 'var(--accent-border)'}
           />
-          <text x={574 + i * 56} y="81" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-            x_{i + 1}
+          <text x={578 + i * 56} y="81" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            x<tspan baselineShift="sub" fontSize="5.5">{i + 1}</tspan>
           </text>
           <text x={571 + i * 56} y="97" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--accent)">
             k={k.toFixed(1)}
@@ -300,7 +300,7 @@ def pi0_action_chunk_sample(vlm_backbone, action_expert, obs_imgs, prompt_ids, q
     return a_tau  # [B, 50, 7] executed smoothly at 50 Hz
 
 def diffusion_forcing_pyramid_step(causal_dit, latents_window, noise_levels, actions):
-    # latents_window: [B, W, C, H, W] with per-frame noise k_t = [0.0, 0.0, 0.2, 0.5, 0.8]
+    # latents_window: [B, T_w, C, H, W] with per-frame noise k_t = [0.0, 0.0, 0.2, 0.5, 0.8]
     # Causal mask allows frame t to denoise using imperfectly denoised history k_{<t} >= 0
     v_or_x0 = causal_dit(latents_window, timesteps=noise_levels, actions=actions, causal=True)
     return v_or_x0`;
@@ -348,29 +348,42 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    Information-Bottleneck Intuition &amp; Genie 2 Scale-Up
+                    Genie 1 (VQ LAM + MaskGIT) vs. Genie 2 (AR Latent Diffusion)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                    Why does the <strong>Latent Action Model (LAM)</strong> not simply pass the entire frame{' '}
-                    <MathFormula tex="x_{t+1}" /> to the Dynamics Model? Because the VQ codebook has only{' '}
-                    <MathFormula tex="|A|=8" /> discrete entries (<MathFormula tex="3\text{ bits/frame}" />)! To minimize
-                    next-frame reconstruction loss, the LAM is forced to encode the highest-leverage factor changing
-                    between <MathFormula tex="x_t" /> and <MathFormula tex="x_{t+1}" />—the agent’s motion or camera pan.
-                    At inference, we discard the LAM encoder and map human keyboard/mouse inputs directly onto the 8
-                    discovered latent codes. <strong>Genie 2</strong> (Dec 2024) generalizes this to rich 3D worlds
-                    synthesized from a single prompt image with up to a minute of coherent gameplay.
+                    <strong>On-canvas terms:</strong> <strong>VQ</strong> (<em>Vector Quantization</em>) maps continuous
+                    embeddings to the nearest entry in a finite codebook; <strong>MaskGIT</strong> (<em>Masked Generative
+                    Image Transformer</em>) decodes discrete video tokens iteratively in parallel;{' '}
+                    <strong>ST-Transformer</strong> alternates spatial and temporal attention. In{' '}
+                    <strong>Genie 1</strong>, a tiny <MathFormula tex="|A|=8" /> codebook (
+                    <MathFormula tex="3\text{ bits/frame}" />) forces the <strong>Latent Action Model (LAM)</strong> to
+                    capture global agent motion instead of copying pixel textures—then at inference we discard the LAM
+                    and map keyboard keys onto those 8 codes. By contrast, <strong>Genie 2</strong> (Dec 2024) switches
+                    from discrete MaskGIT tokens to an <strong>autoregressive latent diffusion</strong> Transformer
+                    conditioned directly on explicit <strong>keyboard and mouse actions</strong>, generating persistent
+                    3D worlds from a single prompt image for up to ~1 minute.
                   </p>
                 </div>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Notice the architectural beauty of Bruce et al. (2024): <code>Genie</code> uses a Spatiotemporal (ST)
-              Transformer—alternating spatial attention within each frame and causal temporal attention across frames—in
-              all three components (Video Tokenizer, LAM, and MaskGIT Dynamics Model), avoiding the{' '}
-              <MathFormula tex="O(T^2 H^2 W^2)" /> quadratic explosion of full 3D attention.
-            </p>
+            <>
+              <p>
+                Follow the four boxes in the diagram above left to right. Raw unlabelled internet video frames enter the{' '}
+                <strong>Latent Action Model (LAM)</strong>, which squeezes the transition between{' '}
+                <MathFormula tex="x_{\le t}" /> and <MathFormula tex="x_{t+1}" /> through a tiny 8-code{' '}
+                <strong>VQ bottleneck</strong>—only 3 bits per frame, far too small to cheat by copying textures, so it
+                must encode the agent’s action <MathFormula tex="\tilde{a}_t" />. The <strong>MaskGIT Dynamics
+                Model</strong> then predicts future discrete video tokens conditioned on that code.
+              </p>
+              <p>
+                During playable inference (green box), you delete the LAM encoder entirely and plug in live user inputs!
+                Reveal the panel below to note the key architectural jump between <strong>Genie 1</strong> (unsupervised
+                VQ <MathFormula tex="|A|=8" /> + MaskGIT) and <strong>Genie 2</strong> (autoregressive latent diffusion
+                conditioned directly on keyboard and mouse actions for rich 3D gameplay).
+              </p>
+            </>
           ),
           references: [
             {
@@ -404,9 +417,10 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                     <li>
-                      <strong>Why Pixel EDM Beats Discrete Tokens in Atari:</strong> VQ-VAE tokenizers (IRIS/TWM) smear
-                      2-pixel bullets or coins, breaking RL rewards. DIAMOND runs Elucidated Diffusion (EDM) directly in
-                      pixel space conditioned on the past 4 frames + actions via AdaGN.
+                      <strong>Why Pixel EDM Beats Discrete Tokens in Atari:</strong> VQ-VAE tokenizers (like IRIS/TWM)
+                      smear 2-pixel bullets or coins, breaking RL rewards. <strong>DIAMOND</strong> runs{' '}
+                      <strong>EDM</strong> (<em>Elucidated Diffusion Model</em>) directly in pixel space conditioned on
+                      the past 4 frames + actions via <strong>AdaGN</strong> (<em>Adaptive Group Normalization</em>).
                     </li>
                     <li>
                       <strong>Real-Time CS:GO Playable Engine:</strong> Conditioning a lightweight U-Net on a short buffer
@@ -444,13 +458,21 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Both <code>DIAMOND</code> and <code>Oasis</code> demonstrate that neural networks can replace hand-coded
-              rasterizers and physics engines for interactive worlds—yet both hit two fundamental bottlenecks:{' '}
-              <strong>error accumulation</strong> over long rollouts and <strong>spatial amnesia</strong> outside the
-              short context window. Next, we examine the exact mathematical fix for rollout instability:{' '}
-              <strong>Diffusion Forcing</strong>.
-            </p>
+            <>
+              <p>
+                Compare the two cards side by side: they show the live design trade-off between pixel precision and
+                throughput in neural game engines. On the left, <strong>DIAMOND</strong> skips discrete tokenization
+                altogether—using pixel-space EDM diffusion with AdaGN action conditioning—because Atari bullets and coins
+                are only a couple of pixels wide, and losing them wrecks RL reward signals. Even with a compact 4-frame
+                buffer, 3 denoising steps yield ~10 Hz interactive Counter-Strike.
+              </p>
+              <p>
+                On the right, <strong>Oasis</strong> moves into latent ViT space with a causal diffusion Transformer to
+                hit 20 fps Minecraft gameplay. Reveal the callout to spot the shared catch: a fixed sliding window gives
+                constant <MathFormula tex="O(1)" /> step latency, yet causes “spatial amnesia” whenever objects leave
+                view—setting up Diffusion Forcing and 3D scene memory next.
+              </p>
+            </>
           ),
           references: [
             {
@@ -490,7 +512,7 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                     {
                       label: 'Causal denoising objective',
                       tex: '\\mathcal{L}_{\\text{DF}}(\\theta) = \\mathbb{E}_{\\mathbf{k}, x_{1:T}^0, \\boldsymbol{\\epsilon}}\\left[\\sum_{t=1}^T w(k_t)\\,\\big\\|\\hat{\\epsilon}_\\theta\\big(x_{\\le t}^{\\mathbf{k}_{\\le t}},\\, \\mathbf{k}_{\\le t},\\, a_{\\le t}\\big)_t - \\epsilon_t\\big\\|_2^2\\right]',
-                      note: 'Causal masking ensures frame t only sees noisy history x_{<=t}^{k_{<=t}} and its noise levels k_{<=t}. Thus the model explicitly learns to forecast robustly from imperfect, partially noisy histories!',
+                      note: 'Causal masking ensures frame t only sees noisy history x_{≤t}^{k_{≤t}} and its noise levels k_{≤t}. That cures exposure bias (train on clean history vs. test on imperfect self-generated frames)!',
                     },
                     {
                       label: 'Flexible inference schedules (Pyramid / Monte-Carlo Tree / Rolling)',
@@ -503,14 +525,24 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Why does <strong>Diffusion Forcing</strong> subsume both autoregressive next-token models and full-sequence
-              diffusion as special cases? Setting <MathFormula tex="\mathbf{k} = (0, \dots, 0, K)" /> recovers standard
-              autoregressive next-frame prediction, while setting <MathFormula tex="\mathbf{k} = (k, \dots, k)" />{' '}
-              recovers standard synchronous video diffusion. Even more powerfully, choosing a{' '}
-              <em>pyramid</em> schedule lets future uncertain frames remain slightly noisy (<MathFormula tex="k > 0" />)
-              so the model does not prematurely commit to a single wrong pixel before downstream evidence resolves.
-            </p>
+            <>
+              <p>
+                Scan the three panels in the SVG above: they differ only in the noise level <MathFormula tex="k" />{' '}
+                attached to each frame! <strong>Panel A (Full-Sequence Diffusion)</strong> forces all frames to share one
+                scalar <MathFormula tex="k=0.6" /> with bidirectional attention—great for quality, awful for streaming
+                latency. <strong>Panel B (Standard Causal AR)</strong> trains only on spotless history{' '}
+                <MathFormula tex="k=0" /> to predict <MathFormula tex="k=1" />, creating <strong>exposure bias</strong>:
+                tiny rollout glitches sit outside the training manifold and snowball into drift.
+              </p>
+              <p>
+                <strong>Panel C (Diffusion Forcing)</strong> gives every frame its own independent noise level{' '}
+                <MathFormula tex="k_t \sim U\{0\dots K\}" /> under a causal mask. Reveal the derivation to see how it
+                unifies both extremes—setting <MathFormula tex="\mathbf{k}=(0,\dots,0,K)" /> recovers AR, while{' '}
+                <MathFormula tex="\mathbf{k}=(k,\dots,k)" /> recovers full diffusion. At test time, the rolling pyramid{' '}
+                <MathFormula tex="[0, 0.3, 0.6, 0.9]" /> emits clean frames while keeping uncertain futures soft until
+                more evidence arrives.
+              </p>
+            </>
           ),
           references: [
             {
@@ -542,9 +574,9 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                       whole video (<MathFormula tex="&gt;30\text{s}" /> latency).
                     </li>
                     <li>
-                      <strong>Asymmetric DMD (Yin et al., 2025):</strong> A causal block-wise student (bidirectional
-                      within chunk, causal across chunks with rolling KV cache) is distilled against a bidirectional
-                      teacher score difference{' '}
+                      <strong>Asymmetric DMD (Yin et al., 2025):</strong> In <em>Distribution Matching Distillation</em>{' '}
+                      (<strong>DMD</strong>), a causal block-wise student (bidirectional within chunk, causal across
+                      chunks with rolling KV cache) matches a slow bidirectional teacher’s score difference{' '}
                       <MathFormula tex="\nabla \log p_{\text{real}} - \nabla \log p_{\text{fake}}" /> down to{' '}
                       <strong>4 denoising steps</strong> (~9–15 fps streaming!).
                     </li>
@@ -557,14 +589,16 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                     <li>
                       <strong>Plücker Ray Conditioning:</strong> Inject per-pixel 6D ray coordinates{' '}
-                      <MathFormula tex="(\mathbf{o} \times \mathbf{d}, \mathbf{d})" /> derived from camera extrinsics{' '}
-                      <MathFormula tex="[R \mid t]" /> into spacetime DiT tokens for exact 6-DoF viewpoint control.
+                      <MathFormula tex="(\mathbf{o} \times \mathbf{d}, \mathbf{d})" /> (camera origin{' '}
+                      <MathFormula tex="\mathbf{o}" />, unit direction <MathFormula tex="\mathbf{d}" />) from
+                      extrinsics <MathFormula tex="[R \mid t]" /> into spacetime DiT tokens for exact{' '}
+                      <strong>6-DoF</strong> (3D translation + 3D rotation) viewpoint control.
                     </li>
                     <li>
                       <strong>Persistent 3DGS / Spatiotemporal Cache:</strong> Lift generated frames into{' '}
-                      <strong>3D Gaussian Splatting</strong> (or 3D point/voxel memory as in <code>GEN3C</code> /{' '}
-                      <code>WonderWorld</code>) and render geometric reprojections as conditioning when returning to
-                      previously visited viewpoints.
+                      <strong>3DGS</strong> (<em>3D Gaussian Splatting</em>: explicit colored 3D ellipsoids rendered by
+                      splatting, or 3D point/voxel memory as in <code>GEN3C</code> / <code>WonderWorld</code>) and
+                      render geometric reprojections when returning to visited viewpoints.
                     </li>
                   </ul>
                 </div>
@@ -580,13 +614,21 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Pairing <strong>CausVid</strong> (fast 4-step causal KV-cached generation) with{' '}
-              <strong>Diffusion Forcing</strong> training and <strong>3DGS / Plücker pose memory</strong> solves three
-              separate bottlenecks at once: latency drops from tens of seconds to ~60–100 ms/frame, rollout drift is
-              suppressed, and turning 360° in a room returns to the <em>same</em> furniture rather than hallucinating a
-              new layout.
-            </p>
+            <>
+              <p>
+                These two cards attack the remaining two production headaches: speed and 3D memory. On the left,{' '}
+                <strong>CausVid</strong> cures the 30-second latency of bidirectional DiTs via{' '}
+                <strong>Asymmetric DMD</strong>—distilling a slow 50-step bidirectional teacher into a 4-step causal
+                student with a rolling KV cache (asymmetric because teacher and student use different attention masks!).
+              </p>
+              <p>
+                On the right, <strong>Plücker rays</strong> encode exact camera origin and direction per pixel so 6-DoF
+                joystick pans stay geometrically faithful, while lifting generated views into a{' '}
+                <strong>3D Gaussian Splatting (3DGS)</strong> or point-cloud cache lets the model re-project rooms it
+                already built instead of hallucinating fresh furniture when you turn 360°. Reveal the callout to note
+                how pinned frame-0 attention sinks keep KV memory bounded over minute-long streams.
+              </p>
+            </>
           ),
           references: [
             {
@@ -644,9 +686,8 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           ),
           notes: (
             <p>
-              With interactive video simulation mechanisms in place, Section 15.2.2 systematically catalogs the failure
-              modes of world-model rollouts and introduces <strong>Vision-Language-Action (VLA)</strong> architectures
-              that translate multimodal understanding into physical robotic control.
+              Ask yourself why frame 5’s tiny artifact spirals out of control: what history noise distribution did the
+              denoiser actually see during training, and which option keeps streaming causality intact?
             </p>
           ),
         },
@@ -683,66 +724,83 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           takeaway:
             'Even strong Fréchet Video Distance (FVD) video simulators break down under compounding exposure drift, finite-window 3D forgetting, non-physical contact/momentum violations, and causal action confusion.',
           visual: (
-            <StateTrace
-              title="Forensic Taxonomy of World-Model Rollout Failures"
-              columns={['Failure Mode', 'Root Mechanism', 'Mitigation / Architectural Fix']}
-              steps={[
-                {
-                  label: '1. Compounding Drift',
-                  status: 'fault',
-                  summary: 'Exposure bias: O(ε) per-step error leaves the clean training manifold and compounds O(T²) or exponentially.',
-                  state: {
-                    symptom: 'Color saturation, texture smear, or freeze after 15–30 frames',
-                    root_cause: 'Train on ground-truth x_{<t} vs. rollout on noisy x̂_{<t}',
-                    fix_1: 'Diffusion Forcing (independent k_t) / History Noise Aug',
-                    fix_2: 'Multi-step rollout loss (V-JEPA 2-AC / Self-Forcing)',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <strong>On-canvas metric glossary:</strong> <strong>FID</strong> (<em>Fréchet Inception Distance</em>)
+                  scores per-frame image realism; <strong>FVD</strong> (<em>Fréchet Video Distance</em>) compares
+                  distributions of short video clips inside a pretrained I3D video-classifier feature space. Both reward
+                  sharp textures while largely missing physical errors, forgotten objects, or ignored actions.
+                </p>
+              </div>
+              <StateTrace
+                title="Forensic Taxonomy of World-Model Rollout Failures"
+                columns={['Failure Mode', 'Root Mechanism', 'Mitigation / Architectural Fix']}
+                steps={[
+                  {
+                    label: '1. Compounding Drift',
+                    status: 'fault',
+                    summary: 'Exposure bias: O(ε) per-step error leaves the clean training manifold and compounds O(T²) or exponentially.',
+                    state: {
+                      symptom: 'Color saturation, texture smear, or freeze after 15–30 frames',
+                      root_cause: 'Train on ground-truth x_{<t} vs. rollout on noisy x̂_{<t}',
+                      fix_1: 'Diffusion Forcing (independent k_t) / History Noise Aug',
+                      fix_2: 'Multi-step rollout loss (V-JEPA 2-AC / Self-Forcing)',
+                    },
                   },
-                },
-                {
-                  label: '2. 3D Permanence Loss',
-                  status: 'fault',
-                  summary: 'Occluded or out-of-FOV objects disappear or mutate once they exit the finite temporal KV window.',
-                  state: {
-                    symptom: 'Camera pans 180° left then right → mug on table vanished',
-                    root_cause: 'Sliding 2D frame window has no persistent 3D world state',
-                    fix_1: 'Plücker camera-ray conditioning + 3DGS / point-cloud cache',
-                    fix_2: 'Long-context spatial memory / explicit scene graph',
+                  {
+                    label: '2. 3D Permanence Loss',
+                    status: 'fault',
+                    summary: 'Occluded or out-of-FOV objects disappear or mutate once they exit the finite temporal KV window.',
+                    state: {
+                      symptom: 'Camera pans 180° left then right → mug on table vanished',
+                      root_cause: 'Sliding 2D frame window has no persistent 3D world state',
+                      fix_1: 'Plücker camera-ray conditioning + 3DGS / point-cloud cache',
+                      fix_2: 'Long-context spatial memory / explicit scene graph',
+                    },
                   },
-                },
-                {
-                  label: '3. Physics Violations',
-                  status: 'fault',
-                  summary: 'Objects pass through walls, float without gravity, or change momentum without impulse conservation.',
-                  state: {
-                    symptom: 'Robot hand clips through cup; ball bounces higher than drop',
-                    root_cause: 'Pixel MSE / flow loss lacks hard contact & conservation priors',
-                    fix_1: 'Physics-aligned post-training / synthetic sim grounding (Cosmos)',
-                    fix_2: 'Latent JEPA energy + real tactile/proprioceptive fusion',
+                  {
+                    label: '3. Physics Violations',
+                    status: 'fault',
+                    summary: 'Objects pass through walls, float without gravity, or change momentum without impulse conservation.',
+                    state: {
+                      symptom: 'Robot hand clips through cup; ball bounces higher than drop',
+                      root_cause: 'Pixel MSE / flow loss lacks hard contact & conservation priors',
+                      fix_1: 'Physics-aligned post-training / synthetic sim grounding (Cosmos)',
+                      fix_2: 'Latent JEPA energy + real tactile/proprioceptive fusion',
+                    },
                   },
-                },
-                {
-                  label: '4. Causal Confusion',
-                  status: 'fault',
-                  summary: 'Model predicts brake lights cause braking or background parallax drives robot motion.',
-                  state: {
-                    symptom: 'Action intervention do(a_t) ignored when visual cues conflict',
-                    root_cause: 'Spurious observational correlation dominates weak action signal',
-                    fix_1: 'Counterfactual action-dropout / CFG on action conditioning',
-                    fix_2: 'Interventional exploration data & proprioceptive bottlenecks',
+                  {
+                    label: '4. Causal Confusion',
+                    status: 'fault',
+                    summary: 'Model predicts brake lights cause braking or background parallax drives robot motion.',
+                    state: {
+                      symptom: 'Action intervention do(a_t) ignored when visual cues conflict',
+                      root_cause: 'Spurious observational correlation dominates weak action signal',
+                      fix_1: 'Counterfactual action-dropout / CFG on action conditioning',
+                      fix_2: 'Interventional exploration data & proprioceptive bottlenecks',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+            </div>
           ),
           notes: (
-            <p>
-              A recurring production mistake is evaluating a world model purely with <strong>FID / FVD</strong> (Fréchet
-              Inception Distance / Fréchet Video Distance) on short 2-second clips. FVD rewards crisp textures while barely
-              penalizing subtle contact interpenetration,
-              forgotten occluded objects, or ignored action inputs. Always pair visual metrics with{' '}
-              <strong>action-following accuracy</strong> (counterfactual L1 under swapped actions),{' '}
-              <strong>multi-view geometric reprojection error</strong>, and closed-loop policy reward correlation.
-            </p>
+            <>
+              <p>
+                Click through all four rows of the forensic trace to map each visible symptom to its exact fix.{' '}
+                <strong>Row 1 (Compounding Drift)</strong> comes from exposure bias and is cured by Diffusion Forcing or
+                multi-step rollout losses. <strong>Row 2 (3D Permanence Loss)</strong> occurs whenever a sliding 2D
+                window forgets an occluded mug—fixed with Plücker rays and a persistent 3DGS cache.
+              </p>
+              <p>
+                <strong>Row 3 (Physics Violations)</strong> reflects pixel losses having no hard contact or momentum
+                constraints, while <strong>Row 4 (Causal Confusion)</strong> happens when spurious cues overpower weak
+                action conditioning. That is why shipping on short-clip <strong>FID/FVD</strong> alone is dangerous:
+                crisp frames hide broken physics and dead action inputs. Always add counterfactual action-swap tests
+                and closed-loop reward checks.
+              </p>
+            </>
           ),
         },
         {
@@ -766,14 +824,16 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                       <code>SigLIP</code> (semantic grounding) patch embeddings projected into <code>Llama-2 7B</code>.
                     </li>
                     <li>
-                      <strong>256-Bin Action Discretization:</strong> Continuous end-effector delta{' '}
-                      <MathFormula tex="\mathbf{a}_t = (\Delta x, \Delta y, \Delta z, \Delta r, \Delta p, \Delta y, g) \in \mathbb{R}^7" />{' '}
-                      is clipped to the <MathFormula tex="[1\%, 99\%]" /> quantile range per DoF and quantized into 256
-                      bins mapped to the 256 least-used LLM token IDs.
+                      <strong>256-Bin Action Discretization:</strong> Continuous 7-DoF end-effector delta{' '}
+                      <MathFormula tex="\mathbf{a}_t = (\Delta x, \Delta y, \Delta z, \Delta\text{roll}, \Delta\text{pitch}, \Delta\text{yaw}, g) \in \mathbb{R}^7" />{' '}
+                      (gripper <MathFormula tex="g" />) is clipped to the <MathFormula tex="[1\%, 99\%]" /> quantile range
+                      per DoF and quantized into 256 bins mapped to the 256 least-used LLM token IDs.
                     </li>
                     <li>
-                      <strong>Training Objective:</strong> Standard autoregressive next-token cross-entropy over the 7
-                      action tokens, co-trained on 970k Open X-Embodiment trajectories!
+                      <strong>Training Objective:</strong> A <strong>VLA</strong> (<em>Vision-Language-Action</em>)
+                      adapts a VLM into a robot policy via standard autoregressive next-token cross-entropy over the 7
+                      action tokens, co-trained on 970k trajectories from the open multi-robot <em>Open X-Embodiment</em>{' '}
+                      dataset!
                     </li>
                   </ul>
                 </div>
@@ -798,19 +858,29 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
               <Fragment index={1}>
                 <Callout kind="invariant" title="Why Co-Training on Web VQA Preserves Generalization">
                   If you fine-tune a VLM exclusively on robot trajectories, catastrophic forgetting erases object
-                  recognition for unseen categories ("pick up the Taylor Swift mug"). Retaining web vision-language data
-                  in the training mixture keeps zero-shot semantic reasoning intact while grounding actions.
+                  recognition for unseen categories ("pick up the Taylor Swift mug"). Retaining web{' '}
+                  <strong>VQA</strong> (<em>Visual Question Answering</em>) data in the training mixture keeps zero-shot
+                  semantic reasoning intact while grounding actions.
                 </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              <code>RT-2</code> and <code>OpenVLA</code> proved that VLM pretraining transfers massive semantic and
-              instruction-following generalization to manipulation. Yet forcing continuous high-frequency motor commands
-              through 7 discrete BPE-style tokens per timestep motivated a cleaner continuous generative solution:{' '}
-              <strong>Flow-Matching Action Chunking (π0)</strong>.
-            </p>
+            <>
+              <p>
+                Walk through the two cards to see both the breakthrough and the ceiling of first-generation{' '}
+                <strong>VLAs</strong>. On the left, <strong>RT-2</strong> and <strong>OpenVLA</strong> treat robot
+                control as plain next-token language modeling: fuse <code>DINOv2</code> geometry and <code>SigLIP</code>{' '}
+                semantics into a 7B LLM, clip each of the 7 continuous motion coordinates to the 1%–99% quantile range,
+                and map them onto 256 unused vocabulary token IDs.
+              </p>
+              <p>
+                On the right lies the catch for agile manipulation: generating 7 tokens sequentially from a 7B LLM caps
+                control at ~3–5 Hz, while discrete cross-entropy treats nearby bins just as harshly as distant ones.
+                Reveal the invariant callout to remember why mixing web VQA data protects open-world object knowledge
+                from catastrophic forgetting—before we upgrade the action head to continuous Flow Matching in π0.
+              </p>
+            </>
           ),
           references: [
             {
@@ -846,10 +916,11 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Predicting a whole horizon <MathFormula tex="\mathbf{A}_t = [\mathbf{a}_t, \dots, \mathbf{a}_{t+49}]" />{' '}
-                      at once (inspired by ACT / Diffusion Policy) enforces temporal smoothness across consecutive motor
-                      commands and amortizes VLM vision encoding over 50 steps. Unlike L2 regression (which averages a
-                      left-hand vs. right-hand grasp into a collision), Flow Matching samples a single coherent mode
-                      along the learned velocity field <MathFormula tex="v_\theta" />.
+                      at once (inspired by <strong>ACT</strong>, <em>Action Chunking with Transformers</em>, and Diffusion
+                      Policy) enforces temporal smoothness across consecutive motor commands (50 Hz = 20 ms/step) and
+                      amortizes VLM encoding over 50 steps. Unlike L2 regression (which averages a left-hand vs.
+                      right-hand grasp into a collision), Flow Matching samples one coherent mode along velocity field{' '}
+                      <MathFormula tex="v_\theta" /> via explicit Euler integration.
                     </p>
                   </div>
                   <div className="panel-box">
@@ -857,10 +928,11 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                       Mixture-of-Experts Block-Wise Attention Mask
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      In <strong>π0</strong>, the PaliGemma VLM (~2.6B) and the Action Expert (~300M) use separate QKV/MLP
-                      weights inside a shared Transformer stack. A 3-block causal mask prevents noisy action chunk
-                      tokens <MathFormula tex="\mathbf{A}_t^\tau" /> from polluting the VLM image-text KV cache—so the
-                      heavy VLM runs <strong>once</strong>, while the lightweight Action Expert runs 10 Euler steps!
+                      In <strong>π0</strong>, <strong>PaliGemma</strong> (SigLIP vision + Gemma 2B language VLM, ~2.6B)
+                      and the Action Expert (~300M) use separate QKV/MLP weights inside a shared Transformer stack. A
+                      3-block causal mask prevents noisy action chunk tokens <MathFormula tex="\mathbf{A}_t^\tau" />{' '}
+                      from polluting the VLM image-text <strong>KV cache</strong> (<em>Key-Value attention cache</em>)—so
+                      the heavy VLM runs <strong>once</strong>, while the lightweight Action Expert runs 10 Euler steps!
                     </p>
                   </div>
                 </div>
@@ -870,12 +942,19 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           notes: (
             <>
               <p>
-                In 2025 extensions (<code>FAST</code> frequency-space DCT action tokenization by Pertsch et al., and{' '}
-                <code>π0-FAST</code> / <code>π0.5</code>), Physical Intelligence showed that combining discrete
-                FAST tokens during pretraining (for fast representation convergence) with continuous Flow Matching in the
-                Action Expert (for smooth 50 Hz execution and open-world generalization) achieves strong performance on
-                complex dexterous tasks such as laundry folding, bussing tables, and mobile manipulation in unseen
-                homes.
+                Trace the three blocks in the <strong>π0</strong> diagram left to right. <strong>Block 1</strong> runs
+                the heavy PaliGemma VLM (SigLIP camera tokens + Gemma 2B language prompt) once per chunk and caches its
+                keys and values. <strong>Block 2</strong> injects robot proprioception{' '}
+                <MathFormula tex="q_t" /> (joint angles and gripper state), cleanly isolated from noisy actions.{' '}
+                <strong>Block 3</strong> is a compact 300M Action Expert that iteratively denoises a 50-step chunk{' '}
+                <MathFormula tex="\mathbf{A}_t^\tau" /> over 10 Euler steps via the flow-matching loss shown in the
+                footer bar.
+              </p>
+              <p>
+                Reveal the two cards below to anchor the dual win: smooth, multimodal 50 Hz chunks plus a cached prefix
+                KV that keeps compute practical on robot GPUs. Later 2025 upgrades (<code>FAST</code> DCT tokenization,{' '}
+                <code>π0-FAST</code>, and <code>π0.5</code>) pair discrete pretraining tokens with continuous flow
+                decoding for strong open-world generalization.
               </p>
             </>
           ),
@@ -918,7 +997,7 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                 },
                 {
                   title: '10-Step Euler Flow Integration',
-                  lines: [9, 12, 13, 14, 15, 16],
+                  lines: [8, 9, 12, 13, 14, 15, 16],
                   tag: 'Flow Matching ODE',
                   explanation:
                     'Starts from Gaussian chunk noise a_0 ~ N(0, I) of shape [B, 50, 7] and integrates dx/dτ = v_θ(a_τ, q_t, τ, prefix_kv) from τ=0 to 1 in 10 fast forward passes of the 300M Action Expert.',
@@ -934,12 +1013,21 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how clean the synergy is between generative video world models and VLAs: a{' '}
-              <strong>world model</strong> predicts future visual observations conditioned on candidate action chunks{' '}
-              <MathFormula tex="\mathbf{A}_t" />, while a <strong>VLA</strong> proposes or executes those action chunks
-              grounded in semantic VLM knowledge.
-            </p>
+            <>
+              <p>
+                Read the two functions in <code>vla_and_df_inference.py</code> as halves of the same real-time control
+                stack. In <code>pi0_action_chunk_sample</code>, line 7 encodes multi-view images and the language prompt
+                once into <code>prefix_kv</code>. Lines 8–16 then sample random noise of shape{' '}
+                <code>[B, 50, 7]</code> and take 10 tiny Euler steps of size <code>dt = 0.1</code>—reusing the frozen
+                prefix cache on every pass so the heavy VLM never re-runs during ODE integration!
+              </p>
+              <p>
+                Right below it, <code>diffusion_forcing_pyramid_step</code> shows the matching streaming world-model
+                interface: instead of a single scalar timestep, <code>timesteps=noise_levels</code> hands the causal DiT
+                a separate noise index per frame along the rolling window <code>[B, T_w, C, H, W]</code>, letting a
+                world model score those proposed 50-step action chunks smoothly.
+              </p>
+            </>
           ),
         },
         {
@@ -984,9 +1072,8 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           ),
           notes: (
             <p>
-              In Section 15.2.3, launch the interactive <strong>WorldModelRolloutLab</strong> to manipulate DreamerV3
-              parameters, JEPA vs. Pixel DiT entropy, Diffusion Forcing schedules, and π0 Euler integration live, then
-              review the staff-level architecture selection and evaluation checklist.
+              Check both requirements at once: the task demands 50 Hz speed <em>and</em> cleanly picking one of two
+              symmetric collar-grasp modes rather than averaging straight between them.
             </p>
           ),
         },
@@ -1021,14 +1108,21 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
             'Explore all four mechanisms hands-on: symlog+KL balancing stabilizes 10^4 returns, V-JEPA 2 ignores stochastic leaf clutter, Diffusion Forcing cuts O(T²) drift, and π0 yields smooth 50 Hz chunks.',
           visual: <WorldModelRolloutLab />,
           notes: (
-            <p>
-              Walk through all 4 presets in order: (1) toggle <code>Symlog Two-Hot</code> and <code>KL Balancing</code>{' '}
-              at <MathFormula tex="10^4" /> return scale; (2) raise stochastic background clutter to <MathFormula tex="90\%" />{' '}
-              to compare <code>Pixel MSE</code> vs. <code>V-JEPA 2</code> vs. <code>3D Causal VAE + DiT</code>; (3){' '}
-              compare <code>Naive AR</code> vs. <code>Diffusion Forcing Pyramid</code> with and without 3D spatial
-              memory; and (4) inspect <code>OpenVLA</code> quantization jitter vs. <code>π0</code> Euler step
-              convergence.
-            </p>
+            <>
+              <p>
+                Take your time playing with all four presets in <code>WorldModelRolloutLab</code>—each one follows a{' '}
+                <em>Predict → Inspect → Trace → Verify</em> rhythm so you can build visceral intuition for the math we
+                just derived.
+              </p>
+              <p>
+                In <strong>Preset 1 (RSSM &amp; Symlog)</strong>, crank return scale to{' '}
+                <MathFormula tex="10^4" /> and flip Symlog OFF to watch critic gradients explode, then toggle KL
+                Balancing OFF to see latent information collapse. In <strong>Preset 2 (V-JEPA 2 vs. DiT)</strong>, push
+                background clutter to 90% and compare latency and nuisance waste. In <strong>Preset 3</strong>, toggle
+                3D Pose Memory OFF past frame 10 and watch object permanence drop. Finally, in <strong>Preset 4</strong>,
+                contrast OpenVLA’s stair-stepped jitter with π0’s smooth curve as Euler steps climb from 1 to 10.
+              </p>
+            </>
           ),
         },
         {
@@ -1042,7 +1136,7 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <MetricChart
-                title="Production World-Model Eval Signal Reliability (Correlation with Real Robot Success)"
+                title="Production World-Model Eval Signal Reliability (Illustrative Correlation with Real Robot Success)"
                 defaultScale="linear"
                 allowScaleToggle={false}
                 items={[
@@ -1051,6 +1145,7 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
                   { label: 'Counterfactual Action Sensitivity (Δa)', sublabel: 'Do swapped actions yield distinct trajectories?', value: 78, displayValue: 'r ≈ 0.78 (strong)', tone: 'accent' },
                   { label: 'Closed-Loop Policy Return Correlation', sublabel: 'Sim eval score vs. real-hardware rollout rank', value: 91, displayValue: 'r ≈ 0.91 (gold standard)', tone: 'ok' },
                 ]}
+                footnote="Illustrative conceptual correlation values (not from a single unified benchmark dataset), reflecting published empirical findings that perceptual metrics (FID/PSNR/FVD) correlate weakly with downstream closed-loop robot control compared to counterfactual action sensitivity and policy ranking correlation."
               />
               <Fragment index={1}>
                 <Callout kind="production" title="Staff Architecture & Forensics Checklist">
@@ -1076,12 +1171,20 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In real-world physical AI deployments (autonomous driving neural simulators like Cosmos-Drive or humanoid
-              sim-to-real evaluation), the true north star metric is <strong>policy ranking correlation</strong>: if
-              Checkpoint A beats Checkpoint B inside your learned world simulator, does A reliably beat B on the physical
-              robot or test track?
-            </p>
+            <>
+              <p>
+                Look at the steep jump across the four bars in the chart above: single-frame <strong>FID/PSNR</strong>{' '}
+                (top, red) and short-clip <strong>FVD</strong> (amber) measure pretty pixels, not causal physics, so they
+                give weak correlation with whether a policy actually succeeds on hardware. By contrast, swapping
+                actions in a <strong>counterfactual sensitivity test</strong> (blue) checks whether your simulator obeys
+                interventions, and <strong>closed-loop policy return correlation</strong> (green) asks the north-star
+                question: if Checkpoint A beats B in simulation, does A also beat B on the physical robot?
+              </p>
+              <p>
+                Reveal the checklist callout as your compact cheat sheet—matching each task (planning, streaming video
+                sim, or agile robotic control) to the exact minimal architecture that solves it without wasted compute.
+              </p>
+            </>
           ),
         },
         {
@@ -1126,10 +1229,8 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           ),
           notes: (
             <p>
-              This concludes Chapter 15. You now connect latent RL world models (<code>V-M-C</code>, <code>DreamerV3</code>),
-              invariant energy predictors (<code>V-JEPA 2</code>), spacetime video simulators (<code>Sora</code>,{' '}
-              <code>Cosmos</code>, <code>Genie</code>, <code>DIAMOND</code>, <code>Diffusion Forcing</code>,{' '}
-              <code>CausVid</code>), and Vision-Language-Action control (<code>OpenVLA</code>, <code>π0</code>).
+              Match each of the three symptoms—(1) 0.4 fps latency, (2) vanishing bowl when looking away, and (3)
+              pink-noise saturation—to its dedicated fix from Topic 15.2 before locking in your final answer.
             </p>
           ),
         },

@@ -202,7 +202,7 @@ const CHOICE_LABELS: Record<PredictionChoice, string> = {
   'not-poset': 'Not a Poset (Cyclic)',
 };
 
-const NODE_W = 120;
+const NODE_W = 128;
 const NODE_H = 42;
 
 export function PosetLatticeHasseLab() {
@@ -222,7 +222,11 @@ export function PosetLatticeHasseLab() {
 
   useGSAP(
     () => {
-      if (reducedMotion || !containerRef.current) return;
+      if (!containerRef.current) return;
+      if (reducedMotion) {
+        gsap.set('.poset-anim-target', { opacity: 1, scale: 1 });
+        return;
+      }
       gsap.fromTo(
         '.poset-anim-target',
         { opacity: 0.58, scale: 0.98 },
@@ -502,8 +506,8 @@ export function PosetLatticeHasseLab() {
                 <line
                   x1={255}
                   y1={179}
-                  x2={356}
-                  y2={220}
+                  x2={358}
+                  y2={206}
                   stroke="var(--warn)"
                   strokeWidth="1.4"
                   strokeDasharray="4 4"
@@ -511,8 +515,8 @@ export function PosetLatticeHasseLab() {
                 <line
                   x1={565}
                   y1={179}
-                  x2={464}
-                  y2={220}
+                  x2={462}
+                  y2={206}
                   stroke="var(--warn)"
                   strokeWidth="1.4"
                   strokeDasharray="4 4"

@@ -187,7 +187,9 @@ const TRANSFUSION_CODE = `def transfusion_forward(tokens, img_latents, t_noise, 
     ).view_as(shift_labels)
     loss_lm = (loss_per_tok * txt_target_mask).sum() / txt_target_mask.sum().clamp_min(1)
 
-    v_pred    = patch_unet_up(h_out[is_image_mask], t_noise)
+    B_sz, N_img = img_latents.shape[:2]
+    h_img     = h_out[is_image_mask].reshape(B_sz, N_img, -1)  # [B, N_img, D]
+    v_pred    = patch_unet_up(h_img, t_noise)                  # [B, N_img, C, H, W]
     loss_diff = mse_loss(v_pred, target_velocity(img_latents, eps))
     return loss_lm + lambda_diff * loss_diff`;
 
@@ -229,6 +231,12 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <OmniModalParadigmsSvg />
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
+                <strong>ViT</strong> = <em>Vision Transformer</em> · <strong>VLM</strong> ={' '}
+                <em>Vision-Language Model</em> · <strong>VQ</strong> = <em>Vector Quantization</em> ·{' '}
+                <strong>DiT</strong> = <em>Diffusion Transformer</em> · <strong>VAR</strong> ={' '}
+                <em>Visual Autoregressive Modeling</em>.
+              </div>
               <Fragment index={1}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
@@ -258,9 +266,18 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                Every modern omni-modal architecture tries to put text, images, and audio in one shared Transformer so
-                every attention layer can fuse modalities early. The design tension is that text is discrete and causal,
-                while visual fields are continuous and spatially 2D.
+                Scan the four panels of the evolution diagram from left to right. In <em>A. Late-Fusion Adapter</em>{' '}
+                (classic LLaVA-style VLMs), a frozen Vision Transformer encodes an image once and hands a short MLP
+                prefix to an LLM—great for captioning, weak at spatial detail, and unable to output pixels natively.
+                Every paradigm to its right brings text and images into the <em>same</em> Transformer trunk for
+                early-fusion attention at every layer.
+              </p>
+              <p>
+                Notice the core tension driving designs B, C, and D: text is discrete and strictly left-to-right, while
+                images are continuous 2D spatial fields. <strong>Chameleon</strong> forces images into discrete 1D VQ
+                tokens; <strong>VAR</strong> restores 2D hierarchy via next-scale prediction; and{' '}
+                <strong>Transfusion / Show-o</strong> keep autoregressive text while letting image blocks denoise
+                bidirectionally. Reveal the cards below to contrast adapter limits against this unified design space.
               </p>
             </>
           ),
@@ -285,8 +302,10 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.8rem', margin: '0.35rem 0 0 0', lineHeight: 1.48 }}>
-                    Images are tokenized into <MathFormula tex="32\times 32 = 1024" /> discrete codebook indices and
-                    interleaved arbitrarily with text using one uniform autoregressive objective.
+                    Images are compressed via <strong>VQ</strong> (<em>Vector Quantization</em>, snapping patch features
+                    to the nearest vector in an 8,192-entry codebook) into <MathFormula tex="32\times 32 = 1024" />{' '}
+                    indices and interleaved with <strong>BPE</strong> (<em>Byte-Pair Encoding</em>) text subwords under
+                    one AR loss.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
@@ -305,10 +324,13 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
               </div>
               <Fragment index={1}>
                 <Callout kind="pitfall" title="Two Hidden Bottlenecks of Pure VQ-AR Unification">
-                  (1) <strong>Optimization stabilization is mandatory:</strong> Chameleon required QK-Norm inside every
-                  attention block plus z-loss on the shared LM head and Swin-style norm reordering at 34B parameters.{' '}
-                  (2) <strong>Quantization + raster cost:</strong> VQGAN compression loses fine high-frequency detail
-                  (faces, small text), and generating one image costs 1,024 sequential AR forward passes.
+                  (1) <strong>Optimization stabilization is mandatory:</strong> Chameleon required QK-Norm (normalizing
+                  Q and K before dot products), <strong>z-loss</strong> (keeping the log-partition{' '}
+                  <MathFormula tex="\log Z" /> near zero), and <strong>Swin-style norm reordering</strong> (moving
+                  LayerNorm after the attention/FFN residual branch, rather than standard Pre-LN, to keep stream scales
+                  balanced) at 34B parameters. (2) <strong>Quantization + raster cost:</strong> VQGAN compression loses
+                  fine high-frequency detail (faces, small text), and generating one image costs 1,024 sequential AR
+                  forward passes.
                 </Callout>
               </Fragment>
             </div>
@@ -316,10 +338,18 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                Meta&apos;s Chameleon report is famous for its candid stability forensics: standard LLaMA-style Pre-LN
-                diverged cleanly around 20% of the way into 34B training due to soft-max logit growth across mismatched
-                modalities. QK-Norm bounds query-key dot products and z-loss anchors the log-partition function{' '}
-                <MathFormula tex="\log Z" /> near zero.
+                Look at the two formulas side by side to see why early-fusion discrete unification is so tricky to scale.
+                On the left, <strong>Chameleon</strong> concatenates 65K BPE text subwords and 8,192 VQ (Vector
+                Quantization) image codebook indices into one giant softmax, letting a single cross-entropy objective
+                model interleaved documents seamlessly.
+              </p>
+              <p>
+                On the right is the scaling cliff Meta discovered at 34B parameters: image patches and text words have
+                dramatically different entropies, so their hidden-state norms fight for dominance inside the shared
+                softmax until attention logits blow up into NaNs roughly 20% through training. Standard Pre-LN cannot
+                stop this logit drift. Reveal the callout to see the three-part remedy—QK-Norm on queries and keys,
+                z-loss anchoring <MathFormula tex="\log Z \approx 0" />, and Swin-style norm reordering—alongside the
+                remaining 1,024-step raster cost.
               </p>
             </>
           ),
@@ -353,8 +383,8 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                   },
                   {
                     label: 'Multi-Scale Residual VQ Decomposition',
-                    tex: 'f = \\sum_{k=1}^{K} \\mathrm{upsample}_{h_k \\times w_k \\to H\\times W}(r_k), \\qquad (h_k, w_k) \\in \\{(1,1),(2,2),\\dots,(16,16)\\}',
-                    note: 'A multi-scale VQ-VAE encodes the feature map f as K discrete residual token maps r_1..r_K from coarse global structure to fine texture.',
+                    tex: 'f = \\sum_{k=1}^{K} \\mathrm{upsample}_{h_k \\times w_k \\to H\\times W}(r_k), \\qquad \\text{e.g. ImageNet-256: } (1,2,3,4,5,6,8,10,13,16)',
+                    note: 'A multi-scale VQ-VAE encodes feature map f into K ≈ 10 discrete residual maps r_1..r_K (coarse global structure → fine texture); dyadic grids (1, 2, 4, …, n) use log₂(n)+1 scales.',
                   },
                   {
                     label: 'Next-Scale Autoregressive Likelihood',
@@ -362,9 +392,9 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                     note: 'Block-causal masking lets all h_k × w_k tokens inside scale map r_k be predicted simultaneously in a single forward pass!',
                   },
                   {
-                    label: 'Complexity Drop & Power-Law Scaling',
-                    tex: '\\text{Uncached AR gen compute: } \\mathcal{O}(n^6) \\to \\mathcal{O}(n^4) \\;\\; (\\text{steps: } n^2 \\to K = \\mathcal{O}(\\log n))',
-                    note: 'VAR exhibits clean Chinchilla-style power-law scaling (R² > 0.99) and surpasses Diffusion Transformers (DiT) in FID and wall-clock speed.',
+                    label: 'Uncached AR Generation Complexity Drop & Power-Law Scaling',
+                    tex: '\\text{Uncached gen compute: } \\sum_{i=1}^{n^2} i^2 = \\mathcal{O}(n^6) \\;\\to\\; \\sum_{k=1}^{K} s_k^4 = \\mathcal{O}(n^4) \\;\\; (\\text{steps: } n^2 \\to K \\approx 10)',
+                    note: 'VAR exhibits clean Chinchilla-style power-law scaling (R² > 0.99, coefficient of determination) and surpasses DiT in FID (Fréchet Inception Distance, lower is better) and wall-clock speed.',
                   },
                 ]}
               />
@@ -380,9 +410,20 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the unifying theme across this chapter: just as BD3-LM groups text into blocks to unlock
-                intra-block parallelism, VAR groups 2D image tokens into resolution scales to unlock intra-scale
-                parallelism, turning 256 sequential raster steps into 10 coarse-to-fine scale steps!
+                Walk through the four derivation steps to see how <strong>VAR</strong> (Visual Autoregressive Modeling)
+                respects 2D spatial structure without losing exact autoregressive likelihoods. In step 1, flattening an{' '}
+                <MathFormula tex="n \times n" /> grid into a 1D raster scan forces artificial top-left-to-bottom-right
+                dependencies and requires <MathFormula tex="n^2" /> serial forward passes.
+              </p>
+              <p>
+                Steps 2 and 3 replace <em>next-token</em> prediction with <em>next-scale</em> residual prediction: the
+                model emits the entire <MathFormula tex="1\times 1" /> summary, then all{' '}
+                <MathFormula tex="2\times 2" /> tokens in parallel, all the way up to <MathFormula tex="16\times 16" />.
+                Look closely at step 4: summing uncached full-attention costs <MathFormula tex="O(i^2)" /> over{' '}
+                <MathFormula tex="n^2" /> raster steps yields <MathFormula tex="O(n^6)" />, whereas VAR&apos;s geometric
+                scale sums drop to <MathFormula tex="O(n^4)" /> across just <MathFormula tex="K \approx 10" />{' '}
+                sequential passes (using the paper&apos;s 10-scale schedule; our interactive lab uses dyadic powers of
+                two for clean comparison).
               </p>
             </>
           ),
@@ -405,6 +446,13 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
             'Transfusion trains one Transformer with cross-entropy AR on text and continuous diffusion/flow loss on VAE image latents using a causal-across-turns, bidirectional-within-image attention mask; Show-o swaps continuous image diffusion for discrete masked diffusion.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                <strong>Shapes &amp; terms:</strong> <code>B</code> batch, <code>L</code> interleaved seq len,{' '}
+                <code>D</code> model dim, <code>V</code> vocab size, <code>N_img</code> patches per image,{' '}
+                <strong>VAE</strong> = <em>Variational Autoencoder</em> continuous latents, <code>eps</code> = Gaussian
+                noise <MathFormula tex="\epsilon \sim \mathcal{N}(0,I)" />, <code>lambda_diff</code> = loss weight (default{' '}
+                <code>5.0</code>) balancing MSE velocity loss against LM cross-entropy.
+              </div>
               <CodeWalkthrough
                 title="Transfusion Dual-Objective Mixed-Modal Forward Pass (Zhou et al., 2024)"
                 filename="transfusion_step.py"
@@ -415,7 +463,7 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                     title: 'Separate lightweight modality interfaces',
                     lines: [2, 3, 4, 5, 6, 7],
                     explanation:
-                      'Discrete text uses a standard token embedding table; noisy continuous VAE latents x_t (perturbed with sampled eps) pass through a small spatial patchify/U-Net down-block so one shared Transformer trunk operates on unified D-dim tokens.',
+                      'Discrete text uses a standard token embedding table; noisy continuous VAE latents x_t (perturbed with sampled eps) pass through a small spatial patchify/U-Net down-block so one shared Transformer trunk operates on unified [B, L, D] tokens.',
                     tag: 'Tokenization',
                   },
                   {
@@ -427,9 +475,9 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                   },
                   {
                     title: 'Joint LM + continuous diffusion/flow loss',
-                    lines: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 27],
+                    lines: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29],
                     explanation:
-                      'Shifted [B, L-1] next-token cross-entropy is masked by ~is_image_mask[:, 1:] so batched interleaved text-image turns train cleanly, while image positions supervise velocity/noise MSE scaled by λ_diff.',
+                      'Shifted [B, L-1] next-token cross-entropy is masked by ~is_image_mask[:, 1:] so batched interleaved text-image turns train cleanly; image hidden states reshape to [B, N_img, D] to supervise velocity MSE scaled by λ_diff = 5.0.',
                     tag: 'Dual Loss',
                   },
                 ]}
@@ -447,10 +495,19 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did Transfusion beat Chameleon on image generation fidelity at matched compute? Because continuous
-                diffusion over VAE latents avoids VQ quantization loss completely, while causal-to-prefix +
-                bidirectional-within-image attention respects both sequential text structure and 2D spatial field
-                coupling.
+                Trace <code>transfusion_forward</code> line by line to see how one Transformer handles two fundamentally
+                different objectives. On lines 2–7, text IDs pass through a standard embedding table while continuous VAE
+                image latents get noised with <code>eps</code> and patchified into the same hidden width <code>D</code>,
+                then interleaved into a unified <code>[B, L, D]</code> sequence.
+              </p>
+              <p>
+                Lines 9–11 apply the signature omni-attention mask: causal across turns so text KV-caches cleanly, and
+                bidirectional inside each image block so denoising sees all spatial neighbors. Notice the shape hygiene
+                on lines 13–23: we shift <code>logits[:, :-1]</code> against <code>tokens[:, 1:]</code> and mask out
+                image target slots with <code>~is_image_mask[:, 1:]</code> so batches with <code>B &gt; 1</code> never
+                misalign. Finally, lines 25–29 reshape the image hidden states back to <code>[B, N_img, D]</code>,
+                predict velocity, and weight the MSE diffusion term by <code>lambda_diff = 5.0</code>. Reveal the callout
+                for <strong>Show-o</strong>&apos;s discrete masked-diffusion variant.
               </p>
             </>
           ),
@@ -510,8 +567,8 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                With omni-modal unification in place, Section 16.2.2 now tackles the final frontier axis: reasoning
-                directly inside continuous latent space and selecting the right frontier architecture in production.
+                Ask two questions simultaneously: which attention rule keeps text turns KV-cacheable, and which rule
+                allows spatial denoising across an entire continuous image block without raster bias?
               </p>
             </>
           ),
@@ -546,18 +603,23 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <DiscreteCotVsLatentRecurrenceSvg />
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
+                <strong>CoT</strong> = <em>Chain-of-Thought</em> · <strong>Coconut</strong> ={' '}
+                <em>Chain of Continuous Thought</em> · <strong>BFS</strong> = <em>Breadth-First Search</em> ·{' '}
+                <strong>ProsQA</strong> = multi-hop graph-planning benchmark.
+              </div>
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                     Coconut Multi-Stage Curriculum (Hao et al., Meta, Dec 2024)
                   </div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
-                    Between special delimiters <code>&lt;bot&gt; ... &lt;eot&gt;</code>, Coconut feeds{' '}
-                    <MathFormula tex="e_{t+1} = h_t \in \mathbb{R}^d" /> directly back into layer 0 instead of decoding
-                    a word. Training progressively replaces discrete CoT steps with <MathFormula tex="c" /> latent
-                    thoughts per stage. On multi-step graph planning (ProsQA), continuous thought acts like{' '}
-                    <strong>breadth-first search</strong>—holding multiple candidate frontier nodes simultaneously
-                    rather than committing greedily to one serialized path!
+                    Between special delimiters <code>&lt;bot&gt; ... &lt;eot&gt;</code> (beginning/end of thought),
+                    Coconut feeds <MathFormula tex="e_{t+1} = h_t \in \mathbb{R}^d" /> directly back into layer 0
+                    instead of decoding a word. Training progressively replaces discrete CoT steps with{' '}
+                    <MathFormula tex="c" /> latent thoughts per stage. On multi-step graph planning (ProsQA), continuous
+                    thought acts like <strong>breadth-first search</strong>—holding multiple candidate frontier nodes
+                    simultaneously rather than committing greedily to one serialized path!
                   </p>
                 </div>
               </Fragment>
@@ -566,10 +628,18 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                From Chapter 12, standard CoT breaks <MathFormula tex="\text{TC}^0" /> by unrolling depth via serial
-                tokens. Yet projecting <MathFormula tex="h_t \in \mathbb{R}^d" /> onto one token ID throws away{' '}
-                <MathFormula tex="d - \log_2 |V|" /> continuous degrees of freedom and forces the model to verbalize
-                intermediate states in English even when geometric/graph state tracking is easier in vector space.
+                Compare the three columns in the diagram side by side—this is the map for the entire rest of the
+                chapter. In Column 1 (<em>Discrete CoT</em>), every reasoning step collapses a rich{' '}
+                <MathFormula tex="d" />-dimensional vector into a single 1-hot token ID via <code>argmax</code>, throwing
+                away <MathFormula tex="d - \log_2 |V|" /> continuous degrees of freedom and paying filler-token KV costs.
+              </p>
+              <p>
+                Column 2 (<strong>Coconut</strong>, <em>Chain of Continuous Thought</em>) skips the vocabulary head
+                between <code>&lt;bot&gt;</code> and <code>&lt;eot&gt;</code>, feeding hidden state{' '}
+                <MathFormula tex="h_t \in \mathbb{R}^d" /> straight back as the next input embedding. Because a vector
+                can superpose multiple candidate paths at once, Coconut executes breadth-first-like exploration on
+                graph tasks like ProsQA. Glance ahead at Column 3 (<strong>Huginn</strong>): instead of adding sequence
+                positions, it loops a shared Transformer core across layer depth.
               </p>
             </>
           ),
@@ -599,26 +669,26 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                   {
                     label: 'Three-Stage Looped Architecture (Prelude → Core^r → Coda)',
                     tex: 'e = P(x), \\qquad s_0 \\sim \\mathcal{N}(0, \\sigma^2 I), \\qquad s_i = R\\big(\\mathrm{Adapter}([s_{i-1},\\, e])\\big) \\;\\; (i = 1 \\dots r), \\qquad y = C(s_r)',
-                    note: 'A 3.5B Huginn model uses ~2 prelude layers, ~4 shared core layers looped r times, and ~2 coda layers: effective depth = 2 + 4r + 2.',
+                    note: 'A 3.5B Huginn model uses ~2 prelude layers (P), ~4 weight-tied core layers (R) looped r times, and ~2 coda layers (C): effective depth = 2 + 4r + 2.',
                   },
                   {
                     label: 'Randomized Training Depth Distribution',
                     tex: 'r \\sim \\text{Poisson-LogNormal}(\\mu \\approx 32) \\quad \\Longrightarrow \\quad \\text{generalizes from } r=1 \\text{ to } r=64+ \\text{ at test time}',
-                    note: 'Sampling random r on every training batch forces R to behave like a convergent iterative refiner rather than memorizing a fixed layer index.',
+                    note: 'Poisson-LogNormal is a heavy-tailed discrete count distribution; sampling random r per batch forces R to act like a convergent iterative refiner rather than memorizing a fixed step index.',
                   },
                   {
-                    label: 'O(1)-Memory k-Step Truncated Backprop',
+                    label: 'O(1)-Memory k-Step Truncated BPTT (Backpropagation Through Time)',
                     tex: '\\nabla_\\theta \\mathcal{L}(C(s_r)) \\approx \\nabla_\\theta \\mathcal{L}\\big(C(R^k(\\mathrm{stop\\_grad}(s_{r-k}),\\, e))\\big), \\quad k \\ll r',
-                    note: 'Only the final k = 8 recurrent iterations store activations for backprop, bounding GPU memory regardless of large r.',
+                    note: 'Only the final k = 8 recurrent iterations retain activations for backprop, bounding GPU training memory regardless of large r.',
                   },
                 ]}
               />
               <Fragment index={1}>
                 <Callout kind="research" title="Huginn-0125 (3.5B, 800B Tokens) Empirical Findings">
-                  On GSM8K, MATH, and coding benchmarks, increasing test-time recurrence <MathFormula tex="r" /> from 1
-                  to 32 smoothly improves accuracy on par with models carrying an order of magnitude more static
-                  parameters—<em>without</em> needing RL or synthetic CoT datasets, and while keeping token sequence length
-                  unchanged!
+                  On GSM8K (grade-school math), MATH (competition math), and coding benchmarks, increasing test-time
+                  recurrence <MathFormula tex="r" /> from 1 to 32 smoothly improves accuracy on par with models carrying
+                  an order of magnitude more static parameters—<em>without</em> needing RL or synthetic CoT datasets, and
+                  while keeping token sequence length unchanged!
                 </Callout>
               </Fragment>
             </div>
@@ -626,10 +696,19 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the clean distinction between Coconut and Huginn: Coconut expands reasoning across{' '}
-                <em>sequence positions</em> (replacing CoT tokens with latent vectors), whereas Huginn expands reasoning
-                across <em>layer depth</em> at every token position without emitting extra positions. The two ideas are
-                orthogonal and composable!
+                Contrast <strong>Huginn</strong> directly with Coconut from the previous slide: Coconut thinks across{' '}
+                <em>extra sequence positions</em> (replacing words with latent vectors), whereas Huginn thinks across{' '}
+                <em>extra layer depth</em> at the exact same token position—so the two ideas are completely orthogonal
+                and composable.
+              </p>
+              <p>
+                Step through the three equations carefully. First, Prelude <MathFormula tex="P" /> encodes the prompt
+                into anchor embedding <MathFormula tex="e" />, the weight-tied 4-layer Core <MathFormula tex="R" />{' '}
+                iterates <MathFormula tex="r" /> times starting from noise <MathFormula tex="s_0" /> while always
+                re-injecting <MathFormula tex="e" />, and Coda <MathFormula tex="C" /> decodes logits. Second, drawing{' '}
+                <MathFormula tex="r" /> randomly from a Poisson-LogNormal distribution prevents the Core from
+                overfitting to one fixed loop count. Third, 8-step truncated BPTT keeps training VRAM constant even at{' '}
+                <MathFormula tex="r = 32" /> or <MathFormula tex="64" />.
               </p>
             </>
           ),
@@ -689,9 +768,19 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                Also watch out for <em>interpretability &amp; safety monitoring</em>: unlike explicit token-space CoT
-                (Chapter 12 &amp; 13), latent reasoning leaves no human-readable scratchpad, so safety classifiers must
-                probe hidden states or require final-answer verification.
+                Whenever you loop the same weights over and over, two failure modes wait just beneath the surface—walk
+                through the left and right panels in order. First, <em>state drift</em>: if the Core sees only{' '}
+                <MathFormula tex="s_{i-1}" /> without re-injecting the original prelude anchor{' '}
+                <MathFormula tex="e = P(x)" />, every pass slightly washes out the prompt signal until representations
+                collapse into a generic sink state around loop 8–12.
+              </p>
+              <p>
+                Second, <em>truncated BPTT horizon bias</em>: differentiating only through the last{' '}
+                <MathFormula tex="k=8" /> loops protects VRAM, so pairing it with randomized{' '}
+                <MathFormula tex="r" /> is essential to ensure early iterations still receive gradient updates across
+                batches. Reveal the KV-cache callout below to note the serving trade-off between sharing only the final
+                state&apos;s KV cache versus storing all <MathFormula tex="r" /> loops—and remember that latent thoughts
+                lack a human-readable CoT trace, requiring hidden-state probes or outcome verifiers for safety.
               </p>
             </>
           ),
@@ -759,10 +848,20 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                In Staff-level architecture reviews, the winning move is recognizing that these axes compose cleanly:
-                nothing stops a 2026 frontier system from pairing an <strong>mHC</strong> residual trunk with{' '}
-                <strong>NSA</strong> sparse attention, <strong>Transfusion</strong> multimodal heads, and{' '}
-                <strong>BD3-LM</strong> block decoding for structured outputs.
+                Read the four arrows in the <code>SequenceDiagram</code> as the four diagnostic questions you should ask
+                before choosing a 2025–2026 backbone in a design review. Arrow 1 asks whether latency, infilling, or
+                global constraints dominate—pointing to masked diffusion / <strong>BD3-LM</strong>. Arrow 2 checks
+                whether 256K–2M+ context squeezes KV memory—pointing to <strong>Hymba/Jamba</strong> +{' '}
+                <strong>Titans</strong> for <MathFormula tex="O(1)" /> compression or <strong>NSA/MoBA</strong> for
+                exact sparse block lookup.
+              </p>
+              <p>
+                Arrow 3 covers native interleaved multimodal synthesis (<strong>Transfusion</strong>,{' '}
+                <strong>Show-o</strong>, or pure-visual <strong>VAR</strong>). Arrow 4 handles VRAM-capped models that
+                need variable test-time reasoning depth (<strong>Huginn</strong> or <strong>Coconut</strong>). Remember
+                that these axes compose cleanly: a single frontier stack can pair an <strong>mHC</strong> residual trunk
+                with <strong>NSA</strong> sparsity, <strong>Transfusion</strong> heads, and <strong>BD3-LM</strong>{' '}
+                block decoding. Check the production pre-flight callout before launching any run past 7B.
               </p>
             </>
           ),
@@ -778,24 +877,30 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           visual: <FrontierArchitectureLab />,
           notes: (
             <>
-              <p>Explore the four presets in the lab:</p>
+              <p>
+                Use this interactive simulator in <strong>Predict → Observe → Explain</strong> order—commit to a
+                prediction on Step 1 before advancing each preset so the visual surprise sticks:
+              </p>
               <ol>
                 <li>
-                  <strong>dLLM &amp; BD3-LM:</strong> Compare <MathFormula tex="B'=1" /> (AR),{' '}
-                  <MathFormula tex="B'=8" /> (BD3-LM), and <MathFormula tex="B'=32, T=1" /> (1-step full dLLM) on KV
-                  reuse vs. product-of-marginals error.
+                  <strong>dLLM &amp; BD3-LM:</strong> Sweep block size <MathFormula tex="B'" /> from <code>1 (AR)</code>{' '}
+                  to <code>8 (BD3-LM)</code> to <code>32 (Full)</code> at <MathFormula tex="T=1" /> to watch KV reuse
+                  drop to 0% while product-of-marginals mismatch risk spikes.
                 </li>
                 <li>
-                  <strong>Titans &amp; mHC:</strong> Trigger a surprise spike at <MathFormula tex="t=4" /> and contrast
-                  unconstrained Hyper-Connections vs. mHC Birkhoff projection over 32 layers.
+                  <strong>Titans &amp; mHC:</strong> Trigger a needle spike at <MathFormula tex="t=4" />, vary forgetting
+                  decay <MathFormula tex="\alpha" />, and toggle between unconstrained Hyper-Connections (exploding
+                  depth-32 gain) and mHC Birkhoff projection (flat near 1.0×).
                 </li>
                 <li>
-                  <strong>VAR &amp; Transfusion:</strong> Inspect how the attention mask shifts from causal 1D raster
-                  to block-causal scales (VAR) to causal-text + bidirectional-image (Transfusion).
+                  <strong>VAR &amp; Transfusion:</strong> Watch the 8×8 attention mask shift from 1D causal raster
+                  (Chameleon) to block-causal dyadic scales (VAR) to causal text plus bidirectional image block
+                  (Transfusion).
                 </li>
                 <li>
-                  <strong>Huginn &amp; Coconut:</strong> Scale recurrence loops <MathFormula tex="r" /> from 1 to 32
-                  and toggle input re-injection to observe state drift vs. constant KV length.
+                  <strong>Huginn &amp; Coconut:</strong> Sweep loops <MathFormula tex="r" /> from 1 to 32 and flip{' '}
+                  <em>Input Re-Injection</em> OFF to watch state drift bend accuracy downward past{' '}
+                  <MathFormula tex="r=8" /> while KV memory stays constant in <MathFormula tex="r" />.
                 </li>
               </ol>
             </>
@@ -842,9 +947,8 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
           notes: (
             <>
               <p>
-                This completes Chapter 16 and the Deep Learning &amp; LLMs curriculum—connecting foundations from
-                Chapters 1–15 directly to the 2025–2026 frontier of non-autoregressive diffusion LLMs, hybrid test-time
-                memory, native omni-modal modeling, and latent recurrent reasoning.
+                Check all three Huginn pillars at once: depth generalization across loop counts{' '}
+                <MathFormula tex="r" />, constant-memory training gradients, and anchoring the state against drift.
               </p>
             </>
           ),

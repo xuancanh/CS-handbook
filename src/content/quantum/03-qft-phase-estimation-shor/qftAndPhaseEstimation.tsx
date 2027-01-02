@@ -828,11 +828,21 @@ export const qftAndPhaseEstimationTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Even with 0 guard qubits, the probability of landing on one of the two closest grid integers is at least{' '}
-              <MathFormula tex="8/\pi^2 \approx 81.1\%" />, and repeating the circuit a constant number of times and
-              taking the median also amplifies success exponentially.
-            </p>
+            <>
+              <p>
+                Even with zero extra guard qubits (<MathFormula tex="t = m" />), the Dirichlet (<MathFormula tex="\text{sinc}^2" />)
+                interference peak guarantees at least <MathFormula tex="8/\pi^2 \approx 81.1\%" /> probability of landing
+                on one of the two integer bins bracketing <MathFormula tex="2^t\varphi" />.
+              </p>
+              <p>
+                When a single high-confidence shot matters (as in Shor’s algorithm or quantum chemistry energy
+                estimation), adding <MathFormula tex="p = \lceil \log_2(2 + 1/(2\epsilon)) \rceil" /> guard qubits
+                suppresses the <MathFormula tex="\text{sinc}^2" /> tails exponentially at only logarithmic circuit cost
+                (<MathFormula tex="p = 6" /> qubits raises confidence to <MathFormula tex="\ge 99\%" /> for{' '}
+                <MathFormula tex="m = 8" /> bits!). Alternatively, teams can run smaller <MathFormula tex="t" /> circuits
+                repeatedly and take the statistical median.
+              </p>
+            </>
           ),
         },
       ],

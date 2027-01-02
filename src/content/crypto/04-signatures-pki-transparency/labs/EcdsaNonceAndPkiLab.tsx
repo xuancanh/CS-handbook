@@ -451,7 +451,7 @@ export function EcdsaNonceAndPkiLab() {
   return (
     <CustomLab
       title="ECDSA Nonce Collapse & Certificate Transparency Merkle Verifier"
-      badge="Step-0 POE Lab"
+      badge="POE Lab (Predict → Observe → Explain)"
       actions={
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
           <button
@@ -572,7 +572,7 @@ export function EcdsaNonceAndPkiLab() {
         {/* ECDSA Mode Stages (Steps 1..3) */}
         {preset.mode === 'ecdsa' && step >= 1 && (
           <div className="lab-grid-2 ecdsa-lab-anim" style={{ alignItems: 'start' }}>
-            <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+            <div className="panel-box" style={{ padding: '0.7rem 0.85rem', minWidth: 0, overflowWrap: 'anywhere' }}>
               <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                 Step 1 · Public Signatures Observed (secp256k1)
               </div>
@@ -596,6 +596,8 @@ export function EcdsaNonceAndPkiLab() {
                 className="panel-box ecdsa-lab-anim"
                 style={{
                   padding: '0.7rem 0.85rem',
+                  minWidth: 0,
+                  overflowWrap: 'anywhere',
                   borderColor: ecdsaData.keyRecoveredExact ? 'var(--danger-border)' : 'var(--ok-border)',
                 }}
               >
@@ -671,7 +673,7 @@ export function EcdsaNonceAndPkiLab() {
         {/* CT Merkle Mode Stages (Steps 1..3) */}
         {preset.mode === 'ct' && step >= 1 && (
           <div className="lab-grid-2 ecdsa-lab-anim" style={{ alignItems: 'start' }}>
-            <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+            <div className="panel-box" style={{ padding: '0.7rem 0.85rem', minWidth: 0, overflowWrap: 'anywhere' }}>
               <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                 Step 1 · Leaf Hash with 0x00 Domain Prefix
               </div>
@@ -689,7 +691,7 @@ export function EcdsaNonceAndPkiLab() {
             </div>
 
             {step >= 2 && (
-              <div className="panel-box ecdsa-lab-anim" style={{ padding: '0.7rem 0.85rem' }}>
+              <div className="panel-box ecdsa-lab-anim" style={{ padding: '0.7rem 0.85rem', minWidth: 0, overflowWrap: 'anywhere' }}>
                 <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                   Step 2 · Interior Node Folding (0x01 Prefix)
                 </div>

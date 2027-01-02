@@ -73,40 +73,40 @@ function ParameterizedScalingSvg() {
 
       {/* Left: XP Brute Force */}
       <rect x="24" y="46" width="386" height="150" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
-      <text x="40" y="68" fontSize="10.5" fontWeight="700" fill="var(--danger)">
+      <text x="40" y="68" fontSize="10.2" fontWeight="700" fill="var(--danger)">
         Unparameterized / XP: O(n^k) Entangles k with n
       </text>
       <rect x="40" y="80" width="354" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="217" y="98" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        C(10^6, 10) ~ 10^{'{60}'} / 10! ~ 2.7 x 10^{'{53}'} subsets
+      <text x="217" y="98" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        C(10^6, 10) ~ 2.7 x 10^{'{53}'} (even k=5: n^5 = 10^{'{30}'})
       </text>
-      <text x="40" y="128" fontSize="8.8" fill="var(--text-secondary)">
-        One-dimensional O(2^n) or even O(n^k) treats k as an exponent on n.
+      <text x="40" y="128" fontSize="8.2" fill="var(--text-secondary)">
+        1D O(2^n) or O(n^k) puts parameter k in the exponent of n.
       </text>
-      <text x="40" y="147" fontSize="8.8" fill="var(--text-secondary)">
-        Even for k = 10 conflicts, checking all 10-tuples exceeds heat death!
+      <text x="40" y="147" fontSize="8.2" fill="var(--text-secondary)">
+        Even for k = 5–10 bugs, checking all k-tuples is hopeless.
       </text>
-      <text x="40" y="172" fontSize="8.1" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Class XP: O(n^{'{f(k)}'}) -&gt; Polynomial per fixed k, unusable at n=10^6
+      <text x="40" y="172" fontSize="7.9" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Class XP: O(n^{'{f(k)}'}) -&gt; Poly per fixed k, unusable at n=10^6
       </text>
 
       {/* Right: FPT */}
       <rect x="430" y="46" width="386" height="150" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="446" y="68" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+      <text x="446" y="68" fontSize="10.2" fontWeight="700" fill="var(--ok)">
         Fixed-Parameter Tractable (FPT): O(f(k) + kn)
       </text>
       <rect x="446" y="80" width="354" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="623" y="98" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        1.2738^{'{10}'} + 10 * 10^6 ~ 11 + 10^7 ops (&lt; 20 ms!)
+      <text x="623" y="98" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        k=5: 2^5 · 10^6 = 32M ops (&lt;100 ms) | k=10: ~10^7 ops!
       </text>
-      <text x="446" y="128" fontSize="8.8" fill="var(--text-secondary)">
-        Isolates combinatorial explosion f(k) strictly away from n^{'{O(1)}'}.
+      <text x="446" y="128" fontSize="8.2" fill="var(--text-secondary)">
+        Isolates exponential blowup f(k) away from n^{'{O(1)}'}.
       </text>
-      <text x="446" y="147" fontSize="8.8" fill="var(--text-secondary)">
-        Kernelization shrinks n = 10^6 down to &lt;= 2k = 20 nodes first!
+      <text x="446" y="147" fontSize="8.2" fill="var(--text-secondary)">
+        Kernelization shrinks n = 10^6 down to &lt;= 2k nodes first.
       </text>
-      <text x="446" y="172" fontSize="8.1" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Class FPT: O(f(k) * n^{'{O(1)}'}) -&gt; Linear/poly scaling in production n
+      <text x="446" y="172" fontSize="7.9" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Class FPT: O(f(k) * n^{'{O(1)}'}) -&gt; Fast linear scaling in n
       </text>
     </svg>
   );
@@ -328,6 +328,35 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
             'Classical NP-hardness measures worst-case complexity solely in total input size n; parameterized complexity isolates the exponential factor strictly inside a small structural or budget parameter k.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--text)', textTransform: 'none', marginBottom: '0.3rem' }}>
+                  First-Time Vocabulary Primer (Plain English — Zero External Lookup)
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.45rem', fontSize: '0.73rem', color: 'var(--text-secondary)' }}>
+                  <div>
+                    <strong style={{ color: 'var(--text)' }}>Parameter k:</strong> a tiny side number describing the answer size or graph simplicity (e.g., at most 5 faulty nodes).
+                  </div>
+                  <div>
+                    <strong style={{ color: 'var(--ok)' }}>FPT:</strong> runtime <MathFormula tex="f(k)\cdot n^{O(1)}" /> — slow growth stays trapped inside <MathFormula tex="k" />, while <MathFormula tex="n" /> stays fast and polynomial.
+                  </div>
+                  <div>
+                    <strong style={{ color: 'var(--danger)' }}>XP:</strong> runtime <MathFormula tex="n^{f(k)}" /> — technically polynomial for fixed <MathFormula tex="k" />, yet hopeless at <MathFormula tex="n=10^6" /> (<MathFormula tex="n^5 = 10^{30}" />!).
+                  </div>
+                  <div>
+                    <strong style={{ color: 'var(--warn)' }}>W[1] / W[2]:</strong> hardness tiers above FPT. Problems here (like <MathFormula tex="k" />-Clique or <MathFormula tex="k" />-Dominating Set) likely cannot separate <MathFormula tex="k" /> from <MathFormula tex="n" />.
+                  </div>
+                  <div>
+                    <strong style={{ color: 'var(--purple)' }}>ETH:</strong> Exponential Time Hypothesis — assumes 3-SAT needs at least <MathFormula tex="2^{\Omega(n)}" /> time, giving tight speed limits for both FPT and W[1].
+                  </div>
+                </div>
+              </div>
               <ParameterizedScalingSvg />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
                 <Fragment index={1} focusMode="highlight">
@@ -338,27 +367,28 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Suppose a CI cluster has <MathFormula tex="n = 6" /> jobs with incompatible edges{' '}
                       <MathFormula tex="\{(1,2),(1,3),(1,4),(2,5),(3,6)\}" /> and we may abort at most{' '}
-                      <MathFormula tex="k = 2" /> jobs (Vertex Cover). Pick any edge <MathFormula tex="(1,2)" />: either
-                      abort node <MathFormula tex="1" /> (leaving <MathFormula tex="(2,5),(3,6)" /> with{' '}
-                      <MathFormula tex="k'=1" /> — fails!) or abort <MathFormula tex="2" />, or observe{' '}
-                      <MathFormula tex="\deg(1) = 3 &gt; k = 2" /> so node <MathFormula tex="1" /> <strong>must</strong>{' '}
-                      be aborted—Wait: if we abort <MathFormula tex="1" />, edges <MathFormula tex="(2,5),(3,6)" /> need
-                      2 more aborts (<MathFormula tex="3 &gt; 2" />), immediately proving <strong>NO</strong> cover of
-                      size <MathFormula tex="k=2" /> exists in 3 steps instead of <MathFormula tex="\binom{6}{2}=15" />!
+                      <MathFormula tex="k = 2" /> jobs (Vertex Cover). Notice node <MathFormula tex="1" /> has{' '}
+                      <MathFormula tex="\deg(1) = 3 &gt; k = 2" />: if we spared node <MathFormula tex="1" />, we would
+                      have to abort all three neighbors <MathFormula tex="\{2,3,4\}" />, blowing the budget! So node{' '}
+                      <MathFormula tex="1" /> <strong>must</strong> be aborted, leaving <MathFormula tex="(2,5)" /> and{' '}
+                      <MathFormula tex="(3,6)" />—two disjoint edges needing <MathFormula tex="2" /> more aborts with
+                      only <MathFormula tex="k' = 1" /> left. We prove <strong>NO</strong> cover exists in 2 steps
+                      instead of checking all <MathFormula tex="\binom{6}{2}=15" /> pairs!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
-                      2. Concrete Scaling at <MathFormula tex="n = 10^6, k = 10" />
+                      2. Why <MathFormula tex="k = 5" /> Changes Everything at <MathFormula tex="n = 10^6" />
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      In production dependency/conflict graphs, <MathFormula tex="n = 10^6" /> rules may only have{' '}
-                      <MathFormula tex="k = 10" /> faulty constraints. Checking all <MathFormula tex="\binom{n}{k}" />{' '}
-                      subsets takes <MathFormula tex="\approx 10^{53}" /> operations (<MathFormula tex="\mathbf{XP}" />{' '}
-                      scaling <MathFormula tex="n^k" />), whereas <MathFormula tex="O(1.2738^k + kn)" /> runs in{' '}
-                      <MathFormula tex="\approx 10^7" /> operations—under 20 ms!
+                      Suppose you must find <MathFormula tex="k = 5" /> bug-covering nodes in a{' '}
+                      <MathFormula tex="1{,}000{,}000" />-node dependency graph. Trying every 5-tuple takes{' '}
+                      <MathFormula tex="n^5 = 10^{30}" /> checks (<strong>XP</strong> — longer than the age of the
+                      universe). A simple <MathFormula tex="2^k \cdot n" /> <strong>FPT</strong> search takes{' '}
+                      <MathFormula tex="32 \times 10^6" /> ops (under 100 ms), and kernelization +{' '}
+                      <MathFormula tex="O(1.2738^k + kn)" /> runs in roughly <MathFormula tex="5 \times 10^6" /> ops!
                     </p>
                   </div>
                 </Fragment>
@@ -368,15 +398,31 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
           notes: (
             <>
               <p>
-                Classical 1-dimensional complexity classifies problems purely by worst-case growth in input length{' '}
-                <MathFormula tex="n" />. Yet real inputs rarely look like worst-case random SAT instances: database
-                queries have tiny treewidth, feature-flag conflicts have small repair budgets <MathFormula tex="k" />,
-                and structured CFGs have treewidth <MathFormula tex="\le 6" />.
+                Suppose you inherit a production microservice graph with a million nodes, and an alert says at most five
+                buggy services explain every failing RPC edge. Classical complexity theory looks only at total size{' '}
+                <MathFormula tex="n = 1{,}000{,}000" />, stamps the problem <em>NP-hard</em>, and warns you to give up on
+                exact answers. Yet our real bottleneck is not the million healthy services—it is the tiny repair budget{' '}
+                <MathFormula tex="k = 5" />.
+              </p>
+              <p>
+                Parameterized complexity splits hardness across two dimensions: total input size <MathFormula tex="n" />{' '}
+                and a small structural parameter <MathFormula tex="k" />. Look at the comparison card above: an{' '}
+                <strong>XP</strong> brute-force algorithm puts <MathFormula tex="k" /> inside the exponent of{' '}
+                <MathFormula tex="n" /> (<MathFormula tex="n^5 = 10^{30}" />), so every new node multiplies the pain. An{' '}
+                <strong>FPT</strong> algorithm quarantines the exponential work inside <MathFormula tex="f(k)" />,
+                leaving <MathFormula tex="2^5 \cdot 10^6 = 32{,}000{,}000" /> operations—under a tenth of a second.
+              </p>
+              <p>
+                Even on our tiny six-node example, a single common-sense deduction eliminates almost the entire search
+                space: node 1 touches three conflicts while our budget is only 2, so node 1 is forced into the answer,
+                immediately exposing two leftover edges that cannot fit in budget 1. Next, we formalize the hierarchy
+                separating solvable FPT problems from harder <MathFormula tex="\mathbf{W[1]}" /> and{' '}
+                <MathFormula tex="\mathbf{W[2]}" /> barriers, and see what ETH tells us about optimal runtimes.
               </p>
               <Callout kind="invariant" title="The Decoupling Principle">
-                An algorithm is practically scalable in <MathFormula tex="n" /> whenever the combinatorial blowup{' '}
-                <MathFormula tex="f(k)" /> is <strong>additively or multiplicatively decoupled</strong> from{' '}
-                <MathFormula tex="n^{O(1)}" />, rather than sitting inside the exponent of <MathFormula tex="n" />!
+                An algorithm scales gracefully in <MathFormula tex="n" /> whenever the combinatorial blowup{' '}
+                <MathFormula tex="f(k)" /> is <strong>decoupled</strong> from <MathFormula tex="n^{O(1)}" />, rather
+                than sitting inside the exponent of <MathFormula tex="n" />.
               </Callout>
             </>
           ),
@@ -467,16 +513,36 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>ETH</strong> (Exponential Time Hypothesis: 3-SAT on <MathFormula tex="n" /> variables
-                cannot be solved in <MathFormula tex="2^{o(n)}" /> time) gives razor-sharp quantitative lower bounds inside
-                both <MathFormula tex="\mathbf{FPT}" /> and <MathFormula tex="\mathbf{W[1]}" />.
+                Now that you have the intuition, let us pin down the exact boundary between problems we can tame and
+                problems that push back. The diagram across the top arranges parameterized complexity classes like
+                nested safety zones. At the far left sits <MathFormula tex="\mathbf{FPT}" /> (also called{' '}
+                <MathFormula tex="\mathbf{W[0]}" />), where the exponential factor <MathFormula tex="f(k)" /> never
+                touches the exponent of <MathFormula tex="n" />. To show a new problem is FPT, we either design an FPT
+                algorithm directly or build an <strong>fpt-reduction</strong>—a transformation that runs in{' '}
+                <MathFormula tex="h(k)\cdot |x|^{O(1)}" /> time and maps parameter <MathFormula tex="k" /> to a new
+                parameter <MathFormula tex="k' \le g(k)" /> that depends <em>only</em> on <MathFormula tex="k" />.
+              </p>
+              <p>
+                Why do <MathFormula tex="k" />-Clique (<MathFormula tex="\mathbf{W[1]}" />) and{' '}
+                <MathFormula tex="k" />-Dominating Set (<MathFormula tex="\mathbf{W[2]}" />) appear to resist every
+                FPT trick? The intuition comes from Boolean circuit depth (called <em>weft</em>): checking a clique
+                needs only one layer of large fan-in gates, whereas checking whether <MathFormula tex="k" /> nodes
+                dominate every vertex adds an extra layer of alternating quantification. Under the widely believed
+                assumption <MathFormula tex="\mathbf{FPT} \neq \mathbf{W[1]}" />, neither class collapses into FPT.
+              </p>
+              <p>
+                The log-scale bar chart makes that gap concrete for <MathFormula tex="n = 100{,}000" /> and{' '}
+                <MathFormula tex="k = 8" />: Vertex Cover finishes in under a million operations, while{' '}
+                <MathFormula tex="k" />-Clique explodes past <MathFormula tex="10^{31}" />. Under the{' '}
+                <strong>Exponential Time Hypothesis (ETH)</strong>, we even know these barriers are tight: no{' '}
+                <MathFormula tex="2^{o(k)}n^{O(1)}" /> algorithm exists for Vertex Cover or <MathFormula tex="k" />-Path,
+                and no <MathFormula tex="f(k)n^{o(k)}" /> algorithm exists for <MathFormula tex="k" />-Clique.
               </p>
               <Callout kind="research" title="Sparsification Lemma + ETH Bridge">
                 By the Impagliazzo–Paturi–Zane Sparsification Lemma, ETH rules out <MathFormula tex="2^{o(n+m)}" />{' '}
-                algorithms for 3-SAT. Reducing 3-SAT to Vertex Cover (<MathFormula tex="k \le n + 2m" />) or{' '}
-                <MathFormula tex="k" />-Path immediately forbids <MathFormula tex="2^{o(k)} n^{O(1)}" /> FPT runtimes,
-                while Chen–Huang–Kanj–Xia (2006) proved <MathFormula tex="k" />-Clique has no{' '}
-                <MathFormula tex="f(k) n^{o(k)}" /> algorithm under ETH!
+                algorithms for 3-SAT. Reducing 3-SAT to Vertex Cover or <MathFormula tex="k" />-Path forbids{' '}
+                <MathFormula tex="2^{o(k)} n^{O(1)}" /> FPT runtimes, while Chen–Huang–Kanj–Xia (2006) proved{' '}
+                <MathFormula tex="k" />-Clique has no <MathFormula tex="f(k) n^{o(k)}" /> algorithm under ETH.
               </Callout>
             </>
           ),
@@ -535,9 +601,10 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
           ),
           notes: (
             <p>
-              With the FPT vs. <MathFormula tex="\mathbf{W[1]}" /> / <MathFormula tex="\mathbf{W[2]}" /> /{' '}
-              <MathFormula tex="\mathbf{XP}" /> map clear, let’s open the FPT algorithmic toolbox in Section 14.1.2:
-              bounded search trees and polynomial kernelization!
+              Before picking an option, translate both tasks into classic graph problems: covering every failing edge
+              with at most <MathFormula tex="k" /> nodes versus finding <MathFormula tex="k" /> nodes that are all
+              mutually connected. Ask yourself whether the runtime puts <MathFormula tex="k" /> inside a standalone
+              factor or inside the exponent of <MathFormula tex="n = 200{,}000" />.
             </p>
           ),
         },
@@ -575,6 +642,25 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
             'Branching on a vertex of degree >= 3 either picks u (k-1) or all neighbors N(u) (k - deg(u) <= k-3), dropping the search tree from 2^k to 1.4656^k and—with measure-and-conquer—to O(1.2738^k + kn).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Primer — Bounded Search Tree:</strong> Imagine a
+                decision tree where every branch strictly shrinks our remaining budget <MathFormula tex="k" /> by at
+                least <MathFormula tex="1" />. Because the tree depth cannot exceed <MathFormula tex="k" />, its total
+                leaves stay bounded purely by <MathFormula tex="k" />—never <MathFormula tex="n" />! For Vertex Cover,
+                every uncovered edge <MathFormula tex="(u,v)" /> forces either <MathFormula tex="u" /> or{' '}
+                <MathFormula tex="v" />, giving at most <MathFormula tex="2^k" /> leaves (at <MathFormula tex="k=3" />:
+                naive <MathFormula tex="2^3 = 8" /> leaves vs. high-degree <MathFormula tex="1.4656^3 \approx 3.15" />{' '}
+                vs. <MathFormula tex="1.2738^3 \approx 2.07" />!).
+              </div>
               <CodeWalkthrough
                 title="Degree-Aware Bounded Search Tree for k-Vertex Cover"
                 filename="vc_bounded_search.py"
@@ -643,12 +729,35 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the multiplicative-to-additive jump: running a <MathFormula tex="O(kn)" /> preprocessing kernel first
-              means the exponential search <MathFormula tex="1.2738^k" /> executes on a graph of size{' '}
-              <MathFormula tex="O(k)" />, turning <MathFormula tex="O(1.2738^k \cdot n)" /> into{' '}
-              <MathFormula tex="O(1.2738^k + kn)" />!
-            </p>
+            <>
+              <p>
+                A <strong>bounded search tree</strong> is the simplest way to turn a brute-force guess into an FPT
+                algorithm. Instead of asking &ldquo;which <MathFormula tex="k" /> of the <MathFormula tex="n" />{' '}
+                vertices should we pick?&rdquo;—which creates <MathFormula tex="\binom{n}{k}" /> choices—we pick any
+                single uncovered edge <MathFormula tex="(u, v)" /> and realize our cover <em>must</em> include either{' '}
+                <MathFormula tex="u" /> or <MathFormula tex="v" />. Each choice drops our remaining budget from{' '}
+                <MathFormula tex="k" /> to <MathFormula tex="k-1" />, so the recursion tree has depth at most{' '}
+                <MathFormula tex="k" /> and at most <MathFormula tex="2^k" /> leaves regardless of how huge{' '}
+                <MathFormula tex="n" /> is.
+              </p>
+              <p>
+                Now walk through the Python code above to see how one small structural insight slashes{' '}
+                <MathFormula tex="2^k" /> dramatically. First, whenever every remaining node has degree at most 2, the
+                graph is just a collection of disjoint paths and cycles, which we solve exactly in linear time without
+                branching at all. So whenever we do branch, the maximum-degree vertex <MathFormula tex="u" /> has at
+                least three neighbors. Branch A includes <MathFormula tex="u" /> (budget drops by 1), while Branch B
+                skips <MathFormula tex="u" />—forcing <em>every single neighbor</em> of <MathFormula tex="u" /> into the
+                cover and dropping budget by at least 3!
+              </p>
+              <p>
+                That asymmetry turns the recurrence from <MathFormula tex="2T(k-1)" /> into{' '}
+                <MathFormula tex="T(k-1) + T(k-3)" />, whose characteristic root drops from 2 down to{' '}
+                <MathFormula tex="1.4656" />. Careful folding rules and a measure-and-conquer potential tighten it
+                further to <MathFormula tex="1.2738^k" />. Even better, pairing this search with a preprocessing step
+                (next slide) decouples the exponential term from <MathFormula tex="n" /> entirely, turning{' '}
+                <MathFormula tex="O(1.2738^k \cdot n)" /> into <MathFormula tex="O(1.2738^k + kn)" />.
+              </p>
+            </>
           ),
           references: [
             {
@@ -670,6 +779,25 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
             'A decidable problem is FPT iff it has a kernel; Buss rules yield a k^2+k Vertex Cover kernel, Crown / Nemhauser–Trotter shrink it to 2k, and the Erdős–Rado Sunflower Lemma kernels d-Hitting Set to O(d! k^d).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Primer — Kernelization &amp; Buss Rule:</strong>{' '}
+                <strong>Kernelization</strong> means <em>safe, polynomial-time preprocessing</em>: peel away forced
+                decisions and useless noise until the leftover graph (the <strong>kernel</strong>) has size at most{' '}
+                <MathFormula tex="g(k)" />—completely independent of <MathFormula tex="n" />! For example, under{' '}
+                <strong>Buss’s rule</strong>, if our budget is <MathFormula tex="k = 3" /> and node <MathFormula tex="u" />{' '}
+                has degree <MathFormula tex="5 &gt; 3" />, skipping <MathFormula tex="u" /> forces all 5 neighbors into
+                the cover (impossible!). So we safely pick <MathFormula tex="u" />, delete it, and shrink budget to{' '}
+                <MathFormula tex="k' = 2" />.
+              </div>
               <CrownKernelSvg />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
                 <Fragment index={1} focusMode="highlight">
@@ -745,11 +873,34 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note that Crown Decomposition is purely combinatorial (found via a single maximum bipartite matching + König
-              augmentation in <MathFormula tex="O(m\sqrt{n})" />), while Nemhauser–Trotter LP rounding gives the exact same{' '}
-              <MathFormula tex="2k" /> vertex bound using max-flow on the bipartite duplication graph!
-            </p>
+            <>
+              <p>
+                Search trees become exponentially faster when you shrink the graph first—a technique called{' '}
+                <strong>kernelization</strong>. Think of it as provably safe data reduction: in polynomial time, you
+                apply exact simplification rules that preserve the YES/NO answer until the entire graph shrinks down to
+                a tiny &ldquo;kernel&rdquo; whose size depends purely on <MathFormula tex="k" />. On a million-node
+                graph with <MathFormula tex="k = 10" />, kernelization throws away 99.998% of the input before your
+                branching solver ever runs.
+              </p>
+              <p>
+                Start with <strong>Buss’s rule</strong> in the trace table above. If a vertex has degree strictly larger
+                than <MathFormula tex="k" />, you simply cannot afford to skip it, because covering its edges would take
+                more than <MathFormula tex="k" /> neighbors. After picking all such high-degree vertices and deleting
+                isolated nodes, every surviving vertex covers at most <MathFormula tex="k" /> edges—so if more than{' '}
+                <MathFormula tex="k^2" /> edges remain, you can immediately return NO!
+              </p>
+              <p>
+                The <strong>Crown Decomposition</strong> diagram shrinks that quadratic{' '}
+                <MathFormula tex="O(k^2)" /> bound all the way down to a linear <MathFormula tex="2k" /> vertices. When
+                an independent set <MathFormula tex="I" /> connects exclusively to a head <MathFormula tex="H" /> and a
+                matching saturates every vertex of <MathFormula tex="H" />, picking <MathFormula tex="H" /> is always
+                optimal: it uses the minimum possible <MathFormula tex="|H|" /> vertices needed for the matching while
+                covering every edge touching <MathFormula tex="I \cup H" />. Nemhauser–Trotter half-integral LP rounding
+                achieves the same <MathFormula tex="2k" /> bound, while the Erdős–Rado Sunflower Lemma extends safe
+                shrinking to <MathFormula tex="d" />-Hitting Set. Next, we ask the natural follow-up: does every FPT
+                problem have a polynomial kernel?
+              </p>
+            </>
           ),
         },
         {
@@ -823,11 +974,30 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note that <MathFormula tex="\mathbf{NP} \subseteq \mathbf{coNP/poly}" /> and{' '}
-              <MathFormula tex="\mathbf{coNP} \subseteq \mathbf{NP/poly}" /> are equivalent by taking complements; both
-              collapse the Polynomial Hierarchy (covered in Chapter 15) to <MathFormula tex="\Sigma_3^p" />.
-            </p>
+            <>
+              <p>
+                Earlier we saw a classic theorem: every decidable FPT problem admits <em>some</em> kernel of size{' '}
+                <MathFormula tex="g(k)" />. That tempts engineers into assuming every FPT problem can be preprocessed
+                down to a small <MathFormula tex="k^2" /> or <MathFormula tex="k^3" /> core. This slide shows why that
+                wish fails dramatically for problems like <MathFormula tex="k" />-Path and Longest Cycle.
+              </p>
+              <p>
+                Walk through the three-step derivation on the left. Take <MathFormula tex="t" /> completely independent{' '}
+                <MathFormula tex="k" />-Path graphs and glue them side by side as one big disconnected graph. That huge
+                graph contains a simple <MathFormula tex="k" />-path <em>if and only if</em> at least one of the{' '}
+                <MathFormula tex="t" /> pieces does—yet the parameter <MathFormula tex="k" /> never grows with{' '}
+                <MathFormula tex="t" />! This trick is called an <strong>OR-cross-composition</strong>.
+              </p>
+              <p>
+                Now imagine someone handed you a magical preprocessor that shrunk that giant disjoint union down to{' '}
+                <MathFormula tex="k^c" /> bytes. By choosing <MathFormula tex="t = n^{c+1}" />, your preprocessor would
+                losslessly compress thousands of independent NP-hard questions into a single tiny summary—implying{' '}
+                <MathFormula tex="\mathbf{coNP} \subseteq \mathbf{NP/poly}" /> and collapsing the Polynomial Hierarchy
+                to <MathFormula tex="\Sigma_3^p" />. Since theorists consider that collapse wildly unlikely, we must
+                accept that FPT problems like <MathFormula tex="k" />-Path need clever <em>solving</em> techniques
+                instead of polynomial kernels. Section 14.1.3 introduces the two strongest ones.
+              </p>
+            </>
           ),
           references: [
             {
@@ -884,8 +1054,9 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
           ),
           notes: (
             <p>
-              Next in Section 14.1.3, we look at the two premier FPT techniques that solve problems even when no polynomial
-              kernel exists: <strong>Color Coding</strong> and <strong>Iterative Compression</strong>!
+              Compare how the two problems behave when you combine multiple independent instances side by side. One of
+              them lets you safely force high-degree hubs and peel off crown structures; the other keeps parameter{' '}
+              <MathFormula tex="k" /> unchanged even across a disjoint union of thousands of copies.
             </p>
           ),
         },
@@ -921,6 +1092,26 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
             'Randomly k-coloring V makes a fixed k-path rainbow w.p. >= e^{-k}; subset DP over 2^k color masks finds rainbow k-paths in O(2^k m), yielding O((2e)^k m) randomized or derandomized via k-perfect hash families.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Primer — Color Coding:</strong> Checking that a
+                path never revisits a vertex is hard because there are <MathFormula tex="2^n" /> possible visited sets.
+                Instead, randomly paint every vertex with one of <MathFormula tex="k" /> colors and look only for a{' '}
+                <em>rainbow</em> path (all <MathFormula tex="k" /> colors distinct—guaranteeing distinct vertices!). Any
+                fixed <MathFormula tex="k" />-path turns rainbow with probability{' '}
+                <MathFormula tex="k!/k^k \approx e^{-k}" />. Example at <MathFormula tex="k = 4" />:{' '}
+                <MathFormula tex="4!/4^4 = 24/256 \approx 9.4\%" /> (safely above{' '}
+                <MathFormula tex="e^{-4} \approx 1.8\%" />), so repeating <MathFormula tex="\approx 55" /> fast DP runs
+                catches it with high probability!
+              </div>
               <CodeWalkthrough
                 title="Alon–Yuster–Zwick Color Coding for Simple k-Path"
                 filename="color_coding_kpath.py"
@@ -986,11 +1177,31 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Color coding generalizes to detecting any bounded-treewidth subgraph of size <MathFormula tex="k" /> in{' '}
-              <MathFormula tex="2^{O(k)} n^{O(1)}" /> time—for example finding topological motifs in biological
-              protein-interaction networks or trace-cycle patterns in microservice telemetry!
-            </p>
+            <>
+              <p>
+                Finding a <em>simple</em> path of length <MathFormula tex="k" />—one that never revisits a vertex—looks
+                stubbornly hard at first because standard dynamic programming must remember the exact subset of visited
+                vertices, exploding to <MathFormula tex="2^n" /> states. Alon, Yuster, and Zwick’s{' '}
+                <strong>color coding</strong> solves this with a wonderfully playful trick: throw away vertex identities
+                and randomly assign each node one of just <MathFormula tex="k" /> colors.
+              </p>
+              <p>
+                Now look at the DP loop in the code listing. We ask a much smaller question: can we reach vertex{' '}
+                <MathFormula tex="v" /> using a path whose colors match bitmask <code>mask</code>? Because we refuse to
+                step onto a color already present in <code>mask</code>, every colorful path is <em>automatically</em>{' '}
+                simple—two different vertices can share a color, so we might miss a valid path, but we can never produce
+                a false positive. And because the bitmask tracks only <MathFormula tex="k" /> colors instead of{' '}
+                <MathFormula tex="n" /> vertices, each trial runs in <MathFormula tex="O(2^k \cdot m)" /> time.
+              </p>
+              <p>
+                How many random colorings must we try? For any true simple <MathFormula tex="k" />-path, all{' '}
+                <MathFormula tex="k" /> nodes receive distinct colors with probability{' '}
+                <MathFormula tex="k!/k^k &gt; e^{-k}" /> (for instance, <MathFormula tex="24/256 \approx 9.4\%" /> when{' '}
+                <MathFormula tex="k=4" />). Repeating roughly <MathFormula tex="e^k \ln(1/\delta)" /> trials drives the
+                miss chance below any tiny <MathFormula tex="\delta" />, and replacing randomness with an{' '}
+                <MathFormula tex="(n,k)" />-perfect hash family makes the algorithm 100% deterministic.
+              </p>
+            </>
           ),
           references: [
             {
@@ -1011,79 +1222,121 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
           takeaway:
             'Reed–Smith–Vetta Iterative Compression adds vertices one by one, maintaining a valid size-(k+1) solution S\' and testing all 2^{k+1} partitions of S\' into (keep in S, discard into G\\S) to compress S\' down to <= k.',
           visual: (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
-              <Fragment index={1} focusMode="highlight">
-                <StateTrace
-                  title="Iterative Compression Loop (Odd Cycle Transversal / FVS)"
-                  columns={['Phase', 'Invariant Maintained', 'Cost']}
-                  steps={[
-                    {
-                      label: '1. Grow Prefix G_i',
-                      summary: 'Order V = {v_1, ..., v_n}. Given size-<=k solution S_{i-1} for G_{i-1}, set S\' = S_{i-1} U {v_i}.',
-                      status: 'normal',
-                      state: {
-                        'Current Graph': 'G_i = G[{v_1, ..., v_i}]',
-                        'Candidate S\'': '|S\'| <= k + 1 (trivially valid for G_i!)',
-                        Goal: 'Compress S\' to size <= k (else G_i — hence G — is NO!)',
-                      },
-                    },
-                    {
-                      label: '2. Guess X = S\' ∩ S',
-                      summary: 'Branch over all 2^{k+1} subsets X of S\' kept in the true solution S; commit X and forbid Y = S\' \\ X.',
-                      status: 'normal',
-                      state: {
-                        'Kept X': 'Delete X from G_i, reduce budget k\' = k - |X|',
-                        'Forbidden Y': 'Y = S\' \\ X MUST stay in G_i \\ S (bipartite / acyclic!)',
-                        'Disjoint Subproblem': 'Find size-<=k\' solution S_new disjoint from Y!',
-                      },
-                    },
-                    {
-                      label: '3. Solve Disjoint OCT',
-                      summary: 'Because G_i \\ (X U Y) = G_i \\ S\' is ALREADY bipartite (say A U B), 2-color Y and solve min s-t Cut!',
-                      status: 'ok',
-                      state: {
-                        'G_i \\ S\'': 'Known bipartite (A, B) with S\' already deleted!',
-                        '2-Color Y': '3^{|Y|} valid 2-colorings of Y? Actually 2^{|Y|} -> min s-t cut!',
-                        'Total Runtime': 'O(3^k * m * n) across n prefixes (Reed–Smith–Vetta 2004)!',
-                      },
-                    },
-                  ]}
-                />
-              </Fragment>
-              <Fragment index={2} focusMode="highlight">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
-                  <Derivation
-                    title="Why Total Guessing + Colorings Sums to 3^k"
-                    revealAllByDefault={false}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Plain-English Primer — Iterative Compression:</strong> Suppose
+                you want a solution of size <MathFormula tex="\le k" /> (e.g., deleting <MathFormula tex="k" /> nodes to
+                make a graph bipartite). Instead of solving the whole graph cold, add vertices one by one! At step{' '}
+                <MathFormula tex="i" />, take yesterday’s size-<MathFormula tex="k" /> answer and toss in the new vertex{' '}
+                <MathFormula tex="v_i" />. Now you hold a valid <em>almost-good</em> answer{' '}
+                <MathFormula tex="S'" /> of size <MathFormula tex="k+1" />, and only ask: &ldquo;can I compress{' '}
+                <MathFormula tex="S'" /> back down to size <MathFormula tex="k" />?&rdquo;
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <StateTrace
+                    title="Iterative Compression Loop (Odd Cycle Transversal / FVS)"
+                    columns={['Phase', 'Invariant Maintained', 'Cost']}
                     steps={[
                       {
-                        label: 'Three-Way Partition of S\'',
-                        tex: '\\text{Each } v \\in S\' \\text{ is either: (1) in } X \\subseteq S,\\; (2) \\text{ in } Y_A,\\; \\text{or (3) in } Y_B',
-                        note: 'For Odd Cycle Transversal (deleting <= k vertices to make G bipartite), every vertex v in S\' either enters X (deleted) or stays in the remaining bipartite graph on side A or side B!',
+                        label: '1. Grow Prefix G_i',
+                        summary: 'Order V = {v_1, ..., v_n}. Given size-<=k solution S_{i-1} for G_{i-1}, set S\' = S_{i-1} U {v_i}.',
+                        status: 'normal',
+                        state: {
+                          'Current Graph': 'G_i = G[{v_1, ..., v_i}]',
+                          'Candidate S\'': '|S\'| <= k + 1 (trivially valid for G_i!)',
+                          Goal: 'Compress S\' to size <= k (else G_i — hence G — is NO!)',
+                        },
                       },
                       {
-                        label: 'Exact Min s-t Cut Subproblem',
-                        tex: '\\sum_{j=0}^{k+1} \\binom{k+1}{j} 2^{k+1-j} = (1 + 2)^{k+1} = 3^{k+1} \\text{ max-flows}',
-                        note: 'Once Y = Y_A U Y_B is fixed, vertices in A/B adjacent to wrong colors of Y have forced flips—reducing the entire remaining OCT decision to ONE polynomial-time s-t Min-Cut!',
+                        label: '2. Guess X = S\' ∩ S',
+                        summary: 'Branch over all 2^{k+1} subsets X of S\' kept in the true solution S; commit X and forbid Y = S\' \\ X.',
+                        status: 'normal',
+                        state: {
+                          'Kept X': 'Delete X from G_i, reduce budget k\' = k - |X|',
+                          'Forbidden Y': 'Y = S\' \\ X MUST stay in G_i \\ S (bipartite / acyclic!)',
+                          'Disjoint Subproblem': 'Find size-<=k\' solution S_new disjoint from Y!',
+                        },
+                      },
+                      {
+                        label: '3. Solve Disjoint OCT',
+                        summary: 'Because G_i \\ (X U Y) = G_i \\ S\' is ALREADY bipartite (say A U B), 2-color Y and solve min s-t Cut!',
+                        status: 'ok',
+                        state: {
+                          'G_i \\ S\'': 'Known bipartite (A, B) with S\' already deleted!',
+                          '2-Color Y': '2^{|Y|} valid 2-colorings (Y_A, Y_B) -> single s-t min-cut!',
+                          'Total Runtime': 'O(3^k * m * n) across n prefixes (Reed–Smith–Vetta 2004)!',
+                        },
                       },
                     ]}
                   />
-                  <Callout kind="invariant" title="Monotone Hereditary Safety">
-                    Why can we abort immediately if <em>any</em> prefix <MathFormula tex="G_i" /> fails to compress{' '}
-                    <MathFormula tex="S'" /> to size <MathFormula tex="\le k" />? Because deleting vertices never creates
-                    odd cycles or cycles: any size-<MathFormula tex="\le k" /> OCT/FVS of <MathFormula tex="G" /> restricts
-                    to a valid size-<MathFormula tex="\le k" /> solution on every subgraph <MathFormula tex="G_i" />!
-                  </Callout>
-                </div>
-              </Fragment>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+                    <Derivation
+                      title="Why Total Guessing + Colorings Sums to 3^k"
+                      revealAllByDefault={false}
+                      steps={[
+                        {
+                          label: 'Three-Way Partition of S\'',
+                          tex: '\\text{Each } v \\in S\' \\text{ is either: (1) in } X \\subseteq S,\\; (2) \\text{ in } Y_A,\\; \\text{or (3) in } Y_B',
+                          note: 'For Odd Cycle Transversal (deleting <= k vertices to make G bipartite), every vertex v in S\' either enters X (deleted) or stays in the remaining bipartite graph on side A or side B!',
+                        },
+                        {
+                          label: 'Exact Min s-t Cut Subproblem',
+                          tex: '\\sum_{j=0}^{k+1} \\binom{k+1}{j} 2^{k+1-j} = (1 + 2)^{k+1} = 3^{k+1} \\text{ max-flows}',
+                          note: 'Once Y = Y_A U Y_B is fixed, vertices in A/B adjacent to wrong colors of Y have forced flips—reducing the entire remaining OCT decision to ONE polynomial-time s-t Min-Cut!',
+                        },
+                      ]}
+                    />
+                    <Callout kind="invariant" title="Monotone Hereditary Safety">
+                      Why can we abort immediately if <em>any</em> prefix <MathFormula tex="G_i" /> fails to compress{' '}
+                      <MathFormula tex="S'" /> to size <MathFormula tex="\le k" />? Because deleting vertices never creates
+                      odd cycles or cycles: any size-<MathFormula tex="\le k" /> OCT/FVS of <MathFormula tex="G" /> restricts
+                      to a valid size-<MathFormula tex="\le k" /> solution on every subgraph <MathFormula tex="G_i" />!
+                    </Callout>
+                  </div>
+                </Fragment>
+              </div>
             </div>
           ),
           notes: (
-            <p>
-              Iterative Compression resolved the long-standing open question of whether Odd Cycle Transversal (Graph
-              Bipartization) is in <MathFormula tex="\mathbf{FPT}" /> (Reed, Smith, &amp; Vetta, 2004), and yields
-              dramatically faster deterministic <MathFormula tex="3.619^k n^{O(1)}" /> algorithms for Feedback Vertex Set!
-            </p>
+            <>
+              <p>
+                <strong>Iterative compression</strong> flips a hard optimization problem into a much friendlier one:
+                instead of searching for a solution of size <MathFormula tex="k" /> from scratch, we assume someone
+                already handed us a slightly oversized valid solution <MathFormula tex="S'" /> of size{' '}
+                <MathFormula tex="k+1" />. Where do we get <MathFormula tex="S'" />? By adding graph vertices one at a
+                time! Whenever the previous prefix <MathFormula tex="G_{i-1}" /> has a solution of size{' '}
+                <MathFormula tex="k" />, tossing in the new vertex <MathFormula tex="v_i" /> trivially gives a valid
+                solution of size <MathFormula tex="k+1" /> for <MathFormula tex="G_i" />.
+              </p>
+              <p>
+                Walk through the three phases on the left for Odd Cycle Transversal (deleting at most{' '}
+                <MathFormula tex="k" /> vertices to make the graph 2-colorable). Because <MathFormula tex="S'" /> has
+                only <MathFormula tex="k+1" /> vertices, we can afford to try every possible fate for each node in{' '}
+                <MathFormula tex="S'" />: delete it into our new solution <MathFormula tex="X" />, keep it on bipartite
+                side <MathFormula tex="Y_A" />, or keep it on side <MathFormula tex="Y_B" />. That gives{' '}
+                <MathFormula tex="3^{k+1}" /> guesses total.
+              </p>
+              <p>
+                The payoff is astonishing: once <MathFormula tex="S'" /> is removed, the rest of the graph{' '}
+                <MathFormula tex="G_i \setminus S'" /> is <em>already</em> bipartite! Checking whether we can reconcile
+                its existing 2-coloring with our fixed sides <MathFormula tex="Y_A, Y_B" /> by deleting at most{' '}
+                <MathFormula tex="k - |X|" /> extra nodes turns out to be a single polynomial-time{' '}
+                <MathFormula tex="s" />-<MathFormula tex="t" /> minimum cut. If any prefix fails to compress, the whole
+                graph is immediately a NO-instance because removing vertices cannot destroy a needed deletion.
+              </p>
+            </>
           ),
           references: [
             {
@@ -1134,10 +1387,10 @@ export const fptTheoryKernelsAndTechniquesTopic: Topic = {
           ),
           notes: (
             <p>
-              Topic 14.1 covered parameterization by solution size <MathFormula tex="k" />. Next, Topic 14.2 explores
-              structural parameterization via <strong>Treewidth</strong>, Courcelle’s Theorem,{' '}
-              <strong>Combinatorial Games (Sprague–Grundy)</strong>, 2024–2026 SOTA solvers &amp; DB joins, and our
-              interactive lab!
+              Separate the two mechanisms cleanly in your head: one relies on random color labels shrinking a bitmask
+              from <MathFormula tex="n" /> down to <MathFormula tex="k" />, while the other builds a slightly oversized
+              solution of size <MathFormula tex="k+1" /> and enumerates how each node of <MathFormula tex="S'" /> maps
+              into the final answer.
             </p>
           ),
         },

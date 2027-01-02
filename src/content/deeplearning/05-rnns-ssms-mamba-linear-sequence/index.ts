@@ -9,7 +9,7 @@ export const dlModule05RnnsSsmsMamba: Module = {
   subtitle:
     'Vanilla RNNs & BPTT eigenvalue instability, LSTM/GRU additive Constant-Error Carousels & xLSTM, Seq2Seq information bottleneck & Bahdanau/Luong additive/multiplicative attention, HiPPO optimal polynomial projection, S4/S4D diagonalized LTI state spaces, Mamba/Mamba-2 Structured State Space Duality (SSD) selective discretization (Δ, B, C), RWKV, Gated DeltaNet / Test-Time Training (TTT) hybrid recurrent models, and SsmMambaRecurrenceLab.',
   prerequisites:
-    'DL Chapters 2–3 (Backprop through DAGs & Eigenvalues) and Linear Algebra Chapter 5 (Complex Diagonalization & Matrix Exponentials, with a self-contained warmup in Section 5.2.1).',
+    'DL Chapters 2–3 (Backprop through DAGs & Eigenvalues). Complex diagonalization and matrix exponentials are introduced from scratch inside Section 5.2.1.',
   status: 'ready',
   topics: [rnnsBpttGatingAndAttentionTopic, ssmsHippoMambaAndLinearSequenceTopic],
 };

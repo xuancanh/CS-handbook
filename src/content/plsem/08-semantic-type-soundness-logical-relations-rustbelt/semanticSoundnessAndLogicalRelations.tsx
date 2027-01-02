@@ -49,7 +49,7 @@ function SyntacticVsSemanticSvg() {
       <line x1="170" y1="86" x2="216" y2="86" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#sem-arr-warn)" />
 
       <rect x="222" y="64" width="162" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
-      <text x="303" y="83" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="303" y="83" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         unsafe &#123; *ptr = x &#125;
       </text>
       <text x="303" y="99" textAnchor="middle" fontSize="8.0" fill="var(--text-secondary)">
@@ -251,9 +251,26 @@ export const semanticSoundnessAndLogicalRelationsTopic: Topic = {
           tag: 'Concept · Soundness Gap',
           fragments: 2,
           takeaway:
-            'Syntactic Progress & Preservation can only prove closed, purely safe languages sound; whenever safe abstractions encapsulate `unsafe` raw pointers or atomics, we need Semantic Type Soundness.',
+            'Syntactic Progress & Preservation can only prove closed, purely safe languages sound; whenever safe abstractions encapsulate unsafe raw pointers or atomics, we need Semantic Type Soundness.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Start Here · Vocabulary Primer (Open-World Type Safety)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
+                  In Chapter 4, <MathFormula tex="\Gamma \vdash e : \tau" /> (syntactic typing) checked every line of a
+                  program using fixed AST rules. Real systems call <strong>unsafe</strong> code (raw pointers bypassing
+                  borrow checks) and <strong>FFI</strong> (Foreign Function Interface calls to C/asm), plus primitives
+                  like <code>RefCell&lt;T&gt;</code> that enforce borrowing at runtime instead of compile time.{' '}
+                  <strong>Semantic typing</strong> (<MathFormula tex="\models e : \tau" />) defines a{' '}
+                  <strong>behavioral contract</strong> <MathFormula tex="\llbracket \tau \rrbracket" />: an unsafe
+                  library is sound if its observable behavior obeys that contract for every safe caller!
+                </p>
+              </div>
               <SyntacticVsSemanticSvg />
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
@@ -293,12 +310,22 @@ export const semanticSoundnessAndLogicalRelationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of syntactic vs. semantic typing like a compiler front-end vs. an ABI specification. A syntactic
-                type rule is just a <em>conservatively decidable proof strategy</em> that implies the semantic contract.
-                Safe Rust code uses the borrow checker to automatically emit a semantic soundness proof;{' '}
-                <code>unsafe</code> Rust opts out of the syntactic proof generator so an engineer (or Iris/RustBelt) can
-                supply a bespoke semantic proof instead!
+                Walk left-to-right across the diagram above to see why real languages outgrow syntactic soundness proofs:
               </p>
+              <ol>
+                <li>
+                  <strong>Left (Syntactic Proof, ⊢):</strong> Every subexpression—including library internals—must match
+                  a syntactic typing rule. As soon as safe client code calls <code>unsafe &#123; *ptr = x &#125;</code>{' '}
+                  or a C FFI function, there is no syntactic rule for that AST node, so Progress &amp; Preservation stops.
+                </li>
+                <li>
+                  <strong>Right (Semantic Proof, ⊨):</strong> Instead of checking AST syntax globally, we assign each
+                  type a behavioral contract <MathFormula tex="\llbracket \tau \rrbracket" />. Safe Rust uses the borrow
+                  checker to auto-generate a proof of <MathFormula tex="\models \text{client} : \tau" />, while{' '}
+                  <code>unsafe</code> Rust (and Iris/RustBelt) proves <MathFormula tex="\models \text{lib} : \tau_{\text{lib}}" />{' '}
+                  manually—and both proofs compose seamlessly!
+                </li>
+              </ol>
             </>
           ),
           terms: ['Syntactic Type Soundness', 'Semantic Type Soundness', 'Semantic Typing Judgment (⊨)'],
@@ -581,8 +608,15 @@ impl<T> MyRefCell<T> {
               <p>
                 Notice how <strong>Landin’s Knot</strong> lets you build arbitrary non-terminating recursion{' '}
                 <em>without</em> any <code>rec</code> keyword or <code>fix</code> combinator, using only mutable heap
-                references! That proves why Tait’s original normalization proof cannot work directly once a language has
-                higher-order mutable references.
+                references! Trace the circularity: to prove that heap cell <code>ℓ</code> stores a safe function{' '}
+                <code>() → ()</code>, we need the body <code>(!r)()</code> to be safe—which dereferences <code>ℓ</code>{' '}
+                again!
+              </p>
+              <p>
+                That proves why Tait’s original normalization proof (structural induction on type size alone) cannot
+                work directly once a language has recursive types (<MathFormula tex="\mu\alpha.\,\tau" />) or
+                higher-order mutable references. The next slide breaks the cycle with a decreasing step counter{' '}
+                <MathFormula tex="k \in \mathbb{N}" />.
               </p>
             </>
           ),
@@ -631,12 +665,18 @@ impl<T> MyRefCell<T> {
           notes: (
             <>
               <p>
-                Notice the beauty of the <strong>lexicographic induction order</strong> <code>(k, size(τ))</code>: at
-                arrow types <MathFormula tex="\tau_1 \to \tau_2" />, <MathFormula tex="k" /> stays the same (or drops on
+                Walk through the step-index stratification diagram above from top (<MathFormula tex="k = 3" />) down to
+                bottom (<MathFormula tex="k = 0" />). Think of <MathFormula tex="k" /> as a fuel budget of execution
+                steps remaining: at <MathFormula tex="k = 0" />, the program has zero steps left to crash, so{' '}
+                <MathFormula tex="\mathcal{V}_0\llbracket\tau\rrbracket" /> holds trivially for every value.
+              </p>
+              <p>
+                That unlocks a clean <strong>lexicographic induction order</strong> <code>(k, size(τ))</code>: at arrow
+                types <MathFormula tex="\tau_1 \to \tau_2" />, <MathFormula tex="k" /> stays the same (or drops on
                 application) while <MathFormula tex="\text{size}(\tau)" /> shrinks; at recursive types{' '}
                 <MathFormula tex="\mu\alpha.\,\tau" /> and mutable heap references <MathFormula tex="\text{Ref}\langle\tau\rangle" />,{' '}
-                <MathFormula tex="\text{size}(\tau)" /> may grow, yet <MathFormula tex="k" /> strictly drops to{' '}
-                <MathFormula tex="k - 1" /> via <MathFormula tex="\triangleright" />!
+                <MathFormula tex="k" /> strictly drops to <MathFormula tex="k - 1" /> via the later modality{' '}
+                <MathFormula tex="\triangleright" />—making the definition strictly well-founded!
               </p>
             </>
           ),
@@ -928,6 +968,15 @@ struct RingQueue {
           ),
           notes: (
             <>
+              <p>
+                Walk through the three code blocks above alongside the binary coupling invariant{' '}
+                <MathFormula tex="R(A, B)" />: <code>SafeQueue</code> stores elements contiguously at index{' '}
+                <code>0..len</code>, while <code>RingQueue</code> wraps around a raw{' '}
+                <code>*mut MaybeUninit&lt;i32&gt;</code> buffer starting at <code>head</code>. As long as every public
+                method preserves <code>R(A, B)</code>—meaning <code>A.items[i] == B.buf[(B.head + i) % B.cap]</code>{' '}
+                for all live indices <code>i</code>—and keeps <code>buf</code> private, no safe caller can tell the two
+                implementations apart.
+              </p>
               <p>
                 Notice how Binary Logical Relations unify compiler optimization correctness (Chapter 3’s Alive2
                 refinement!), API refactoring safety, and <code>unsafe</code> library encapsulation under one formal

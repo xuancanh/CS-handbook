@@ -62,7 +62,7 @@ const CACHE_PRESETS: Record<CachePresetId, CachePreset> = {
     fetchedBytes: 512,
     truth: '8',
     stepSummaries: [
-      'Predict: Each Particle is 32 B (8 floats: x,y,z,vx,vy,vz,mass,flags), so 2 particles share each 64 B cache line. How many 64 B lines must L1D fetch to read x for 16 particles?',
+      'Predict: Each Particle is 32 B (8 floats: x,y,z,vx,vy,vz,mass,flags), so 2 particles share each 64 B cache line. How many 64 B lines must the Level-1 Data Cache (L1D) fetch to read x for 16 particles?',
       'Trace: Reading p[0].x pulls CL 0 (64 B), which wastes 56 B on unread fields; reading p[2].x pulls CL 1, and so on across all 8 cache lines (512 B transferred).',
       'Explain: 8 cache lines fetched (512 B) for 64 B of x data = 12.5% cache-line efficiency. Vectorizing x requires gather instructions or shuffling.',
     ],
@@ -431,7 +431,7 @@ export function CacheLineAndBitsetLab() {
               <text x="814" y="27" textAnchor="end" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                 {showTrace
                   ? `Fetched: ${cachePreset.fetchedLines}/8 lines (${cachePreset.fetchedBytes} B) · Useful: ${cachePreset.usefulBytes} B`
-                  : 'Step 0: Predict how many 64 B lines L1D fetches'}
+                  : 'Step 0: Predict how many 64 B lines the L1D cache fetches'}
               </text>
 
               {Array.from({ length: 8 }, (_, cl) => {
@@ -621,8 +621,8 @@ export function CacheLineAndBitsetLab() {
               />
               <text x="26" y="28" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 {showTrace
-                  ? 'Exact Container Size Comparison (2-byte Array, 8,192-byte Bitmap, 2+4r Run)'
-                  : 'Step 0: Predict which container minimizes memory for this 65,536-value chunk'}
+                  ? 'Exact Container Size Comparison (2-byte Array, 8,192-byte Bitmap, 2 + 4r Run)'
+                  : 'Step 0: Predict which Roaring container minimizes memory for this 65,536-value chunk'}
               </text>
 
               {[

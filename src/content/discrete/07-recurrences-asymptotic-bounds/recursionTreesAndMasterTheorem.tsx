@@ -9,6 +9,115 @@ import {
 } from '@/primitives';
 import { RecurrenceTreeMasterLab } from './labs/RecurrenceTreeMasterLab';
 
+function ConcreteRecursionTreeSvg() {
+  const levels = [
+    { lbl: 'Lvl 0', y: 58, nodes: [{ x: 252, txt: '8' }], sum: '1 × 8 = 8', tone: 'accent' as const },
+    { lbl: 'Lvl 1', y: 108, nodes: [{ x: 162, txt: '4' }, { x: 342, txt: '4' }], sum: '2 × 4 = 8', tone: 'teal' as const },
+    { lbl: 'Lvl 2', y: 158, nodes: [{ x: 117, txt: '2' }, { x: 207, txt: '2' }, { x: 297, txt: '2' }, { x: 387, txt: '2' }], sum: '4 × 2 = 8', tone: 'purple' as const },
+    { lbl: 'Lvl 3', y: 208, nodes: [{ x: 94, txt: '1' }, { x: 140, txt: '1' }, { x: 184, txt: '1' }, { x: 230, txt: '1' }, { x: 274, txt: '1' }, { x: 320, txt: '1' }, { x: 364, txt: '1' }, { x: 410, txt: '1' }], sum: '8 × 1 = 8', tone: 'ok' as const },
+  ];
+
+  const edges = [
+    [252, 70, 162, 96], [252, 70, 342, 96],
+    [162, 120, 117, 146], [162, 120, 207, 146],
+    [342, 120, 297, 146], [342, 120, 387, 146],
+    [117, 170, 94, 196], [117, 170, 140, 196],
+    [207, 170, 184, 196], [207, 170, 230, 196],
+    [297, 170, 274, 196], [297, 170, 320, 196],
+    [387, 170, 364, 196], [387, 170, 410, 196],
+  ];
+
+  const legend = [
+    { sym: 'Level i', desc: 'Call depth (root = 0, leaves = log_b n)' },
+    { sym: 'a = 2', desc: 'Branching factor: child calls per node' },
+    { sym: 'b = 2', desc: 'Shrink factor: input drops n → n / b' },
+    { sym: 'f(n/bⁱ)', desc: 'Work done inside ONE node at level i' },
+    { sym: 'n^(log_b a)', desc: 'Watershed = leaf count (here 8¹ = 8)' },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 820 252"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Concrete recursion tree trace for T(n) = 2T(n/2) + n with T(1) = 1 at n = 8, showing four levels summing to 8, 8, 8, and 8 for a total of 32, alongside a plain-English glossary of a, b, level i, f(n/b^i), and watershed n^(log_b a)"
+    >
+      {/* Left: Concrete n = 8 tree */}
+      <rect x="12" y="10" width="510" height="232" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="28" y="32" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        Concrete Trace: T(n) = 2T(n/2) + n,  T(1) = 1  at  n = 8
+      </text>
+
+      {levels.map((lv) => (
+        <g key={lv.lbl}>
+          <line x1="60" y1={lv.y} x2="432" y2={lv.y} stroke="var(--border)" strokeDasharray="3 3" />
+          <text x="24" y={lv.y + 3.5} fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            {lv.lbl}
+          </text>
+          <text x="508" y={lv.y + 3.5} textAnchor="end" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill={`var(--${lv.tone})`}>
+            {lv.sum}
+          </text>
+        </g>
+      ))}
+
+      {edges.map(([x1, y1, x2, y2], idx) => (
+        <line key={idx} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--border-strong)" strokeWidth="1.4" />
+      ))}
+
+      {levels.map((lv) =>
+        lv.nodes.map((nd, idx) => {
+          const w = lv.lbl === 'Lvl 3' ? 30 : 36;
+          return (
+            <g key={`${lv.lbl}-${idx}`}>
+              <rect
+                x={nd.x - w / 2}
+                y={lv.y - 12}
+                width={w}
+                height="24"
+                rx="6"
+                fill={`var(--${lv.tone}-soft)`}
+                stroke={`var(--${lv.tone})`}
+                strokeWidth="1.4"
+              />
+              <text x={nd.x} y={lv.y + 3.5} textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+                {nd.txt}
+              </text>
+            </g>
+          );
+        })
+      )}
+
+      <text x="267" y="232" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Total T(8) = 8 + 8 + 8 + 8 = 32 = 8·(log₂ 8 + 1)
+      </text>
+
+      {/* Right: Plain-English Variable Legend */}
+      <rect x="536" y="10" width="272" height="232" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="552" y="32" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        Variable Primer (Plain English)
+      </text>
+      <text x="552" y="48" fontSize="9.1" fill="var(--text-muted)">
+        Template: T(n) = a·T(n/b) + f(n)
+      </text>
+
+      {legend.map((item, idx) => {
+        const y = 60 + idx * 34;
+        return (
+          <g key={item.sym}>
+            <rect x="548" y={y} width="248" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x="560" y={y + 12.5} fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+              {item.sym}
+            </text>
+            <text x="560" y={y + 23.5} fontSize="8.9" fill="var(--text-secondary)">
+              {item.desc}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function RecursionTreeAnatomySvg() {
   return (
     <svg
@@ -138,18 +247,18 @@ function MasterTheoremCasesSvg() {
       cond: 'f(n) = O(n^(log_b a − ε))',
       detail: 'for some constant ε > 0',
       result: 'T(n) = Θ(n^(log_b a))',
-      example: 'Karatsuba: 3T(n/2) + n ⇒ Θ(n^1.585)',
-      example2: 'Strassen: 7T(n/2) + n² ⇒ Θ(n^2.807)',
+      example: 'Karatsuba: 3T(n/2)+n ⇒ Θ(n^1.585)',
+      example2: 'Strassen: 7T(n/2)+n² ⇒ Θ(n^2.807)',
       tone: 'purple',
       x: 12,
     },
     {
       badge: 'Case 2 · Watershed Tie',
       cond: 'f(n) = Θ(n^(log_b a) · logᵏ n)',
-      detail: 'standard k ≥ 0 (CLRS extension)',
+      detail: 'standard polylog k ≥ 0',
       result: 'T(n) = Θ(n^(log_b a) · log^(k+1) n)',
-      example: 'Merge Sort (k=0): 2T(n/2)+n ⇒ Θ(n log n)',
-      example2: 'k=1: 2T(n/2) + n log n ⇒ Θ(n log² n)',
+      example: 'Merge Sort (k=0): Θ(n log n)',
+      example2: 'k=1: 2T(n/2)+n log n ⇒ Θ(n log² n)',
       tone: 'accent',
       x: 282,
     },
@@ -158,8 +267,8 @@ function MasterTheoremCasesSvg() {
       cond: 'f(n) = Ω(n^(log_b a + ε))',
       detail: 'AND a·f(n/b) ≤ c·f(n), c < 1',
       result: 'T(n) = Θ(f(n))',
-      example: 'Root-heavy: 2T(n/4) + n ⇒ Θ(n)',
-      example2: 'Binary Search? No — Case 2 (k=0)!',
+      example: 'Root-heavy: 2T(n/4)+n ⇒ Θ(n)',
+      example2: 'Binary Search? Case 2 (k = 0)!',
       tone: 'ok',
       x: 552,
     },
@@ -196,7 +305,7 @@ function MasterTheoremCasesSvg() {
             x={col.x + 128}
             y="38"
             textAnchor="middle"
-            fontSize="10.2"
+            fontSize="9.8"
             fontWeight="700"
             fontFamily="var(--font-mono)"
             fill={`var(--${col.tone})`}
@@ -204,22 +313,22 @@ function MasterTheoremCasesSvg() {
             {col.badge}
           </text>
 
-          <text x={col.x + 128} y="68" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x={col.x + 128} y="68" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {col.cond}
           </text>
-          <text x={col.x + 128} y="85" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+          <text x={col.x + 128} y="85" textAnchor="middle" fontSize="9.0" fill="var(--text-muted)">
             {col.detail}
           </text>
 
-          <rect x={col.x + 14} y="98" width="228" height="32" rx="6" fill="var(--bg-subtle)" stroke={`var(--${col.tone})`} strokeWidth="1.2" />
-          <text x={col.x + 128} y="118" textAnchor="middle" fontSize="10.5" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
+          <rect x={col.x + 12} y="98" width="232" height="32" rx="6" fill="var(--bg-subtle)" stroke={`var(--${col.tone})`} strokeWidth="1.2" />
+          <text x={col.x + 128} y="118" textAnchor="middle" fontSize="9.2" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
             {col.result}
           </text>
 
-          <text x={col.x + 128} y="152" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+          <text x={col.x + 128} y="152" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             {col.example}
           </text>
-          <text x={col.x + 128} y="172" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+          <text x={col.x + 128} y="172" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
             {col.example2}
           </text>
         </g>
@@ -229,93 +338,114 @@ function MasterTheoremCasesSvg() {
 }
 
 function AkraBazziDiagramSvg() {
+  const vars = [
+    { sym: 'aᵢ > 0', desc: 'Count of calls in branch i' },
+    { sym: '0 < bᵢ < 1', desc: 'Input shrink fraction (e.g. 1/3, 2/3)' },
+    { sym: 'hᵢ(x)', desc: 'Rounding tweak, e.g. ⌊x/3⌋ − x/3' },
+    { sym: 'g(u)', desc: 'Combine work at size u (same as f(u))' },
+    { sym: 'p', desc: 'Unique exponent solving Σ aᵢ bᵢᵖ = 1' },
+  ];
+
   return (
     <svg
-      viewBox="0 0 820 220"
+      viewBox="0 0 820 250"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
-      aria-label="Asymmetric recursion tree for T(n) = T(n/3) + T(2n/3) + n paired with Akra-Bazzi critical exponent p and continuous integral"
+      aria-label="Asymmetric recursion tree for T(n) = T(n/3) + T(2n/3) + n paired with Akra-Bazzi variable definitions, critical exponent p, and continuous integral"
     >
       {/* Left: Skewed tree */}
-      <rect x="12" y="10" width="416" height="200" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="26" y="31" fontSize="11" fontWeight="700" fill="var(--warn)">
-        A. Unequal Splits Skew Tree Depth: T(n/3) + T(2n/3) + n
+      <rect x="12" y="10" width="388" height="230" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="26" y="31" fontSize="10.6" fontWeight="700" fill="var(--warn)">
+        A. Unequal Splits: T(n) = T(n/3) + T(2n/3) + n
       </text>
 
       {/* Edges */}
-      <line x1="216" y1="68" x2="120" y2="96" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <line x1="216" y1="68" x2="312" y2="96" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <line x1="120" y1="120" x2="72" y2="146" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <line x1="120" y1="120" x2="168" y2="146" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <line x1="312" y1="120" x2="264" y2="146" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <line x1="312" y1="120" x2="360" y2="146" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <line x1="360" y1="170" x2="386" y2="186" stroke="var(--warn)" strokeWidth="1.5" strokeDasharray="3 3" />
+      <line x1="206" y1="68" x2="114" y2="98" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="206" y1="68" x2="298" y2="98" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="114" y1="122" x2="68" y2="152" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="114" y1="122" x2="160" y2="152" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="298" y1="122" x2="252" y2="152" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="298" y1="122" x2="344" y2="152" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="344" y1="176" x2="372" y2="194" stroke="var(--warn)" strokeWidth="1.5" strokeDasharray="3 3" />
 
       {/* Root */}
-      <rect x="192" y="44" width="48" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="216" y="60" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="182" y="44" width="48" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="206" y="60" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         n
       </text>
 
       {/* Level 1 */}
-      <rect x="96" y="96" width="48" height="24" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="120" y="112" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="88" y="98" width="52" height="24" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="114" y="114" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         n/3
       </text>
-      <rect x="288" y="96" width="48" height="24" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="312" y="112" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="270" y="98" width="56" height="24" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="298" y="114" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         2n/3
       </text>
 
       {/* Level 2 */}
       {[
-        { x: 72, lbl: 'n/9' },
-        { x: 168, lbl: '2n/9' },
-        { x: 264, lbl: '2n/9' },
-        { x: 360, lbl: '4n/9' },
+        { x: 68, lbl: 'n/9' },
+        { x: 160, lbl: '2n/9' },
+        { x: 252, lbl: '2n/9' },
+        { x: 344, lbl: '4n/9' },
       ].map((nd) => (
         <g key={`${nd.x}-${nd.lbl}`}>
-          <rect x={nd.x - 24} y="146" width="48" height="24" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
-          <text x={nd.x} y="162" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          <rect x={nd.x - 26} y="152" width="52" height="24" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+          <text x={nd.x} y="168" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {nd.lbl}
           </text>
         </g>
       ))}
 
-      <text x="218" y="198" textAnchor="middle" fontSize="9.4" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Shortest depth: log₃ n   ···   Longest depth: log₁.₅ n
+      <text x="206" y="206" textAnchor="middle" fontSize="9.2" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Shortest depth: log₃ n  ·  Longest: log₁.₅ n
+      </text>
+      <text x="206" y="224" textAnchor="middle" fontSize="9.0" fontWeight="700" fill="var(--accent)">
+        Every intact level sums to exactly n
       </text>
 
-      {/* Right: Akra-Bazzi Steps */}
-      <rect x="442" y="10" width="366" height="200" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="458" y="31" fontSize="11" fontWeight="700" fill="var(--accent)">
-        B. Akra–Bazzi Critical Exponent &amp; Integral
+      {/* Right: Akra-Bazzi Formula + Symbol Key */}
+      <rect x="414" y="10" width="394" height="230" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="430" y="31" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        B. Formula, Variable Key &amp; Worked Example
       </text>
 
-      <rect x="456" y="44" width="338" height="58" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="468" y="63" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
-        1. Solve Critical Exponent p:
+      <rect x="428" y="42" width="366" height="50" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="442" y="59" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        1. Solve p:  Σᵢ aᵢ · bᵢᵖ = 1
       </text>
-      <text x="468" y="81" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Σᵢ aᵢ · bᵢᵖ = 1   (here (1/3)ᵖ + (2/3)ᵖ = 1 ⇒ p = 1)
+      <text x="442" y="75" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        Here: 1·(1/3)ᵖ + 1·(2/3)ᵖ = 1  ⇒  p = 1
       </text>
-      <text x="468" y="95" fontSize="8.8" fill="var(--text-muted)">
-        Specializes to a·(1/b)ᵖ = 1 ⇒ p = log_b a for equal splits
+      <text x="442" y="87" fontSize="8.4" fill="var(--text-muted)">
+        Equal splits: a·(1/b)ᵖ = 1 ⇒ p = log_b a
       </text>
 
-      <rect x="456" y="112" width="338" height="84" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.3" />
-      <text x="468" y="131" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        2. Evaluate Continuous Level Integral:
+      <rect x="428" y="98" width="366" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.3" />
+      <text x="442" y="115" fontSize="9.3" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
+        2. T(n) = Θ(nᵖ · (1 + ∫₁ⁿ [g(u)/u^(p+1)] du))
       </text>
-      <text x="468" y="151" fontSize="10.6" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
-        T(n) = Θ( nᵖ · (1 + ∫₁ⁿ [f(u) / u^(p+1)] du) )
+      <text x="442" y="133" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--accent)">
+        g(u)=u, p=1: n·(1 + ∫₁ⁿ 1/u du) = Θ(n log n)
       </text>
-      <text x="468" y="170" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        For f(n)=n, p=1: n·(1 + ∫₁ⁿ u/u² du) = Θ(n log n)
-      </text>
-      <text x="468" y="186" fontSize="8.8" fill="var(--text-muted)">
-        Also tolerates perturbations |hᵢ(n)| = O(n / log² n)
-      </text>
+
+      {/* Inline Variable Key */}
+      <rect x="428" y="153" width="366" height="78" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      {vars.map((v, idx) => {
+        const y = 167 + idx * 14.5;
+        return (
+          <g key={v.sym}>
+            <text x="442" y={y} fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+              {v.sym}
+            </text>
+            <text x="518" y={y} fontSize="8.8" fill="var(--text-secondary)">
+              — {v.desc}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -358,6 +488,69 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
         'Domain-Change Substitution',
       ],
       slides: [
+        {
+          id: 'recursion-tree-concrete-trace',
+          title: 'Tracing a Recursion Tree by Hand (n = 8 Example)',
+          subtitle: 'Reading every variable—level i, branching factor a, shrink factor b, f(n/bⁱ), and watershed n^(log_b a)—before the general theorem',
+          tag: 'Foundations · Concrete Trace',
+          fragments: 2,
+          takeaway:
+            'Every recursion tree simply adds up the work done on each row of calls: for T(n) = 2T(n/2) + n at n = 8, the four levels cost 8, 8, 8, and 8—totalling 32 = 8·(log₂ 8 + 1).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <ConcreteRecursionTreeSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Reading T(n) = 2T(n/2) + n Aloud</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      To solve an input of size <code>n</code>, spend <code>n</code> units of local work (like merging
+                      two sorted halves), then make <strong>a = 2</strong> recursive calls each shrunk by{' '}
+                      <strong>b = 2</strong> (size <code>n/2</code>). Stop at the base case <code>T(1) = 1</code>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                      2. Why the Leaf Count Is Called the Watershed
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      At <code>n = 8</code>, the tree reaches size <code>1</code> after{' '}
+                      <code>log₂ 8 = 3</code> splits, producing <code>2³ = 8</code> leaves. That leaf count{' '}
+                      <MathFormula tex="n^{\log_b a}" /> is the <strong>critical watershed</strong>: the Master
+                      Theorem simply asks whether root work <MathFormula tex="f(n)" /> beats, ties, or loses to those
+                      leaves!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before seeing any general formula, trace <MathFormula tex="T(n) = 2T(n/2) + n" /> with base case{' '}
+                <MathFormula tex="T(1) = 1" /> on the tiny input <code>n = 8</code>:
+              </p>
+              <ul>
+                <li><strong>Level 0 (root):</strong> 1 call of size 8 → local work <code>8</code>.</li>
+                <li><strong>Level 1:</strong> 2 calls of size 4 → local work <code>4 + 4 = 8</code>.</li>
+                <li><strong>Level 2:</strong> 4 calls of size 2 → local work <code>2 + 2 + 2 + 2 = 8</code>.</li>
+                <li><strong>Level 3 (leaves):</strong> 8 base calls <code>T(1) = 1</code> → work <code>8</code>.</li>
+              </ul>
+              <p>
+                Add the four rows: <code>8 + 8 + 8 + 8 = 32</code>. Notice the pattern for any power of two{' '}
+                <MathFormula tex="n" />: there are <MathFormula tex="\log_2 n" /> internal levels plus the leaf level,
+                each summing to <MathFormula tex="n" />, giving <MathFormula tex="n(\log_2 n + 1) = \Theta(n \log n)" />.
+                Check the right-hand Variable Primer once—those five labels (level <MathFormula tex="i" />,{' '}
+                <MathFormula tex="a" />, <MathFormula tex="b" />, <MathFormula tex="f(n/b^i)" />, and{' '}
+                <MathFormula tex="n^{\log_b a}" />) power the rest of this topic!
+              </p>
+            </>
+          ),
+          terms: ['Recursion-Tree Method'],
+        },
         {
           id: 'recursion-tree-geometric-anatomy',
           title: 'Recursion-Tree Unrolling: Level-by-Level Work Accounting',
@@ -724,7 +917,7 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
                     {
                       label: 'Harmonic Series Verdict',
                       tex: 'T(n) = n \\sum_{j=1}^{\\log_2 n} \\frac{1}{j} = n \\cdot H_{\\log_2 n} = \\Theta(n \\log \\log n)',
-                      note: 'Matches the extended k = −1 Master Case in modern editions of Cormen et al. (2022)!',
+                      note: 'Matches the extended k = −1 Master Case (harmonic sum of level costs).',
                     },
                   ]}
                 />
@@ -763,8 +956,24 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how clean the negative-<MathFormula tex="k" /> picture is once you think of the recursion tree sum{' '}
-                <MathFormula tex="n^{\log_b a} \sum_{j=1}^{\log_b n} j^k" />:
+                First, what is <MathFormula tex="H_{\log_2 n}" />? The <MathFormula tex="m" />-th{' '}
+                <strong>harmonic number</strong> is simply the sum of reciprocals{' '}
+                <MathFormula tex="H_m = 1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{m}" />, which grows like{' '}
+                <MathFormula tex="\ln m = \Theta(\log m)" />. Plugging in <MathFormula tex="m = \log_2 n" /> turns{' '}
+                <MathFormula tex="n \cdot H_{\log_2 n}" /> into <MathFormula tex="\Theta(n \log \log n)" />!
+              </p>
+              <p>
+                Now verify the regularity failure on <MathFormula tex="T(n) = T(n/2) + n(2 - \cos n)" /> concretely:
+                whenever <MathFormula tex="n/2" /> lands near an odd multiple of <MathFormula tex="\pi" /> (so{' '}
+                <MathFormula tex="\cos(n/2) \approx -1" />), double the angle <MathFormula tex="n" /> lands near an
+                even multiple of <MathFormula tex="\pi" /> (<MathFormula tex="\cos n \approx +1" />). Then{' '}
+                <MathFormula tex="f(n/2) \approx \frac{n}{2}(3) = 1.5n" /> while <MathFormula tex="f(n) \approx n" />,
+                so <MathFormula tex="f(n/2)/f(n) \approx 1.5 &gt; 1" />—impossible to cap below any{' '}
+                <MathFormula tex="c &lt; 1" />!
+              </p>
+              <p>
+                Notice how clean the negative-<MathFormula tex="k" /> picture is once you think of the recursion tree
+                sum <MathFormula tex="n^{\log_b a} \sum_{j=1}^{\log_b n} j^k" />:
               </p>
               <ul>
                 <li>
@@ -772,7 +981,8 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
                   <MathFormula tex="\Theta((\log n)^{k+1})" />.
                 </li>
                 <li>
-                  If <MathFormula tex="k = -1" />, it is the Harmonic series <MathFormula tex="H_{\log n} = \Theta(\log \log n)" />.
+                  If <MathFormula tex="k = -1" />, it is the Harmonic series{' '}
+                  <MathFormula tex="H_{\log n} = \Theta(\log \log n)" />.
                 </li>
                 <li>
                   If <MathFormula tex="k &lt; -1" /> (e.g. <MathFormula tex="n / \log^2 n" />), the{' '}
@@ -921,20 +1131,36 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify how Akra–Bazzi smoothly resolves the earlier Master gap{' '}
-                <MathFormula tex="T(n) = 2T(n/2) + n/\log n" />: first <MathFormula tex="2(1/2)^p = 1 \implies p = 1" />.
-                Then evaluate the integral:
+                <strong>Notation note:</strong> In Akra–Bazzi, <MathFormula tex="b_i \in (0, 1)" /> is the{' '}
+                <em>fraction</em> kept (like <MathFormula tex="1/3" /> and <MathFormula tex="2/3" />), whereas in the
+                Master Theorem <MathFormula tex="b &gt; 1" /> was the <em>divisor</em> in <MathFormula tex="n/b" />.
+                The non-recursive work term is written <MathFormula tex="g(u)" /> in the standard statement of the
+                theorem and plays the exact same role as <MathFormula tex="f(u)" />. The tiny perturbation{' '}
+                <MathFormula tex="h_i(x)" /> absorbs rounding like <MathFormula tex="\lfloor x/3 \rfloor - x/3" />.
               </p>
               <p>
+                Verify the worked asymmetric example <MathFormula tex="T(n) = T(n/3) + T(2n/3) + n" />: set{' '}
+                <MathFormula tex="a_1 = 1, b_1 = 1/3, a_2 = 1, b_2 = 2/3, g(u) = u" />. Since{' '}
+                <MathFormula tex="(1/3)^1 + (2/3)^1 = 1" />, the unique critical exponent is <MathFormula tex="p = 1" />.
+                Plug into the integral:
+              </p>
+              <p>
+                <MathFormula
+                  tex="n^1\!\left(1 + \int_1^n \frac{u}{u^2}\,du\right) = n\bigl(1 + \ln n\bigr) = \Theta(n \log n)."
+                />
+              </p>
+              <p>
+                And verify how Akra–Bazzi also resolves the earlier Master gap{' '}
+                <MathFormula tex="T(n) = 2T(n/2) + n/\log n" />: <MathFormula tex="2(1/2)^p = 1 \implies p = 1" />, and{' '}
                 <MathFormula
                   tex="n^1 \left(1 + \int_2^n \frac{u / \ln u}{u^2}\,du\right) = n\left(1 + \int_2^n \frac{du}{u \ln u}\right) = n(1 + \ln \ln n - \ln \ln 2) = \Theta(n \log \log n)."
                 />
               </p>
-              <Callout kind="research" title="Polynomial-Growth Condition & Floor Perturbations">
+              <Callout kind="research" title="Polynomial-Growth Condition &amp; Floor Perturbations">
                 Akra and Bazzi (1998) proved the integral formula holds whenever{' '}
                 <MathFormula tex="|h_i(n)| = O(n / \log^2 n)" /> (easily covering all floors, ceilings, and constant
-                offsets like <MathFormula tex="+6" />) and <MathFormula tex="f(n)" /> satisfies a mild polynomial-growth
-                condition (<MathFormula tex="f(x) = \Theta(f(u))" /> for <MathFormula tex="u \in [b_i x, x]" />).
+                offsets like <MathFormula tex="+6" />) and <MathFormula tex="g(n)" /> satisfies a mild polynomial-growth
+                condition (<MathFormula tex="g(x) = \Theta(g(u))" /> for <MathFormula tex="u \in [b_i x, x]" />).
               </Callout>
             </>
           ),

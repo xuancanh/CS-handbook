@@ -161,7 +161,7 @@ function TimingWheelHierarchySvg() {
             fontFamily="var(--font-mono)"
             fill="var(--text)"
           >
-            {s === 1 ? 'S1 [cursor]' : s === 7 ? 'S63' : `S${s}`}
+            {s === 1 ? 'S1 [cursor]' : s === 6 ? 'S6..S62' : s === 7 ? 'S63' : `S${s}`}
           </text>
         </g>
       ))}
@@ -201,7 +201,7 @@ function TimingWheelHierarchySvg() {
             fontFamily="var(--font-mono)"
             fill="var(--text)"
           >
-            {s === 2 ? 'S2 [cascade]' : s === 7 ? 'S63' : `S${s}`}
+            {s === 2 ? 'S2 [cascade]' : s === 6 ? 'S6..S62' : s === 7 ? 'S63' : `S${s}`}
           </text>
         </g>
       ))}
@@ -288,11 +288,30 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           takeaway:
             'Packing d = 4 or d = 8 contiguous children into a single 64-byte cache line shrinks heap height by log2(d), cutting DRAM misses 2x–3x vs. binary heaps.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.52rem 0.78rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong>Ch 8 recap &amp; concrete d = 4 example:</strong> An implicit heap stores a
+                  complete tree in a flat array with zero pointers—for a binary heap (<code>d = 2</code>),
+                  node <code>i</code> keeps its two children at <code>2i+1</code> and <code>2i+2</code>.
+                  Widening to <code>d = 4</code> places children at <code>4i+1..4i+4</code>: in an
+                  8-element heap <code>h[0..7]</code>, root <code>h[0]</code> owns{' '}
+                  <code>h[1], h[2], h[3], h[4]</code> and node <code>h[1]</code> owns{' '}
+                  <code>h[5], h[6], h[7]</code>. All four children sit side by side in a single
+                  64-byte cache line—even for 16-byte key+value pairs—while cutting tree height.
+                </p>
+              </div>
               <DaryHeapCacheSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Why d = 4 or d = 8 Is the Sweet Spot
                     </div>
@@ -305,7 +324,7 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       Shift-Arithmetic Indexing &amp; Cache Offset
                     </div>
@@ -324,24 +343,19 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           notes: (
             <>
               <p>
-                A textbook binary heap (<code>d = 2</code>) minimizes total key comparisons, which
-                made sense when memory cost matched register arithmetic. On modern CPUs, a single{' '}
-                <strong>DRAM cache miss</strong> costs roughly 200+ clock cycles—enough time to scan
-                hundreds of contiguous keys in L1D.
+                In Chapter 8, a binary heap (<code>d = 2</code>) packed a complete tree into a flat
+                array with children at <code>2i+1</code> and <code>2i+2</code>. On modern CPUs,
+                however, a single DRAM cache miss stalls for 200+ cycles—enough time to compare
+                dozens of contiguous keys sitting in L1D cache.
               </p>
-              <ul>
-                <li>
-                  <strong>Insert vs. Extract-Min asymmetry:</strong> <code>siftUp</code> touches
-                  only 1 parent per level (<code>O(log_d N)</code>), so larger <code>d</code>{' '}
-                  makes insertions strictly faster too! Only <code>siftDown</code> pays{' '}
-                  <code>d</code> sibling comparisons per level—which hit the exact same 64 B cache
-                  line when <code>d = 4</code> or <code>d = 8</code>.
-                </li>
-                <li>
-                  <strong>Why not d = 64?</strong> Beyond <code>d = 8..16</code>, sibling scans
-                  cross multiple cache lines and branch mispredictions dominate L1D savings.
-                </li>
-              </ul>
+              <p>
+                For 1,024 elements, Panel A shows the binary heap climbing 10 levels, chasing up to
+                10 cache lines while using only 16 bytes of each 64-byte line. Panel B widens the
+                fanout to <code>d = 8</code>: all 8 children share one 64-byte cache line and height
+                drops to 3–4 levels. Even better, <code>siftUp</code> touches just one parent per
+                level, so inserts speed up too. Beyond <code>d = 8..16</code>, sibling scans cross
+                multiple cache lines and branch misses eat the gain.
+              </p>
               <Callout kind="production" title="Production d-ary Heaps">
                 High-throughput graph engines, A* pathfinders, and priority queues in C++ Boost
                 (<code>boost::heap::d_ary_heap</code>) and Rust crates (<code>dary_heap</code>)
@@ -446,25 +460,29 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Fibonacci Heaps</strong> (Fredman &amp; Tarjan, 1987) famously lower
-                Dijkstra’s asymptotic bound from <code>O((V + E) log V)</code> to{' '}
-                <code>O(E + V log V)</code> via <code>O(1)</code> amortized{' '}
-                <code>decrease-key</code> using circular doubly-linked root lists and cascading cuts.
+                <strong>Fibonacci Heaps</strong> (Fredman &amp; Tarjan, 1987) famously improved
+                Dijkstra’s worst-case bound from <code>O((V + E) log V)</code> to{' '}
+                <code>O(E + V log V)</code> by achieving <code>O(1)</code> amortized{' '}
+                <code>decrease-key</code> via circular doubly-linked root lists and cascading cuts.
+                In an algorithms textbook that assumes every memory access costs 1 unit of time,
+                that looks unbeatable.
               </p>
-              <ul>
-                <li>
-                  <strong>Why hardware rejects Fibonacci Heaps:</strong> Every node holds 4
-                  pointers (<code>parent</code>, <code>child</code>, <code>left</code>,{' '}
-                  <code>right</code>) plus <code>degree</code> and <code>marked</code> flags.
-                  Cascading cuts and degree-array consolidation chase scattered heap allocations
-                  across DRAM, causing an order of magnitude more LLC misses than an array heap.
-                </li>
-                <li>
-                  <strong>When Pairing Heaps win:</strong> If you truly need fast{' '}
-                  <code>O(1) meld</code> across disjoint priority queues, Pairing Heaps are the
-                  practical pointer-based choice.
-                </li>
-              </ul>
+              <p>
+                The footprint chart above reveals why real hardware flips the verdict. Every
+                Fibonacci node carries four pointers (<code>parent</code>, <code>child</code>,{' '}
+                <code>left</code>, <code>right</code>) plus degree and mark metadata—56 bytes for
+                a 16-byte key and payload, 3.5x larger than a flat <code>d = 8</code> array entry.
+                During cascading cuts and degree consolidation, the CPU chases individually
+                allocated nodes scattered across DRAM, suffering far more cache misses than a
+                contiguous heap that simply pushes duplicate <code>(newDist, v)</code> entries and
+                skips stale pops.
+              </p>
+              <p>
+                If your workload genuinely requires <code>O(1) meld</code> to merge two independent
+                priority queues quickly, reach for a <strong>Pairing Heap</strong> instead. It drops
+                the node footprint from 56 bytes to 40 bytes and replaces cascading cuts with a
+                much simpler two-pass sibling merge on <code>extractMin</code>.
+              </p>
             </>
           ),
           references: [
@@ -520,10 +538,11 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           ),
           notes: (
             <p>
-              Asymptotic Big-O counts pointer hops and arithmetic equally under the uniform-cost RAM
-              model. Real hardware charges ~1 ns for L1D hits vs. ~70 ns for DRAM misses—so cache-line
-              density (<code>d = 4</code> or <code>d = 8</code>) beats pointer-heavy{' '}
-              <code>O(1)</code> decrease-key.
+              Big-O counts pointer hops and array arithmetic equally, but real CPUs charge ~1 ns
+              for L1D hits versus ~70 ns for DRAM misses. Scattered 56-byte Fibonacci nodes overwhelm{' '}
+              <code>O(1)</code> decrease-key with cache misses. Option A is false (extract-min is
+              amortized <code>O(log N)</code>), option C misstates key constraints, and shallow{' '}
+              <code>siftUp</code> loops predict cleanly.
             </p>
           ),
         },
@@ -584,27 +603,23 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Varghese &amp; Lauck (SOSP 1987)</strong> introduced Hashed and Hierarchical
-                Timing Wheels specifically to break the <code>O(log N)</code> priority-queue
-                bottleneck in operating system kernels and network stacks.
+                <strong>Varghese &amp; Lauck (SOSP 1987)</strong> designed Hierarchical Timing
+                Wheels to remove the <code>O(log N)</code> heap bottleneck from network timers. In
+                the diagram, Level 0 holds 64 slots of 1 ms, Level 1 holds 64 slots of 64 ms, and
+                Level 2 holds 64 slots of 4,096 ms (262.1 s total). Every slot is an intrusive
+                doubly-linked list so TCP ACKs cancel timers in two pointer writes.
               </p>
-              <ul>
-                <li>
-                  <strong>Netty HashedWheelTimer:</strong> Uses a single hashed wheel of 512 slots
-                  with an overflow round counter per node—simple for short-lived I/O timeouts.
-                </li>
-                <li>
-                  <strong>Apache Kafka Purgatory:</strong> Uses a true{' '}
-                  <strong>Hierarchical Timing Wheel</strong> driven by a single{' '}
-                  <code>DelayQueue</code> holding only non-empty buckets—so an idle broker sleeps
-                  with zero busy-polling tick wakeups!
-                </li>
-                <li>
-                  <strong>Linux Kernel (4.8+ rework):</strong> Replaced exact millisecond cascading
-                  with coarser exponentially-bucketed wheel levels to eliminate cascade latency
-                  spikes on huge timer bursts.
-                </li>
-              </ul>
+              <p>
+                When Level 0 wraps every 64 ticks, one bucket cascades down from Level 1; every
+                4,096 ms, one bucket cascades from Level 2. Each timer cascades at most{' '}
+                <code>K - 1</code> times, keeping per-timer work amortized <code>O(1)</code>.
+              </p>
+              <p>
+                In practice, Netty uses a single 512-slot ring with round counters, Kafka’s
+                Purgatory schedules only non-empty buckets via a <code>DelayQueue</code> to stay
+                idle at zero cost, and Linux 4.8+ uses coarser exponential levels to avoid burst
+                cascade stalls.
+              </p>
             </>
           ),
           references: [
@@ -660,12 +675,19 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle edge case in <code>tw_insert</code>: when <code>cascade_bucket</code>{' '}
-                re-inserts timers from <code>lvl1[s1]</code> after <code>now_ms</code> advances,{' '}
-                <code>delta = expiry_ms - now_ms</code> is now strictly <code>&lt; 64</code>, so every
-                timer lands deterministically in <code>lvl0</code>. Likewise, guarding{' '}
-                <code>delta &lt; 262144</code> (64³ ticks) prevents far-future deadlines from wrapping
-                around <code>lvl2</code> and firing 262.1 s prematurely.
+                <code>TimerNode</code> embeds <code>prev</code> and <code>next</code> directly in
+                the timer struct (an intrusive list, like Linux’s <code>list_head</code>), letting
+                ACK handlers unlink cancelled timers in <code>O(1)</code> with no search or extra
+                allocation.
+              </p>
+              <p>
+                In <code>tw_insert</code>, 64 slots per level let simple bitshifts replace division:{' '}
+                <code>expiry_ms &amp; 63</code>, <code>&gt;&gt; 6</code>, and <code>&gt;&gt; 12</code>.
+                The <code>delta &lt; 262144</code> guard sends far-future deadlines to{' '}
+                <code>overflow</code> so they never wrap around Level 2 and fire early. On each{' '}
+                <code>tw_tick</code>, only <code>lvl0[s0]</code> fires; whenever <code>s0 == 0</code>,
+                cascading <code>lvl1[s1]</code> back through <code>tw_insert</code> finds{' '}
+                <code>delta &lt; 64</code> and drops every timer cleanly into Level 0.
               </p>
               <Callout kind="pitfall" title="Avoid Cascade Latency Spikes on Tick 0">
                 If 100,000 timers share the exact same coarse Level-2 bucket boundary, cascading them
@@ -711,9 +733,11 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           ),
           notes: (
             <p>
-              Note that timing wheels do <em>not</em> eliminate memory or cascading—timers still
-              live in intrusive nodes and cascade between levels—but the per-timer cost drops from{' '}
-              <code>O(log N)</code> to <code>O(1)</code> amortized.
+              Timing wheels still store timers in intrusive nodes and cascade between rings—they do
+              not remove memory or cascading entirely. What they cut is the <code>O(log N)</code>{' '}
+              min-heap cost on every insert and cancel. When 95% of a million socket timeouts are
+              cancelled before firing, <code>O(1)</code> bitmask insertion and unlinking win
+              decisively.
             </p>
           ),
         },

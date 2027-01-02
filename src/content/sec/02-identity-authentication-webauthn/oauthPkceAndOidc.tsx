@@ -67,13 +67,13 @@ function OAuthPkceFlowSvg() {
 
       {/* Front-channel arrows */}
       <line x1="240" y1="74" x2="564" y2="74" stroke="var(--accent)" strokeWidth="1.9" markerEnd="url(#op-arr-accent)" />
-      <rect x="266" y="54" width="276" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="250" y="54" width="308" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="404" y="66" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--accent)">
         1. /authorize?code_challenge=c&amp;S256&amp;state&amp;nonce
       </text>
 
       <line x1="570" y1="114" x2="246" y2="114" stroke="var(--warn)" strokeWidth="1.9" markerEnd="url(#op-arr-warn)" />
-      <rect x="276" y="94" width="256" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="250" y="94" width="308" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="404" y="106" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--warn)">
         2. 302 callback?code=ac_19f&amp;state=...
       </text>
@@ -113,13 +113,13 @@ function OAuthPkceFlowSvg() {
       </text>
 
       <line x1="240" y1="238" x2="564" y2="238" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#op-arr-ok)" />
-      <rect x="274" y="218" width="260" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="250" y="218" width="308" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="404" y="230" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--ok)">
         3. POST /token {'{'}code, code_verifier: v{'}'}
       </text>
 
       <line x1="570" y1="276" x2="246" y2="276" stroke="var(--ok)" strokeWidth="1.9" strokeDasharray="4 2" markerEnd="url(#op-arr-ok)" />
-      <rect x="266" y="256" width="276" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="250" y="256" width="308" height="17" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="404" y="268" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
         4. {'{'}access_token (API), id_token (OIDC){'}'}
       </text>
@@ -168,16 +168,18 @@ export const oauthPkceAndOidcTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       Solves <strong>delegated authorization</strong>: “Let PhotoPrint read my Drive photos without
                       giving PhotoPrint my password.” Produces an <code>access_token</code> addressed to the{' '}
-                      <em>Resource Server</em> (<code>aud = api.drive</code>)—often opaque to the client app.
+                      <em>Resource Server</em> (the API holding the data, e.g., <code>aud = api.drive</code>)—often
+                      opaque to the client app.
                     </p>
                   </div>
                   <div className="panel-box">
                     <div className="panel-box-title">OpenID Connect (OIDC)</div>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       Layers <strong>user authentication</strong> on top of OAuth 2.x. Adds an{' '}
-                      <code>id_token</code>—a signed JSON Web Token (JWT) addressed specifically to your app (
-                      <code>aud = client_id</code>) with <code>iss</code>, <code>sub</code>, <code>exp</code>, and{' '}
-                      <code>nonce</code>.
+                      <code>id_token</code>—a signed <strong>JSON Web Token (JWT)</strong> addressed to your app (
+                      <code>aud = client_id</code>, audience = your app’s registered ID) carrying{' '}
+                      <code>iss</code> (issuer), <code>sub</code> (subject user ID), <code>exp</code> (expiry time), and{' '}
+                      <code>nonce</code> (random per-login string).
                     </p>
                   </div>
                 </div>
@@ -196,9 +198,19 @@ export const oauthPkceAndOidcTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of an OAuth <code>access_token</code> as a hotel valet key: it opens the car door (API), not the
-                driver’s passport. Even if an access token happens to be formatted as a JWT, clients MUST NOT parse it
-                to infer user identity unless explicitly specified by a verifiable audience-bound contract.
+                Compare the two cards by asking one question: <em>who is supposed to read this token?</em> On the left,
+                an OAuth <code>access_token</code> acts like a hotel valet key—it lets an app call a specific API (the
+                Resource Server), such as reading photos, without handing over the driver’s passport. Its{' '}
+                <code>aud</code> (audience) field names that API, not your app.
+              </p>
+              <p>
+                On the right, OpenID Connect (OIDC) adds an <code>id_token</code>—a signed JSON Web Token meant
+                specifically for <em>your</em> app to read. Before trusting who logged in, check every claim listed
+                there: <code>iss</code> confirms which Identity Provider signed it, <code>aud</code> confirms it was
+                minted for your exact <code>client_id</code>, <code>exp</code> rejects stale tokens, and{' '}
+                <code>nonce</code> ties it to the browser session that started the login. If you skip{' '}
+                <code>aud</code> and accept raw OAuth access tokens at login, a malicious App A can substitute a token
+                the victim gave it into App B—impersonating the victim in a classic Confused Deputy attack.
               </p>
             </>
           ),
@@ -215,7 +227,7 @@ export const oauthPkceAndOidcTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
                 <StateTrace
-                  title="Implicit Flow (Legacy OAuth 2.0) vs. OAuth 2.1 + Proof Key for Code Exchange (PKCE)"
+                  title="Implicit Flow (Legacy OAuth 2.0) vs. OAuth 2.1 + PKCE (Proof Key for Code Exchange, RFC 7636)"
                   columns={['Property', 'Implicit (response_type=token)', 'OAuth 2.1 (code + PKCE)']}
                   steps={[
                     {
@@ -245,9 +257,9 @@ export const oauthPkceAndOidcTopic: Topic = {
               <Fragment index={1}>
                 <Callout kind="production" title="OAuth 2.1 Consolidation Rules">
                   OAuth 2.1 removes both the Implicit grant (<code>response_type=token</code>) and the Resource Owner
-                  Password Credentials (ROPC) grant, mandates exact string matching on <code>redirect_uri</code> (no
-                  open wildcards), and requires Proof Key for Code Exchange (PKCE) for public clients (recommended for
-                  confidential clients too!).
+                  Password Credentials (ROPC—typing your raw password into a third-party app) grant, mandates exact
+                  string matching on <code>redirect_uri</code> (no open wildcards), and requires Proof Key for Code
+                  Exchange (PKCE) for public clients (recommended for confidential clients too!).
                 </Callout>
               </Fragment>
             </div>
@@ -255,10 +267,20 @@ export const oauthPkceAndOidcTopic: Topic = {
           notes: (
             <>
               <p>
-                Historically, Single-Page Applications (SPAs) used Implicit flow because Cross-Origin Resource Sharing
-                (CORS) was poorly supported on <code>/token</code> endpoints. Today all modern Identity Providers (IdPs)
-                support CORS + PKCE, or Backend-for-Frontend (BFF) cookie proxies so tokens never even touch browser
-                JavaScript (mitigating Cross-Site Scripting, XSS, token theft).
+                Step through the two rows of the comparison table to see what changed between legacy OAuth 2.0 and
+                OAuth 2.1. In Row 1 (Implicit flow), the login server shoved a live bearer <code>access_token</code>{' '}
+                directly after the <code>#</code> symbol in the browser URL bar. Anything that could peek at the
+                redirect—browser history, rogue browser extensions, or custom OS link handlers—immediately captured a
+                usable API credential.
+              </p>
+              <p>
+                Row 2 replaces that with Authorization Code + Proof Key for Code Exchange (PKCE, RFC 7636): only a
+                short-lived, single-use authorization code appears in the redirect URL, and it cannot be traded for real
+                tokens without a secret <code>code_verifier</code> kept off the URL. Historically, Single-Page
+                Applications (SPAs) used Implicit flow because browsers blocked cross-domain <code>POST /token</code>{' '}
+                requests before Cross-Origin Resource Sharing (CORS) was widely supported. Today, modern Identity
+                Providers support CORS + PKCE—or even safer, a Backend-for-Frontend (BFF) cookie proxy that keeps tokens
+                out of browser JavaScript entirely to reduce Cross-Site Scripting (XSS) theft.
               </p>
             </>
           ),
@@ -282,16 +304,17 @@ export const oauthPkceAndOidcTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. PKCE S256 (RFC 7636)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      <code>code_challenge = BASE64URL(SHA256(code_verifier))</code>. Never use{' '}
-                      <code>plain</code> in production: an attacker reading the authorize URL would read the verifier!
+                      <code>code_challenge = BASE64URL(SHA256(code_verifier))</code> (written <code>B64U</code> above).
+                      Never use <code>plain</code> in production: an attacker reading the authorize URL would read the
+                      verifier!
                     </p>
                   </div>
                   <div className="panel-box">
                     <div className="panel-box-title">2. state (CSRF Defense)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Opaque high-entropy token stored in an <code>HttpOnly</code>, <code>SameSite=Lax</code> cookie.
-                      Stops Login Cross-Site Request Forgery (CSRF) where an attacker tricks you into logging into the
-                      attacker’s account.
+                      Opaque high-entropy token stored in an <code>HttpOnly</code> (hidden from JS),{' '}
+                      <code>SameSite=Lax</code> (blocks most cross-site POSTs) cookie. Stops Login Cross-Site Request
+                      Forgery (CSRF), where an attacker tricks you into logging into the attacker’s account.
                     </p>
                   </div>
                   <div className="panel-box">
@@ -308,10 +331,20 @@ export const oauthPkceAndOidcTopic: Topic = {
           notes: (
             <>
               <p>
-                A subtle detail: PKCE also prevents authorization code injection on confidential clients, and some
-                profiles allow <code>state</code> to be omitted <em>only</em> when the server enforces PKCE and the
-                client checks a cryptographic binding; however, keeping both <code>state</code> (for CSRF) and{' '}
-                <code>nonce</code> (for OIDC <code>id_token</code> binding) gives clean defense in depth.
+                Read the diagram as two horizontal security zones. The amber top zone is the{' '}
+                <em>front-channel</em>—messages bounced through the user’s browser via HTTP 302 redirects. Assume any
+                browser extension, referrer log, or rogue mobile app scheme handler can spy on URLs here. Notice that
+                the secret <code>code_verifier</code> <code>v</code> never enters this amber zone; only its one-way
+                hash <code>c = B64U(SHA256(v))</code> goes out in Step 1.
+              </p>
+              <p>
+                The green bottom zone is the <em>back-channel</em>—a direct TLS <code>POST /token</code> request between
+                the client and the Authorization Server. Here the client finally reveals <code>v</code> (Step 3), and
+                the server checks that hashing <code>v</code> reproduces the stored <code>c</code> before burning the
+                code so it can never be reused. Use the three cards below as a checklist: omitting <code>PKCE</code>{' '}
+                exposes intercepted codes; omitting <code>state</code> opens Login CSRF (forcing a victim’s browser to
+                attach to the attacker’s account); and omitting <code>nonce</code> lets a captured <code>id_token</code>{' '}
+                be replayed into another login session.
               </p>
             </>
           ),
@@ -331,15 +364,36 @@ export const oauthPkceAndOidcTopic: Topic = {
         },
         {
           id: 'pkce-cryptographic-binding-math',
-          title: 'Why PKCE S256 Works: Preimage Resistance on the Redirect',
-          subtitle: 'Formalizing why intercepting both /authorize and 302 callback yields zero leverage',
+          title: 'Why PKCE S256 Works: Worked Trace & Preimage Resistance',
+          subtitle: 'Tracing a real RFC 7636 vector and formalizing why intercepting redirects yields zero leverage',
           tag: 'Internals · Security Proof',
           fragments: 1,
           takeaway:
             'Even a passive attacker observing both front-channel HTTP messages cannot invert SHA-256 to recover code_verifier.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>
+                <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box-title">Concrete Worked Trace (RFC 7636 Appendix B Test Vector)</div>
+                  <div className="kv-list" style={{ fontSize: '0.78rem' }}>
+                    <div className="kv-row">
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>1. Client keeps secret v</span>
+                      <code style={{ color: 'var(--ok)', wordBreak: 'break-all' }}>dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</code>
+                    </div>
+                    <div className="kv-row">
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>2. Sends c = B64U(SHA256(v))</span>
+                      <code style={{ color: 'var(--accent)', wordBreak: 'break-all' }}>E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM</code>
+                    </div>
+                    <div className="kv-row">
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>3a. Attacker steals code, guesses v&apos;</span>
+                      <span className="mono" style={{ color: 'var(--danger)' }}>B64U(SHA256(v&apos;)) != E9Melh... → 400 invalid_grant (burned!)</span>
+                    </div>
+                    <div className="kv-row">
+                      <span className="mono" style={{ color: 'var(--text-muted)' }}>3b. Legit client sends real v</span>
+                      <span className="mono" style={{ color: 'var(--ok)' }}>B64U(SHA256(v)) == E9Melh... → 200 OK (tokens issued)</span>
+                    </div>
+                  </div>
+                </div>
                 <Derivation
                   title="PKCE S256 Preimage Gate at POST /token"
                   revealAllByDefault={false}
@@ -401,7 +455,7 @@ export const oauthPkceAndOidcTopic: Topic = {
                       from: 'idp',
                       to: 'rp',
                       label: '200 OK {access_token, id_token (signed JWT)}',
-                      detail: 'RP verifies id_token signature via JSON Web Key Set (JWKS), iss, aud, exp, and nonce before minting local session.',
+                      detail: 'RP verifies id_token signature via JWKS (JSON Web Key Set—the IdP’s published JSON directory of public verification keys), plus iss, aud, exp, and nonce before minting a local session.',
                       kind: 'return',
                     },
                   ]}
@@ -412,9 +466,19 @@ export const oauthPkceAndOidcTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <code>PKCE</code> and <code>WebAuthn</code> protect complementary surfaces: WebAuthn ensures
-                the user authenticates only to the genuine IdP origin, while PKCE ensures only the genuine client
-                instance that began the flow can exchange the resulting authorization code.
+                Start with the concrete RFC 7636 test vector at the top—it removes all mystery from PKCE. The client
+                picks a long random string <code>v</code> starting with <code>dBjftJ...</code> and keeps it secret. It
+                computes SHA-256 of <code>v</code>, encodes those 32 bytes in URL-safe Base64 (no <code>+</code>,{' '}
+                <code>/</code>, or <code>=</code> padding), and sends only the hash <code>E9Melh...</code> publicly.
+                Even if a spy reads both the outgoing <code>/authorize</code> URL and the returning <code>302</code>{' '}
+                callback code, inverting SHA-256 to recover <code>v</code> takes roughly 2<sup>256</sup> guesses.
+              </p>
+              <p>
+                Step through the derivation below to see that proof in compact math, then trace the 5-step sequence
+                diagram to watch PKCE and WebAuthn snap together: WebAuthn ensures the user only logs in to the genuine
+                Identity Provider origin, PKCE ensures only the genuine client instance can redeem the code, and
+                checking the returned <code>id_token</code> via JWKS confirms the identity assertion belongs to this
+                exact app and login session.
               </p>
             </>
           ),
@@ -430,24 +494,25 @@ export const oauthPkceAndOidcTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all four presets starting at Step 0 (Predict &rarr; Observe &rarr; Explain):
+                Step through all four presets in Predict → Observe → Explain order. At Step 0, guess whether the
+                attacker wins or the defense blocks before clicking Next.
               </p>
               <ol>
                 <li>
-                  <strong>OAuth No PKCE:</strong> Notice how a rogue app sharing a custom URI scheme redeems the bearer
-                  authorization code cleanly.
+                  <strong>OAuth No PKCE:</strong> A rogue app steals the custom URI redirect and redeems the bearer
+                  code.
                 </li>
                 <li>
-                  <strong>OAuth 2.1 + PKCE:</strong> Watch <code>SHA256(verifier) == code_challenge</code> fail for the
-                  interceptor.
+                  <strong>OAuth 2.1 + PKCE:</strong> <code>SHA256(verifier)</code> fails to match{' '}
+                  <code>code_challenge</code>, blocking the attacker.
                 </li>
                 <li>
-                  <strong>TOTP + Evilginx:</strong> Observe a valid TLS certificate on <code>login-corp.evil</code>{' '}
-                  relaying a real 6-digit TOTP code to capture a live session cookie.
+                  <strong>TOTP + Evilginx:</strong> Valid TLS on <code>login-corp.evil</code> relays a 6-digit code
+                  and steals the cookie.
                 </li>
                 <li>
-                  <strong>WebAuthn rpId Bind:</strong> Observe how the browser acts as a trusted origin deputy, blocking{' '}
-                  <code>rpId=&quot;corp.com&quot;</code> on <code>.evil</code>.
+                  <strong>WebAuthn rpId Bind:</strong> The browser rejects <code>rpId=&quot;corp.com&quot;</code> on{' '}
+                  <code>.evil</code>.
                 </li>
               </ol>
             </>
@@ -494,9 +559,18 @@ export const oauthPkceAndOidcTopic: Topic = {
           notes: (
             <>
               <p>
-                Every parameter has one clean job: <code>PKCE</code> protects the <em>code</em> against interception;{' '}
-                <code>state</code> binds the <em>redirect callback</em> to the browser session (CSRF);{' '}
-                <code>id_token</code> + <code>nonce</code> binds the <em>identity</em> to the client <code>aud</code>.
+                Match each parameter to the single job it performs, and the distractors fall apart immediately. Option A
+                claims an attacker can invert SHA-256 from <code>S256</code>—computationally infeasible. Option C
+                describes the retired Implicit flow, not OAuth 2.1 Authorization Code. Option D recommends hardcoding a{' '}
+                <code>client_secret</code> inside a mobile binary, which is never secret because anyone can decompile
+                the app!
+              </p>
+              <p>
+                That leaves Option B: <code>PKCE</code> protects the authorization code against theft,{' '}
+                <code>state</code> binds the callback redirect to the victim’s browser session (blocking Login CSRF),
+                and an audience-bound OIDC <code>id_token</code> with <code>nonce</code> proves user identity for{' '}
+                <em>this</em> specific app—closing cross-client token substitution completely even if another app is
+                compromised.
               </p>
             </>
           ),

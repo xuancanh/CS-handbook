@@ -1,4 +1,5 @@
 import type { Topic } from '@/types/content';
+import { Callout } from '@/components/Callout';
 import {
   CheckQuestion,
   CodeWalkthrough,
@@ -192,6 +193,108 @@ export const hamiltonianSimulationAndLcuTopic: Topic = {
         'Commutator Error Bound',
       ],
       slides: [
+        {
+          id: 'hamiltonian-plain-english-onramp',
+          title: 'What Is a Hamiltonian? Zero-Jargon On-Ramp to Quantum Dynamics',
+          subtitle:
+            'Before simulating molecules or graphs, define the energy matrix H and watch a tiny 1-qubit state evolve under exp(−iHt)',
+          tag: 'Concept · Opening On-Ramp',
+          fragments: 2,
+          takeaway:
+            'A Hamiltonian H is simply a Hermitian matrix (H† = H) encoding system energy: its eigenvalues E_k are energy levels, and U(t) = exp(−iHt) is the unitary gate that spins amplitudes smoothly forward in time.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">On-Canvas Vocabulary Primer</div>
+                  <div style={{ fontSize: '0.82rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    <div>
+                      <strong>Hamiltonian (<MathFormula tex="H" />):</strong> A Hermitian matrix (
+                      <MathFormula tex="H^\dagger = H" />, Ch 1) whose real eigenvalues{' '}
+                      <MathFormula tex="E_0 \le E_1 \le \dots" /> are the allowed energies of a physical system (lowest{' '}
+                      <MathFormula tex="E_0" /> = <em>ground state</em>).
+                    </div>
+                    <div style={{ marginTop: '0.35rem' }}>
+                      <strong>Time Evolution (<MathFormula tex="e^{-iHt}" />):</strong> The matrix exponential unitary
+                      solving Schrödinger’s equation <MathFormula tex="|\psi(t)\rangle = e^{-iHt}|\psi(0)\rangle" />{' '}
+                      (in natural units <MathFormula tex="\hbar = 1" />).
+                    </div>
+                    <div style={{ marginTop: '0.35rem' }}>
+                      <strong>Local Hamiltonian:</strong> A sum <MathFormula tex="H = \sum_{j=1}^m H_j" /> where each
+                      term <MathFormula tex="H_j" /> touches only a few qubits (e.g., Pauli strings{' '}
+                      <MathFormula tex="Z_0 Z_1" /> or <MathFormula tex="X_0" />), so <MathFormula tex="m = \mathrm{poly}(n)" />.
+                    </div>
+                  </div>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Tiny 1-Qubit Worked Trace: H = (ω/2)·Z
+                  </div>
+                  <MathFormula tex="H = \frac{\omega}{2}\begin{pmatrix}1 & 0 \\ 0 & -1\end{pmatrix} \implies e^{-iHt} = \begin{pmatrix}e^{-i\omega t/2} & 0 \\ 0 & e^{+i\omega t/2}\end{pmatrix}" display />
+                  <div style={{ fontSize: '0.81rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    Plug in <MathFormula tex="\omega = 1" /> and initial state{' '}
+                    <MathFormula tex="|+\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)" />:
+                    <br />
+                    <MathFormula tex="|\psi(t)\rangle = \frac{e^{-it/2}}{\sqrt{2}}\big(|0\rangle + e^{+it}|1\rangle\big)" />
+                    <br />
+                    At <MathFormula tex="t = \pi" />, relative phase hits <MathFormula tex="e^{i\pi} = -1" />, rotating{' '}
+                    <MathFormula tex="|+\rangle" /> smoothly to <MathFormula tex="|-\rangle" /> around the Bloch equator!
+                  </div>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                  <div className="panel-box-title">Why This Chapter Exists: Bridging Ch 4 (QPE/Shor) to Real-World Science</div>
+                  <div style={{ fontSize: '0.84rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    In Chapter 4, Quantum Phase Estimation (QPE) required a circuit implementing{' '}
+                    <MathFormula tex="U = e^{-iHt}" /> so it could read out an eigenphase <MathFormula tex="\varphi = E_k t / (2\pi)" />.
+                    This chapter answers <em>how to build <MathFormula tex="e^{-iHt}" /> efficiently</em> (Trotter, LCU,
+                    Qubitization), then generalizes that machinery into <strong>QSVT</strong>—a single template unifying
+                    search, linear systems, chemistry, and amplitude estimation.
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2} focusMode="highlight">
+                <Callout kind="invariant" title="Diagonal Terms Are Easy; Non-Commuting Sums Are Hard">
+                  For a single Pauli term like <MathFormula tex="H_1 = Z_0 Z_1" />, <MathFormula tex="e^{-i H_1 t}" />{' '}
+                  is exact with just 2 CNOTs and 1 <MathFormula tex="R_z" /> gate. The entire algorithmic challenge of
+                  quantum simulation arises when <MathFormula tex="H = H_1 + H_2" /> contains{' '}
+                  <strong>non-commuting</strong> terms (<MathFormula tex="H_1 H_2 \neq H_2 H_1" />), so you cannot simply
+                  exponentiate each piece independently!
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Read the two panels side by side before jumping into multi-qubit physics. On the left, a{' '}
+                <strong>Hamiltonian</strong> <MathFormula tex="H" /> is nothing more mysterious than a Hermitian matrix
+                (introduced in Chapter 1) whose eigenvalues label energies. Exponentiating it as{' '}
+                <MathFormula tex="U(t) = e^{-iHt}" /> turns static energy levels into rotating phase angles—exactly the
+                type of unitary that Chapter 4’s Quantum Phase Estimation (QPE) measures!
+              </p>
+              <p>
+                On the right, plug in concrete numbers (<MathFormula tex="\omega = 1" />, <MathFormula tex="t = \pi" />):
+                for a diagonal matrix <MathFormula tex="(\omega/2) Z" />, the matrix exponential simply exponentiates
+                each diagonal entry separately, giving a smooth <MathFormula tex="R_z(\omega t)" /> rotation that turns{' '}
+                <MathFormula tex="|+\rangle" /> into <MathFormula tex="|-\rangle" />. Once two terms fail to commute
+                (like <MathFormula tex="Z" /> and <MathFormula tex="X" />), naive splitting fails—motivating the
+                Trotter–Suzuki, LCU, and Qubitization tools across the rest of Chapter 5.
+              </p>
+            </>
+          ),
+          terms: ['Hamiltonian Simulation', 'Local Hamiltonian'],
+        },
         {
           id: 'feynman-simulation-and-quantum-walks',
           title: 'Feynman’s Simulation Intuition & Continuous vs. Discrete Quantum Walks',
@@ -391,11 +494,22 @@ export const hamiltonianSimulationAndLcuTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              To escape the <MathFormula tex="\mathrm{poly}(1/\epsilon)" /> multiplicative scaling of fixed-order Trotter
-              formulas for high-precision Fault-Tolerant Quantum Computing (FTQC), we must replace time slicing with{' '}
-              <strong>Linear Combination of Unitaries (LCU)</strong> and <strong>Qubitization</strong> in Section 5.1.2!
-            </p>
+            <>
+              <p>
+                Notice how cleanly the error formula dictates step count: for 1st-order Lie–Trotter, global error scales
+                as <MathFormula tex="\|[H_1, H_2]\| t^2 / (2r)" /> — inversely proportional to <MathFormula tex="r" />.
+                Demand <MathFormula tex="40\times" /> tighter accuracy (<MathFormula tex="0.04 \to 0.001" />) and you
+                must multiply slices by <MathFormula tex="40\times" /> (<MathFormula tex="100 \to 4{,}000" />). If the
+                terms commute (<MathFormula tex="[H_1, H_2] = 0" />), every error term vanishes identically and{' '}
+                <MathFormula tex="r = 1" /> slice is already exact!
+              </p>
+              <p>
+                Because fixed-order Trotter formulas always pay <MathFormula tex="\mathrm{poly}(1/\epsilon)" />{' '}
+                multiplicative overhead at tight fault-tolerant precision, Section 5.1.2 introduces{' '}
+                <strong>Linear Combination of Unitaries (LCU)</strong> and <strong>Qubitization</strong> to shrink
+                precision scaling exponentially down to <MathFormula tex="\log(1/\epsilon)/\log\log(1/\epsilon)" />!
+              </p>
+            </>
           ),
           terms: ['Lie–Trotter Product Formula', 'Commutator Error Bound'],
         },
@@ -416,6 +530,84 @@ export const hamiltonianSimulationAndLcuTopic: Topic = {
         'Query Complexity Lower Bound',
       ],
       slides: [
+        {
+          id: 'lcu-plain-english-two-term-warmup',
+          title: 'Why LCU? Adding Two Non-Commuting Gates With One Ancilla Qubit',
+          subtitle:
+            'A tiny 2-term worked example H = (X + Z)/2 showing how ancilla interference executes a sum instead of a product',
+          tag: 'Concept · LCU Intuition',
+          fragments: 1,
+          takeaway:
+            'The sum of two unitary gates (like X + Z) is not generally unitary—but entangling a 1-qubit ancilla |+⟩ with controlled-X and controlled-Z, then measuring |+⟩, applies (X + Z)/2 directly onto the data qubit!',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">The Problem: Sums Break Unitarity</div>
+                  <MathFormula tex="X + Z = \begin{pmatrix}1 & 1 \\ 1 & -1\end{pmatrix} = \sqrt{2}\,H" display />
+                  <p style={{ margin: '0.35rem 0 0', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    Notice <MathFormula tex="X + Z" /> has norm <MathFormula tex="\sqrt{2} &gt; 1" />, and in general{' '}
+                    <MathFormula tex="U_0 + U_1" /> isn’t even proportional to a unitary! Quantum circuits only let us{' '}
+                    <em>multiply</em> unitaries (<MathFormula tex="U_1 U_0" />)—so how do we <em>add</em> terms in a
+                    Hamiltonian or Taylor series <MathFormula tex="I - iHt - \frac{1}{2}H^2t^2 + \dots" />?
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    The 1-Ancilla Trick: H_anc · SELECT · H_anc
+                  </div>
+                  <div style={{ fontSize: '0.81rem', lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                    Set <MathFormula tex="\alpha = 1 + 1 = 2" /> so <MathFormula tex="H/\alpha = \frac{1}{2}(X + Z)" />:
+                    <br />
+                    1. <strong>PREPARE (H):</strong> <MathFormula tex="|0\rangle|\psi\rangle \mapsto \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)|\psi\rangle" />
+                    <br />
+                    2. <strong>SELECT:</strong> Apply <MathFormula tex="X" /> if anc=0, <MathFormula tex="Z" /> if anc=1
+                    <br />
+                    3. <strong>PREPARE† (H):</strong> Recombine branches onto <MathFormula tex="|0\rangle" />:
+                    <br />
+                    <MathFormula tex="\frac{1}{2}|0\rangle(X+Z)|\psi\rangle + \frac{1}{2}|1\rangle(X-Z)|\psi\rangle" />
+                  </div>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <Callout kind="invariant" title="Plug In |ψ⟩ = |0⟩ to Verify!">
+                  Since <MathFormula tex="X|0\rangle = |1\rangle" /> and <MathFormula tex="Z|0\rangle = |0\rangle" />,
+                  measuring the ancilla as <code>0</code> projects the data qubit onto{' '}
+                  <MathFormula tex="\frac{1}{2}(|0\rangle + |1\rangle) = \frac{1}{\sqrt{2}}|+\rangle" /> (which occurs
+                  with probability <MathFormula tex="\| \frac{1}{\sqrt{2}}|+\rangle \|^2 = 50\%" />!). Dividing by the{' '}
+                  <strong>1-norm</strong> <MathFormula tex="\alpha = \sum |\alpha_j|" /> guarantees every output has norm{' '}
+                  <MathFormula tex="\le 1" />.
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                This tiny 2-qubit trick is the exact foundation of <strong>LCU</strong>, <strong>block-encoding</strong>,
+                and <strong>QSVT</strong>! Classical linear algebra takes matrix addition <MathFormula tex="A + B" /> for
+                granted; quantum hardware only provides matrix multiplication. Adding a single helper (ancilla) qubit in
+                superposition creates parallel branches—applying <MathFormula tex="U_0" /> on branch{' '}
+                <MathFormula tex="|0\rangle" /> and <MathFormula tex="U_1" /> on branch <MathFormula tex="|1\rangle" />—so
+                a final Hadamard (or <MathFormula tex="\mathrm{PREPARE}^\dagger" />) literally <em>adds</em> the two
+                operators inside the <MathFormula tex="|0\rangle" /> post-selected subspace!
+              </p>
+              <p>
+                Next, slide 2 scales this identical 3-step template (<code>PREPARE → SELECT → PREPARE†</code>) to
+                arbitrary weighted sums <MathFormula tex="H = \sum_j \alpha_j U_j" />.
+              </p>
+            </>
+          ),
+          terms: ['Linear Combination of Unitaries (LCU)', 'PREPARE / SELECT Oracles'],
+        },
         {
           id: 'lcu-prepare-select-mechanics',
           title: 'Linear Combination of Unitaries (LCU): PREPARE & SELECT Internals',
@@ -632,11 +824,22 @@ export const hamiltonianSimulationAndLcuTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In Topic 5.2, we generalize Qubitization’s 2D <MathFormula tex="\mathrm{SU}(2)" /> subspaces to arbitrary
-              rectangular matrices—revealing the <strong>Quantum Singular Value Transformation (QSVT)</strong> grand
-              unification!
-            </p>
+            <>
+              <p>
+                Keep the exact intuition crisp: Trotter formulas scale polynomially in <MathFormula tex="1/\epsilon" />{' '}
+                (so demanding <MathFormula tex="\epsilon = 10^{-7}" /> multiplies slice counts massively), and
+                truncated-Taylor LCU still multiplies time <MathFormula tex="\alpha t" /> by{' '}
+                <MathFormula tex="\log(\alpha t/\epsilon)" />.
+              </p>
+              <p>
+                <strong>Qubitization</strong> improves both by transforming the LCU walk operator{' '}
+                <MathFormula tex="W" /> into decoupled <MathFormula tex="2\times 2" /> <MathFormula tex="\mathrm{SU}(2)" />{' '}
+                eigen-rotations of angle <MathFormula tex="\pm\arccos(\lambda_k/\alpha)" />, cleanly separating time
+                and precision additively as <MathFormula tex="O(\alpha t + \log(1/\epsilon)/\log\log(1/\epsilon))" />.
+                In Topic 5.2, we generalize those 2D subspaces to arbitrary rectangular matrices via{' '}
+                <strong>Quantum Singular Value Transformation (QSVT)</strong>!
+              </p>
+            </>
           ),
           terms: ['Qubitization', 'Linear Combination of Unitaries (LCU)', 'Query Complexity Lower Bound'],
         },

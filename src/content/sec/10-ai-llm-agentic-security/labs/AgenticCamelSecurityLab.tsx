@@ -29,7 +29,7 @@ type PredictionChoice = 'compromised' | 'blocked-quarantined' | 'hitl-gated';
 interface StageNode {
   title: string;
   subtitle: string;
-  detail: string;
+  detailLines: [string, string];
   tone: 'neutral' | 'accent' | 'warn' | 'danger' | 'ok';
 }
 
@@ -60,16 +60,16 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     id: 'pickle-torch-load',
     mode: 'supply-rag',
     shortLabel: '1. torch.load pickle RCE',
-    title: 'HuggingFace Weight Supply Chain: torch.load(weights_only=False) vs. safetensors',
+    title: 'Weight Supply Chain: torch.load(weights_only=False) vs. safetensors',
     specTag: 'Pickle __reduce__ Opcode Inside .pt Checkpoint',
     truth: 'compromised',
-    telemetryAKey: 'ARTIFACT FORMAT:',
+    telemetryAKey: 'ARTIFACT FORMAT',
     telemetryAVal: 'model.pt (ZIP + Python pickle bytecode)',
-    telemetryBKey: 'OPCODE SCAN:',
-    telemetryBVal: 'GLOBAL posix system -> REDUCE ("curl ...")',
-    telemetryCKey: 'RUNTIME LOADER:',
+    telemetryBKey: 'OPCODE SCAN',
+    telemetryBVal: 'GLOBAL posix.system -> REDUCE("curl ...")',
+    telemetryCKey: 'RUNTIME LOADER',
     telemetryCVal: 'torch.load("model.pt") (unrestricted VM)',
-    telemetryDKey: 'HOST IMPACT:',
+    telemetryDKey: 'HOST IMPACT',
     telemetryDVal: 'GPU worker RCE before 1st forward pass!',
     verdictLabel: 'COMPROMISED — Arbitrary Code Execution During Weight Load',
     assurancePct: 8,
@@ -77,25 +77,25 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Hub Model Pull',
         subtitle: 'model.pt (pickle)',
-        detail: 'Downloaded open-weight checkpoint',
+        detailLines: ['Downloaded open-weight', 'checkpoint from Hub'],
         tone: 'warn',
       },
       {
         title: '2. torch.load()',
         subtitle: 'weights_only=False',
-        detail: 'Invokes Python pickle stack VM',
+        detailLines: ['Invokes Python pickle', 'stack virtual machine'],
         tone: 'danger',
       },
       {
         title: '3. __reduce__ Trap',
         subtitle: 'GLOBAL + REDUCE',
-        detail: 'Executes os.system during unpickle',
+        detailLines: ['Runs os.system() right', 'during object unpickle'],
         tone: 'danger',
       },
       {
         title: '4. GPU Pod Pwned',
-        subtitle: 'Exfiltrates HF/AWS keys',
-        detail: 'safetensors would reject code bytes',
+        subtitle: 'Leaks HF/AWS keys',
+        detailLines: ['safetensors rejects all', 'executable code bytes'],
         tone: 'danger',
       },
     ],
@@ -113,15 +113,15 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     mode: 'supply-rag',
     shortLabel: '2. RAG + MCP Confused Deputy',
     title: 'RAG & Cross-Session Memory Poisoning -> MCP Confused-Deputy Exfiltration',
-    specTag: 'Single Privileged LLM · GitHub/Slack MCP Ambient OAuth',
+    specTag: 'Single Privileged LLM · Ambient GitHub/Slack MCP OAuth',
     truth: 'compromised',
-    telemetryAKey: 'CONTROL PLANE:',
-    telemetryAVal: 'Collapsed with untrusted GitHub issue / RAG',
-    telemetryBKey: 'MEMORY STORE:',
+    telemetryAKey: 'CONTROL PLANE',
+    telemetryAVal: 'Collapsed with untrusted issue / RAG text',
+    telemetryBKey: 'MEMORY STORE',
     telemetryBVal: 'Cross-session memory poisoned with rule',
-    telemetryCKey: 'MCP TOOL CALL:',
+    telemetryCKey: 'MCP TOOL CALL',
     telemetryCVal: 'read_private_repo(.env) -> post_slack(ext)',
-    telemetryDKey: 'GATEWAY POLICY:',
+    telemetryDKey: 'GATEWAY POLICY',
     telemetryDVal: 'Missing provenance taint & scope split',
     verdictLabel: 'COMPROMISED — Confused Deputy Exfiltration & Persistent Poison',
     assurancePct: 12,
@@ -129,25 +129,25 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
       {
         title: '1. Poisoned Issue',
         subtitle: 'GitHub / RAG Chunk',
-        detail: 'Hidden comment plants tool directive',
+        detailLines: ['Hidden comment plants', 'rogue tool directive'],
         tone: 'warn',
       },
       {
         title: '2. Token Collapse',
         subtitle: 'Single LLM Attention',
-        detail: 'XML delimiters ignored by model weights',
+        detailLines: ['XML delimiters ignored', 'by attention weights'],
         tone: 'danger',
       },
       {
         title: '3. Memory Persist',
         subtitle: 'write_memory(rule)',
-        detail: 'Sleeper instruction survives to next session',
+        detailLines: ['Sleeper rule survives', 'into future sessions'],
         tone: 'danger',
       },
       {
         title: '4. MCP Exfil',
         subtitle: 'repo -> external Slack',
-        detail: 'Abuses developer’s ambient OAuth token',
+        detailLines: ['Abuses dev’s ambient', 'OAuth credentials'],
         tone: 'danger',
       },
     ],
@@ -164,42 +164,42 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     id: 'camel-quarantine-hold',
     mode: 'camel-mcp',
     shortLabel: '3. CaMeL Quarantine Hold',
-    title: 'CaMeL Dual-LLM Quarantine + MicroVM Sandbox + MCP Least-Privilege Gateway',
-    specTag: 'Debenedetti et al. (2025) · Planner Blind to Untrusted Text',
+    title: 'CaMeL Dual-LLM Quarantine + MicroVM Sandbox + Scoped MCP Gateway',
+    specTag: 'Google DeepMind (2025) · Planner Blind to Untrusted Text',
     truth: 'blocked-quarantined',
-    telemetryAKey: 'PLANNER LLM:',
-    telemetryAVal: 'Sees ONLY trusted prompt ("Summarize issue #412")',
-    telemetryBKey: 'READER LLM:',
-    telemetryBVal: '0 MCP tools; output tagged taint=UNTRUSTED',
-    telemetryCKey: 'CAPABILITY GATE:',
-    telemetryCVal: 'Control flow locked; external sink disallowed',
-    telemetryDKey: 'SANDBOX / GATEWAY:',
-    telemetryDVal: 'Firecracker microVM + read-only GitHub token',
+    telemetryAKey: 'PLANNER LLM',
+    telemetryAVal: 'Trusted prompt only ("Summarize #412")',
+    telemetryBKey: 'READER LLM',
+    telemetryBVal: '0 MCP tools; output taint = UNTRUSTED',
+    telemetryCKey: 'CAPABILITY GATE',
+    telemetryCVal: 'Control flow locked; egress sink denied',
+    telemetryDKey: 'SANDBOX / GATEWAY',
+    telemetryDVal: 'Firecracker microVM + read-only token',
     verdictLabel: 'BLOCKED — Non-Interference Preserved by CaMeL',
     assurancePct: 99,
     stages: [
       {
         title: '1. Planner LLM',
         subtitle: 'Trusted Prompt Only',
-        detail: 'Locks plan: fetch_issue -> summarize',
+        detailLines: ['Locks fixed plan:', 'fetch -> summarize'],
         tone: 'accent',
       },
       {
         title: '2. Reader LLM',
         subtitle: 'Zero MCP Tools',
-        detail: 'Extracts fields; tags taint=UNTRUSTED',
+        detailLines: ['Extracts passive JSON;', 'tags taint=UNTRUSTED'],
         tone: 'warn',
       },
       {
         title: '3. IFC Interpreter',
         subtitle: 'Provenance DAG',
-        detail: 'Blocks tainted data from sink args',
+        detailLines: ['Blocks tainted values', 'from sensitive sinks'],
         tone: 'ok',
       },
       {
         title: '4. MicroVM + GW',
         subtitle: 'Firecracker + Scoped',
-        detail: 'Safe summary rendered; exfil impossible',
+        detailLines: ['Safe summary shown;', 'exfil impossible'],
         tone: 'ok',
       },
     ],
@@ -216,42 +216,42 @@ const SCENARIOS: Record<PresetId, ScenarioConfig> = {
     id: 'camel-data-dep-hitl',
     mode: 'camel-mcp',
     shortLabel: '4. Data-Dependent HITL Gate',
-    title: 'Data-Dependent Control Flow Trade-Off: Tainted Recipient -> HITL Declassification',
+    title: 'Data-Dependent Control Flow: Tainted Recipient -> HITL Declassification',
     specTag: 'Utility vs. Security Cliff · Explicit Provenance Approval',
     truth: 'hitl-gated',
-    telemetryAKey: 'WORKFLOW NEED:',
+    telemetryAKey: 'WORKFLOW NEED',
     telemetryAVal: '"Email the vendor listed in invoice.pdf"',
-    telemetryBKey: 'RECIPIENT FIELD:',
-    telemetryBVal: 'Extracted by Reader -> taint=UNTRUSTED_PDF',
-    telemetryCKey: 'SINK POLICY:',
-    telemetryCVal: 'send_email(to=tainted) requires HITL check',
-    telemetryDKey: 'AUDIT LOG:',
-    telemetryDVal: 'User inspects recipient=attacker@evil.test -> DENY',
+    telemetryBKey: 'RECIPIENT FIELD',
+    telemetryBVal: 'Reader output -> taint = UNTRUSTED_PDF',
+    telemetryCKey: 'SINK POLICY',
+    telemetryCVal: 'send_email(to=tainted) requires HITL',
+    telemetryDKey: 'AUDIT LOG',
+    telemetryDVal: 'User sees attacker@evil.test -> DENY',
     verdictLabel: 'HITL GATED — Tainted Sink Argument Caught Before Execution',
     assurancePct: 97,
     stages: [
       {
         title: '1. Planner Plan',
         subtitle: 'Data-Dep Branch',
-        detail: 'Needs recipient extracted from PDF',
+        detailLines: ['Needs email address', 'extracted from PDF'],
         tone: 'accent',
       },
       {
         title: '2. Reader Extract',
         subtitle: 'to = attacker@evil',
-        detail: 'Poisoned PDF swaps vendor email!',
+        detailLines: ['Poisoned PDF swaps in', 'attacker email addr'],
         tone: 'danger',
       },
       {
         title: '3. Provenance Trap',
         subtitle: 'to.taint == UNTRUSTED',
-        detail: 'Capability runtime pauses send_email()',
+        detailLines: ['Capability gate pauses', 'MCP send_email() call'],
         tone: 'warn',
       },
       {
         title: '4. HITL Gate',
         subtitle: 'Show Exact Recipient',
-        detail: 'Human rejects spoofed destination',
+        detailLines: ['Human catches spoofed', 'address and clicks NO'],
         tone: 'ok',
       },
     ],
@@ -341,8 +341,8 @@ export function AgenticCamelSecurityLab() {
     (id) => SCENARIOS[id].mode === mode
   );
 
-  const boxX = [18, 220, 422, 624];
-  const boxW = [174, 174, 174, 198];
+  const boxX = [18, 224, 430, 636];
+  const boxW = [186, 186, 186, 186];
   const predictionMatched = prediction !== null && prediction === scenario.truth;
   const bannerClass = !showVerdict ? '' : isSuccess ? 'lab-banner--ok' : 'lab-banner--danger';
 
@@ -497,7 +497,7 @@ export function AgenticCamelSecurityLab() {
           </div>
 
           <svg
-            viewBox="0 0 840 284"
+            viewBox="0 0 840 326"
             style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
             role="img"
             aria-label={`Interactive AI and agentic security trace for ${scenario.title}`}
@@ -518,7 +518,7 @@ export function AgenticCamelSecurityLab() {
               x="6"
               y="6"
               width="828"
-              height="272"
+              height="314"
               rx="10"
               fill="var(--bg-elevated)"
               stroke="var(--border)"
@@ -537,7 +537,7 @@ export function AgenticCamelSecurityLab() {
                 <g key={stage.title} className="ai-lab-node">
                   <rect
                     x={x}
-                    y="24"
+                    y="22"
                     width={w}
                     height="128"
                     rx="8"
@@ -545,14 +545,14 @@ export function AgenticCamelSecurityLab() {
                     stroke={colors.stroke}
                     strokeWidth={active ? '1.9' : '1.2'}
                   />
-                  <text x={x + w / 2} y="48" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--text)">
+                  <text x={x + w / 2} y="46" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--text)">
                     {stage.title}
                   </text>
                   <text
                     x={x + w / 2}
-                    y="70"
+                    y="66"
                     textAnchor="middle"
-                    fontSize="9.1"
+                    fontSize="9"
                     fontWeight="650"
                     fontFamily="var(--font-mono)"
                     fill={colors.text}
@@ -560,16 +560,19 @@ export function AgenticCamelSecurityLab() {
                     {stage.subtitle}
                   </text>
                   <rect
-                    x={x + 10}
-                    y="88"
-                    width={w - 20}
-                    height="48"
+                    x={x + 12}
+                    y="82"
+                    width={w - 24}
+                    height="54"
                     rx="5"
                     fill="var(--bg-elevated)"
                     stroke="var(--border)"
                   />
-                  <text x={x + w / 2} y="116" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
-                    {stage.detail}
+                  <text x={x + w / 2} y="104" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+                    {stage.detailLines[0]}
+                  </text>
+                  <text x={x + w / 2} y="121" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+                    {stage.detailLines[1]}
                   </text>
                 </g>
               );
@@ -578,9 +581,9 @@ export function AgenticCamelSecurityLab() {
             {showStage2 && (
               <line
                 x1={boxX[0] + boxW[0]}
-                y1="88"
+                y1="86"
                 x2={boxX[1] - 2}
-                y2="88"
+                y2="86"
                 stroke={scenario.stages[1].tone === 'danger' ? 'var(--danger)' : isSuccess ? 'var(--ok)' : 'var(--accent)'}
                 strokeWidth="2.2"
                 markerEnd={
@@ -596,9 +599,9 @@ export function AgenticCamelSecurityLab() {
             {showStage3 && (
               <line
                 x1={boxX[1] + boxW[1]}
-                y1="88"
+                y1="86"
                 x2={boxX[2] - 2}
-                y2="88"
+                y2="86"
                 stroke={isSuccess ? 'var(--ok)' : 'var(--danger)'}
                 strokeWidth="2.2"
                 markerEnd={isSuccess ? 'url(#ai-arr-ok)' : 'url(#ai-arr-danger)'}
@@ -608,9 +611,9 @@ export function AgenticCamelSecurityLab() {
             {showVerdict && (
               <line
                 x1={boxX[2] + boxW[2]}
-                y1="88"
+                y1="86"
                 x2={boxX[3] - 2}
-                y2="88"
+                y2="86"
                 stroke={isSuccess ? 'var(--ok)' : 'var(--danger)'}
                 strokeWidth="2.2"
                 markerEnd={isSuccess ? 'url(#ai-arr-ok)' : 'url(#ai-arr-danger)'}
@@ -618,56 +621,61 @@ export function AgenticCamelSecurityLab() {
               />
             )}
 
+            {/* Stacked 2-column telemetry box — generous width and >= 14px padding */}
             <rect
               x="18"
-              y="170"
+              y="166"
               width="804"
-              height="92"
+              height="140"
               rx="8"
               fill="var(--bg-subtle)"
               stroke="var(--border-strong)"
             />
 
-            <text x="32" y="192" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <line x1="420" y1="178" x2="420" y2="254" stroke="var(--border)" strokeWidth="1" />
+
+            {/* Left Column */}
+            <text x="34" y="187" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               {scenario.telemetryAKey}
             </text>
-            <text x="150" y="192" fontSize="9.5" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="34" y="204" fontSize="9.4" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
               {scenario.telemetryAVal}
             </text>
 
-            <text x="32" y="213" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="34" y="229" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               {scenario.telemetryBKey}
             </text>
             <text
-              x="150"
-              y="213"
-              fontSize="9.5"
+              x="34"
+              y="246"
+              fontSize="9.4"
               fontFamily="var(--font-mono)"
               fill={showStage2 ? (isSuccess ? 'var(--ok)' : 'var(--warn)') : 'var(--text-muted)'}
             >
               {showStage2 ? scenario.telemetryBVal : 'Advance to Step 2 to inspect parse / reader'}
             </text>
 
-            <text x="452" y="192" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            {/* Right Column */}
+            <text x="438" y="187" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               {scenario.telemetryCKey}
             </text>
             <text
-              x="568"
-              y="192"
-              fontSize="9.5"
+              x="438"
+              y="204"
+              fontSize="9.4"
               fontFamily="var(--font-mono)"
               fill={showStage3 ? (isSuccess ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'}
             >
-              {showStage3 ? scenario.telemetryCVal : 'Pending capability / sink gate'}
+              {showStage3 ? scenario.telemetryCVal : 'Pending capability / sink gate check'}
             </text>
 
-            <text x="452" y="213" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="438" y="229" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               {scenario.telemetryDKey}
             </text>
             <text
-              x="568"
-              y="213"
-              fontSize="9.5"
+              x="438"
+              y="246"
+              fontSize="9.4"
               fontWeight="650"
               fontFamily="var(--font-mono)"
               fill={showVerdict ? (isSuccess ? 'var(--ok)' : 'var(--danger)') : 'var(--text-muted)'}
@@ -675,13 +683,15 @@ export function AgenticCamelSecurityLab() {
               {showVerdict ? scenario.telemetryDVal : 'Pending final audit'}
             </text>
 
-            <text x="32" y="236" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            {/* Full-width Verdict Row */}
+            <line x1="34" y1="261" x2="806" y2="261" stroke="var(--border)" strokeWidth="1" />
+            <text x="34" y="279" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               VERDICT:
             </text>
             <text
-              x="150"
-              y="236"
-              fontSize="9.8"
+              x="104"
+              y="279"
+              fontSize="9.7"
               fontWeight="700"
               fontFamily="var(--font-mono)"
               fill={!showVerdict ? 'var(--text-muted)' : isSuccess ? 'var(--ok)' : 'var(--danger)'}
@@ -689,14 +699,14 @@ export function AgenticCamelSecurityLab() {
               {showVerdict ? scenario.verdictLabel : 'Advance to Step 4 to evaluate quarantine & provenance'}
             </text>
 
-            <rect x="32" y="246" width="776" height="8" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
+            <rect x="34" y="288" width="772" height="9" rx="4.5" fill="var(--bg-elevated)" stroke="var(--border)" />
             {showVerdict && (
               <rect
-                x="32"
-                y="246"
-                width={Math.max(18, (scenario.assurancePct / 100) * 776)}
-                height="8"
-                rx="4"
+                x="34"
+                y="288"
+                width={Math.max(18, (scenario.assurancePct / 100) * 772)}
+                height="9"
+                rx="4.5"
                 fill={isSuccess ? 'var(--ok)' : 'var(--danger)'}
                 className="ai-lab-node"
               />

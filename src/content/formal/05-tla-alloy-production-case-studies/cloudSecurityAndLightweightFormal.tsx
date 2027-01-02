@@ -311,14 +311,27 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the sharp architectural division of labor: use <strong>Alloy</strong> when the bug lives in the{' '}
-                <em>shape of a graph</em> (delegation cycles, missing tenant isolation edges, stale reference graphs).
-                The Small-Scope Hypothesis says most structural policy topology bugs manifest with 4–6 principals/roles.
+                Pause on the Alloy diagram above and trace the arrows across both tenant boundaries. Individually,
+                every policy statement looks mundane: <code>User_A</code> holds <code>DevRole</code>,{' '}
+                <code>DevRole</code> may assume <code>AuditRole</code>, and somewhere else an overly permissive trust
+                edge connects <code>AuditRole</code> to <code>TenantB_AdminRole</code> inside Tenant B. Reading any
+                single JSON document in a pull request will rarely jump out as dangerous, yet composing those edges
+                through Alloy&apos;s transitive closure operator (<code>^assume</code>) exposes the full four-atom path
+                to <code>BucketB</code> in milliseconds.
+              </p>
+              <p>
+                Remember that <strong>Alloy</strong> is a relational modeling tool that compiles bounded sets of atoms
+                (such as scope 5) into a Boolean Satisfiability (SAT) formula. Under the Small-Scope Hypothesis, most
+                structural access-control flaws—cycles, confused-deputy bridges, and missing isolation edges—show up
+                with only four to six principals and roles. Once the problem shifts from graph shape to unbounded string
+                wildcards or 32-bit IP subnet masks, SAT bit-blasting becomes clunky, which is why the very next slide
+                hands those predicates to an SMT solver.
               </p>
               <Callout kind="invariant" title="Checking Role Acyclicity & Confused-Deputy Isolation">
-                In Alloy, <code>no iden &amp; ^assume</code> forbids any non-empty sequence of role assumptions from
-                returning to the starting role, while <code>u.holds.*assume.acl in u.tenant.resources</code> guarantees
-                zero cross-tenant leakage across arbitrary hop lengths.
+                In Alloy, <code>no (iden &amp; ^assume)</code> forbids any non-empty chain of role assumptions from
+                looping back to its starting role, while{' '}
+                <code>all u: User, b: Bucket | b in u.holds.*assume.acl =&gt; u.tenant = b.owner</code> enforces strict
+                tenant isolation across arbitrary delegation depths.
               </Callout>
             </>
           ),
@@ -412,21 +425,25 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare the two complementary queries for a refactored policy <MathFormula tex="P_{\text{new}}" />{' '}
-                against baseline <MathFormula tex="P_{\text{ref}}" />:
+                Walk through <code>zelkova_diff.py</code> step by step to see why <strong>SMT</strong> (Satisfiability
+                Modulo Theories—automated solvers such as Z3 that decide logical formulas directly over strings,
+                bitvectors, and arithmetic rather than finite atom scopes) powers cloud security at AWS scale. Lines 4–6
+                declare a single symbolic request tuple covering all possible action names, Amazon Resource Name (ARN)
+                strings, and all <MathFormula tex="2^{32}" /> IPv4 addresses. Next, <code>in_cidr</code> converts each
+                CIDR block into an exact 32-bit bitmask, while <code>PrefixOf</code> encodes wildcard resource matching
+                and <code>Not(PrefixOf(...))</code> captures AWS&apos;s rule that an explicit Deny always overrides Allow.
               </p>
-              <ul>
-                <li>
-                  <strong>No Escalation (Subsumption):</strong>{' '}
-                  <MathFormula tex="\text{UNSAT}(P_{\text{new}} \land \neg P_{\text{ref}})" /> guarantees{' '}
-                  <MathFormula tex="P_{\text{new}}" /> never grants an unintended Allow.
-                </li>
-                <li>
-                  <strong>No Regression (Compatibility):</strong>{' '}
-                  <MathFormula tex="\text{UNSAT}(P_{\text{ref}} \land \neg P_{\text{new}})" /> guarantees existing
-                  legitimate callers do not break.
-                </li>
-              </ul>
+              <p>
+                To compare a refactored policy <MathFormula tex="P_{\text{new}}" /> against its baseline{' '}
+                <MathFormula tex="P_{\text{ref}}" />, Zelkova runs two complementary solver checks instead of testing
+                sample requests. First, proving no privilege escalation (subsumption) requires{' '}
+                <MathFormula tex="\text{UNSAT}(P_{\text{new}} \land \neg P_{\text{ref}})" />—meaning no request exists
+                that the new policy allows while the old policy denied. Second, proving no accidental breakage requires{' '}
+                <MathFormula tex="\text{UNSAT}(P_{\text{ref}} \land \neg P_{\text{new}})" />. In our snippet, Z3
+                immediately returns <code>SAT</code> and prints a concrete witness request from{' '}
+                <code>10.99.4.12</code> targeting <code>prod-keys/...</code>, catching both the widened{' '}
+                <code>/8</code> subnet and the typo in the Deny prefix in one pass.
+              </p>
             </>
           ),
           terms: ['AWS Zelkova', 'Policy Subsumption'],
@@ -486,8 +503,14 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           notes: (
             <>
               <p>
-                Staff engineers match the solver to the theory: graph topology -&gt; Alloy; temporal interleavings -&gt;
-                TLA+/TLC; infinite strings, bitvectors, and arithmetic invariants -&gt; Z3/SMT.
+                Effective formal engineering always begins by matching the verification engine to the shape of the
+                question. Task 1 asks whether a directed graph of role assumptions contains a multi-hop path crossing
+                from Tenant A to Tenant B—Alloy expresses transitive closure (<code>^assume</code>) directly and finds a
+                minimal witness graph via SAT. Task 2 compares infinite sets of ARN strings and{' '}
+                <MathFormula tex="2^{32}" /> IPv4 addresses—a domain where finite-scope Alloy or sample unit tests leave
+                massive blind spots, whereas Zelkova-style Z3 SMT handles String automata and 32-bit BitVec masks
+                exactly. Meanwhile, TLA+/TLC targets temporal interleavings, and Crash Hoare Logic targets disk-crash
+                persistence proofs rather than IAM rules.
               </p>
             </>
           ),
@@ -553,15 +576,24 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           notes: (
             <>
               <p>
-                A surprising takeaway from the AWS CACM 2015 paper: engineers initially feared formal methods would slow
-                down feature velocity, yet teams ended up using TLA+ to <em>accelerate</em> aggressive optimizations
-                (such as shrinking lock scopes and relaxing synchronous barriers) because TLC proved which shortcuts
-                preserved safety.
+                Read the three columns of the landscape diagram from left to right as a maturity ladder for engineering
+                return on investment. Column 1 covers protocol and architecture cores—small, 200-line state machines in
+                TLA+ or Alloy where AWS engineers famously caught deep multi-step replication bugs in S3, DynamoDB, and
+                EBS long before production deployment (Newcombe et al., CACM 2015). Column 2 covers push-button security
+                and configuration verification such as AWS Zelkova, which runs over a billion SMT checks a day in CI
+                with zero manual proof annotations. Column 3 pushes verification directly into runnable implementation
+                code via P, Ivy, and Rust Stateright.
+              </p>
+              <p>
+                A surprising finding from the AWS CACM 2015 report was that formal modeling did not slow teams down—it
+                actually <em>accelerated</em> aggressive performance work. Whenever engineers wanted to shrink lock
+                scopes or drop a synchronous barrier for lower latency, TLC immediately confirmed whether the shortcut
+                preserved safety or generated a concrete counterexample showing why the optimization broke.
               </p>
               <Callout kind="production" title="Overcoming the Spec-to-Code Gap">
-                Even when a TLA+ spec is verified, production bugs still creep in if engineers modify the C++/Rust/Java
-                implementation without updating the TLA+ model. Closing that spec-to-code gap is the focus of the next
-                slide!
+                Even a rock-solid TLA+ spec cannot protect production forever if engineers modify the C++, Java, or Rust
+                implementation without updating the model. Eliminating that spec-to-code drift is exactly why modern
+                teams combine design specs with the code-integrated tools shown on the next slide.
               </Callout>
             </>
           ),
@@ -644,20 +676,23 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the trade-off between exhaustive model checking (<code>TLC</code> / <code>Stateright</code>) and{' '}
-                <strong>Deterministic Simulation Testing (DST)</strong> (pioneered by FoundationDB and TigerBeetle):
+                Look closely at the <code>fenced_storage.rs</code> walkthrough above: there is no second specification
+                file that can silently fall out of sync with production. <strong>Stateright</strong> takes the exact
+                Rust struct <code>StorageState</code> and calls the real <code>on_msg()</code> actor handler across
+                exhaustive message reorderings, drops, duplicates, and node restarts, flagging any violation of{' '}
+                <code>Property::always</code> with the shortest failing trace. Alongside it, <strong>P</strong> compiles
+                verified asynchronous state machines straight into production code, while <strong>Ivy</strong> uses
+                inductive invariants inside a decidable SMT fragment to prove protocol safety for unbounded cluster
+                sizes rather than just three or four nodes.
               </p>
-              <ul>
-                <li>
-                  <strong>Stateright</strong> exhaustively explores every interleaving for small configurations (e.g., 3
-                  Raft nodes, 2 clients) using symmetry reduction and linearizability checkers.
-                </li>
-                <li>
-                  <strong>DST</strong> runs <em>thousands of randomized seeds</em> over deterministic simulated time/I/O
-                  for much larger states and deep multi-minute crash-recovery chains. Together, they form the 2024–2026
-                  Staff engineering gold standard.
-                </li>
-              </ul>
+              <p>
+                Because exhaustive state exploration hits state-space limits on huge systems, 2024–2026 Staff teams
+                pair Stateright with <strong>Deterministic Simulation Testing (DST)</strong>—pioneered by FoundationDB
+                and TigerBeetle. Stateright exhaustively checks every interleaving in small clusters (for example, three
+                Raft nodes and two clients), while DST executes thousands of seeded, reproducible fault-injection runs
+                over virtual clocks and simulated disks to uncover deep multi-minute recovery bugs inside the real
+                production binary.
+              </p>
             </>
           ),
           terms: [
@@ -711,25 +746,24 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           visual: <FormalProductionCaseLab />,
           notes: (
             <>
-              <p>Walk through all 4 production presets in order:</p>
-              <ol>
-                <li>
-                  <strong>Lock + GC (No Fence):</strong> Predict what happens when Client C1 freezes for 12 s after
-                  checking its local lease flag, then inspect the 4-step split-brain overwrite.
-                </li>
-                <li>
-                  <strong>Lock + Fencing Token:</strong> Observe how moving the check <code>tok &gt; lastToken</code>{' '}
-                  into Storage permanently blocks stale writes regardless of pause duration.
-                </li>
-                <li>
-                  <strong>Raft Lease vs. Clock Skew:</strong> Watch differential skew <MathFormula tex="2\varepsilon = 80\text{ ms}" />{' '}
-                  defeat a 50 ms margin and produce simultaneous dual-leader reads.
-                </li>
-                <li>
-                  <strong>IAM Policy SMT Diff:</strong> See Z3 solve <code>P_new &amp;&amp; !P_ref</code> over{' '}
-                  <code>BitVec(32)</code> CIDR masks and ARN string prefixes to emit a concrete escalation request.
-                </li>
-              </ol>
+              <p>
+                Work through all four presets of <code>FormalProductionCaseLab</code> in sequence using a disciplined
+                Predict-Observe-Explain rhythm: stop at Step 0, commit to a prediction before revealing any fault, and
+                then advance one step at a time to watch the minimal counterexample or proof emerge. Start with{' '}
+                <strong>1. Lock + GC (No Fence)</strong> to observe how a 12-second stop-the-world pause breaks a
+                10-second lease and causes Client C1 to overwrite Client C2&apos;s newer write. Switch to{' '}
+                <strong>2. Lock + Fencing Token</strong> and see how the single storage guard{' '}
+                <code>tok &gt; lastToken</code> rejects the stale write unconditionally, no matter how long C1 paused.
+              </p>
+              <p>
+                Next, explore <strong>3. Raft Lease vs. Clock Skew</strong>, where differential skew of{' '}
+                <MathFormula tex="2\varepsilon = 80\text{ ms}" /> beats a 50 ms lease margin and lets an old leader
+                serve stale <code>X = 1</code> locally after a new leader has committed <code>X = 9</code>. Finally,
+                inspect <strong>4. IAM Policy SMT Diff</strong> to watch Z3 encode CIDR bitmasks and ARN prefixes and
+                emit a concrete escalation witness for <code>P_new &amp;&amp; !P_ref</code>. Notice the unifying
+                pattern across every case: model the exact real-world adversary, and the checker constructs the failure
+                trace for you.
+              </p>
             </>
           ),
         },
@@ -774,8 +808,13 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 8! You now have the complete Formal Methods toolkit—from temporal
-                specifications and bounded relational checks to SMT solvers and Staff-level production case studies.
+                This final synthesis question captures the core Staff/Principal architecture lesson of Chapter 8.
+                Option (c) layers each tool right where its solver shines: a compact 250-line TLA+ (or P) model catches
+                protocol-level design flaws before coding begins; Stateright and Deterministic Simulation Testing (DST)
+                drive the actual 15,000-line Rust actor code under crashes, message drops, and clock skew so the
+                implementation cannot drift away from the design; and Zelkova-style Z3 SMT diffing guards stateless JSON
+                IAM policies in CI. In contrast, one monolithic TLA+ spec explodes immediately, paper proofs miss real
+                implementation bugs, and 3PC does not apply to static authorization predicates.
               </p>
             </>
           ),

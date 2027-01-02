@@ -198,10 +198,11 @@ export const asyncE2eeAndMlsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                <strong>Extended Triple Diffie–Hellman (X3DH)</strong> combines Bob&apos;s server-hosted PreKey bundle
-                with Alice&apos;s ephemeral key <code>EK_A</code>: it runs <strong>3 DHs</strong> (<code>DH1..DH3</code>)
-                if One-Time PreKeys are exhausted, or <strong>4 DHs</strong> (<code>DH1..DH4</code>) when{' '}
-                <code>OPK_B</code> is present.
+                <strong>E2EE</strong> (<em>End-to-End Encryption</em>) lets Alice message Bob even when Bob&apos;s phone
+                is offline. <strong>Extended Triple Diffie–Hellman (X3DH)</strong> combines Bob&apos;s server-hosted
+                PreKey bundle with Alice&apos;s ephemeral key <code>EK_A</code>: it runs <strong>3 DHs</strong> (
+                <code>DH1..DH3</code>) if One-Time PreKeys are exhausted, or <strong>4 DHs</strong> (
+                <code>DH1..DH4</code>) when <code>OPK_B</code> is present.
               </div>
               <div className="lab-grid-3">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
@@ -320,12 +321,22 @@ export const asyncE2eeAndMlsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle detail about PCS healing: if an attacker steals Alice&apos;s entire state{' '}
-                <code>(RK, DHa0_priv, CKs)</code>, Bob&apos;s very first reply with fresh <code>DHb1</code> still
-                computes <code>DH(DHb1, DHa0)</code>—which the passive attacker can also compute using the stolen{' '}
-                <code>DHa0_priv</code>! Full PCS locks the passive attacker out as soon as <strong>Alice replies</strong>{' '}
-                with a fresh <code>DHa1</code> (one full ping-pong round-trip). You will test this exact edge case in
-                the interactive lab next!
+                <strong>Walk through the 3 numbered regions of the Double Ratchet diagram:</strong> At the top (
+                <strong>1. DH Root Ratchet</strong>), each time the speaker switches turns, a fresh Curve25519 key
+                (<code>DHa0</code>, <code>DHb1</code>, ...) feeds into <code>KDF_RK</code> to reset the Root Key{' '}
+                <code>RK</code> and spawn a fresh chain key—giving <strong>PCS</strong> (<em>Post-Compromise
+                Security</em>) self-healing. On the bottom left (<strong>2. Sending Chain CKs</strong>), every outgoing
+                message cranks a fast one-way HMAC chain (<code>KDF_CK</code>) and erases the prior chain key, giving
+                per-message <strong>FS</strong> (<em>Forward Secrecy</em>). On the bottom right (
+                <strong>3. Receiving Chain CKr &amp; MKSKIPPED</strong>), if message <code>2</code> arrives before
+                <code>0</code>, the receiver caches skipped keys <code>MK_0, MK_1</code> (bounded by{' '}
+                <code>MAX_SKIP</code> to prevent DoS) and deletes each key the moment it decrypts.
+              </p>
+              <p>
+                Watch a subtle PCS edge case: if an attacker steals Alice&apos;s state <code>(RK, DHa0_priv, CKs)</code>,
+                Bob&apos;s very first reply with fresh <code>DHb1</code> still computes <code>DH(DHb1, DHa0)</code>—which
+                the passive attacker can reproduce using stolen <code>DHa0_priv</code>! Full PCS locks the attacker out
+                only when <strong>Alice replies</strong> with a fresh <code>DHa1</code> (tested live in the next lab).
               </p>
             </>
           ),
@@ -492,9 +503,12 @@ export const asyncE2eeAndMlsTopic: Topic = {
           notes: (
             <>
               <p>
-                This is one of the most important subtleties in formal AKE / Double Ratchet proofs (Cohn-Gordon et al.):
-                compromise of an endpoint heals only after a <strong>full DH round-trip</strong> where the compromised
-                party generates and mixes a fresh uncompromised ephemeral key.
+                <strong>How to read this retrieval check:</strong> Trace both inputs to Bob&apos;s next Root Key step:{' '}
+                <code>DH(DHb1, DHa0)</code> mixes Bob&apos;s fresh private key <code>DHb1_priv</code> with Alice&apos;s{' '}
+                <em>already-stolen</em> <code>DHa0_priv</code>—so by Diffie–Hellman symmetry, the thief computes the
+                exact same shared secret from <code>DH(DHa0_priv, DHb1_pub)</code>! Healing completes only when Alice
+                generates a brand-new uncompromised key <code>DHa1</code> and sends <code>DH(DHa1, DHb1)</code>: now
+                neither private key belongs to the attacker (Cohn-Gordon et al. Double Ratchet proof).
               </p>
             </>
           ),

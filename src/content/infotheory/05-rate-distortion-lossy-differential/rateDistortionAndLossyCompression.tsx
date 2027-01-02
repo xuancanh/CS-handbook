@@ -105,8 +105,8 @@ function RateDistortionCurveSvg() {
       <text x="478" y="156" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
         Channel: max_p(x) I(X; Y)  |  Lossy: min_p(x̂|x) I(X; X̂)
       </text>
-      <text x="478" y="172" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Joint Source–Channel Theorem: Lossy feasible iff R(D) &lt; C!
+      <text x="478" y="172" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Separation Theorem: feasible iff R(D) &lt; C!
       </text>
     </svg>
   );
@@ -280,23 +280,22 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
               <RateDistortionCurveSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Variational Definition of R(D)</div>
                     <MathFormula
                       tex="R(D) = \min_{p(\hat{x}\mid x):\,\mathbb{E}[d(X,\hat{X})] \le D} I(X; \hat{X})"
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      In lossless source coding, <MathFormula tex="\hat{X} = X" /> forces <MathFormula tex="I(X;X) = H(X)" />{' '}
-                      (which diverges to <MathFormula tex="+\infty" /> for continuous PDFs!). Allowing expected{' '}
+                      Lossless coding (<MathFormula tex="\hat{X} = X" />) diverges for continuous PDFs. Allowing average{' '}
                       <strong>Mean Squared Error (MSE)</strong> <MathFormula tex="D = \mathbb{E}[(X-\hat{X})^2] &gt; 0" />{' '}
-                      minimizes the mutual information between source and quantized representation over a test channel{' '}
-                      <MathFormula tex="p(\hat{x}\mid x)" />.
+                      minimizes the bits <MathFormula tex="I(X;\hat{X}) = h(X) - h(X\mid\hat{X})" /> retained by{' '}
+                      <MathFormula tex="\hat{X}" /> over any test channel <MathFormula tex="p(\hat{x}\mid x)" />.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       2. Backward Gaussian Test Channel &amp; 6.02 dB Rule
                     </div>
@@ -305,11 +304,12 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
                       display
                     />
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      The optimal test channel writes <MathFormula tex="X = \hat{X} + Z_q" /> with{' '}
+                      Write <MathFormula tex="X = \hat{X} + Z_q" /> with{' '}
                       <MathFormula tex="\hat{X} \sim \mathcal{N}(0, \sigma^2 - D)" /> independent of error{' '}
-                      <MathFormula tex="Z_q \sim \mathcal{N}(0, D)" />: <MathFormula tex="I(X;\hat{X}) = h(X) - h(Z_q) = \frac{1}{2}\log_2(\sigma^2/D)" />.
-                      Every <MathFormula tex="+1" /> bit/sample multiplies <strong>Signal-to-Quantization-Noise Ratio (SQNR)</strong>{' '}
-                      <MathFormula tex="\sigma^2 / D" /> by <MathFormula tex="4\times" /> (<MathFormula tex="+6.02\text{ decibels (dB)}" />)!
+                      <MathFormula tex="Z_q \sim \mathcal{N}(0, D)" />: <MathFormula tex="I(X;\hat{X}) = \frac{1}{2}\log_2(\sigma^2/D)" />.
+                      Each <MathFormula tex="+1" /> bit/sample cuts MSE by <MathFormula tex="4\times" />, adding{' '}
+                      <MathFormula tex="10\log_{10} 4 \approx +6.02" /> <strong>decibels (dB)</strong> of{' '}
+                      <strong>Signal-to-Quantization-Noise Ratio (SQNR)</strong> <MathFormula tex="\sigma^2/D" />!
                     </p>
                   </div>
                 </Fragment>
@@ -319,16 +319,38 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why the Gaussian source is the <em>hardest</em> continuous source of variance{' '}
-                <MathFormula tex="\sigma^2" /> to compress! For any non-Gaussian source <MathFormula tex="X" /> of
-                variance <MathFormula tex="\sigma^2" />, <MathFormula tex="h(X) &lt; \frac{1}{2}\log_2(2\pi e\sigma^2)" />,
-                so its Rate–Distortion curve satisfies Shannon’s Upper/Lower Sandwich:{' '}
-                <MathFormula tex="h(X) - \frac{1}{2}\log_2(2\pi e D) \le R_X(D) \le \frac{1}{2}\log_2(\sigma^2/D)" />!
+                Topic 8.1 showed that encoding a continuous real number losslessly takes infinitely many bits, which is
+                why every real audio, image, video, and model-weight compressor trades a controlled amount of error for a
+                finite bitrate. Shannon’s Rate–Distortion function <MathFormula tex="R(D)" /> asks for the absolute
+                minimum Mutual Information <MathFormula tex="I(X; \hat{X})" /> needed to keep the average squared
+                reconstruction error <MathFormula tex="D = \mathbb{E}[(X - \hat{X})^2]" /> at or below budget{' '}
+                <MathFormula tex="D" />. For a Gaussian source <MathFormula tex="\mathcal{N}(0, \sigma^2)" />, the
+                curve in Panel A drops smoothly from <MathFormula tex="+\infty" /> as <MathFormula tex="D \to 0" /> down
+                to exactly <MathFormula tex="0" /> bits at <MathFormula tex="D = \sigma^2" />, where the decoder simply
+                outputs the constant mean <MathFormula tex="0" />.
+              </p>
+              <p>
+                Check the worked points directly on the curve: when <MathFormula tex="\sigma^2 = 16" />, spending{' '}
+                <MathFormula tex="R = 1" /> bit buys <MathFormula tex="D = 16 \cdot 2^{-2} = 4" />, and spending{' '}
+                <MathFormula tex="R = 2" /> bits drops distortion fourfold to <MathFormula tex="D = 1" />. That gives
+                engineers the famous &ldquo;6.02 dB per bit&rdquo; rule of thumb, since{' '}
+                <MathFormula tex="10\log_{10} 4 \approx 6.02\text{ dB}" />. Because Gaussians maximize differential
+                entropy for fixed variance, <MathFormula tex="\frac{1}{2}\log_2(\sigma^2 / D)" /> is also the hardest
+                possible curve—any non-Gaussian source of equal variance satisfies Shannon’s sandwich{' '}
+                <MathFormula tex="h(X) - \frac{1}{2}\log_2(2\pi e D) \le R_X(D) \le \frac{1}{2}\log_2(\sigma^2/D)" />.
+              </p>
+              <p>
+                Notice the striking duality with channel capacity from Topic 8.1: channel coding maximizes{' '}
+                <MathFormula tex="I(X; Y)" /> over input distributions, whereas lossy compression minimizes{' '}
+                <MathFormula tex="I(X; \hat{X})" /> over quantizers. In real systems, though, signals like images and
+                audio contain many frequency bands with wildly unequal variances—so next we ask how to split a single
+                distortion budget <MathFormula tex="D" /> across parallel sub-bands optimally.
               </p>
               <Callout kind="invariant" title="Joint Source–Channel Coding Separation">
-                Can you transmit an analog Gaussian sensor over an AWGN channel with distortion <MathFormula tex="D" />?
-                Shannon’s separation theorem proves it is achievable if and only if <MathFormula tex="R(D) &lt; C" />,
-                giving <MathFormula tex="\frac{1}{2}\log_2(\sigma^2/D) &lt; \frac{1}{2}\log_2(1 + \text{SNR}) \implies D &gt; \frac{\sigma^2}{1 + \text{SNR}}" />!
+                Can you transmit an analog Gaussian sensor over an AWGN channel of capacity <MathFormula tex="C" /> with
+                distortion <MathFormula tex="D" />? Shannon’s separation theorem proves it is feasible if and only if{' '}
+                <MathFormula tex="R(D) &lt; C" />, giving{' '}
+                <MathFormula tex="\frac{1}{2}\log_2(\sigma^2/D) &lt; \frac{1}{2}\log_2(1 + \text{SNR}) \implies D &gt; \frac{\sigma^2}{1 + \text{SNR}}" />.
               </Callout>
             </>
           ),
@@ -373,7 +395,7 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
                 {
                   label: 'Form the Karush–Kuhn–Tucker (KKT) Lagrangian',
                   tex: '\\mathcal{L}(D_1,\\dots,D_k, \\lambda) = \\sum_{i=1}^k \\frac{1}{2}\\ln\\frac{\\sigma_i^2}{D_i} + \\lambda\\!\\left(\\sum_{i=1}^k D_i - D\\right)',
-                  note: 'Adding inequality multipliers μᵢ(Dᵢ − σᵢ²) ≤ 0 handles bands that hit their ceiling Dᵢ = σᵢ² (zero bits allocated).',
+                  note: 'KKT extends Lagrange multipliers to inequality bounds: active ceilings (Dᵢ = σᵢ²) push back with μᵢ > 0, while interior bands have μᵢ = 0.',
                 },
                 {
                   label: 'Differentiate w.r.t. Dᵢ to Find the Uniform Water Level θ',
@@ -396,12 +418,30 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why it is called <strong>Reverse</strong> Water-Filling! In <em>channel</em> capacity over colored
-                noise (forward water-filling), you pour signal power <em>into</em> the cleanest low-noise vessels up to
-                a water level <MathFormula tex="\nu" /> (<MathFormula tex="P_i = (\nu - N_i)^+" />). In{' '}
-                <em>source</em> compression (reverse water-filling), you fill distortion <em>from the bottom up</em> to
-                water level <MathFormula tex="\theta" /> (<MathFormula tex="D_i = \min(\theta, \sigma_i^2)" />), encoding
-                only the signal energy poking <em>above</em> the waterline!
+                When a signal decomposes into independent Gaussian sub-bands—such as low-, mid-, and high-frequency
+                components of an image block—giving every band the same number of bits wastes precious bandwidth on
+                quiet bands that barely move. Reverse Water-Filling solves that constrained optimization using
+                Karush–Kuhn–Tucker (KKT) conditions, which extend ordinary Lagrange multipliers to handle inequality
+                caps <MathFormula tex="D_i \le \sigma_i^2" />. Taking the derivative with respect to each{' '}
+                <MathFormula tex="D_i" /> sets <MathFormula tex="-1/(2D_i) + \lambda = 0" />, forcing every active band
+                to share the exact same absolute distortion ceiling <MathFormula tex="\theta = 1/(2\lambda)" />.
+              </p>
+              <p>
+                Think of pouring water into a row of columns of heights <MathFormula tex="\sigma_i^2" /> until the total
+                submerged volume equals your distortion budget <MathFormula tex="D" />. Every column taller than the
+                waterline <MathFormula tex="\theta" /> gets encoded with rate{' '}
+                <MathFormula tex="\frac{1}{2}\log_2(\sigma_i^2 / \theta)" />, while any quiet column completely
+                submerged (<MathFormula tex="\sigma_i^2 \le \theta" />) receives zero bits and is simply dropped to its
+                mean <MathFormula tex="0" />. It is called <em>reverse</em> water-filling because forward water-filling
+                in colored-noise channels pours power <em>into</em> the cleanest bands, whereas here we fill distortion{' '}
+                <em>from the bottom up</em> and only code signal energy poking above <MathFormula tex="\theta" />.
+              </p>
+              <p>
+                Check the worked example in Step 5: for variances <MathFormula tex="[16, 4, 1, 0.25]" /> and total MSE
+                budget <MathFormula tex="D = 3.25" />, <MathFormula tex="\theta = 1.0" /> hits{' '}
+                <MathFormula tex="1 + 1 + 1 + 0.25 = 3.25" /> exactly, spending <MathFormula tex="2.0 + 1.0 = 3.0" />{' '}
+                bits on the first two bands and zero bits on the last two. Next, we solve this in Python and examine
+                the subtle geometric gap separating 1D scalar quantizers from Shannon’s <MathFormula tex="R(D)" /> limit.
               </p>
             </>
           ),
@@ -447,14 +487,14 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
                   },
                   {
                     title: '3. Contrast Against Naive Equal-Rate Coding',
-                    lines: [17, 18, 19, 20, 22, 23, 24, 25],
+                    lines: [17, 18, 19, 20, 21, 23, 24, 25, 26],
                     tag: '2.31× MSE Win',
                     explanation:
                       'At identical 3.000 bits total, spreading 0.75 bits equally across all 4 bands wastes bits on Band 4 (σ²=0.25) and suffers 7.513 MSE vs. 3.250 optimal!',
                   },
                   {
                     title: '4. High-Rate 1D Scalar Penalty (+0.255 bits/dim)',
-                    lines: [27, 28, 29],
+                    lines: [28, 29, 30],
                     tag: 'Geometry Gap',
                     explanation:
                       'Even with optimal Huffman/ANS coding, 1D uniform scalar intervals have normalized second moment 1/12 vs. 1/(2πe) for n-spheres, costing ½ log₂(πe/6) = +0.255 bits/dim.',
@@ -463,27 +503,29 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why 1D Scalar Quantizers Lose 1.53 dB</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      A 1D uniform quantizer of step <MathFormula tex="\Delta" /> has high-rate MSE{' '}
-                      <MathFormula tex="D = \Delta^2 / 12" /> and entropy-coded rate{' '}
-                      <MathFormula tex="R_{\text{1D}} \approx h(X) - \log_2 \Delta = \frac{1}{2}\log_2(\sigma^2/D) + \frac{1}{2}\log_2(\pi e / 6)" />.
-                      That <MathFormula tex="+0.255\text{ bits/dim}" /> (<MathFormula tex="1.53\text{ dB}" />) overhead
-                      comes purely from tiling <MathFormula tex="\mathbb{R}^n" /> with hypercubes instead of spheres!
+                      A 1D uniform quantizer of step <MathFormula tex="\Delta" /> has MSE{' '}
+                      <MathFormula tex="D = \Delta^2 / 12" /> (normalized second moment{' '}
+                      <MathFormula tex="G = \text{MSE} / \text{vol}^{2/n} = 1/12" />) and rate{' '}
+                      <MathFormula tex="R_{\text{1D}} \approx \frac{1}{2}\log_2(\sigma^2/D) + \frac{1}{2}\log_2(\pi e / 6)" />.
+                      That <MathFormula tex="+0.255\text{ bits/dim}" /> (<MathFormula tex="1.53\text{ dB}" />) penalty
+                      comes purely from tiling <MathFormula tex="\mathbb{R}^n" /> with boxy hypercubes instead of round
+                      spheres!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Vector Quantization (VQ) Space-Filling Gain
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Vector Quantization (VQ)</strong> quantizes blocks of <MathFormula tex="d" /> samples
-                      jointly using spherical or lattice Voronoi cells (such as the 8D E8 lattice). Even for{' '}
-                      <em>independent</em> Gaussian dimensions, VQ eliminates the hypercube corner waste and approaches{' '}
-                      <MathFormula tex="R(D)" />!
+                      jointly into near-spherical <strong>Voronoi cells</strong> (all points closest to a codebook
+                      center, such as the 8D E8 lattice). Even for <em>independent</em> Gaussian dimensions, VQ trims
+                      hypercube corner waste and approaches <MathFormula tex="R(D)" />!
                     </p>
                   </div>
                 </Fragment>
@@ -493,11 +535,30 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the <strong>three distinct gains</strong> of Vector Quantization (VQ) identified by Gersho &amp; Gray:
-                (1) <em>Correlation gain</em> (captured cleanly by DCT/MDCT transform coding), (2) <em>Shape gain</em>{' '}
-                (matching non-uniform PDF tails, captured by Huffman/ANS), and (3) <em>Space-filling / granular gain</em>{' '}
-                (up to <MathFormula tex="1.53\text{ dB}" /> / <MathFormula tex="0.255\text{ bits/dim}" />, which ONLY
-                multi-dimensional lattice/codebook VQ can capture!).
+                In production codecs, finding the water level <MathFormula tex="\theta" /> takes just a few lines of
+                bisection, as shown in Steps 1 and 2 of the Python walkthrough. Because{' '}
+                <MathFormula tex="\sum_i \min(\theta, \sigma_i^2)" /> is continuous and strictly increasing in{' '}
+                <MathFormula tex="\theta" /> until all bands saturate, 60 bisection iterations converge to machine
+                precision in <MathFormula tex="O(k)" /> time. Step 3 quantifies how dramatic optimal allocation is on
+                our four-band example: spreading the exact same <MathFormula tex="3.000" /> bits evenly (0.75 bits per
+                band) explodes distortion to <MathFormula tex="7.513" /> MSE—more than{' '}
+                <MathFormula tex="2.31\times" /> worse than water-filling’s <MathFormula tex="3.250" />.
+              </p>
+              <p>
+                Even after allocating bits optimally across sub-bands, Step 4 reveals a second, purely geometric loss.
+                Rounding each coefficient independently with a uniform 1D quantizer tiles{' '}
+                <MathFormula tex="n" />-dimensional space with sharp-cornered hypercubes whose normalized second moment
+                is <MathFormula tex="1/12 \approx 0.0833" />, whereas an <MathFormula tex="n" />-dimensional sphere
+                achieves <MathFormula tex="1/(2\pi e) \approx 0.0585" /> as <MathFormula tex="n \to \infty" />. That
+                ratio is <MathFormula tex="\pi e / 6" />—yielding the exact <MathFormula tex="+0.255" /> bits/dimension
+                (<MathFormula tex="1.53\text{ dB}" />) gap we first spotted in AWGN constellation shaping!
+              </p>
+              <p>
+                Gersho and Gray famously separated Vector Quantization’s advantage into three pieces: correlation gain
+                (handled well by orthogonal transforms like DCT/MDCT), shape gain (matching non-uniform tails via
+                Huffman/ANS entropy coding), and space-filling granular gain (up to <MathFormula tex="1.53\text{ dB}" />,
+                which <em>only</em> multi-dimensional lattices or codebooks can capture). Test yourself with a quick
+                3-band water-filling check before we see these ideas live inside JPEG, Opus, and 2-bit LLMs.
               </p>
             </>
           ),
@@ -544,13 +605,18 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a quick mental check for water-filling problems: sort bands descending, test{' '}
-                <MathFormula tex="\theta = \sigma_k^2" /> as a candidate water level, and see whether{' '}
-                <MathFormula tex="\sum \min(\theta, \sigma_i^2)" /> is above or below <MathFormula tex="D" />. Here at{' '}
-                <MathFormula tex="\theta = 0.5" />, sum is <MathFormula tex="0.5 + 0.5 + 0.5 = 1.5 &lt; 2.5" />; at{' '}
-                <MathFormula tex="\theta = 4.0" />, sum is <MathFormula tex="4 + 4 + 0.5 = 8.5 &gt; 2.5" />; so{' '}
-                <MathFormula tex="\theta \in (0.5, 4.0)" /> means exactly 2 active bands, giving{' '}
-                <MathFormula tex="2\theta + 0.5 = 2.5 \implies \theta = 1.0" />!
+                A fast mental habit solves Reverse Water-Filling problems on sight: sort the band variances from
+                largest to smallest, then test each variance as a candidate waterline <MathFormula tex="\theta" />. Here
+                at <MathFormula tex="\theta = 0.5" />, the capped sum is <MathFormula tex="0.5 + 0.5 + 0.5 = 1.5" />,
+                still below <MathFormula tex="2.5" />; at <MathFormula tex="\theta = 4.0" />, it jumps to{' '}
+                <MathFormula tex="8.5" />. That proves exactly two bands stay active, so{' '}
+                <MathFormula tex="2\theta + 0.5 = 2.5" /> yields <MathFormula tex="\theta = 1.0" />.
+              </p>
+              <p>
+                Remember the common misconception tested by options A and B: water-filling equalizes <em>absolute</em>{' '}
+                MSE <MathFormula tex="\theta" /> across active bands, never relative SNR, and it never wastes bits
+                pushing a band’s distortion below its own variance cap. Next, Section 8.2.2 connects this exact math to
+                JPEG, Opus, Information Bottleneck, and 2024–2026 LLM quantization.
               </p>
             </>
           ),
@@ -587,30 +653,30 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
               <TransformCodingPipelineSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why DCT &amp; MDCT Enable Water-Filling</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Adjacent pixels or <strong>Pulse-Code Modulation (PCM)</strong> audio samples are heavily correlated.
-                      The <strong>Discrete Cosine Transform (DCT)</strong> in{' '}
+                      Adjacent pixels or <strong>Pulse-Code Modulation (PCM)</strong> audio samples are heavily
+                      correlated. The <strong>Discrete Cosine Transform (DCT)</strong> in{' '}
                       <strong>Joint Photographic Experts Group (JPEG)</strong> images (8×8 blocks) and the lapped{' '}
                       <strong>Modified Discrete Cosine Transform (MDCT)</strong> in <strong>Opus</strong> and{' '}
-                      <strong>Advanced Audio Coding (AAC)</strong> approximate the data’s eigenbasis: energy compacts into
-                      a few large low-frequency variances <MathFormula tex="\sigma_1^2 \gg \sigma_k^2" /> while{' '}
-                      <MathFormula tex="|\det Q| = 1" /> preserves total differential entropy!
+                      <strong>Advanced Audio Coding (AAC)</strong> approximate the uncorrelated frequency basis: signal
+                      energy compacts into a few huge low-frequency variances <MathFormula tex="\sigma_1^2 \gg \sigma_k^2" />{' '}
+                      while <MathFormula tex="|\det Q| = 1" /> preserves total differential entropy!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       2. Psychovisual &amp; Psychoacoustic Masking
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Human eyes (contrast sensitivity) and ears (Bark-scale auditory masking) tolerate far more noise
-                      in high frequencies and near loud tones. Instead of unweighted MSE, codecs minimize perceptual error{' '}
-                      <MathFormula tex="\sum_i w_i (c_i - \hat{c}_i)^2" /> via large quantization steps{' '}
-                      <MathFormula tex="\Delta_i" /> (JPEG quantization tables, Opus bit-allocation) followed by{' '}
-                      <strong>Asymmetric Numeral Systems (ANS)</strong> or Huffman coding of the resulting sparse zeros!
+                      Human eyes and ears tolerate far more error in high frequencies and near loud tones. Instead of
+                      plain MSE, codecs weight perceptual error <MathFormula tex="\sum_i w_i (c_i - \hat{c}_i)^2" /> via
+                      larger step sizes <MathFormula tex="\Delta_i" /> (JPEG tables, Opus bit-allocation), then pack
+                      runs of quantized zeros using lossless entropy coders—<strong>Huffman</strong> or{' '}
+                      <strong>Asymmetric Numeral Systems (ANS)</strong> (assigning shortest codes to common zeros)!
                     </p>
                   </div>
                 </Fragment>
@@ -620,15 +686,32 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>MDCT</strong> beats plain blockwise DCT for audio: a plain non-overlapping block
-                transform creates audible &ldquo;blocking clicks&rdquo; at frame boundaries when quantized. MDCT overlaps
-                consecutive frames by 50% yet still achieves critical sampling (Time-Domain Aliasing Cancellation) so it
-                adds zero redundant coefficients while eliminating boundary discontinuities!
+                Every classic lossy media codec follows the exact four-stage pipeline sketched above. Real pixels and
+                PCM audio waveforms violate Reverse Water-Filling’s independence assumption because neighboring samples
+                are strongly correlated (often <MathFormula tex="\rho \approx 0.95" />). Stage 2 fixes that by applying
+                an orthogonal rotation—DCT in JPEG/AVIF or lapped MDCT in Opus/AAC—which leaves total differential
+                entropy unchanged (<MathFormula tex="|\det Q| = 1" />) while concentrating almost all signal energy
+                into a handful of low-frequency coefficients.
+              </p>
+              <p>
+                Once the signal sits in uncorrelated frequency bands with sharply unequal variances, Stage 3 runs a
+                perceptually weighted version of Reverse Water-Filling. Quantizing high-frequency coefficients with
+                large step sizes <MathFormula tex="\Delta_i" /> rounds weak details straight to zero—literally placing
+                them below the perceptual waterline—while preserving sensitive low frequencies. Stage 4 then sweeps those
+                sparse trailing zeros in zig-zag order and packs them tightly near their discrete entropy using Huffman
+                or ANS lossless coding.
+              </p>
+              <p>
+                Audio codecs prefer MDCT over plain non-overlapping block DCT for an acoustic reason: independent blocks
+                produce audible clicks at frame edges once quantized. MDCT overlaps consecutive frames by 50% yet uses
+                Time-Domain Aliasing Cancellation so the total coefficient count stays unchanged while boundary clicks
+                vanish. Next, we see how modern neural codecs and 2-bit LLMs generalize this exact transform-plus-
+                quantize recipe into 2024–2026 frontier AI systems.
               </p>
               <Callout kind="production" title="Chroma Subsampling Is Explicit Reverse Water-Filling">
                 JPEG and H.265/AV1 convert RGB to YCbCr (luminance Y + chrominance Cb, Cr) and immediately downsample
                 Cb/Cr 2× horizontally and vertically (4:2:0)—a textbook perceptual water-filling cut that allocates 4×
-                more spatial sub-band precision to luminance than color!
+                more spatial sub-band precision to brightness than color.
               </Callout>
             </>
           ),
@@ -674,10 +757,10 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
                     tone: 'danger',
                   },
                   {
-                    label: '8D E8 Lattice Vector Quantization (Lattice VQ) (QuIP#, 16b / 8 dims)',
-                    sublabel: 'Spherical 8D Voronoi cells + Hadamard: 11.08 dB Signal-to-Quantization-Noise Ratio (SQNR)',
+                    label: '8D E8 Lattice VQ (QuIP#, 16 bits / 8 dims)',
+                    sublabel: 'Spherical 8D Voronoi cells + Hadamard: ~11.08 dB SQNR',
                     value: 0.078,
-                    displayValue: '0.0780 MSE',
+                    displayValue: '~0.0780 MSE',
                     tone: 'accent',
                   },
                   {
@@ -692,41 +775,43 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
               />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Information Bottleneck (IB) &amp; Neural Codecs</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Tishby’s <strong>Information Bottleneck (IB)</strong> solves{' '}
-                      <MathFormula tex="\min_{p(z\mid x)} I(X; Z) - \beta I(Z; Y)" />, replacing MSE with semantic
-                      relevance to target <MathFormula tex="Y" />. Similarly, learned{' '}
-                      <strong>Variational Autoencoder (VAE)</strong> image/video codecs optimize rate-distortion loss{' '}
-                      <MathFormula tex="R + \lambda D" /> end-to-end with hyperprior entropy models!
+                      <MathFormula tex="\min_{p(z\mid x)} I(X; Z) - \beta I(Z; Y)" />: e.g., compress digit pixels{' '}
+                      <MathFormula tex="X" /> into latent <MathFormula tex="Z" /> that keeps label{' '}
+                      <MathFormula tex="Y" /> while discarding stroke jitter. Learned{' '}
+                      <strong>Variational Autoencoder (VAE)</strong> codecs optimize{' '}
+                      <MathFormula tex="R + \lambda D" /> directly with hyperprior entropy models!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. LLM 2-Bit Lattice VQ (QuIP# / AQLM)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Decoding a 70B <strong>Large Language Model (LLM)</strong> is bound by{' '}
-                      <strong>High Bandwidth Memory (HBM)</strong> bytes, not FLOPs. <strong>QuIP#</strong> applies fast
-                      orthogonal Hadamard rotations so outlier weights become near-Gaussian <MathFormula tex="\mathcal{N}(0,\sigma^2)" />,
-                      then quantizes 8D blocks on the <strong>E8 Lattice Vector Quantization (Lattice VQ)</strong> grid—hitting
-                      ~2 bits/weight near <MathFormula tex="R(D)" /> (while <strong>AQLM</strong> uses additive VQ codebooks)!
+                      <strong>High Bandwidth Memory (HBM)</strong> bytes. <strong>QuIP#</strong> applies fast orthogonal
+                      Hadamard rotations to spread outlier weights into near-Gaussian{' '}
+                      <MathFormula tex="\mathcal{N}(0,\sigma^2)" /> vectors, then quantizes 8D blocks on the{' '}
+                      <strong>E8 Lattice VQ</strong> grid at ~2 bits/weight (while <strong>AQLM</strong> sums multiple
+                      learned VQ codebooks)!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       3. KV-Cache Sub-Band Compression (KIVI / PQ)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Long-context inference explodes the attention <strong>Key-Value (KV)</strong> cache.{' '}
-                      <strong>KIVI</strong> exploits channel variance asymmetry—quantizing Keys per-channel and Values
-                      per-token to <strong>2-bit integer (INT2)</strong>—while <strong>Product Quantization (PQ)</strong>{' '}
-                      (e.g., PQCache) partitions head vectors into sub-vectors to match unequal attention-band energy!
+                      <strong>KIVI</strong> exploits variance asymmetry—quantizing Keys per-channel and Values per-token
+                      to <strong>2-bit integer (INT2)</strong>—while <strong>Product Quantization (PQ)</strong>{' '}
+                      (e.g., PQCache) splits head vectors into unequal-energy sub-vectors!
                     </p>
                   </div>
                 </Fragment>
@@ -736,12 +821,31 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>Hadamard incoherence</strong> in QuIP# is the exact modern cousin of DCT in JPEG!
-                Raw LLM weight matrices have rare massive outlier weights that blow up uniform quantization grids.
-                Multiplying by a randomized orthogonal Hadamard matrix (<MathFormula tex="H W H^\top" />, computable in{' '}
-                <MathFormula tex="O(n \log n)" /> additions without multiplications!) spreads outlier energy uniformly
-                across coordinates—turning the weights into an i.i.d. Gaussian-like vector where E8 Lattice VQ achieves
-                near-optimal Rate–Distortion!
+                Two decades after classic Rate–Distortion shaped JPEG and Opus, the exact same ideas now dominate AI
+                efficiency. First, Tishby’s Information Bottleneck replaces pixel MSE with task relevance: instead of
+                faithfully reconstructing every smudge of a handwritten digit <MathFormula tex="X" />, it squeezes{' '}
+                <MathFormula tex="I(X; Z)" /> as small as possible while keeping label information{' '}
+                <MathFormula tex="I(Z; Y)" /> high, tuned by trade-off weight <MathFormula tex="\beta" />. Learned
+                VAE image codecs extend this principle end-to-end, balancing learned bitrate against perceptual loss via{' '}
+                <MathFormula tex="R + \lambda D" />.
+              </p>
+              <p>
+                Second, serving a 70B LLM hits a brutal GPU memory-bandwidth wall: autoregressive decoding spends most
+                of its time streaming weight matrices and attention KV-cache bytes out of HBM. The chart above compares
+                three ways to spend <MathFormula tex="2.0" /> bits per standardized Gaussian weight. A 1D 4-level INT2
+                scalar quantizer stalls at <MathFormula tex="0.1175" /> MSE (<MathFormula tex="9.30\text{ dB}" />).
+                QuIP# closes most of the gap to Shannon’s <MathFormula tex="0.0625" /> floor (
+                <MathFormula tex="12.04\text{ dB}" />) by applying an orthogonal Hadamard transform—the fast,
+                multiplication-free cousin of JPEG’s DCT—to smear rare outlier weights into i.i.d. Gaussian vectors,
+                then quantizing 8D blocks on the spherical E8 Gosset lattice (<MathFormula tex="\approx 0.078" /> MSE,{' '}
+                <MathFormula tex="11.08\text{ dB}" />).
+              </p>
+              <p>
+                Notice why fixed-rate Lattice VQ (QuIP#) and additive codebooks (AQLM) matter in GPU kernels: unlike
+                variable-length Huffman/ANS bitstreams, fixed 16-bit indices for 8-weight blocks let warps dequantize
+                straight from registers with zero serial decoding stalls. Now open the interactive lab next to explore
+                reverse water-filling, differential scaling, the 1.53 dB scalar gap, and LLM 2-bit quantization
+                hands-on.
               </p>
             </>
           ),
@@ -795,28 +899,23 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Explore all four presets using the Step-0 <strong>Predict–Observe–Explain (POE)</strong> loop:
+                Use this interactive lab to turn all four pillars of Chapter 8 into physical intuition by making a
+                prediction at Step 0 before stepping through the geometry and math. In Preset 1 (Reverse Water-Filling),
+                watch the waterline <MathFormula tex="\theta" /> cap the four variance towers{' '}
+                <MathFormula tex="[16, 4, 1, 0.25]" /> at budget <MathFormula tex="D = 3.25" />, then drag the live MSE
+                slider upward and downward to see quiet bands smoothly drop to zero bits—and notice how much worse the
+                equal-rate baseline performs at the exact same total bitrate.
               </p>
-              <ol>
-                <li>
-                  <strong>Reverse Water-Filling:</strong> Predict which of the 4 sub-bands (<MathFormula tex="\sigma^2 = [16, 4, 1, 0.25]" />)
-                  drop to 0 bits at <MathFormula tex="D = 3.25" />, then drag the live MSE Budget <MathFormula tex="D" />{' '}
-                  slider to watch <MathFormula tex="\theta" /> rise and swallow Band 3, then Band 2!
-                </li>
-                <li>
-                  <strong>Differential Entropy Scale Trap:</strong> Watch meters → centimeters shift{' '}
-                  <MathFormula tex="h(Y)" /> by <MathFormula tex="+6.644\text{ bits}" /> while{' '}
-                  <MathFormula tex="I(X; X+Z) = 1.161\text{ bits}" /> remains strictly invariant.
-                </li>
-                <li>
-                  <strong>DCT Scalar vs. Shannon R(D):</strong> Inspect why 1D uniform intervals incur{' '}
-                  <MathFormula tex="+0.255\text{ bits/dim}" /> (<MathFormula tex="1.53\text{ dB}" />) above <MathFormula tex="R(D)" />.
-                </li>
-                <li>
-                  <strong>LLM 2-Bit Lattice VQ:</strong> Compare 1D INT2 scalar (<MathFormula tex="0.1175" /> MSE) against
-                  8D E8 Lattice VQ (<MathFormula tex="0.0780" /> MSE) and Shannon’s <MathFormula tex="0.0625" /> floor!
-                </li>
-              </ol>
+              <p>
+                Presets 2 and 3 reinforce the twin invariants behind continuous information theory: Preset 2 shifts{' '}
+                <MathFormula tex="h(Y)" /> by <MathFormula tex="+6.644" /> bits when switching meters to centimeters
+                while proving <MathFormula tex="I(X; X+Z) = 1.161" /> bits cancels the shift identically, and Preset 3
+                visualizes the <MathFormula tex="+0.255" /> bits/dim (<MathFormula tex="1.53\text{ dB}" />) gap separating
+                1D scalar quantization from Shannon’s <MathFormula tex="R(D)" /> line. Finish in Preset 4 to compare 1D
+                INT2 scalar (<MathFormula tex="0.1175" /> MSE) directly against 8D E8 Lattice VQ (
+                <MathFormula tex="\approx 0.0780" /> MSE) and Shannon’s <MathFormula tex="0.0625" /> floor before taking
+                the final diagnostic check.
+              </p>
             </>
           ),
           terms: [
@@ -867,12 +966,17 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the unified arc across all of Chapter 8: from differential entropy <MathFormula tex="h(X)" /> and
-                Gaussian max-entropy (<MathFormula tex="\frac{1}{2}\ln(2\pi e\sigma^2)" />) in AWGN channels, to
-                Gaussian Rate–Distortion <MathFormula tex="R(D) = \frac{1}{2}\log_2(\sigma^2/D)" />, Reverse
-                Water-Filling in JPEG/Opus, and 8D E8 Lattice VQ in 2024–2026 LLM inference—every single system is
-                governed by the exact same <MathFormula tex="\pi e / 6" /> (<MathFormula tex="1.53\text{ dB}" />) sphere
-                versus hypercube geometry!
+                Eliminating options A and B comes straight from the two core invariants of Chapter 8: an orthogonal
+                Hadamard transform has <MathFormula tex="|\det H| = 1" />, so it preserves differential entropy rather
+                than shrinking it, and no physical quantizer can ever cross below Shannon’s{' '}
+                <MathFormula tex="R(D) = \frac{1}{2}\log_2(\sigma^2 / D)" /> floor.
+              </p>
+              <p>
+                That brings the entire chapter full circle. From continuous differential entropy{' '}
+                <MathFormula tex="h(X)" /> and Gaussian maximum entropy in AWGN channels, through Reverse Water-Filling
+                in JPEG and Opus, to 8D E8 Lattice VQ in 2024–2026 LLM inference, every breakthrough hinges on the same
+                geometry: turning correlated or outlier-heavy data into isotropic Gaussian vectors and packing space
+                with spheres instead of hypercubes.
               </p>
             </>
           ),

@@ -186,7 +186,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Automaton holds trie goto edges (solid) and Breadth-First Search (BFS) failure links (dashed). Predict what happens at state "she" on input \'r\'.',
       'Input "she" walks root -> s -> sh -> she. Dictionary suffix link out("she") -> "he" emits BOTH "she" and "he" in O(1) per output.',
       'Next char \'r\': "she" lacks goto(\'r\'), so scanner follows fail("she") -> "he", takes goto("he", \'r\') -> "her", then goto("her", \'s\') -> "hers"!',
-      'Verdict: All 4 matches ("she", "he", "hers", "s"? -> "she", "he", "hers") are found in a single left-to-right pass with zero input rewinds.',
+      'Verdict: All 3 matching patterns ("she", "he", and "hers") are found in a single left-to-right pass with zero input rewinds.',
     ],
     verdictDetail: 'Compressed DFA transition table delta(u, c) precomputes fail chains so each input byte takes O(1) time.',
     steps: [
@@ -335,7 +335,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         nodes: [
           { id: 'b03', label: 'buf[0..3]: abcd', sublabel: 'reference period', x: 145, y: 90, w: 144, tone: 'ok' },
           { id: 'lz', label: 'Match (4, 8)', sublabel: 'copy buf[i - 4]', x: 405, y: 90, w: 136, tone: 'ok' },
-          { id: 'out', label: 'Seq (LL=4,OF=4,ML=8)', sublabel: '3 tokens total', x: 405, y: 202, w: 168, tone: 'active' },
+          { id: 'out', label: 'Seq (LL=4,OF=4,ML=8)', sublabel: '3 tokens total', x: 405, y: 202, w: 178, tone: 'active' },
           { id: 'fse', label: '3 FSE Tables', sublabel: 'LL / OF / ML states', x: 675, y: 202, w: 148, tone: 'active' },
         ],
         edges: [
@@ -729,7 +729,7 @@ export function StringMatchAndRedosLab() {
                   ? 'url(#algo07-lab-danger)'
                   : 'url(#algo07-lab-norm)';
 
-              const pillWidth = Math.max(66, edge.label.length * 6.8 + 18);
+              const pillWidth = Math.max(72, Math.ceil(edge.label.length * 6.8 + 24));
 
               return (
                 <g key={`edge-${idx}`} className="algo07-lab-anim">

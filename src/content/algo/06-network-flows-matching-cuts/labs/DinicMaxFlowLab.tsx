@@ -800,7 +800,7 @@ export function DinicMaxFlowLab() {
                   : 'url(#algo06-lab-norm)';
 
               const labelText = edge.customLabel ?? `${edge.flow}/${edge.cap}`;
-              const pillWidth = Math.max(54, labelText.length * 7 + 16);
+              const pillWidth = Math.max(60, labelText.length * 7 + 20);
 
               return (
                 <g key={`edge-${idx}`} className="algo06-lab-anim">

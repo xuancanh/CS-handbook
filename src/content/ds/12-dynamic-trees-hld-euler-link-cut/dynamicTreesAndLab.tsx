@@ -142,12 +142,12 @@ function EttSequenceSvg() {
 function LctAccessSvg() {
   return (
     <svg
-      viewBox="0 0 820 222"
+      viewBox="0 0 820 232"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Link-Cut Tree decomposing a dynamic forest into solid Splay auxiliary trees connected by dashed path_parent pointers"
     >
-      <rect x="12" y="8" width="388" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="12" y="8" width="388" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="26" y="29" fontSize="11" fontWeight="700" fill="var(--text)">
         A. Represented Tree (Solid Preferred + Dashed)
       </text>
@@ -206,7 +206,7 @@ function LctAccessSvg() {
       </text>
 
       {/* Right Panel: Auxiliary Splay Forest */}
-      <rect x="416" y="8" width="392" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.5" />
+      <rect x="416" y="8" width="392" height="216" rx="10" fill="var(--bg-elevated)" stroke="var(--accent-border)" strokeWidth="1.5" />
       <text x="430" y="29" fontSize="11" fontWeight="700" fill="var(--accent)">
         B. Auxiliary Splay Forest (is_root(x) == true at Path Top)
       </text>
@@ -361,13 +361,30 @@ export const dynamicTreesAndLabTopic: Topic = {
           id: 'euler-tour-trees',
           title: 'Euler-Tour Trees (ETT): Dynamic Subtrees via Treap Split & Merge',
           subtitle:
-            'Representing directed-edge Euler tours in an Implicit Treap (Ch 6) turns dynamic cut(u, v) and link(u, v) into O(log n) sequence splices',
+            'Representing directed-edge Euler tours in an Implicit Treap turns dynamic cut(u, v) and link(u, v) into O(log n) sequence splices',
           tag: 'Internals · Dynamic Subtree Forests',
           fragments: 1,
           takeaway:
             'Euler-Tour Trees store a dynamic forest as balanced BST sequences of vertex/edge occurrences, supporting O(log n) link, cut, reroot, and arbitrary subtree aggregates.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                }}
+              >
+                <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                  <strong>Quick refresher — Implicit Treap:</strong> a randomized balanced binary
+                  search tree keyed by <em>array position</em> rather than explicit key values.
+                  Every element&apos;s index is implied by subtree sizes, so you can cut a sequence
+                  in two (<code>split</code>) or glue two sequences together (<code>merge</code>) in{' '}
+                  <MathFormula tex="O(\log n)" /> expected time while maintaining subtree sums or
+                  minima at each node.
+                </p>
+              </div>
               <EttSequenceSvg />
               <Fragment index={1}>
                 <Callout kind="invariant" title="Rerooting an Euler Tour by Cyclic Rotation">
@@ -382,20 +399,26 @@ export const dynamicTreesAndLabTopic: Topic = {
             </div>
           ),
           notes: (
-            <ul>
-              <li>
-                <strong>Why Henzinger &amp; King (1995) Built ETTs:</strong> Standard Link-Cut
-                Trees excel at root-to-node <em>paths</em>, whereas dynamic graph connectivity (like
-                Holm–de Lichtenberg–Thorup) needs to scan non-tree edges incident to an entire{' '}
-                <em>component or subtree</em> in <MathFormula tex="O(\log n)" />.
-              </li>
-              <li>
-                <strong>Edge vs. Vertex Occurrences:</strong> Storing explicit directed edge tokens{' '}
-                <code>(u, v)</code> and <code>(v, u)</code> in a hash map (or adjacency edge slot)
-                makes finding the exact split positions for <code>cut(u, v)</code> take{' '}
-                <MathFormula tex="O(1)" /> lookup + <MathFormula tex="O(\log n)" /> BST climb.
-              </li>
-            </ul>
+            <>
+              <p>
+                Walk through Panel A and Panel B as a ribbon-cutting trick. Write down the full
+                directed walk around the tree, recording an open token <code>(1-&gt;3)</code> when
+                you cross edge <code>(1, 3)</code> into subtree <code>3</code> and a matching close
+                token <code>(3-&gt;1)</code> when you walk back out. Everything visited between
+                those two tokens is exactly the entire subtree <code>{'{3, 4, 5}'}</code>.
+              </p>
+              <p>
+                To delete edge <code>(1, 3)</code>, you never rebuild arrays or re-run DFS: locate
+                those two edge tokens in the Implicit Treap (usually via a hash map or direct edge
+                pointer for <MathFormula tex="O(1)" /> lookup plus an <MathFormula tex="O(\log n)" />{' '}
+                climb to find their positions), split the ribbon into pieces <code>A</code>,{' '}
+                <code>B</code>, and <code>C</code>, discard the two edge tokens, and call{' '}
+                <code>merge(A, C)</code>. Subtree <code>B</code> stays intact as its own Treap, so
+                reading its component sum or minimum is a single root lookup. That is why
+                dynamic-graph algorithms like Holm–de Lichtenberg–Thorup rely on ETTs—they need to
+                inspect entire components, whereas Link-Cut Trees specialize in root-to-node paths.
+              </p>
+            </>
           ),
         },
         {
@@ -408,8 +431,43 @@ export const dynamicTreesAndLabTopic: Topic = {
           takeaway:
             'Every Link-Cut Tree operation (findroot, makeroot, link, cut, path_query) reduces to access(v), which promotes the root-to-v path into one solid auxiliary Splay Tree.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <LctAccessSvg />
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.6rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none', marginBottom: '0.25rem' }}>
+                    Core Terms (Example: Tree Above)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                    <strong>Preferred child &amp; edge:</strong> each node marks at most one child
+                    (the most recently accessed branch) with a <em>solid</em> edge—above,{' '}
+                    <code>5</code> is the preferred child of <code>3</code> via preferred edge{' '}
+                    <code>3→5</code>. Maximal chains of solid edges form a{' '}
+                    <strong>preferred path</strong> (<code>0-1-3-5</code>).
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0, padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none', marginBottom: '0.25rem' }}>
+                    Auxiliary Splay, path-parent &amp; access(v)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+                    Each preferred path lives in an <strong>auxiliary Splay Tree</strong> (a
+                    self-adjusting BST rotating accessed nodes to its root in{' '}
+                    <MathFormula tex="O(\log n)" /> amortized time) ordered by depth (left =
+                    shallower, right = deeper). Its root holds a dashed{' '}
+                    <strong>path-parent</strong> pointer to the parent path (e.g.,{' '}
+                    <code>pa[6]=3</code>). <strong><code>access(6)</code></strong> walks up dashed
+                    links, detaches <code>5</code>, and splices <code>6</code> so{' '}
+                    <code>0-1-3-6</code> becomes one solid Splay Tree.
+                  </p>
+                </div>
+              </div>
               <Fragment index={1}>
                 <CodeWalkthrough
                   title="Link-Cut Tree Core Primitives (C)"
@@ -471,15 +529,25 @@ void cut(int u, int v) { makeroot(u); access(v); splay(v); ch[v][0] = pa[u] = 0;
             </div>
           ),
           notes: (
-            <p>
-              <strong>Safety Guard on <code>link(u, v)</code> &amp; <code>cut(u, v)</code>:</strong>{' '}
-              In production code (when edges may already be connected or missing), always guard{' '}
-              <code>link(u, v)</code> with <code>if (findroot(u) != findroot(v))</code>, and guard{' '}
-              <code>cut(u, v)</code> by checking <code>ch[v][0] == u &amp;&amp; !ch[u][1]</code>{' '}
-              after <code>makeroot(u); access(v); splay(v);</code> (because{' '}
-              <code>access(v)</code> only puts <code>u</code> as <code>ch[v][0]</code> with empty{' '}
-              <code>ch[u][1]</code> if edge <code>(u, v)</code> genuinely exists!).
-            </p>
+            <>
+              <p>
+                Think of a Link-Cut Tree as self-rewiring HLD. One field <code>pa[x]</code> stores{' '}
+                <em>both</em> solid Splay-parent links and dashed <code>path_parent</code> links:
+                whenever neither child pointer of <code>pa[x]</code> points back to <code>x</code>,{' '}
+                <code>x</code> is the root of its auxiliary Splay Tree and <code>pa[x]</code> is a
+                dashed jump upward.
+              </p>
+              <p>
+                Trace <code>access(6)</code> line by line. First (<code>x=6, y=0</code>), splay{' '}
+                <code>6</code>, clear <code>ch[6][1] = 0</code>, and hop up dashed{' '}
+                <code>pa[6] = 3</code>. Next (<code>x=3, y=6</code>), splay <code>3</code> inside{' '}
+                <code>{'{0, 1, 3, 5}'}</code> and set <code>ch[3][1] = 6</code>. Node <code>5</code>{' '}
+                keeps <code>pa[5] = 3</code>, so it automatically demotes to a dashed child instead
+                of being deleted. In production, always guard <code>link</code> with{' '}
+                <code>findroot(u) != findroot(v)</code> and guard <code>cut</code> by checking{' '}
+                <code>ch[v][0] == u &amp;&amp; !ch[u][1]</code>.
+              </p>
+            </>
           ),
         },
         {
@@ -505,7 +573,7 @@ void cut(int u, int v) { makeroot(u); access(v); splay(v); ch[v][0] = pa[u] = 0;
                   {
                     label: '2. Splay Access Lemma Across Auxiliary Tree Boundaries',
                     tex: '\\widehat{C}(\\text{splay}(x)) \\le 3\\bigl(r(t) - r(x)\\bigr) + 1',
-                    note: 'Exactly as in Ch 6 Splay Trees, splaying x up to the root t of its current auxiliary tree telescopes cleanly against r(t) - r(x).',
+                    note: 'By the Splay Tree Access Lemma (assigning rank r(x) = floor(log2 s(x)) from subtree size s(x)), splaying x to the root t of its current auxiliary tree telescopes cleanly against r(t) - r(x).',
                   },
                   {
                     label: '3. Telescoping Across k Dashed Splices in access(v)',
@@ -531,13 +599,25 @@ void cut(int u, int v) { makeroot(u); access(v); splay(v); ch[v][0] = pa[u] = 0;
             </div>
           ),
           notes: (
-            <p>
-              Notice the subtle difference from standard HLD: in HLD, heavy/light classification is{' '}
-              <em>algorithmic</em> (stored in <code>heavy[u]</code>). In the LCT proof, heavy/light
-              classification lives <em>solely in the potential function</em> (just like node weights{' '}
-              <MathFormula tex="w(y)" /> in Ch 6 Splay optimality proofs!), while the code blindly
-              splays whichever path was accessed!
-            </p>
+            <>
+              <p>
+                If <code>access(v)</code> crosses <MathFormula tex="k" /> dashed links and splays at
+                each one, why isn&apos;t it <MathFormula tex="O(k \log n)" />? Steps 2 and 3 show
+                the telescoping cancel-out: because rank <code>r(x)</code> counts both solid and
+                dashed descendants, every auxiliary root&apos;s rank is bounded by the next
+                tree&apos;s starting node, collapsing all <MathFormula tex="k" /> splays to{' '}
+                <MathFormula tex="3 \log_2 n + k" />.
+              </p>
+              <p>
+                Step 4 handles the remaining <MathFormula tex="+k" /> with a proof-only ruler—just
+                like the virtual node weights <MathFormula tex="w(y)" /> in Splay optimality proofs
+                that never appear in code. At most <MathFormula tex="\lfloor \log_2 n \rfloor" />{' '}
+                heavy edges lie on any path; each light edge flipped to preferred adds credit to{' '}
+                <MathFormula tex="\Phi_{\text{light}}" />, later released when a heavy splice knocks
+                it dashed. Thus <code>access(v)</code> amortizes to{' '}
+                <MathFormula tex="O(\log n)" />.
+              </p>
+            </>
           ),
           references: [
             {
@@ -614,13 +694,24 @@ void cut(int u, int v) { makeroot(u); access(v); splay(v); ch[v][0] = pa[u] = 0;
             </div>
           ),
           notes: (
-            <p>
-              To support non-invertible subtree <code>min</code>/<code>max</code> inside an LCT
-              without building a full Top Tree, you can attach a secondary ordered structure (e.g.,
-              a self-balancing BST or Splay Tree, &ldquo;AAA / Splay-of-Splays&rdquo;) at every node
-              holding its dashed children—at the cost of higher constant factors and tricky pointer
-              bookkeeping compared to an Euler-Tour Tree!
-            </p>
+            <>
+              <p>
+                Do not mistake an LCT auxiliary Splay Tree for the original rooted tree. As Panel A
+                shows, <code>ch[0]</code> and <code>ch[1]</code> only hold shallower and deeper
+                nodes along the preferred path—every off-path dashed subtree is invisible to{' '}
+                <code>pull(u)</code>.
+              </p>
+              <p>
+                Panel B contrasts the two fixes. For invertible operations like sum or XOR, track a
+                virtual field <code>vir[u]</code> for all dashed children and update{' '}
+                <code>vir[x] += sub[ch[x][1]] - sub[y]</code> during each <code>access(x)</code>{' '}
+                swap. That fails for <code>min</code> and <code>max</code> because subtraction does
+                not exist to undo a minimum. For non-invertible dynamic subtree queries alongside
+                paths, attach a secondary ordered BST at each node or switch to a{' '}
+                <strong>Top Tree</strong>, which clusters edges via Rake and Compress in{' '}
+                <MathFormula tex="O(\log n)" />.
+              </p>
+            </>
           ),
           references: [
             {
@@ -722,14 +813,30 @@ def delete_edge(u, v):
             </div>
           ),
           notes: (
-            <p>
-              If the graph is <strong>offline</strong> (all edge additions/deletions known in
-              advance) or <strong>incremental-only</strong> (no deletions), avoid HDT! Use{' '}
-              <strong>DSU with Rollback</strong> on a Segment Tree over time (Divide &amp; Conquer
-              over query timeline, <MathFormula tex="O(q \log q \log n)" />) for offline dynamic
-              connectivity, or plain path-compressed DSU (<MathFormula tex="O(\alpha(n))" />, Ch 8)
-              for incremental-only connectivity.
-            </p>
+            <>
+              <p>
+                The Python sketch shows why Holm–de Lichtenberg–Thorup (HDT) achieves deterministic{' '}
+                <MathFormula tex="O(\log^2 n)" /> amortized edge deletion on arbitrary graphs with
+                cycles. It stacks <MathFormula tex="\lfloor \log_2 n \rfloor" /> nested Euler-Tour
+                spanning forests so that every connected component at level <code>i</code> holds at
+                most <MathFormula tex="n / 2^i" /> vertices. When a tree edge breaks at level{' '}
+                <code>lvl</code>, we cut it from all forests up to <code>lvl</code> and search
+                upward for a replacement non-tree edge that reconnects the two halves. Scanning the{' '}
+                <em>smaller</em> half ensures every promoted edge lands in a component at most half
+                its previous size, so each edge can be scanned and promoted at most{' '}
+                <MathFormula tex="\log_2 n" /> times over its entire lifetime.
+              </p>
+              <p>
+                Before implementing HDT, check whether your problem actually needs online deletions.
+                If edges are only ever inserted (incremental-only), a classic{' '}
+                <strong>Disjoint-Set Union (DSU)</strong>—parent-pointer trees using path
+                compression and union-by-rank—answers connectivity in effectively constant{' '}
+                <MathFormula tex="O(\alpha(n))" /> time. If all insertions and deletions are known
+                ahead of time (offline), pairing rollback DSU with a Segment Tree over the query
+                timeline solves connectivity in <MathFormula tex="O(q \log q \log n)" /> with far
+                less code.
+              </p>
+            </>
           ),
           references: [
             {
@@ -740,6 +847,54 @@ def delete_edge(u, v):
               note: 'Proves O(log^2 n) amortized dynamic connectivity via leveled Euler-Tour spanning forests.',
             },
           ],
+        },
+        {
+          id: 'check-dynamic-tree-selection',
+          title: 'Diagnostic Check: LCT vs. ETT vs. Top Trees vs. HDT Connectivity',
+          subtitle: 'Predict -> Observe -> Explain',
+          tag: 'Retrieval Check · Section 10.2.2',
+          fragments: 0,
+          takeaway:
+            'Use LCT (+vir[]) for invertible dynamic subtree sums and path ops, ETT for dynamic subtree min/max, Top Trees for both path and non-invertible subtree ops, and HDT when graphs contain cycles.',
+          visual: (
+            <CheckQuestion
+              scenario="A team wants to track a dynamic forest (no cycles) with arbitrary link(u, v) and cut(u, v) operations, plus TWO online query types: (1) minimum vertex weight on the path between u and v, and (2) minimum vertex weight inside the entire subtree rooted at u."
+              prompt="Why does adding a single vir[u] field to a standard Link-Cut Tree fail requirement (2), and which structure cleanly solves BOTH requirements in O(log n)?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'vir[u] works for subtree min too because min(a, b) is associative; plain LCT already handles both in O(log n)',
+                  detail: 'Associativity allows combining two ranges, not removing an old branch when ch[x][1] is replaced.',
+                },
+                {
+                  id: 'b',
+                  label: 'Adding vir[u] fails because min has no inverse (you cannot subtract a newly promoted preferred child from the old dashed minimum); Top Trees handle both path min and non-invertible subtree min in O(log n)',
+                  detail: 'Invertible ops (+, XOR) work with vir[u], whereas non-invertible ops (min, max) require a per-node secondary BST/multiset or Rake-Compress Top Trees.',
+                },
+                {
+                  id: 'c',
+                  label: 'Holm-de Lichtenberg-Thorup dynamic connectivity is required whenever a query asks for minimum weight',
+                  detail: 'HDT only adds overhead for cycles and replacement-edge search; the graph here is already a forest.',
+                },
+                {
+                  id: 'd',
+                  label: 'Standard Euler-Tour Trees support both arbitrary u->v path min and subtree min natively in O(log n)',
+                  detail: 'ETT supports subtree/component min cleanly, NOT arbitrary u->v path queries.',
+                },
+              ]}
+              correctId="b"
+              explanation="When access(x) replaces ch[x][1] with a newly promoted child y, a virtual-subtree sum simply adds sub[old] and subtracts sub[y]. Minimum has no subtraction inverse, so vir[x] cannot drop y's old contribution without scanning or storing all dashed children in a secondary balanced structure! Plain ETT solves subtree min cleanly but cannot query arbitrary u->v paths; HDT is only needed when graphs contain cycles. Top Trees (via Rake and Compress clusters) support both path min and non-invertible subtree min natively in O(log n)."
+            />
+          ),
+          notes: (
+            <p>
+              Keep a crisp mental checklist before picking a dynamic tree. Ask two questions first:
+              can the graph form cycles (if yes, you need HDT or offline rollback DSU, not LCT)?
+              Second, do you need path queries, subtree queries, or both—and if both, is the
+              operator invertible like sum/XOR or non-invertible like min/max? That two-step filter
+              immediately separates LCT, virtual-augmented LCT, ETT, and Top Trees.
+            </p>
+          ),
         },
       ],
     },
@@ -812,21 +967,35 @@ def delete_edge(u, v):
               </div>
               <Callout kind="research" title="Why LCTs Lose to Batch-Parallel Trees on Multi-Core CPUs">
                 Every <code>splay(x)</code> in a Link-Cut Tree mutates parent/child pointers even on
-                read-only queries, causing severe MESI cache-line invalidation storms across cores
-                (just like Splay Trees in Ch 6!). Parallel dynamic graph frameworks (<code>Aspen</code>{' '}
-                / <code>ParlayLib</code>) therefore favor read-mostly{' '}
-                <strong>functional C-trees</strong> and <strong>batch-parallel ETT/RC-Trees</strong>.
+                read-only queries, bouncing shared cache lines between CPU cores (the same
+                read-mutation contention that plagues self-adjusting Splay Trees). Parallel dynamic
+                graph frameworks (<code>Aspen</code> / <code>ParlayLib</code>) therefore favor
+                read-mostly <strong>functional C-trees</strong> and{' '}
+                <strong>batch-parallel ETT/RC-Trees</strong>.
               </Callout>
             </div>
           ),
           notes: (
-            <p>
-              Notice how the parallel batch complexity <MathFormula tex="O(k \log(1 + n/k))" />{' '}
-              interpolates smoothly: when <MathFormula tex="k = 1" />, it matches sequential{' '}
-              <MathFormula tex="O(\log n)" />; when <MathFormula tex="k = \Omega(n)" />, it runs
-              in <MathFormula tex="O(n)" /> linear work—strictly beating <MathFormula tex="k" />{' '}
-              sequential Splay operations!
-            </p>
+            <>
+              <p>
+                Sequential Link-Cut Trees were designed for a single-core RAM model where mutating
+                pointers during reads looked free. On modern multi-core machines, every{' '}
+                <code>splay()</code> turns a harmless lookup into a cache-line write, triggering
+                MESI invalidation storms across cores and forcing heavy global locking.
+              </p>
+              <p>
+                That hardware shift explains the two dominant modern designs shown above. In
+                high-churn graph analytics, <strong>batch-parallel ETTs</strong> and{' '}
+                <strong>RC-Trees</strong> collect <MathFormula tex="k" /> links or cuts into one
+                parallel batch, achieving <MathFormula tex="O(k \log(1 + n/k))" /> expected work:
+                when <MathFormula tex="k = 1" /> it matches sequential <MathFormula tex="O(\log n)" />,
+                and when <MathFormula tex="k = \Omega(n)" /> it compresses down to linear{' '}
+                <MathFormula tex="O(n)" /> work across all cores. Meanwhile, read-heavy incremental
+                compilers and browser DOM engines avoid pointer-heavy dynamic trees altogether,
+                storing flat arena arrays with <code>tin/tout</code> intervals and rebuilding only
+                after rare structural edits.
+              </p>
+            </>
           ),
           references: [
             {
@@ -924,20 +1093,26 @@ def delete_edge(u, v):
             </div>
           ),
           notes: (
-            <ul>
-              <li>
-                <strong>When LCT Truly Wins:</strong> Dynamic Minimum Spanning Tree maintenance
-                (checking max edge weight on cycle path <code>u -&gt; v</code> before{' '}
-                <code>cut</code> + <code>link</code>), online network-flow blocking paths (Dinic
-                scaling via Sleator–Tarjan dynamic trees), and real-time CAD/scene-graph forests with
-                continuous per-frame reparenting.
-              </li>
-              <li>
-                <strong>When Binary Lifting / Sparse Table Wins:</strong> Compiler dominator trees
-                (<code>lca(bb1, bb2)</code> in SSA construction) and static routing tables where
-                zero writes occur after graph compilation.
-              </li>
-            </ul>
+            <>
+              <p>
+                Compare the horizontal bars on the log scale carefully: asymptotic big-O rarely
+                tells the whole wall-clock story. At one million nodes, HLD&apos;s worst-case{' '}
+                <MathFormula tex="O(\log^2 n)" /> path max beats a Link-Cut Tree&apos;s amortized{' '}
+                <MathFormula tex="O(\log n)" /> by roughly 4x in latency because flat, contiguous
+                arrays stream cleanly through hardware prefetchers and fit in L3 cache. Every LCT
+                splay step chases heap-allocated pointers across random memory addresses, stalling
+                on DRAM misses.
+              </p>
+              <p>
+                In practice, treat Link-Cut Trees as a specialized tool you reach for only when
+                topology edits happen constantly—such as dynamic minimum spanning trees checking the
+                heaviest edge on a cycle before swapping, online blocking-flow algorithms like Dinic
+                with dynamic trees, or interactive scene graphs that reparent subtrees every frame.
+                For immutable compiler dominator trees or routing tables, Binary Lifting and Sparse
+                Tables win easily; for org charts and policy hierarchies with rare reparenting,
+                double-buffered flat HLD arrays deliver lock-free read scaling.
+              </p>
+            </>
           ),
         },
         {
@@ -952,11 +1127,14 @@ def delete_edge(u, v):
           visual: <DynamicTreesRangeLab />,
           notes: (
             <p>
-              Step through all four presets to reinforce the key structural contrasts: Sparse Table
-              idempotent overlap vs. Mo&apos;s offline sliding window, contiguous{' '}
-              <code>tin/tout</code> subtrees + Binary Lifting jumps, HLD&apos;s{' '}
-              <MathFormula tex="\le \lfloor \log_2 n \rfloor" /> heavy-chain intervals, and LCT&apos;s
-              solid-to-dashed <code>access()</code> splice.
+              Work through all four presets in order using the Predict → Observe → Explain buttons.
+              Start with <strong>Sparse Table &amp; Mo</strong> to see why two overlapping length-4
+              windows answer idempotent RMQ in two reads. Next, compare{' '}
+              <strong>Flattening &amp; Lift</strong> against <strong>HLD Heavy Chains</strong>:
+              watch how DFS timestamps bound subtrees in <MathFormula tex="O(1)" /> while heavy-first
+              ordering packs the entire path(6, 2) into three contiguous Segment Tree slices. Finish
+              with <strong>Link-Cut access()</strong> to verify that node <code>5</code> is demoted
+              to a dashed pointer rather than deleted.
             </p>
           ),
         },

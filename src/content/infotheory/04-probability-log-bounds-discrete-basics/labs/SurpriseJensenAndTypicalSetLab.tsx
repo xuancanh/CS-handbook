@@ -682,7 +682,7 @@ export function SurpriseJensenAndTypicalSetLab() {
                       <line x1={chartLeft + 4} y1={baseY - 4} x2={chartLeft + 4} y2="90" stroke="var(--warn)" strokeWidth="1.4" strokeDasharray="3 2" />
                       <rect x="24" y="62" width="114" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
                       <text x="81" y="78" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-                        Mode 0^{aepStats.n} (mass≈0)
+                        Mode 0<tspan baselineShift="super" fontSize="6.5">{aepStats.n}</tspan> (mass≈0)
                       </text>
                     </g>
                   )}

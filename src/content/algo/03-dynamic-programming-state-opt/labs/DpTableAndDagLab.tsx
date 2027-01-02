@@ -265,9 +265,9 @@ export function DpTableAndDagLab() {
                 markerEnd={knapsackOrder === 'reverse' ? 'url(#algo3-lab-ks-ok)' : 'url(#algo3-lab-ks-bad)'}
               />
               <rect
-                x="456"
+                x="432"
                 y="194"
-                width="260"
+                width="308"
                 height="24"
                 rx="6"
                 fill={knapsackOrder === 'reverse' ? 'var(--ok-soft)' : 'var(--danger-soft)'}
@@ -385,25 +385,25 @@ export function DpTableAndDagLab() {
           })}
 
           {/* Legend on right */}
-          <rect x="598" y="64" width="214" height="168" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-          <text x="614" y="88" fontSize="11" fontWeight="700" fill="var(--text)">
+          <rect x="582" y="64" width="236" height="168" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+          <text x="598" y="88" fontSize="11" fontWeight="700" fill="var(--text)">
             DAG Transitions at (i, j)
           </text>
-          <text x="614" y="110" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+          <text x="598" y="110" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             • Delete A[i]: (i-1, j) + 1
           </text>
-          <text x="614" y="130" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+          <text x="598" y="130" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             • Insert B[j]: (i, j-1) + 1
           </text>
-          <text x="614" y="150" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+          <text x="598" y="150" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             • Match/Sub: (i-1, j-1) + cost
           </text>
-          <text x="614" y="178" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill={showVerdict ? 'var(--ok)' : 'var(--text-muted)'}>
+          <text x="598" y="178" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={showVerdict ? 'var(--ok)' : 'var(--text-muted)'}>
             {showVerdict
               ? 'Path: (0,0)→(0,1)→(1,2)'
               : 'Predict dp[3][4] first!'}
           </text>
-          <text x="614" y="196" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill={showVerdict ? 'var(--ok)' : 'var(--text-muted)'}>
+          <text x="598" y="196" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={showVerdict ? 'var(--ok)' : 'var(--text-muted)'}>
             {showVerdict
               ? '→(2,2)→(3,3)→(3,4) = 3'
               : 'Boundary costs: 0..4 / 0..3'}
@@ -569,7 +569,7 @@ export function DpTableAndDagLab() {
               strokeOpacity="0.28"
             />
             <circle cx={mapX(2.5)} cy={mapY(7.5)} r="5.5" fill="var(--ok)" />
-            <rect x={mapX(2.5) - 62} y={mapY(7.5) - 34} width="124" height="20" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+            <rect x={mapX(2.5) - 74} y={mapY(7.5) - 34} width="148" height="20" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
             <text x={mapX(2.5)} y={mapY(7.5) - 20} textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
               x(L0,L2)=2.5 (y=7.5)
             </text>
@@ -587,7 +587,7 @@ export function DpTableAndDagLab() {
           <g className="algo3-lab-anim">
             <line x1={mapX(4)} y1={mapY(0)} x2={mapX(4)} y2={mapY(3)} stroke="var(--purple)" strokeWidth="2" strokeDasharray="3 2" />
             <circle cx={mapX(4)} cy={mapY(3)} r="6" fill="var(--purple)" />
-            <rect x={mapX(4) - 54} y={mapY(3) + 10} width="108" height="20" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+            <rect x={mapX(4) - 64} y={mapY(3) + 10} width="128" height="20" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
             <text x={mapX(4)} y={mapY(3) + 24} textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
               L2(4) = 3 (min)
             </text>

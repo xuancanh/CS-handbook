@@ -22,8 +22,8 @@ function BootstrapVsPermutationSvg() {
       <text x="28" y="31" fontSize="11" fontWeight="700" fill="var(--teal)">
         A. Nonparametric Bootstrap: Estimate Uncertainty (p99 CI)
       </text>
-      <text x="28" y="46" fontSize="9" fill="var(--text-muted)">
-        Sample n units WITH replacement B = 2,000 times → empirical quantiles [q₂.₅%, q₉₇.₅%]
+      <text x="28" y="46" fontSize="8.3" fill="var(--text-muted)">
+        Sample n units WITH replacement B = 2,000 → [q₂.₅%, q₉₇.₅%]
       </text>
 
       {/* Original sample box */}
@@ -258,6 +258,15 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
           notes: (
             <>
               <p>
+                Compare the two panels of the diagram above carefully: on the <strong>left (Bootstrap)</strong>, we draw{' '}
+                <MathFormula tex="n" /> values <em>WITH replacement</em> from our observed sample (so some points repeat
+                and ~36.8% are omitted each round) and recompute <MathFormula tex="\hat{\theta} = p_{99}" /> across{' '}
+                <MathFormula tex="B = 2{,}000" /> resamples to read off the 2.5th and 97.5th percentile interval. On the{' '}
+                <strong>right (Permutation Test)</strong>, we assume no difference between groups under{' '}
+                <MathFormula tex="H_0" />, so we shuffle the group labels <em>WITHOUT replacement</em> to see how often
+                pure chance produces a gap as extreme as what we observed!
+              </p>
+              <p>
                 In Chapter 8 we relied on the Central Limit Theorem (CLT) for sample means. For{' '}
                 <strong>99th percentile (p99) Service Level Objective (SLO) latency</strong> or ratio metrics (revenue per
                 click = <MathFormula tex="\sum R_i / \sum C_i" />), closed-form analytical Standard Errors (SEs) are
@@ -304,7 +313,7 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       1. Clustered Sessions (ρ &gt; 0)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -456,6 +465,16 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk across the three causal triangles in the diagram above left to right: (1) a{' '}
+                <strong>Confounder</strong> (<MathFormula tex="T \leftarrow Z \rightarrow Y" />) creates a fake link
+                between treatment <MathFormula tex="T" /> and outcome <MathFormula tex="Y" /> unless you{' '}
+                <em>condition on <MathFormula tex="Z" /></em>; (2) a <strong>Mediator</strong> (
+                <MathFormula tex="T \rightarrow M \rightarrow Y" />) carries part of the real causal effect, so
+                conditioning on <MathFormula tex="M" /> accidentally hides the total effect; and (3) a{' '}
+                <strong>Collider</strong> (<MathFormula tex="T \rightarrow C \leftarrow Y" />) starts completely blocked—
+                conditioning on <MathFormula tex="C" /> <em>opens</em> a spurious link!
+              </p>
+              <p>
                 <strong>Berkson’s Paradox</strong> appears constantly in engineering: suppose among all services,{' '}
                 <em>Code Quality</em> (<MathFormula tex="Q" />) and <em>Execution Speed</em> (<MathFormula tex="S" />)
                 are independent. If a deployment gate only promotes services with <MathFormula tex="Q + S &gt; \tau" />{' '}
@@ -542,6 +561,12 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Quick inline reminder of <strong>matrix invertibility</strong> for <MathFormula tex="(X^\top X)^{-1}" />:
+                the columns of design matrix <MathFormula tex="X" /> must be linearly independent; when one column is
+                nearly a linear combination of others (<MathFormula tex="R_j^2 \to 1" />), <MathFormula tex="X^\top X" />{' '}
+                becomes nearly singular, driving its inverse entries—and <MathFormula tex="\mathrm{VIF}_j" />—skyward!
+              </p>
               <p>
                 Why <strong>HC3</strong> over White’s original <strong>HC0</strong>? In finite samples, OLS residuals{' '}
                 <MathFormula tex="\hat{e}_i" /> at high-leverage points (<MathFormula tex="h_{ii}" /> near 1) are
@@ -936,10 +961,18 @@ print(f"Slope b1={b1:.3f} | Naive OLS SE={ols_se:.3f} vs. HC3 SE={hc3_se:.3f}")`
           notes: (
             <>
               <p>
-                Notice how cleanly the 1D leverage formula <MathFormula tex="h_{ii} = \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{xx}}" />{' '}
-                shows why outliers far from <MathFormula tex="\bar{x}" /> pull the fitted line toward themselves, shrink
-                their own raw residual <MathFormula tex="\hat{e}_i" />, and require the{' '}
-                <MathFormula tex="(1 - h_{ii})^{-2}" /> HC3 correction!
+                Read the two experiments inside <code>cluster_bootstrap_and_hc3.py</code> carefully. Lines 9–20 simulate
+                30 user sessions of 10 requests each sharing one cold-start shock: resampling individual requests ignores
+                that grouping and reports a falsely narrow 95% CI (width ~11 ms), whereas resampling <em>whole sessions</em>{' '}
+                honestly widens the CI to ~64 ms!
+              </p>
+              <p>
+                Lines 23–33 then trace the 1D <strong>leverage</strong> formula{' '}
+                <MathFormula tex="h_{ii} = \frac{1}{n} + \frac{(x_i - \bar{x})^2}{S_{xx}}" /> (where{' '}
+                <MathFormula tex="S_{xx} = \sum(x_i - \bar{x})^2" />). Points far from <MathFormula tex="\bar{x}" />{' '}
+                (here <MathFormula tex="x = 10" />) pull the regression line toward themselves, shrinking their own raw
+                residual <MathFormula tex="\hat{e}_i" />. Dividing by <MathFormula tex="(1 - h_{ii})" /> before squaring
+                recovers an honest HC3 standard error (0.660 vs. naive OLS 0.128)!
               </p>
             </>
           ),

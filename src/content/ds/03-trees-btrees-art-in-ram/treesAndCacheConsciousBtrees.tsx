@@ -44,11 +44,11 @@ export function RbtVsInRamBtreeSvg() {
 
       {/* Root Cache Line */}
       <rect x="28" y="62" width="368" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
-      <text x="40" y="79" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        CL 0x1080 (Level 0): key=8 B | left* | right* | parent* | color
+      <text x="40" y="79" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        CL 0x1080 (L0): key(8B) | L* | R* | P* | color
       </text>
-      <text x="40" y="96" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        12.5% key density (8 B / 64 B) · branch if (k &lt; node-&gt;key)
+      <text x="40" y="96" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        12.5% key density (8 B / 64 B) · branch k &lt; node-&gt;key
       </text>
 
       {/* Arrow with pill placed safely to the right of the line */}
@@ -113,21 +113,21 @@ export function RbtVsInRamBtreeSvg() {
             x={478.5 + idx * 49.5}
             y="99"
             textAnchor="middle"
-            fontSize="8.8"
+            fontSize="8.6"
             fontWeight="700"
             fontFamily="var(--font-mono)"
             fill="var(--text)"
           >
-            {idx < 6 ? `k[${idx}]` : '..k[10]'}
+            {idx < 6 ? `k[${idx}]` : 'k[10]'}
           </text>
         </g>
       ))}
 
       {/* Arrow + pill safely beside line */}
       <line x1="510" y1="114" x2="510" y2="136" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#ds3-bt-arr)" />
-      <rect x="526" y="117" width="272" height="18" rx="4" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
-      <text x="662" y="129" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Intra-node scan in L1D (~4 ns) → jumps 3.5 levels at once
+      <rect x="524" y="117" width="286" height="18" rx="4" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
+      <text x="667" y="129" textAnchor="middle" fontSize="8.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        L1D scan (~4 ns) → jumps ~3.5 levels/hop
       </text>
 
       {/* Child Node */}
@@ -199,31 +199,51 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
             'A pointer-based binary tree node burns an entire 64 B cache line per 8 B key (~12.5% efficiency), serializing ~20 DRAM/LLC hops and ~10 pipeline flushes per lookup at N = 10^6.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--accent-soft)',
+                  padding: '0.55rem 0.8rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
+                  Quick Primer: How Cache Lines &amp; Pointer Chasing Work
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', lineHeight: 1.45, color: 'var(--text)' }}>
+                  CPUs never fetch a single integer from main memory—they always load a full{' '}
+                  <strong>64-byte chunk (a cache line)</strong>. A typical Binary Search Tree node
+                  holds one <strong>8-byte key</strong> plus three pointers and color/allocator
+                  metadata (~32–48 B), so fetching that one key pulls an entire 64-byte line and
+                  wastes most of it. Worse, each child&apos;s memory address lives inside the parent
+                  node, so the CPU must wait <strong>~60–100 ns</strong> for main memory before it
+                  can even request the next level down.
+                </p>
+              </div>
               <RbtVsInRamBtreeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Serial Pointer Dependencies Defeat OoO &amp; Prefetchers
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      In a Red-Black Tree node (<code>left*</code>, <code>right*</code>,{' '}
-                      <code>parent*</code>, color, key ≈ 40–48 B), the CPU cannot issue the load
-                      for level <code>k + 1</code> until level <code>k</code> returns from Last-Level
-                      Cache (LLC) or Dynamic Random-Access Memory (DRAM), throttling{' '}
-                      <strong>Out-of-Order (OoO)</strong> instruction parallelism to 1 miss at a time.
+                      Because the CPU cannot request level <code>k + 1</code> until level{' '}
+                      <code>k</code> returns from Last-Level Cache (LLC) or Dynamic Random-Access
+                      Memory (DRAM), <strong>Out-of-Order (OoO)</strong> execution is throttled to
+                      one slow memory miss at a time.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. Unpredictable 50/50 Branches Flush the Pipeline
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Each comparison <code>if (key &lt; node-&gt;key)</code> branches left or right
-                      with nearly 50% entropy across upper levels—defeating dynamic branch predictors
-                      and incurring ~15–20 cycle pipeline flushes per mispredict on top of cache latency.
+                      Each comparison <code>if (key &lt; node-&gt;key)</code> goes left or right
+                      with roughly 50/50 odds near the root—defeating branch predictors and adding
+                      ~15–20 cycle pipeline flushes per mispredict on top of DRAM latency.
                     </p>
                   </div>
                 </Fragment>
@@ -233,32 +253,26 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           notes: (
             <>
               <p>
-                Under the uniform-cost Random-Access Machine model taught in introductory courses,
-                every pointer dereference costs <code>O(1)</code>. On real silicon, fetching one
-                scattered heap node from DRAM takes <strong>60–100 ns</strong> (200–350 CPU clock
-                cycles), whereas reading sequential words inside the{' '}
-                <strong>Level-1 Data Cache (L1D)</strong> takes ~1 ns.
+                On paper, every pointer dereference costs <code>O(1)</code>. On real hardware,
+                fetching one scattered heap node from main memory (DRAM) takes{' '}
+                <strong>60–100 ns</strong> (hundreds of CPU clock cycles), whereas reading
+                neighboring bytes already sitting inside the{' '}
+                <strong>Level-1 Data Cache (L1D)</strong> takes about 1 ns.
               </p>
-              <ul>
-                <li>
-                  <strong>Cache-Line Waste (~87.5%):</strong> Each 64 B cache line pulled for a{' '}
-                  <code>std::map</code> node holds at most one 8-byte key; the remaining 56 bytes
-                  are three 8-byte pointers, allocator metadata, color bit, and adjacent unrelated heap
-                  objects.
-                </li>
-                <li>
-                  <strong>Allocator Scatter Over Time:</strong> Even if initial bulk inserts land
-                  near one another, interleaved updates and deletes fragment nodes across distinct
-                  4 KiB virtual pages—turning LLC misses into Translation Lookaside Buffer (TLB)
-                  pressure as well.
-                </li>
-              </ul>
+              <p>
+                That huge gap explains why pointer-based binary trees stumble in RAM. Every time you
+                follow <code>left*</code> or <code>right*</code> in a <code>std::map</code> node,
+                the hardware pulls an entire 64-byte cache line just to read one 8-byte key—leaving
+                roughly 87.5% of the fetched bytes spent on pointers, allocator headers, or
+                unrelated neighbors. As inserts and deletes scatter nodes across 4 KiB pages, you
+                also start paying Translation Lookaside Buffer (TLB) misses on top of cache misses.
+              </p>
               <Callout kind="production" title="C++ std::map vs. Abseil / Rust BTreeMap">
-                <code>std::map</code> is mandated by C++ iterator-stability rules to keep every
-                element at a fixed heap address—forcing node-per-key allocation. Languages/libraries
-                without pointer-stability guarantees (like Rust&apos;s{' '}
-                <code>std::collections::BTreeMap</code> and Abseil&apos;s <code>absl::btree_map</code>)
-                pack 10+ keys per node and run 3×–6× faster in RAM.
+                <code>std::map</code> keeps every element at a fixed heap address to honor C++
+                iterator-stability rules, forcing one heap allocation per key. Containers without
+                pointer-stability guarantees—such as Rust&apos;s{' '}
+                <code>std::collections::BTreeMap</code> and Abseil&apos;s <code>absl::btree_map</code>—pack
+                10+ keys into each contiguous node and routinely run 3×–6× faster in RAM.
               </Callout>
             </>
           ),
@@ -319,25 +333,19 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           notes: (
             <>
               <p>
-                Both AVL (1962) and Red-Black (Guibas &amp; Sedgewick 1978) trees guarantee{' '}
-                <code>O(log n)</code> worst-case lookup, insert, and delete—unlike unbalanced BSTs
-                that degenerate to <code>O(n)</code> on sorted input. Their difference lies in the
-                read-vs.-write balance knob:
+                Both AVL trees (1962) and Red-Black trees (1978) eliminate the worst-case{' '}
+                <code>O(n)</code> degeneration of plain BSTs on sorted input. The difference is how
+                strictly they keep subtrees balanced after each update.
               </p>
-              <ul>
-                <li>
-                  <strong>When AVL Wins (Read-Dominated Pointer Trees):</strong> Strict{' '}
-                  <code>1.44 log2 n</code> height saves ~1–2 pointer hops on deep trees and keeps
-                  worst-case tail paths tighter.
-                </li>
-                <li>
-                  <strong>When Red-Black Wins (Write-Heavy &amp; Kernel Structures):</strong>{' '}
-                  Capping structural rotations at <code>&le; 2</code> (insert) and{' '}
-                  <code>&le; 3</code> (delete) minimizes pointer mutations—critical in Linux kernel
-                  structures (historical <code>vma_area</code> trees, completely fair scheduler{' '}
-                  <code>cfs_rq</code>) before cache-aware Maple Trees arrived.
-                </li>
-              </ul>
+              <p>
+                Walk through the derivation above to see the exact knob they tune. AVL trees demand
+                that sibling heights differ by at most 1, keeping worst-case height below{' '}
+                <code>1.44 log2 n</code>—helpful for read-heavy pointer trees—at the cost of up to{' '}
+                <code>O(log n)</code> rotations on delete. Red-Black trees relax height to{' '}
+                <code>2 log2 n</code> so insertions need at most 2 rotations and deletions at most 3,
+                which is why write-heavy kernels historically preferred them (such as Linux&apos;s
+                old <code>vma_area</code> and scheduler trees).
+              </p>
               <Callout kind="invariant" title="Both Still Lose to Wide-Fanout Cache-Line Nodes">
                 Whether height is <code>1.44 log2 n</code> or <code>2 log2 n</code>, binary nodes
                 with <code>fanout = 2</code> still suffer <code>Theta(log2 n)</code> cache-line
@@ -403,9 +411,11 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           ),
           notes: (
             <p>
-              Keep the core mental rule handy: on modern CPUs, reducing{' '}
-              <em>number of dependent cache-line misses</em> matters far more than shaving 10% off
-              binary comparison count.
+              Use this check to lock in the hardware rule from Section 7.1.1 before moving on to
+              B-Trees. Switching from Red-Black to AVL only trims the constant factor inside{' '}
+              <code>log2 n</code> while leaving you stuck at one 8-byte key per 64-byte cache line.
+              On real CPUs, packing many keys into one contiguous node to cut dependent cache-line
+              misses beats shaving a couple of pointer comparisons every single time.
             </p>
           ),
         },
@@ -467,24 +477,22 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           notes: (
             <>
               <p>
-                On NVMe SSDs or spinning disks, a random page fetch costs 50–10,000 microseconds—so
-                packing 500 keys into a 4 KiB or 16 KiB page pays off overwhelmingly. In RAM, DRAM
-                access is ~60 ns, so oversized 4 KiB nodes waste L1D capacity and force expensive{' '}
-                <code>memmove</code> shifts on every insert.
+                People often assume a B-Tree should always use 4 KiB or 16 KiB pages because that
+                is what databases use on disk. On an NVMe SSD or spinning drive, a single random
+                read costs tens of microseconds to milliseconds, so packing hundreds of keys into
+                one page is an easy win. Inside RAM, DRAM latency is only ~60 ns—so oversized 4 KiB
+                nodes waste L1D cache space and force expensive <code>memmove</code> shifts during
+                inserts.
               </p>
-              <ul>
-                <li>
-                  <strong>Rust `std::collections::BTreeMap` (`B = 6`):</strong> Holds 5 to 11 keys
-                  and 6 to 12 child pointers per node—fitting cleanly inside 3 cache lines (for 8 B
-                  keys + 8 B values) and storing keys/values in separate contiguous arrays (SoA
-                  inside the node!) so key scans avoid loading cold values.
-                </li>
-                <li>
-                  <strong>Cache-Sensitive B+-Trees (CSB+-Trees, Rao &amp; Ross 2000):</strong>{' '}
-                  Allocate all children of a node contiguously in a node-group and store only ONE
-                  pointer to the first child—nearly doubling fanout inside a single 64 B cache line!
-                </li>
-              </ul>
+              <p>
+                That is why in-memory B-Trees aim for 1–4 cache lines (64 B–256 B). Rust&apos;s{' '}
+                <code>std::collections::BTreeMap</code> (<code>B = 6</code>) holds 5 to 11 keys and
+                6 to 12 child pointers across 3 adjacent cache lines, keeping keys and values in
+                separate contiguous arrays so scans never touch cold values. Cache-Sensitive
+                B+-Trees (CSB+-Trees, Rao &amp; Ross 2000) push this further by allocating all
+                children contiguously and storing only one child pointer per node, nearly doubling
+                fanout inside a single 64-byte line.
+              </p>
               <Callout kind="production" title="Node-Internal SoA Layout (Key-Value Separation)">
                 Never interleave <code>(key, value)</code> pairs inside a B-Tree inner or leaf
                 node if values are large: separate <code>keys[M]</code> from <code>vals[M]</code>{' '}
@@ -600,27 +608,23 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           notes: (
             <>
               <p>
-                Even in a flat sorted array <code>sorted[0..n-1]</code>, standard binary search
-                suffers two hardware pathologies: (1) unpredictable <code>if (arr[mid] &lt; key)</code>{' '}
-                branches mispredict ~50% of the time (~15–20 cycle flush each), and (2) indices jump
-                by huge power-of-two strides that cross cache lines and TLB pages until the very last
-                3–4 steps.
+                Even in a plain sorted array, standard binary search trips over two hardware
+                bottlenecks. First, the branch <code>if (arr[mid] &lt; key)</code> goes left or
+                right unpredictably near 50/50 odds, flushing the CPU pipeline roughly half the
+                time. Second, the early midpoints jump across distant cache lines and pages, so the
+                hardware prefetcher cannot tell where you will jump next.
               </p>
-              <ul>
-                <li>
-                  <strong>Why Eytzinger Prefetching Works:</strong> Unlike standard binary search,
-                  where the next address <code>mid</code> depends on the comparison outcome, in
-                  Eytzinger layout the 16 possible nodes 4 levels deeper are{' '}
-                  <em>contiguous</em> starting at <code>a[16 * i]</code>. One prefetch warms up the
-                  exact cache line holding your eventual target 4 steps early!
-                </li>
-                <li>
-                  <strong>Static / Batch Trade-off:</strong> Eytzinger arrays are unbeatable for
-                  read-only or periodically rebuilt sorted indexes (e.g., SSTable index blocks, static
-                  routing tables), whereas dynamic mutable sets favor B-Trees or Adaptive Radix
-                  Trees.
-                </li>
-              </ul>
+              <p>
+                Follow the four walkthrough steps above to see how the 1-indexed Eytzinger layout
+                fixes both. Putting the tree in breadth-first order packs levels 0–3 into the very
+                first 1–2 cache lines, and places all 16 grandchildren four levels below node{' '}
+                <code>i</code> side-by-side at <code>a[16 * i]</code>. That lets a single prefetch
+                warm the right area before you even know which branch you will take, while{' '}
+                <code>i = 2 * i + (a[i] &lt; key)</code> removes conditional jumps and{' '}
+                <code>__builtin_ctzll(~i)</code> recovers the exact <code>lower_bound</code> at the
+                end. Eytzinger shines on read-only or periodically rebuilt indexes; dynamic sets
+                still favor B-Trees or ART.
+              </p>
               <Callout kind="pitfall" title="Watch Compiler cmov Generation on GCC/Clang">
                 Writing <code>if (a[i] &lt; key) i = 2*i + 1; else i = 2*i;</code> can tempt older
                 compilers to emit a conditional branch! Always inspect assembly (<code>objdump</code>)
@@ -679,9 +683,12 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           ),
           notes: (
             <p>
-              For static sorted arrays, Khuong &amp; Morin (2017) showed that prefetched branchless
-              Eytzinger search routinely beats standard <code>std::lower_bound</code> by{' '}
-              <strong>2×–4×</strong> on large in-RAM datasets exceeding LLC size.
+              Think of Eytzinger search as three cooperative wins on the same 16-million-key
+              dataset: breadth-first order packs the top four levels into the hottest cache lines,
+              branchless <code>cmov</code>/<code>setb</code> arithmetic wipes out pipeline flushes,
+              and prefetching <code>a[16 * i]</code> overlaps future memory fetches with current
+              work. In Khuong and Morin&apos;s (2017) benchmarks, that combination routinely beats{' '}
+              <code>std::lower_bound</code> by 2×–4× once an array outgrows the Last-Level Cache.
             </p>
           ),
         },

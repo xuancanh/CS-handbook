@@ -46,47 +46,125 @@ function BlackBoxVsWhiteBoxSvg() {
       </defs>
 
       <rect x="14" y="10" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11" fontWeight="700" fill="var(--accent)">
+      <text x="30" y="32" fontSize="10.8" fontWeight="700" fill="var(--accent)">
         A. White-Box Backprop: Exact ∇f(x) in O(1) Passes
       </text>
-      <text x="30" y="48" fontSize="9.1" fill="var(--text-muted)">
+      <text x="30" y="48" fontSize="9.0" fill="var(--text-muted)">
         Requires differentiable code &amp; activation graph RAM
       </text>
-      <rect x="44" y="72" width="128" height="54" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="108" y="96" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="34" y="70" width="142" height="58" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="105" y="95" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Forward f(x)
       </text>
-      <text x="108" y="114" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)">Stores activations</text>
-      <line x1="172" y1="99" x2="218" y2="99" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#zo-arr-ok)" />
-      <rect x="222" y="72" width="150" height="54" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="297" y="96" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="105" y="114" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)">
+        Stores activations
+      </text>
+      <line x1="176" y1="99" x2="218" y2="99" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#zo-arr-ok)" />
+      <rect x="222" y="70" width="158" height="58" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="301" y="95" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Backward ∇f(x)
       </text>
-      <text x="297" y="114" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)">O(1/ε²) dim-free!</text>
-      <text x="207" y="168" textAnchor="middle" fontSize="8.6" fill="var(--danger)">
-        Broken on compilers, RL simulators, discrete knobs, or VRAM caps
+      <text x="301" y="114" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)">
+        O(1/ε²) dim-free!
+      </text>
+      <text x="207" y="168" textAnchor="middle" fontSize="8.4" fill="var(--danger)">
+        Blocked on compilers, RL simulators, discrete knobs, or VRAM caps
       </text>
 
       <rect x="420" y="10" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="436" y="32" fontSize="11" fontWeight="700" fill="var(--warn)">
+      <text x="436" y="32" fontSize="10.8" fontWeight="700" fill="var(--warn)">
         B. Black-Box Oracle: 2-Point Finite-Difference Probe
       </text>
-      <text x="436" y="48" fontSize="9.1" fill="var(--text-muted)">
+      <text x="436" y="48" fontSize="9.0" fill="var(--text-muted)">
         Evaluates f(x + μu) and f(x − μu) along random direction u
       </text>
-      <rect x="454" y="72" width="142" height="54" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="525" y="95" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="440" y="70" width="146" height="58" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="513" y="95" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Probe x ± μu
       </text>
-      <text x="525" y="113" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">Zero backprop RAM!</text>
-      <line x1="596" y1="99" x2="634" y2="99" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#zo-arr-warn)" />
-      <rect x="638" y="72" width="144" height="54" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="710" y="95" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="513" y="114" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
+        Zero backprop RAM!
+      </text>
+      <line x1="586" y1="99" x2="624" y2="99" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#zo-arr-warn)" />
+      <rect x="628" y="70" width="158" height="58" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="707" y="95" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         ĝ = (Δf / 2μ) u
       </text>
-      <text x="710" y="113" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">Unbiased for ∇f_μ</text>
-      <text x="613" y="168" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="707" y="114" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
+        Unbiased for ∇f_μ
+      </text>
+      <text x="613" y="168" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--warn)">
         Pays O(d) variance factor ⇒ O(d/ε²) queries!
+      </text>
+    </svg>
+  );
+}
+
+function FiniteDiffComparisonSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 184"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison of forward one-sided difference versus symmetric central two-point difference on a smooth 1D curve at x equals 2"
+    >
+      <rect x="14" y="10" width="386" height="164" rx="10" fill="var(--bg-elevated)" stroke="var(--border)" strokeWidth="1.4" />
+      <text x="30" y="32" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        A. 1D Curve f(x) = x² at x = 2, μ = 0.5
+      </text>
+      {/* Axes */}
+      <line x1="56" y1="142" x2="366" y2="142" stroke="var(--border-strong)" strokeWidth="1.2" />
+      <line x1="66" y1="48" x2="66" y2="148" stroke="var(--border-strong)" strokeWidth="1.2" />
+      {/* Parabola snippet x in [1.0, 3.0] -> x_svg = 90 + (x-1)*120, y_svg = 142 - (y/9)*88 */}
+      <path d="M 90,132 Q 210,118 330,54" fill="none" stroke="var(--text-secondary)" strokeWidth="2.2" />
+      {/* Central secant from (1.5, 2.25) to (2.5, 6.25) */}
+      <line x1="150" y1="120" x2="270" y2="81" stroke="var(--ok)" strokeWidth="2.4" />
+      {/* Forward secant from (2.0, 4.0) to (2.5, 6.25) */}
+      <line x1="210" y1="103" x2="270" y2="81" stroke="var(--warn)" strokeWidth="2.0" strokeDasharray="4 3" />
+      {/* Points */}
+      <circle cx="150" cy="120" r="4.5" fill="var(--ok)" />
+      <circle cx="210" cy="103" r="4.5" fill="var(--accent)" />
+      <circle cx="270" cy="81" r="4.5" fill="var(--ok)" />
+      <text x="150" y="156" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        1.5
+      </text>
+      <text x="210" y="156" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--accent)">
+        2.0
+      </text>
+      <text x="270" y="156" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        2.5
+      </text>
+      <text x="128" y="114" textAnchor="end" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--ok)">
+        2.25
+      </text>
+      <text x="282" y="79" textAnchor="start" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--ok)">
+        6.25
+      </text>
+      <text x="200" y="96" textAnchor="end" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--accent)">
+        4.00
+      </text>
+      <text x="318" y="128" textAnchor="middle" fontSize="8.1" fontWeight="700" fill="var(--ok)">
+        Central slope = 4.0
+      </text>
+      <text x="318" y="140" textAnchor="middle" fontSize="7.6" fill="var(--warn)">
+        Forward slope = 4.5
+      </text>
+
+      <rect x="420" y="10" width="386" height="164" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.4" />
+      <text x="436" y="32" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        B. Why Symmetric 2-Point Beats 1-Point &amp; Forward
+      </text>
+      <rect x="440" y="48" width="346" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="454" y="68" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+        1-Point f(x+μu)/μ → huge baseline noise (31.25 on x³!)
+      </text>
+      <rect x="440" y="88" width="346" height="32" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="454" y="108" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Forward (f_+ − f_0)/μ → O(μ) bias (15.25 vs 12 on x³)
+      </text>
+      <rect x="440" y="128" width="346" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="454" y="148" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Central (f_+ − f_−)/2μ → O(μ²) bias (12.25 vs 12 on x³)
       </text>
     </svg>
   );
@@ -107,25 +185,27 @@ function CmaesEllipseSvg() {
       </defs>
 
       <rect x="14" y="10" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
-      <text x="30" y="32" fontSize="11" fontWeight="700" fill="var(--danger)">
+      <text x="30" y="32" fontSize="10.8" fontWeight="700" fill="var(--danger)">
         A. Nelder–Mead Simplex: Degeneracy at d &gt; 10
       </text>
-      <text x="30" y="48" fontSize="9.1" fill="var(--text-muted)">
+      <text x="30" y="48" fontSize="9.0" fill="var(--text-muted)">
         Reflects/contracts d + 1 vertices — collapses flat on narrow canyons
       </text>
       <ellipse cx="220" cy="118" rx="124" ry="30" transform="rotate(-18 220 118)" fill="none" stroke="var(--border-strong)" strokeWidth="1.3" />
       <polygon points="142,134 218,116 178,125" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2.2" />
       <circle cx="322" cy="86" r="4.5" fill="var(--ok)" />
-      <text x="322" y="75" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">x*</text>
-      <text x="207" y="176" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="322" y="75" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        x*
+      </text>
+      <text x="207" y="176" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--danger)">
         Flat collinear simplex stalls without convergence guarantee!
       </text>
 
       <rect x="420" y="10" width="386" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="436" y="32" fontSize="11" fontWeight="700" fill="var(--ok)">
+      <text x="436" y="32" fontSize="10.8" fontWeight="700" fill="var(--ok)">
         B. CMA-ES: Rank-μ Covariance &amp; Step-Size Paths
       </text>
-      <text x="436" y="48" fontSize="9.1" fill="var(--text-muted)">
+      <text x="436" y="48" fontSize="9.0" fill="var(--text-muted)">
         Elites rotate N(m, σ²C) toward H⁻¹ eigenvector automatically
       </text>
       <ellipse cx="628" cy="118" rx="124" ry="30" transform="rotate(-18 628 118)" fill="none" stroke="var(--border-strong)" strokeWidth="1.3" />
@@ -133,7 +213,7 @@ function CmaesEllipseSvg() {
       <ellipse cx="634" cy="114" rx="40" ry="11" transform="rotate(-18 634 114)" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
       <polyline fill="none" stroke="var(--ok)" strokeWidth="2.3" points="526,144 634,114 714,90" markerEnd="url(#cma-arr-ok)" />
       <circle cx="724" cy="86" r="4.5" fill="var(--ok)" />
-      <text x="613" y="176" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="613" y="176" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
         p_c + rank-μ learn valley shape; p_σ scales σ along ridge!
       </text>
     </svg>
@@ -154,7 +234,7 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
       title: 'Black-Box Oracles, 2-Point Zeroth-Order SGD & The O(d/ε²) Penalty',
       depth: 'concept',
       summary:
-        'From hand-traceable 2-point finite differences on a 2D quadratic to Nesterov–Spokoiny Gaussian smoothing, deriving why zeroth-order SGD pays an unavoidable O(d) variance factor over first-order methods, and balancing smoothing radius μ against simulator noise.',
+        'From an everyday espresso-tuning analogy and plain-English vocabulary to hand-traceable 1D/2D 2-point finite differences, Nesterov–Spokoiny Gaussian smoothing, why zeroth-order SGD pays an unavoidable O(d) variance factor over first-order methods, and balancing smoothing radius μ against simulator noise.',
       prerequisites: ['optim-04-gradients-linesearch', 'optim-05-svrg-nonconvex'],
       terms: [
         'Black-Box Optimization',
@@ -165,45 +245,142 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
       ],
       slides: [
         {
-          id: 'black-box-zeroth-order-intuition',
-          title: 'When Gradients Vanish: Black-Box Optimization & 2-Point Probes',
-          subtitle:
-            'Tuning compilers, RL simulators, hyperparameters, and inference-VRAM-bound models using only scalar function queries f(x)',
-          tag: 'Basics · Black-Box Optimization',
+          id: 'espresso-to-blackbox-vocab-primer',
+          title: 'Dialing In Without a Formula: Black-Box Optimization Primer',
+          subtitle: 'What do you do when you can test any knob setting and measure the score — but have no derivative formula?',
+          tag: 'Intuition · Start Here',
           fragments: 2,
           takeaway:
-            'When autodiff cannot cross non-differentiable code or backprop exceeds VRAM, symmetric 2-point random finite differences estimate directional derivatives using only two forward calls.',
+            'In black-box (zeroth-order) optimization you only observe scalar scores f(x) from trial runs; nudging knobs slightly up and down (±μu) estimates which way improves the score without needing a derivative formula.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <BlackBoxVsWhiteBoxSvg />
-              <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Everyday Motivating Problem: Dialing In an Espresso Machine (or Compiler Flags)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  Imagine adjusting grind size, water temperature, and shot pressure to pull the best espresso. Nobody
+                  hands you a calculus formula telling you the exact slope with respect to grind size — you can only{' '}
+                  <strong>try a setting</strong> <MathFormula tex="x" />, <strong>taste the score</strong>{' '}
+                  <MathFormula tex="f(x)" />, and <strong>repeat</strong>! The exact same thing happens when tuning
+                  LLVM compiler flags, robotics simulators with hard collisions, or 30B-parameter LLMs where saving
+                  backprop activations overflows GPU memory.
+                </p>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
-                      1. Where Gradients Are Absent or Unusable
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      1. Plain-English Core Terms
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>Compiler passes</strong> (LLVM inline thresholds), <strong>hyperparameter tuning</strong>{' '}
-                      (validation loss over discrete/continuous recipes), <strong>physics/RL simulators</strong>{' '}
-                      (non-differentiable contact collisions), and <strong>30B+ LLM tuning</strong> where storing
-                      backprop activations overflows GPU HBM.
-                    </p>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                      <li>
+                        <strong>Black-box / zeroth-order optimization:</strong> finding the best knob vector{' '}
+                        <MathFormula tex="x \in \mathbb{R}^d" /> using <em>only</em> function scores{' '}
+                        <MathFormula tex="f(x)" /> (0th derivative), never exact slopes{' '}
+                        <MathFormula tex="\nabla f(x)" /> (1st derivative).
+                      </li>
+                      <li>
+                        <strong>2-point ZO-SGD:</strong> pick a random nudge direction <MathFormula tex="u" />, test
+                        slightly forward (<MathFormula tex="x + \mu u" />) and slightly backward (
+                        <MathFormula tex="x - \mu u" />), and step opposite the rising slope.
+                      </li>
+                      <li>
+                        <strong>Smoothing radius</strong> <MathFormula tex="\mu" />: how tiny that test nudge is —
+                        like twisting the grinder dial 1 click vs. 10 clicks.
+                      </li>
+                    </ul>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
-                      2. Hand-Traceable 2-Point Probe on f(x) = x₁² + 4x₂²
+                      2. Two Costs to Watch Right Away
                     </div>
-                    <MathFormula
-                      tex="\hat{g}(x) = \frac{f(x + \mu u) - f(x - \mu u)}{2\mu}\,u, \quad x = (1, 1), \; u = (1, -1), \; \mu = 0.1"
-                      display
-                    />
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <MathFormula tex="f(1.1, 0.9) = 4.45" />, <MathFormula tex="f(0.9, 1.1) = 5.65" />, so{' '}
-                      <MathFormula tex="\frac{4.45 - 5.65}{0.2}(1, -1) = (-6, +6)" /> — notice the inner product{' '}
-                      <MathFormula tex="\langle \nabla f(1,1), (-6,6)\rangle = (2,8)\cdot(-6,6) = +36 &gt; 0" /> (a valid
-                      stochastic projection of <MathFormula tex="\nabla f" />)!
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+                      <li>
+                        <strong>Dimension penalty</strong> <MathFormula tex="O(d/\epsilon^2)" />: with{' '}
+                        <MathFormula tex="d" /> knobs, one random nudge only tests <em>one</em> line through a{' '}
+                        <MathFormula tex="d" />-dimensional room — so you need roughly <MathFormula tex="d\times" /> more
+                        queries than exact backprop!
+                      </li>
+                      <li>
+                        <strong>Common Random Numbers (CRN):</strong> when the score has randomness (like tasting with
+                        fresh beans vs. stale beans), test <MathFormula tex="x + \mu u" /> and{' '}
+                        <MathFormula tex="x - \mu u" /> on the <em>exact same</em> seed so random noise cancels out!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Quick refresher before we dive in: a <strong>gradient</strong> <MathFormula tex="\nabla f(x)" /> is
+                simply the vector of local slopes pointing steepest uphill, and a{' '}
+                <strong>directional derivative</strong> <MathFormula tex="\langle \nabla f(x), u \rangle" /> measures
+                how fast the score rises if you walk along direction <MathFormula tex="u" />. Earlier in this book, we
+                assumed calculus or automatic differentiation gave us <MathFormula tex="\nabla f(x)" /> directly.
+              </p>
+              <p>
+                Here in Chapter 9, we take that crutch away. Read the espresso analogy box slowly: just like dialing in
+                grind size, temperature, and pressure by tasting one cup at a time, black-box systems only hand back a
+                single scalar score <MathFormula tex="f(x)" />. You can still estimate which way is downhill by nudging
+                your knobs slightly left and slightly right — comparing <MathFormula tex="f(x + \mu u)" /> against{' '}
+                <MathFormula tex="f(x - \mu u)" />.
+              </p>
+              <p>
+                Keep the two vocabulary boxes on canvas handy throughout Section 9.1. In the very next slide, we will
+                compare white-box backprop side-by-side against a 2-point black-box probe and trace exact 1D numbers by
+                hand.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'black-box-zeroth-order-intuition',
+          title: 'White-Box vs. 2-Point Probes & Exact 1D Finite-Difference Trace',
+          subtitle: 'Seeing how central 2-point differences cancel baseline value and beat 1-point and forward differences on x² and x³',
+          tag: 'Basics & Worked Trace · 1D Finite Differences',
+          fragments: 2,
+          takeaway:
+            'Central 2-point differences [f(x+μu) − f(x−μu)]/(2μ) cancel both f(x) and even Taylor curvature terms, giving O(μ²) bias instead of O(μ) forward bias or massive 1-point baseline noise.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <BlackBoxVsWhiteBoxSvg />
+              <FiniteDiffComparisonSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      1. 1D Trace: f(x) = x² at x = 2, μ = 0.5, u = +1
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      True derivative: <MathFormula tex="f'(2) = 4" />. Evaluating{' '}
+                      <MathFormula tex="f(2.5) = 6.25" />, <MathFormula tex="f(2.0) = 4.00" />, and{' '}
+                      <MathFormula tex="f(1.5) = 2.25" />:<br />
+                      <strong>Central 2-pt:</strong>{' '}
+                      <MathFormula tex="(6.25 - 2.25) / (2 \cdot 0.5) = 4.0" /> (exact on quadratics!).<br />
+                      <strong>Forward 1-sided:</strong>{' '}
+                      <MathFormula tex="(6.25 - 4.00) / 0.5 = 4.5" /> (bias <MathFormula tex="+0.5 = +\mu" />!).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Why Curvature Reveals Bias: f(x) = x³ at x = 2, μ = 0.5
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      True derivative: <MathFormula tex="f'(2) = 3(2^2) = 12" />. With{' '}
+                      <MathFormula tex="f(2.5) = 15.625" />, <MathFormula tex="f(2.0) = 8" />,{' '}
+                      <MathFormula tex="f(1.5) = 3.375" />:<br />
+                      <strong>Central 2-pt:</strong>{' '}
+                      <MathFormula tex="(15.625 - 3.375) / 1.0 = 12.25" /> (error <MathFormula tex="0.25 = O(\mu^2)" />).<br />
+                      <strong>Forward:</strong> <MathFormula tex="15.25" /> (err <MathFormula tex="3.25" />).{' '}
+                      <strong>1-Point:</strong> <MathFormula tex="15.625 / 0.5 = 31.25" />!
                     </p>
                   </div>
                 </Fragment>
@@ -213,11 +390,154 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>central 2-point differences</strong> <MathFormula tex="[f(x+\mu u) - f(x-\mu u)]/(2\mu)" />{' '}
-                dramatically beat 1-point REINFORCE probes <MathFormula tex="[f(x+\mu u)/\mu]u" />: subtracting{' '}
-                <MathFormula tex="f(x - \mu u)" /> cancels both the baseline value <MathFormula tex="f(x)" /> and all
-                even Taylor terms <MathFormula tex="O(\mu^2)" />, leaving only an <MathFormula tex="O(\mu^2)" /> bias
-                instead of <MathFormula tex="O(\mu)" />!
+                <strong>How to read the two diagrams above:</strong> In the top diagram, Panel A shows standard white-box
+                backpropagation: you run one forward pass, keep every intermediate activation in GPU memory, and run one
+                backward pass to get the <em>exact</em> gradient <MathFormula tex="\nabla f(x)" /> with dimension-free{' '}
+                <MathFormula tex="O(1/\epsilon^2)" /> stochastic complexity. Panel B drops autodiff completely — you
+                only call <MathFormula tex="f" /> twice at <MathFormula tex="x + \mu u" /> and{' '}
+                <MathFormula tex="x - \mu u" />. That works even on compiled binaries or rigid-body simulators, and it
+                saves enormous VRAM, but it costs an extra factor of <MathFormula tex="d" /> queries.
+              </p>
+              <p>
+                Now look at the bottom diagram to see <em>why</em> we always prefer the symmetric central formula over
+                forward or 1-point differences. Geometrically, the green central secant line connects{' '}
+                <MathFormula tex="(1.5, 2.25)" /> and <MathFormula tex="(2.5, 6.25)" /> straddling{' '}
+                <MathFormula tex="x = 2" />, so it runs parallel to the true tangent line! The dashed orange forward
+                secant tilts too steeply because the curve bends upward to the right.
+              </p>
+              <p>
+                Verify the cubic arithmetic in Box 2 by hand: subtracting <MathFormula tex="f(x - \mu u)" /> from{' '}
+                <MathFormula tex="f(x + \mu u)" /> cancels both the constant baseline <MathFormula tex="f(x)" /> and
+                the quadratic term <MathFormula tex="\frac{1}{2}\mu^2 f''(x)" />. That leaves only an{' '}
+                <MathFormula tex="O(\mu^2)" /> error (<MathFormula tex="0.25" /> here) instead of forward&rsquo;s{' '}
+                <MathFormula tex="O(\mu)" /> error (<MathFormula tex="3.25" />) or 1-point REINFORCE&rsquo;s wild{' '}
+                <MathFormula tex="31.25" />!
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'worked-2d-random-direction-variance',
+          title: 'Worked 2D Examples: Why Random Directions Stay Unbiased Yet Scale With d',
+          subtitle: 'Tracing a single probe on x₁² + 4x₂² and all 4 Rademacher directions on x₁² + x₂² to see E[uuᵀ] = I and variance = d‖∇f‖²',
+          tag: 'Worked Trace · 2D Variance Intuition',
+          fragments: 2,
+          takeaway:
+            'Even when every single random probe ĝ points in the wrong direction, averaging over random u with E[uuᵀ] = I recovers the exact gradient — at the cost of variance multiplying by dimension d.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                      1. Single 2-Point Probe on f(x) = x₁² + 4x₂²
+                    </div>
+                    <MathFormula
+                      tex="\hat{g}(x) = \frac{f(x + \mu u) - f(x - \mu u)}{2\mu}\,u"
+                      display
+                    />
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Pick <MathFormula tex="x = (1, 1)" /> (true <MathFormula tex="\nabla f = (2, 8)" />),{' '}
+                      <MathFormula tex="u = (1, -1)" />, <MathFormula tex="\mu = 0.1" />:<br />
+                      <MathFormula tex="f(1.1, 0.9) = 1.21 + 3.24 = 4.45" />
+                      <br />
+                      <MathFormula tex="f(0.9, 1.1) = 0.81 + 4.84 = 5.65" />
+                      <br />
+                      <MathFormula tex="\hat{g} = \frac{4.45 - 5.65}{0.2}(1, -1) = (-6,\; +6)" />.<br />
+                      Notice <MathFormula tex="\langle \nabla f, \hat{g}\rangle = (2,8)\cdot(-6,6) = +36 &gt; 0" />:
+                      noisy, yet still correlated with the true slope!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      2. Full Expectation on f(x) = x₁² + x₂², x = (2, 1)
+                    </div>
+                    <p style={{ margin: '0 0 0.4rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      True <MathFormula tex="\nabla f = (4, 2)" /> (<MathFormula tex="\|\nabla f\|^2 = 20" />). Try all
+                      4 equally likely coin-flip directions <MathFormula tex="u \in \{\pm 1\}^2" /> (here{' '}
+                      <MathFormula tex="\mathbb{E}[uu^T] = I_2" />):
+                    </p>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid var(--border-strong)', color: 'var(--text-muted)' }}>
+                          <th style={{ textAlign: 'left', padding: '0.2rem' }}>u</th>
+                          <th style={{ textAlign: 'right', padding: '0.2rem' }}>uᵀ∇f</th>
+                          <th style={{ textAlign: 'right', padding: '0.2rem' }}>ĝ = (uᵀ∇f)u</th>
+                          <th style={{ textAlign: 'right', padding: '0.2rem' }}>‖ĝ‖²</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td style={{ padding: '0.18rem 0.2rem' }}>(+1, +1)</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>+6</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>(+6, +6)</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>72</td>
+                        </tr>
+                        <tr>
+                          <td style={{ padding: '0.18rem 0.2rem' }}>(+1, −1)</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>+2</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>(+2, −2)</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>8</td>
+                        </tr>
+                        <tr>
+                          <td style={{ padding: '0.18rem 0.2rem' }}>(−1, +1)</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>−2</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>(+2, −2)</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>8</td>
+                        </tr>
+                        <tr>
+                          <td style={{ padding: '0.18rem 0.2rem' }}>(−1, −1)</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>−6</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>(+6, +6)</td>
+                          <td style={{ textAlign: 'right', padding: '0.18rem 0.2rem' }}>72</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <p style={{ margin: '0.4rem 0 0', fontSize: '0.78rem', color: 'var(--ok)', fontWeight: 600 }}>
+                      Average <MathFormula tex="\mathbb{E}[\hat{g}] = (4, 2) = \nabla f" />! Average{' '}
+                      <MathFormula tex="\mathbb{E}[\|\hat{g}\|^2] = 40 = 2 \cdot 20 = d\|\nabla f\|^2" />!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+              <Callout kind="invariant" title="Why E[uuᵀ] = I Is the Magic Trick">
+                Quick linear-algebra reminder: multiplying the scalar <MathFormula tex="u^T \nabla f" /> by the vector{' '}
+                <MathFormula tex="u" /> equals <MathFormula tex="(u u^T)\nabla f" />. Whenever each coordinate of{' '}
+                <MathFormula tex="u" /> is independent with mean <MathFormula tex="0" /> and variance{' '}
+                <MathFormula tex="1" /> (like Gaussian <MathFormula tex="\mathcal{N}(0, I_d)" /> or coin-flip{' '}
+                <MathFormula tex="\{\pm 1\}^d" />), the outer-product matrix averages to the identity{' '}
+                <MathFormula tex="\mathbb{E}[uu^T] = I_d" /> — so <MathFormula tex="\mathbb{E}[\hat{g}] = \nabla f" />!
+                Wait: the vector length <MathFormula tex="\|u\|^2 = d" /> inflates the squared norm by <MathFormula tex="d" />{' '}
+                (exact <MathFormula tex="d" /> for Rademacher, <MathFormula tex="d+2" /> for Gaussian on quadratics).
+              </Callout>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Pause and appreciate the small table in Box 2 — it reveals the entire secret of zeroth-order
+                optimization in four rows of grade-school arithmetic! Not a single row equals the true gradient{' '}
+                <MathFormula tex="(4, 2)" />: two rows say <MathFormula tex="(6, 6)" /> and two rows say{' '}
+                <MathFormula tex="(2, -2)" />. Yet when you average all four rows, the <MathFormula tex="+6" /> and{' '}
+                <MathFormula tex="-2" /> cancel just enough to return <MathFormula tex="((6+2+2+6)/4,\; (6-2-2+6)/4) = (4, 2)" />{' '}
+                — <strong>exact!</strong>
+              </p>
+              <p>
+                Now look at the rightmost column, <MathFormula tex="\|\hat{g}\|^2" />. Its average is{' '}
+                <MathFormula tex="(72 + 8 + 8 + 72)/4 = 40" />, which is <em>twice</em> the true squared gradient norm{' '}
+                <MathFormula tex="4^2 + 2^2 = 20" />. That factor of <MathFormula tex="2" /> is not a coincidence: it
+                is the dimension <MathFormula tex="d = 2" />! In <MathFormula tex="d = 1{,}000" /> dimensions,{' '}
+                <MathFormula tex="\|u\|^2 = 1{,}000" />, so the estimator&rsquo;s squared norm balloons by a factor of{' '}
+                <MathFormula tex="1{,}000" /> (or <MathFormula tex="d + 2 = 1{,}002" /> for standard Gaussian probes).
+              </p>
+              <p>
+                Notice Box 1 too: on an elongated valley <MathFormula tex="x_1^2 + 4x_2^2" />, even a single noisy probe{' '}
+                <MathFormula tex="(-6, +6)" /> has positive dot product <MathFormula tex="+36" /> with the true uphill
+                gradient <MathFormula tex="(2, 8)" />, meaning stepping along <MathFormula tex="-\hat{g}" /> lowers the
+                objective in expectation as long as your step size <MathFormula tex="\eta" /> is small enough to absorb
+                the extra <MathFormula tex="O(d)" /> variance.
               </p>
             </>
           ),
@@ -250,7 +570,7 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
                   {
                     label: 'Second-moment variance blows up linearly with d',
                     tex: '\\mathbb{E}_u\\big[\\|\\hat{g}(x)\\|_2^2\\big] \\le 2(d + 4)\\|\\nabla f(x)\\|_2^2 + \\frac{\\mu^2 L^2 (d + 6)^3}{2}',
-                    note: 'Because E[(uᵀ∇f)² uᵀu] ≈ d‖∇f‖², step size must shrink to η = O(1/(dL)) — causing O(d/ε²) convex & O(d/ε⁴) non-convex complexity!',
+                    note: 'Because E[(uᵀ∇f)² uᵀu] = (d+2)‖∇f‖² on quadratics, step size must shrink to η = O(1/(dL)) — causing O(d/ε²) convex & O(d/ε⁴) non-convex complexity!',
                   },
                 ]}
               />
@@ -271,11 +591,28 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the striking geometric intuition behind the <MathFormula tex="O(d)" /> penalty: in{' '}
+                The formal derivation above generalizes our tiny 2D table to <em>any</em> smooth (or even nonsmooth!)
+                function in <MathFormula tex="\mathbb{R}^d" />. First, define <MathFormula tex="f_\mu(x)" /> as the
+                average of <MathFormula tex="f" /> blurred over a tiny Gaussian cloud of radius{' '}
+                <MathFormula tex="\mu" />. Even if the original <MathFormula tex="f" /> has sharp kinks, averaging smooths
+                them away while keeping the curve within <MathFormula tex="O(\mu^2 L d)" /> of the truth.
+              </p>
+              <p>
+                Second, integration by parts (known as <strong>Stein&rsquo;s identity</strong>) shows that our 2-point
+                probe is not merely &ldquo;close to&rdquo; a gradient — its expectation equals the <em>exact</em>{' '}
+                gradient <MathFormula tex="\nabla f_\mu(x)" />! Third, look at the variance bound: on a pure linear or
+                quadratic function the exact factor is <MathFormula tex="d + 2" />; Nesterov &amp; Spokoiny&rsquo;s
+                general bound for arbitrary <MathFormula tex="L" />-smooth functions adds a small safety margin giving{' '}
+                <MathFormula tex="2(d + 4)" /> plus the <MathFormula tex="\mu^2" /> curvature term.
+              </p>
+              <p>
+                Notice the striking geometric intuition behind that <MathFormula tex="O(d)" /> penalty: in{' '}
                 <MathFormula tex="\mathbb{R}^d" />, a random unit vector <MathFormula tex="u / \|u\|_2" /> has expected
                 squared cosine <MathFormula tex="1/d" /> with the true gradient <MathFormula tex="\nabla f(x)" />! Each
-                probe only measures one scalar shadow of a <MathFormula tex="d" />-dimensional vector, so it takes{' '}
-                <MathFormula tex="O(d)" /> random probes to reconstruct one full-gradient step’s worth of progress.
+                probe captures just one scalar shadow of a <MathFormula tex="d" />-dimensional vector, so you must take
+                roughly <MathFormula tex="d\times" /> smaller steps (<MathFormula tex="\eta = O(1/(dL))" />) to avoid
+                diverging — which is why convex query complexity jumps from <MathFormula tex="O(1/\epsilon^2)" /> to{' '}
+                <MathFormula tex="O(d/\epsilon^2)" />.
               </p>
             </>
           ),
@@ -321,7 +658,7 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
                   <MathFormula tex="\xi_+ \approx \xi_-" /> cancels!
                 </p>
               </div>
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
@@ -330,7 +667,7 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Averaging <MathFormula tex="q" /> orthogonalized random probes{' '}
                       <MathFormula tex="\frac{1}{q}\sum_{j=1}^q \hat{g}_j" /> shrinks the <MathFormula tex="O(d)" />{' '}
-                      variance factor to <MathFormula tex="O(d/q)" />—scaling cleanly across parallel simulator workers
+                      variance factor to <MathFormula tex="O(d/q)" /> — scaling cleanly across parallel simulator workers
                       up to <MathFormula tex="q \approx d" />!
                     </p>
                   </div>
@@ -354,10 +691,27 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that <strong>Common Random Numbers (CRN)</strong> is essential in both reinforcement learning
-                (Evolution Strategies) and LLM zeroth-order tuning (<code>MeZO</code>): both the{' '}
-                <MathFormula tex="+\mu u" /> and <MathFormula tex="-\mu u" /> forward passes MUST see the exact same
-                training batch and dropout mask!
+                Quick reminder from stochastic optimization: standard SGD already hits a variance floor when mini-batch
+                noise <MathFormula tex="\sigma_{\text{obs}}" /> is nonzero. In 2-point ZO-SGD, that noise gets{' '}
+                <em>divided by</em> <MathFormula tex="2\mu" />! Suppose a noisy simulator returns values with tiny noise{' '}
+                <MathFormula tex="\sigma_{\text{obs}} = 10^{-3}" />. If you pick a textbook calculus nudge{' '}
+                <MathFormula tex="\mu = 10^{-6}" />, the noise term <MathFormula tex="(\xi_+ - \xi_-)/(2\mu)" /> jumps
+                to roughly <MathFormula tex="10^3" /> — a million times larger than a gentle true slope!
+              </p>
+              <p>
+                Balancing the truncation bias <MathFormula tex="O(\mu^2 L^2 d^2)" /> against the noise variance{' '}
+                <MathFormula tex="O(d \sigma_{\text{obs}}^2 / \mu^2)" /> yields an optimal smoothing radius around{' '}
+                <MathFormula tex="\mu^* \sim (\sigma_{\text{obs}}^2 / (d L^2))^{1/4}" />. Practically, that lands
+                around <MathFormula tex="10^{-3}" /> to <MathFormula tex="10^{-2}" /> in BF16 neural networks, where
+                machine precision only holds about 2–3 decimal digits.
+              </p>
+              <p>
+                Finally, remember <strong>Common Random Numbers (CRN)</strong>: both the <MathFormula tex="+\mu u" />{' '}
+                and <MathFormula tex="-\mu u" /> forward passes <em>must</em> share the exact same mini-batch, dropout
+                mask, and simulator seed <MathFormula tex="\omega" />. When they do,{' '}
+                <MathFormula tex="\xi_+" /> and <MathFormula tex="\xi_-" /> cancel out almost completely! That is why
+                both RL Evolution Strategies and <code>MeZO</code> LLM fine-tuning always reset the RNG state between
+                the two probes.
               </p>
             </>
           ),
@@ -403,10 +757,26 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           notes: (
             <>
               <p>
-                Always verify three zeroth-order invariants before launching a run: shared seed{' '}
-                <MathFormula tex="\omega" />, <MathFormula tex="\mu \gg \epsilon_{\text{precision}}" />, and step size
-                scaled down by <MathFormula tex="1/d" /> (or <MathFormula tex="q/d" /> with <MathFormula tex="q" />{' '}
-                probes).
+                Walk through why option <strong>(a)</strong> nails all three failure points simultaneously: using
+                different seeds <MathFormula tex="\omega_1 \neq \omega_2" /> breaks noise cancellation, setting{' '}
+                <MathFormula tex="\mu = 10^{-7}" /> far below BF16&rsquo;s rounding floor (<MathFormula tex="\sim 8\times 10^{-3}" />)
+                turns microscopic rounding jitter into gigantic fake gradients, and keeping a large first-order step
+                size ignores the <MathFormula tex="O(d)" /> variance multiplier.
+              </p>
+              <p>
+                Check why every distractor fails: <strong>(b)</strong> pushes <MathFormula tex="\mu" /> even deeper into
+                floating-point cancellation — in BF16, <MathFormula tex="x + 10^{-15} u" /> literally rounds back to{' '}
+                <MathFormula tex="x" />, producing zero signal! <strong>(c)</strong> throws away the baseline
+                subtraction that gave central 2-point differences their huge variance win (remember{' '}
+                <MathFormula tex="31.25" /> vs. <MathFormula tex="12.25" /> on <MathFormula tex="x^3" />!).{' '}
+                <strong>(d)</strong> goes the exact wrong direction on step size: because variance scales up by{' '}
+                <MathFormula tex="d" />, step size must shrink by <MathFormula tex="1/d" />, not grow!
+              </p>
+              <p>
+                Keep this three-item preflight checklist taped to your monitor whenever you launch a zeroth-order run:
+                (1) shared seed <MathFormula tex="\omega" />, (2) <MathFormula tex="\mu" /> safely above your precision
+                and noise floor, and (3) <MathFormula tex="\eta" /> scaled by <MathFormula tex="q/d" /> when averaging{' '}
+                <MathFormula tex="q" /> probes.
               </p>
             </>
           ),
@@ -430,6 +800,97 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
       ],
       slides: [
         {
+          id: 'simplex-to-cmaes-vocab-primer',
+          title: 'Mapping a Blind Canyon: Simplex vs. Evolutionary Search Primer',
+          subtitle: 'From flipping a rigid triangle in fog to adapting an elliptical cloud of scout hikers without gradients',
+          tag: 'Intuition · Start Here',
+          fragments: 2,
+          takeaway:
+            'Nelder–Mead moves a rigid (d+1)-vertex shape that can flatten in narrow valleys; CMA-ES evolves a Gaussian cloud N(m, σ²C) whose shape stretches along the valley using only the ranking of trial scores.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                  Everyday Analogy: Searching a Narrow Foggy Canyon With Scouts
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  Imagine trying to walk down a winding, steep-walled canyon in thick fog with no compass.{' '}
+                  <strong>Nelder–Mead</strong> carries a rigid triangle of <MathFormula tex="d + 1" /> friends and keeps
+                  flipping the highest friend across the other two — on a tight canyon wall, the triangle gets squashed
+                  into a flat line and stops making progress. <strong>CMA-ES</strong> instead drops a small cloud of{' '}
+                  <MathFormula tex="\lambda" /> scouts around camp, keeps the best-scoring half (the{' '}
+                  <strong>elites</strong>), and reshapes the cloud into a stretched ellipse pointing straight down the
+                  canyon floor!
+                </p>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
+                      1. Plain-English Core Terms
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
+                      <li>
+                        <strong>Nelder–Mead simplex:</strong> a triangle (2D), tetrahedron (3D), or{' '}
+                        <MathFormula tex="(d+1)" />-corner shape updated by geometric reflect/expand/contract rules.
+                      </li>
+                      <li>
+                        <strong>CMA-ES:</strong> Covariance Matrix Adaptation Evolution Strategy — samples points from a
+                        tunable bell-curve cloud <MathFormula tex="\mathcal{N}(m, \sigma^2 C)" />.
+                      </li>
+                      <li>
+                        <strong>Rank invariance:</strong> only asks &ldquo;which scout beat which?&rdquo; — completely
+                        ignoring raw score spikes like <MathFormula tex="10^9" /> crash penalties!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      2. Two Memory Paths Inside CMA-ES
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
+                      <li>
+                        <strong>Rank-μ vs. Rank-1 (p_c) covariance:</strong> Rank-μ learns the valley width/tilt from
+                        the current generation&rsquo;s top <MathFormula tex="\mu" /> elites; <MathFormula tex="p_c" />{' '}
+                        remembers the camp&rsquo;s travel direction across generations to stretch the ellipse faster.
+                      </li>
+                      <li>
+                        <strong>Step-size path p_σ (CSA):</strong> tracks whether consecutive camp moves pull in the{' '}
+                        <em>same</em> direction (grow step size <MathFormula tex="\sigma" />!) or zig-zag back and forth
+                        (shrink <MathFormula tex="\sigma" />!).
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Quick linear-algebra reminder before we inspect the canyon geometry: a{' '}
+                <strong>covariance matrix</strong> <MathFormula tex="C" /> describes the shape of a cloud of points —
+                its <strong>eigenvectors</strong> point along the ellipse&rsquo;s principal axes, and the square roots of
+                its <strong>eigenvalues</strong> measure how wide the cloud stretches along each axis. The{' '}
+                <strong>condition number</strong> <MathFormula tex="\kappa = \lambda_{\max}/\lambda_{\min}" /> measures
+                how skinny the canyon is (<MathFormula tex="\kappa = 1" /> is a round bowl; <MathFormula tex="\kappa = 150" />{' '}
+                is a razor-narrow valley).
+              </p>
+              <p>
+                ZO-SGD treated every direction equally (isotropic sphere), so in a steep narrow canyon it bounces off
+                the walls. Nelder–Mead tries to be smarter by moving a geometric simplex of <MathFormula tex="d+1" />{' '}
+                points, while CMA-ES learns the full valley shape <MathFormula tex="C \propto H^{-1}" /> automatically
+                just by watching where the winning scouts land! Notice the vocabulary distinction on canvas: we use{' '}
+                <MathFormula tex="\mu" /> here for the <em>number of elite samples</em> selected in a generation (not
+                the tiny smoothing radius <MathFormula tex="\mu" /> from Section 9.1.1 — standard notation in Hansen &amp;
+                Ostermeier&rsquo;s CMA-ES paper!).
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'nelder-mead-vs-cmaes-geometry',
           title: 'Nelder–Mead Simplex vs. CMA-ES Covariance Alignment',
           subtitle:
@@ -441,7 +902,7 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <CmaesEllipseSvg />
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
@@ -464,7 +925,7 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>CMA-ES</strong> only uses the <em>ordering</em> of sample values{' '}
-                      <MathFormula tex="f(x_{1:\lambda}) \le \dots \le f(x_{\mu:\lambda})" />—never raw magnitudes! Thus
+                      <MathFormula tex="f(x_{1:\lambda}) \le \dots \le f(x_{\mu:\lambda})" /> — never raw magnitudes! Thus
                       any monotonic rescaling (e.g., <MathFormula tex="f \mapsto e^f" /> or{' '}
                       <MathFormula tex="\log f" />) gives the exact same search trajectory, and adapting{' '}
                       <MathFormula tex="C \propto H^{-1}" /> achieves affine invariance!
@@ -477,10 +938,25 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why rank-invariance makes CMA-ES so resilient in real-world black-box tuning: if a simulator
-                returns huge outlier penalties (<MathFormula tex="10^9" /> for crash states) alongside{' '}
-                <MathFormula tex="0.01" /> tweaks, finite-difference ZO-SGD explodes—whereas CMA-ES simply ranks the
-                crashed point last and keeps marching cleanly!
+                <strong>How to read the two panels above:</strong> Look at the tilted gray contour ring in both panels —
+                it represents a steep, narrow canyon leading toward the green minimum <MathFormula tex="x^*" />. In
+                Panel A, the red Nelder–Mead triangle tries to stay inside the canyon by contracting its worst corner.
+                Soon all three vertices line up nearly collinearly along the same flat line! Once the triangle loses
+                its thickness, it can no longer explore perpendicular directions and stalls far from{' '}
+                <MathFormula tex="x^*" />.
+              </p>
+              <p>
+                Now watch Panel B. CMA-ES starts with the dashed blue circle (isotropic guess, no knowledge of the
+                canyon tilt). As scouts near the canyon floor outscore scouts up on the steep walls, the algorithm
+                rotates and flattens its green sampling ellipse <MathFormula tex="\mathcal{N}(m, \sigma^2 C)" /> to
+                match the canyon geometry — effectively learning the inverse Hessian <MathFormula tex="H^{-1}" />{' '}
+                without ever computing a single derivative!
+              </p>
+              <p>
+                Just as important is <strong>rank invariance</strong>: if a robotics simulator throws a huge{' '}
+                <MathFormula tex="10^9" /> crash penalty alongside normal <MathFormula tex="0.01" /> tweaks, finite
+                differences explode immediately. CMA-ES simply puts the crashed sample last in the ranking and marches
+                smoothly downhill.
               </p>
             </>
           ),
@@ -548,9 +1024,9 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     <strong>Rank-μ</strong> extracts multi-axis geometry within a <em>single</em> generation when
                     population size <MathFormula tex="\lambda" /> is moderate, while <strong>Rank-1</strong> (
-                    <MathFormula tex="p_c p_c^T" />) links directional progress <em>across</em> generations—crucial when{' '}
-                    <MathFormula tex="\lambda = 4 + \lfloor 3 \ln d \rfloor" /> is tiny (e.g., <MathFormula tex="\lambda = 14" />{' '}
-                    in <MathFormula tex="d = 30" />)!
+                    <MathFormula tex="p_c p_c^T" />) links directional progress <em>across</em> generations — crucial
+                    when <MathFormula tex="\lambda = 4 + \lfloor 3 \ln d \rfloor" /> is tiny (e.g.,{' '}
+                    <MathFormula tex="\lambda = 14" /> in <MathFormula tex="d = 30" />)!
                   </p>
                 </div>
               </Fragment>
@@ -559,13 +1035,34 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the beauty of <strong>Cumulative Step-Size Adaptation (CSA)</strong>: under a purely random fitness
-                function, consecutive steps are uncorrelated so <MathFormula tex="\mathbb{E}[\|p_\sigma\|_2]" /> matches{' '}
-                <MathFormula tex="\chi_d \approx \sqrt{d}" />. When the mean is marching steadily downhill across
-                generations, steps align positively so <MathFormula tex="\|p_\sigma\|_2 &gt; \mathbb{E}\|\mathcal{N}(0,I)\|_2" />{' '}
-                and <MathFormula tex="\sigma" /> expands exponentially; when steps bounce back-and-forth across a minimum,{' '}
-                <MathFormula tex="\|p_\sigma\|_2 &lt; \mathbb{E}\|\mathcal{N}(0,I)\|_2" /> and <MathFormula tex="\sigma" />{' '}
-                contracts for local precision!
+                Walk through the 4 stages of <code>cmaes_step.py</code> slowly — every single line maps directly to a
+                clean geometric idea! Lines 3–5 draw standard bell-curve vectors <MathFormula tex="Z \sim \mathcal{N}(0, I)" />{' '}
+                and stretch/rotate them by the ellipse factors <MathFormula tex="B D" /> where{' '}
+                <MathFormula tex="C = B D^2 B^T" />. Lines 8–10 evaluate the black box, throw away raw magnitudes, and
+                move the camp mean <MathFormula tex="m" /> to the weighted centroid of the best <MathFormula tex="\mu" />{' '}
+                elites (with <MathFormula tex="\mu_{\text{eff}} = 1 / \sum w_i^2" /> acting as the effective sample
+                count).
+              </p>
+              <p>
+                Now admire the two evolution paths on lines 13–14. First, <strong>Rank-1 vs. Rank-μ</strong>: with
+                default population size <MathFormula tex="\lambda = 4 + \lfloor 3 \ln 30 \rfloor = 14" /> in{' '}
+                <MathFormula tex="d = 30" />, you only get <MathFormula tex="\mu = 7" /> elites per generation — not
+                enough to span a 30-dimensional covariance matrix in one shot! Combining the <strong>Rank-μ</strong>{' '}
+                elite scatter (multi-axis info per generation) with the <strong>Rank-1</strong> outer product{' '}
+                <MathFormula tex="p_c p_c^T" /> (directional correlation carried across generations) learns the full{' '}
+                <MathFormula tex="30 \times 30" /> valley shape remarkably fast. (The gate <MathFormula tex="h_\sigma" />{' '}
+                temporarily pauses <MathFormula tex="p_c" /> if <MathFormula tex="\|p_\sigma\|" /> grows abnormally fast,
+                preventing runaway elongation.)
+              </p>
+              <p>
+                Second, look at <strong>Cumulative Step-Size Adaptation (CSA)</strong> on line 18: under a purely random
+                fitness function, consecutive steps are uncorrelated, so <MathFormula tex="\|p_\sigma\|_2" /> matches
+                the expected length of a standard Gaussian vector{' '}
+                <MathFormula tex="\mathbb{E}\|\mathcal{N}(0, I_d)\|_2 \approx \sqrt{d}" />. When camp moves march
+                consistently downhill, steps add constructively (<MathFormula tex="\|p_\sigma\|_2 &gt; \chi_d" />) and{' '}
+                <MathFormula tex="\sigma" /> expands exponentially; when steps bounce back and forth across a minimum,
+                they cancel (<MathFormula tex="\|p_\sigma\|_2 &lt; \chi_d" />) and <MathFormula tex="\sigma" /> shrinks
+                to zoom in!
               </p>
             </>
           ),
@@ -589,7 +1086,7 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
             'CMA-ES needs ~100d–1000d function calls and hits an O(d²) memory / O(d³) eigendecomposition ceiling around d ≈ 500, whereas Bayesian Optimization targets tiny budgets (50–500 expensive evals).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div className="lab-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
@@ -600,7 +1097,7 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
                       runs <MathFormula tex="O(d^3)" /> eigendecomposition every <MathFormula tex="O(d/\lambda)" />{' '}
                       generations, <MathFormula tex="d &gt; 1{,}000" /> becomes slow unless diagonal{' '}
                       <strong>sep-CMA-ES</strong> or low-rank <strong>LM-CMA</strong> is used. Moreover, converging
-                      takes <MathFormula tex="100 d\text{–}1000 d" /> evaluations—unacceptable if each eval takes 2 GPU
+                      takes <MathFormula tex="100 d\text{–}1000 d" /> evaluations — unacceptable if each eval takes 2 GPU
                       hours!
                     </p>
                   </div>
@@ -621,8 +1118,8 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
               </div>
               <Callout kind="research" title="BIPOP-CMA-ES Restarts for Multimodal Landscapes">
                 Standard CMA-ES can converge into a single local basin on heavily multimodal functions. Production
-                implementations (like <code>pycma</code> and <code>Optuna</code>’s <code>CmaEsSampler</code> with
-                restarts) use <strong>BIPOP-CMA-ES</strong>—alternating small-population local restarts and
+                implementations (like <code>pycma</code> and <code>Optuna</code>&rsquo;s <code>CmaEsSampler</code> with
+                restarts) use <strong>BIPOP-CMA-ES</strong> — alternating small-population local restarts and
                 doubling-population global restarts to escape local traps!
               </Callout>
             </div>
@@ -630,10 +1127,26 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the natural handoff to Section 9.2: <strong>CMA-ES</strong> thrives when you have{' '}
-                <em>thousands</em> of cheap black-box queries in <MathFormula tex="d \in [5, 200]" />; when you only
-                have <em>50 to 300</em> expensive queries (e.g., training runs), you must build a probabilistic surrogate
-                via <strong>Bayesian Optimization</strong>!
+                Put real numbers on these two boxes so you can make fast engineering decisions. Suppose you have{' '}
+                <MathFormula tex="d = 30" /> parameters: CMA-ES typically needs{' '}
+                <MathFormula tex="100d\text{–}1000d = 3{,}000\text{–}30{,}000" /> black-box evaluations. Inside a 10 ms
+                robotics simulator, 20,000 evaluations finish in just <strong>3 minutes</strong> (even faster in
+                parallel!). Its covariance matrix <MathFormula tex="C" /> has only{' '}
+                <MathFormula tex="30 \times 30 = 900" /> numbers, so amortized eigendecomposition costs microseconds.
+              </p>
+              <p>
+                Now flip the regime: at <MathFormula tex="d = 1{,}000" />, <MathFormula tex="C" /> stores{' '}
+                <MathFormula tex="10^6" /> entries and full <MathFormula tex="O(d^3)" /> eigendecomposition takes{' '}
+                <MathFormula tex="\sim 10^9" /> floating-point operations per update — which is why practitioners switch
+                to diagonal <strong>sep-CMA-ES</strong> or low-rank <strong>LM-CMA</strong> above{' '}
+                <MathFormula tex="d \approx 500" />. Conversely, if <MathFormula tex="d = 10" /> but every single trial
+                is a 2-hour GPU training job, you cannot afford <MathFormula tex="3{,}000" /> trials — you only get 50
+                to 300!
+              </p>
+              <p>
+                That exact bottleneck sets up Section 9.2: when evaluations are too precious to throw away thousands of
+                guesses, we build a probabilistic surrogate model with <strong>Bayesian Optimization</strong> so every
+                single trial extracts maximum information.
               </p>
             </>
           ),
@@ -679,10 +1192,27 @@ export const zerothOrderAndEvolutionaryCmaesTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep the <MathFormula tex="N \text{ vs. } d" /> map crisp: Nelder–Mead for tiny smooth{' '}
+                Match the scenario to the exact tool: 10 ms rollouts, 20,000 evaluations, <MathFormula tex="d = 40" />,
+                sharp valleys, and nasty <MathFormula tex="10^9" /> crash outliers. Option <strong>(b)</strong> captures
+                the two mechanisms that defeat both observed failures: strict rank invariance neutralizes the{' '}
+                <MathFormula tex="10^9" /> spikes completely (turning a crash into simply &ldquo;last place&rdquo;),
+                while Rank-μ + <MathFormula tex="p_c" /> learn the valley curvature and <MathFormula tex="p_\sigma" />{' '}
+                scales <MathFormula tex="\sigma" /> automatically.
+              </p>
+              <p>
+                Look at why the three distractors are traps: <strong>(a)</strong> describes the very finite-difference
+                explosion that broke ZO-SGD in the prompt! <strong>(c)</strong> mixes up CMA-ES with Gaussian Process
+                Bayesian Optimization and misstates its complexity — exact GP inversion costs{' '}
+                <MathFormula tex="O(N^3)" />, which at <MathFormula tex="N = 20{,}000" /> is roughly{' '}
+                <MathFormula tex="8 \times 10^{12}" /> operations (completely impractical!). <strong>(d)</strong>{' '}
+                describes Nelder–Mead&rsquo;s <MathFormula tex="d + 1 = 41" /> vertex simplex, which reliably flattens
+                and stalls well before <MathFormula tex="d = 40" />.
+              </p>
+              <p>
+                Keep the whole solver map sharp as we move into Section 9.2: Nelder–Mead for tiny smooth{' '}
                 <MathFormula tex="d \le 5" />; CMA-ES for fast rugged <MathFormula tex="d \in [5, 200]" /> with{' '}
-                <MathFormula tex="10^3\text{–}10^5" /> evals; and Bayesian Optimization (next topic!) for small budgets of
-                expensive evaluations.
+                <MathFormula tex="10^3\text{–}10^5" /> evaluations; and Bayesian Optimization next for tiny budgets of
+                expensive runs!
               </p>
             </>
           ),

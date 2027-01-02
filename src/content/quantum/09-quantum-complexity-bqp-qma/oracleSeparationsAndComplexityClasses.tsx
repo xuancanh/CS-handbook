@@ -1,4 +1,5 @@
 import type { Topic } from '@/types/content';
+import { Callout } from '@/components/Callout';
 import {
   CheckQuestion,
   Derivation,
@@ -167,6 +168,109 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
       ],
       slides: [
         {
+          id: 'complexity-oracle-plain-english-onramp',
+          title: 'What Is Quantum Complexity & an Oracle? Zero-Jargon Opening On-Ramp',
+          subtitle:
+            'A plain-English vocabulary primer plus a tiny 1-bit worked trace (Deutsch’s Problem) showing 1 quantum query vs. 2 classical queries',
+          tag: 'Concept · Opening On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Query complexity counts black-box calls to a reversible oracle O_f|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩; on 1 bit, Deutsch’s interference circuit learns whether f(0) = f(1) in 1 query instead of 2 classical evaluations.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">On-Canvas Vocabulary Primer</div>
+                  <div style={{ fontSize: '0.81rem', lineHeight: 1.52, color: 'var(--text-secondary)' }}>
+                    <div>
+                      <strong>Decision / Promise Problem:</strong> Answer YES or NO for input{' '}
+                      <MathFormula tex="x" /> (a <em>promise</em> restricts valid inputs, e.g., constant vs. balanced).
+                    </div>
+                    <div style={{ marginTop: '0.3rem' }}>
+                      <strong>Oracle (<MathFormula tex="O_f" />):</strong> A reversible black-box subroutine mapping{' '}
+                      <MathFormula tex="|x\rangle|y\rangle \mapsto |x\rangle|y \oplus f(x)\rangle" /> (where{' '}
+                      <MathFormula tex="\oplus" /> is XOR) so we can count <strong>queries</strong> cleanly without
+                      guessing future circuit lower bounds.
+                    </div>
+                    <div style={{ marginTop: '0.3rem' }}>
+                      <strong>Core Classes:</strong> <code>P</code> (deterministic poly-time), <code>BPP</code>{' '}
+                      (randomized coin-flip poly-time, error <MathFormula tex="\le 1/3" />), <code>BQP</code> (quantum
+                      poly-time, error <MathFormula tex="\le 1/3" />), <code>NP</code> (yes-witness checkable in{' '}
+                      <code>P</code>), <code>QMA</code> (quantum witness checkable in <code>BQP</code>),{' '}
+                      <code>PSPACE</code> (polynomial RAM).
+                    </div>
+                  </div>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Tiny 1-Bit Worked Trace: Deutsch’s Problem (1985)
+                  </div>
+                  <div style={{ fontSize: '0.81rem', lineHeight: 1.52, color: 'var(--text-secondary)' }}>
+                    Given <MathFormula tex="f:\{0,1\}\to\{0,1\}" />, is <MathFormula tex="f(0) = f(1)" /> (constant) or{' '}
+                    <MathFormula tex="f(0) \neq f(1)" /> (balanced)? Classically you MUST call <MathFormula tex="f(0)" />{' '}
+                    AND <MathFormula tex="f(1)" /> (<strong>2 queries</strong>).<br />
+                    <strong>Quantum circuit (1 query):</strong> Put input in <MathFormula tex="|+\rangle" />, target in{' '}
+                    <MathFormula tex="|-\rangle" />:<br />
+                    1. Phase kickback yields <MathFormula tex="\frac{1}{\sqrt{2}}[(-1)^{f(0)}|0\rangle + (-1)^{f(1)}|1\rangle]" /><br />
+                    2. Factor out <MathFormula tex="(-1)^{f(0)}" />: <MathFormula tex="\frac{1}{\sqrt{2}}[|0\rangle + (-1)^{f(0)\oplus f(1)}|1\rangle]" /><br />
+                    3. Final <MathFormula tex="H" /> outputs <MathFormula tex="|0\rangle" /> if constant,{' '}
+                    <MathFormula tex="|1\rangle" /> if balanced with <strong>100% certainty</strong>!
+                  </div>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                  <div className="panel-box-title">Why Complexity Theory Closes This 10-Chapter Handbook</div>
+                  <div style={{ fontSize: '0.83rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    Chapters 1–9 built quantum physics, algorithms (Grover, Shor, QSVT), compilers, error correction, QKD,
+                    and hardware. Chapter 10 asks the <em>ultimate boundary questions</em>: what can a fault-tolerant
+                    quantum computer <strong>never</strong> do fast? Why do we believe <MathFormula tex="\mathrm{NP} \not\subseteq \mathrm{BQP}" />?
+                    And how do Staff engineers separate genuine superpolynomial speedups from hype?
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2} focusMode="highlight">
+                <Callout kind="invariant" title="Oracle Separation ≠ Unconditional Separation">
+                  An oracle separation (like Simon’s problem or Forrelation) proves an <em>unconditional</em> gap inside
+                  a black-box query model, pinpointing where quantum interference beats classical logic—while leaving
+                  non-relativizing white-box questions (like <MathFormula tex="\mathrm{P}" /> vs. <MathFormula tex="\mathrm{BQP}" />{' '}
+                  or <MathFormula tex="\mathrm{NP}" /> vs. <MathFormula tex="\mathrm{BQP}" />) open!
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Read the right panel first to feel how simple the oracle game really is: you are handed a locked black
+                box computing a 1-bit function <MathFormula tex="f:\{0,1\}\to\{0,1\}" /> and charged 1 coin per call.
+                A classical computer has to look at both <MathFormula tex="f(0)" /> and <MathFormula tex="f(1)" /> to
+                tell if they match (2 coins). Feeding the quantum superposition <MathFormula tex="|+\rangle|-\rangle" />{' '}
+                into the reversible oracle <MathFormula tex="O_f" /> kicks both answers into the <em>relative phase</em>{' '}
+                <MathFormula tex="(-1)^{f(0)\oplus f(1)}" /> simultaneously—and one final Hadamard gate turns that
+                parity into <MathFormula tex="|0\rangle" /> or <MathFormula tex="|1\rangle" /> using just 1 coin!
+              </p>
+              <p>
+                Keep the left-hand vocabulary primer close as you read the rest of Chapter 10: every complexity class we
+                compare (<code>P</code>, <code>BPP</code>, <code>BQP</code>, <code>NP</code>, <code>QMA</code>,{' '}
+                <code>PH</code>, <code>PSPACE</code>) is defined cleanly right here on-canvas before we scale Deutsch’s
+                1-bit trick up to <MathFormula tex="n" />-bit Deutsch–Jozsa, Bernstein–Vazirani, and Simon’s exponential
+                oracle gap on the next slide.
+              </p>
+            </>
+          ),
+          terms: ['Query Complexity Model', 'Bounded-Error Quantum Polynomial Time (BQP)'],
+        },
+        {
           id: 'dj-bv-simon-worked-circuits',
           title: 'Worked Oracle Circuits: Deutsch–Jozsa, Bernstein–Vazirani & Simon',
           subtitle: 'Proving unconditional black-box speedups via Walsh–Hadamard interference over {0,1}ⁿ',
@@ -252,6 +356,82 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
           ],
         },
         {
+          id: 'simon-to-shor-exponential-bridge',
+          title: 'Why Simon’s Exponential Gap Matters: From GF(2)ⁿ to Shor’s Period Finding',
+          subtitle: 'Hand-tracing how n−1 random orthogonal equations break the classical birthday paradox barrier Ω(2^{n/2})',
+          tag: 'Mechanism · Conceptual Bridge',
+          fragments: 1,
+          takeaway:
+            'Every shot of Simon’s algorithm samples a uniformly random vector y perpendicular to secret s (y·s = 0 mod 2); collecting n−1 linearly independent rows solves s in O(n³) classical GF(2) time—directly inspiring Shor’s algorithm.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Classical Birthday Wall: Ω(2^(n/2))</div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.52, color: 'var(--text-secondary)' }}>
+                    Because Simon’s function assigns random labels to pairs <MathFormula tex="\{x, x \oplus s\}" />,
+                    a classical algorithm learns zero partial clues until it hits a collision{' '}
+                    <MathFormula tex="f(x_i) = f(x_j)" />. At <MathFormula tex="n = 60" />, there are{' '}
+                    <MathFormula tex="2^{60}" /> inputs, so even a randomized BPP computer needs roughly{' '}
+                    <MathFormula tex="\sqrt{2^{60}} = 2^{30} \approx 10^9" /> queries before seeing one repeat!
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Quantum Linear System: O(n) Queries (n = 3 Example)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', lineHeight: 1.52, color: 'var(--text-secondary)' }}>
+                    Suppose secret <MathFormula tex="s = 101" />. Two non-zero quantum shots return{' '}
+                    <MathFormula tex="y^{(1)} = 101" /> and <MathFormula tex="y^{(2)} = 010" />:<br />
+                    <span className="mono">
+                      1·s₀ + 0·s₁ + 1·s₂ ≡ 0 (mod 2)<br />
+                      0·s₀ + 1·s₁ + 0·s₂ ≡ 0 (mod 2)
+                    </span><br />
+                    Gaussian elimination over <MathFormula tex="\mathbb{F}_2" /> forces <MathFormula tex="s_1 = 0" /> and{' '}
+                    <MathFormula tex="s_0 = s_2 \implies s = 101" />! At <MathFormula tex="n = 60" />, ~62 shots suffice!
+                  </p>
+                </div>
+              </div>
+
+              <Fragment index={1} focusMode="highlight">
+                <Callout kind="research" title="The Historic Leap: Simon (1994) → Shor (1994)">
+                  When Peter Shor read Daniel Simon’s 1994 draft replacing XOR-periodicity{' '}
+                  <MathFormula tex="f(x) = f(x \oplus s)" /> over the Boolean group <MathFormula tex="\mathbb{Z}_2^n" />{' '}
+                  with integer-addition periodicity <MathFormula tex="f(x) = f(x + r)" /> over <MathFormula tex="\mathbb{Z}" />,
+                  he realized replacing the Walsh–Hadamard transform <MathFormula tex="H^{\otimes n}" /> with the{' '}
+                  <strong>Quantum Fourier Transform (QFT)</strong> recovers the period <MathFormula tex="r" /> of modular
+                  exponentiation—breaking RSA and ECC exponentially faster than classical factoring!
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Look at the dramatic numerical comparison in the two boxes above at <MathFormula tex="n = 60" /> bits: a
+                classical randomized algorithm must make roughly <MathFormula tex="10^9" /> queries just to spot one
+                duplicate output (the birthday paradox), while Simon’s quantum circuit needs only ~62 queries and a tiny{' '}
+                <MathFormula tex="60 \times 60" /> Gaussian elimination over <MathFormula tex="\mathbb{F}_2" />!
+              </p>
+              <p>
+                Crucially, notice <em>why</em> quantum computers get an exponential speedup here and <em>not</em> on
+                unstructured search: the hidden XOR symmetry <MathFormula tex="f(x) = f(x \oplus s)" /> is an{' '}
+                <strong>Abelian hidden subgroup</strong> structure that lets <MathFormula tex="H^{\otimes n}" /> cancel
+                every vector with <MathFormula tex="y \cdot s = 1" /> simultaneously. Without algebraic structure,
+                Grover hits the <MathFormula tex="\Omega(\sqrt{N})" /> lower bound we prove in Topic 10.2!
+              </p>
+            </>
+          ),
+          terms: ['Simon’s Algorithm', 'Query Complexity Model'],
+        },
+        {
           id: 'check-dj-bv-simon-bounds',
           title: 'Diagnostic Check: Deutsch–Jozsa, Bernstein–Vazirani & Simon',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
@@ -290,10 +470,23 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Having seen concrete oracle separations, Section 10.1.2 formalizes the structural complexity classes{' '}
-              <strong>BQP</strong>, <strong>PP</strong>, <strong>QMA</strong>, and <strong>QIP</strong> without oracles.
-            </p>
+            <>
+              <p>
+                Keep the exact separation hierarchy straight—interviewers routinely test this distinction:
+                <strong>Deutsch–Jozsa</strong> separates exact quantum (<code>EQP</code>) from deterministic{' '}
+                <code>P</code>, yet a classical coin-flipping <code>BPP</code> algorithm solves it in{' '}
+                <MathFormula tex="O(1)" /> queries (20 random checks catch any balanced function with failure{' '}
+                <MathFormula tex="\le 2^{-19}" />). <strong>Bernstein–Vazirani</strong> yields a clean 1-vs-
+                <MathFormula tex="n" /> polynomial gap. <strong>Simon’s algorithm</strong> provides the landmark
+                <em>exponential</em> <code>BQP</code> vs. <code>BPP</code> oracle gap via <MathFormula tex="O(n)" />{' '}
+                linear equations over <MathFormula tex="\mathbb{F}_2" />.
+              </p>
+              <p>
+                Having seen concrete oracle separations, Section 10.1.2 removes the black-box oracle to formalize the
+                structural complexity classes <strong>BQP</strong>, <strong>PP</strong>, <strong>QMA</strong>, and{' '}
+                <strong>QIP = PSPACE</strong>!
+              </p>
+            </>
           ),
           terms: ['Deutsch–Jozsa Algorithm', 'Simon’s Algorithm'],
         },
@@ -489,11 +682,22 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With structural upper bounds (<MathFormula tex="\mathrm{BQP} \subseteq \mathrm{PP} \subseteq \mathrm{PSPACE} = \mathrm{QIP}" />)
-              in place, Topic 10.2 turns to the machinery for proving <strong>lower bounds</strong> and separating{' '}
-              <MathFormula tex="\mathrm{BQP}" /> from <MathFormula tex="\mathrm{PH}" />!
-            </p>
+            <>
+              <p>
+                Remember the two great structural anchors proven in Section 10.1.2: first, expanding Feynman sum-over-paths
+                gives <MathFormula tex="\mathrm{BQP} \subseteq \mathrm{PP} \subseteq \mathrm{PSPACE}" />, proving
+                quantum computers never break the Church–Turing thesis and can always be simulated in polynomial RAM
+                (just exponential time). Second, Kitaev’s 2-Local Hamiltonian theorem shows that finding arbitrary ground
+                states is <strong>QMA-complete</strong>—meaning general spin-glass ground states are believed harder than
+                both <MathFormula tex="\mathrm{NP}" /> and <MathFormula tex="\mathrm{BQP}" /> unless a high-overlap
+                initial witness is provided.
+              </p>
+              <p>
+                With upper bounds (<MathFormula tex="\mathrm{BQP} \subseteq \mathrm{PP} \subseteq \mathrm{PSPACE} = \mathrm{QIP}" />)
+                locked in, Topic 10.2 now proves <strong>lower bounds</strong> (Polynomial Method &amp; Adversary Method)
+                and separates <MathFormula tex="\mathrm{BQP}" /> from the entire Polynomial Hierarchy (Forrelation)!
+              </p>
+            </>
           ),
           terms: ['Bounded-Error Quantum Polynomial Time (BQP)', 'BQP ⊆ PP (Path Integral)', 'Quantum Merlin–Arthur (QMA)'],
         },

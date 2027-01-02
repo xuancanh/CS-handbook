@@ -35,8 +35,8 @@ function GramSchmidtGeometrySvg() {
       <text x="30" y="32" fontSize="11.5" fontWeight="700" fill="var(--ok)">
         1. Subtract Shadow Along q₁ to Isolate v₂ ⊥ q₁
       </text>
-      <text x="30" y="48" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        q₁ = a₁ / ||a₁||₂   ·   v₂ = a₂ − (q₁ᵀa₂) q₁   ·   q₂ = v₂ / ||v₂||₂
+      <text x="207" y="48" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        q₁ = a₁/||a₁||₂ · v₂ = a₂ − (q₁ᵀa₂)q₁ · q₂ = v₂/||v₂||₂
       </text>
 
       <circle cx="80" cy="156" r="4" fill="var(--text)" />
@@ -79,8 +79,11 @@ function GramSchmidtGeometrySvg() {
 
       {/* Thin QR blocks */}
       <rect x="440" y="54" width="52" height="74" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="466" y="95" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        A (m×n)
+      <text x="466" y="90" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        A
+      </text>
+      <text x="466" y="105" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+        m×n
       </text>
       <text x="504" y="95" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">=</text>
       <rect x="516" y="54" width="52" height="74" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
@@ -92,8 +95,11 @@ function GramSchmidtGeometrySvg() {
       </text>
       <rect x="576" y="54" width="52" height="46" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
       <polygon points="576,54 628,54 628,100" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.2" />
-      <text x="606" y="74" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-        R̂ (n×n)
+      <text x="610" y="72" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        R̂
+      </text>
+      <text x="602" y="116" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--purple)">
+        n×n
       </text>
 
       {/* Full QR blocks */}
@@ -171,7 +177,7 @@ function HouseholderMirrorSvg() {
 
       {/* Hx vector (point left along -e1) */}
       <line x1="194" y1="146" x2="72" y2="146" stroke="var(--ok)" strokeWidth="2.7" markerEnd="url(#hh-arr-ok)" />
-      <text x="72" y="164" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="30" y="164" textAnchor="start" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Hx = −sign(x₁)||x||₂ e₁
       </text>
 
@@ -192,11 +198,11 @@ function HouseholderMirrorSvg() {
       </text>
 
       <rect x="466" y="48" width="324" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="478" y="66" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="478" y="66" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Hₖ = I − 2 uₖ uₖᵀ   (uₖ = vₖ / ||vₖ||₂)
       </text>
-      <text x="478" y="83" fontSize="9.3" fill="var(--text-muted)">
-        Never form m×m Hₖ explicitly: Hₖ y = y − 2 uₖ(uₖᵀ y) in O(m)!
+      <text x="478" y="83" fontSize="8.8" fill="var(--text-muted)">
+        Never form Hₖ explicitly: Hₖy = y − 2uₖ(uₖᵀy) in O(m)
       </text>
 
       <rect x="466" y="102" width="324" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
@@ -315,20 +321,32 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare Gaussian elimination (<MathFormula tex="PA = LU" /> from Chapters 1–2) with{' '}
-                <strong>QR (Orthogonal–Upper-Triangular)</strong> factorization (<MathFormula tex="A = QR" />):
+                Match Panel 1 (subtracting the shadow along <MathFormula tex="q_1" />) and Panel 2 (thin vs. full
+                matrix shapes) above against a tiny <MathFormula tex="2 \times 2" /> matrix{' '}
+                <MathFormula tex="A = \begin{bmatrix} 1 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}" /> so you can verify{' '}
+                <MathFormula tex="Q R = A" /> by hand:
               </p>
               <ul>
                 <li>
-                  <MathFormula tex="PA = LU" /> solves square systems fast (<MathFormula tex="\frac{2}{3}n^3" />{' '}
-                  Floating-Point Operations (FLOPs)), but <MathFormula tex="L" /> is NOT orthogonal and alters the
-                  column space via row operations.
+                  <strong>Step 1 (<MathFormula tex="q_1" />):</strong> Normalize column 1:{' '}
+                  <MathFormula tex="r_{11} = \|a_1\|_2 = \sqrt{2}" />,{' '}
+                  <MathFormula tex="q_1 = \frac{1}{\sqrt{2}}[1, 1]^T" />.
                 </li>
                 <li>
-                  <MathFormula tex="A = QR" /> works seamlessly on rectangular (<MathFormula tex="m \ge n" />) matrices,
-                  costs <MathFormula tex="2mn^2" /> FLOPs for Gram–Schmidt (or <MathFormula tex="2mn^2 - \frac{2}{3}n^3" />{' '}
-                  for Householder), and gives an <em>orthogonal</em> matrix <MathFormula tex="Q" /> whose condition
-                  number is <MathFormula tex="1" />!
+                  <strong>Step 2 (<MathFormula tex="q_2" />):</strong> Subtract <MathFormula tex="a_2" />’s shadow along{' '}
+                  <MathFormula tex="q_1" />: <MathFormula tex="r_{12} = q_1^T a_2 = \frac{1}{\sqrt{2}}" />, so{' '}
+                  <MathFormula tex="v_2 = [1, 0]^T - \frac{1}{2}[1, 1]^T = [\frac{1}{2}, -\frac{1}{2}]^T" />.
+                  Normalize: <MathFormula tex="r_{22} = \|v_2\|_2 = \frac{1}{\sqrt{2}}" />,{' '}
+                  <MathFormula tex="q_2 = \frac{1}{\sqrt{2}}[1, -1]^T" />. Check:{' '}
+                  <MathFormula tex="q_1^T q_2 = \frac{1}{2}(1 - 1) = 0" /> and{' '}
+                  <MathFormula tex="Q R = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 &amp; 1 \\ 1 &amp; -1 \end{bmatrix}\frac{1}{\sqrt{2}}\begin{bmatrix} 2 &amp; 1 \\ 0 &amp; 1 \end{bmatrix} = \begin{bmatrix} 1 &amp; 1 \\ 1 &amp; 0 \end{bmatrix} = A" /> ✓!
+                </li>
+                <li>
+                  <strong>Why QR beats LU on conditioning:</strong> <MathFormula tex="PA = LU" /> is faster (
+                  <MathFormula tex="\frac{2}{3}n^3" /> FLOPs) for square solves, while <MathFormula tex="A = QR" />{' '}
+                  (<MathFormula tex="2mn^2 - \frac{2}{3}n^3" /> for Householder) works naturally on tall{' '}
+                  <MathFormula tex="m \ge n" /> matrices and yields an orthogonal <MathFormula tex="Q" /> with condition
+                  number <MathFormula tex="1" />!
                 </li>
               </ul>
             </>
@@ -385,7 +403,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       1. Why CGS Breaks at κ(A) ≈ 10⁸
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -447,7 +465,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
         },
         {
           id: 'householder-qr-unconditional-stability',
-          title: 'Householder QR Reflections: Unconditional O(ε_mach) Orthogonality',
+          title: 'Householder QR Reflections: Unconditional O(ε) Orthogonality',
           subtitle: 'Triangularizing A from the left with orthogonal mirrors Hₖ = I − 2uₖuₖᵀ so ||QᵀQ − I||₂ stays ~10⁻¹⁵ for ANY κ(A)',
           tag: 'Mechanism · Householder Reflections',
           fragments: 3,
@@ -499,17 +517,27 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify the core algebraic identity for <MathFormula tex="H = I - 2 \frac{v v^T}{v^T v}" /> with{' '}
-                <MathFormula tex="v = x - \alpha e_1" /> where <MathFormula tex="\alpha = -\operatorname{sign}(x_1)\|x\|_2" />:
+                Look at Panel 1 above: instead of chipping away tiny projections like Gram–Schmidt, a Householder
+                reflector flips the entire vector <MathFormula tex="x" /> across the dashed purple mirror{' '}
+                <MathFormula tex="v^\perp" /> so it lands cleanly on the <MathFormula tex="e_1" /> axis with every entry
+                below index 1 wiped to zero! You can verify the algebra in two lines for{' '}
+                <MathFormula tex="H = I - 2 \frac{v v^T}{v^T v}" /> with{' '}
+                <MathFormula tex="v = x - \alpha e_1" /> and <MathFormula tex="\alpha = -\operatorname{sign}(x_1)\|x\|_2" />:
               </p>
               <ul>
                 <li>
+                  Expand the squared norm:{' '}
                   <MathFormula tex="v^T v = \|x\|_2^2 - 2\alpha x_1 + \alpha^2 = 2\|x\|_2^2 - 2\alpha x_1 = 2 v^T x" />{' '}
-                  (because <MathFormula tex="v^T x = \|x\|_2^2 - \alpha x_1" />).
+                  (since <MathFormula tex="v^T x = \|x\|_2^2 - \alpha x_1" /> and <MathFormula tex="\alpha^2 = \|x\|_2^2" />).
                 </li>
                 <li>
-                  Therefore <MathFormula tex="Hx = x - 2 \frac{v^T x}{v^T v} v = x - v = \alpha e_1" />! Every entry
-                  below index 1 becomes identically zero.
+                  Substitute into <MathFormula tex="Hx" />:{' '}
+                  <MathFormula tex="Hx = x - 2 \frac{v^T x}{v^T v} v = x - v = \alpha e_1" />! Try{' '}
+                  <MathFormula tex="x = [3, 4]^T" />: <MathFormula tex="\|x\|_2 = 5" />, <MathFormula tex="\alpha = -5" />,
+                  and <MathFormula tex="v = [3 - (-5), 4]^T = [8, 4]^T" />—notice how <MathFormula tex="3 + 5 = 8" />{' '}
+                  adds same-sign magnitudes with zero cancellation! Checking:{' '}
+                  <MathFormula tex="v^T v = 80" />, <MathFormula tex="v^T x = 40" />, so{' '}
+                  <MathFormula tex="Hx = [3, 4]^T - \frac{80}{80}[8, 4]^T = [-5, 0]^T" />.
                 </li>
                 <li>
                   <strong>Givens Rotations Alternative:</strong> When <MathFormula tex="A" /> is sparse or banded (only
@@ -576,12 +604,27 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the three error scalings separate on a log scale:{' '}
-                <MathFormula tex="\text{Householder} \sim \epsilon" />,{' '}
-                <MathFormula tex="\text{MGS} \sim \epsilon \kappa" />,{' '}
-                <MathFormula tex="\text{CGS} \sim \epsilon \kappa^2" />. You can observe this exact hierarchy live in the
-                <code>QrLeastSquaresLab</code> in Section 3.2.2!
+                Plug the exact numbers <MathFormula tex="\epsilon_{\text{mach}} \approx 2.2 \times 10^{-16}" /> and{' '}
+                <MathFormula tex="\kappa_2(A) = 10^8" /> into each algorithm’s error law so the gap becomes concrete:
               </p>
+              <ul>
+                <li>
+                  <strong>Householder QR (unconditional):</strong>{' '}
+                  <MathFormula tex="\|Q^T Q - I\|_2 = O(\epsilon) \approx 10^{-15}" />—essentially full 16-digit
+                  orthogonality because every reflector <MathFormula tex="H_k" /> has exact unit norm!
+                </li>
+                <li>
+                  <strong>Modified Gram–Schmidt (MGS):</strong>{' '}
+                  <MathFormula tex="O(\epsilon \kappa) \approx 2 \times 10^{-8}" />—losing ~8 digits of orthogonality,
+                  leaving only ~8 usable digits.
+                </li>
+                <li>
+                  <strong>Classical Gram–Schmidt (CGS):</strong>{' '}
+                  <MathFormula tex="O(\epsilon \kappa^2) \approx 2.2 \times 10^{-16} \times 10^{16} \approx 1" />—all
+                  16 digits gone! Option A fails because algebraically identical formulas diverge catastrophically in
+                  finite IEEE-754 arithmetic.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -672,12 +715,19 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through the 4-step derivation above and focus on Step 2—it is the cleanest proof in numerical
+                linear algebra. Multiplying the residual <MathFormula tex="Ax - b" /> by the orthogonal matrix{' '}
+                <MathFormula tex="Q^T" /> rotates the coordinate frame without stretching any length, splitting the
+                objective into a part we can drive to zero (<MathFormula tex="\hat{R}x = \hat{Q}^T b" />) plus an
+                untouchable error floor (<MathFormula tex="\|Q_\perp^T b\|_2^2" />).
+              </p>
+              <p>
                 In Machine Learning (ML), linear regression <MathFormula tex="\hat{w} = (X^T X)^{-1} X^T y" /> is
-                almost always written in closed form using the Normal Equations. Production libraries like{' '}
-                <code>scipy.linalg.lstsq</code>, <code>np.linalg.lstsq</code>, and Julia&apos;s backslash{' '}
-                <code>A \ b</code> NEVER form <MathFormula tex="X^T X" />—they default to Householder QR (or
-                column-pivoted QR / Chapter 6’s pseudoinverse factorization when <MathFormula tex="A" /> may be
-                rank-deficient).
+                almost always written in closed form using the Normal Equations because that notation looks compact on
+                paper. Yet production libraries like <code>scipy.linalg.lstsq</code>, <code>np.linalg.lstsq</code>,
+                and Julia&apos;s backslash <code>A \ b</code> NEVER form <MathFormula tex="X^T X" />—they default to
+                Householder QR (or column-pivoted QR / Chapter 6’s pseudoinverse factorization when{' '}
+                <MathFormula tex="A" /> may be rank-deficient) so they avoid squaring the condition number!
               </p>
             </>
           ),
@@ -782,13 +832,20 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle distinction from Trefethen &amp; Bau (Theorem 19.1 / Lecture 19):
+                Look at the log-scale chart above: at <MathFormula tex="\delta = 10^{-7}" />, Householder QR delivers{' '}
+                <MathFormula tex="5.83 \times 10^{-10}" /> relative error (over 9 accurate decimal digits), while
+                Cholesky on the Normal Equations has already plunged to <MathFormula tex="4.85 \times 10^{-3}" /> (~2
+                digits left!). Why? IEEE-754 <code>float64</code> stores only 53 bits of significand (~15–16 decimal
+                digits), so once <MathFormula tex="\delta = 10^{-9}" />, computing <MathFormula tex="1 + \delta^2 = 1 + 10^{-18}" />{' '}
+                drops the <MathFormula tex="\delta^2" /> term off the bottom of the mantissa and rounds identically to{' '}
+                <MathFormula tex="1.0" />!
               </p>
               <ul>
                 <li>
                   For <strong>consistent or small-residual</strong> Least Squares (<MathFormula tex="\|b - Ax\|_2 \approx 0" />),
-                  Householder QR achieves <MathFormula tex="\mathcal{O}(\epsilon_{\text{mach}}\,\kappa(A))" /> accuracy—twice
-                  as many accurate digits as Normal Equations (<MathFormula tex="\mathcal{O}(\epsilon_{\text{mach}}\,\kappa(A)^2)" />)!
+                  Trefethen &amp; Bau (Theorem 19.1) show Householder QR achieves{' '}
+                  <MathFormula tex="\mathcal{O}(\epsilon_{\text{mach}}\,\kappa(A))" /> accuracy—twice as many accurate
+                  digits as Normal Equations (<MathFormula tex="\mathcal{O}(\epsilon_{\text{mach}}\,\kappa(A)^2)" />)!
                 </li>
                 <li>
                   Even when <MathFormula tex="\|b - Ax\|_2" /> is moderate (as in the Läuchli test in{' '}
@@ -992,12 +1049,24 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           notes: (
             <>
               <p>
-                Remember this single invariant for interviews and production code: <strong>Cholesky on{' '}
-                <MathFormula tex="A^T A" /> costs half the FLOPs of QR, at the price of squaring the condition number{' '}
-                <MathFormula tex="\kappa(A) \to \kappa(A)^2" /></strong>. Whenever conditioning is uncertain—or in{' '}
-                <code>float32</code>/<code>bf16</code>—always prefer Householder QR (or Chapter 6’s Singular Value
-                Decomposition)!
+                Plug the numbers into the conditioning cliff rule so the failure mode sticks: in IEEE-754{' '}
+                <code>float64</code>, <MathFormula tex="\epsilon_{\text{mach}} \approx 2.2 \times 10^{-16}" /> gives
+                about 15–16 decimal digits of precision.
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option D wins:</strong> Forming <MathFormula tex="A^T A" /> squares the condition number
+                  to <MathFormula tex="(10^9)^2 = 10^{18} &gt; 1/\epsilon_{\text{mach}} \approx 4.5 \times 10^{15}" />,
+                  erasing all 16 digits of <code>float64</code> precision. Householder QR avoids squaring{' '}
+                  <MathFormula tex="\kappa(A)" /> and keeps relative error near{' '}
+                  <MathFormula tex="\epsilon_{\text{mach}}\,\kappa_2(A) \approx 2 \times 10^{-7}" /> (~7 digits).
+                </li>
+                <li>
+                  <strong>Interview invariant:</strong> Cholesky on <MathFormula tex="A^T A" /> costs half the FLOPs of
+                  QR at the price of squaring <MathFormula tex="\kappa(A) \to \kappa(A)^2" />. Whenever conditioning is
+                  uncertain—or in <code>float32</code>/<code>bf16</code>—prefer Householder QR or Chapter 6’s SVD!
+                </li>
+              </ul>
             </>
           ),
         },

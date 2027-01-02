@@ -665,7 +665,10 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 Engineers returning to ML after a decade often assume that a 70B model trained on 15 trillion tokens already knows how to chat and answer questions. In reality, a raw <strong>Base Model</strong> is a pure statistical document simulator: given any prefix <MathFormula tex="x_{<t}" />, it samples whatever document continuation is statistically likely on the public web.
               </p>
               <p>
-                If you prompt a raw base model with <code>&quot;What is the capital of France?&quot;</code>, the highest-likelihood continuation in web crawl data is frequently another geography trivia question (<code>&quot;What is the capital of Germany?&quot;</code>), because multiple-choice worksheets and FAQ lists outnumber terse single-sentence answers. Worse, the base model has no strong reason to stop generating after answering — it will happily keep fabricating fake follow-up turns.
+                Walk the diagram from left to right for the shared prompt <code>&quot;What is the capital of France?&quot;</code>. On the <strong>top red branch (Pre-Trained Base Model)</strong>, the model optimizes <MathFormula tex="P(x_t \mid x_{<t})" /> over raw web crawl documents, where multiple-choice worksheets and FAQ lists outnumber terse single-sentence answers — so the highest-likelihood continuation is more trivia questions (<code>&quot;What is the capital of Germany? ... Spain? ... Italy?...&quot;</code>) with no reliable stop signal.
+              </p>
+              <p>
+                On the <strong>bottom green branch (Post-Trained Assistant)</strong>, the same underlying knowledge is conditioned on dialogue roles and user intent: it emits <code>&lt;|assistant|&gt; The capital of France is Paris. &lt;|eot|&gt;</code> — answering directly, following formatting constraints, and terminating cleanly at the end-of-turn stop token.
               </p>
               <Callout kind="invariant" title="Pre-Training Teaches Capability; Post-Training Teaches Behavior">
                 Pre-training compresses vast world knowledge and latent skills into the weights. <strong>Post-training</strong> (SFT + Preference/RL optimization) shapes <em>which</em> latent behaviors the model elicits in response to human instructions — and in modern reasoning models, unlocks multi-step problem-solving strategies that rarely appear in raw web text.
@@ -717,7 +720,13 @@ export const sftRlhfDpoGrpoTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Post-Training</strong> is the umbrella term for everything that happens <em>after</em> Stage 1 Pre-Training completes (Stages 2 and 3). Modern open-weight and frontier pipelines (Llama 3, Qwen, DeepSeek-R1, GPT-4/o1) often iterate Stages 2 and 3 in multiple rounds — for instance, using Stage 3 RL outputs to generate verified reasoning traces that feed back into a cleaner Stage 2 SFT checkpoint.
+                Walk the three stages in the diagram from left to right. <strong>Stage 1: Pre-Training</strong> (blue) runs next-token cross-entropy over 10T–15T raw web, code, book, and math tokens across 10K+ GPUs for weeks, yielding a <strong>Base Model</strong> rich in world knowledge and syntax but unpredictable at answering questions.
+              </p>
+              <p>
+                The purple top bracket groups Stages 2 and 3 as <strong>Post-Training</strong>. <strong>Stage 2: SFT</strong> (teal) applies assistant-only cross-entropy on 10K–1M curated <code>(prompt, gold response)</code> dialogues in hours on 8–64 GPUs, producing an <strong>Instruct / SFT Model</strong> that obeys chat templates and tone but remains capped by human demonstration quality. <strong>Stage 3: Preference / RL</strong> (green) uses PPO, DPO, or GRPO (RLVR) to optimize pairwise preferences (<MathFormula tex="y_w \succ y_l" />) or deterministic unit tests, turning the model into an <strong>Aligned / Reasoning LLM</strong> that refuses harm, calibrates tone, and self-verifies multi-step logic.
+              </p>
+              <p>
+                Modern pipelines (Llama 3, Qwen, DeepSeek-R1, GPT-4/o1) iterate Stages 2 and 3 in multiple rounds — using verified Stage 3 RL outputs to seed a cleaner Stage 2 SFT checkpoint.
               </p>
               <Callout kind="production" title="Data Quality Beats Raw Token Count in Post-Training">
                 In Stage 1 Pre-Training, scale dominates (15T tokens). In Stage 2 SFT, <strong>data curation dominates</strong>: 50,000 impeccably formatted, accurate, diverse demonstrations routinely beat 5 million noisy scraped dialogues. Noisy SFT data teaches bad habits (hallucinated citations, broken code) that Stage 3 RL must spend compute unlearning.
@@ -916,9 +925,14 @@ export const sftRlhfDpoGrpoTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In long-context RAG or agentic SFT (where system prompts + retrieved documents are 4,000 tokens and the assistant reply is 100 tokens), forgetting loss masking is catastrophic: over 97% of the cross-entropy gradient trains the model to memorize retrieved chunks rather than answer the query.
-            </p>
+            <>
+              <p>
+                Work out the exact gradient split: with 600 user prompt tokens and 80 assistant reply tokens (680 total), leaving labels unmasked directs <MathFormula tex="600 / 680 \approx 88\%" /> of every cross-entropy gradient step toward memorizing and predicting <em>user tickets</em> rather than writing helpful answers. In production, the deployed model immediately starts echoing ticket boilerplate, continuing fake user turns, or hallucinating customer metadata.
+              </p>
+              <p>
+                Why are the other options wrong? Option (a) conflates <em>loss masking</em> (<code>ignore_index = -100</code> in <code>CrossEntropyLoss</code>, which zeros gradient contribution only for target positions) with <em>causal attention masking</em> (which still lets every assistant token attend to the entire prompt). Option (c) is false because the forward logit tensor <code>[B, T, |V|]</code> has identical shape regardless of target values. In long-context RAG or agentic SFT (4,000 prompt tokens vs. 100 reply tokens), forgetting loss masking is even more catastrophic — over <strong>97%</strong> of the gradient teaches the model to memorize retrieved chunks!
+              </p>
+            </>
           ),
         },
       ],
@@ -1053,11 +1067,11 @@ export const sftRlhfDpoGrpoTopic: Topic = {
           title: 'RL Foundations: REINFORCE Policy Gradients & KL Divergence',
           subtitle: 'Why discrete token sampling needs the score-function gradient, unbiased baselines, and a KL leash from Ch 3 Cross-Entropy.',
           tag: 'RLHF · Foundation',
-          fragments: 2,
+          fragments: 3,
           takeaway:
             'Because sampling discrete token IDs is non-differentiable, Policy Gradients scale ∇ log π_θ by centered returns (Q − b(s)) for unbiased low-variance updates, while Reverse KL anchors π_θ to π_ref.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <Derivation
                 title="Policy Gradient Theorem & Unbiased Baseline Variance Reduction (Williams, 1992; Sutton et al., 1999)"
                 steps={[
@@ -1076,28 +1090,28 @@ export const sftRlhfDpoGrpoTopic: Topic = {
 
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--accent-border)', background: 'var(--accent-soft)' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem', borderColor: 'var(--accent-border)', background: 'var(--accent-soft)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       KL Divergence from Ch 3 Cross-Entropy (Measured in Nats)
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <MathFormula
                         tex="D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) = \sum_y \pi_\theta(y\mid x)\ln\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)} = H(\pi_\theta, \pi_{\text{ref}}) - H(\pi_\theta) \ge 0"
                         display
                       />
-                      Recall Ch 3 Cross-Entropy <MathFormula tex="H(P,Q)" />: subtracting Shannon entropy <MathFormula tex="H(P)" /> leaves the extra nats (natural-log bits) lost by coding <MathFormula tex="\pi_\theta" /> using <MathFormula tex="\pi_{\text{ref}}" /> (non-negative by Gibbs&apos; inequality).
+                      Recall Ch 3 Cross-Entropy <MathFormula tex="H(P,Q)" />: subtracting Shannon entropy <MathFormula tex="H(P)" /> leaves the extra nats lost by coding <MathFormula tex="\pi_\theta" /> using <MathFormula tex="\pi_{\text{ref}}" /> (non-negative by Gibbs&apos; inequality).
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--purple-border)', background: 'var(--purple-soft)' }}>
+                  <div className="panel-box" style={{ padding: '0.62rem 0.85rem', borderColor: 'var(--purple-border)', background: 'var(--purple-soft)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       Why RLHF Uses Reverse KL (Mode-Seeking) vs. Forward KL
                     </div>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      <ul style={{ margin: 0, paddingLeft: '1.05rem', display: 'flex', flexDirection: 'column', gap: '0.24rem' }}>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                      <ul style={{ margin: 0, paddingLeft: '1.05rem', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
                         <li>
-                          <strong>Forward KL <MathFormula tex="D_{\text{KL}}(\pi_{\text{ref}} \| \pi_\theta)" />:</strong> Mass-covering (= SFT cross-entropy up to constant <MathFormula tex="H(\pi_{\text{ref}})" />); forces <MathFormula tex="\pi_\theta" /> to cover all modes.
+                          <strong>Forward KL <MathFormula tex="D_{\text{KL}}(\pi_{\text{ref}} \| \pi_\theta)" />:</strong> Mass-covering (= SFT cross-entropy up to <MathFormula tex="H(\pi_{\text{ref}})" />); forces <MathFormula tex="\pi_\theta" /> to cover all modes.
                         </li>
                         <li>
                           <strong>Reverse KL <MathFormula tex="D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}})" />:</strong> Mode-seeking; spikes to <MathFormula tex="+\infty" /> if <MathFormula tex="\pi_\theta" /> emits tokens where <MathFormula tex="\pi_{\text{ref}} \approx 0" />, keeping syntax fluent!
@@ -1107,6 +1121,54 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+
+              <Fragment index={3} focusMode="highlight">
+                <div className="panel-box" style={{ padding: '0.58rem 0.85rem', overflowX: 'auto' }}>
+                  <div className="panel-box-title">
+                    Worked 3-Token Example: Bimodal Reference <span style={{ textTransform: 'none' }}>π_ref = [0.49, 0.02, 0.49]</span> (Valid, Bad, Valid)
+                  </div>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem', lineHeight: 1.4 }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid var(--border-strong)', textAlign: 'left', color: 'var(--text-muted)' }}>
+                        <th style={{ padding: '0.32rem 0.45rem' }}>Candidate Policy</th>
+                        <th style={{ padding: '0.32rem 0.45rem' }}>Reverse KL <MathFormula tex="D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}})" /></th>
+                        <th style={{ padding: '0.32rem 0.45rem' }}>Forward KL <MathFormula tex="D_{\text{KL}}(\pi_{\text{ref}} \| \pi_\theta)" /></th>
+                        <th style={{ padding: '0.32rem 0.45rem' }}>Behavior</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '0.36rem 0.45rem', fontWeight: 700, color: 'var(--ok)' }} className="mono">
+                          Case A: [0.98, 0.01, 0.01]
+                        </td>
+                        <td style={{ padding: '0.36rem 0.45rem' }} className="mono">
+                          0.6793 − 0.0069 − 0.0389 ≈ <strong style={{ color: 'var(--ok)' }}>0.633 nats</strong>
+                        </td>
+                        <td style={{ padding: '0.36rem 0.45rem' }} className="mono">
+                          −0.3396 + 0.0139 + 1.9070 ≈ <strong style={{ color: 'var(--danger)' }}>1.581 nats</strong>
+                        </td>
+                        <td style={{ padding: '0.36rem 0.45rem', color: 'var(--text-secondary)' }}>
+                          Reverse KL <strong>rewards</strong> picking 1 valid mode; Forward KL slams dropping token 3!
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style={{ padding: '0.36rem 0.45rem', fontWeight: 700, color: 'var(--danger)' }} className="mono">
+                          Case B: [0.30, 0.40, 0.30]
+                        </td>
+                        <td style={{ padding: '0.36rem 0.45rem' }} className="mono">
+                          −0.1472 + 1.1983 − 0.1472 ≈ <strong style={{ color: 'var(--danger)' }}>0.904 nats</strong>
+                        </td>
+                        <td style={{ padding: '0.36rem 0.45rem' }} className="mono">
+                          0.2404 − 0.0599 + 0.2404 ≈ <strong style={{ color: 'var(--warn)' }}>0.421 nats</strong>
+                        </td>
+                        <td style={{ padding: '0.36rem 0.45rem', color: 'var(--text-secondary)' }}>
+                          Reverse KL punishes bad token 2 (<strong>→ +∞</strong> as <span className="mono">π_ref→0</span>); Forward KL lets mass smear!
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </Fragment>
             </div>
           ),
           notes: (
@@ -1115,10 +1177,21 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 Why can&apos;t we simply backpropagate a Reward Model score directly through generated tokens? Because sampling token <MathFormula tex="y_t \sim \pi_\theta(\cdot \mid x, y_{<t})" /> produces a discrete integer token ID — a non-differentiable step function with zero gradient with respect to logits. <strong>REINFORCE</strong> (Williams, 1992) bypasses this via the log-derivative identity <MathFormula tex="\nabla_\theta \pi_\theta = \pi_\theta \nabla_\theta \log \pi_\theta" />: instead of differentiating the sampler, we increase <MathFormula tex="\log \pi_\theta(y_t \mid s_t)" /> whenever return <MathFormula tex="R_t" /> exceeds baseline <MathFormula tex="b(s_t)" />.
               </p>
               <p>
-                Why add an <strong>importance ratio</strong> <MathFormula tex="\rho_t = \pi_\theta(a_t \mid s_t) / \pi_{\text{old}}(a_t \mid s_t)" /> next in PPO? Vanilla REINFORCE can perform only <em>one</em> gradient step per rollout batch because samples were drawn from <MathFormula tex="\pi_{\text{old}}" />. Importance sampling reweights <MathFormula tex="\pi_{\text{old}}" /> trajectories so we can safely take multiple mini-batch gradient updates before running expensive vLLM rollouts again!
+                <strong>Walking the 3-Token KL Table:</strong> Imagine a bimodal reference <MathFormula tex="\pi_{\text{ref}} = [0.49, 0.02, 0.49]" /> where tokens 1 and 3 are equally valid answers and token 2 is a hallucination:
+              </p>
+              <ul>
+                <li>
+                  <strong>Case A (Mode-Seeking, <MathFormula tex="[0.98, 0.01, 0.01]" />):</strong> Reverse KL is <MathFormula tex="0.98\ln(0.98/0.49) + 0.01\ln(0.01/0.02) + 0.01\ln(0.01/0.49) \approx 0.6793 - 0.0069 - 0.0389 \approx 0.633" /> nats — cheap! Forward KL is <MathFormula tex="0.49\ln(0.49/0.98) + 0.02\ln(0.02/0.01) + 0.49\ln(0.49/0.01) \approx -0.3396 + 0.0139 + 1.9070 \approx 1.581" /> nats — huge penalty for abandoning valid token 3.
+                </li>
+                <li>
+                  <strong>Case B (Hallucinating Middle Token, <MathFormula tex="[0.30, 0.40, 0.30]" />):</strong> Reverse KL jumps to <MathFormula tex="0.30\ln(0.30/0.49) + 0.40\ln(0.40/0.02) + 0.30\ln(0.30/0.49) \approx -0.1472 + 1.1983 - 0.1472 \approx 0.904" /> nats (and diverges to <MathFormula tex="+\infty" /> as <MathFormula tex="\pi_{\text{ref}}(\text{bad}) \to 0" />!). Forward KL is only <MathFormula tex="0.49\ln(0.49/0.30) + 0.02\ln(0.02/0.40) + 0.49\ln(0.49/0.30) \approx 0.2404 - 0.0599 + 0.2404 \approx 0.421" /> nats — far too mild, letting the model smear probability mass onto invalid tokens!
+                </li>
+              </ul>
+              <p>
+                Why add an <strong>importance ratio</strong> <MathFormula tex="\rho_t = \pi_\theta(a_t \mid s_t) / \pi_{\text{old}}(a_t \mid s_t)" /> next in PPO? Vanilla REINFORCE can take only <em>one</em> gradient step per rollout batch because samples were drawn from <MathFormula tex="\pi_{\text{old}}" />; importance sampling reweights them so we can safely run multiple mini-batch updates before generating fresh vLLM rollouts.
               </p>
               <Callout kind="invariant" title="Asymmetry of KL Divergence">
-                <MathFormula tex="D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)" />! Reverse KL (<MathFormula tex="\pi_\theta \| \pi_{\text{ref}}" />) concentrates <MathFormula tex="\pi_\theta" /> onto high-reward modes that already exist inside <MathFormula tex="\pi_{\text{ref}}" />&apos;s fluent support, preventing the policy from inventing out-of-distribution gibberish.
+                <MathFormula tex="D_{\text{KL}}(P \| Q) \neq D_{\text{KL}}(Q \| P)" />! Reverse KL (<MathFormula tex="\pi_\theta \| \pi_{\text{ref}}" />) concentrates <MathFormula tex="\pi_\theta" /> onto high-reward modes already inside <MathFormula tex="\pi_{\text{ref}}" />&apos;s fluent support, preventing the policy from inventing out-of-distribution gibberish.
               </Callout>
             </>
           ),
@@ -1177,7 +1250,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.85rem', borderColor: 'var(--accent-border)', background: 'var(--accent-soft)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Value Critic V_ψ &amp; GAE(λ) Advantage
+                      Value Critic V_<span style={{ textTransform: 'none' }}>ψ</span> &amp; GAE(<span style={{ textTransform: 'none' }}>λ</span>) Advantage
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <strong>Value Critic <MathFormula tex="V_\psi(s_t)" /></strong> predicts expected future return from prefix <MathFormula tex="s_t" />. <strong>GAE(λ)</strong> (Schulman et al., 2016) blends TD errors <MathFormula tex="\delta_t = r_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)" /> via <MathFormula tex="\hat{A}_t = \sum_{l\ge 0}(\gamma\lambda)^l \delta_{t+l}" /> (typically <MathFormula tex="\gamma=1, \lambda\approx 0.95" />).
@@ -1188,7 +1261,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.85rem', borderColor: 'var(--danger-border)', background: 'var(--danger-soft)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Reward Hacking (Goodhart&apos;s Law) when β → 0
+                      Reward Hacking (Goodhart&apos;s Law) when <span style={{ textTransform: 'none' }}>β</span> → 0
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       Summing <MathFormula tex="r_t" /> gives sequence reward <MathFormula tex="R_{\text{total}} = r_\phi(x,y) - \beta \log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}" /> (<strong>Sequence-Level KL Anchor</strong>). At <MathFormula tex="\beta \to 0" />, PPO exploits RM style/length blind spots (<span className="mono">+9.5</span> RM score on sycophantic gibberish!).
@@ -1341,6 +1414,10 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                   },
                 ]}
               />
+              <div className="panel-box" style={{ padding: '0.5rem 0.85rem', borderColor: 'var(--accent-border)', background: 'var(--accent-soft)', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                <strong style={{ color: 'var(--accent)' }}>1-Pair Worked Example:</strong>{' '}
+                <span className="mono">β = 0.1</span>, winner shift <span className="mono">Δlog π_w = +2.0</span> (<span className="mono">r̂_w = +0.2</span>), loser shift <span className="mono">Δlog π_l = −1.0</span> (<span className="mono">r̂_l = −0.1</span>) → margin <span className="mono">0.2 − (−0.1) = +0.3</span> → <span className="mono">σ(0.3) ≈ 0.574</span> → <span className="mono" style={{ color: 'var(--accent)', fontWeight: 700 }}>L_DPO = −ln σ(0.3) ≈ 0.554</span> (gradient weight <span className="mono">1 − σ(0.3) ≈ 0.426</span>).
+              </div>
               <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.81rem' }}>
                 <div>
                   <strong>Honest Limitation — Offline Distribution Shift:</strong> DPO trains only on <em>static, pre-collected</em>{' '}
@@ -1408,9 +1485,14 @@ export const sftRlhfDpoGrpoTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In production RLHF dashboards, engineers watch <strong>KL divergence vs. Reward</strong> like a hawk. Healthy runs show steady reward improvement while KL stays bounded (typically ~2–10 nats depending on task). A hockey-stick spike in KL is an immediate pager alert for reward hacking.
-            </p>
+            <>
+              <p>
+                Notice the classic three-part telemetry signature in this question: (1) proxy Reward Model score climbs smoothly (<span className="mono">+0.8 → +4.9</span>), (2) Reverse KL divergence explodes (<span className="mono">1.2 → 29 nats</span>), and (3) actual human-rated quality collapses into sycophantic 900-word bullet lists. That divergence between proxy metric and true quality is textbook <strong>Reward Hacking (Goodhart&apos;s Law)</strong>.
+              </p>
+              <p>
+                In production RLHF dashboards, engineers monitor <strong>KL divergence vs. Reward</strong> continuously. Healthy runs show steady reward gains while KL stays bounded (typically ~2–10 nats depending on task and <MathFormula tex="\beta" />). A hockey-stick KL spike is an immediate alert to raise <MathFormula tex="\beta" /> (or apply adaptive KL control / early stopping) and retrain the Reward Model on length-matched hard negatives that penalize verbosity and sycophancy. Lowering <MathFormula tex="\beta" /> (Option a) removes the exact leash stopping drift, while Options (c) and (d) misattribute DPO&apos;s <MathFormula tex="Z(x)" /> cancellation and SFT&apos;s token loss masking to PPO.
+              </p>
+            </>
           ),
         },
       ],
@@ -1765,9 +1847,17 @@ export const sftRlhfDpoGrpoTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note the <strong>LoRA RL optimization</strong>: running GRPO or PPO with LoRA adapters lets the frozen base weights serve as <MathFormula tex="\pi_{\text{ref}}" /> simply by toggling adapters off during the reference pass — slashing reference-policy VRAM to <strong>0 extra GB</strong> when full-parameter updates aren&apos;t required.
-            </p>
+            <>
+              <p>
+                Read the table left to right by matching three constraints: <strong>cluster VRAM</strong>, <strong>reward verifiability</strong>, and <strong>online exploration needs</strong>. Every frontier post-training stack begins with <strong>SFT</strong> (cold-start format and schema compliance), because raw base models lack chat-template stop behavior and neither DPO nor RLVR converges reliably without it.
+              </p>
+              <p>
+                From there, choose <strong>offline DPO</strong> when GPU memory is tight (~1,260 GB at 70B, or 1,120 GB with precomputed <MathFormula tex="\log \pi_{\text{ref}}" />) and your goal is fast tone, style, or safety polishing from curated pairs. Choose <strong>PPO</strong> when you need online exploration guided by a dense Value Critic against a neural RM on open-ended helpfulness rubrics — accepting its 2,520 GB 4-model footprint. Choose <strong>GRPO + RLVR</strong> whenever a fast deterministic CPU verifier exists (math, code, SQL, tool-use): it cuts VRAM in half versus PPO while eliminating learned-reward hacking.
+              </p>
+              <p>
+                Finally, remember the <strong>LoRA RL optimization</strong>: running GRPO or PPO with LoRA adapters lets the frozen base weights act as <MathFormula tex="\pi_{\text{ref}}" /> simply by toggling adapters off during the reference pass — slashing reference-policy VRAM to <strong>0 extra GB</strong> when full-parameter updates aren&apos;t required.
+              </p>
+            </>
           ),
           terms: ['Supervised Fine-Tuning (SFT)', 'Direct Preference Optimization (DPO)', 'PPO', 'GRPO (Group Relative Policy Optimization)'],
         },
@@ -1836,9 +1926,14 @@ export const sftRlhfDpoGrpoTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact pair of bottlenecks — <strong>synchronous long-CoT straggler stalls</strong> and <strong>zero-variance prompt saturation</strong> — is the #1 operational challenge reported by frontier RLVR systems teams running 10K+ step reasoning jobs.
-            </p>
+            <>
+              <p>
+                This exact pair of failures — <strong>synchronous long-CoT straggler stalls</strong> and <strong>zero-variance prompt saturation</strong> — is the #1 operational challenge reported by frontier RLVR systems teams running 10K+ step reasoning jobs.
+              </p>
+              <p>
+                As training progresses past step 4,000, the model solves easy coding prompts 4/4 or 16/16 times (producing <span className="mono">[1,1,1,1]</span> groups with <MathFormula tex="\sigma = 0 \implies A_i = 0" />, wasting rollout compute on zero gradient). Simultaneously, on the hardest remaining prompts, a few rollouts stretch to 24K–32K tokens while 95% finish at 2K, leaving synchronous rollout GPUs idle (82% → 29% utilization). Options (a) and (b) fail immediately because GRPO + RLVR has no Value Critic, no neural Reward Model, and no offline SFT prompt masking; Option (d) would produce exploding NaN gradients rather than zero-gradient groups. Fix both with <strong>async/disaggregated rollout buffering</strong> plus <strong>Dynamic Sampling &amp; curriculum escalation</strong>.
+              </p>
+            </>
           ),
         },
       ],

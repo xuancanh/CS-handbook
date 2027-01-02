@@ -669,7 +669,9 @@ export function ClusterIoProfilingMlperfLab({
 
             <div className="lab-grid-3" style={{ gap: '0.6rem' }}>
               <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
-                <div className="panel-box-title" style={{ fontSize: '0.68rem' }}>Effective Goodput η</div>
+                <div className="panel-box-title" style={{ fontSize: '0.68rem' }}>
+                  Effective Goodput <span style={{ textTransform: 'none' }}>η</span>
+                </div>
                 <div
                   className="mono"
                   style={{

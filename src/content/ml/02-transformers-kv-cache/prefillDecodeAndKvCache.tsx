@@ -454,21 +454,33 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
               </Fragment>
 
               <Fragment index={2}>
-                <div className="lab-grid-2">
-                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Why Inference Cannot Parallelize Like Training
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <div className="lab-grid-2">
+                    <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
+                      <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                        Why Inference Cannot Parallelize Like Training
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                        During training, all <code className="mono">S</code> ground-truth tokens are already known. During generation (<strong>autoregressive decoding</strong>), token <code className="mono">t+1</code> cannot even begin until we sample token <code className="mono">t</code> from the output probability distribution!
+                      </div>
                     </div>
-                    <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
-                      During training, all <code className="mono">S</code> ground-truth tokens are already known. During generation (<strong>autoregressive decoding</strong>), token <code className="mono">t+1</code> cannot even begin until we sample token <code className="mono">t</code> from the output probability distribution!
+                    <div className="panel-box" style={{ padding: '0.62rem 0.85rem', borderColor: 'var(--purple-border)' }}>
+                      <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                        The Fundamental Systems Bargain
+                      </div>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                        We store the <strong>KV-Cache</strong> in off-chip GPU DRAM — <strong>HBM (High-Bandwidth Memory)</strong>, e.g. 80 GiB @ 3.35 TB/s on an NVIDIA H100. We never cache <code className="mono">Q</code> (past queries are never needed again!), only <code className="mono">K</code> and <code className="mono">V</code> across all <code className="mono">L</code> layers.
+                      </div>
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      The Fundamental Systems Bargain
+                  <div className="panel-box" style={{ padding: '0.46rem 0.82rem', background: 'var(--bg-subtle)' }}>
+                    <div className="panel-box-title" style={{ fontSize: '0.72rem', color: 'var(--teal)', marginBottom: '0.2rem' }}>
+                      Quick Hardware Primer: On-Chip SRAM vs. Off-Chip HBM (H100 SXM5)
                     </div>
-                    <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
-                      We store the <strong>KV-Cache</strong> in off-chip GPU DRAM — <strong>HBM (High-Bandwidth Memory)</strong>, e.g. 80 GiB @ 3.35 TB/s on an NVIDIA H100. We never cache <code className="mono">Q</code> (past queries are never needed again!), only <code className="mono">K</code> and <code className="mono">V</code> across all <code className="mono">L</code> layers.
+                    <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44, display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.25rem' }}>
+                      <span><strong style={{ color: 'var(--teal)' }}>On-chip SRAM:</strong> tiny (~33 MB), ultra-fast (~33 TB/s) scratchpad right inside the GPU die.</span>
+                      <span><strong style={{ color: 'var(--purple)' }}>Off-chip HBM3:</strong> large (~80 GB / 80 GiB), ~10× slower (3.35 TB/s) memory stack holding weights &amp; KV-cache.</span>
+                      <span style={{ color: 'var(--text-muted)' }}>Full SRAM-tiling mechanics → <strong>Chapter 5 (FlashAttention)</strong>.</span>
                     </div>
                   </div>
                 </div>
@@ -551,7 +563,15 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
               </Fragment>
 
               <Fragment index={2}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div className="panel-box" style={{ padding: '0.46rem 0.78rem', background: 'var(--ok-soft)', borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ fontSize: '0.72rem', color: 'var(--ok)', marginBottom: '0.18rem' }}>
+                      Hand-Traceable 1-Token Breakdown: 2 (K+V) × n_layers × n_kv_heads × d_head × bytes_per_elem
+                    </div>
+                    <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text)', lineHeight: 1.5 }}>
+                      Llama-3 8B (BF16): 2 × 32 × 8 × 128 × 2 B = <strong>131,072 B</strong> = <strong>128 KiB/token</strong> → at 128K (131,072 tok): <strong>16.0 GiB/request</strong> (17.2 GB)
+                    </div>
+                  </div>
                   <div className="panel-box" style={{ padding: '0.5rem 0.78rem' }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.28rem', color: 'var(--accent)' }}>
                       Llama-3 Family Block &amp; KV-Cache Comparison (BF16 = 2 B · 1 GiB = 2³⁰ B vs. 1 GB = 10⁹ B)
@@ -657,12 +677,18 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Fragment index={1}>
-                <div className="panel-box" style={{ padding: '0.58rem 0.85rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem' }}>
-                  <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                    <strong>Roofline Model (Williams et al., 2009):</strong> Every kernel’s speed is capped by <code className="mono">min(P_peak, I · BW_HBM)</code>, separated by the hardware <strong>Ridge Point</strong>:
+                <div className="panel-box" style={{ padding: '0.58rem 0.85rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.6rem' }}>
+                    <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <strong>Roofline Model (Williams et al., 2009):</strong> Every kernel’s speed is capped by <code className="mono">min(P_peak, I · BW_HBM)</code>, separated by the hardware <strong>Ridge Point</strong>:
+                    </div>
+                    <div className="mono" style={{ fontSize: '0.82rem', fontWeight: 750, color: 'var(--purple)' }}>
+                      I_ridge = P_peak / BW_HBM &nbsp;(H100 BF16: 989 / 3.35 ≈ 295 F/B)
+                    </div>
                   </div>
-                  <div className="mono" style={{ fontSize: '0.82rem', fontWeight: 750, color: 'var(--purple)' }}>
-                    I_ridge = P_peak / BW_HBM &nbsp;(H100 BF16: 989 / 3.35 ≈ 295 F/B)
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem 1.2rem', fontSize: '0.75rem', color: 'var(--text-secondary)', borderTop: '1px solid var(--border)', paddingTop: '0.32rem' }}>
+                    <span><code className="mono" style={{ fontWeight: 700, color: 'var(--accent)' }}>P_peak</code> = peak GPU matrix FLOP/s (compute ceiling; H100 BF16: <strong>989 TFLOPS</strong>)</span>
+                    <span><code className="mono" style={{ fontWeight: 700, color: 'var(--teal)' }}>BW_HBM</code> = HBM memory bus bandwidth in TB/s (memory ceiling; H100: <strong>3.35 TB/s</strong>)</span>
                   </div>
                 </div>
               </Fragment>
@@ -949,12 +975,29 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact Roofline split is why hardware buyers evaluate LLM decode GPUs primarily on{' '}
-              <strong>HBM bandwidth (TB/s) and HBM capacity (GB)</strong> rather than peak TFLOPS — and why
-              NVIDIA’s H200 upgraded HBM3 (3.35 TB/s, 80 GB) to HBM3e (4.8 TB/s, 141 GB) on the exact same
-              Hopper compute die, immediately boosting LLM decode throughput ~1.4×–1.9×!
-            </p>
+            <>
+              <p>
+                This exact Roofline split explains why doubling compute alone does nothing for low-batch
+                chat latency: on this 2× H100 pair, <strong>Prefill</strong> sits far right of the ridge
+                point (compute-bound <code className="mono">GEMM</code>), so 2× higher{' '}
+                <code className="mono">P_peak</code> cuts prompt latency nearly in half.{' '}
+                <strong>B = 1 Decode</strong>, however, sits at <code className="mono">I ≈ 1 FLOP/Byte</code>{' '}
+                and must read all <code className="mono">141 GB</code> of weights across{' '}
+                <code className="mono">6.7 TB/s</code> HBM3 — taking{' '}
+                <code className="mono">141 / 6,700 ≈ 21 ms/tok (~47 tok/s)</code> regardless of how fast
+                the Tensor Cores run. In fact, doubling TFLOPS at constant HBM bandwidth doubles the ridge
+                point from <code className="mono">295 → 590 FLOPs/B</code>, making decode even more
+                bandwidth-starved!
+              </p>
+              <p>
+                Why the distractors fail: <strong>(A)</strong> misses the bandwidth ceiling completely;{' '}
+                <strong>(C)</strong> reverses the physics (Prefill writing 1K tokens of KV-cache takes
+                only 320 MB, &lt;0.05 ms on HBM3); and <strong>(D)</strong> is false because model weights
+                live permanently inside GPU HBM, never streamed over PCIe per token. This is why NVIDIA’s
+                H200 upgraded HBM3 (3.35 TB/s, 80 GB) to HBM3e (4.8 TB/s, 141 GB) on the <em>exact same</em>{' '}
+                Hopper compute die, immediately boosting decode throughput ~1.4×–1.9×!
+              </p>
+            </>
           ),
         },
       ],
@@ -1164,7 +1207,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
                 <li>
                   <strong>Wall 1 — Quadratic <MathFormula tex="S \times S" /> HBM reads/writes during Training &amp; Prefill:</strong>{' '}
                   Solved in <strong>Chapter 5</strong> by <strong>FlashAttention-1/2/3</strong>, which tiles{' '}
-                  <MathFormula tex="Q, K, V" /> into on-chip GPU SRAM (~20 MB @ 19+ TB/s) using Online
+                  <MathFormula tex="Q, K, V" /> into on-chip GPU SRAM (e.g., ~20 MB @ ~19 TB/s on A100; ~33 MB @ ~33 TB/s on H100) using Online
                   Softmax so the <MathFormula tex="S \times S" /> score matrix never touches HBM!
                 </li>
                 <li>
@@ -1235,13 +1278,31 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This incident is the textbook <strong>Dual Scaling Cliff</strong> experienced by nearly every
-              engineering team rolling out 128K+ coding or document agents in production. Mitigation
-              combines FP8/INT4 KV-cache quantization (Chapter 6), PagedAttention + Prefix Caching for
-              shared repo prompts (Chapters 10–11), and newer low-rank KV architectures like DeepSeek MLA
-              (Chapter 9).
-            </p>
+            <>
+              <p>
+                This incident is the textbook <strong>Dual Scaling Cliff</strong> hit by engineering teams
+                rolling out 128K+ coding or document agents in production. Check the exact before/after
+                arithmetic for Llama-3 70B (<code className="mono">320 KiB/tok</code> KV,{' '}
+                <code className="mono">131.5 GiB</code> weights, <code className="mono">B = 8</code>): at{' '}
+                <code className="mono">S = 4K</code>, KV-cache is{' '}
+                <code className="mono">8 × 4,096 × 320 KiB = 10.0 GiB</code> →{' '}
+                <code className="mono">141.5 GiB</code> total HBM (93% weights). Extending{' '}
+                <code className="mono">S</code> by 32× to <code className="mono">128K</code> multiplies
+                KV-cache 32× to <code className="mono">320.0 GiB</code> →{' '}
+                <code className="mono">451.5 GiB</code> total HBM! That instantly OOMs a 320 GiB 4× H100
+                node AND forces every decode step on 8 GPUs to stream{' '}
+                <code className="mono">451.5 / 141.5 ≈ 3.19×</code> more bytes from HBM.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(B)</strong> RoPE applies rotations in-place with zero
+                extra weight parameters; <strong>(C)</strong> long-context GQA (8:1) decode caps
+                arithmetic intensity near <code className="mono">8 FLOPs/B</code>, nowhere near the 295
+                ridge point; and <strong>(D)</strong> detokenization only decodes the single new output
+                token on CPU. Real mitigations combine FP8/INT4 KV-cache quantization (Chapter 6),
+                PagedAttention + Prefix Caching for shared repo prompts (Chapters 10–11), and low-rank KV
+                architectures like DeepSeek MLA (Chapter 9).
+              </p>
+            </>
           ),
         },
       ],

@@ -64,8 +64,8 @@ function ConditionEllipsoidSvg() {
 
       {/* Right: Domain x + delta x */}
       <rect x="428" y="10" width="380" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="444" y="32" fontSize="11.4" fontWeight="700" fill="var(--accent)">
-        2. Domain Solution: x = A⁻¹(b + δb) = v₁ + (0.01 / 0.01) v₂
+      <text x="444" y="32" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        2. Solution: x = A⁻¹(b + δb) = v₁ + (0.01/0.01)v₂
       </text>
       <text x="444" y="48" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Dividing by tiny σ₂ = 0.01 amplifies δb by κ₂(A) = 10,000×!
@@ -158,7 +158,7 @@ export const conditioningLoraAndSvdLabTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       3. Normal-Equations <MathFormula tex="\kappa^2" /> Trap
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -174,6 +174,13 @@ export const conditioningLoraAndSvdLabTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Trace the diagram above left to right to see conditioning geometrically: when <MathFormula tex="A" />{' '}
+                squashes the unit circle into a razor-thin ellipse (<MathFormula tex="\sigma_1 = 100, \sigma_2 = 0.01" />),
+                tiny <MathFormula tex="0.01\%" /> noise pointing along the squashed axis <MathFormula tex="u_2" /> gets
+                divided by <MathFormula tex="0.01" /> during <MathFormula tex="A^{-1}" />, exploding into{' '}
+                <MathFormula tex="100\%" /> relative solution error!
+              </p>
               <p>
                 A perennial trap in linear algebra is using the <strong>determinant</strong>{' '}
                 <MathFormula tex="\det(A)" /> to judge near-singularity:
@@ -283,17 +290,40 @@ U_k = Q @ U_b`}
           notes: (
             <>
               <p>
-                Observe how <strong>Ridge regression</strong> (<MathFormula tex="\min_x \|Ax - b\|_2^2 + \lambda \|x\|_2^2" />)
-                acts directly on the singular spectrum:
+                Walk through the four highlighted stages in <code>svd_conditioning.py</code> to see how production
+                libraries compute and stabilize the SVD without squaring <MathFormula tex="A" />:
               </p>
+              <ol>
+                <li>
+                  <strong>Golub–Kahan SVD (lines 4–5):</strong> Rather than forming <MathFormula tex="A^T A" /> (which
+                  squares <MathFormula tex="\kappa_2" />), LAPACK uses alternating left/right Householder reflections to
+                  make <MathFormula tex="A" /> bidiagonal (only diagonal and first superdiagonal nonzero), then runs
+                  implicit QR shifts directly on that compact band in <MathFormula tex="O(mn^2)" /> FLOPs.
+                </li>
+                <li>
+                  <strong>Truncated SVD (lines 8–10):</strong> Any singular value below{' '}
+                  <MathFormula tex="\text{rcond}\cdot \sigma_1" /> is treated as numerical zero so dividing by tiny noise
+                  does not blow up the solution—exact behavior of <code>np.linalg.pinv</code>.
+                </li>
+                <li>
+                  <strong>Tikhonov / Ridge smooth filter (lines 13–15):</strong> Minimizing{' '}
+                  <MathFormula tex="\|Ax - b\|_2^2 + \lambda \|x\|_2^2" /> acts directly on each singular mode:
+                </li>
+              </ol>
               <MathFormula
                 tex="x_{\lambda} = \sum_{i=1}^{r} \frac{\sigma_i^2}{\sigma_i^2 + \lambda} \cdot \frac{u_i^T b}{\sigma_i}\, v_i."
                 display
               />
               <p>
                 The shrinkage factor <MathFormula tex="f_i = \frac{\sigma_i^2}{\sigma_i^2 + \lambda} \in (0, 1)" /> leaves
-                strong signal directions (<MathFormula tex="\sigma_i^2 \gg \lambda" />) nearly untouched while suppressing
-                weak, ill-conditioned directions (<MathFormula tex="\sigma_i^2 \ll \lambda" />).
+                strong signal directions (<MathFormula tex="\sigma_i^2 \gg \lambda" />) nearly untouched while smoothly
+                damping weak, ill-conditioned directions (<MathFormula tex="\sigma_i^2 \ll \lambda" />).
+              </p>
+              <p>
+                <strong>Randomized SVD (lines 18–21):</strong> When <MathFormula tex="m, n" /> hit millions and you only
+                need the top <MathFormula tex="k" /> components, sketching <MathFormula tex="A\Omega" /> with a narrow
+                random Gaussian matrix captures the column space in <MathFormula tex="O(mnk)" /> FLOPs and replaces one
+                giant SVD with a tiny <MathFormula tex="(k+8)\times n" /> decomposition!
               </p>
               <Callout kind="research" title="Power Iteration Boost in Randomized SVD">
                 When singular values decay slowly, Halko, Martinsson &amp; Tropp (2011) perform <MathFormula tex="q = 1" />{' '}
@@ -365,10 +395,25 @@ U_k = Q @ U_b`}
           notes: (
             <>
               <p>
-                Notice what happens if <MathFormula tex="\kappa_2(A) = 10^8" /> in FP64: Householder QR or SVD still
-                retains ~8 accurate decimal digits, whereas forming <MathFormula tex="A^T A" /> hits{' '}
-                <MathFormula tex="\kappa_2(A^T A) = 10^{16}" /> and destroys <strong>every single digit</strong>!
+                Step through the digit-loss math behind <strong>Option A</strong>:
               </p>
+              <ul>
+                <li>
+                  <strong>Direct solver (QR / SVD):</strong> <MathFormula tex="\kappa_2(A) = 10^3 / 10^{-2} = 10^5" />,
+                  so FP64 (~16 digits) loses <MathFormula tex="\log_{10}(10^5) = 5" /> digits and retains ~11 accurate
+                  digits.
+                </li>
+                <li>
+                  <strong>Normal equations (<MathFormula tex="A^T A" />):</strong> Forming <MathFormula tex="A^T A" />{' '}
+                  squares every singular value, jumping to <MathFormula tex="\kappa_2(A^T A) = (10^5)^2 = 10^{10}" />—losing
+                  10 digits and leaving only ~6 digits!
+                </li>
+                <li>
+                  <strong>Cliff at <MathFormula tex="\kappa_2(A) = 10^8" />:</strong> Orthogonal QR or SVD still keeps ~8
+                  valid digits in FP64, whereas forming <MathFormula tex="A^T A" /> hits{' '}
+                  <MathFormula tex="\kappa_2(A^T A) = 10^{16}" /> and destroys <strong>every single digit</strong>!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -468,7 +513,7 @@ U_k = Q @ U_b`}
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       3. Intrinsic Rank &amp; Scaling <MathFormula tex="\alpha/r" />
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -606,12 +651,35 @@ U_k = Q @ U_b`}
           notes: (
             <>
               <p>
-                Notice the critical distinction between <strong>LoRA</strong> and <strong>Truncated SVD weight
-                compression</strong>: LoRA compresses the <em>fine-tuning delta</em>{' '}
-                <MathFormula tex="\Delta W" /> while keeping the full-rank pre-trained backbone{' '}
-                <MathFormula tex="W_0" /> intact; Truncated SVD compresses <MathFormula tex="W" /> itself (often after
-                activation-aware scaling like ASVD / SVD-LLM to preserve high-energy input channels).
+                Step through all four rows of the <code>StateTrace</code> above for a single{' '}
+                <MathFormula tex="4096 \times 4096" /> Transformer projection matrix in BF16 (2 bytes per parameter) to
+                see where each low-rank tool saves memory versus compute:
               </p>
+              <ul>
+                <li>
+                  <strong>Row 1 (Dense <MathFormula tex="W_0" />):</strong> Weights take 33.55 MB, yet AdamW training
+                  state (FP32 master copy, gradient, first/second moments = 16 bytes/param) balloons to 268 MB per layer!
+                </li>
+                <li>
+                  <strong>Row 2 (LoRA <MathFormula tex="r=16" />):</strong> Compresses only the <em>fine-tuning delta</em>{' '}
+                  <MathFormula tex="\Delta W = BA" /> while keeping the full-rank pre-trained backbone{' '}
+                  <MathFormula tex="W_0" /> intact. Trainable params and AdamW memory drop <MathFormula tex="128\times" />{' '}
+                  (down to 0.78%), and merging <MathFormula tex="W_0 + \frac{\alpha}{16}BA" /> offline adds zero
+                  inference FLOPs!
+                </li>
+                <li>
+                  <strong>Row 3 (DeepSeek MLA <MathFormula tex="d_c=512" />):</strong> Compresses the per-token{' '}
+                  <em>KV cache</em> by <MathFormula tex="14.2\times" /> versus standard MHA (from 16.4 KB to 1.15 KB
+                  per token per layer in BF16), using matrix associativity to absorb <MathFormula tex="W^{UK}" /> into
+                  queries so full keys/values are never materialized.
+                </li>
+                <li>
+                  <strong>Row 4 (Truncated SVD <MathFormula tex="k=256" />):</strong> Compresses <MathFormula tex="W" />{' '}
+                  <em>itself</em> (often after activation-aware scaling like ASVD / SVD-LLM to protect high-energy input
+                  channels). Eckart–Young–Mirsky guarantees minimum <MathFormula tex="\|W - A_k\|_F" /> while cutting
+                  both weight memory and matvec FLOPs by <MathFormula tex="8\times" />!
+                </li>
+              </ul>
             </>
           ),
           terms: ['Low-Rank Adaptation (LoRA)', 'Multi-Head Latent Attention (MLA)', 'Truncated SVD'],
@@ -720,11 +788,26 @@ U_k = Q @ U_b`}
           notes: (
             <>
               <p>
-                Notice why initializing both <MathFormula tex="A = 0" /> and <MathFormula tex="B = 0" /> fails completely:
-                by the chain rule, <MathFormula tex="\nabla_A \mathcal{L} \propto B^T (\nabla_y \mathcal{L}) x^T = 0" />{' '}
-                and <MathFormula tex="\nabla_B \mathcal{L} \propto (\nabla_y \mathcal{L}) (Ax)^T = 0" />—it is a dead
-                saddle point! Only one factor (<MathFormula tex="B" />) is zero-initialized.
+                Walk through all three LoRA invariants tested by <strong>Option C</strong>:
               </p>
+              <ul>
+                <li>
+                  <strong>Parameter count:</strong> <MathFormula tex="B" /> has <MathFormula tex="4096 \times 8 = 32{,}768" />{' '}
+                  weights and <MathFormula tex="A" /> has <MathFormula tex="8 \times 4096 = 32{,}768" /> weights,
+                  totaling <MathFormula tex="65{,}536" /> trainable weights (just 0.39% of 16.78M!).
+                </li>
+                <li>
+                  <strong>Why <MathFormula tex="B = 0, A \sim \mathcal{N}(0, \sigma^2)" />:</strong> At step 0,{' '}
+                  <MathFormula tex="\Delta W = BA = 0" />, preserving the pretrained checkpoint exactly. Initializing
+                  <em>both</em> <MathFormula tex="A = 0" /> and <MathFormula tex="B = 0" /> (Option D) fails completely
+                  because by the chain rule <MathFormula tex="\nabla_A \mathcal{L} \propto B^T(\nabla_y \mathcal{L})x^T = 0" />{' '}
+                  and <MathFormula tex="\nabla_B \mathcal{L} \propto (\nabla_y \mathcal{L})(Ax)^T = 0" />—a dead saddle!
+                </li>
+                <li>
+                  <strong>Zero-latency inference:</strong> Once trained, linearity lets us fold{' '}
+                  <MathFormula tex="W_{\text{merged}} = W_0 + \frac{\alpha}{r}BA" /> offline into a single matrix.
+                </li>
+              </ul>
             </>
           ),
         },

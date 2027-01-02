@@ -44,7 +44,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Classical Hoare Aliasing Failure vs. Disjoint Separating Conjunction (*)',
     badgeText: 'Heaplet Semantics · P * R',
     predictionQuestion:
-      'Command c executes `*x = 1; *y = 2`. Under classical Hoare logic `{true} *x=1; *y=2 { *x==1 && *y==2 }`, what breaks if `x == y`? And what does Separation Logic `{x |-> _ * y |-> _}` enforce?',
+      'Command c executes *x = 1; *y = 2. Under classical Hoare logic {true} *x=1; *y=2 { *x==1 && *y==2 }, what breaks if x == y? And what does Separation Logic {x |-> _ * y |-> _} enforce?',
     options: [
       { id: 'a', label: 'Classical logic ignores aliasing; x |-> _ * y |-> _ forces x != y so Frame Rule holds' },
       { id: 'b', label: 'Separating conjunction * allows x == y as long as both cells hold 1' },
@@ -60,10 +60,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Classical Trap: if x == y, *y := 2 silently clobbers *x!',
     ],
     stepSummaries: [
-      'Inspect `*x := 1; *y := 2` under global-heap Hoare logic vs. partial-heap Separation Logic. Predict why `*` prevents silent aliasing corruption.',
-      'In classical Hoare logic, `x` and `y` can alias the same address `0x10`. Writing `*y := 2` mutates `*x` through the back door, breaking non-interference.',
-      'In Separation Logic, `x ↦ 0 * y ↦ 0` splits the heap into disjoint heaplets `h1 = [0x10 → 0]` and `h2 = [0x20 → 0]`. Disjoint union (⊎) makes `x = y` unsatisfiable!',
-      'Because `{x ↦ _}` and Frame `R ≡ (y ↦ 0 * z ↦ 9)` occupy disjoint domains, `*x := 1` preserves `R` untouched—making the Reynolds/O’Hearn Frame Rule sound.',
+      'Inspect *x := 1; *y := 2 under global-heap Hoare logic vs. partial-heap Separation Logic. Predict why * prevents silent aliasing corruption.',
+      'In classical Hoare logic, x and y can alias the same address 0x10. Writing *y := 2 mutates *x through the back door, breaking non-interference.',
+      'In Separation Logic, x ↦ 0 * y ↦ 0 splits the heap into disjoint heaplets h1 = [0x10 → 0] and h2 = [0x20 → 0]. Disjoint union (⊎) makes x = y unsatisfiable!',
+      'Because {x ↦ _} and Frame R ≡ (y ↦ 0 * z ↦ 9) occupy disjoint domains, *x := 1 preserves R untouched—making the Reynolds/O’Hearn Frame Rule sound.',
     ],
     witnessDetail: 'Soundness: dom(h1) = {x} ⊥ dom(h2) = {y, z} ⇒ Frame R preserved without global alias analysis',
   },
@@ -73,7 +73,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Compositional Bi-Abduction: Inferring Missing Antiframe (M) & Frame (F)',
     badgeText: 'Bi-Abduction · A * M ⊢ B * F',
     predictionQuestion:
-      'Caller symbolic heap is A = (x ↦ 5 * z ↦ 9), and callee `touch(x, y)` requires precondition B = (x ↦ _ * y ↦ _). What Antiframe M and Frame F does Meta Infer solve for in A * M ⊢ B * F?',
+      'Caller symbolic heap is A = (x ↦ 5 * z ↦ 9), and callee touch(x, y) requires precondition B = (x ↦ _ * y ↦ _). What Antiframe M and Frame F does Meta Infer solve for in A * M ⊢ B * F?',
     options: [
       { id: 'a', label: 'Antiframe M = (z ↦ 9), Frame F = (y ↦ _)' },
       { id: 'b', label: 'Antiframe M = (y ↦ _), Frame F = (z ↦ 9)' },
@@ -89,10 +89,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       '  Match (x ↦ 5) ⊢ (x ↦ _) · Leftover F = (z ↦ 9) · Missing M = (y ↦ _)',
     ],
     stepSummaries: [
-      'Inspect Caller heap `A = x ↦ 5 * z ↦ 9` and Callee spec `B = x ↦ _ * y ↦ _`. Predict the missing Antiframe `M` and leftover Frame `F`.',
-      'Matching Phase: bi-abduction cancels matching spatial predicates `(x ↦ 5)` in A against `(x ↦ _)` in B.',
-      'Frame Inference (leftover in A): `(z ↦ 9)` is untouched by `touch(x, y)`, so it moves into Frame `F = (z ↦ 9)` and passes around the call.',
-      'Abduction Phase (missing from A): `(y ↦ _)` is required by B but absent from A, so Infer abducts Antiframe `M = (y ↦ _)` upward into the caller precondition!',
+      'Inspect Caller heap A = x ↦ 5 * z ↦ 9 and Callee spec B = x ↦ _ * y ↦ _. Predict the missing Antiframe M and leftover Frame F.',
+      'Matching Phase: bi-abduction cancels matching spatial predicates (x ↦ 5) in A against (x ↦ _) in B.',
+      'Frame Inference (leftover in A): (z ↦ 9) is untouched by touch(x, y), so it moves into Frame F = (z ↦ 9) and passes around the call.',
+      'Abduction Phase (missing from A): (y ↦ _) is required by B but absent from A, so Infer abducts Antiframe M = (y ↦ _) upward into the caller precondition!',
     ],
     witnessDetail: 'Bi-Abduction Result: A * (y ↦ _) ⊢ B * (z ↦ 9) → Caller automatically discovers requirement (y ↦ _)',
   },
@@ -102,7 +102,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Fractional Permissions π ∈ (0, 1]: Parallel Reads vs. Exclusive Writes',
     badgeText: 'Concurrency · Boyland Splitting',
     predictionQuestion:
-      'Thread T1 splits `x ↦(1.0) 42` into `x ↦(0.5) 42 * x ↦(0.5) 42` and forks T2 with half. T1 wants to read `*x` while T2 attempts `*x := 99`. What happens?',
+      'Thread T1 splits x ↦(1.0) 42 into x ↦(0.5) 42 * x ↦(0.5) 42 and forks T2 with half. T1 wants to read *x while T2 attempts *x := 99. What happens?',
     options: [
       { id: 'a', label: 'Allowed: any positive fraction π > 0 permits both reading and writing' },
       { id: 'b', label: 'T1 read succeeds (π=0.5 > 0), but T2 write FAILS (requires full π=1.0)' },
@@ -118,10 +118,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Join Rule:     Only after T1 joins T2 can 0.5 + 0.5 = 1.0 recombine for write',
     ],
     stepSummaries: [
-      'Start with exclusive ownership `x ↦[1.0] 42`. Split it into two 0.5 fractional shares for T1 and T2. Predict which operation is rejected.',
-      'Parallel Fork: CSL Disjoint Concurrency gives T1 `x ↦[0.5] 42` and T2 `x ↦[0.5] 42`. Because both shares are > 0, both threads may read `42` concurrently.',
-      'Race Attempt: T2 executes `*x := 99` concurrently with T1’s read. The write rule demands full permission `π = 1.0`—which T2 cannot assemble while T1 still holds `0.5`.',
-      'Proof Rejected! To mutate or `free(x)`, T2 must join T1 (or acquire a lock invariant) to recombine `0.5 + 0.5 = 1.0`, eliminating read-write races by construction.',
+      'Start with exclusive ownership x ↦[1.0] 42. Split it into two 0.5 fractional shares for T1 and T2. Predict which operation is rejected.',
+      'Parallel Fork: CSL Disjoint Concurrency gives T1 x ↦[0.5] 42 and T2 x ↦[0.5] 42. Because both shares are > 0, both threads may read 42 concurrently.',
+      'Race Attempt: T2 executes *x := 99 concurrently with T1’s read. The write rule demands full permission π = 1.0—which T2 cannot assemble while T1 still holds 0.5.',
+      'Proof Rejected! To mutate or free(x), T2 must join T1 (or acquire a lock invariant) to recombine 0.5 + 0.5 = 1.0, eliminating read-write races by construction.',
     ],
     witnessDetail: 'Invariant: Σ π_i ≤ 1.0 across all threads ⇒ Write (π=1.0) & concurrent Read (π>0) are mutually exclusive',
   },
@@ -131,7 +131,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Concurrent Separation Logic Lock Resource Invariant & Use-After-Free Block',
     badgeText: 'CSL / Iris · Ghost Ownership',
     predictionQuestion:
-      'Mutex `m` protects resource invariant `R ≡ (buf ↦ v)`. Thread T1 acquires `m`, calls `free(buf)`, releases `m` without re-establishing `R`, and later T2 dereferences `*buf`. What catches both bugs?',
+      'Mutex m protects resource invariant R ≡ (buf ↦ v). Thread T1 acquires m, calls free(buf), releases m without re-establishing R, and later T2 dereferences *buf. What catches both bugs?',
     options: [
       { id: 'a', label: 'unlock(m) FAILS (R missing after free), and T2 *buf FAILS (no buf ↦ _)' },
       { id: 'b', label: 'unlock(m) succeeds automatically; only runtime ASan catches *buf' },
@@ -147,10 +147,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'T1 Step 3:    unlock(m) FAILS: cannot produce R = (buf ↦ _) from emp!',
     ],
     stepSummaries: [
-      'Mutex `m` owns heaplet `R = (buf ↦ 7)` whenever unlocked. Trace T1 calling `lock(m); free(buf); unlock(m)` and predict where verification fails.',
-      'Acquire: `lock(m)` moves `buf ↦ 7` out of the shared mutex pool into T1’s private heaplet.',
-      'Deallocate: `free(buf)` permanently consumes the linear points-to token `buf ↦ 7`, leaving T1 with `emp` (empty heaplet).',
-      'Double Catch! `unlock(m)` fails because T1 no longer owns `buf ↦ _` to restore `R`; and any later `*buf` fails with missing ownership—preventing UAF and ABA reuse!',
+      'Mutex m owns heaplet R = (buf ↦ 7) whenever unlocked. Trace T1 calling lock(m); free(buf); unlock(m) and predict where verification fails.',
+      'Acquire: lock(m) moves buf ↦ 7 out of the shared mutex pool into T1’s private heaplet.',
+      'Deallocate: free(buf) permanently consumes the linear points-to token buf ↦ 7, leaving T1 with emp (empty heaplet).',
+      'Double Catch! unlock(m) fails because T1 no longer owns buf ↦ _ to restore R; and any later *buf fails with missing ownership—preventing UAF and ABA reuse!',
     ],
     witnessDetail: 'Iris / CSL Guard: free() consumes linear resource (buf ↦ _); unlock() requires R ≡ (buf ↦ _)',
   },

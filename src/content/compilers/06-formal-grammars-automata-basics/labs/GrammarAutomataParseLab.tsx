@@ -714,9 +714,9 @@ function AutomataPaneSvg({
                 markerEnd={marker}
               />
               <rect
-                x={src.x - 16}
+                x={src.x - 20}
                 y={src.y - 62}
-                width="32"
+                width="40"
                 height="15"
                 rx="4"
                 fill="var(--bg-elevated)"
@@ -752,9 +752,9 @@ function AutomataPaneSvg({
                 markerEnd={marker}
               />
               <rect
-                x={midX - 11}
+                x={midX - 14}
                 y={labelY - 8}
-                width="22"
+                width="28"
                 height="15"
                 rx="4"
                 fill="var(--bg-elevated)"
@@ -1107,19 +1107,19 @@ export function GrammarAutomataParseLab() {
                     className="mono"
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: '1fr 1fr',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                       gap: '0.25rem 0.6rem',
                       fontSize: '0.75rem',
                     }}
                   >
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       {(snap.firstSets ?? []).map((f) => (
                         <div key={f.nt} className="gapl-anim">
                           <strong>{f.nt}:</strong> {f.set}
                         </div>
                       ))}
                     </div>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       {(snap.followSets ?? []).map((f) => (
                         <div key={f.nt} className="gapl-anim">
                           <strong>{f.nt}:</strong> {f.set}

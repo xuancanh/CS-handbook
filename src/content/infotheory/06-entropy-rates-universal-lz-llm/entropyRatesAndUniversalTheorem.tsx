@@ -83,7 +83,7 @@ function MarkovVsIidSvg() {
 
       <rect x="432" y="148" width="358" height="38" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
       <text x="444" y="164" fontSize="8.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        JSON Telemetry: {"{\"svc\":\"auth\",\"ok\":true}"}
+        JSON Telemetry: &#123;&quot;svc&quot;:&quot;auth&quot;,&quot;ok&quot;:true&#125;
       </text>
       <text x="444" y="179" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Marginal byte H(X₁) ≈ 4.7 b/B vs. conditional H(𝒳) &lt; 1.0 b/B!
@@ -263,9 +263,10 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
                       Consider a binary health-check flag that flips state only{' '}
                       <MathFormula tex="10\%" /> of the time (<MathFormula tex="P(0\to 1) = P(1\to 0) = 0.10" />). Over
                       a long window, zeros and ones each appear <MathFormula tex="50\%" /> of the time, so any
-                      single-symbol i.i.d. coder assigns <MathFormula tex="1\text{ bit}" /> per flag (<MathFormula tex="H(X_1) = 1.000" />).
-                      Yet once you know <MathFormula tex="X_{t-1}" />, the next flag only surprises you{' '}
-                      <MathFormula tex="H_2(0.10) = 0.469\text{ bits}" />!
+                      single-symbol i.i.d. (independent, identically distributed) coder assigns <MathFormula tex="1\text{ bit}" />{' '}
+                      per flag (<MathFormula tex="H(X_1) = 1.000" />). Once you know <MathFormula tex="X_{t-1}" />, the
+                      next flag only surprises you <MathFormula tex="H_2(0.10) = 0.469\text{ bits}" />, where{' '}
+                      <MathFormula tex="H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)" /> is binary entropy!
                     </p>
                   </div>
                 </Fragment>
@@ -289,16 +290,36 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Could we fix i.i.d. Huffman simply by grouping <MathFormula tex="k" /> bytes into one giant super-symbol
-                (say <MathFormula tex="k = 8" />)? Not in general! A <MathFormula tex="k" />-byte alphabet has{' '}
-                <MathFormula tex="256^8 = 1.84 \times 10^{19}" /> symbols—impossible to estimate or store in a Huffman
-                tree. That combinatorial explosion is exactly why we need both formal <strong>entropy rates</strong> and{' '}
-                <strong>universal adaptive compressors</strong>!
+                Every real-world stream—English prose, source code, sensor flags, or JSON logs—carries strong
+                memory from one symbol to the next. Recall that Shannon entropy{' '}
+                <MathFormula tex="H(X) = -\sum_x P(x)\log_2 P(x)" /> measures the average surprise of a single draw,
+                and the chain rule splits a block&apos;s joint uncertainty into sequential conditional steps:{' '}
+                <MathFormula tex="H(X_1, \dots, X_n) = \sum_{k=1}^n H(X_k \mid X_1^{k-1})" />. Because a memoryless
+                (i.i.d.) Huffman or ANS coder only inspects single-symbol counts, it is blind to the past and pays{' '}
+                <MathFormula tex="H(X_1)" /> bits per symbol even when the next byte is nearly deterministic.
+              </p>
+              <p>
+                Walk through Panel A above: our sticky 2-state health-check chain spends half its life in state{' '}
+                <code>0</code> and half in state <code>1</code>, so the average run lasts ten bits and marginal counts
+                look completely balanced. In Panel B, the red bar shows i.i.d. Huffman/ANS stuck at{' '}
+                <MathFormula tex="1.000\text{ bit/symbol}" /> (zero compression!), whereas conditioning on just one
+                previous bit drops the true entropy rate to <MathFormula tex="H_2(0.10) = 0.469\text{ bits/symbol}" />—a{' '}
+                <MathFormula tex="2.13\times" /> reduction in bandwidth. On structured JSON telemetry, that gap between
+                marginal byte entropy (~4.7 b/B) and conditional entropy (&lt;1.0 b/B) is even wider.
+              </p>
+              <p>
+                You might wonder why we cannot simply group <MathFormula tex="k" /> consecutive bytes into one giant
+                super-symbol and run Huffman on <MathFormula tex="k" />-byte blocks. For even <MathFormula tex="k = 8" />,
+                the alphabet explodes to <MathFormula tex="256^8 \approx 1.84 \times 10^{19}" /> symbols—far too large
+                to estimate or store. That combinatorial wall motivates defining the formal <strong>Entropy Rate</strong>{' '}
+                <MathFormula tex="H(\mathcal{X})" /> next, and then building adaptive universal compressors that learn
+                correlations without explicit <MathFormula tex="k" />-byte tables.
               </p>
               <Callout kind="invariant" title="Conditioning Always Reduces Entropy">
-                By Chapter 2’s chain rule, <MathFormula tex="H(X_n \mid X_1^{n-1}) \le H(X_n)" /> with equality if and
-                only if <MathFormula tex="X_n" /> is independent of the past. Every predictable structural dependency in
-                text, code, or telemetry widens the gap <MathFormula tex="H(X_1) - H(\mathcal{X}) &gt; 0" />.
+                By the chain rule and non-negativity of mutual information,{' '}
+                <MathFormula tex="H(X_n \mid X_1^{n-1}) \le H(X_n)" /> with equality if and only if{' '}
+                <MathFormula tex="X_n" /> is independent of the past. Every predictable structural dependency widens
+                the gap <MathFormula tex="H(X_1) - H(\mathcal{X}) &gt; 0" />.
               </Callout>
             </>
           ),
@@ -343,7 +364,7 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
                 {
                   label: 'Closed Form for a 1st-Order Stationary Markov Chain',
                   tex: 'H(\\mathcal{X}) = H(X_2 \\mid X_1) = -\\sum_{i} \\pi_i \\sum_{j} P_{ij} \\log_2 P_{ij}',
-                  note: 'By the Markov property, Xₙ depends only on X_{n-1}. With stationary distribution π = πP, all conditional terms for n ≥ 2 collapse to H(X₂ | X₁).',
+                  note: 'By the Markov property, Xₙ depends only on X_{n-1}. With stationary distribution π = πP (also written μ in some texts), all conditional terms for n ≥ 2 collapse to H(X₂ | X₁).',
                 },
                 {
                   label: 'Worked Asymmetric Example: P = [[0.8, 0.2], [0.4, 0.6]]',
@@ -356,11 +377,29 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why stationarity matters for Cesàro equivalence: if a non-stationary process emits fresh random
-                bits only on exponentially sparse indices <MathFormula tex="n = 2^k" />,{' '}
-                <MathFormula tex="\frac{1}{n}H(X_1^n) \to 0" /> even though <MathFormula tex="H(X_n \mid X_1^{n-1})" />{' '}
-                oscillates between <MathFormula tex="0" /> and <MathFormula tex="1" />! Stationarity guarantees time-translation
-                invariance, making <MathFormula tex="H(\mathcal{X})" /> well-defined.
+                To measure the true compressibility ceiling of a correlated stream, we need a single asymptotic number:
+                the <strong>Entropy Rate</strong> <MathFormula tex="H(\mathcal{X})" />. Step 1 sets up two natural
+                candidates—the average block entropy per symbol <MathFormula tex="\frac{1}{n}H(X_1^n)" />, and the
+                incremental surprise of the next symbol given the full past <MathFormula tex="H(X_n \mid X_1^{n-1})" />.
+                For arbitrary non-stationary streams those two limits can disagree, so stationarity (shift invariance
+                of joint probabilities) is the key assumption that locks them together.
+              </p>
+              <p>
+                Follow Steps 2 and 3 carefully: because conditioning can only reduce uncertainty, dropping the oldest
+                symbol <MathFormula tex="X_1" /> never lowers entropy, and stationarity shifts the indices down by one.
+                Thus <MathFormula tex="H(X_n \mid X_1^{n-1})" /> is monotonically non-increasing and bounded below by
+                zero, guaranteeing a limit <MathFormula tex="H'(\mathcal{X})" />. By the chain rule, block entropy per
+                symbol is simply the running average of those conditional terms, so the Cesàro mean theorem forces both
+                limits to match identically.
+              </p>
+              <p>
+                Steps 4 and 5 show why this collapses cleanly for a 1st-order Markov chain: solving{' '}
+                <MathFormula tex="\pi = \pi P" /> (checking <MathFormula tex="0.8\cdot\tfrac{2}{3} + 0.4\cdot\tfrac{1}{3} = \tfrac{2}{3}" />)
+                weights each state&apos;s row entropy, giving <MathFormula tex="0.805\text{ b/sym}" /> versus marginal{' '}
+                <MathFormula tex="0.918\text{ b/sym}" />. Note what breaks if stationarity fails: a process that emits
+                a fresh random bit only at indices <MathFormula tex="n = 2^k" /> has block average{' '}
+                <MathFormula tex="\frac{1}{n}H(X_1^n) \to 0" />, while <MathFormula tex="H(X_n \mid X_1^{n-1})" />{' '}
+                oscillates forever between 0 and 1. Next, we extend typical sets from i.i.d. coins to ergodic streams.
               </p>
             </>
           ),
@@ -407,8 +446,10 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
                       2. Typical Set Volume &amp; Compression Converse
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Just like Chapter 1’s i.i.d. AEP, nearly 100% of probability mass lives inside an ergodic typical
-                      set <MathFormula tex="A_\epsilon^{(n)}" /> of cardinality <MathFormula tex="\approx 2^{n H(\mathcal{X})}" />{' '}
+                      The classic i.i.d. AEP states that for independent draws, nearly all probability mass sits in
+                      strings with empirical surprisal near <MathFormula tex="H(X_1)" />. For ergodic streams, nearly
+                      100% of probability mass shrinks inside an ergodic typical set{' '}
+                      <MathFormula tex="A_\epsilon^{(n)}" /> of cardinality <MathFormula tex="\approx 2^{n H(\mathcal{X})}" />{' '}
                       (each typical sequence carrying probability <MathFormula tex="\approx 2^{-n H(\mathcal{X})}" />).
                       Enumerating <MathFormula tex="A_\epsilon^{(n)}" /> needs <MathFormula tex="H(\mathcal{X})" />{' '}
                       bits/symbol—and no lossless code can beat <MathFormula tex="H(\mathcal{X})" />!
@@ -421,13 +462,29 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Why is <strong>ergodicity</strong> required? Suppose a coin-flipper picks Coin A (always outputs{' '}
-                <code>0</code>) with probability <MathFormula tex="0.5" /> or Coin B (fair <MathFormula tex="50/50" />){' '}
-                with probability <MathFormula tex="0.5" /> at time <MathFormula tex="t=0" />, then sticks with that coin
-                forever. That mixture is stationary, <em>not</em> ergodic: half of realizations see sample entropy{' '}
-                <MathFormula tex="0" /> and half see <MathFormula tex="1" />, so{' '}
-                <MathFormula tex="-\frac{1}{n}\log_2 P(X_1^n)" /> converges to a random variable rather than a single
-                constant <MathFormula tex="H(\mathcal{X})" />!
+                The Asymptotic Equipartition Property (AEP) is the geometric engine behind lossless compression: for
+                independent coin flips, the law of large numbers forces the empirical log-probability{' '}
+                <MathFormula tex="-\frac{1}{n}\log_2 P(X_1^n)" /> to concentrate around <MathFormula tex="H(X_1)" />.
+                The <strong>Shannon–McMillan–Breiman (SMB) Theorem</strong> lifts that exact result from i.i.d. draws
+                to correlated stationary ergodic streams—replacing <MathFormula tex="H(X_1)" /> with the true entropy
+                rate <MathFormula tex="H(\mathcal{X})" />.
+              </p>
+              <p>
+                Look at the three regions in the diagram from left to right. Out of all <MathFormula tex="|\mathcal{X}|^n" />{' '}
+                possible strings, matching marginal frequencies alone narrows you to roughly{' '}
+                <MathFormula tex="2^{n H(X_1)}" /> sequences—where a memoryless Huffman or ANS coder lives, still
+                wasting bits on scrambled strings like <code>010101...</code>. Enforcing temporal transitions squeezes
+                almost all real probability mass into the much smaller green region of size{' '}
+                <MathFormula tex="\approx 2^{n H(\mathcal{X})}" />, cutting the exponent whenever consecutive symbols
+                are dependent.
+              </p>
+              <p>
+                Why must the source be <strong>ergodic</strong> in addition to stationary? Picture flipping a single
+                selector coin at <MathFormula tex="t = 0" />: heads chooses an all-zeros generator forever, while tails
+                chooses a fair 50/50 coin forever. That mixture is stationary, yet <em>non-ergodic</em> because no
+                single trajectory explores both regimes—half of outputs have empirical rate 0 and half have rate 1, so{' '}
+                <MathFormula tex="-\frac{1}{n}\log_2 P(X_1^n)" /> converges to a random variable instead of the single
+                constant <MathFormula tex="H(\mathcal{X})" />. Let&apos;s test this intuition with a quick diagnostic.
               </p>
             </>
           ),
@@ -488,11 +545,21 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly a simple 1-bit XOR differential filter (<MathFormula tex="D_t = X_t \oplus X_{t-1}" />)
-                exposes that <MathFormula tex="0.500\text{ bits/bit}" /> floor for this chain: <MathFormula tex="D_t" />{' '}
-                is i.i.d. Bernoulli(<MathFormula tex="0.11" />), which ANS immediately compresses to{' '}
-                <MathFormula tex="0.500\text{ bits/bit}" />! Real-world data has unknown variable-order dependencies,
-                which takes us directly to Universal Source Coding in Section 5.1.2.
+                The key takeaway is separating <em>how often</em> each symbol occurs from <em>how predictable</em> the
+                next symbol is given the previous one. Because the symmetric Markov chain transitions symmetrically
+                between <code>0</code> and <code>1</code>, its marginal counts stay dead even at 50/50, leaving
+                memoryless i.i.d. ANS trapped at <MathFormula tex="1.000\text{ bit/symbol}" />. Conditioning on the
+                prior bit immediately lowers the entropy rate to <MathFormula tex="H_2(0.11) \approx 0.500\text{ bits/bit}" />,
+                shrinking the typical set over 1,000 bits from <MathFormula tex="2^{1000}" /> down to roughly{' '}
+                <MathFormula tex="2^{500}" /> trajectories.
+              </p>
+              <p>
+                For this specific 1st-order chain, a trivial 1-bit XOR differential filter (
+                <MathFormula tex="D_t = X_t \oplus X_{t-1}" />) turns the sticky stream into i.i.d. Bernoulli(
+                <MathFormula tex="0.11" />) innovations that ANS compresses right down to{' '}
+                <MathFormula tex="0.500\text{ bits/bit}" />. Real streams, however, hide unknown higher-order patterns—so
+                Section 5.1.2 shows how universal coding achieves <MathFormula tex="H(\mathcal{X})" /> without knowing
+                the Markov order or transition matrix ahead of time.
               </p>
             </>
           ),
@@ -530,10 +597,12 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Why Static Parametric Coding Breaks</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Chapter 4’s Huffman and ANS assume you already know <MathFormula tex="P" /> (or pay a second pass
-                      plus a table header). Worse, if you try to hardcode an order-<MathFormula tex="k" /> Markov table
-                      for bytes (<MathFormula tex="|\Sigma| = 256" />), even <MathFormula tex="k = 4" /> needs{' '}
-                      <MathFormula tex="256^4 \approx 4.3 \times 10^9" /> context buckets!
+                      Static Huffman and ANS assume you already know the source distribution <MathFormula tex="P" /> (or
+                      pay a second pass plus a table header). Using the wrong fixed model <MathFormula tex="Q" /> incurs
+                      an extra <MathFormula tex="D_{\mathrm{KL}}(P \parallel Q) = \sum P(x)\log_2\frac{P(x)}{Q(x)}" />{' '}
+                      bits/symbol penalty—and an explicit order-<MathFormula tex="k" /> byte table (
+                      <MathFormula tex="|\Sigma| = 256" />) explodes to <MathFormula tex="256^4 \approx 4.3 \times 10^9" />{' '}
+                      buckets at just <MathFormula tex="k = 4" />!
                     </p>
                   </div>
                 </Fragment>
@@ -556,11 +625,29 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle conceptual leap: <strong>universal</strong> does <em>not</em> mean compressing every
-                possible string (by pigeonhole principle, no lossless bijection can shrink all <MathFormula tex="2^n" />{' '}
-                strings!). It means that for <em>any</em> stationary ergodic stochastic generator <MathFormula tex="P" />,
-                the single fixed compressor automatically learns <MathFormula tex="P" />’s hidden patterns fast enough
-                that its learning cost per symbol goes to zero as <MathFormula tex="n \to \infty" />.
+                In an ideal world, we would measure the exact distribution <MathFormula tex="P" /> of every file once
+                and plug it into a static entropy coder like Huffman or Asymmetric Numeral Systems (ANS). Panel A shows
+                two reasons that breaks in practice: shipping an explicit order-<MathFormula tex="k" /> transition
+                table blows up exponentially as <MathFormula tex="|\Sigma|^k" />, and reusing a stale model{' '}
+                <MathFormula tex="Q" /> on shifted data (say English prose followed by minified JSON) forces you to pay
+                the KL divergence mismatch penalty <MathFormula tex="D_{\mathrm{KL}}(P \parallel Q)" /> extra bits on
+                every single symbol.
+              </p>
+              <p>
+                Panel B introduces the remarkably ambitious alternative: <strong>Universal Source Coding</strong>. A
+                single fixed encoder–decoder pair <MathFormula tex="E_n" /> receives <em>zero</em> advance knowledge
+                of <MathFormula tex="P" /> and updates its dictionary or context tree strictly online from the prefix
+                already seen. Because the decoder observes that exact same prefix during decompression, it replays
+                identical state updates with no side-channel probability tables required.
+              </p>
+              <p>
+                Be careful about one common misconception: universal does <em>not</em> mean shrinking every individual
+                bitstring. By the pigeonhole principle, no lossless bijection can compress all{' '}
+                <MathFormula tex="2^n" /> strings of length <MathFormula tex="n" />—some incompressible random strings
+                must expand slightly. Universality means that for <em>every</em> stationary ergodic generator{' '}
+                <MathFormula tex="P" />, the algorithm&apos;s learning overhead per symbol vanishes as{' '}
+                <MathFormula tex="n \to \infty" />, driving average rate down to <MathFormula tex="H(\mathcal{X})" />.
+                Next, we prove that Ziv–Lempel (LZ78) achieves this exact guarantee.
               </p>
             </>
           ),
@@ -613,11 +700,33 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Wait: look carefully at the residual error term in Step 3:{' '}
-                <MathFormula tex="O\!\left(\frac{\log_2 \log_2 n}{\log_2 n}\right)" /> or{' '}
-                <MathFormula tex="O(1/\log n)" />! That proves universality as <MathFormula tex="n \to \infty" />,{' '}
-                <em>and</em> immediately foreshadows Stage 4’s biggest engineering pitfall: <MathFormula tex="1/\log n" />{' '}
-                decays excruciatingly slowly on short packets!
+                The proof of the <strong>Ziv–Lempel Universality Theorem</strong> is surprisingly clean because it
+                never builds probability histograms at all—it relies purely on combinatorics. Step 1 observes that if
+                LZ78 parses a string of length <MathFormula tex="n" /> into <MathFormula tex="c(n)" /> strictly{' '}
+                <em>distinct</em> phrases, it quickly runs out of short strings (there are only{' '}
+                <MathFormula tex="2^\ell" /> binary strings of length <MathFormula tex="\ell" />). Packing the shortest
+                possible distinct phrases to reach total length <MathFormula tex="n" /> forces average phrase length to
+                grow like <MathFormula tex="\log_2 n" />, capping the phrase count at{' '}
+                <MathFormula tex="c(n) = O(n / \log_2 n)" />.
+              </p>
+              <p>
+                Step 2 translates phrase count directly into compressed bit length: each phrase emits a parent index in{' '}
+                <MathFormula tex="1..c(n)" /> plus one raw innovation bit, totaling roughly{' '}
+                <MathFormula tex="c(n)\log_2 c(n) + O(c(n))" /> bits. When we divide by <MathFormula tex="n" />, that
+                extra <MathFormula tex="O(c(n))" /> innovation overhead decays as <MathFormula tex="O(1/\log_2 n) \to 0" />.
+                Step 3 then applies <strong>Ziv&apos;s Inequality</strong>: grouping the distinct phrases by length and
+                preceding <MathFormula tex="k" />-symbol context guarantees their probabilities under any order-
+                <MathFormula tex="k" /> Markov model <MathFormula tex="Q_k" /> sum to at most 1 per bucket, squeezing{' '}
+                <MathFormula tex="c(n)\log_2 c(n)" /> underneath the true Markov surprisal{' '}
+                <MathFormula tex="-\log_2 Q_k(x_1^n)" /> up to a sublinear remainder.
+              </p>
+              <p>
+                Step 4 takes the double limit: first <MathFormula tex="n \to \infty" /> (where ergodic averaging turns
+                surprisal per symbol into <MathFormula tex="H(X_{k+1} \mid X_1^k)" />), then{' '}
+                <MathFormula tex="k \to \infty" /> (which converges to <MathFormula tex="H(\mathcal{X})" />). Hold onto
+                one practical warning buried in that remainder term: <MathFormula tex="O(1/\log n)" /> vanishes
+                excruciatingly slowly on short packets—a trade-off we will confront head-on in Topic 5.2! First, let&apos;s
+                hand-trace LZ78 on a tiny 15-bit sequence.
               </p>
             </>
           ),
@@ -706,14 +815,25 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
                   },
                 },
                 {
-                  label: 'Phrases 6 & 7: "000", "011"',
+                  label: 'Phrase 6: "000"',
                   summary:
-                    'Match "00" (idx 2) + "0" → phrase 6 ("000"); then match "01" (idx 3) + "1" → phrase 7 ("011"), leaving final trailing "0" (matched to idx 1).',
+                    'Match "00" (idx 2), next bit "0" is unseen. Emit (2, "0") and insert phrase 6 = "000".',
+                  status: 'ok',
+                  state: {
+                    'Dict Size c': '6  {..., 6: "000"}',
+                    'Input Consumed': '00001111 [000] 0110',
+                    'Output Token': '(idx=2, bit="0") · ⌈log₂6⌉+1 = 4 bits',
+                  },
+                },
+                {
+                  label: 'Phrase 7: "011" + trailing "0"',
+                  summary:
+                    'Match "01" (idx 3) + "1" → phrase 7 ("011"). Final single bit "0" matches existing phrase 1 (no new innovation bit needed).',
                   status: 'ok',
                   state: {
                     'Final Dict c(15)': '7 phrases {1:"0", 2:"00", 3:"01", 4:"1", 5:"11", 6:"000", 7:"011"}',
-                    'Total Phrases': 'c = 7 (+ EOF "0"), average length grows from 1 → 3 bits',
-                    'Why It Scales': 'At n = 10⁶, average phrase length ≈ log₂ n ≈ 18 bits!',
+                    'Input Consumed': '00001111000 [011] [0]',
+                    'Output Token': '(idx=3, bit="1") · 4 bits + EOF idx=1 · 3 bits',
                   },
                 },
               ]}
@@ -722,11 +842,27 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that on a tiny <MathFormula tex="n = 15" /> string, LZ78 actually expands the output slightly
-                (<MathFormula tex="1 + 2 + 3 + 3 + 4 + 4 + 4 = 21\text{ bits}" /> vs. <MathFormula tex="15\text{ bits}" />)
-                because the dictionary starts empty! Only once <MathFormula tex="n" /> grows large enough for{' '}
-                <MathFormula tex="\log_2 c(n)" /> to amortize across long repeated phrases does LZ78 beat raw size and
-                converge toward <MathFormula tex="H(\mathcal{X})" />.
+                Step through the trace from Phrase 1 to Phrase 7 and notice how both encoder and decoder maintain the
+                exact same numbered trie without transmitting a single dictionary header. At each step, the encoder
+                walks down from root <code>ε</code> (index <code>0</code>) as far as the remaining input matches an
+                existing phrase, reads one fresh innovation bit, emits the pair <code>(parent_index, next_bit)</code>,
+                and appends the newly formed string as the next integer entry in the dictionary.
+              </p>
+              <p>
+                Add up the exact bit cost for this tiny <MathFormula tex="n = 15" /> string: Phrases 1 through 7 cost{' '}
+                <MathFormula tex="1 + 2 + 3 + 3 + 4 + 4 + 4 = 21\text{ bits}" /> for the first 14 input bits, and the
+                trailing <code>0</code> (index 1 out of <code>0..7</code>) adds <MathFormula tex="3\text{ bits}" />—24
+                bits total, which actually <em>expands</em> the 15-bit input! Notice that when emitting Phrase{' '}
+                <MathFormula tex="i" />, only indices <MathFormula tex="0..i-1" /> exist so far, so the pointer takes{' '}
+                <MathFormula tex="\lceil \log_2 i \rceil" /> bits.
+              </p>
+              <p>
+                Why doesn&apos;t that short-string expansion contradict the Universality Theorem? Because the trie starts
+                cold! Already within 15 bits, phrase length climbed from 1 bit (<code>&quot;0&quot;</code>) to 3 bits (
+                <code>&quot;000&quot;</code>, <code>&quot;011&quot;</code>). Over a megabyte stream, average phrase
+                length grows past 18 bits—easily amortizing pointer and innovation overhead down toward{' '}
+                <MathFormula tex="H(\mathcal{X})" />. Next, check your grasp of why distinct-phrase parsing implies
+                universality.
               </p>
             </>
           ),
@@ -773,9 +909,17 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that Ziv–Lempel universality holds for <strong>both</strong> LZ78 and LZ77 (sliding-window
-                matching)—and in Topic 4.2 we will compare their concrete data structures, hardware speeds, finite-window
-                pitfalls, and modern neural/LLM descendants!
+                Option D captures the exact two-step engine behind the theorem: strict uniqueness forces phrase count to
+                grow sublinearly (<MathFormula tex="c(n) \le O(n/\log n)" />), and Ziv&apos;s inequality pins{' '}
+                <MathFormula tex="c(n)\log_2 c(n)" /> beneath the negative log-likelihood of <em>every</em> fixed-order
+                Markov model <MathFormula tex="Q_k" /> simultaneously—without ever building a giant{' '}
+                <MathFormula tex="256^5" /> transition table or running a second pass.
+              </p>
+              <p>
+                Crucially, Ziv–Lempel universality holds for <strong>both</strong> LZ78 (explicit trie) and LZ77
+                (sliding-window matching). In Topic 5.2 (Section 5.2.1), we turn from asymptotic proofs to concrete
+                systems engineering—comparing LZ77, LZW, BWT+MTF, PPM, and CTW, along with their CPU cache, RAM, and
+                short-block cliffs.
               </p>
             </>
           ),

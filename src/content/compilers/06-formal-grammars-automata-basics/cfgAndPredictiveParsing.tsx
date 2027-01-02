@@ -9,6 +9,119 @@ import {
 } from '@/primitives';
 import { GrammarAutomataParseLab } from './labs/GrammarAutomataParseLab';
 
+function ArithmeticAmbiguitySvg() {
+  return (
+    <svg
+      viewBox="0 0 820 226"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Two conflicting parse trees for 1 + 2 * 3 showing why naive flat grammar rules give 9 whereas precedence-stratified rules give 7"
+    >
+      {/* Left: Naive flat rule giving (1 + 2) * 3 = 9 */}
+      <rect x="12" y="10" width="390" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.7" />
+      <text x="26" y="31" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+        Tree 1 (Naive E → E+E | E*E): (1 + 2) * 3 = 9
+      </text>
+
+      <line x1="207" y1="80" x2="152" y2="104" stroke="var(--danger)" strokeWidth="1.6" />
+      <line x1="207" y1="80" x2="262" y2="104" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="152" y1="128" x2="114" y2="152" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="152" y1="128" x2="190" y2="152" stroke="var(--border-strong)" strokeWidth="1.5" />
+
+      {[
+        { lbl: '*', x: 207, y: 68, tone: 'danger' },
+        { lbl: '+', x: 152, y: 116, tone: 'warn' },
+        { lbl: '3', x: 262, y: 116, tone: 'plain' },
+        { lbl: '1', x: 114, y: 164, tone: 'plain' },
+        { lbl: '2', x: 190, y: 164, tone: 'plain' },
+      ].map((n, i) => (
+        <g key={`left-${i}`}>
+          <rect
+            x={n.x - 20}
+            y={n.y - 12}
+            width="40"
+            height="24"
+            rx="6"
+            fill={
+              n.tone === 'danger'
+                ? 'var(--danger-soft)'
+                : n.tone === 'warn'
+                ? 'var(--warn-soft)'
+                : 'var(--bg-subtle)'
+            }
+            stroke={
+              n.tone === 'danger'
+                ? 'var(--danger)'
+                : n.tone === 'warn'
+                ? 'var(--warn)'
+                : 'var(--border-strong)'
+            }
+            strokeWidth="1.5"
+          />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.lbl}
+          </text>
+        </g>
+      ))}
+
+      <text x="207" y="199" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Wrong precedence: + sits deeper, forcing (1 + 2) first
+      </text>
+
+      {/* Right: Stratified rule giving 1 + (2 * 3) = 7 */}
+      <rect x="418" y="10" width="390" height="206" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="432" y="31" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        Tree 2 (Stratified E/T/F): 1 + (2 * 3) = 7
+      </text>
+
+      <line x1="613" y1="80" x2="558" y2="104" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="613" y1="80" x2="668" y2="104" stroke="var(--ok)" strokeWidth="1.6" />
+      <line x1="668" y1="128" x2="630" y2="152" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="668" y1="128" x2="706" y2="152" stroke="var(--border-strong)" strokeWidth="1.5" />
+
+      {[
+        { lbl: '+', x: 613, y: 68, tone: 'ok' },
+        { lbl: '1', x: 558, y: 116, tone: 'plain' },
+        { lbl: '*', x: 668, y: 116, tone: 'accent' },
+        { lbl: '2', x: 630, y: 164, tone: 'plain' },
+        { lbl: '3', x: 706, y: 164, tone: 'plain' },
+      ].map((n, i) => (
+        <g key={`right-${i}`}>
+          <rect
+            x={n.x - 20}
+            y={n.y - 12}
+            width="40"
+            height="24"
+            rx="6"
+            fill={
+              n.tone === 'ok'
+                ? 'var(--ok-soft)'
+                : n.tone === 'accent'
+                ? 'var(--accent-soft)'
+                : 'var(--bg-subtle)'
+            }
+            stroke={
+              n.tone === 'ok'
+                ? 'var(--ok)'
+                : n.tone === 'accent'
+                ? 'var(--accent)'
+                : 'var(--border-strong)'
+            }
+            strokeWidth="1.5"
+          />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.lbl}
+          </text>
+        </g>
+      ))}
+
+      <text x="613" y="199" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Correct precedence: * sits deeper, binding 2 * 3 first
+      </text>
+    </svg>
+  );
+}
+
 function DerivationVsParseTreeSvg() {
   return (
     <svg
@@ -190,7 +303,7 @@ export const cfgAndPredictiveParsingTopic: Topic = {
   number: '1.2',
   title: 'Context-Free Grammars, Ambiguity & Top-Down Predictive Parsing',
   summary:
-    'Formalize Context-Free Grammars (CFGs) and Backus–Naur Form (BNF), resolve operator precedence and dangling-else ambiguity, eliminate left recursion and common prefixes, compute FIRST/FOLLOW sets for LL(1) predictive tables vs. Recursive Descent, and apply linear-time RE2/Rust regex engines to defeat ReDoS in production systems.',
+    'Motivate tree syntax via concrete arithmetic ambiguity (1 + 2 * 3), formalize Context-Free Grammars (CFGs) and Backus–Naur Form (BNF), resolve operator precedence and dangling-else ambiguity, eliminate left recursion and common prefixes, compute FIRST/FOLLOW sets for LL(1) predictive tables vs. Recursive Descent, and apply linear-time RE2/Rust regex engines to defeat ReDoS in production systems.',
   status: 'ready',
   sections: [
     {
@@ -199,7 +312,7 @@ export const cfgAndPredictiveParsingTopic: Topic = {
       title: 'Context-Free Grammars, BNF, Derivations & Ambiguity',
       depth: 'mechanism',
       summary:
-        'Define Context-Free Grammars (CFGs) and Backus–Naur Form (BNF), connect leftmost and rightmost derivations to parse trees, eliminate grammar ambiguity (dangling-else and arithmetic precedence), and apply left-recursion elimination and left-factoring.',
+        'Start from a concrete arithmetic grouping problem (1 + 2 * 3 yielding 9 vs. 7), formalize Context-Free Grammars (CFGs) and Backus–Naur Form (BNF), connect leftmost and rightmost derivations to parse trees, eliminate grammar ambiguity (dangling-else and operator precedence), and apply left-recursion elimination and left-factoring.',
       prerequisites: ['1.1.1', '1.1.2'],
       terms: [
         'Context-Free Grammar (CFG)',
@@ -209,6 +322,79 @@ export const cfgAndPredictiveParsingTopic: Topic = {
         'Left-Recursion Elimination',
       ],
       slides: [
+        {
+          id: 'cfg-tree-motivation-ambiguity',
+          title: 'Why Grammars Need Structure: Two Trees for 1 + 2 * 3',
+          subtitle:
+            'Concrete motivation before formal CFG notation: why tree shape determines whether 1 + 2 * 3 evaluates to 9 or 7',
+          tag: 'Concept · Tree Motivation',
+          fragments: 2,
+          takeaway:
+            'The same flat token stream [1, +, 2, *, 3] can produce 9 or 7 depending on tree grouping; Context-Free Grammars assign distinct nonterminals to enforce unambiguous precedence.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <ArithmeticAmbiguitySvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border, var(--danger))' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      1. Why Flat Strings Aren&apos;t Enough
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      The Lexer emits one flat list: <code>[INT(1), PLUS, INT(2), STAR, INT(3)]</code>.
+                      If your grammar writes a naive flat rule <code>E → E + E | E * E | num</code>,
+                      both trees above are legal—causing <code>(1 + 2) * 3 = 9</code> in Tree 1 and{' '}
+                      <code>1 + (2 * 3) = 7</code> in Tree 2!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Bridge to Formal CFGs: G = (V, Σ, R, S)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      To guarantee <code>7</code> every time, we separate addition (<code>Expr</code>)
+                      from multiplication (<code>Term</code>) and atoms (<code>Factor</code>). Giving
+                      each level its own named group and rewrite rules is exact what a{' '}
+                      <strong>Context-Free Grammar</strong> formalizes next!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before introducing the formal 4-tuple <code>G = (V, Σ, R, S)</code> on the next
+                slide, look closely at <code>ArithmeticAmbiguitySvg</code>. Both Tree 1 and Tree 2
+                read the exact same five tokens left-to-right: <code>1 + 2 * 3</code>. Yet
+                evaluating Tree 1 bottom-up computes <code>1 + 2 = 3</code> first and then{' '}
+                <code>3 * 3 = 9</code>, while Tree 2 computes <code>2 * 3 = 6</code> first and
+                then <code>1 + 6 = 7</code>!
+              </p>
+              <p>
+                Why did Tree 1 go wrong? Because the naive rule <code>E → E + E | E * E | num</code>{' '}
+                treats <code>+</code> and <code>*</code> as interchangeable peers at the same level,
+                allowing <code>+</code> to sit deeper in the tree than <code>*</code>. Stratifying
+                the rules into <code>E → E + T | T</code>, <code>T → T * F | F</code>,{' '}
+                <code>F → num</code> forces <code>*</code> to live inside <code>T</code> (lower in
+                the tree), so <code>2 * 3</code> is always grouped before adding <code>1</code>.
+              </p>
+            </>
+          ),
+          references: [
+            {
+              label: 'Crafting Interpreters',
+              authors: 'Nystrom, R.',
+              venue: 'Genever Benning',
+              year: 2021,
+              note: 'Chapter 5 motivates Context-Free Grammars via expression precedence trees.',
+            },
+          ],
+          terms: ['Context-Free Grammar (CFG)', 'Grammar Ambiguity'],
+        },
         {
           id: 'cfg-bnf-and-derivations',
           title: 'Context-Free Grammars (CFG), BNF & Derivation Order',
@@ -253,16 +439,28 @@ export const cfgAndPredictiveParsingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the profound connection between derivation order and parser family:
-                <strong> Top-down parsers (LL)</strong> trace a{' '}
-                <em>leftmost derivation</em> forward from <code>S</code> down to the tokens, whereas{' '}
-                <strong>bottom-up parsers (LR)</strong> trace a <em>rightmost derivation in reverse</em>{' '}
-                from the tokens up to <code>S</code>.
+                Walk through <code>DerivationVsParseTreeSvg</code> on the string{' '}
+                <code>id + id * id</code>. In <strong>Panel A</strong>, the{' '}
+                <strong>leftmost derivation</strong> (<code>⇒_lm</code>) always expands the leftmost
+                remaining nonterminal first: <code>E ⇒ E + T</code>, then turns the left{' '}
+                <code>E</code> all the way down (<code>T ⇒ F ⇒ id</code>) before touching the right{' '}
+                <code>T</code> (<code>T * F ⇒ F * F ⇒ id * F ⇒ id * id</code>). The{' '}
+                <strong>rightmost derivation</strong> (<code>⇒_rm</code>) expands the right{' '}
+                <code>T</code> first (<code>T * F ⇒ T * id ⇒ F * id ⇒ id * id</code>) and finishes
+                the left <code>E</code> last.
+              </p>
+              <p>
+                Crucially, both sequences build the <strong>exact same Parse Tree</strong> in{' '}
+                <strong>Panel B</strong>! That correspondence defines two parser families:{' '}
+                <strong>Top-down parsers (LL)</strong> trace a <em>leftmost derivation</em> forward
+                from <code>S</code> to tokens, whereas <strong>bottom-up parsers (LR)</strong> trace
+                a <em>rightmost derivation in reverse</em> from tokens up to <code>S</code>.
               </p>
               <Callout kind="invariant" title="Parse Tree vs. AST">
                 A parse tree (Concrete Syntax Tree, CST) keeps every nonterminal node like{' '}
                 <code>E → T → F → id</code>. An Abstract Syntax Tree (AST) collapses single-child
-                chain rules and retains only semantic operators such as <code>Add(id, Mul(id, id))</code>.
+                chain rules and retains only semantic operators such as{' '}
+                <code>Add(id, Mul(id, id))</code>.
               </Callout>
             </>
           ),
@@ -329,12 +527,23 @@ export const cfgAndPredictiveParsingTopic: Topic = {
           notes: (
             <>
               <p>
+                Trace <code>DanglingElseSvg</code> on the statement{' '}
+                <code>if E₁ then if E₂ then S₁ else S₂</code> when <code>E₁ = false</code> and{' '}
+                <code>E₂ = true</code>. Under <strong>Tree 1</strong> (standard C, Java, and Python
+                indentation semantics), <code>else S₂</code> belongs to the inner <code>if E₂</code>
+                ; because <code>E₁</code> is false, control never enters the outer <code>then</code>{' '}
+                branch and <strong>nothing executes</strong>. Under <strong>Tree 2</strong>,{' '}
+                <code>else S₂</code> attaches to the outer <code>if E₁</code>, so when{' '}
+                <code>E₁</code> is false, <strong><code>S₂</code> executes</strong>—a silent
+                control-flow bug caused purely by grammar ambiguity!
+              </p>
+              <p>
                 Ambiguity is a property of a <em>grammar</em>, not always the language—though{' '}
                 <strong>inherently ambiguous</strong> Context-Free Languages (like{' '}
                 <code>&#123; a^i b^j c^k | i=j or j=k &#125;</code>) exist where <em>no</em>{' '}
                 unambiguous CFG exists at all. Worse yet, deciding whether an arbitrary CFG is
                 ambiguous is formally <strong>undecidable</strong> (reducible to Post&apos;s
-                Correspondence Problem)!
+                Correspondence Problem).
               </p>
               <Callout kind="pitfall" title="Avoid Ambiguity in Language Specs">
                 Rust and Go avoid the dangling-else problem completely at the syntax level by
@@ -406,17 +615,29 @@ export const cfgAndPredictiveParsingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice step 5: textbook left-recursion elimination fixes infinite loops in top-down
-                parsing, but a naive recursive implementation of <code>E′ → - T E′ | ε</code>{' '}
-                would associate <code>10 - 3 - 2</code> as <code>10 - (3 - 2) = 9</code> instead of{' '}
-                <code>(10 - 3) - 2 = 5</code>! Always rewrite the tail recursion into an iterative{' '}
-                <code>while</code> loop (or fold an accumulator parameter downward) to preserve
-                left-associativity.
+                Walk through the 5 steps of this grammar-rewriting derivation. In{' '}
+                <strong>Step 1</strong>, a top-down function for <code>E → E + T</code> immediately
+                calls itself before reading a single token—overflowing the call stack.{' '}
+                <strong>Step 2</strong> fixes immediate left recursion by pulling out the non-left
+                base <code>β = T</code> first and looping the suffix <code>α = + T</code> in a
+                nullable tail rule <code>E′ → + T E′ | ε</code>. <strong>Step 3</strong> handles
+                hidden multi-rule cycles (<code>S → Aa</code>, <code>A → Sd</code>) by substituting
+                earlier nonterminals into later ones until the cycle becomes immediate.
+              </p>
+              <p>
+                <strong>Step 4</strong> solves a different top-down blocker: shared prefixes like{' '}
+                <code>id ( Args )</code> vs. <code>id</code>. With 1-token lookahead, seeing{' '}
+                <code>id</code> isn&apos;t enough—so left-factoring consumes <code>id</code> first
+                and delegates the choice to <code>IdTail → ( Args ) | ε</code>. Finally,{' '}
+                <strong>Step 5</strong> warns about semantics: naive recursive <code>E′ → - T E′ | ε</code>{' '}
+                groups <code>10 - 3 - 2</code> as <code>10 - (3 - 2) = 9</code> instead of{' '}
+                <code>(10 - 3) - 2 = 5</code>. Implementing <code>E′</code> as an iterative{' '}
+                <code>while</code> loop preserves true left-associativity!
               </p>
               <Callout kind="invariant" title="Left-Factoring Preserves Language Equivalence">
                 Neither left-recursion elimination nor left-factoring changes the set of accepted
-                strings <code>L(G)</code>. Both strictly reshape the grammar derivations so 1-token
-                lookahead can commit after seeing the distinguishing suffix.
+                strings <code>L(G)</code>. Both strictly reshape derivations so 1-token lookahead
+                can commit after seeing the distinguishing suffix.
               </Callout>
             </>
           ),
@@ -506,53 +727,89 @@ export const cfgAndPredictiveParsingTopic: Topic = {
           takeaway:
             'FIRST(α) tells a top-down parser which terminals can begin α; FOLLOW(A) tells it which terminals can legally appear immediately after A when A derives ε.',
           visual: (
-            <Derivation
-              title="FIRST & FOLLOW Computation on Factored Expression Grammar"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Target LL(1) Grammar',
-                  tex: 'E \\to T E\',\\quad E\' \\to + T E\' \\mid \\varepsilon,\\quad T \\to F T\',\\quad T\' \\to * F T\' \\mid \\varepsilon,\\quad F \\to ( E ) \\mid \\mathbf{id}',
-                  note: 'Both E and T have already had left recursion removed into nullable prime rules E′ and T′.',
-                },
-                {
-                  label: 'Compute FIRST for Terminal-Led Nonterminals',
-                  tex: '\\text{FIRST}(F) = \\{ \\texttt{(},\\; \\mathbf{id} \\},\\quad \\text{FIRST}(T\') = \\{ *,\\; \\varepsilon \\},\\quad \\text{FIRST}(E\') = \\{ +,\\; \\varepsilon \\}.',
-                  note: 'If X → aγ starts with terminal a, add a to FIRST(X). If X → ε exists, add ε to FIRST(X).',
-                },
-                {
-                  label: 'Propagate FIRST Through Non-Nullable Prefixes',
-                  tex: '\\text{FIRST}(T) = \\text{FIRST}(F) = \\{ \\texttt{(},\\; \\mathbf{id} \\},\\qquad \\text{FIRST}(E) = \\text{FIRST}(T) = \\{ \\texttt{(},\\; \\mathbf{id} \\}.',
-                  note: 'Since ε ∉ FIRST(F) and ε ∉ FIRST(T), FIRST stops at F and T without spilling into T′ or E′.',
-                },
-                {
-                  label: 'Seed FOLLOW(E) & Propagate Across Neighbors',
-                  tex: '\\$ \\in \\text{FOLLOW}(E),\\quad F \\to ( E ) \\implies \\texttt{)} \\in \\text{FOLLOW}(E) \\implies \\text{FOLLOW}(E) = \\{ \\texttt{)},\\; \\$ \\}.',
-                  note: 'Start symbol E gets end-of-input $; F → ( E ) places ")" right after E.',
-                },
-                {
-                  label: 'Propagate Trailing-Nullable & Right-End FOLLOW Rules',
-                  tex: '\\text{FOLLOW}(E\') = \\text{FOLLOW}(E) = \\{ \\texttt{)},\\; \\$ \\},\\quad \\text{FOLLOW}(T) = (\\text{FIRST}(E\') \\setminus \\{\\varepsilon\\}) \\cup \\text{FOLLOW}(E) = \\{ +,\\; \\texttt{)},\\; \\$ \\}.',
-                  note: 'Similarly, FOLLOW(T′) = FOLLOW(T) = { +, ), $ } and FOLLOW(F) = { *, +, ), $ }!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box">
+                  <div className="panel-box-title">FIRST(α): What Can Start α?</div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    The set of terminal tokens that can appear as the very first symbol of any
+                    string derived from <code>α</code> (plus <code>ε</code> if <code>α</code> can
+                    vanish completely).
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    FOLLOW(A): What Can Come Right After A?
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    The set of terminals (including end-of-input <code>$</code>) that can sit
+                    immediately to the right of nonterminal <code>A</code> in a valid derivation—used
+                    to decide when to take an <code>ε</code> exit!
+                  </p>
+                </div>
+              </div>
+              <Derivation
+                title="FIRST & FOLLOW Computation on Factored Expression Grammar"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Target LL(1) Grammar',
+                    tex: 'E \\to T E\',\\quad E\' \\to + T E\' \\mid \\varepsilon,\\quad T \\to F T\',\\quad T\' \\to * F T\' \\mid \\varepsilon,\\quad F \\to ( E ) \\mid \\mathbf{id}',
+                    note: 'Both E and T have already had left recursion removed into nullable prime rules E′ and T′.',
+                  },
+                  {
+                    label: 'Compute FIRST for Terminal-Led Nonterminals',
+                    tex: '\\text{FIRST}(F) = \\{ \\texttt{(},\\; \\mathbf{id} \\},\\quad \\text{FIRST}(T\') = \\{ *,\\; \\varepsilon \\},\\quad \\text{FIRST}(E\') = \\{ +,\\; \\varepsilon \\}.',
+                    note: 'If X → aγ starts with terminal a, add a to FIRST(X). If X → ε exists, add ε to FIRST(X).',
+                  },
+                  {
+                    label: 'Propagate FIRST Through Non-Nullable Prefixes',
+                    tex: '\\text{FIRST}(T) = \\text{FIRST}(F) = \\{ \\texttt{(},\\; \\mathbf{id} \\},\\qquad \\text{FIRST}(E) = \\text{FIRST}(T) = \\{ \\texttt{(},\\; \\mathbf{id} \\}.',
+                    note: 'Since ε ∉ FIRST(F) and ε ∉ FIRST(T), FIRST stops at F and T without spilling into T′ or E′.',
+                  },
+                  {
+                    label: 'Seed FOLLOW(E) & Propagate Across Neighbors',
+                    tex: '\\$ \\in \\text{FOLLOW}(E),\\quad F \\to ( E ) \\implies \\texttt{)} \\in \\text{FOLLOW}(E) \\implies \\text{FOLLOW}(E) = \\{ \\texttt{)},\\; \\$ \\}.',
+                    note: 'Start symbol E gets end-of-input $; F → ( E ) places ")" right after E.',
+                  },
+                  {
+                    label: 'Propagate Trailing-Nullable & Right-End FOLLOW Rules',
+                    tex: '\\text{FOLLOW}(E\') = \\text{FOLLOW}(E) = \\{ \\texttt{)},\\; \\$ \\},\\quad \\text{FOLLOW}(T) = (\\text{FIRST}(E\') \\setminus \\{\\varepsilon\\}) \\cup \\text{FOLLOW}(E) = \\{ +,\\; \\texttt{)},\\; \\$ \\}.',
+                    note: 'Similarly, FOLLOW(T′) = FOLLOW(T) = { +, ), $ } and FOLLOW(F) = { *, +, ), $ }!',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                Notice how <code>FOLLOW</code> works like a miniature dataflow analysis (foreshadowing
-                Chapter 4!): you iterate until no set grows. Two rules govern every propagation step:
+                Walk through the five derivation steps slowly. In <strong>Step 1</strong>, notice
+                that <code>E′</code> and <code>T′</code> are nullable (they can produce{' '}
+                <code>ε</code>), whereas <code>F</code> always begins with <code>(</code> or{' '}
+                <code>id</code>. In <strong>Step 2–3</strong>, <code>FIRST</code> flows bottom-up:
+                because <code>F</code> never derives <code>ε</code>, <code>FIRST(T)</code> simply
+                copies <code>FIRST(F)</code>, and <code>FIRST(E)</code> copies{' '}
+                <code>FIRST(T)</code>—neither needs to peek past <code>F</code> into <code>T′</code>.
+              </p>
+              <p>
+                In <strong>Step 4–5</strong>, <code>FOLLOW</code> works like a miniature dataflow
+                pass—repeat two rules until no set grows:
               </p>
               <ol>
                 <li>
                   For <code>A → α B β</code>: add <code>FIRST(β) \ &#123;ε&#125;</code> to{' '}
-                  <code>FOLLOW(B)</code>.
+                  <code>FOLLOW(B)</code>. Thus <code>F → ( E )</code> puts <code>)</code> in{' '}
+                  <code>FOLLOW(E)</code>, and <code>E → T E′</code> puts <code>+</code> in{' '}
+                  <code>FOLLOW(T)</code> (and <code>*</code> in <code>FOLLOW(F)</code>).
                 </li>
                 <li>
                   If <code>B</code> is at the right end (<code>A → α B</code>) OR{' '}
                   <code>ε ∈ FIRST(β)</code>, copy all of <code>FOLLOW(A)</code> into{' '}
-                  <code>FOLLOW(B)</code>!
+                  <code>FOLLOW(B)</code>! That is why <code>FOLLOW(E) = &#123;), $&#125;</code>{' '}
+                  copies into <code>FOLLOW(E′)</code>, then into <code>FOLLOW(T)</code> (since{' '}
+                  <code>E′ ⇒* ε</code>), then into <code>FOLLOW(T′)</code> and{' '}
+                  <code>FOLLOW(F)</code>.
                 </li>
               </ol>
             </>
@@ -581,15 +838,42 @@ export const cfgAndPredictiveParsingTopic: Topic = {
           subtitle:
             'Zero-backtracking O(n) predictive stack machine, the LL(1) disjointness theorem, and why production frontends prefer Recursive Descent + Pratt loops',
           tag: 'Mechanism → Trade-Offs',
-          fragments: 0,
+          fragments: 2,
           takeaway:
             'A grammar is LL(1) iff every pair of alternatives A → α | β has disjoint lookahead director sets; production compilers keep hand-written Recursive Descent to flex to LL(k) peek and custom diagnostics.',
           visual: (
-            <CodeWalkthrough
-              title="LL(1) Table-Driven Stack Machine vs. Recursive Descent Loop"
-              filename="ll1_and_descent.rs"
-              language="rust"
-              code={`// 1. Table-Driven LL(1) Predictive Loop (explicit stack)
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">LL(1) Predictive Parsing</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <strong>L</strong>eft-to-right scan, <strong>L</strong>eftmost derivation,{' '}
+                      <strong>1</strong>-token lookahead. Uses an explicit symbol stack plus a
+                      precomputed <code>M[NonTerm, Token]</code> lookup table to pick productions in{' '}
+                      <code>O(1)</code> per step with zero backtracking.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Recursive Descent
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      One hand-written function per nonterminal (<code>parse_expr</code>,{' '}
+                      <code>parse_term</code>) using the CPU call stack and <code>while</code>{' '}
+                      loops—giving clean left-associative ASTs, <code>LL(k)</code> peek when
+                      needed, and rich error messages.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+              <CodeWalkthrough
+                title="LL(1) Table-Driven Stack Machine vs. Recursive Descent Loop"
+                filename="ll1_and_descent.rs"
+                language="rust"
+                code={`// 1. Table-Driven LL(1) Predictive Loop (explicit stack)
 fn parse_ll1(tokens: &[Tok], table: &Ll1Table) -> Result<(), ParseErr> {
     let mut stack = vec![Sym::Eof, Sym::NonTerm(Nt::E)];
     let mut pos = 0;
@@ -617,51 +901,51 @@ fn parse_expr(p: &mut Parser) -> Expr {
     }
     lhs
 }`}
-              steps={[
-                {
-                  title: 'Explicit Stack Holds Grammar Symbols',
-                  tag: 'Lines 2–7',
-                  lines: [2, 3, 4, 5, 6, 7],
-                  explanation:
-                    'The LL(1) table driver initializes the stack with [$ , Start] and matches terminals one-for-one against lookahead tokens[pos].',
-                },
-                {
-                  title: 'Deterministic Table Dispatch (O(1) per Step)',
-                  tag: 'Lines 8–12',
-                  lines: [8, 9, 10, 11, 12],
-                  explanation:
-                    'For nonterminal nt and lookahead look, table.get(nt, look) finds the unique production and pushes RHS symbols in reverse so the leftmost symbol sits on top.',
-                },
-                {
-                  title: 'Recursive Descent Replaces E′ with while',
-                  tag: 'Lines 19–27',
-                  lines: [19, 20, 21, 22, 23, 24, 25, 26, 27],
-                  explanation:
-                    'Hand-written Recursive Descent keeps the call stack implicit in stack frames and uses an iterative while-loop for E′—preserving left-associative ASTs and allowing rich contextual error messages.',
-                },
-              ]}
-            />
+                steps={[
+                  {
+                    title: 'Explicit Stack Holds Grammar Symbols',
+                    tag: 'Lines 2–7',
+                    lines: [2, 3, 4, 5, 6, 7],
+                    explanation:
+                      'The LL(1) table driver initializes the stack with [$ , Start] and matches terminals one-for-one against lookahead tokens[pos].',
+                  },
+                  {
+                    title: 'Deterministic Table Dispatch (O(1) per Step)',
+                    tag: 'Lines 8–12',
+                    lines: [8, 9, 10, 11, 12],
+                    explanation:
+                      'For nonterminal nt and lookahead look, table.get(nt, look) finds the unique production and pushes RHS symbols in reverse so the leftmost symbol sits on top.',
+                  },
+                  {
+                    title: 'Recursive Descent Replaces E′ with while',
+                    tag: 'Lines 19–27',
+                    lines: [19, 20, 21, 22, 23, 24, 25, 26, 27],
+                    explanation:
+                      'Hand-written Recursive Descent keeps the call stack implicit in stack frames and uses an iterative while-loop for E′—preserving left-associative ASTs and allowing rich contextual error messages.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                <strong>The LL(1) Disjointness Condition:</strong> A grammar is{' '}
-                <code>LL(1)</code> iff for every nonterminal{' '}
-                <code>A → α | β</code> (<code>α ≠ β</code>):
+                Trace <code>a + b$</code> on <code>parse_ll1</code>: start with stack{' '}
+                <code>[$, E]</code> and <code>look = id</code>. Pop <code>E</code>, look up{' '}
+                <code>table.get(E, id) = T E′</code>, and push in reverse so the stack becomes{' '}
+                <code>[$, E′, T]</code> (top is <code>T</code>!). Next pop <code>T</code>, expand{' '}
+                <code>F T′</code>, expand <code>F → id</code>, match <code>id</code> (advancing{' '}
+                <code>pos</code> to <code>+</code>), then pop <code>T′</code> and take{' '}
+                <code>ε</code> on <code>+ ∈ FOLLOW(T′)</code>. Every step pops or matches in{' '}
+                <code>O(n)</code> total time.
               </p>
-              <ol>
-                <li>
-                  <code>FIRST(α) ∩ FIRST(β) = ∅</code> (never two branches starting with the same
-                  token).
-                </li>
-                <li>
-                  At most one of <code>α, β</code> can derive <code>ε</code>.
-                </li>
-                <li>
-                  If <code>β ⇒* ε</code>, then <code>FIRST(α) ∩ FOLLOW(A) = ∅</code> (the
-                  non-nullable branch cannot collide with what follows <code>A</code>).
-                </li>
-              </ol>
+              <p>
+                <strong>The LL(1) Disjointness Theorem:</strong> A grammar is{' '}
+                <code>LL(1)</code> iff for every nonterminal <code>A → α | β</code> (
+                <code>α ≠ β</code>): (1) <code>FIRST(α) ∩ FIRST(β) = ∅</code>, (2) at most one
+                of <code>α, β</code> can derive <code>ε</code>, and (3) if <code>β ⇒* ε</code>,
+                then <code>FIRST(α) ∩ FOLLOW(A) = ∅</code>.
+              </p>
               <Callout kind="production" title="Why rustc, Clang, and Go Use Recursive Descent">
                 Strict <code>LL(1)</code> rejects natural syntax like dangling-else or{' '}
                 <code>ident(...)</code> vs <code>ident = ...</code> before left-factoring. A
@@ -731,13 +1015,18 @@ fn parse_expr(p: &mut Parser) -> Expr {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. SOTA Hybrid Pipeline (Rust regex / RE2)</div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Modern engines never blindly build a <code>2^n</code> DFA upfront. They run{' '}
-                      <strong>SIMD literal prefilters</strong> (<code>memchr</code>/Teddy) to skip
-                      non-matching text, populate DFA states <strong>lazily on demand</strong>{' '}
-                      inside a capped memory budget, and fall back to <strong>PikeVM</strong> NFA
-                      simulation if the cache thrashes or capture groups are requested.
+                    <div className="panel-box-title">
+                      1. ReDoS vs. Lazy DFA &amp; PikeVM Mechanics
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <strong>ReDoS</strong> happens when nested quantifiers like{' '}
+                      <code>(a+)+b</code> force backtracking engines (PCRE) into{' '}
+                      <code>O(2^n)</code> failed guesses. <strong>Lazy DFA</strong> avoids both
+                      ReDoS and <code>2^n</code> upfront blowup by caching only DFA states visited
+                      at runtime inside a fixed RAM cap. <strong>PikeVM</strong> (Pike Virtual
+                      Machine) simulates active NFA threads in lockstep across input bytes in
+                      guaranteed <code>O(|P| · |T|)</code> time whenever the Lazy DFA cache clears
+                      or capture groups are needed.
                     </p>
                   </div>
                 </Fragment>
@@ -746,11 +1035,12 @@ fn parse_expr(p: &mut Parser) -> Expr {
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Staff Sizing Math &amp; WAF/Linter Diagnostics
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Cache sizing:</strong> 256 byte transitions × 4 B <code>u32</code>{' '}
                       state ID = <strong>1 KiB/state</strong>. A 2 MiB Lazy DFA cache holds ~2,048
                       hot states—preventing Out-Of-Memory (OOM) on <code>.*a.&#123;20&#125;</code>{' '}
-                      while stopping Web Application Firewall (WAF) and log-router ReDoS CPU lockups!
+                      while <strong>SIMD prefilters</strong> (<code>memchr</code>/Teddy) skip dead
+                      spans and eliminate WAF and log-router ReDoS CPU lockups!
                     </p>
                   </div>
                 </Fragment>
@@ -760,11 +1050,26 @@ fn parse_expr(p: &mut Parser) -> Expr {
           notes: (
             <>
               <p>
-                Several major real-world outages (Cloudflare&apos;s July 2019 WAF outage, Stack
-                Overflow&apos;s 2016 regex stall) occurred when nested quantifiers like{' '}
-                <code>.*(?:.*=.*)</code> hit backtracking Perl Compatible Regular Expressions
-                (PCRE) evaluators on untrusted user input, pinning 100% of CPU cores in exponential
-                search.
+                Walk down the four bars of <code>MetricChart</code> on the 28-byte adversarial string{' '}
+                <code>&apos;a&apos;^28 + &apos;!&apos;</code> against <code>(a+)+b</code>. A
+                backtracking engine (PCRE, Python <code>re</code>, JavaScript <code>RegExp</code>)
+                tries every partition of those 28 <code>&apos;a&apos;</code>s into inner{' '}
+                <code>a+</code> groups before realizing <code>&apos;!&apos;</code> is not{' '}
+                <code>&apos;b&apos;</code>—burning <code>2^28</code> retries (~18.5 seconds!) and
+                causing <strong>Regular Expression Denial of Service (ReDoS)</strong> outages such
+                as Cloudflare&apos;s July 2019 WAF outage and Stack Overflow&apos;s 2016 regex stall.
+              </p>
+              <p>
+                By contrast, automata engines stay strictly linear: <strong>PikeVM</strong> (named
+                after Rob Pike&apos;s Sam editor VM) tracks the set of active NFA states in
+                lockstep (~12 µs, guaranteed <code>O(|P| · |T|)</code>) and even records capture-group
+                offsets. Better yet, <strong>Bounded Lazy DFA</strong> computes subset-construction
+                transitions lazily on demand and caches them in a fixed RAM cap (at 256 bytes × 4 B ={' '}
+                <code>1 KiB/state</code>, a 2 MiB budget holds ~2,048 hot states)—running at ~0.4 µs
+                with 1 load/byte, or ~0.1 µs when a <strong>SIMD Teddy prefilter</strong> skips
+                directly to candidate literal bytes! If an adversarial pattern like{' '}
+                <code>.*a.&#123;20&#125;</code> fills the cache, the engine simply clears or falls
+                back to PikeVM rather than OOMing.
               </p>
               <Callout kind="research" title="2024–2026 Production Regex Architecture">
                 Rust&apos;s <code>regex-automata</code> crate exposes the full meta-engine explicitly:

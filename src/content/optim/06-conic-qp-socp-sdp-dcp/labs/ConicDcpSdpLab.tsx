@@ -308,6 +308,22 @@ export function ConicDcpSdpLab() {
         <div
           className="panel-box"
           style={{
+            padding: '0.45rem 0.72rem',
+            background: 'var(--bg-elevated)',
+            borderColor: 'var(--border)',
+            fontSize: '0.76rem',
+            color: 'var(--text-muted)',
+            lineHeight: 1.45,
+          }}
+        >
+          <strong style={{ color: 'var(--text-secondary)' }}>How to use this lab:</strong> Pick one of the four presets
+          above, lock in your best guess under <strong>Predict</strong> at Step 0, then click <strong>Next</strong>{' '}
+          through Steps 1–3 to watch the geometry, solver certificate, and verdict unfold.
+        </div>
+
+        <div
+          className="panel-box"
+          style={{
             padding: '0.55rem 0.75rem',
             background: 'var(--bg-subtle)',
             display: 'flex',
@@ -745,7 +761,7 @@ export function ConicDcpSdpLab() {
                     m ≈ 500,500 Schur vars → O(n⁴) RAM
                   </text>
                   <text x="548" y="98" fontSize="8.4" fontFamily="var(--font-mono)" fill={showStep1 ? 'var(--danger)' : 'var(--text-muted)'}>
-                    {showStep1 ? '~1 TB Schur matrix; O(n⁶) = 10¹⁸ ops!' : 'Step 1 measures dense Schur size'}
+                    {showStep1 ? '~1–2 TB Schur RAM; O(n⁶) ~10¹⁷ ops!' : 'Step 1 measures dense Schur size'}
                   </text>
 
                   <rect x="536" y="124" width="256" height="72" rx="7" fill="var(--bg-elevated)" stroke={showStep2 ? 'var(--ok-border)' : 'var(--border)'} />
@@ -809,7 +825,7 @@ export function ConicDcpSdpLab() {
                   <span style={{ color: predictionMatched ? 'var(--ok)' : 'var(--danger)', fontWeight: 700 }}>
                     {predictionMatched
                       ? 'Prediction matched ✓'
-                      : `Your prediction (${chosenOptionLabel}) differed`}
+                      : `Your guess differed: "${chosenOptionLabel.slice(0, 64)}${chosenOptionLabel.length > 64 ? '…' : ''}"`}
                   </span>
                 )}
               </div>

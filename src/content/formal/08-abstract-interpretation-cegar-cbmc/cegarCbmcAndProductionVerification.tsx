@@ -263,7 +263,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <CegarPipelineSvg />
               <SequenceDiagram
-                title="CEGAR Trace on Kernel Lock Protocol (`do { lock(); ... } while (new != old);`)"
+                title="CEGAR Trace on Kernel Lock Protocol (do { lock(); ... } while (new != old);)"
                 actors={[
                   { id: 'abs', label: 'Boolean Model', sublabel: 'Predicates P' },
                   { id: 'mc', label: 'Model Checker', sublabel: 'SLAM / CPA' },
@@ -275,7 +275,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                     from: 'abs',
                     to: 'mc',
                     label: 'P0 = {locked}',
-                    detail: 'Initial abstraction tracks `locked` only; `new != old` becomes nondeterministic `*`.',
+                    detail: 'Initial abstraction tracks locked only; new != old becomes nondeterministic *.',
                   },
                   {
                     from: 'mc',
@@ -288,13 +288,13 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                     from: 'smt',
                     to: 'itp',
                     label: 'UNSAT (Infeasible!)',
-                    detail: 'SMT checks `(old_0 = new_0) ∧ (new_0 ≠ old_0)` and returns UNSAT.',
+                    detail: 'SMT checks (old_0 = new_0) ∧ (new_0 ≠ old_0) and returns UNSAT.',
                   },
                   {
                     from: 'itp',
                     to: 'abs',
                     label: 'Add predicate (new == old)',
-                    detail: 'Craig interpolant extracts `p1 ≡ (new == old)`; re-running Model Checker proves SAFE!',
+                    detail: 'Craig interpolant extracts p1 ≡ (new == old); re-running Model Checker proves SAFE!',
                     kind: 'return',
                   },
                 ]}
@@ -304,19 +304,25 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Classic numeric abstract domains (Intervals, Octagons) commit to a fixed shape up front.{' '}
-                <strong>Predicate Abstraction</strong> (Graf &amp; Saïdi 1997) instead parameterizes the abstract
-                domain by an arbitrary finite set of Boolean predicates{' '}
-                <MathFormula tex="\mathcal{P} = \{p_1, \dots, p_k\}" /> (for instance,{' '}
-                <code>locked == 1</code>, <code>new == old</code>, <code>len &lt;= cap</code>).
+                Classic numeric domains like Intervals and Octagons commit to a fixed geometric shape before reading a
+                single line of code. <strong>Predicate Abstraction</strong> (Graf &amp; Saïdi 1997) takes a different
+                route: it builds a finite Boolean model out of a small set of yes/no facts{' '}
+                <MathFormula tex="\mathcal{P} = \{p_1, \dots, p_k\}" />—such as <code>locked == 1</code>,{' '}
+                <code>new == old</code>, or <code>len &lt;= cap</code>—treating any unmodeled branch condition as a
+                nondeterministic coin flip (<code>*</code>). Whenever the model checker finds an error path through that
+                coarse model, it hands the exact path constraints to an SMT solver, which answers <strong>SAT</strong>{' '}
+                if a real concrete input can follow the path or <strong>UNSAT</strong> if the path is mathematically
+                impossible.
               </p>
               <Callout kind="research" title="Craig Interpolation & Lazy Abstraction">
-                Given an infeasible path formula <MathFormula tex="A \land B \equiv \bot" /> (prefix <MathFormula tex="A" />,
-                suffix <MathFormula tex="B" />), a <strong>Craig Interpolant</strong> <MathFormula tex="I" /> satisfies{' '}
-                <MathFormula tex="A \implies I" />, <MathFormula tex="I \land B \implies \bot" />, and mentions only
-                variables shared between <MathFormula tex="A" /> and <MathFormula tex="B" />. Tools like{' '}
-                <strong>BLAST</strong> and <strong>CPAchecker</strong> apply interpolants lazily per CFG node—avoiding a
-                global <MathFormula tex="2^{|\mathcal{P}|}" /> blowup!
+                Given an infeasible path split into prefix <MathFormula tex="A" /> and suffix <MathFormula tex="B" />{' '}
+                such that <MathFormula tex="A \land B \equiv \bot" /> (impossible), a{' '}
+                <strong>Craig Interpolant</strong> <MathFormula tex="I" /> acts as a compact summary of the
+                contradiction: <MathFormula tex="A \implies I" />, <MathFormula tex="I \land B \implies \bot" />, and{' '}
+                <MathFormula tex="I" /> mentions only variables shared between <MathFormula tex="A" /> and{' '}
+                <MathFormula tex="B" />. Tools like <strong>BLAST</strong> and <strong>CPAchecker</strong> apply
+                interpolants lazily per CFG node rather than globally, sidestepping an exponential{' '}
+                <MathFormula tex="2^{|\mathcal{P}|}" /> state blowup.
               </Callout>
             </>
           ),
@@ -357,19 +363,19 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                     title: '1. Entry & Unwind Bound',
                     lines: [2, 3, 4],
                     explanation:
-                      '`#[kani::proof]` marks a symbolic verification entry point; `#[kani::unwind(9)]` unrolls the `for` loop up to 8 iterations plus the exit condition check.',
+                      '#[kani::proof] marks a symbolic verification entry point; #[kani::unwind(9)] unrolls the for loop up to 8 iterations plus the exit condition check.',
                   },
                   {
                     title: '2. Symbolic Inputs & Preconditions',
                     lines: [6, 7, 8, 9],
                     explanation:
-                      '`kani::any()` creates unconstrained 64-bit symbolic bitvectors for `head`, `tail`, and `n`; `kani::assume(...)` restricts initial states to valid indices `< cap`.',
+                      'kani::any() creates unconstrained 64-bit symbolic bitvectors for head, tail, and n; kani::assume(...) restricts initial states to valid indices < cap.',
                   },
                   {
                     title: '3. Bit-Precise SSA Unrolling & Assert',
                     lines: [13, 14, 15, 18],
                     explanation:
-                      'GotoC lowers `(head + 1) & (cap - 1)` into exact 64-bit two’s-complement SSA bitvectors—handling wraparound, overflow, and pointer bounds with zero integer-vs-real mismatch!',
+                      'GotoC lowers (head + 1) & (cap - 1) into exact 64-bit two’s-complement SSA bitvectors—handling wraparound, overflow, and pointer bounds with zero integer-vs-real mismatch!',
                   },
                 ]}
               />
@@ -382,22 +388,28 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
               >
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">1. SSA Path-Condition Encoding</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. SSA Path-Condition Encoding
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Conditional branches compile into guarded <code>φ</code>-selects in{' '}
-                      <strong>Static Single Assignment (SSA)</strong>:{' '}
-                      <MathFormula tex="x_3 = \text{ite}(c, x_1, x_2)" />. Every pointer dereference, division, and
-                      assertion generates an exact verification obligation <MathFormula tex="C \land \neg P" />.
+                      In <strong>Static Single Assignment (SSA)</strong>, every variable write gets a fresh name, and
+                      merged branches become conditional <code>φ</code>-selects:{' '}
+                      <MathFormula tex="x_3 = \text{ite}(c, x_1, x_2)" /> (&ldquo;if <MathFormula tex="c" /> then{' '}
+                      <MathFormula tex="x_1" /> else <MathFormula tex="x_2" />&rdquo;). Each assertion becomes a query{' '}
+                      <MathFormula tex="C \land \neg P" /> asking whether a bad state is reachable.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">2. Bitvector Fidelity vs. Real Math</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      2. Bitvector Fidelity (QF_BV) vs. Real Math
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Unlike mathematical-integer domains (<MathFormula tex="\mathbb{Z}" />), <strong>CBMC</strong> and{' '}
-                      <strong>Kani</strong> model <code>u32</code>/<code>i64</code> wraparound, bitwise shifts, union
-                      type-punning, and out-of-bounds pointer arithmetic bit-for-bit!
+                      Unlike unbounded mathematical integers (<MathFormula tex="\mathbb{Z}" />), <strong>CBMC</strong>{' '}
+                      and <strong>Kani</strong> emit quantifier-free bitvectors (<code>QF_BV</code>), modeling{' '}
+                      <code>u32</code>/<code>i64</code> wraparound, bitwise masks, union type-punning, and pointer bounds
+                      bit-for-bit!
                     </p>
                   </div>
                 </Fragment>
@@ -407,11 +419,21 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                How does <strong>AWS Kani</strong> verify Rust? It hooks into <code>rustc</code>&apos;s Mid-Level IR
-                (<strong>MIR</strong>), translates MIR statements into <code>CBMC</code>&apos;s <em>Goto-program</em>{' '}
-                IR, injects checks for Rust Undefined Behavior (null/dangling pointers, slice out-of-bounds, integer
-                overflow in debug/checked ops, unaligned accesses, panics), unrolls loops, converts to SSA bitvectors,
-                and invokes <strong>CaDiCaL</strong> / <strong>MiniSat</strong>!
+                Under the hood, <strong>CBMC</strong> and <strong>AWS Kani</strong> turn ordinary systems code into one
+                giant Boolean satisfiability problem. Kani hooks directly into the Rust compiler&apos;s Mid-Level
+                Intermediate Representation (<strong>MIR</strong>, the simplified control-flow graph produced right
+                before LLVM code generation), translates each statement into CBMC&apos;s <em>Goto-program</em> IR, and
+                automatically inserts safety checks for Undefined Behavior such as dangling pointers, slice
+                out-of-bounds indexing, alignment violations, integer overflow, and panics.
+              </p>
+              <p>
+                After unrolling loops up to the chosen bound <MathFormula tex="k" />, the backend converts the entire
+                program into Static Single Assignment (SSA) equations over fixed-width two&apos;s-complement bitvectors
+                (<code>QF_BV</code>, meaning Boolean combinations of machine-word arithmetic with no quantifiers). It
+                then hands the negated property <MathFormula tex="C \land \neg P" /> to a modern SAT solver such as{' '}
+                <strong>CaDiCaL</strong> or <strong>MiniSat</strong>: a SAT result yields an exact concrete failing
+                input trace, while an UNSAT result proves no bug exists along any execution within bound{' '}
+                <MathFormula tex="k" />.
               </p>
             </>
           ),
@@ -435,8 +457,8 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
             'CEGAR abstracts unbounded programs into finite Boolean predicates and learns missing invariants via Craig interpolation on spurious traces; CBMC/Kani encodes bounded unrolled paths directly as bit-precise SSA bitvectors.',
           visual: (
             <CheckQuestion
-              scenario="A verifier for C drivers uses predicate abstraction and finds an error path `init -> check -> crash` in its Boolean model. When it sends the concrete path constraints along that exact trace to an SMT solver, the solver returns `UNSAT`."
-              prompt="What does `UNSAT` mean for this trace, and how does CEGAR proceed?"
+              scenario="A verifier for C drivers uses predicate abstraction and finds an error path init -> check -> crash in its Boolean model. When it sends the concrete path constraints along that exact trace to an SMT solver, the solver returns UNSAT."
+              prompt="What does UNSAT mean for this trace, and how does CEGAR proceed?"
               options={[
                 {
                   id: 'a',
@@ -445,13 +467,13 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'CBMC must increase `--unwind` by 1 until the formula becomes SAT',
+                  label: 'CBMC must increase --unwind by 1 until the formula becomes SAT',
                   detail: 'This describes bounded unrolling; CEGAR refines an over-approximate predicate abstraction.',
                 },
                 {
                   id: 'c',
                   label: 'The abstract counterexample is spurious; extract a Craig interpolant from the UNSAT proof to refine the predicate set',
-                  detail: 'Interpolants supply the missing relation (e.g., `x != 0`) that blocks the infeasible trace on the next iteration.',
+                  detail: 'Interpolants supply the missing relation (e.g., x != 0) that blocks the infeasible trace on the next iteration.',
                 },
                 {
                   id: 'd',
@@ -466,10 +488,13 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Contrast the two meanings of <code>UNSAT</code>: in <strong>CBMC/Kani</strong>, <code>UNSAT</code> on the
-                whole unrolled formula <MathFormula tex="\Phi \land \neg \text{Prop}" /> proves no bug exists within bound{' '}
-                <MathFormula tex="k" />. In <strong>CEGAR</strong>, <code>UNSAT</code> on a single counterexample trace{' '}
-                <MathFormula tex="\hat{\pi}" /> proves that trace is spurious and triggers predicate refinement!
+                Keep the two meanings of <code>UNSAT</code> cleanly separated when reading solver output. In{' '}
+                <strong>CBMC and Kani</strong>, the solver inspects the entire unrolled program formula{' '}
+                <MathFormula tex="\Phi \land \neg \text{Prop}" />, so <code>UNSAT</code> is a victory verdict proving
+                no violation exists within bound <MathFormula tex="k" />. In <strong>CEGAR</strong>, by contrast,{' '}
+                <code>UNSAT</code> applies to a single candidate counterexample trace <MathFormula tex="\hat{\pi}" />:
+                it proves that alarm was spurious and drives Craig interpolation to sharpen the predicate set before the
+                next model-checking pass runs.
               </p>
             </>
           ),
@@ -510,7 +535,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
             >
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--warn)' }}>
                     1. Precision Collapse vs. Domain Blowup
                   </div>
                   <p style={{ margin: '0 0 0.45rem 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -526,7 +551,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
               </Fragment>
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
                     2. CEGAR Divergence &amp; Unwinding Cliffs
                   </div>
                   <p style={{ margin: '0 0 0.45rem 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -547,17 +572,27 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                In production CI, <strong>unwinding assertions</strong> in <code>CBMC</code> (<code>--unwinding-assertions</code>)
-                and <code>Kani</code> (enabled by default whenever <code>#[kani::unwind(N)]</code> is set!) work as an
-                explicit soundness gate: after unrolling <MathFormula tex="k" /> iterations, the verifier injects{' '}
-                <code>assert(!loop_cond)</code> at iteration <MathFormula tex="k" />.
+                Every automated verifier hits a characteristic mathematical cliff when pushed onto real-world systems
+                code. Non-relational Interval analyzers stay fast even on huge codebases, yet their branch joins collapse
+                coupled invariants and flood engineers with false positives. Upgrading to relational Octagons or Convex
+                Polyhedra rescues precision, only to run into cubic or exponential solver blowup whenever too many
+                variables interact. Meanwhile, CEGAR avoids fixed geometric shapes altogether, yet naive interpolation
+                can spin forever learning one concrete exception at a time (<code>x != 0</code>, <code>x != 1</code>,{' '}
+                <code>x != 2</code>) instead of generalizing to <code>x &gt;= 0</code>.
+              </p>
+              <p>
+                For bounded model checkers like <strong>CBMC</strong> and <strong>Kani</strong>, the danger is quiet
+                rather than noisy: loops must stop unrolling at some finite bound <MathFormula tex="k" />. Enabling{' '}
+                <strong>unwinding assertions</strong> (<code>--unwinding-assertions</code> in CBMC, enabled by default in
+                Kani whenever <code>#[kani::unwind(N)]</code> is set) injects an explicit <code>assert(!loop_cond)</code>{' '}
+                after iteration <MathFormula tex="k" />, guaranteeing that an insufficient bound fails loudly instead of
+                hiding deeper executions.
               </p>
               <Callout kind="pitfall" title="Silent Truncation with --no-unwinding-assertions">
-                If an engineer silences an unwinding failure by passing <code>--no-unwinding-assertions</code> (or
-                setting <code>kani::assume(iterations &lt; k)</code> artificially), any bug triggered on iteration{' '}
+                If an engineer silences an unwinding failure by passing <code>--no-unwinding-assertions</code> (or by
+                inserting an artificial <code>kani::assume(iterations &lt; k)</code>), any bug triggered on iteration{' '}
                 <MathFormula tex="k+1" /> becomes an invisible <strong>false negative</strong>. Only when the unwinding
-                assertion itself is proven <em>UNSAT to violate</em> does bounded checking become a complete unbounded
-                proof for that loop!
+                assertion itself cannot be violated does bounded checking upgrade into a complete proof for that loop.
               </Callout>
             </>
           ),
@@ -574,14 +609,14 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
             'Unwinding assertions turn CBMC/Kani’s finite unrolling into an explicit soundness alarm: if the loop condition can still be true at iteration k, verification fails instead of silently missing iteration k+1.',
           visual: (
             <StateTrace
-              title="Loop: `for i in 0..len { parse(buf[i]); }` where `len <= 5` (bug if `i == 4`)"
+              title="Loop: for i in 0..len { parse(buf[i]); } where len <= 5 (bug if i == 4)"
               columns={['Kani / CBMC Mode', 'Bound & Guard State', 'Verification Verdict']}
               steps={[
                 {
                   label: '1. Unwind=4 (No Assert)',
                   status: 'fault',
                   summary:
-                    'Unrolls i = 0,1,2,3 only and truncates paths where i == 4 with `assume(!loop_cond)`.',
+                    'Unrolls i = 0,1,2,3 only and truncates paths where i == 4 with assume(!loop_cond).',
                   state: {
                     'Iterations Checked': 'i ∈ {0, 1, 2, 3}  (stops before bug at i = 4!)',
                     'Unwinding Check': 'DISABLED (--no-unwinding-assertions)',
@@ -592,7 +627,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                   label: '2. Unwind=4 (Assert ON)',
                   status: 'normal',
                   summary:
-                    'Checks i = 0,1,2,3 AND evaluates `assert(!(i < len))` at i = 4—catching the insufficient bound!',
+                    'Checks i = 0,1,2,3 AND evaluates assert(!(i < len)) at i = 4—catching the insufficient bound!',
                   state: {
                     'Iterations Checked': 'i ∈ {0, 1, 2, 3}',
                     'Unwinding Check': 'assert(!(4 < 5))  ⇒  VIOLATED (SAT)',
@@ -603,7 +638,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                   label: '3. Unwind=6 (Complete Proof)',
                   status: 'ok',
                   summary:
-                    'Covers all i ∈ {0..4}, detects bug if present, or proves both property and `!(5 < len)` safe.',
+                    'Covers all i ∈ {0..4}, detects bug if present, or proves both property and !(5 < len) safe.',
                   state: {
                     'Iterations Checked': 'i ∈ {0, 1, 2, 3, 4} + exit at i = 5',
                     'Unwinding Check': 'assert(!(5 < len))  ⇒  HOLDS (UNSAT)',
@@ -616,11 +651,19 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Step 2 protects engineering teams: when <code>Kani</code> prints{' '}
-                <code>unwinding assertion loop 0: FAILURE</code>, it is telling you that valid inputs still execute past
-                your <code>#[kani::unwind(N)]</code> bound. You must either raise <code>N</code> above the maximum
-                loop trip count or supply an explicit inductive invariant / bounded assumption reflecting the true
-                protocol specification.
+                Step 2 illustrates why unwinding assertions are the guardrail that separates real verification from
+                wishful thinking. When <code>Kani</code> prints <code>unwinding assertion loop 0: FAILURE</code>, it is
+                not reporting a bug inside your parser—it is honestly flagging that at least one valid input can keep
+                the loop running past iteration 4. Notice why the complete proof in Step 3 uses{' '}
+                <code>unwind(6)</code> rather than <code>unwind(5)</code>: the loop runs up to 5 body iterations (
+                <code>i = 0..4</code>), and the verifier needs one extra slot at <code>i = 5</code> to evaluate and
+                prove the loop-exit condition <code>!(5 &lt; len)</code>.
+              </p>
+              <p>
+                Connect this right back to Section 4.1.1: turning off unwinding assertions converts a bounded verifier
+                into an <strong>under-approximation</strong> that silently skips <code>i = 4</code> and produces a
+                false green build. To restore soundness, either raise <code>#[kani::unwind(N)]</code> above the true
+                maximum trip count plus one, or add a justified protocol precondition matching the real caller contract.
               </p>
             </>
           ),
@@ -636,8 +679,8 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
             'Passing CBMC/Kani without unwinding assertions proves nothing past bound k; CEGAR diverges on unbounded counters unless interpolation generalizes a quantified or inductive threshold predicate.',
           visual: (
             <CheckQuestion
-              scenario="A Rust engineer verifies a packet parser using Kani on slices up to 16 bytes. To make CI faster, they set `#[kani::unwind(4)]` and disable unwinding assertions (`--no-unwinding-assertions`). The CI check turns green."
-              prompt="Why is that green check dangerous, and what happens if they instead re-enable unwinding assertions at `unwind(4)`?"
+              scenario="A Rust engineer verifies a packet parser using Kani on slices up to 16 bytes. To make CI faster, they set #[kani::unwind(4)] and disable unwinding assertions (--no-unwinding-assertions). The CI check turns green."
+              prompt="Why is that green check dangerous, and what happens if they instead re-enable unwinding assertions at unwind(4)?"
               options={[
                 {
                   id: 'a',
@@ -661,14 +704,18 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="Disabling unwinding assertions silently drops every execution trace that exceeds 4 loop iterations, masking any out-of-bounds panic or UB on bytes 5..16. Re-enabling unwinding assertions checks `assert(!loop_cond)` at iteration 4—failing immediately so the engineer knows to set `#[kani::unwind(17)]` (16 iterations + 1 exit check)."
+              explanation="Disabling unwinding assertions silently drops every execution trace that exceeds 4 loop iterations, masking any out-of-bounds panic or UB on bytes 5..16. Re-enabling unwinding assertions checks assert(!loop_cond) at iteration 4—failing immediately so the engineer knows to set #[kani::unwind(17)] (16 iterations + 1 exit check)."
             />
           ),
           notes: (
             <>
               <p>
-                Always treat a green BMC/Kani run with disabled unwinding assertions as <em>bounded testing</em>, not
-                verification!
+                Always treat a green BMC or Kani run with disabled unwinding assertions as <em>bounded testing</em>, not
+                a proof of safety. Without that exit assertion, increasing slice length from 4 to 16 bytes quietly hides
+                every failure on bytes 5 through 16. Likewise, keep in mind that each verification family guards against
+                a different risk: Kani prevents silent loop truncation via unwinding assertions, while CEGAR tools
+                prevent infinite refinement loops by pairing interpolation with widening, loop acceleration, or
+                generalized threshold predicates.
               </p>
             </>
           ),
@@ -708,17 +755,21 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">1. AWS Kani (Rust 2024–2026)</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      1. AWS Kani (Rust 2024–2026)
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Used across <strong>AWS `s2n-quic`</strong>, <strong>Firecracker</strong>, and the{' '}
-                      <strong>Rust Standard Library (`verify-rust-std`)</strong> initiative to verify{' '}
+                      Used across <strong>AWS <code>s2n-quic</code></strong>, <strong>Firecracker</strong>, and the{' '}
+                      <strong>Rust Standard Library (<code>verify-rust-std</code>)</strong> initiative to verify{' '}
                       <code>unsafe</code> slice, pointer, and SIMD invariants bit-precisely via MIR → CBMC.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">2. Astrée / Frama-C / Infer</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      2. Astrée / Frama-C / Infer
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       <strong>Astrée</strong> &amp; <strong>Frama-C Eva</strong> combine Intervals, Octagons, and
                       Congruences for zero-alarm C avionics/embedded proofs; <strong>Meta Infer</strong> runs
@@ -728,7 +779,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
                       3. Linux Kernel eBPF Verifier
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -745,16 +796,23 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why the <strong>Linux kernel eBPF verifier</strong> is one of the highest-impact deployed abstract
-                interpreters on Earth: every Kubernetes CNI (Cilium), DDoS filter (Cloudflare XDP), and tracing probe
-                must pass <code>kernel/bpf/verifier.c</code> in milliseconds inside kernel space before JIT compilation!
+                Far from remaining textbook theory, these exact frameworks guard production systems every day.{' '}
+                <strong>AWS Kani</strong> verifies memory safety across <code>unsafe</code> Rust in{' '}
+                <code>s2n-quic</code>, Firecracker, and the standard library, while <strong>Astrée</strong>,{' '}
+                <strong>Frama-C</strong>, and <strong>Meta Infer</strong> run abstract interpretation at scale inside
+                aerospace certification and continuous mobile/backend CI.
+              </p>
+              <p>
+                Perhaps the most widely executed abstract interpreter on Earth lives right inside{' '}
+                <code>kernel/bpf/verifier.c</code>: every Kubernetes networking plugin, DDoS filter, and observability
+                probe loaded into Linux must pass its millisecond-scale register analysis before JIT compilation.
               </p>
               <Callout kind="production" title="Why eBPF Tracks Both tnum AND 4 Interval Pairs">
                 A 64-bit register can hold an offset masked with <code>&amp; 0x3F</code> (best captured by{' '}
-                <code>tnum</code> bitmasks) and then compared via signed <code>if (off &lt; 0)</code> or unsigned{' '}
-                <code>if (uoff &gt; 64)</code> branches (best captured by <code>[smin, smax]</code> and{' '}
-                <code>[umin, umax]</code>). Synchronizing all 5 domains in a <strong>Reduced Product</strong> keeps
-                kernel bounds tight without false rejections or wraparound exploits!
+                <code>tnum</code> bitmasks, where each bit is known 0, known 1, or unknown) and then compared via signed{' '}
+                <code>if (off &lt; 0)</code> or unsigned <code>if (uoff &gt; 64)</code> branches (best captured by{' '}
+                <code>[smin, smax]</code> and <code>[umin, umax]</code>). Synchronizing all five domains in a{' '}
+                <strong>Reduced Product</strong> keeps bounds razor-tight without false rejections or wraparound bugs.
               </Callout>
             </>
           ),
@@ -806,19 +864,19 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                   title: '1. Packet Boundary Guard',
                   lines: [4, 5, 6, 7],
                   explanation:
-                    'Checking `(void *)(eth + 1) > data_end` establishes `pkt_ptr` range `[0, sizeof(*eth)]` in `bpf_reg_state`.',
+                    'Checking (void *)(eth + 1) > data_end establishes pkt_ptr range [0, sizeof(*eth)] in bpf_reg_state.',
                 },
                 {
-                  title: '2. Signed Load Trap (`smin = INT_MIN`)',
+                  title: '2. Signed Load Trap (smin = INT_MIN)',
                   lines: [9, 10, 11, 12],
                   explanation:
-                    'If code checks only `if (off > 64)`, `smin_value` stays negative (`INT_MIN`)! Adding `off < 0 || off > 64` tightens both `[smin, smax] = [0, 64]` and `[umin, umax] = [0, 64]`.',
+                    'If code checks only if (off > 64), smin_value stays negative (INT_MIN)! Adding off < 0 || off > 64 tightens both [smin, smax] = [0, 64] and [umin, umax] = [0, 64].',
                 },
                 {
                   title: '3. Bitmask + Pointer Range Check',
                   lines: [14, 15, 16],
                   explanation:
-                    'Masking `(__u32)off & 0x3f` forces `tnum.mask = 0x3f` and `umax = 63` in one ALU instruction—surviving even aggressive LLVM register reloads before `data + ... > data_end`!',
+                    'Masking (__u32)off & 0x3f forces tnum.mask = 0x3f and umax = 63 in one ALU instruction—surviving even aggressive LLVM register reloads before data + ... > data_end!',
                 },
               ]}
             />
@@ -826,24 +884,21 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Two hard-won Principal engineering patterns:
+                Debugging a rejected eBPF program becomes far less mysterious once you read the verifier log as a dump
+                of abstract register states. Whenever LLVM spills a checked variable to the stack or sign-extends a
+                32-bit value into 64 bits, the verifier can lose the link between the register you guarded and the copy
+                added to <code>ctx-&gt;data</code>. Using explicit unsigned types (<code>__u32</code>), applying a tight
+                bitmask (<code>&amp; 0x3f</code>), and checking bounds directly on the offset register immediately
+                before pointer arithmetic keeps <code>tnum</code> and <code>umax</code> tightly synchronized.
               </p>
-              <ul>
-                <li>
-                  <strong>eBPF Verifier Log Triage:</strong> When LLVM spills a checked variable to the stack or widens a
-                  32-bit sign-extended register, the verifier can lose the correlation between the checked copy and the
-                  offset copy added to <code>ctx-&gt;data</code>. Using explicit unsigned types (<code>__u32</code>),
-                  bitwise masks (<code>&amp; 0x3f</code>), and checking bounds directly on the offset register immediately
-                  prior to pointer addition keeps <code>tnum</code> and <code>umax</code> intact.
-                </li>
-                <li>
-                  <strong><code>Kani</code> Harness Hygiene:</strong> Never write inconsistent{' '}
-                  <code>kani::assume(...)</code> clauses (e.g., assuming <code>len &gt; 10</code> and{' '}
-                  <code>len &lt; 5</code>): if the path condition becomes <code>false</code>, every downstream{' '}
-                  <code>kani::assert</code> passes vacuously! Always pair harnesses with a sanity{' '}
-                  <code>#[kani::should_panic]</code> or witness check confirming reachable inputs exist.
-                </li>
-              </ul>
+              <p>
+                A parallel hygiene rule governs <strong>Kani</strong> proof harnesses: never combine contradictory{' '}
+                <code>kani::assume(...)</code> preconditions (for example assuming <code>len &gt; 10</code> in one
+                helper and <code>len &lt; 5</code> in another). When the path condition collapses to <code>false</code>,
+                every downstream <code>kani::assert</code> passes vacuously without testing a single execution! Always
+                pair non-trivial harnesses with a quick sanity check—such as a reachability witness or{' '}
+                <code>#[kani::should_panic]</code> test—confirming that valid inputs genuinely reach the assertion.
+              </p>
             </>
           ),
         },
@@ -860,26 +915,19 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through all 4 scenarios in the lab:
+                Take a moment to walk through all four scenarios using the Predict–Observe–Explain rhythm: committing to
+                an answer before stepping forward surfaces any lingering gaps in your mental model. In the first preset,
+                watch how widening (<MathFormula tex="\nabla" />) halts an unbounded climb immediately at{' '}
+                <code>[0, +∞)</code> and how a single narrowing (<MathFormula tex="\Delta" />) pass snaps the upper
+                bound right back down to <code>[0, 10]</code>.
               </p>
-              <ol>
-                <li>
-                  <strong>Widening (∇) &amp; Narrowing (Δ):</strong> Observe how <MathFormula tex="\nabla" /> guarantees
-                  termination on <code>i++</code> and <MathFormula tex="\Delta" /> recovers <code>[0, 10]</code>.
-                </li>
-                <li>
-                  <strong>Intervals vs. Octagons:</strong> Contrast the axis-aligned box false alarm against the
-                  diagonal <MathFormula tex="j - i \le 0" /> Octagon proof.
-                </li>
-                <li>
-                  <strong>CEGAR Refinement:</strong> Watch an infeasible path trigger <code>UNSAT</code> and Craig
-                  interpolation to learn <code>flag != 0</code>.
-                </li>
-                <li>
-                  <strong>eBPF <code>tnum</code> + Bounds:</strong> See how bitwise <code>&amp; 0x3F</code> and{' '}
-                  <code>if (R2 &lt; 32)</code> cross-tighten <code>tnum.mask</code> down to <code>0x1F</code>!
-                </li>
-              </ol>
+              <p>
+                In the second preset, spot the impossible corner <code>(i = 0, j = 64)</code> inside the Interval box
+                that disappears once the Octagon keeps <MathFormula tex="j - i \le 0" />. Then watch the CEGAR preset
+                turn an SMT <code>UNSAT</code> verdict into a Craig interpolant that eliminates a spurious alarm, and
+                finish on the Linux eBPF register state to see how <code>if (R2 &lt; 32)</code> feeds back into{' '}
+                <code>tnum.mask</code> to clear bit 5 from <code>0x3F</code> down to <code>0x1F</code>.
+              </p>
             </>
           ),
         },
@@ -893,7 +941,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
             'Use Abstract Interpretation (eBPF verifier / Astrée / Infer) for fast, unbounded sound analysis, CEGAR for path-sensitive property refinement, and CBMC/Kani for bit-precise verification of unsafe Rust/C modules.',
           visual: (
             <CheckQuestion
-              scenario="A Principal Systems Engineer designs the verification gate for two artifacts: (1) an untrusted XDP packet filter loaded dynamically into the Linux kernel on production routers, and (2) an `unsafe` Rust SIMD/ring-buffer decoder in a QUIC transport crate."
+              scenario="A Principal Systems Engineer designs the verification gate for two artifacts: (1) an untrusted XDP packet filter loaded dynamically into the Linux kernel on production routers, and (2) an unsafe Rust SIMD/ring-buffer decoder in a QUIC transport crate."
               prompt="Which pair of verification engines matches the soundness, bit-precision, and latency requirements of (1) and (2)?"
               options={[
                 {
@@ -908,7 +956,7 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: '(1) Kani with `--no-unwinding-assertions` at unwind=2 inside the kernel; (2) Random fuzzing only for unsafe Rust pointers',
+                  label: '(1) Kani with --no-unwinding-assertions at unwind=2 inside the kernel; (2) Random fuzzing only for unsafe Rust pointers',
                   detail: 'Disabled unwinding assertions are unsound, and fuzzing is an under-approximation that misses rare UB.',
                 },
                 {
@@ -918,15 +966,20 @@ export const cegarCbmcAndProductionVerificationTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="The Linux kernel eBPF verifier executes a fast, sound reduced product of tristate numbers (tnum) and 64/32-bit signed/unsigned intervals directly at program load time. For `unsafe` Rust parsers and ring buffers, AWS Kani translates MIR to CBMC SSA bitvectors—checking exact two's-complement wraparound, alignment, and Rust UB with unwinding assertions guarding loop bounds."
+              explanation="The Linux kernel eBPF verifier executes a fast, sound reduced product of tristate numbers (tnum) and 64/32-bit signed/unsigned intervals directly at program load time. For unsafe Rust parsers and ring buffers, AWS Kani translates MIR to CBMC SSA bitvectors—checking exact two's-complement wraparound, alignment, and Rust UB with unwinding assertions guarding loop bounds."
             />
           ),
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 4! Next, in <strong>Chapter 5</strong>, we look inside the SAT and
-                SMT solvers (<strong>CDCL</strong> with 1-UIP clause learning and <strong>DPLL(T) / Z3</strong>) that
-                power CEGAR feasibility checks, CBMC/Kani bitvectors, and Hoare-logic inductive proofs!
+                Strong verification engineering matches each tool&apos;s strengths to the job rather than forcing one
+                hammer onto every nail. Reach for <strong>Abstract Interpretation</strong> (eBPF, Astrée, Infer) when
+                you need fast, sound, unbounded analysis across large programs or strict load-time latency budgets;
+                reach for <strong>CEGAR</strong> when tricky path-sensitive control logic requires discovering missing
+                predicates lazily; and reach for <strong>CBMC or Kani</strong> when exact two&apos;s-complement
+                arithmetic and low-level <code>unsafe</code> memory safety must be verified bit for bit. Next, in{' '}
+                <strong>Chapter 5</strong>, we open the hood on the CDCL SAT and DPLL(T) SMT solvers powering these
+                verifiers.
               </p>
             </>
           ),

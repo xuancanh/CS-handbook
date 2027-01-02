@@ -881,9 +881,14 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
             />
           ),
           notes: (
-            <p>
-              This exact regression catches almost every team that first enables RadixAttention or vLLM <code>--enable-prefix-caching</code> on Kubernetes: always monitor <code>vllm:gpu_prefix_cache_hit_rate</code> per replica alongside TTFT whenever changing replica counts or ingress routing policies!
-            </p>
+            <>
+              <p>
+                This exact regression catches almost every team that first enables RadixAttention or vLLM <code>--enable-prefix-caching</code> on Kubernetes. With <code>1</code> replica, all 20 turns share a single HBM Radix Tree (~92% hit rate → 110 ms TTFT). Splitting traffic Round-Robin across <code>16</code> disjoint replicas drops the odds of hitting a warm replica to <code>1/16 ≈ 6.25%</code>, forcing full 25K-token Prefill recomputation on ~15 out of 16 turns and spiking median TTFT to 1,450 ms.
+              </p>
+              <p>
+                The other options misdiagnose the physics: independent horizontal replicas do <em>not</em> synchronize via Tensor Parallelism AllReduce, Radix Tree metadata ops run locally on CPU in microseconds, and L7 Ingress serialization takes sub-milliseconds rather than 1.3 seconds. Always pair prefix-aware sticky routing (with a load-skew overflow guard) with per-replica <code>vllm:gpu_prefix_cache_hit_rate</code> alerting whenever scaling replica counts or editing ingress policies.
+              </p>
+            </>
           ),
         },
       ],
@@ -1000,7 +1005,7 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.73rem' }}>
-                      How XGrammar Achieves &lt;40 µs for Full CFGs
+                      How XGrammar Achieves &lt;40 <span style={{ textTransform: 'none' }}>µs</span> for Full CFGs
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <strong>1. Context-Independent Split:</strong> ~99% of vocabulary tokens depend ONLY on the current local rule (not the recursion stack!) and are pre-compiled into compact <strong>bitmasks</strong>.<br />
@@ -1136,9 +1141,14 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
             </div>
           ),
           notes: (
-            <p>
-              In vLLM v1, prefix caching is on by default (<code>--enable-prefix-caching</code>) and exports <code>vllm:gpu_prefix_cache_hit_rate</code>; XGrammar is the default structured-output engine across both vLLM and SGLang. Always pass a per-tenant <code>cache_salt</code> on multi-tenant endpoints!
-            </p>
+            <>
+              <p>
+                Use the top table to match cache structure to fleet scale: <strong>SGLang RadixAttention</strong> excels at arbitrary token-level prefix sharing with O(1) edge splits, <strong>vLLM v1 APC</strong> (on by default via <code>--enable-prefix-caching</code>, exporting <code>vllm:gpu_prefix_cache_hit_rate</code>) chains fixed-size 16–64 token block hashes, and <strong>Mooncake / LMCache</strong> tier cold KV blocks into NUMA-local DRAM, NVMe, and RDMA pools once working sets exceed 80 GB HBM. Always pass a per-tenant <code>cache_salt</code> on multi-tenant endpoints to block TTFT timing side channels.
+              </p>
+              <p>
+                In the bottom table, <strong>XGrammar</strong> replaces <strong>Outlines</strong> as the default structured-output backend in both vLLM and SGLang because its async bitmasks cut 128K-vocab overhead from 150–400 µs to &lt;40 µs while supporting full recursive CFGs, EBNF, and SQL—and composing seamlessly with Jump-Forward and speculative decoding masks.
+              </p>
+            </>
           ),
           terms: ['vLLM v1 APC', 'cache_salt', 'XGrammar vs. Outlines'],
         },
@@ -1286,9 +1296,14 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
             />
           ),
           notes: (
-            <p>
-              Notice how cleanly <strong>Structured Decoding + Speculative Decoding</strong> compose in SGLang/vLLM: you apply the exact same XGrammar FSM bitmask to the Draft model (so Draft only proposes schema-valid tokens!) AND to Target verification—boosting acceptance rate <code>α</code> even higher because illegal syntax tokens are eliminated for both models!
-            </p>
+            <>
+              <p>
+                Each Chapter 11 mechanism targets an orthogonal bottleneck in this architecture: <strong>RadixAttention + sticky prefix routing</strong> keeps the 25K codebase prefix warm across all 8 replicas (hitting P99 TTFT ≤ 400 ms), <strong>XGrammar bitmasks</strong> guarantee 0.00% JSON parse failures at &lt;40 µs per step, and <strong>EAGLE / Prompt-Lookup speculation</strong> cuts B=6 decode latency by 2.5–3× because 6 concurrent requests sit well below the H100 compute knee (hitting TPOT ≤ 25 ms).
+              </p>
+              <p>
+                By contrast, static <code>B=64</code> batching plus inline Python regex (Option A) blows interactive TPOT budgets, while client-side JSON retries (Option B) triple GPU spend and tail latency. Even better, in SGLang/vLLM you apply the exact same XGrammar FSM bitmask to the Draft model <em>and</em> Target verification—eliminating illegal syntax tokens for both models and boosting acceptance rate <code>α</code> even higher!
+              </p>
+            </>
           ),
         },
       ],

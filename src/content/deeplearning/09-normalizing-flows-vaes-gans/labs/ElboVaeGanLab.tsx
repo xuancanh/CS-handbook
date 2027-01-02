@@ -833,7 +833,7 @@ export function ElboVaeGanLab() {
                     −log|J(0)|:        {flowStats.logDetAt0.toFixed(4)} nats
                   </text>
                   <text x="540" y="206" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                    Local slope J(z) = e^s + α·sech²(z) &gt; 0
+                    Local slope J(z) = e<tspan baselineShift="super" fontSize="5.4">s</tspan> + α·sech²(z) &gt; 0
                   </text>
                 </>
               );

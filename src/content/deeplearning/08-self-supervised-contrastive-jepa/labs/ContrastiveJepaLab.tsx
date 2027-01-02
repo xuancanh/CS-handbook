@@ -523,7 +523,7 @@ export function ContrastiveJepaLab() {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
             <div>
-              <div className="panel-box-title">{preset.title}</div>
+              <div className="panel-box-title" style={{ textTransform: 'none', fontSize: '0.86rem' }}>{preset.title}</div>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{preset.subtitle}</div>
             </div>
             <div className="prim-controls">

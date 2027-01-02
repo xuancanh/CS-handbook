@@ -80,7 +80,7 @@ function NeuroSymbolicLeanSvg() {
         3. Certified Theorem
       </text>
       <text x="697" y="99" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        Zero `sorryAx` allowed
+        Zero sorryAx allowed
       </text>
       <text x="697" y="119" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
         Checked by ~10k-LOC kernel
@@ -110,7 +110,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
   number: '7.2',
   title: 'Proof Engineering, Production Systems & Staff Decision ROI',
   summary:
-    'Manage proof maintenance and brittle scripts, enforce CI axiom hygiene (`sorry`/`Admitted`), contrast Proof by Reflection (`bv_decide`) with SMT hammers, examine 2024–2026 production systems (AWS Cedar in Lean 4, Fiat-Crypto/HACL*, CompCert/seL4, neuro-symbolic LLM+Lean), and audit TCB boundaries.',
+    'Manage proof maintenance and brittle scripts, enforce CI axiom hygiene (sorry / Admitted), contrast Proof by Reflection (bv_decide) with SMT hammers, examine 2024–2026 production systems (AWS Cedar in Lean 4, Fiat-Crypto/HACL*, CompCert/seL4, neuro-symbolic LLM+Lean), and audit TCB boundaries.',
   status: 'ready',
   sections: [
     {
@@ -119,7 +119,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
       title: 'Proof Maintenance, Axiom Hygiene & Proof Reflection vs. SMT Hammers',
       depth: 'internals',
       summary:
-        'Address the 5×–20× proof-engineering maintenance cost, audit `sorry`/`Admitted` and custom axioms via `#print axioms`, and compare Proof by Reflection (`bv_decide` LRAT certificates) against SMT hammers (`lean-auto`, `Sledgehammer`).',
+        'Address the 5×–20× proof-engineering maintenance cost, audit sorry / Admitted and custom axioms via #print axioms, and compare Proof by Reflection (bv_decide LRAT certificates) against SMT hammers (lean-auto, Sledgehammer).',
       prerequisites: ['Topic 7.1 (Curry–Howard, Tactics, Termination & De Bruijn TCB)'],
       terms: [
         'Proof Rot',
@@ -132,28 +132,28 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
         {
           id: 'axiom-hygiene-and-proof-rot',
           title: 'Proof Engineering Reality: Maintenance Burden & Axiom Hygiene',
-          subtitle: 'Why brittle tactical scripts break on refactors—and how a single hidden `sorry` or `Admitted` voids an entire verification suite',
+          subtitle: 'Why brittle tactical scripts break on refactors—and how a single hidden sorry or Admitted voids an entire verification suite',
           tag: 'Advanced Concepts · Proof Hygiene',
           fragments: 0,
           takeaway:
-            'Robust proof engineering avoids brittle positional tactics (`cases h; apply ...`) in favor of `simp` lemmas and structural automation—and gates CI on `#print axioms` so zero `sorryAx`/`Admitted` holes leak.',
+            'Robust proof engineering avoids brittle positional tactics (cases h; apply ...) in favor of simp lemmas and structural automation—and gates CI on #print axioms so zero sorryAx / Admitted holes leak.',
           visual: (
             <StateTrace
-              title="CI Axiom & Proof-Health Audit Trace (Lean 4 `#print axioms` / Rocq `Print Assumptions`)"
+              title="CI Axiom & Proof-Health Audit Trace (Lean 4 #print axioms / Rocq Print Assumptions)"
               columns={['Proof Artifact', 'Kernel Dependency Check', 'CI Verdict']}
               steps={[
                 {
                   label: '1. Brittle Tactic Script ("Proof Rot")',
-                  summary: 'Adding 1 constructor field breaks 40 manual `cases`/`exact` steps across downstream modules.',
+                  summary: 'Adding 1 constructor field breaks 40 manual cases/exact steps across downstream modules.',
                   status: 'normal',
                   state: {
                     'Failure Mode': 'Maintainer fatigue & stalled code refactors',
-                    'Mitigation': 'Named hypotheses, `@[simp]` lemmas, `Aesop`/`omega`',
+                    'Mitigation': 'Named hypotheses, @[simp] lemmas, Aesop/omega',
                   },
                 },
                 {
-                  label: '2. Hidden `sorry` / `Admitted` in Helper',
-                  summary: '`lemma aux` ends in `sorry`; top-level `theorem safe` looks clean but silently inherits `sorryAx`!',
+                  label: '2. Hidden sorry / Admitted in Helper',
+                  summary: 'lemma aux ends in sorry; top-level theorem safe looks clean but silently inherits sorryAx!',
                   status: 'fault',
                   state: {
                     '#print axioms safe': '[propext, Classical.choice, sorryAx]',
@@ -161,8 +161,8 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
                   },
                 },
                 {
-                  label: '3. Unverified `axiom` Over-Specification',
-                  summary: 'Declaring `axiom fast_mul : ∀ x y, x * y = 0` introduces logical inconsistency (`0 = 1`).',
+                  label: '3. Unverified axiom Over-Specification',
+                  summary: 'Declaring axiom fast_mul : ∀ x y, x * y = 0 introduces logical inconsistency (0 = 1).',
                   status: 'fault',
                   state: {
                     '#print axioms safe': '[..., fast_mul]',
@@ -170,7 +170,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
                   },
                 },
                 {
-                  label: '4. Clean Verified Build (`lean4checker`)',
+                  label: '4. Clean Verified Build (lean4checker)',
                   summary: 'All axioms belong strictly to Lean’s standard constructive/classical core.',
                   status: 'ok',
                   state: {
@@ -184,9 +184,26 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>axiom hygiene</strong> is the very first thing a Staff security reviewer audits on an
-                ITP repository: a 50,000-line formal proof with one forgotten <code>Admitted</code> or one contradictory{' '}
-                <code>axiom</code> proves <em>nothing at all</em> (ex falso quodlibet)!
+                Shipping a formal proof is only half the battle; keeping it green across product changes is where real
+                teams stumble. <strong>Proof rot</strong> sets in when scripts rely on positional, fragile tactic chains
+                such as unnamed <code>cases</code> splits or numbered hypothesis selectors: adding a single field to a
+                record type can shatter dozens of downstream proofs overnight. Disciplined teams treat proofs like
+                production code—naming hypotheses explicitly, curating small reusable <code>@[simp]</code> lemmas, and
+                delegating routine algebra to <code>omega</code> or <code>Aesop</code> so proofs survive refactors.
+              </p>
+              <p>
+                Even more critical is <strong>axiom hygiene</strong>, the very first thing a Staff security reviewer
+                checks in any Lean 4 or Rocq repository. A 50,000-line verification suite with a single forgotten{' '}
+                <code>sorry</code> (Lean) or <code>Admitted</code> (Rocq) hidden in a helper module—or one sloppy custom{' '}
+                <code>axiom</code> that contradicts arithmetic—proves <em>nothing at all</em>. Because{' '}
+                <code>sorry</code> elaborates to the axiom <code>sorryAx : ∀ α, α</code>, it silently taints every
+                top-level theorem that depends on it transitively.
+              </p>
+              <p>
+                That is why serious projects enforce an automated CI gate running <code>#print axioms</code> (or Rocq&rsquo;s{' '}
+                <code>Print Assumptions</code>) plus an independent checker like <code>lean4checker</code>, rejecting
+                any build that pulls in anything outside the standard core (<code>propext</code>,{' '}
+                <code>Classical.choice</code>, <code>Quot.sound</code>).
               </p>
             </>
           ),
@@ -194,7 +211,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
         },
         {
           id: 'reflection-vs-smt-hammers',
-          title: 'Proof by Reflection (`bv_decide`) vs. SMT Hammers (`lean-auto`, `Sledgehammer`)',
+          title: 'Proof by Reflection (bv_decide) vs. SMT Hammers (lean-auto, Sledgehammer)',
           subtitle: 'Harnessing C++ SAT/SMT speed inside Lean 4 and Isabelle without adding 100k lines of solver code to the TCB',
           tag: 'Deep Trade-Offs · Scaling Automation',
           fragments: 2,
@@ -204,7 +221,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
             <div className="lab-grid-2">
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box">
-                  <div className="panel-box-title">1. Proof by Reflection &amp; `bv_decide` (LRAT)</div>
+                  <div className="panel-box-title">1. Proof by Reflection &amp; bv_decide (LRAT)</div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Instead of building a huge tactic proof term per arithmetic/SAT step, <strong>reflection</strong>{' '}
                     reifies syntax into an AST and runs a <em>kernel-verified decision function</em> (e.g.,{' '}
@@ -217,7 +234,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
               </Fragment>
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box">
-                  <div className="panel-box-title">2. SMT Hammers (`Sledgehammer`, `lean-auto`, `CoqHammer`)</div>
+                  <div className="panel-box-title">2. SMT Hammers (Sledgehammer, lean-auto, CoqHammer)</div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     When goals mix quantified lemmas across large math/system libraries, <strong>hammers</strong> select
                     relevant premises, query Z3 / CVC5 / Vampire / E, and use the solver&rsquo;s unsat core to
@@ -231,10 +248,24 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare this with Chapter 5 (Z3 directly in Boogie/Dafny/Verus): in SMT-based verifiers, Z3 itself sits
-                inside the Trusted Computing Base (a Z3 soundness bug accepts false programs). In Lean 4{' '}
-                <code>bv_decide</code> and Isabelle <code>Sledgehammer</code>, the SAT/SMT solver is strictly an{' '}
-                <strong>untrusted oracle</strong>—the kernel replays a certificate!
+                In pure SMT-based program verifiers—such as Boogie, Dafny, or Verus, where Z3 checks verification
+                conditions directly—the SMT solver itself sits inside the Trusted Computing Base. If Z3 has a soundness
+                bug, it can silently mark a broken program as verified. Proof assistants refuse to pay that trust cost,
+                yet they still want C++ SAT and SMT speed. Two complementary techniques deliver both.
+              </p>
+              <p>
+                <strong>Proof by reflection</strong> works by converting a logical goal into a compact data structure
+                (reification) and evaluating a kernel-verified checker over it. Rather than generating millions of
+                individual rewrite steps for a 64-bit bitmask identity, Lean 4&rsquo;s <code>bv_decide</code> bit-blasts
+                the goal to CNF, invokes the fast C++ SAT solver <strong>CaDiCaL</strong> to find an unsatisfiability
+                proof, and then runs a verified Lean checker over the returned <strong>LRAT certificate</strong>. A bug
+                in CaDiCaL simply produces an invalid certificate that the kernel rejects.
+              </p>
+              <p>
+                <strong>SMT hammers</strong> (<code>Sledgehammer</code> in Isabelle, <code>lean-auto</code> in Lean 4,{' '}
+                <code>CoqHammer</code> in Rocq) shine when proofs span large libraries of quantified lemmas. They ask
+                external solvers like Z3, CVC5, or Vampire which lemmas suffice, then reconstruct an explicit native
+                proof inside the kernel—so the external solver stays strictly an untrusted oracle.
               </p>
             </>
           ),
@@ -261,11 +292,11 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
-            'Certificate-checked reflection (`bv_decide` + LRAT) and proof-reconstructing hammers keep external SAT/SMT solvers outside the TCB, while `#print axioms` catches transitive `sorryAx` holes.',
+            'Certificate-checked reflection (bv_decide + LRAT) and proof-reconstructing hammers keep external SAT/SMT solvers outside the TCB, while #print axioms catches transitive sorryAx holes.',
           visual: (
             <CheckQuestion
-              scenario="A team replaces a slow manual induction in Lean 4 with `bv_decide`, which invokes external C++ CaDiCaL to verify a 64-bit cryptographic bitmask theorem. A security auditor asks whether a hypothetical bug in CaDiCaL could silently certify an invalid theorem."
-              prompt="What is the auditor’s accurate assessment of `bv_decide`’s Trusted Computing Base (TCB)?"
+              scenario="A team replaces a slow manual induction in Lean 4 with bv_decide, which invokes external C++ CaDiCaL to verify a 64-bit cryptographic bitmask theorem. A security auditor asks whether a hypothetical bug in CaDiCaL could silently certify an invalid theorem."
+              prompt="What is the auditor’s accurate assessment of bv_decide’s Trusted Computing Base (TCB)?"
               options={[
                 {
                   id: 'a',
@@ -275,17 +306,17 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
                 {
                   id: 'b',
                   label: 'Yes: any C++ SAT solver invoked by a tactic automatically becomes part of the Lean kernel TCB',
-                  detail: 'Unlike oracle-trusting SMT verifiers, `bv_decide` requires an explicit LRAT certificate checked by the kernel.',
+                  detail: 'Unlike oracle-trusting SMT verifiers, bv_decide requires an explicit LRAT certificate checked by the kernel.',
                 },
                 {
                   id: 'c',
-                  label: 'No, because Lean 4 compiles CaDiCaL into a `sorryAx` axiom that guarantees safety',
-                  detail: '`sorryAx` indicates an unproven hole and must never appear in a verified theorem.',
+                  label: 'No, because Lean 4 compiles CaDiCaL into a sorryAx axiom that guarantees safety',
+                  detail: 'sorryAx indicates an unproven hole and must never appear in a verified theorem.',
                 },
                 {
                   id: 'd',
-                  label: 'Only if `#print axioms` prints `Classical.choice`',
-                  detail: '`Classical.choice` is a standard mathematical axiom in Lean, unrelated to CaDiCaL.',
+                  label: 'Only if #print axioms prints Classical.choice',
+                  detail: 'Classical.choice is a standard mathematical axiom in Lean, unrelated to CaDiCaL.',
                 },
               ]}
               correctId="a"
@@ -295,8 +326,16 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly this answers auditors: you get <strong>Z3/CaDiCaL speed</strong> with{' '}
-                <strong>Lean/Rocq kernel soundness</strong>!
+                Notice how decisively certificate checking answers skeptical security auditors. Unlike an oracle-trusting
+                pipeline where a 200,000-line C++ SAT solver must be assumed bug-free, <code>bv_decide</code> treats
+                CaDiCaL as completely untrusted: it only accepts an answer once a compact, verified LRAT checker confirms
+                every resolution step inside Lean&rsquo;s kernel.
+              </p>
+              <p>
+                As a bonus tip when reading audit output, do not confuse standard mathematical axioms like{' '}
+                <code>Classical.choice</code> with verification holes like <code>sorryAx</code>. Classical axioms are
+                expected in most Lean 4 math and systems proofs; <code>sorryAx</code> is the red flag that must never
+                reach production.
               </p>
             </>
           ),
@@ -382,10 +421,26 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>AWS Cedar</strong> (Cutler, Hicks, Torlak et al., OOPSLA 2024) chose{' '}
-                <strong>Lean 4</strong> specifically: Lean 4 acts simultaneously as a formal theorem prover{' '}
-                <em>and</em> a fast compiled language, enabling <strong>Verification-Guided Development</strong> where
-                the Lean spec serves as a differentially fuzzed oracle against the production Rust engine!
+                Interactive theorem proving is no longer confined to university seminars; you almost certainly executed
+                formally verified code today when opening a browser tab or calling a cloud API. <strong>Fiat-Crypto</strong>{' '}
+                uses Rocq to prove large-integer modular arithmetic correct once and then synthesizes fast C, Go, and
+                Rust routines shipped inside BoringSSL, Go&rsquo;s standard library, and the Linux kernel.{' '}
+                <strong>HACL*</strong> and <strong>EverCrypt</strong> go a step further in F*, proving memory safety and
+                constant-time execution (preventing secret-dependent timing leaks) for cryptographic primitives running in
+                Firefox NSS and WireGuard.
+              </p>
+              <p>
+                At the systems infrastructure layer, <strong>CompCert</strong> eliminated miscompilation bugs from a
+                realistic optimizing C compiler by proving semantic preservation in Rocq, while <strong>seL4</strong>{' '}
+                proved functional correctness and isolation properties of an OS microkernel in Isabelle/HOL all the way
+                to compiled ARM and RISC-V machine code.
+              </p>
+              <p>
+                The newest landmark is <strong>AWS Cedar</strong> (OOPSLA 2024). AWS chose <strong>Lean 4</strong>{' '}
+                because it is simultaneously a theorem prover <em>and</em> a fast compiled language—enabling{' '}
+                <strong>Verification-Guided Development</strong> where the Lean specification proves core security
+                invariants like <code>forbid_overrides_permit</code> while acting as a differentially fuzzed test oracle
+                against the production Rust authorization engine.
               </p>
             </>
           ),
@@ -464,10 +519,23 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the critical boundary: <strong>proof synthesis</strong> can be safely delegated to untrusted
-                automation (LLMs, hammers, SAT solvers) because the De Bruijn kernel checks the proof;{' '}
-                <strong>specification accuracy</strong> (what the theorem actually states!) is <em>not</em> checked by the
-                kernel and still requires domain review and differential testing.
+                Large language models have a famous weakness: left unchecked, they hallucinate plausible-sounding steps
+                that collapse under scrutiny. In informal math or ordinary software engineering, catching those subtle
+                errors requires painstaking human review or incomplete test suites. Pairing an LLM with Lean 4 flips
+                that dynamic completely—turning the De Bruijn kernel into a flawless, tireless referee that gives exact
+                step-by-step reward feedback at every tactic call.
+              </p>
+              <p>
+                That exact feedback loop explains why systems like <strong>AlphaProof</strong> (achieving IMO 2024
+                silver-medal performance) and <strong>DeepSeek-Prover</strong> standardized on Lean 4 paired with fast
+                interaction harnesses like Pantograph. Models explore candidate tactic branches with tree search and
+                reinforcement learning; invalid steps are pruned instantly, and any finished script that passes the
+                ~10k-LOC kernel with zero <code>sorryAx</code> is mathematically sound—zero hallucinated proofs escape.
+              </p>
+              <p>
+                Keep one vital boundary sharp as a reviewer: <strong>proof synthesis</strong> can safely be delegated
+                to untrusted AI, but <strong>specification accuracy</strong> cannot. The kernel verifies that the proof
+                matches the theorem statement, never that the theorem statement matches your real-world security intent.
               </p>
             </>
           ),
@@ -535,7 +603,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Auditing the Extraction &amp; FFI TCB Boundary</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      When extracting verified crypto (<code>Fiat-Crypto</code>) or parsers into Rust/C, audit four seams:
+                      When extracting verified crypto (Fiat-Crypto) or parsers into Rust/C, audit four seams:
                       (1) <strong>Axiom gate</strong> (zero <code>sorryAx</code>/<code>Admitted</code>), (2){' '}
                       <strong>Hardware/ABI assumptions</strong> (endianness, constant-time instructions not eliminated by
                       LLVM), (3) <strong>FFI marshaling glue</strong> (length/null checks before passing slices into
@@ -559,9 +627,24 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Chapters 1–6 fit together: every tool occupies a specific ROI niche, and Staff/Principal
-                engineers combine them (e.g., Lean 4 spec + differential testing against Rust in AWS Cedar, or TLA+
-                protocol specs + Stateright code checks!).
+                Every formal method sits on a clear cost-versus-assurance curve. Protocol model checkers such as{' '}
+                <strong>TLA+</strong> and <strong>Stateright</strong> explore concurrent message interleavings across
+                bounded clusters at very low specification cost, making them ideal for catching distributed consensus
+                and lease bugs early. Automated SMT verifiers such as <strong>Z3</strong> (used in IAM policy diffing
+                like AWS Zelkova) and <strong>Verus</strong> sit in the middle: fast, automatic, and affordable for
+                policies and systems code, though you trust the SMT solver inside the TCB.
+              </p>
+              <p>
+                Interactive theorem provers earn their 5×–20× proof-to-code budget only on compact, slow-changing cores
+                with catastrophic blast radius: elliptic-curve arithmetic, authorization evaluators, optimizing
+                compilers, and OS microkernels. Best-in-class teams combine tools pragmatically—writing executable Lean
+                4 specs to prove deep invariants while running differential fuzzers against production Rust, and
+                reserving TLA+ for distributed protocols.
+              </p>
+              <p>
+                Whenever extracted verified C or Rust joins an unverified host application, inspect the seams
+                ruthlessly: confirm zero forbidden axioms, check that compiler optimizations did not break constant-time
+                guarantees, and validate every length and null check across the FFI marshaling boundary.
               </p>
             </>
           ),
@@ -579,19 +662,23 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           visual: <CurryHowardDependentTypeLab />,
           notes: (
             <>
-              <p>Walk through all four presets in order:</p>
+              <p>
+                Use this interactive lab to turn the core invariants of Chapter 7 into concrete muscle memory. Before
+                stepping through each workflow, lock in a prediction first—seeing where your intuition disagrees with
+                the kernel is the fastest way to internalize how dependent type checkers actually behave.
+              </p>
               <ol>
                 <li>
-                  <strong>Curry–Howard Π/Σ:</strong> Watch the kernel accept a well-typed dependent lambda and reject a
-                  type-mismatched term regardless of tactic claims.
+                  <strong>Curry–Howard Π/Σ:</strong> Watch the tiny kernel accept a well-typed dependent lambda and
+                  reject a mismatched return type, proving tactics carry zero trust.
                 </li>
                 <li>
-                  <strong>Vec &amp; Termination:</strong> Compare structural recursion on <code>Vec α n</code> against
-                  an infinite loop trying to inhabit <code>False</code>.
+                  <strong>Vec &amp; Termination:</strong> Compare structural recursion on <code>Vec α n</code> against an
+                  infinite loop trying to inhabit <code>False</code>.
                 </li>
                 <li>
                   <strong>TCB &amp; LRAT Reflection:</strong> Trace how <code>bv_decide</code> keeps CaDiCaL and LLMs
-                  strictly outside the TCB via verified LRAT replay.
+                  strictly outside the TCB through verified LRAT replay.
                 </li>
                 <li>
                   <strong>Axiom Hygiene:</strong> Catch a hidden transitive <code>sorryAx</code> using{' '}
@@ -608,7 +695,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           tag: 'Retrieval Check · Section 7.2.3',
           fragments: 0,
           takeaway:
-            'Reserve ITPs (Lean 4 / Rocq) for compact, high-assurance algebraic, compiler, or authorization cores; audit both `#print axioms` and the FFI/extraction boundary.',
+            'Reserve ITPs (Lean 4 / Rocq) for compact, high-assurance algebraic, compiler, or authorization cores; audit both #print axioms and the FFI/extraction boundary.',
           visual: (
             <CheckQuestion
               scenario="A Principal Security Architect must verify three systems: (1) a new 1,200-line elliptic-curve finite-field arithmetic library written for TLS handshakes, (2) a distributed consensus lease protocol across 5 nodes, and (3) daily customer IAM JSON firewall rules."
@@ -616,7 +703,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Verify the 1,200-line finite-field arithmetic in Rocq/Lean 4 (Fiat-Crypto style extraction + `#print axioms` + FFI bounds audit), check the 5-node lease protocol in TLA+/Stateright, and diff IAM rules with Z3 SMT',
+                  label: 'Verify the 1,200-line finite-field arithmetic in Rocq/Lean 4 (Fiat-Crypto style extraction + #print axioms + FFI bounds audit), check the 5-node lease protocol in TLA+/Stateright, and diff IAM rules with Z3 SMT',
                   detail: 'Non-linear modular arithmetic needs ITP induction; protocol concurrency fits TLA+/Stateright; stateless policy diffing fits Z3 SMT.',
                 },
                 {
@@ -626,8 +713,8 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: 'Ask Z3 alone to prove 256-bit elliptic-curve correctness automatically without induction, and use Lean 4 with `sorry` for the lease protocol',
-                  detail: 'Z3 times out on non-linear 256-bit modular field proofs, and `sorry` voids any Lean theorem.',
+                  label: 'Ask Z3 alone to prove 256-bit elliptic-curve correctness automatically without induction, and use Lean 4 with sorry for the lease protocol',
+                  detail: 'Z3 times out on non-linear 256-bit modular field proofs, and sorry voids any Lean theorem.',
                 },
                 {
                   id: 'd',
@@ -636,15 +723,21 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="This matches each formal method to its mathematical sweet spot: finite-field cryptographic arithmetic requires non-linear algebraic induction and constant-time extraction (Fiat-Crypto / HACL* in Rocq/F*/Lean 4, guarded by `#print axioms` and FFI checks); distributed lease protocols fit temporal state-space exploration (TLA+ / Stateright); and stateless IAM policy diffs run automatically in Z3 SMT."
+              explanation="This matches each formal method to its mathematical sweet spot: finite-field cryptographic arithmetic requires non-linear algebraic induction and constant-time extraction (Fiat-Crypto / HACL* in Rocq/F*/Lean 4, guarded by #print axioms and FFI checks); distributed lease protocols fit temporal state-space exploration (TLA+ / Stateright); and stateless IAM policy diffs run automatically in Z3 SMT."
             />
           ),
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 7! Next, in Chapter 8, you will apply the full Formal Methods
-                toolkit—TLA+, Alloy, SMT/Zelkova, and Rust Stateright—to real-world Staff/Principal production case
-                studies.
+                Strong formal methods architecture is never about picking one favorite tool and forcing every problem
+                through it. Finite-field elliptic-curve arithmetic is small, slow-changing, and relies on non-linear
+                modular algebra where SMT stalls—making it the textbook ROI win for Rocq or Lean 4 paired with{' '}
+                <code>#print axioms</code> CI checks and FFI seam audits. Meanwhile, distributed lease races belong to
+                TLA+ or Stateright, and daily stateless IAM policy diffs belong to fast, automated Z3 SMT.
+              </p>
+              <p>
+                Congratulations on completing Chapter 7! You now understand dependent types, the De Bruijn TCB, proof
+                reflection, neuro-symbolic proving, and how to match formal tools to real engineering budgets.
               </p>
             </>
           ),

@@ -55,7 +55,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Inspect the gradient magnitude curve ‖∂h_T / ∂h_t‖₂ from t = T back to t = 0. Adjust ρ(W_hh) and LSTM forget gate f_t below to test vanishing vs. exploding thresholds.',
       'Step 1 (Eigenvalue Product): Each Vanilla RNN step multiplies by diag(1 − h_k²) W_hh. When ρ(W_hh) < 1, norms decay exponentially as ρ^(T−t); when ρ(W_hh) > 1 (unsaturated), norms blow up exponentially.',
-      'Step 2 (LSTM Additive Highway): The cell state c_t = f_t ⊙ c_{t−1} + i_t ⊙ g_t yields diagonal Jacobian ∂c_t/∂c_{t−1} = f_t. Setting forget bias b_f > 0 keeps f_t ≈ 0.95–0.99, preserving credit over long horizons.',
+      'Step 2 (LSTM Additive Highway): The cell state cₜ = fₜ ⊙ cₜ₋₁ + iₜ ⊙ gₜ yields diagonal Jacobian ∂cₜ/∂cₜ₋₁ = fₜ. Setting forget bias b_f > 0 keeps fₜ ≈ 0.95–0.99, preserving credit over long horizons.',
       'Verdict: Multiplicative hidden states suffer an exponential razor’s edge around ρ = 1; additive gated highways (LSTM/GRU/SSM decay) provide controllable, stable gradient propagation.',
     ],
     verdictSummary:
@@ -78,7 +78,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Explore the mapping from continuous pole λ = σ + iω and step Δ to discrete ZOH parameters ā = exp(Δλ) and b̄ = ((ā − 1)/λ)b. Adjust Re(λ) and Δ below.',
       'Step 1 (Continuous Stability Boundary): Because |exp(Δ(σ + iω))| = exp(Δσ), stability requires σ = Re(λ) < 0 (left half-plane → unit disk |ā| < 1). The imaginary part ω only sets oscillation frequency!',
-      'Step 2 (Dual Kernel View): Unrolling x_k = ā x_{k−1} + b̄ u_k creates the LTI convolution kernel K̄_k = Re(c · ā^k · b̄), computable in O(L log L) via FFT during training and O(1)/token during inference.',
+      'Step 2 (Dual Kernel View): Unrolling xₖ = ā xₖ₋₁ + b̄ uₖ creates the LTI convolution kernel K̄ₖ = Re(c · āᵏ · b̄), computable in O(L log L) via FFT during training and O(1)/token during inference.',
       'Verdict: Parameterizing A via −exp(A_log) guarantees Re(λ) < 0 so |ā| < 1 across arbitrarily long rollouts, while Δ acts as a learnable timescale filter.',
     ],
     verdictSummary:
@@ -114,7 +114,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Mamba-2 Semiseparable Matrix M = L ⊙ (CBᵀ) vs. Gated DeltaNet Erasure',
     subtitle: 'KV stream with key collision: t=0 (k₁→1.0), t=1 (k₂→2.0), t=2 (k₁→4.0), t=3 query k₁',
     predictionPrompt:
-      'When key k₁ reappears at t = 2 with a new value v = 4.0 (replacing v = 1.0 from t = 0), how does Gated DeltaNet S_t = αS_{t−1}(I − β k_t k_tᵀ) + β v_t k_tᵀ outperform pure additive linear attention (β=0 write / αS + vkᵀ)?',
+      'When key k₁ reappears at t = 2 with a new value v = 4.0 (replacing v = 1.0 from t = 0), how does Gated DeltaNet Sₜ = αSₜ₋₁(I − β kₜ kₜᵀ) + β vₜ kₜᵀ outperform pure additive linear attention (αS + vkᵀ)?',
     options: [
       { id: 'delta-erases', label: 'DeltaNet projects out α S_{t−1} k₁ along k₁ before writing 4.0 cleanly' },
       { id: 'delta-kv', label: 'DeltaNet stores every past key-value pair in an unbounded O(T) KV cache' },
@@ -122,9 +122,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     ],
     truth: 'delta-erases',
     stepSummaries: [
-      'Inspect the 4×4 Mamba-2 semiseparable mask L_{ji} = ∏_{k=i+1}^j a_k alongside a 2D associative memory S ∈ ℝ^{2×2} encountering a key overwrite (k₁→1.0, then k₁→4.0).',
+      'Inspect the 4×4 Mamba-2 semiseparable mask Lⱼᵢ = ∏ₖ₌ᵢ₊₁ʲ aₖ alongside a 2D associative memory S ∈ ℝ²ˣ² encountering a key overwrite (k₁→1.0, then k₁→4.0).',
       'Step 1 (Mamba-2 SSD Equivalence): With scalar decay a_t, recurrent output y_t = C_tᵀ h_t equals the lower-triangular masked matmul (L ⊙ CBᵀ)x — unifying SSMs with structured linear attention!',
-      'Step 2 (Key-Collision Pathology vs. Delta Rule): Pure additive memory S_t = α S_{t−1} + v_t k_tᵀ sums both writes for k₁ (returning α²·1.0 + 4.0 instead of 4.0). DeltaNet subtracts α S_{t−1} k₁ first via Householder-like erasure (I − β k kᵀ)!',
+      'Step 2 (Key-Collision Pathology vs. Delta Rule): Pure additive memory Sₜ = α Sₜ₋₁ + vₜ kₜᵀ sums both writes for k₁ (returning α²·1.0 + 4.0 instead of 4.0). DeltaNet subtracts α Sₜ₋₁ k₁ first via Householder-like erasure (I − β k kᵀ)!',
       'Verdict: Gated DeltaNet combines Mamba-2’s decay α_t with online gradient-descent erasure β_t ∈ (0, 2) (equivalent to 1-step TTT-Linear), cleanly overwriting stale associations in fixed O(d²) state.',
     ],
     verdictSummary:

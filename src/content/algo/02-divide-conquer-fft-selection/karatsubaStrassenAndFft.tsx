@@ -8,6 +8,98 @@ import {
   MathFormula,
 } from '@/primitives';
 
+function TwoDigitKaratsubaPrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 206"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Concrete worked example multiplying 23 by 45: schoolbook uses 4 single-digit multiplies while Karatsuba reuses 3 multiplies plus subtraction"
+    >
+      {/* Left: Schoolbook 23 x 45 */}
+      <rect
+        x="14"
+        y="10"
+        width="394"
+        height="186"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--danger-border)"
+        strokeWidth="1.6"
+      />
+      <text x="30" y="34" fontSize="11.8" fontWeight="700" fill="var(--danger)">
+        Schoolbook 23 × 45: 4 Digit Multiplies
+      </text>
+      <text x="30" y="52" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Split: 23 = 2·10 + 3   and   45 = 4·10 + 5
+      </text>
+
+      <rect x="30" y="66" width="174" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="117" y="84" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        1. 2 × 4 = 8  (×100)
+      </text>
+
+      <rect x="218" y="66" width="174" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="305" y="84" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        2. 3 × 5 = 15  (×1)
+      </text>
+
+      <rect x="30" y="104" width="174" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="117" y="122" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        3. 2 × 5 = 10  (×10)
+      </text>
+
+      <rect x="218" y="104" width="174" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="305" y="122" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        4. 3 × 4 = 12  (×10)
+      </text>
+
+      <rect x="30" y="148" width="362" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="211" y="168" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        800 + (10 + 12)·10 + 15 = 1035  (4 mults)
+      </text>
+
+      {/* Right: Karatsuba 23 x 45 */}
+      <rect
+        x="432"
+        y="10"
+        width="394"
+        height="186"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--ok)"
+        strokeWidth="1.7"
+      />
+      <text x="448" y="34" fontSize="11.8" fontWeight="700" fill="var(--ok)">
+        Karatsuba 23 × 45: Only 3 Multiplies!
+      </text>
+      <text x="448" y="52" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Reuse outer products P₁ and P₀ via subtraction
+      </text>
+
+      <rect x="448" y="66" width="174" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="535" y="84" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        P₁ = 2 × 4 = 8
+      </text>
+
+      <rect x="636" y="66" width="174" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="723" y="84" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        P₀ = 3 × 5 = 15
+      </text>
+
+      <rect x="448" y="104" width="362" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="629" y="122" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        P₂ = (2+3)(4+5) = 5×9 = 45 → mid = 45−8−15 = 22
+      </text>
+
+      <rect x="448" y="148" width="362" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="629" y="168" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        800 + 22·10 + 15 = 1035  (3 mults, exact!)
+      </text>
+    </svg>
+  );
+}
+
 function KaratsubaTreeSvg() {
   return (
     <svg
@@ -132,45 +224,42 @@ function KaratsubaTreeSvg() {
       </text>
 
       {[
-        { x: 452, label: 'P₁ = A₁B₁' },
-        { x: 572, label: 'P₂ = (A₁+A₀)(B₁+B₀)' },
-        { x: 706, label: 'P₀ = A₀B₀' },
-      ].map((child, idx) => {
-        const w = idx === 1 ? 124 : 108;
-        return (
-          <g key={child.label}>
-            <line
-              x1="629"
-              y1="98"
-              x2={child.x + w / 2}
-              y2="132"
-              stroke="var(--ok)"
-              strokeWidth="1.5"
-              markerEnd="url(#algo2-kara-arr-ok)"
-            />
-            <rect
-              x={child.x}
-              y="136"
-              width={w}
-              height="34"
-              rx="6"
-              fill="var(--ok-soft)"
-              stroke="var(--ok-border)"
-            />
-            <text
-              x={child.x + w / 2}
-              y="157"
-              textAnchor="middle"
-              fontSize="9.2"
-              fontWeight="700"
-              fontFamily="var(--font-mono)"
-              fill="var(--text)"
-            >
-              {child.label}
-            </text>
-          </g>
-        );
-      })}
+        { x: 446, label: 'P₁ = A₁B₁', w: 102 },
+        { x: 560, label: 'P₂ = (A₁+A₀)(B₁+B₀)', w: 144 },
+        { x: 716, label: 'P₀ = A₀B₀', w: 96 },
+      ].map((child) => (
+        <g key={child.label}>
+          <line
+            x1="629"
+            y1="98"
+            x2={child.x + child.w / 2}
+            y2="132"
+            stroke="var(--ok)"
+            strokeWidth="1.5"
+            markerEnd="url(#algo2-kara-arr-ok)"
+          />
+          <rect
+            x={child.x}
+            y="136"
+            width={child.w}
+            height="34"
+            rx="6"
+            fill="var(--ok-soft)"
+            stroke="var(--ok-border)"
+          />
+          <text
+            x={child.x + child.w / 2}
+            y="157"
+            textAnchor="middle"
+            fontSize="9.1"
+            fontWeight="700"
+            fontFamily="var(--font-mono)"
+            fill="var(--text)"
+          >
+            {child.label}
+          </text>
+        </g>
+      ))}
 
       <rect x="448" y="182" width="362" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="629" y="199" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -228,17 +317,23 @@ function StrassenBlocksSvg() {
       </text>
 
       <rect x="30" y="136" width="288" height="84" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="174" y="156" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
+      <text x="174" y="154" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
         Recombining C = A·B (Additions Only)
       </text>
-      <text x="42" y="176" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        C₁₁ = M₁ + M₄ − M₅ + M₇   C₁₂ = M₃ + M₅
+      <text x="42" y="173" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        C₁₁ = M₁ + M₄ − M₅ + M₇
       </text>
-      <text x="42" y="195" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        C₂₁ = M₂ + M₄             C₂₂ = M₁ − M₂ + M₃ + M₆
+      <text x="206" y="173" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        C₁₂ = M₃ + M₅
       </text>
-      <text x="174" y="212" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
-        T(n) = 7T(n/2) + Θ(n²) → Θ(n^log₂ 7) ≈ Θ(n^2.807)
+      <text x="42" y="191" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        C₂₁ = M₂ + M₄
+      </text>
+      <text x="206" y="191" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        C₂₂ = M₁−M₂+M₃+M₆
+      </text>
+      <text x="174" y="211" textAnchor="middle" fontSize="9.0" fontWeight="700" fill="var(--ok)">
+        T(n) = 7T(n/2) + Θ(n²) → Θ(n^2.807)
       </text>
 
       {/* Right: 7 Strassen products */}
@@ -274,6 +369,128 @@ function StrassenBlocksSvg() {
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+function RootsOfUnityFourPrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 226"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Unit circle showing the 4th roots of unity 1, i, -1, -i spaced 90 degrees apart, and how squaring collapses all four points onto just two values 1 and -1"
+    >
+      <defs>
+        <marker
+          id="algo2-rou-arr"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left: Unit Circle for N = 4 */}
+      <rect
+        x="14"
+        y="10"
+        width="370"
+        height="206"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--accent)"
+        strokeWidth="1.6"
+      />
+      <text x="30" y="32" fontSize="11.4" fontWeight="700" fill="var(--accent)">
+        4th Roots of Unity (Solutions to z⁴ = 1)
+      </text>
+
+      {/* Axes */}
+      <line x1="112" y1="120" x2="286" y2="120" stroke="var(--border-strong)" strokeWidth="1.2" />
+      <line x1="199" y1="44" x2="199" y2="196" stroke="var(--border-strong)" strokeWidth="1.2" />
+      <text x="292" y="124" fontSize="9.2" fill="var(--text-muted)">Re</text>
+      <text x="205" y="51" fontSize="9.2" fill="var(--text-muted)">Im</text>
+
+      {/* Circle */}
+      <circle cx="199" cy="120" r="60" fill="none" stroke="var(--accent-border)" strokeWidth="1.6" strokeDasharray="4 3" />
+
+      {/* 4 root dots */}
+      <circle cx="259" cy="120" r="7" fill="var(--ok)" />
+      <text x="272" y="109" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">ω₄⁰ = 1</text>
+
+      <circle cx="199" cy="60" r="7" fill="var(--accent)" />
+      <text x="212" y="64" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">ω₄¹ = i</text>
+
+      <circle cx="139" cy="120" r="7" fill="var(--ok)" />
+      <text x="64" y="109" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">ω₄² = −1</text>
+
+      <circle cx="199" cy="180" r="7" fill="var(--accent)" />
+      <text x="212" y="185" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">ω₄³ = −i</text>
+
+      <text x="199" y="206" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
+        Each × i rotates 90° counterclockwise (since i² = −1)
+      </text>
+
+      {/* Right: Squaring collapses 4 roots -> 2 */}
+      <rect
+        x="402"
+        y="10"
+        width="424"
+        height="206"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--ok)"
+        strokeWidth="1.6"
+      />
+      <text x="418" y="32" fontSize="11.4" fontWeight="700" fill="var(--ok)">
+        The Magic Trick: Squaring Cuts Work in Half!
+      </text>
+
+      {/* Pair 1: 1 and -1 */}
+      <rect x="422" y="54" width="122" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="483" y="73" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        +1  and  −1
+      </text>
+      <text x="483" y="89" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">opposite pair</text>
+
+      <line x1="544" y1="76" x2="626" y2="76" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#algo2-rou-arr)" />
+      <text x="585" y="69" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        square (²)
+      </text>
+
+      <rect x="632" y="54" width="174" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
+      <text x="719" y="73" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        (+1)² = (−1)² = +1
+      </text>
+      <text x="719" y="89" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">1 value reused twice!</text>
+
+      {/* Pair 2: +i and -i */}
+      <rect x="422" y="114" width="122" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="483" y="133" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        +i  and  −i
+      </text>
+      <text x="483" y="149" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">opposite pair</text>
+
+      <line x1="544" y1="136" x2="626" y2="136" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#algo2-rou-arr)" />
+      <text x="585" y="129" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        square (²)
+      </text>
+
+      <rect x="632" y="114" width="174" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--accent-border)" />
+      <text x="719" y="133" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        (+i)² = (−i)² = −1
+      </text>
+      <text x="719" y="149" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">1 value reused twice!</text>
+
+      <rect x="422" y="172" width="384" height="30" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="614" y="191" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        4 roots → 2 squares {'{1, −1}'} → 1 square {'{1}'}  (halves every step!)
+      </text>
     </svg>
   );
 }
@@ -447,43 +664,43 @@ function CooleyTukeyButterflySvg() {
       </text>
 
       {/* Left inputs */}
-      <rect x="44" y="62" width="176" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="132" y="81" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="34" y="62" width="204" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="136" y="81" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         E_k = A_even(ω_(N/2)^k)
       </text>
-      <text x="132" y="98" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+      <text x="136" y="98" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
         top wing (index k)
       </text>
 
-      <rect x="44" y="130" width="176" height="44" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
-      <text x="132" y="149" textAnchor="middle" fontSize="11.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="34" y="130" width="204" height="44" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="136" y="149" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         O_k = A_odd(ω_(N/2)^k)
       </text>
-      <text x="132" y="166" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+      <text x="136" y="166" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
         bottom wing (index k + N/2)
       </text>
 
       {/* Twiddle multiply node */}
-      <rect x="278" y="134" width="110" height="36" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="333" y="156" textAnchor="middle" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <rect x="272" y="134" width="136" height="36" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="340" y="156" textAnchor="middle" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         t = ω_N^k · O_k
       </text>
-      <line x1="220" y1="152" x2="274" y2="152" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo2-bfly-arr-a)" />
+      <line x1="238" y1="152" x2="268" y2="152" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#algo2-bfly-arr-a)" />
 
       {/* Butterfly Cross Wires */}
-      <line x1="220" y1="84" x2="556" y2="84" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo2-bfly-arr-a)" />
-      <line x1="388" y1="152" x2="556" y2="84" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#algo2-bfly-arr-ok)" />
-      <line x1="220" y1="84" x2="556" y2="152" stroke="var(--accent)" strokeWidth="1.8" strokeDasharray="5 3" markerEnd="url(#algo2-bfly-arr-a)" />
-      <line x1="388" y1="152" x2="556" y2="152" stroke="var(--warn)" strokeWidth="1.9" markerEnd="url(#algo2-bfly-arr-a)" />
+      <line x1="238" y1="84" x2="556" y2="84" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#algo2-bfly-arr-a)" />
+      <line x1="408" y1="152" x2="556" y2="84" stroke="var(--ok)" strokeWidth="1.9" markerEnd="url(#algo2-bfly-arr-ok)" />
+      <line x1="238" y1="84" x2="556" y2="152" stroke="var(--accent)" strokeWidth="1.8" strokeDasharray="5 3" markerEnd="url(#algo2-bfly-arr-a)" />
+      <line x1="408" y1="152" x2="556" y2="152" stroke="var(--warn)" strokeWidth="1.9" markerEnd="url(#algo2-bfly-arr-a)" />
 
       {/* Labels clear of nodes */}
-      <rect x="448" y="54" width="54" height="18" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="475" y="66" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="456" y="54" width="54" height="18" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="483" y="66" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         + t
       </text>
 
-      <rect x="448" y="162" width="54" height="18" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="475" y="174" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="456" y="162" width="54" height="18" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="483" y="174" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         − t
       </text>
 
@@ -525,6 +742,80 @@ export const karatsubaStrassenAndFftTopic: Topic = {
       prerequisites: ['Chapter 2 (algo-01-amortized): Master Theorem recurrences'],
       terms: ['Karatsuba Multiplication', "Strassen's Algorithm", 'Crossover Threshold'],
       slides: [
+        {
+          id: 'subquadratic-arithmetic-primer',
+          title: 'Plain-English Primer: Doing Fewer Multiplications by Hand',
+          subtitle:
+            'Why trading one multiplication for cheap additions bends runtime curves below quadratic n² and cubic n³',
+          tag: 'Primer · Intuitive On-Ramp',
+          fragments: 0,
+          takeaway:
+            'Divide-and-conquer breaks huge numbers or grids into halves; reusing products via simple addition and subtraction cuts the number of recursive multiplications and lowers the growth exponent.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <TwoDigitKaratsubaPrimerSvg />
+              <div className="lab-grid-2">
+                <div className="panel-box">
+                  <div className="panel-box-title">1. Divide-and-Conquer</div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Split a large problem (like multiplying two 1,000-digit numbers) into smaller copies of the same
+                    problem, solve those recursively, and glue the answers together with shifts and additions.
+                  </p>
+                </div>
+                <div className="panel-box">
+                  <div className="panel-box-title">2. Sub-Quadratic Exponent</div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Grade-school multiplication multiplies every digit of A by every digit of B: cost grows like{' '}
+                    <MathFormula tex="n^2" />. Any exponent strictly below 2 (like Karatsuba’s{' '}
+                    <MathFormula tex="n^{1.585}" />) is <strong>sub-quadratic</strong>—vastly faster for huge inputs.
+                  </p>
+                </div>
+                <div className="panel-box">
+                  <div className="panel-box-title">3. Matrix Block Split</div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Cut two <MathFormula tex="n \times n" /> grids into four <MathFormula tex="n/2 \times n/2" />{' '}
+                    quadrants each. Multiplying the big grids works just like a tiny 2×2 matrix multiply, using 8
+                    half-size quadrant multiplications by default.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    4. Strassen’s 7 Products
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Just as Karatsuba drops 4 digit multiplies to 3, Strassen adds and subtracts quadrants beforehand to
+                    compute all four output corners from only <strong>7</strong> quadrant multiplies instead of 8—breaking
+                    the <MathFormula tex="n^3" /> barrier.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before touching a single recurrence or subscript, pause and look at the concrete example{' '}
+                <MathFormula tex="23 \times 45" /> at the top of the screen. In elementary school we break each number
+                into a tens digit and a ones digit, then compute four separate single-digit products: top-times-top (
+                <MathFormula tex="2 \times 4 = 8" />), ones-times-ones (<MathFormula tex="3 \times 5 = 15" />), and two
+                cross terms (<MathFormula tex="2 \times 5 = 10" /> and <MathFormula tex="3 \times 4 = 12" />).
+              </p>
+              <p>
+                The key insight behind this entire section is noticing that we do not actually need the two cross terms
+                separately—we only ever need their <em>sum</em>, <MathFormula tex="10 + 12 = 22" />. If we first add
+                the halves inside each number (<MathFormula tex="2 + 3 = 5" /> and <MathFormula tex="4 + 5 = 9" />) and
+                multiply once (<MathFormula tex="5 \times 9 = 45" />), subtracting the two products we already computed
+                (<MathFormula tex="45 - 8 - 15 = 22" />) hands us the exact middle term for free.
+              </p>
+              <p>
+                One fewer multiplication sounds tiny on two digits, because adding is almost as much work as multiplying
+                single digits. However, when each half is itself a 500-digit integer—or a 512×512 matrix quadrant—one
+                saved recursive multiply eliminates an entire subtree of future work. On the next two slides we turn
+                this exact hand-arithmetic trick into Karatsuba’s integer algorithm and Strassen’s matrix algorithm.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'karatsuba-3-subproblems',
           title: 'Karatsuba Multiplication: Trading 4 Multiplies for 3',
@@ -588,8 +879,25 @@ export const karatsubaStrassenAndFftTopic: Topic = {
             <>
               <p>
                 In 1960, Andrey Kolmogorov conjectured that multiplying two <MathFormula tex="n" />-digit integers
-                required <MathFormula tex="\Omega(n^2)" /> operations. Within a week, 23-year-old student Anatoly
-                Karatsuba discovered the 3-product identity and refuted the conjecture.
+                required at least <MathFormula tex="\Omega(n^2)" /> steps because every digit of{' '}
+                <MathFormula tex="A" /> seemed to need to meet every digit of <MathFormula tex="B" />. Within a week,
+                23-year-old student Anatoly Karatsuba generalized the exact <MathFormula tex="23 \times 45" /> trick we
+                just saw and broke that barrier.
+              </p>
+              <p>
+                Follow the recursion trees above side by side. The schoolbook split on the left calls itself 4 times
+                per level, so doubling input length multiplies total work by 4 (<MathFormula tex="n^2" />). On the right,
+                Karatsuba makes only 3 recursive calls—<MathFormula tex="P_1" />, <MathFormula tex="P_2" />, and{' '}
+                <MathFormula tex="P_0" />—plus linear-time additions and bit shifts. Because every level branches 3 ways
+                instead of 4, leaf multiplications grow like{' '}
+                <MathFormula tex="3^{\log_2 n} = n^{\log_2 3} \approx n^{1.585}" />.
+              </p>
+              <p>
+                The first card below notes a tiny implementation wrinkle: adding two{' '}
+                <MathFormula tex="n/2" />-bit halves can spill into an extra carry bit, which stays cleanly linear to
+                handle. The second card previews why real math libraries never recurse all the way down to 1-bit
+                digits. Next, we apply the exact same branching-reduction idea to two-dimensional grids with Strassen’s
+                matrix algorithm.
               </p>
               <Callout kind="production" title="Hybrid Crossover Threshold n₀">
                 Recursing all the way down to 1-bit leaves destroys performance due to call-stack overhead, temporary
@@ -631,11 +939,11 @@ export const karatsubaStrassenAndFftTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Crossover vs. Cache-Blocked BLAS GEMM</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Standard <strong>Basic Linear Algebra Subprograms (BLAS)</strong>{' '}
-                      <strong>General Matrix Multiply (GEMM)</strong> tiles matrices into Level-1 (L1) / Level-2 (L2)
-                      cache registers to reach near-peak hardware floating-point operations. Strassen only wins above{' '}
-                      <MathFormula tex="n_0 \approx 512\text{–}2048" /> where fewer{' '}
-                      <MathFormula tex="n^{2.807}" /> ops beat extra temporary allocations.
+                      <strong>Basic Linear Algebra Subprograms (BLAS)</strong>—the standard low-level math library
+                      routines CPUs use for fast vector and matrix operations—runs{' '}
+                      <strong>General Matrix Multiply (GEMM)</strong> by tiling data into fast Level-1 (L1) / Level-2
+                      (L2) cache registers. Strassen only wins above <MathFormula tex="n_0 \approx 512\text{–}2048" />{' '}
+                      where fewer <MathFormula tex="n^{2.807}" /> ops outweigh extra temporary buffers.
                     </p>
                   </div>
                 </Fragment>
@@ -658,9 +966,24 @@ export const karatsubaStrassenAndFftTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the Master Theorem comparison: naive block matrix multiplication computes 8 products of size{' '}
-                <MathFormula tex="n/2 \times n/2" />, giving <MathFormula tex="T(n) = 8T(n/2) + \Theta(n^2) = \Theta(n^3)" />.
-                Strassen’s 7 products give <MathFormula tex="T(n) = 7T(n/2) + \Theta(n^2) = \Theta(n^{\log_2 7}) \approx \Theta(n^{2.8074})" />.
+                Notice how cleanly Strassen mirrors Karatsuba. Ordinary block matrix multiplication treats each{' '}
+                <MathFormula tex="n \times n" /> matrix as a 2×2 grid of half-size quadrants and computes 8 quadrant
+                products (<MathFormula tex="A_{11}B_{11} + A_{12}B_{21}" /> and so on). That yields{' '}
+                <MathFormula tex="T(n) = 8T(n/2) + \Theta(n^2) = \Theta(n^3)" />.
+              </p>
+              <p>
+                In 1969, Volker Strassen showed that the seven carefully mixed products{' '}
+                <MathFormula tex="M_1 \dots M_7" /> listed on the right panel cancel out unwanted cross terms when
+                recombined into <MathFormula tex="C_{11}, C_{12}, C_{21}, C_{22}" /> on the left. Dropping the
+                branching factor from 8 to 7 lowers the exponent from <MathFormula tex="\log_2 8 = 3" /> to{' '}
+                <MathFormula tex="\log_2 7 \approx 2.8074" />. You do not need to memorize those 7 formulas; focus on
+                the trade-off: paying 18 cheap <MathFormula tex="\Theta(n^2)" /> block additions to eliminate one
+                expensive recursive multiplication.
+              </p>
+              <p>
+                As the two highlight cards explain, that trade-off only pays off when matrices are large enough to beat
+                tightly tuned cache-blocked GEMM kernels—and when floating-point cancellation stays acceptable. Let’s
+                test that crossover intuition on the quick diagnostic check next.
               </p>
               <Callout kind="pitfall" title="Memory Footprint & Catastrophic Cancellation">
                 Unlike in-place tiled GEMM, each Strassen recursion level allocates temporary{' '}
@@ -727,9 +1050,9 @@ export const karatsubaStrassenAndFftTopic: Topic = {
           ),
           notes: (
             <p>
-              Both Karatsuba and Strassen rely on the exact same systems principle: asymptotic exponents govern large{' '}
-              <MathFormula tex="n" />, while constant-factor memory traffic and instruction-level parallelism govern small{' '}
-              <MathFormula tex="n \le n_0" />.
+              Compare what dominates runtime at small matrix sizes versus huge ones. Remember both ingredients Strassen
+              changes compared to a standard tiled matrix loop: the branching exponent shrinks slightly, yet each
+              recursive call introduces extra additions, stack frames, and temporary quadrant buffers.
             </p>
           ),
         },
@@ -751,6 +1074,85 @@ export const karatsubaStrassenAndFftTopic: Topic = {
         'Number Theoretic Transform (NTT)',
       ],
       slides: [
+        {
+          id: 'fft-roots-of-unity-primer',
+          title: 'Plain-English Primer: Roots of Unity, Complex Numbers & FFT',
+          subtitle:
+            'A self-contained on-ramp using the 4th roots {1, i, −1, −i} so every Fast Fourier Transform formula feels obvious',
+          tag: 'Primer · Intuitive On-Ramp',
+          fragments: 0,
+          takeaway:
+            'No signals or linear-algebra textbook required: the DFT simply evaluates a polynomial at evenly spaced points around the unit circle, and the FFT exploits squaring pairs like (+i)² = (−i)² = −1.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <RootsOfUnityFourPrimerSvg />
+              <div className="lab-grid-2">
+                <div className="panel-box">
+                  <div className="panel-box-title">1. Coefficient vs. Point-Value Form</div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <strong>Coefficient form</strong> lists multipliers on powers of <MathFormula tex="x" /> (e.g.,{' '}
+                    <MathFormula tex="A(x) = 1 + 2x" /> → <code>[1, 2]</code>). <strong>Point-value form</strong> lists
+                    sample points on the curve (e.g., <code>(0,1), (1,3)</code>). Multiplying two polynomials in
+                    point-value form takes just one multiply per point!
+                  </p>
+                </div>
+                <div className="panel-box">
+                  <div className="panel-box-title">2. Quick Complex-Number Reminder</div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    Define the imaginary unit by <MathFormula tex="i^2 = -1" />. Multiply like algebra:{' '}
+                    <MathFormula tex="(a + bi)(c + di) = (ac - bd) + (ad + bc)i" />. Geometrically, multiplying any
+                    point by <MathFormula tex="i" /> simply rotates it <strong>90° counterclockwise</strong> around the
+                    origin—so <MathFormula tex="1 \to i \to -1 \to -i \to 1" />.
+                  </p>
+                </div>
+                <div className="panel-box">
+                  <div className="panel-box-title">3. Roots of Unity</div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    The <strong><MathFormula tex="N" />-th roots of unity</strong> are the <MathFormula tex="N" />{' '}
+                    evenly spaced points on the unit circle satisfying <MathFormula tex="z^N = 1" />. For{' '}
+                    <MathFormula tex="N = 4" />, they are simply <code>{'{1, i, −1, −i}'}</code>. Notice they come in
+                    opposite <MathFormula tex="\pm" /> pairs whose squares are identical!
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    4. DFT vs. FFT vs. Butterfly
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    The <strong>Discrete Fourier Transform (DFT)</strong> is the <em>goal</em>: evaluate a polynomial at
+                    all <MathFormula tex="N" /> roots of unity. The <strong>Fast Fourier Transform (FFT)</strong> is the
+                    clever <MathFormula tex="\Theta(N \log N)" /> <em>algorithm</em> to compute it, built from tiny{' '}
+                    <strong>butterfly</strong> cells that combine one reused multiply with <MathFormula tex="+" /> and{' '}
+                    <MathFormula tex="-" />.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Students often hear “Fourier Transform” and worry they need an entire course in signals or linear
+                algebra first. You do not! In algorithms, the DFT is simply a recipe for evaluating an ordinary
+                polynomial—like <MathFormula tex="A(x) = 1 + 2x + 3x^2 + 4x^3" />—at <MathFormula tex="N" /> special
+                numbers called the <MathFormula tex="N" />-th roots of unity.
+              </p>
+              <p>
+                Look at the unit circle on the left for <MathFormula tex="N = 4" />. Using nothing more than the single
+                rule <MathFormula tex="i^2 = -1" />, multiplying by <MathFormula tex="i" /> walks you 90° around the
+                circle through <MathFormula tex="1, i, -1, -i" /> and right back to <MathFormula tex="1" />. Now look
+                at the right side: squaring opposite points gives the exact same result—both{' '}
+                <MathFormula tex="(+1)^2" /> and <MathFormula tex="(-1)^2" /> equal <MathFormula tex="+1" />, while both{' '}
+                <MathFormula tex="(+i)^2" /> and <MathFormula tex="(-i)^2" /> equal <MathFormula tex="-1" />.
+              </p>
+              <p>
+                That collapse from 4 distinct inputs down to 2 distinct squares is the entire secret of the FFT. Every
+                time you square the evaluation points, half the work disappears. On the next slide we plug this idea
+                into the four-step polynomial multiplication pipeline.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'coefficient-vs-point-value',
           title: 'Dual Representations: Coefficient Form vs. Point-Value Samples',
@@ -794,11 +1196,23 @@ export const karatsubaStrassenAndFftTopic: Topic = {
           notes: (
             <>
               <p>
-                Two degree-<MathFormula tex="d" /> polynomials <MathFormula tex="A(x)" /> and{' '}
-                <MathFormula tex="B(x)" /> have product <MathFormula tex="C(x) = A(x)B(x)" /> of degree{' '}
-                <MathFormula tex="2d" /> (requiring <MathFormula tex="2d + 1" /> coefficients). Zero-padding both
-                vectors to the next power of two <MathFormula tex="N \ge 2d + 1" /> prevents cyclic wrap-around
-                aliasing.
+                Multiplying two degree-<MathFormula tex="d" /> polynomials directly by distributing every coefficient
+                pair takes <MathFormula tex="\Theta(d^2)" /> steps—just like multiplying two multi-digit numbers. Yet if
+                we know both polynomials’ values at the same <MathFormula tex="N" /> sample points, finding their
+                product at each point is a single multiplication per slot, costing only <MathFormula tex="\Theta(N)" />.
+              </p>
+              <p>
+                Walk left to right across the pipeline above. Because the product <MathFormula tex="C(x) = A(x)B(x)" />{' '}
+                has degree <MathFormula tex="2d" />, it needs <MathFormula tex="2d + 1" /> coefficients to pin it down
+                uniquely. We zero-pad both inputs up to a power of two <MathFormula tex="N \ge 2d + 1" /> so high-degree
+                terms never wrap around and collide with low-degree terms.
+              </p>
+              <p>
+                Normally, jumping from coefficients to point values and back would cost <MathFormula tex="\Theta(N^2)" />
+                —no faster than multiplying directly. Choosing the <MathFormula tex="N" />-th roots of unity lets both
+                the forward FFT (Step 1→2) and the inverse IFFT (Step 3→4) finish in{' '}
+                <MathFormula tex="\Theta(N \log N)" />. Next, we open up the single butterfly cell that powers that
+                speedup.
               </p>
               <Callout kind="invariant" title="Convolution Theorem">
                 Linear convolution of two padded coefficient vectors equals the inverse Discrete Fourier Transform
@@ -871,9 +1285,26 @@ export const karatsubaStrassenAndFftTopic: Topic = {
           notes: (
             <>
               <p>
-                Cooley and Tukey popularized this factorization in 1965 for signal processing, though Carl Friedrich
-                Gauss had discovered the core idea around 1805 (published posthumously in 1866) while interpolating
-                asteroid orbits.
+                Watch how one polynomial of length <MathFormula tex="N" /> splits by index parity: put all even-power
+                terms into <MathFormula tex="A_{\text{even}}(x^2)" /> and all odd-power terms into{' '}
+                <MathFormula tex="x \cdot A_{\text{odd}}(x^2)" />. For our <MathFormula tex="N = 4" /> example{' '}
+                <MathFormula tex="A(x) = a_0 + a_1 x + a_2 x^2 + a_3 x^3" />, that is just{' '}
+                <MathFormula tex="(a_0 + a_2 x^2) + x(a_1 + a_3 x^2)" />.
+              </p>
+              <p>
+                Now trace the butterfly wiring above for any opposite pair of roots{' '}
+                <MathFormula tex="+\omega_N^k" /> and <MathFormula tex="-\omega_N^k" />. Both roots square to the exact
+                same value <MathFormula tex="\omega_{N/2}^k" />, so both <MathFormula tex="E_k" /> and{' '}
+                <MathFormula tex="O_k" /> are identical for the top and bottom outputs! We compute the single “twiddle”
+                product <MathFormula tex="t = \omega_N^k \cdot O_k" /> once, then add it to get the top output and
+                subtract it to get the bottom output.
+              </p>
+              <p>
+                Step through the derivation below to see why <MathFormula tex="T(N) = 2T(N/2) + \Theta(N)" /> solves to{' '}
+                <MathFormula tex="\Theta(N \log N)" />. Even better, the inverse transform (IFFT) runs the exact same
+                butterfly—you simply walk the unit circle backward using <MathFormula tex="\omega_N^{-k}" /> and divide
+                at the end by <MathFormula tex="N" />. Next, we turn this recursion into a flat in-place loop and swap
+                complex floats for exact modular integers.
               </p>
               <Callout kind="invariant" title="Orthogonality Sum">
                 Why does <MathFormula tex="V(\omega_N) V(\omega_N^{-1}) = N I" /> hold? For any{' '}
@@ -992,11 +1423,24 @@ void fft_inplace(cplx *a, int n, int invert) {
           notes: (
             <>
               <p>
-                Why does the prime <MathFormula tex="p" /> in an <strong>NTT</strong> have to satisfy{' '}
-                <MathFormula tex="p \equiv 1 \pmod N" />? By Fermat’s Little Theorem, the multiplicative group{' '}
-                <MathFormula tex="\mathbb{Z}_p^\times" /> is cyclic of order <MathFormula tex="p - 1" />. It contains a
-                primitive <MathFormula tex="N" />-th root of unity <MathFormula tex="\omega = g^{(p-1)/N} \bmod p" /> if
-                and only if <MathFormula tex="N \mid (p - 1)" />!
+                Step through the C loop above line by line to see how production libraries eliminate recursion stack
+                frames and extra heap arrays. When recursive FFT splits indices into evens (bit 0 = 0) and odds (bit 0
+                = 1) repeatedly from least-significant bit to most-significant bit, every element lands at the exact
+                mirror image of its binary index. Running the bit-reversal swap loop first places every leaf pair right
+                next to each other in memory.
+              </p>
+              <p>
+                After that, the outer loop doubles the block width (<code>len = 2, 4, 8, ..., n</code>) and overwrites
+                pairs in place using <code>u + v</code> and <code>u − v</code>. Every single memory access stays inside
+                the original array.
+              </p>
+              <p>
+                Finally, what if floating-point rounding drift is unacceptable—for example, when multiplying huge exact
+                integers or lattice polynomials in cryptography? We replace complex roots on the circle with clock
+                arithmetic modulo a prime <MathFormula tex="p" />: that is the <strong>Number Theoretic Transform (NTT)</strong>.
+                Clock arithmetic modulo <MathFormula tex="p" /> wraps around after <MathFormula tex="p - 1" />{' '}
+                multiplications, so a primitive <MathFormula tex="N" />-th root exists precisely when{' '}
+                <MathFormula tex="N" /> divides <MathFormula tex="p - 1" />.
               </p>
               <Callout kind="production" title="NTT in Post-Quantum Cryptography (ML-KEM / Dilithium)">
                 NIST’s standardized <strong>Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)</strong> uses an
@@ -1062,9 +1506,9 @@ void fft_inplace(cplx *a, int n, int invert) {
           ),
           notes: (
             <p>
-              Notice how <MathFormula tex="1024 \mid (p - 1)" /> mirrors the complex unit circle dividing{' '}
-              <MathFormula tex="2\pi" /> into <MathFormula tex="N" /> equal angles: in <MathFormula tex="\mathbb{Z}_p^\times" />,
-              the full circle has size <MathFormula tex="p - 1" />.
+              Picture the analogy with the complex unit circle: a circle gives us a full cycle of angles we can divide
+              evenly into <MathFormula tex="N" /> slices. Ask yourself what the size of the multiplicative cycle is
+              modulo a prime <MathFormula tex="p" />, and what bit-reversal buys us before Stage 1 begins.
             </p>
           ),
         },

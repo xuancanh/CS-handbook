@@ -382,12 +382,31 @@ export const martingalesStoppingAndRenewalTheoryTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapters 1–4, random variables were mostly independent and identically distributed (i.i.d.). Real
-                systems—retry backoffs, sequential A/B streams, stochastic gradient descent (SGD), and trading books—evolve
-                step by step where step <MathFormula tex="t+1" /> depends on the trajectory up to <MathFormula tex="t" />.
-                A <strong>filtration</strong>{' '}
+                Walk through the <strong>filtration tree diagram above</strong> from left (<MathFormula tex="t=0" />) to
+                right (<MathFormula tex="t=2" />): suppose you flip a fair coin (+1 for Heads, −1 for Tails) starting at
+                bankroll <MathFormula tex="M_0 = 0" />. At <MathFormula tex="t=0" />, your information set{' '}
+                <MathFormula tex="\mathcal{F}_0" /> knows nothing yet—all 4 future paths live in one group. At{' '}
+                <MathFormula tex="t=1" />, the first coin splits the world into two branches (Heads vs. Tails), so{' '}
+                <MathFormula tex="\mathcal{F}_1" /> remembers the first flip. At <MathFormula tex="t=2" />,{' '}
+                <MathFormula tex="\mathcal{F}_2" /> knows both flips. A <strong>filtration</strong>{' '}
                 <MathFormula tex="\mathcal{F}_0 \subseteq \mathcal{F}_1 \subseteq \dots \subseteq \mathcal{F}_t" />{' '}
-                formalizes "all information revealed up to time <MathFormula tex="t" />" without forgetting past events.
+                simply formalizes "accumulating history with no forgetting."
+              </p>
+              <p>
+                Look at the three martingale rules on the left card below the tree: (i) <strong>adapted</strong> means
+                you can compute <MathFormula tex="M_t" /> from history <MathFormula tex="\mathcal{F}_t" /> alone (no
+                peeking ahead); (ii) <strong>integrable</strong> (<MathFormula tex="\mathbb{E}[|M_t|] &lt; \infty" />)
+                ensures averages are finite; and (iii) <strong>fair game</strong> means given everything observed so far,
+                your best forecast of tomorrow’s value equals today’s value:{' '}
+                <MathFormula tex="\mathbb{E}[M_{t+1} \mid \mathcal{F}_t] = M_t" /> (e.g., if <MathFormula tex="M_1 = +1" />,
+                tomorrow is +2 or 0 with equal 50% chance, averaging +1).
+              </p>
+              <p>
+                Quick inline reminder of the <strong>Tower Property (Law of Total Expectation)</strong> shown on the
+                right card: averaging conditional averages recovers the unconditional average,{' '}
+                <MathFormula tex="\mathbb{E}[\mathbb{E}[Y \mid \mathcal{F}_t]] = \mathbb{E}[Y]" />. Because{' '}
+                <MathFormula tex="\mathbb{E}[M_t \mid \mathcal{F}_{t-1}] = M_{t-1}" />, taking outer expectations peels
+                one step at a time back to <MathFormula tex="\mathbb{E}[M_t] = \mathbb{E}[M_0]" />!
               </p>
               <Callout kind="invariant" title="Doob Martingale: Turning ANY Function Into a Martingale">
                 For any integrable target <MathFormula tex="Y = f(X_1,\dots,X_n)" />, define{' '}
@@ -451,12 +470,23 @@ export const martingalesStoppingAndRenewalTheoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the Inspection Paradox demystifies two ubiquitous engineering surprises: (1) why a Poisson
-                process (<MathFormula tex="C_v^2 = 1" />) gives expected wait{' '}
-                <MathFormula tex="\frac{\mathbb{E}[S]}{2}(1 + 1) = \mathbb{E}[S]" /> (matching memorylessness: arriving
-                between Poisson buses still averages a full 10-minute wait, NOT 5 minutes!), and (2) why sampling active
-                RPC connections or user sessions at a random wall-clock snapshot over-samples long-running tail sessions by
-                factor <MathFormula tex="s / \mathbb{E}[S]" />!
+                Walk across the <strong>timeline bar in the diagram above</strong>: there are four short 2.5-minute gaps
+                and only one long 40-minute gap, repeating every 50 minutes. A naive reader averages the 5 gap numbers
+                to get <MathFormula tex="\mathbb{E}[S] = 10\text{ min}" /> and guesses a random rider waits half of that
+                (5 min). Look visually at how much horizontal width the 40-minute gap occupies: <strong>80% of the
+                entire timeline!</strong> A random rider is 4× more likely to land inside that giant gap than all four
+                short gaps combined.
+              </p>
+              <p>
+                Here <MathFormula tex="C_v^2 = \mathrm{Var}(S) / (\mathbb{E}[S])^2" /> is the dimensionless{' '}
+                <strong>squared coefficient of variation</strong> (it equals 0 for constant gaps, 1 for Exponential
+                gaps, and &gt;1 for bursty gaps). Notice how the formula{' '}
+                <MathFormula tex="\mathbb{E}[W] = \frac{\mathbb{E}[S]}{2}(1 + C_v^2)" /> demystifies two surprises:
+                (1) a Poisson/Exponential stream (<MathFormula tex="C_v^2 = 1" />) gives expected wait{' '}
+                <MathFormula tex="\frac{\mathbb{E}[S]}{2}(1 + 1) = \mathbb{E}[S]" /> (still a full 10-minute wait, NOT
+                5 minutes—matching memorylessness!), and (2) sampling active RPC connections or user sessions at a random
+                wall-clock snapshot over-samples long-running tail sessions by factor{' '}
+                <MathFormula tex="s / \mathbb{E}[S]" />!
               </p>
               <Callout kind="pitfall" title="Sampling Bias in Profilers & Session Snapshots">
                 Taking a periodic snapshot of active database queries or TCP flows does NOT sample uniformly over queries—it
@@ -604,12 +634,21 @@ export const martingalesStoppingAndRenewalTheoryTopic: Topic = {
           notes: (
             <>
               <p>
-                Wald’s Identity is a workhorse for systems analysis. Suppose each RPC retry fails independently with
-                probability <MathFormula tex="p" /> and takes random latency <MathFormula tex="X_i" /> (including backoff).
-                The attempt count <MathFormula tex="\tau \sim \text{Geom}(1-p)" /> is a stopping time with{' '}
-                <MathFormula tex="\mathbb{E}[\tau] = \frac{1}{1-p} &lt; \infty" />, so total expected request latency
-                (if i.i.d.) is immediately <MathFormula tex="\frac{\mathbb{E}[X_1]}{1-p}" />—even though{' '}
-                <MathFormula tex="\tau" /> itself depends on the retry outcomes!
+                Read the 3-step derivation above by noticing what the indicator variable{' '}
+                <MathFormula tex="\mathbf{1}\{\tau \ge i\}" /> does: it equals <code>1</code> if we are still playing on
+                step <MathFormula tex="i" />, and <code>0</code> if we already stopped earlier. Because a valid stopping
+                time <MathFormula tex="\tau" /> cannot peek into the future, knowing whether we stopped before step{' '}
+                <MathFormula tex="i" /> depends <em>only</em> on steps <MathFormula tex="1 \dots i-1" />—making it
+                completely independent of the fresh draw <MathFormula tex="X_i" />!
+              </p>
+              <p>
+                Quick small-number check: suppose each RPC retry fails independently with probability{' '}
+                <MathFormula tex="p = 0.5" /> and takes mean latency <MathFormula tex="\mathbb{E}[X_1] = 20\text{ ms}" />.
+                The attempt count <MathFormula tex="\tau \sim \text{Geom}(0.5)" /> is a valid stopping time (you know
+                whether to stop the moment you see a response!) with mean{' '}
+                <MathFormula tex="\mathbb{E}[\tau] = \frac{1}{1-0.5} = 2" /> attempts. Wald’s Identity immediately gives
+                expected total latency <MathFormula tex="\mathbb{E}[\tau]\cdot\mathbb{E}[X_1] = 2 \times 20 = 40\text{ ms}" />—even
+                though <MathFormula tex="\tau" /> itself is random and correlated with the retry outcomes!
               </p>
             </>
           ),
@@ -669,6 +708,16 @@ export const martingalesStoppingAndRenewalTheoryTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Read the <strong>PASTA diagram above</strong> side by side: a <em>renewal process</em> counts events{' '}
+                <MathFormula tex="N(t)" /> separated by independent, identically distributed gaps{' '}
+                <MathFormula tex="S_1, S_2, \dots &gt; 0" />, and if each cycle earns a reward <MathFormula tex="R_k" />,
+                the long-run reward per unit time simply equals <MathFormula tex="\mathbb{E}[R_1]/\mathbb{E}[S_1]" />.
+                Now ask: what queue depth does an arriving request observe? If arrivals are <strong>Poisson</strong>,
+                their future increments are completely independent of the current system state (the{' '}
+                <strong>Lack of Anticipation Assumption, LAA</strong>), so arriving customers take an unbiased random
+                snapshot of the wall-clock timeline!
+              </p>
               <p>
                 Pause to appreciate <strong>Wolff’s PASTA theorem (1982)</strong>: it does <em>not</em> require the
                 service system to be Markovian! Even for an arbitrary <MathFormula tex="M/G/1" /> or{' '}
@@ -971,11 +1020,25 @@ export const martingalesStoppingAndRenewalTheoryTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 4 we proved Hoeffding’s inequality for independent bounded variables. <strong>Azuma–Hoeffding</strong>{' '}
-                is the exact generalization to dependent martingales—and via Doob martingales{' '}
-                <MathFormula tex="M_t = \mathbb{E}[f(X_1,\dots,X_n)\mid \mathcal{F}_t]" />, it immediately implies{' '}
-                <strong>McDiarmid’s bounded-differences inequality</strong> for randomized algorithms, multi-armed bandits
-                (UCB/EXP3), and online learning regret!
+                Walk through the two panels of the diagram above carefully. On the <strong>left (Panel A — Ville’s
+                Inequality)</strong>, think of ordinary Markov’s inequality as checking a nonnegative score at{' '}
+                <em>one fixed timestamp</em> <MathFormula tex="t" />. Ville upgrades that to check the{' '}
+                <strong>all-time running maximum</strong> <MathFormula tex="\sup_{t \ge 0} M_t" /> of any nonnegative
+                supermartingale (a process with non-positive drift, <MathFormula tex="\mathbb{E}[M_{t+1}\mid\mathcal{F}_t] \le M_t" />):
+                starting at <MathFormula tex="M_0 = 1" />, the chance it <em>ever</em> crosses threshold{' '}
+                <MathFormula tex="\lambda = 20" /> is at most <MathFormula tex="1/20 = 5\%" />—no matter how often you
+                peek or when you stop!
+              </p>
+              <p>
+                On the <strong>right (Panel B — Azuma–Hoeffding)</strong>, recall the classic Hoeffding inequality: for
+                independent zero-mean steps bounded by <MathFormula tex="|X_t| \le c_t" />, the sum exceeds{' '}
+                <MathFormula tex="\varepsilon" /> with probability at most{' '}
+                <MathFormula tex="\exp(-\varepsilon^2 / (2\sum c_t^2))" />. <strong>Azuma–Hoeffding</strong> proves that
+                the exact same exponential tail bound holds even when steps are <em>dependent</em>, as long as each step
+                has zero conditional mean given past history (<MathFormula tex="\mathbb{E}[M_t - M_{t-1}\mid \mathcal{F}_{t-1}] = 0" />).
+                Applying this to a Doob martingale <MathFormula tex="M_t = \mathbb{E}[f(X_1,\dots,X_n)\mid \mathcal{F}_t]" />{' '}
+                immediately yields <strong>McDiarmid’s bounded-differences inequality</strong> for randomized algorithms,
+                multi-armed bandits (UCB/EXP3), and online learning regret!
               </p>
             </>
           ),

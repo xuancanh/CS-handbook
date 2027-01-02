@@ -204,7 +204,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         1: 'neutral',
         2: 'accent',
       }),
-      arrayLabel: 'A[0..5] (n=6):',
+      arrayLabel: 'A[0..5]:',
       cells: [
         { idx: '0', val: '8', tone: 'warn' },
         { idx: '1', val: '5', tone: 'neutral' },
@@ -223,7 +223,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         2: 'accent',
         5: 'neutral',
       }),
-      arrayLabel: 'A[0..5] after swap(0,2):',
+      arrayLabel: 'After (0,2):',
       cells: [
         { idx: '0', val: '4', tone: 'ok' },
         { idx: '1', val: '5', tone: 'neutral' },
@@ -245,7 +245,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         4: 'ok',
         5: 'ok',
       }),
-      arrayLabel: 'Final Min-Heap:',
+      arrayLabel: 'Final A[]:',
       cells: [
         { idx: '0', val: '4', tone: 'ok' },
         { idx: '1', val: '5', tone: 'ok' },
@@ -288,7 +288,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         1: 'warn',
         2: 'warn',
       }),
-      arrayLabel: 'Input A[0..6]:',
+      arrayLabel: 'Input A[]:',
       cells: [
         { idx: '0', val: '14', tone: 'warn' },
         { idx: '1', val: '9', tone: 'warn' },
@@ -310,7 +310,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         3: 'accent',
         5: 'accent',
       }),
-      arrayLabel: 'After i=2, i=1:',
+      arrayLabel: 'i=2, i=1:',
       cells: [
         { idx: '0', val: '14', tone: 'warn' },
         { idx: '1', val: '3', tone: 'accent' },
@@ -334,7 +334,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         5: 'ok',
         6: 'ok',
       }),
-      arrayLabel: 'Heapified A:',
+      arrayLabel: 'Final A[]:',
       cells: [
         { idx: '0', val: '2', tone: 'ok' },
         { idx: '1', val: '3', tone: 'ok' },
@@ -388,7 +388,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         { from: 'r2', to: 't1', edgeLabel: 't' },
         { from: 'a', to: 't2', edgeLabel: 't' },
       ],
-      footerNote: 'Each 1-char edge pays full child-pointer array overhead in naive tries.',
+      footerNote: '1-char edges pay full child-array overhead per node.',
     },
     observePanel: {
       kind: 'trie',
@@ -415,7 +415,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         { from: 'o2', to: 'n', edgeLabel: 'n', tone: 'warn' },
         { from: 'a', to: 't2', edgeLabel: 't' },
       ],
-      footerNote: 'Uncompressed: 9 nodes total (3 new nodes just for suffix "oon").',
+      footerNote: 'Uncompressed: 9 nodes (+3 unary nodes for "oon").',
     },
     afterPanel: {
       kind: 'trie',
@@ -436,7 +436,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         { from: 'cart', to: 'toon', edgeLabel: '"oon"', tone: 'ok' },
         { from: 'ca', to: 'cat', edgeLabel: '"t"', tone: 'ok' },
       ],
-      footerNote: 'Radix compression bounds total nodes to <= 2N regardless of key length.',
+      footerNote: 'Radix bounds total nodes to <= 2N for any key length.',
     },
     stepSummaries: [
       'Predict how many new nodes inserting "cartoon" adds in an uncompressed character Trie vs. a compressed Radix Trie.',
@@ -493,7 +493,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     observePanel: {
       kind: 'dsu',
       heading: 'B. Observe: find(3) Compresses 3->0; find(5)=4',
-      sublabel: 'Path compression rewires parent[3] = 0 on recursion unwind',
+      sublabel: 'Path compression rewires parent[3] = 0 directly to root',
       nodes: [
         { id: 'n0', label: '0', badge: 'rk=2', x: 544, y: 82, tone: 'ok' },
         { id: 'n1', label: '1', x: 472, y: 136, tone: 'neutral' },
@@ -537,7 +537,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
         { from: 'n4', to: 'n0', tone: 'ok' },
         { from: 'n5', to: 'n4', tone: 'ok' },
       ],
-      arrayLabel: 'Final parent[]:',
+      arrayLabel: 'parent[]:',
       cells: [
         { idx: '0', val: '0', tone: 'ok' },
         { idx: '1', val: '0', tone: 'ok' },
@@ -562,16 +562,16 @@ const PRESETS: Record<PresetId, LabPreset> = {
 };
 
 function renderArrayStrip(cells: ArrayCellSpec[], offsetX: number, label: string) {
-  const startX = offsetX + 124;
+  const startX = offsetX + 108;
   const count = cells.length;
-  const boxW = count === 7 ? 36 : 42;
-  const gap = 4;
+  const boxW = count === 7 ? 35 : 41;
+  const gap = 3;
   return (
     <g>
       <text
-        x={offsetX + 24}
+        x={offsetX + 20}
         y={226}
-        fontSize="9.5"
+        fontSize="8.8"
         fontWeight="700"
         fontFamily="var(--font-mono)"
         fill="var(--text-muted)"
@@ -780,7 +780,7 @@ function renderPanelBody(panel: PanelSpec, offsetX: number, animClass: string) {
           x={offsetX + 207}
           y={234}
           textAnchor="middle"
-          fontSize="9.2"
+          fontSize="8.6"
           fontFamily="var(--font-mono)"
           fill="var(--text-secondary)"
         >

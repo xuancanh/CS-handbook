@@ -244,21 +244,21 @@ function GemmWorkedSvg() {
       )}
 
       {/* Right callout box: exact dot product */}
-      <rect x="644" y="28" width="160" height="122" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="724" y="50" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+      <rect x="638" y="28" width="168" height="122" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="722" y="50" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         Worked Dot Products
       </text>
-      <text x="656" y="72" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--ok)" fontWeight="700">
+      <text x="722" y="72" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)" fontWeight="700">
         C[0,0] = 1·2 + 2·0 + 3·1
       </text>
-      <text x="656" y="88" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="722" y="88" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         = 2 + 0 + 3 = 5
       </text>
-      <line x1="656" y1="98" x2="792" y2="98" stroke="var(--border)" />
-      <text x="656" y="116" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <line x1="650" y1="98" x2="794" y2="98" stroke="var(--border)" />
+      <text x="722" y="116" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         C[1,1] = 4(−1)+0(3)+(−1)2
       </text>
-      <text x="656" y="132" fontSize="10.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="722" y="132" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         = −4 + 0 − 2 = −6
       </text>
 
@@ -482,8 +482,25 @@ export const tensorsAndAutodiffTopic: Topic = {
           takeaway:
             'A tensor is a lightweight header (data_ptr, shape, strides) over a flat 1D buffer — transpose() is an O(1) metadata swap, whereas contiguous() pays an O(N) RAM copy.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <TensorStrideSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.5rem 0.85rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.45,
+                }}
+              >
+                <strong>Quick Vocabulary Primer:</strong>{' '}
+                <strong>Tensor</strong> = n-dimensional array (0D scalar, 1D vector, 2D matrix, 3D+ batch) ·{' '}
+                <strong>Rank / Shape</strong> = axis count and lengths (e.g., <code>(2, 3)</code> is rank 2) ·{' '}
+                <strong>dtype</strong> = element format (<code>float32</code> = 4 bytes; <code>bf16/fp16</code> = 2 bytes) ·{' '}
+                <strong>VRAM vs. host RAM</strong> = fast GPU memory vs. CPU system memory ·{' '}
+                <strong>Matmul shape rule</strong> = <code>(M×K)·(K×N) → (M×N)</code> (inner <code>K</code> must match).
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
@@ -553,8 +570,23 @@ export const tensorsAndAutodiffTopic: Topic = {
           takeaway:
             'Nearly every dense neural-network layer reduces to batched General Matrix Multiply (GEMM) costing exactly 2·M·N·K floating-point operations.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <GemmWorkedSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.48rem 0.85rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.45,
+                }}
+              >
+                <strong>Unit Check:</strong> <strong>1 FLOP</strong> = 1 scalar multiply <em>or</em> 1 add (so 1
+                multiply-accumulate / MAC = <strong>2 FLOPs</strong>; here <code>2·2·2·3 = 24 FLOPs</code> total).{' '}
+                <strong>FLOPs</strong> (plural) counts total work, whereas <strong>FLOP/s</strong> measures hardware
+                compute throughput (operations per second).
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
@@ -599,9 +631,12 @@ export const tensorsAndAutodiffTopic: Topic = {
               <Callout kind="invariant" title="Reuse Scales With M (Assuming On-Chip Tiling)">
                 With on-chip SRAM/cache tiling, multiplying <code>A (M×K)</code> and <code>W (K×N)</code> reads{' '}
                 <code>(MK + KN)</code> inputs and writes <code>MN</code> outputs while performing <code>2MNK</code>{' '}
-                operations (un-tiled naive loops re-read <code>O(MNK)</code> numbers from DRAM!). When <code>M = 1</code>,
-                every loaded weight is used once—severely memory-bandwidth bound. As <code>M</code> grows, arithmetic
-                work per transferred byte rises proportionally.
+                operations (un-tiled naive loops re-read <code>O(MNK)</code> numbers from DRAM!). Here{' '}
+                <strong>on-chip SRAM</strong> is the tiny, ultra-fast scratchpad memory sitting directly on the GPU
+                chip, while <strong>HBM</strong> (High Bandwidth Memory) is the larger, slower main VRAM stack beside it
+                (full GPU memory hierarchy in Chapter 5). When <code>M = 1</code>, every loaded weight is used
+                once—severely memory-bandwidth bound. As <code>M</code> grows, arithmetic work per transferred byte
+                rises proportionally.
               </Callout>
             </>
           ),
@@ -969,13 +1004,18 @@ export const tensorsAndAutodiffTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why the distractors fail: reverse-mode autodiff takes <strong>one</strong> backward pass
-                regardless of parameter count (not 64 passes), <code>transpose()</code> is an <code>O(1)</code> stride
-                metadata swap (not a weight copy), and weights are always shared across items in a batch.
+                Notice why every distractor fails: <strong>(a)</strong> is backwards—forward-mode autodiff shares the
+                same weights across a batch and is rarely used for training because it takes <code>P</code> passes for{' '}
+                <code>P</code> parameters; <strong>(b)</strong> confuses reverse-mode with finite differences (reverse-mode
+                computes <em>all</em> 64 layer gradients in <strong>one</strong> backward sweep, not 64 separate forward
+                passes); and <strong>(d)</strong> gets memory layout wrong—<code>transpose()</code> is an{' '}
+                <code>O(1)</code> stride metadata swap that never copies weight matrices in RAM.
               </p>
               <p>
-                In Topic 3.2, we will add the second half of the training memory equation: optimizer states and
-                mixed-precision master weights (16 bytes per parameter!).
+                Only <strong>(c)</strong> captures the real training bottleneck: backprop must keep intermediate
+                activations alive from forward until backward reaches each layer. In Topic 3.2, we add the second half
+                of the training memory equation: optimizer states and mixed-precision master weights (16 bytes per
+                parameter!).
               </p>
             </>
           ),

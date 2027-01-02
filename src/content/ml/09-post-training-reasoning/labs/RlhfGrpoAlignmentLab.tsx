@@ -406,7 +406,7 @@ export function RlhfGrpoAlignmentLab() {
           <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem', flexWrap: 'wrap' }}>
               <div className="panel-box-title" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                <Sparkles size={13} /> 2. GRPO Group Sampling (G = 4) & KL Penalty β
+                <Sparkles size={13} /> 2. GRPO Group Sampling (G = 4) & KL Penalty <span style={{ textTransform: 'none' }}>β</span>
               </div>
               <span className="mono" style={{ fontSize: '0.71rem', color: 'var(--text-muted)' }}>
                 Prompt: Solve 2x² − 7x + 3 = 0

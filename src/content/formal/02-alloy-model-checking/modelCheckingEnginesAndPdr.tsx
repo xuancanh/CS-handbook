@@ -197,6 +197,104 @@ function ObddReductionSvg() {
   );
 }
 
+function Ic3ThreeStateSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 218"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Concrete 3-state transition system with unreachable bad state illustrating IC3/PDR frame pushing until F3 equals F2"
+    >
+      <defs>
+        <marker id="ic3-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="ic3-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left: Tiny 3-state machine + unreachable bad state */}
+      <rect x="14" y="10" width="358" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="30" y="32" fontSize="11.4" fontWeight="700" fill="var(--accent)">
+        A. Tiny 3-State Machine + Unreachable s_bad
+      </text>
+      <text x="30" y="48" fontSize="9.4" fill="var(--text-muted)">
+        Init: s0 · Trans: s0 -&gt; s1 -&gt; s2 (self-loop) · Prop P: not s_bad
+      </text>
+
+      {/* s0 -> s1 -> s2 */}
+      <rect x="30" y="72" width="84" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="72" y="91" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">s0: Idle</text>
+      <text x="72" y="106" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">Init (d=0)</text>
+
+      <line x1="114" y1="94" x2="144" y2="94" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#ic3-arr)" />
+
+      <rect x="148" y="72" width="86" height="44" rx="8" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="191" y="91" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">s1: Busy</text>
+      <text x="191" y="106" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">lock = 1</text>
+
+      <line x1="234" y1="94" x2="264" y2="94" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#ic3-arr)" />
+
+      <rect x="268" y="72" width="88" height="44" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="312" y="91" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">s2: Done</text>
+      <text x="312" y="106" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">stays Done</text>
+
+      {/* Self loop on s2 */}
+      <path d="M 332 72 C 332 54, 292 54, 292 68" fill="none" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#ic3-arr-ok)" />
+
+      {/* Unreachable s_bad */}
+      <rect x="116" y="142" width="154" height="48" rx="8" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="5 3" />
+      <text x="193" y="162" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">s_bad: BothCrit</text>
+      <text x="193" y="178" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">No incoming edge from s0, s1, s2</text>
+
+      {/* Right: Frame progression */}
+      <rect x="388" y="10" width="418" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="404" y="32" fontSize="11.4" fontWeight="700" fill="var(--ok)">
+        B. IC3 / PDR Frame Push (Clause c = not s_bad)
+      </text>
+      <text x="404" y="48" fontSize="9.4" fill="var(--text-muted)">
+        Each frame Fi over-approximates states reachable in &lt;= i steps
+      </text>
+
+      {[
+        { y: 62, frame: 'F0', desc: '{s0} — exact initial state; satisfies P', tone: 'accent' },
+        { y: 98, frame: 'F1', desc: '{s0, s1} — blocks s_bad via 1-step SAT check', tone: 'teal' },
+        { y: 134, frame: 'F2', desc: '{s0, s1, s2} — pushes c forward; closed!', tone: 'purple' },
+        { y: 170, frame: 'F3', desc: '{s0, s1, s2} == F2 -> FIXED POINT! Proven!', tone: 'ok' },
+      ].map((row) => {
+        const fill =
+          row.tone === 'ok'
+            ? 'var(--ok-soft)'
+            : row.tone === 'purple'
+            ? 'var(--purple-soft)'
+            : row.tone === 'teal'
+            ? 'var(--teal-soft)'
+            : 'var(--accent-soft)';
+        const stroke =
+          row.tone === 'ok'
+            ? 'var(--ok)'
+            : row.tone === 'purple'
+            ? 'var(--purple)'
+            : row.tone === 'teal'
+            ? 'var(--teal)'
+            : 'var(--accent)';
+        return (
+          <g key={row.frame}>
+            <rect x="404" y={row.y} width="386" height="29" rx="6" fill={fill} stroke={stroke} strokeWidth="1.3" />
+            <text x="418" y={row.y + 19} fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={stroke}>
+              {row.frame}
+            </text>
+            <text x="454" y={row.y + 19} fontSize="9.6" fill="var(--text)">
+              {row.desc}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function EngineLandscapeSvg() {
   const engines = [
     {
@@ -369,10 +467,27 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the trade-off of 64-bit fingerprinting (birthday paradox): at <MathFormula tex="10^9" /> distinct
-                states, collision probability is roughly <MathFormula tex="N^2 / 2^{65} \approx 10^{18} / 3.7 \times 10^{19} \approx 2.7\%" />.
-                For small models (<MathFormula tex="N \le 10^7" />), collision risk is negligible (~<MathFormula tex="10^{-5}" />),
-                and TLC also supports <code>-fpbits</code> / 128-bit fingerprints or exact state storage for final audits.
+                Trace the explicit-state engine diagram above from left to right. The <strong>Temporal Logic Checker (TLC)</strong>{' '}
+                begins at every initial state (depth <MathFormula tex="d = 0" />) and places them into a First-In,
+                First-Out (<strong>FIFO</strong>) frontier queue. On each step, TLC pops the oldest state{' '}
+                <code>s</code>, computes all valid next states <code>Next(s)</code>, canonicalizes each successor, and
+                immediately tests whether the safety invariant <code>Inv(s&apos;)</code> still holds.
+              </p>
+              <p>
+                If <code>Inv(s&apos;)</code> fails, TLC halts immediately and walks back along parent pointers to
+                return a minimal-length counterexample—something Depth-First Search (DFS) cannot guarantee because DFS
+                may wander thousands of steps deep first. Otherwise, TLC hashes the successor into an{' '}
+                <strong>8-byte (64-bit) state fingerprint</strong> and checks a lock-free Random Access Memory (RAM)
+                table. Only unseen fingerprints get inserted and enqueued onto the Solid-State Drive (SSD) backed
+                frontier, preventing infinite loops over cycles.
+              </p>
+              <p>
+                Keep the birthday-paradox trade-off of 64-bit hashing in mind: at <MathFormula tex="10^9" /> distinct
+                states, the chance of two different states sharing one 64-bit fingerprint is roughly{' '}
+                <MathFormula tex="N^2 / 2^{65} \approx 10^{18} / 3.7 \times 10^{19} \approx 2.7\%" />. For smaller
+                models (<MathFormula tex="N \le 10^7" />), collision risk drops near{' '}
+                <MathFormula tex="10^{-5}" />, and TLC can switch to wider 128-bit fingerprints or exact state storage
+                for final release audits.
               </p>
               <Callout kind="production" title="When Explicit BFS Hits the Memory Wall">
                 Even at 8 bytes per fingerprint, <MathFormula tex="10^{10}" /> states require 80 GB RAM, and{' '}
@@ -465,11 +580,25 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an important subtlety with <strong>Symmetry Reduction</strong> in TLA+: symmetry is 100% sound
-                for checking <em>safety invariants</em> (<code>[]Inv</code>), because if any permutation violates{' '}
-                <code>Inv</code>, its canonical representative also violates <code>Inv</code>. However, symmetry
-                canonicalization can break <em>liveness</em> (fairness) properties when permutations shuffle process
-                identities across steps!
+                Read the logarithmic bar chart above from top to bottom to see how engineers attack state-space
+                explosion in layers. For a 4-node distributed lock protocol, storing full 400-byte states consumes nearly
+                1 GB of memory across 2.4 million reachable states. Switching to 64-bit fingerprints shrinks RAM by 50x
+                (down to ~19 MB) while still visiting every single one of those 2.4 million states.
+              </p>
+              <p>
+                To shrink the <em>number of states themselves</em>, you exploit equivalence. Declaring the four
+                interchangeable nodes a <code>SYMMETRY</code> set collapses <MathFormula tex="4! = 24" /> relabeled
+                copies of each global state into one canonical representative, plunging the search from 2.4 million to
+                100,000 states (~0.8 MB). Adding <strong>Partial-Order Reduction (POR)</strong>—which notices that two
+                threads modifying separate local variables commute—cuts redundant interleavings another fivefold down
+                to just 18,000 states (~144 KB).
+              </p>
+              <p>
+                Remember one critical soundness rule: symmetry reduction is completely sound for checking{' '}
+                <em>safety invariants</em> (<code>[]Inv</code>, meaning &ldquo;Inv holds at every step&rdquo;), because
+                any violating permutation maps to a violating canonical representative. However, permuting node IDs
+                across transitions can distort <em>liveness</em> (fairness) checks, so disable symmetry when auditing
+                eventual-progress properties.
               </p>
               <Callout kind="pitfall" title="Do Not Break Symmetry Accidentally">
                 If your TLA+ spec breaks symmetry—for example by writing <code>n1 &lt; n2</code> on model values used
@@ -548,9 +677,23 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly BFS reconstructs the error trace: every time a new state is inserted into the queue,
-                TLC stores its predecessor fingerprint index (in a disk trace file). When <code>s7</code> fails{' '}
-                <code>Inv</code>, walking backwards yields the exact 3-step race <code>s0 -&gt; s1 -&gt; s3 -&gt; s4 -&gt; s7</code>.
+                Step through this classic lost-update race level by level to see why explicit BFS is so pleasant to
+                debug. At depth 0, both threads sit at <code>Load</code> with <code>cnt = 0</code>, and the invariant{' '}
+                <code>counter == done_count</code> holds. At depth 1, each thread loads the stale value 0 into its own
+                local register (<code>r0 = 0</code>, <code>r1 = 0</code>); still no thread is finished, so the
+                invariant continues to pass.
+              </p>
+              <p>
+                At depth 2, thread T0 writes <code>r0 + 1 = 1</code> back to memory and moves to <code>Done</code>.
+                Because 1 thread is done and <code>cnt = 1</code>, state <code>s4</code> still looks completely healthy.
+                Only at depth 3—when thread T1 writes its stale <code>r1 + 1 = 1</code> over T0’s work—does{' '}
+                <code>Inv(s7)</code> evaluate <code>1 == 2</code> and trigger a violation halt!
+              </p>
+              <p>
+                How does TLC print the exact bug scenario? Every time a fresh fingerprint enters the FIFO queue, TLC
+                writes a tiny predecessor index pointing back to its parent state in a disk trace file. The instant{' '}
+                <code>s7</code> fails, following those parent pointers backward recovers the exact shortest path from{' '}
+                <code>s0</code> to <code>s7</code>—no wasted steps and no guessing.
               </p>
             </>
           ),
@@ -565,8 +708,8 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
             'Explicit BFS guarantees minimal-length safety counterexamples and uses 64-bit fingerprints to fit orders of magnitude more states in RAM.',
           visual: (
             <CheckQuestion
-              scenario="A TLA+ model of a 4-server replication protocol uses TLC with default Breadth-First Search (BFS) and declares `Server == {S1, S2, S3, S4}` as a `SYMMETRY` set. TLC reports a safety invariant violation at trace depth 6."
-              prompt="What is guaranteed about that 6-step counterexample—and what happens if the spec secretly breaks symmetry with `S1 < S2`?"
+              scenario="A TLA+ model of a 4-server replication protocol uses TLC with default Breadth-First Search (BFS) and declares Server == {S1, S2, S3, S4} as a SYMMETRY set. TLC reports a safety invariant violation at trace depth 6."
+              prompt="What is guaranteed about that 6-step counterexample—and what happens if the spec secretly breaks symmetry with S1 < S2?"
               options={[
                 {
                   id: 'a',
@@ -590,15 +733,22 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="Breadth-First Search explores every state at distance 0..5 before examining distance 6, so the first invariant violation discovered is guaranteed minimal length. However, `SYMMETRY` assumes every operation treats elements of the set identically; using `<` breaks symmetry and can cause TLC to skip the non-canonical failing permutation."
+              explanation="Breadth-First Search explores every state at distance 0..5 before examining distance 6, so the first invariant violation discovered is guaranteed minimal length. However, SYMMETRY assumes every operation treats elements of the set identically; using < breaks symmetry and can cause TLC to skip the non-canonical failing permutation."
             />
           ),
           notes: (
             <>
               <p>
-                Always validate symmetry assumptions before enabling <code>SYMMETRY</code> in production TLA+ CI jobs,
-                and remember that TLC’s explicit search complements (rather than replaces) symbolic engines when state
-                counts exceed billions.
+                Option <strong>a</strong> captures both core invariants of explicit-state checking in TLC. Because
+                BFS expands the frontier strictly by distance, discovering a violation at depth 6 guarantees no shorter
+                trace exists at depths 0 through 5. At the same time, enabling <code>SYMMETRY</code> promises TLC that
+                server IDs are completely indistinguishable; comparing <code>S1 &lt; S2</code> breaks that promise and
+                risks skipping a real failing trace.
+              </p>
+              <p>
+                The distractors swap in common confusions: DFS yields arbitrary-length traces (not minimal ones),
+                64-bit hashing always carries a tiny non-zero collision probability, and TLC enumerates concrete states
+                rather than compiling them to 3-CNF SAT clauses.
               </p>
             </>
           ),
@@ -634,22 +784,35 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           takeaway:
             'An OBDD encodes sets of states as Boolean characteristic functions in a canonical DAG; fixed-point image computation handles huge regular state spaces unless bad variable ordering triggers blowup.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <ObddReductionSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.79rem', color: 'var(--text-secondary)' }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Worked 3-variable check:</strong> For{' '}
+                <code className="mono">f = (x1 AND x2) OR x3</code>: when <code className="mono">x1 = 0</code>, the
+                output is simply <code className="mono">x3</code> regardless of <code className="mono">x2</code> (left{' '}
+                <code className="mono">x2</code> node disappears!). When <code className="mono">x1 = 1, x2 = 1</code>,
+                it outputs <code className="mono">1</code> immediately. All three <code className="mono">x3</code>{' '}
+                subtrees merge into one shared node—8 truth-table rows shrink to just 3 decision nodes!
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Symbolic Set-at-a-Time Reachability</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Instead of enumerating states one by one, symbolic model checking encodes the entire reachable set{' '}
-                      <MathFormula tex="R_k(S)" /> and transition relation <MathFormula tex="T(S, S')" /> as OBDDs,
-                      computing all next states in one Boolean image step:{' '}
-                      <MathFormula tex="R_{k+1}(S') = \exists S \,.\, R_k(S) \land T(S, S')" />.
+                      <MathFormula tex="R_k(S)" /> (states reached in <MathFormula tex="\le k" /> steps) and transition
+                      relation <MathFormula tex="T(S, S')" /> (linking current bits <MathFormula tex="S" /> to next bits{' '}
+                      <MathFormula tex="S'" />) as OBDDs, computing all next states in one image step:{' '}
+                      <MathFormula tex="R_{k+1}(S') = \exists S \,.\, R_k(S) \land T(S, S')" /> (<MathFormula tex="\exists S" />{' '}
+                      means &ldquo;there exists a predecessor state <MathFormula tex="S" />&rdquo;).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       2. Canonical O(1) Equality vs. Variable-Order Cliff
                     </div>
@@ -666,19 +829,35 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                Randy Bryant’s 1986 <strong>OBDD</strong> paper plus Burch, Clarke, McMillan, Dill, and Hwang (1992)
-                broke the explicit-state barrier, verifying hardware pipelines with over <MathFormula tex="10^{20}" />{' '}
-                states in seconds!
+                Trace the tiny 3-variable function <MathFormula tex="f = (x_1 \land x_2) \lor x_3" /> in the diagram
+                above by hand. Panel A draws the full ordered decision tree under variable order{' '}
+                <MathFormula tex="x_1 &lt; x_2 &lt; x_3" />: dashed lines follow <code>0</code> and solid lines follow{' '}
+                <code>1</code>. Notice that on the left side (where <code>x1 = 0</code>), both branches of{' '}
+                <code>x2</code> lead to the exact same sub-question (<code>x3</code>), so <code>x2</code> is completely
+                redundant and gets deleted. On the right side (<code>x1 = 1, x2 = 1</code>), the formula is already 1,
+                and all remaining identical <code>x3</code>, <code>0</code>, and <code>1</code> nodes merge into shared
+                copies—turning Panel A’s tree into Panel B’s compact 3-node Directed Acyclic Graph.
               </p>
               <p>
-                The catch is existential quantifier elimination (<MathFormula tex="\exists S" />): during symbolic image
-                computation, intermediate BDDs frequently swell far larger than the final reachable state set—a
-                memory cliff that motivated SAT-based methods like BMC and IC3/PDR.
+                That same compression unlocked symbolic model checking in the early 1990s, letting researchers verify
+                hardware state machines with more than <MathFormula tex="10^{20}" /> reachable states. Rather than
+                storing individual states, the engine stores one Boolean characteristic function{' '}
+                <MathFormula tex="R_k(S)" /> that returns 1 for every state reachable within <MathFormula tex="k" />{' '}
+                steps. Computing one breadth-first layer becomes a single Boolean image operation combining{' '}
+                <MathFormula tex="R_k(S)" /> with the transition relation <MathFormula tex="T(S, S')" /> and
+                eliminating the old state bits via <MathFormula tex="\exists S" />.
+              </p>
+              <p>
+                Because a Reduced OBDD is canonical once the variable order is fixed, checking whether the reachable
+                set has stopped growing (<MathFormula tex="R_{k+1} = R_k" />) takes <MathFormula tex="O(1)" /> time:
+                just compare two root pointers! The catch is that existential quantifier elimination often creates
+                enormous intermediate graphs—and circuits like multipliers blow up under every variable order—which
+                drove the field toward SAT-based engines like BMC and IC3/PDR.
               </p>
               <Callout kind="invariant" title="Two Reduction Rules Make ROBDDs Canonical">
                 Given a strict variable order <MathFormula tex="x_1 &lt; x_2 &lt; \dots &lt; x_n" />: (1) delete any
                 decision node whose 0-child and 1-child point to the same node; (2) merge any two nodes with the same
-                variable and identical `(low, high)` child pointers in a global hash table.
+                variable and identical (low, high) child pointers in a global hash table.
               </Callout>
             </>
           ),
@@ -722,28 +901,28 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                   lines: [2, 3, 4, 5],
                   tag: 'Init',
                   explanation:
-                    'Unlike BMC (which builds one giant k-unrolled SAT formula `Init & T^0 & T^1 ... & ~Prop_k`), IC3 keeps a sequence of over-approximations F[0] <= F[1] <= ... <= F[k] representing states reachable in at most i steps.',
+                    'Unlike BMC (which builds one giant k-unrolled SAT formula Init & T^0 & T^1 ... & ~Prop_k), IC3 keeps a sequence of over-approximations F[0] <= F[1] <= ... <= F[k] representing states reachable in at most i steps.',
                 },
                 {
                   title: 'Block Bad Predecessors via 1-Step SAT Queries',
                   lines: [8, 9, 10, 11, 12],
                   tag: 'Property-Directed',
                   explanation:
-                    '`block_cube(s, k)` asks a 1-step SAT query: can any state in F[k-1] transition into bad cube `s`? If NO (`unsat(F[k-1] & ~s & T & s\')`), we generalize `~s` into a minimal inductive blocking clause and add it to F[0..k]!',
+                    'block_cube(s, k) asks a 1-step SAT query: can any state in F[k-1] transition into bad cube s? If NO (unsat(F[k-1] & ~s & T & s\')), we generalize ~s into a minimal inductive blocking clause and add it to F[0..k]!',
                 },
                 {
                   title: 'Propagate Clauses Forward Across Frames',
                   lines: [14, 15, 16, 17, 18],
                   tag: 'Push',
                   explanation:
-                    'For each learned clause c in F[i], check if `F[i] & T => c\'`. Whenever a clause holds one step further, push it into F[i+1], tightening future frames closer to an inductive invariant.',
+                    'For each learned clause c in F[i], check if F[i] & T => c\'. Whenever a clause holds one step further, push it into F[i+1], tightening future frames closer to an inductive invariant.',
                 },
                 {
                   title: 'Detect Fixed Point F[i] == F[i+1] (Unbounded Proof!)',
                   lines: [19, 20],
                   tag: 'Convergence',
                   explanation:
-                    'The moment two adjacent frames become syntactically equal (`F[i] == F[i+1]`), F[i] satisfies `Init => F[i]`, `F[i] & T => F[i]\'`, and `F[i] => Prop`—proving safety for ALL unbounded depths!',
+                    'The moment two adjacent frames become syntactically equal (F[i] == F[i+1]), F[i] satisfies Init => F[i], F[i] & T => F[i]\', and F[i] => Prop—proving safety for ALL unbounded depths!',
                 },
               ]}
             />
@@ -751,25 +930,36 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                Aaron Bradley’s 2011 <strong>IC3</strong> algorithm (refined into <strong>PDR</strong> by Een,
-                Mishchenko, and Brayton later that year) revolutionized formal hardware and software verification. Notice
-                why it dominates both OBDDs and plain BMC:
+                Walk through the Python pseudocode above to see how Aaron Bradley’s 2011 <strong>IC3</strong> algorithm
+                (refined as <strong>PDR</strong> by Een, Mishchenko, and Brayton the same year) solves two limitations
+                at once. Instead of unrolling <MathFormula tex="k" /> copies of the transition relation like Bounded
+                Model Checking (BMC), IC3 keeps an ordered sequence of over-approximate step sets called{' '}
+                <strong>frames</strong>: <MathFormula tex="F_0 \le F_1 \le \dots \le F_k" />, where{' '}
+                <MathFormula tex="F_0 = \text{Init}" /> and every frame satisfies the safety property{' '}
+                <MathFormula tex="P" />.
               </p>
-              <ul>
-                <li>
-                  <strong>Versus OBDDs:</strong> Zero fragile global variable ordering, zero quantifier-elimination blowup.
-                </li>
-                <li>
-                  <strong>Versus BMC:</strong> Never unrolls <MathFormula tex="k" /> copies of the transition relation in
-                  memory, and terminates with a <em>complete unbounded safety proof</em> (an inductive invariant) instead
-                  of stopping at depth <MathFormula tex="k" />!
-                </li>
-              </ul>
+              <p>
+                The inner loop on lines 8–12 works backward from violations. Whenever a bad state candidate{' '}
+                <code>s</code> lies inside <MathFormula tex="F_k" />, <code>block_cube</code> asks a tiny{' '}
+                <em>1-step</em> SAT query: can any state in <MathFormula tex="F_{k-1}" /> jump into <code>s</code>? If
+                it can, the search recursively tries to block that predecessor back toward <code>Init</code> (finding a
+                real counterexample if it reaches depth 0). If no transition reaches <code>s</code>, the solver learns a
+                blocking clause ruling out <code>s</code> (and similar bad states) in frames{' '}
+                <MathFormula tex="F_0 \dots F_k" />.
+              </p>
+              <p>
+                Lines 14–20 perform the forward push: every clause <MathFormula tex="c" /> that holds in frame{' '}
+                <MathFormula tex="F_i" /> and remains true after one step (<MathFormula tex="F_i \land T \implies c'" />)
+                is copied into <MathFormula tex="F_{i+1}" />. Unlike OBDDs, there is zero fragile variable ordering;
+                unlike BMC, the loop stops with a complete unbounded safety proof the moment two neighboring frames
+                agree (<MathFormula tex="F_i = F_{i+1}" />).
+              </p>
               <Callout kind="research" title="Relative Inductiveness Is the Secret Sauce">
                 A clause <MathFormula tex="c" /> is <em>inductive relative to</em> frame <MathFormula tex="F_i" /> when{' '}
-                <MathFormula tex="F_i \land c \land T \implies c'" />. Dropping unnecessary literals from a blocking
-                cube via UNSAT-core queries to a black-box SAT oracle yields remarkably compact inductive invariants
-                automatically (we unpack CDCL implication graphs and 1-UIP clause learning inside that oracle in Chapter 5).
+                <MathFormula tex="F_i \land c \land T \implies c'" /> (here <MathFormula tex="c'" /> is the same clause
+                evaluated on the next-state variables). Dropping unnecessary literals using the SAT solver’s UNSAT core
+                (a minimal subset of assumptions causing the contradiction) yields compact inductive invariants
+                automatically, powered by modern Conflict-Driven Clause Learning (CDCL) SAT engines.
               </Callout>
             </>
           ),
@@ -795,6 +985,75 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
             },
           ],
         },
+        {
+          id: 'ic3-pdr-3-state-example',
+          title: 'Worked Example: 3-State IC3/PDR Frame Push to Convergence',
+          subtitle: 'Watching blocking clause c = ¬s_bad propagate until F3 equals F2 for an unbounded safety proof',
+          tag: 'Internals · Worked Trace',
+          fragments: 2,
+          takeaway:
+            'On a tiny 3-state machine with an unreachable bad state, IC3 learns c = ¬s_bad once, pushes it across frames, and proves safety forever as soon as F3 == F2.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <Ic3ThreeStateSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Blocking the Unreachable Bad State</div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Frame <MathFormula tex="F_0 = \{s_0\}" /> satisfies property{' '}
+                      <MathFormula tex="P \equiv \neg s_{\text{bad}}" /> (<MathFormula tex="\neg" /> means NOT). When
+                      opening <MathFormula tex="F_1" />, IC3 asks whether any edge in transition relation{' '}
+                      <MathFormula tex="T" /> connects <MathFormula tex="F_0" /> to <MathFormula tex="s_{\text{bad}}" />.
+                      None exists—so clause <MathFormula tex="c = \neg s_{\text{bad}}" /> is added to{' '}
+                      <MathFormula tex="F_1" />!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Frame Fixed Point F3 = F2
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Next step yields <MathFormula tex="F_2 = \{s_0, s_1, s_2\}" />. Because{' '}
+                      <MathFormula tex="s_2" /> only loops back to itself and no state jumps to{' '}
+                      <MathFormula tex="s_{\text{bad}}" />, pushing one step further produces{' '}
+                      <MathFormula tex="F_3 = F_2" /> (<MathFormula tex="F_2 \land T \implies F_2'" />, where{' '}
+                      <MathFormula tex="\implies" /> means implies and prime marks next-state variables). Done forever!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Nothing clarifies IC3/PDR faster than tracing it by hand on four tiny states. In panel A above, our
+                machine starts at <code>s0: Idle</code>, moves to <code>s1: Busy</code>, and settles into{' '}
+                <code>s2: Done</code> with a self-loop back to <code>s2</code>. The forbidden state{' '}
+                <code>s_bad: BothCrit</code> sits completely isolated with zero incoming edges.
+              </p>
+              <p>
+                Now watch panel B construct the frames one step at a time. Frame <MathFormula tex="F_0" /> contains
+                only <code>s0</code>, which trivially satisfies <MathFormula tex="P \equiv \neg s_{\text{bad}}" />.
+                One step later, <MathFormula tex="F_1" /> admits <code>s0</code> and <code>s1</code>; a single SAT
+                query confirms that <code>s0</code> cannot jump to <code>s_bad</code>, so the engine records the
+                blocking clause <MathFormula tex="c = \neg s_{\text{bad}}" />. By <MathFormula tex="F_2" />, the
+                reachable set expands to <code>{'{s0, s1, s2}'}</code> while still excluding <code>s_bad</code>.
+              </p>
+              <p>
+                Here comes the magic moment at <MathFormula tex="F_3" />: checking every transition out of{' '}
+                <MathFormula tex="F_2" /> shows that <code>s0</code> goes to <code>s1</code>, <code>s1</code> goes to{' '}
+                <code>s2</code>, and <code>s2</code> loops back to <code>s2</code>—no new state appears! Because{' '}
+                <MathFormula tex="F_3 = F_2" />, the set <MathFormula tex="\{s_0, s_1, s_2\}" /> is a true inductive
+                invariant. No execution of length 10, 10,000, or a billion can ever enter <code>s_bad</code>.
+              </p>
+            </>
+          ),
+          terms: ['IC3 / Property-Directed Reachability (PDR)', 'Relative Inductiveness'],
+        },
       ],
     },
     {
@@ -817,13 +1076,13 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           tag: 'SOTA · Production Bridge',
           fragments: 3,
           takeaway:
-            'Use Alloy/Kodkod for structural/policy graphs, TLC for distributed protocol design, OBDD for small control FSMs, and IC3/PDR (plus SMT in Ch 5) for unbounded safety proofs.',
+            'Use Alloy/Kodkod for structural/policy graphs, TLC for distributed protocol design, OBDD for small control FSMs, and IC3/PDR (plus SMT solvers) for unbounded safety proofs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <EngineLandscapeSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Distributed Protocols (AWS)</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Amazon Web Services (AWS) used <strong>TLC</strong> (explicit BFS + fingerprints) on TLA+ specs of
@@ -833,17 +1092,18 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Alloy &amp; Cloud Security Policies</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Alloy / Kodkod</strong> models network routing, Chord/Raft topology invariants, and
                       access-control graphs in minutes, while cloud IAM analyzers (like AWS Zelkova) compile policies
-                      to SAT and Satisfiability Modulo Theories (SMT, Ch 5) to reject overly permissive buckets at deploy time.
+                      to SAT and Satisfiability Modulo Theories (SMT—an extension of SAT adding integers, bitvectors,
+                      and strings) to reject overly permissive buckets at deploy time.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       3. Silicon RTL &amp; k-Liveness
                     </div>
@@ -860,21 +1120,23 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how real engineering teams rarely rely on a single solver:
+                Compare the four rows of the engine spectrum above as a practical decision guide. No single solver wins
+                every problem. Start on the whiteboard with <strong>Alloy / Kodkod</strong> when the hard part is
+                structural shape—access-control graphs, pointer invariants, or routing topologies—because Kodkod
+                returns readable counterexamples in seconds inside a small scope.
               </p>
-              <ul>
-                <li>
-                  Run <strong>Alloy</strong> early on the whiteboard to catch missing edge cases in data models and
-                  security graphs within seconds.
-                </li>
-                <li>
-                  Run <strong>TLC</strong> on TLA+ state machines to inspect shortest-path distributed protocol traces.
-                </li>
-                <li>
-                  When you need an <em>unbounded</em> proof across all execution depths (no scope cliff!), invoke{' '}
-                  <strong>IC3/PDR</strong> (for bit-level/FSM safety) or <strong>SMT/Z3 inductive proofs</strong> (Chapter 5!).
-                </li>
-              </ul>
+              <p>
+                Shift to <strong>TLC</strong> when the hard part is distributed message interleavings across time,
+                just as Amazon Web Services did for S3, DynamoDB, and EBS to uncover a subtle 35-step replication bug
+                before launch. For compact regular control logic where you want exact symbolic sets or CTL liveness
+                checks, <strong>OBDD</strong> engines like NuSMV still excel as long as variable ordering stays tame.
+              </p>
+              <p>
+                When you need an <em>unbounded</em> safety proof with no scope cliff—especially across wide hardware
+                datapaths or arbitration logic—reach for <strong>IC3/PDR</strong> (or an SMT solver such as Z3, which
+                extends SAT with integers, bitvectors, and arrays for software verification). In industry, teams rarely
+                guess upfront; they launch a portfolio of engines in parallel and take the first definitive answer.
+              </p>
               <Callout kind="production" title="Portfolio Solvers in Industry">
                 Modern formal verification suites (e.g., <code>nuXmv</code>, JasperGold, SymbiYosys) spawn a{' '}
                 <em>portfolio</em> of engines in parallel cores: Core 1 runs BMC (fast shallow bugs), Core 2 runs IC3/PDR
@@ -904,32 +1166,29 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           tag: 'SOTA · Interactive Lab',
           fragments: 0,
           takeaway:
-            'Test your intuition before stepping: bounded `check` misses bugs above scope k and passes vacuously on contradictory facts, while SBP prunes k! isomorphic copies and IC3/PDR proves unbounded safety.',
+            'Test your intuition before stepping: bounded check misses bugs above scope k and passes vacuously on contradictory facts, while SBP prunes k! isomorphic copies and IC3/PDR proves unbounded safety.',
           visual: <AlloyScopeCheckLab />,
           notes: (
             <>
               <p>
-                Walk through all 4 scenarios in the lab:
+                Take a moment to make a prediction before clicking Next on each of the four presets in the lab above.
+                Start with <strong>Scope k=3 vs k=4 Cliff</strong> to watch a 4-node split-ring bug slip straight past{' '}
+                <code>check NoTwoLeaders for 3</code>, confirming firsthand why bounded UNSAT is never a proof for
+                larger topologies.
               </p>
-              <ol>
-                <li>
-                  <strong>Scope k=3 vs k=4 Cliff:</strong> See why a 4-node split-ring bug slips right past{' '}
-                  <code>check NoTwoLeaders for 3</code>.
-                </li>
-                <li>
-                  <strong>Vacuous Fact Trap:</strong> Watch contradictory <code>fact</code> blocks produce 0 valid
-                  worlds so <code>assert</code> passes falsely.
-                </li>
-                <li>
-                  <strong>Symmetry Breaking (SBP):</strong> Toggle SBP ON vs OFF to see how lex-leader clauses keep 1
-                  canonical counterexample out of 24 permutations.
-                </li>
-                <li>
-                  <strong>Unbounded IC3/PDR:</strong> Observe how frame fixed-point convergence{' '}
-                  <code>F2 == F1</code> yields an inductive invariant covering all depths—setting up Chapter 5’s
-                  SMT/Z3 inductive proofs!
-                </li>
-              </ol>
+              <p>
+                Next, open <strong>Vacuous Fact Trap</strong> to see how two innocent-looking <code>fact</code> blocks
+                cancel each other out and leave zero valid worlds, making <code>assert NoAdminLeak</code> pass even
+                when the policy is broken. Then switch to <strong>Symmetry Breaking (SBP)</strong> and toggle SBP ON
+                versus OFF to watch lex-leader clauses prune 23 redundant atom permutations while keeping the genuine
+                canonical <code>P0 &lt;-&gt; P1</code> deadlock cycle.
+              </p>
+              <p>
+                Finish with <strong>Unbounded IC3 / PDR Proof</strong>, where the matrix shifts from atom adjacency bits
+                to frame clauses. Stepping through to convergence shows how <code>F2 == F1</code> synthesizes an
+                inductive invariant covering every execution depth—bridging directly into SMT-based inductive proofs
+                in Chapter 5.
+              </p>
             </>
           ),
         },
@@ -943,7 +1202,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
             'IC3/PDR learns inductive clauses via 1-step SAT queries and terminates with an unbounded proof when adjacent frames match (F[i] == F[i+1]), avoiding both BMC depth limits and OBDD variable-ordering blowup.',
           visual: (
             <CheckQuestion
-              scenario="A hardware verification team needs an UNBOUNDED safety proof (`never deadlock`) on a 128-bit arithmetic pipeline. Bounded Model Checking (BMC) runs fast up to depth k=20 but cannot prove safety for depth > 20, while an OBDD engine runs out of RAM due to variable-ordering blowup."
+              scenario="A hardware verification team needs an UNBOUNDED safety proof (never deadlock) on a 128-bit arithmetic pipeline. Bounded Model Checking (BMC) runs fast up to depth k=20 but cannot prove safety for depth > 20, while an OBDD engine runs out of RAM due to variable-ordering blowup."
               prompt="Which technique solves this without k-step unrolling or global BDD variable ordering—and what condition signals an unbounded safety proof?"
               options={[
                 {
@@ -953,7 +1212,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Alloy Kodkod with `check for 20`; UNSAT proves safety for all cycle depths',
+                  label: 'Alloy Kodkod with check for 20; UNSAT proves safety for all cycle depths',
                   detail: 'Bounded SAT at scope 20 only rules out bugs within that finite bound.',
                 },
                 {
@@ -974,9 +1233,18 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 5, we lift these SAT-based ideas beyond pure Booleans into <strong>SMT (Satisfiability Modulo Theories)</strong>{' '}
-                with <strong>Z3</strong>—handling unbounded integers, bitvectors, arrays, and Hoare-logic crash-safety
-                proofs for real kernels and storage engines!
+                Option <strong>c</strong> is correct because <strong>IC3 / PDR</strong> combines the strengths of SAT
+                solving with mathematical induction: each query looks only one transition ahead, avoiding BMC’s
+                <MathFormula tex="k" />-step unrolling and OBDD’s brittle variable ordering. The instant two adjacent
+                frames match (<MathFormula tex="F_i = F_{i+1}" />), that frame is a complete inductive invariant
+                proving safety for every future cycle forever.
+              </p>
+              <p>
+                Each distractor fails for a fundamental reason: explicit BFS cannot enumerate{' '}
+                <MathFormula tex="2^{128}" /> states, bounded Alloy <code>check</code> stops at scope 20, and SBP
+                collapses isomorphic atom permutations rather than proving temporal induction. From here, you are ready
+                to lift these SAT ideas into Satisfiability Modulo Theories (SMT, e.g., Z3) to reason natively about
+                unbounded integers, bitvectors, and software verification!
               </p>
             </>
           ),

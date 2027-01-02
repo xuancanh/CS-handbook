@@ -238,7 +238,7 @@ export function FrontierArchitectureLab() {
   // Preset 3: Omni-Modal
   const [omniMode, setOmniMode] = useState<OmniMode>('var');
   const [gridDim, setGridDim] = useState<number>(16);
-  const [lambdaDiff, setLambdaDiff] = useState<number>(2.0);
+  const [lambdaDiff, setLambdaDiff] = useState<number>(5.0);
 
   // Preset 4: Huginn vs CoT
   const [loopDepth, setLoopDepth] = useState<number>(16);
@@ -886,10 +886,13 @@ export function FrontierArchitectureLab() {
                 <text x="422" y="138" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">
                   VAR next-scale: {omniMetrics.varScales} dyadic scales (1, 2, 4, …, {gridDim})
                 </text>
-                <text x="422" y="158" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+                <text x="422" y="152" fontSize="7.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                  (Paper ImageNet-256 uses 10 finer scales: 1,2,3,4,5,6,8,10,13,16)
+                </text>
+                <text x="422" y="172" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--accent)">
                   Transfusion: 20 flow steps on continuous VAE latents
                 </text>
-                <text x="422" y="196" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill={omniMode === 'chameleon' ? 'var(--warn)' : 'var(--ok)'}>
+                <text x="422" y="204" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill={omniMode === 'chameleon' ? 'var(--warn)' : 'var(--ok)'}>
                   Stability: {omniMetrics.stabilityRisk}
                 </text>
               </>

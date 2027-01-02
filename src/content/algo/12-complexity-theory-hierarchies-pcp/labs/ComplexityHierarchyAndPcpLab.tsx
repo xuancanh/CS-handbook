@@ -127,11 +127,11 @@ const PROOF_PRESETS: Record<ProofPresetId, ProofPreset> = {
     id: 'sumcheck-ip',
     shortLabel: '1. Sum-Check (IP = PSPACE)',
     title: 'Sum-Check Protocol over Finite Field 𝔽₇: Arithmetizing Boolean Sums',
-    badgeText: 'g(x₁, x₂) = 2x₁² + x₁x₂ + x₂ (mod 7) · Claimed S = 6',
-    topPill: 'Honest Sum: g(0,0)+g(0,1)+g(1,0)+g(1,1) = 0 + 1 + 2 + 3 = 6 (mod 7)',
+    badgeText: 'g(x₁, x₂) = 2x₁² + x₁x₂ + x₂ (mod 7) · Claimed S = 0',
+    topPill: 'Honest Sum: g(0,0)+g(0,1)+g(1,0)+g(1,1) = 0 + 1 + 2 + 4 = 7 ≡ 0 (mod 7)',
     bottomPill: 'Soundness: By Schwartz–Zippel, a wrong degree-d univariate polynomial agrees at ≤ d points in 𝔽₇',
     questionStem:
-      'Predict: In Round 1 of Sum-Check over finite field 𝔽₇ with claimed sum S = 6, a cheating prover sends a degree-2 univariate polynomial g̃₁(X₁) ≠ g₁(X₁) that still satisfies g̃₁(0) + g̃₁(1) ≡ 6 (mod 7). What is the maximum probability that a random challenge r₁ ∈ 𝔽₇ fails to catch the lie?',
+      'Predict: In Round 1 of Sum-Check over finite field 𝔽₇ with claimed sum S = 0, a cheating prover sends a degree-2 univariate polynomial g̃₁(X₁) ≠ g₁(X₁) that still satisfies g̃₁(0) + g̃₁(1) ≡ 0 (mod 7). What is the maximum probability that a random challenge r₁ ∈ 𝔽₇ fails to catch the lie?',
     options: [
       { id: 'two-sevenths', label: '≤ 2 / 7 (degree / |𝔽₇|)' },
       { id: 'half-prob', label: '≤ 1 / 2' },
@@ -140,9 +140,9 @@ const PROOF_PRESETS: Record<ProofPresetId, ProofPreset> = {
     ],
     truth: 'two-sevenths',
     stepSummaries: [
-      'Inspect the 2-variable Sum-Check table for g(x₁, x₂) = 2x₁² + x₁x₂ + x₂ (mod 7). True marginal polynomial is g₁(X₁) = 4X₁² + X₁ + 1.',
-      'Observe: Round 1 checks g̃₁(0) + g̃₁(1) ≡ 6 (passes even for a cheat!). The verifier picks random r₁ = 3 ∈ 𝔽₇, sending a reduced claim S′ = g̃₁(3). Because g̃₁ − g₁ is a nonzero degree-2 polynomial, it has at most 2 roots in 𝔽₇, so Pr[g̃₁(r₁) = g₁(r₁)] ≤ 2/7!',
-      'Explain: Round 2 reduces to evaluating g(r₁, r₂) directly at a single random point (3, 5). Shamir adds degree-reduction operators to keep intermediate polynomial degrees O(n) for TQBF, proving IP = PSPACE!',
+      'Inspect the 2-variable Sum-Check table for g(x₁, x₂) = 2x₁² + x₁x₂ + x₂ (mod 7). True marginal polynomial is g₁(X₁) = 4X₁² + X₁ + 1, so g₁(0)+g₁(1) = 1+6 = 7 ≡ 0 (mod 7).',
+      'Observe: Round 1 checks g̃₁(0) + g̃₁(1) ≡ 0 (mod 7) (which a cheat can still pass!). The verifier picks random r₁ = 3 ∈ 𝔽₇, reducing to S′ = g̃₁(3). Because g̃₁ − g₁ is a nonzero degree-2 polynomial, it has at most 2 roots in 𝔽₇, so Pr[g̃₁(r₁) = g₁(r₁)] ≤ 2/7!',
+      'Explain: Round 2 reduces to evaluating g(r₁, r₂) directly at a single random point (3, 5), giving g(3, 5) = 38 ≡ 3 (mod 7). Shamir adds degree-reduction operators to keep intermediate polynomial degrees O(n) for TQBF, proving IP = PSPACE!',
     ],
     verdict: 'Two distinct degree-2 polynomials over 𝔽₇ agree on at most 2 of 7 points (Pr ≤ 2/7)',
   },
@@ -559,45 +559,45 @@ export function ComplexityHierarchyAndPcpLab() {
                 })}
 
                 {/* Recursion Tree / Stack Frames */}
-                <rect x="30" y="124" width="440" height="126" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" />
-                <text x="46" y="144" fontSize="10.5" fontWeight="700" fill="var(--accent)">
-                  Active Call Stack (Depth = log₂ 8 = 3 frames; Left Reused Before Right!)
+                <rect x="24" y="124" width="460" height="126" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" />
+                <text x="40" y="144" fontSize="10.2" fontWeight="700" fill="var(--accent)">
+                  Active Call Stack (Depth = log₂ 8 = 3; Left Reused Before Right!)
                 </text>
 
                 {[
                   {
                     lvl: 'Depth 0',
-                    call: 'CAN-REACH(C₀, C₇, 8)  [try mid = C₄]',
+                    call: 'REACH(C₀, C₇, 8)  [try mid = C₄]',
                     color: 'accent',
                     y: 156,
                   },
                   {
                     lvl: 'Depth 1',
-                    call: 'CAN-REACH(C₀, C₄, 4)  [try mid = C₂] → reuse for (C₄, C₇, 4)',
+                    call: 'REACH(C₀, C₄, 4)  [mid=C₂] → reuse for (C₄, C₇, 4)',
                     color: 'warn',
                     y: 184,
                   },
                   {
                     lvl: 'Depth 2',
-                    call: 'CAN-REACH(C₀, C₂, 2)  [try mid = C₁] → base case edge check',
+                    call: 'REACH(C₀, C₂, 2)  [mid=C₁] → base edge check',
                     color: 'ok',
                     y: 212,
                   },
                 ].map((f, idx) => (
                   <g key={f.lvl} opacity={showObserve ? 1 : idx === 0 ? 1 : 0.35}>
                     <rect
-                      x="44"
+                      x="38"
                       y={f.y}
-                      width="412"
+                      width="432"
                       height="22"
                       rx="5"
                       fill={`var(--${f.color}-soft)`}
                       stroke={`var(--${f.color}-border)`}
                     />
                     <text
-                      x="54"
+                      x="52"
                       y={f.y + 15}
-                      fontSize="9.5"
+                      fontSize="9.3"
                       fontFamily="var(--font-mono)"
                       fontWeight="700"
                       fill={`var(--${f.color})`}
@@ -609,29 +609,29 @@ export function ComplexityHierarchyAndPcpLab() {
 
                 {/* Right Box: Space Trade-off Summary */}
                 <rect
-                  x="488"
+                  x="500"
                   y="124"
-                  width="324"
+                  width="316"
                   height="126"
                   rx="8"
                   fill={showExplain ? 'var(--ok-soft)' : 'var(--bg-subtle)'}
                   stroke={showExplain ? 'var(--ok)' : 'var(--border-strong)'}
                   strokeWidth="1.5"
                 />
-                <text x="650" y="145" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
+                <text x="658" y="145" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--text)">
                   Deterministic Space vs. Time Cost
                 </text>
-                <text x="650" y="168" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+                <text x="658" y="168" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--accent)">
                   Frame size: (u, v, k, m) = O(s(n)) bits
                 </text>
-                <text x="650" y="189" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+                <text x="658" y="189" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--warn)">
                   Stack depth: log₂(2^{'{c·s(n)}'}) = O(s(n))
                 </text>
-                <text x="650" y="212" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                <text x="658" y="212" textAnchor="middle" fontSize="9.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                   {showObserve ? 'Total Space = O(s(n)²) bits!' : 'Predict space from depth × frame'}
                 </text>
-                <text x="650" y="233" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  Time blows up to 2^{'{O(s(n)²)}'} (recomputes subtrees)
+                <text x="658" y="233" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+                  Time blows up to 2^{'{O(s(n)²)}'} (recomputes)
                 </text>
               </g>
             )}
@@ -706,19 +706,19 @@ export function ComplexityHierarchyAndPcpLab() {
                   },
                   {
                     step: 'd = 1',
-                    desc: 'Enumerate c₀=1 seed → finds v₀, v₁, v₂ ⇒ c₁ = 3',
+                    desc: 'Enumerate c₀=1 → v₀, v₁, v₂ ⇒ c₁ = 3',
                     tone: 'ok',
                     y: 126,
                   },
                   {
                     step: 'd = 2',
-                    desc: 'Enumerate c₁=3 seeds → finds +v₃ ⇒ c₂ = 4 (v₄ skipped)',
+                    desc: 'Enumerate c₁=3 → +v₃ ⇒ c₂ = 4 (skip v₄)',
                     tone: 'ok',
                     y: 162,
                   },
                   {
                     step: 'Final',
-                    desc: 'Guess c₄=4 distinct u ∈ R₄: verify none = v₄ ⇒ ACCEPT t∉R!',
+                    desc: 'Check c₄=4 u ∈ R₄: none = v₄ ⇒ ACCEPT',
                     tone: 'warn',
                     y: 198,
                   },
@@ -734,9 +734,9 @@ export function ComplexityHierarchyAndPcpLab() {
                       stroke={`var(--${row.tone}-border)`}
                     />
                     <text
-                      x="448"
+                      x="452"
                       y={row.y + 18}
-                      fontSize="9.5"
+                      fontSize="9.3"
                       fontFamily="var(--font-mono)"
                       fontWeight="700"
                       fill={`var(--${row.tone})`}
@@ -852,7 +852,7 @@ export function ComplexityHierarchyAndPcpLab() {
                   { pt: '(0, 0)', val: '0', y: 92 },
                   { pt: '(0, 1)', val: '1', y: 120 },
                   { pt: '(1, 0)', val: '2', y: 148 },
-                  { pt: '(1, 1)', val: '3', y: 176 },
+                  { pt: '(1, 1)', val: '4', y: 176 },
                 ].map((r) => (
                   <g key={r.pt}>
                     <rect x="40" y={r.y} width="262" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--border)" />
@@ -861,10 +861,10 @@ export function ComplexityHierarchyAndPcpLab() {
                     </text>
                   </g>
                 ))}
-                <text x="44" y="222" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                  True Sum S = 0 + 1 + 2 + 3 = 6 (mod 7)
+                <text x="44" y="222" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                  True Sum S = 0+1+2+4 = 7 ≡ 0 (mod 7)
                 </text>
-                <text x="44" y="240" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                <text x="44" y="240" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   Honest g₁(X₁) = 4X₁² + X₁ + 1 (deg 2)
                 </text>
 
@@ -876,32 +876,32 @@ export function ComplexityHierarchyAndPcpLab() {
 
                 {[
                   {
-                    lbl: 'Round 1 (P → V)',
-                    msg: 'Send g̃₁(X₁) of deg ≤ 2. V checks g̃₁(0)+g̃₁(1) ≡ 6 (mod 7).',
+                    lbl: 'Round 1 (P→V)',
+                    msg: 'Send g̃₁(X₁) deg≤2. Check g̃₁(0)+g̃₁(1) ≡ 0 (mod 7)',
                     tone: 'accent',
                     y: 88,
                   },
                   {
-                    lbl: 'Challenge (V → P)',
+                    lbl: 'Challenge (V→P)',
                     msg: showObserve
-                      ? 'V picks random r₁ = 3 ∈ 𝔽₇! Cheat survives iff g̃₁(3) = g₁(3) (Pr ≤ 2/7).'
-                      : 'V samples uniform r₁ ∈ 𝔽₇ and sends to Prover...',
+                      ? 'Pick r₁=3 ∈ 𝔽₇. Cheat hits g̃₁(3)=g₁(3) w/ Pr ≤ 2/7'
+                      : 'Sample uniform r₁ ∈ 𝔽₇ and send to Prover...',
                     tone: 'warn',
                     y: 126,
                   },
                   {
-                    lbl: 'Round 2 (P → V)',
+                    lbl: 'Round 2 (P→V)',
                     msg: showObserve
-                      ? 'Send g̃₂(X₂) = g(3, X₂) = 4X₂ + 4. V checks g̃₂(0)+g̃₂(1) ≡ g̃₁(3) (mod 7).'
+                      ? 'Send g̃₂=4X₂+4. Check g̃₂(0)+g̃₂(1) ≡ g̃₁(3) ≡ 5'
                       : 'Prover sends univariate g̃₂(X₂) for fixed r₁...',
                     tone: 'teal',
                     y: 164,
                   },
                   {
-                    lbl: 'Oracle Eval (V)',
+                    lbl: 'Final Eval (V)',
                     msg: showExplain
-                      ? 'V picks r₂ = 5 ∈ 𝔽₇ and directly checks g(3, 5) = 38 ≡ 3 ≡ g̃₂(5)!'
-                      : 'Final single-point evaluation catches mismatch with high prob.',
+                      ? 'Pick r₂=5: check g(3,5)=38 ≡ 3 ≡ g̃₂(5) (mod 7)!'
+                      : 'Direct single-point check catches lies w.h.p.',
                     tone: 'ok',
                     y: 202,
                   },
@@ -917,9 +917,9 @@ export function ComplexityHierarchyAndPcpLab() {
                       stroke={`var(--${stepBox.tone}-border)`}
                     />
                     <text
-                      x="358"
+                      x="362"
                       y={stepBox.y + 19}
-                      fontSize="9.3"
+                      fontSize="9"
                       fontFamily="var(--font-mono)"
                       fontWeight="600"
                       fill="var(--text)"
@@ -1068,11 +1068,11 @@ export function ComplexityHierarchyAndPcpLab() {
                 <text x="706" y="88" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
                   3. Edit Distance / LCS
                 </text>
-                <text x="706" y="112" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
-                  Strings S_A, S_B of length L = Θ(N·m)
+                <text x="706" y="112" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+                  Strings len L = Θ(N·m)
                 </text>
-                <text x="706" y="134" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  Vector gadgets align cheaply
+                <text x="706" y="134" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+                  Gadgets align cheaply
                 </text>
                 <rect x="614" y="156" width="184" height="68" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
                 <text x="706" y="180" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">

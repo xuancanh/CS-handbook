@@ -88,7 +88,7 @@ function CrossCorrTraceSvg() {
                 fontFamily="var(--font-mono)"
                 fill={inWindow ? 'var(--teal)' : 'var(--text)'}
               >
-                {val}
+                {val < 0 ? `−${Math.abs(val)}` : val}
               </text>
             </g>
           );
@@ -162,7 +162,7 @@ function CrossCorrTraceSvg() {
                 fontFamily="var(--font-mono)"
                 fill={isTopLeft ? 'var(--accent)' : 'var(--text)'}
               >
-                {val}
+                {val < 0 ? `−${Math.abs(val)}` : val}
               </text>
             </g>
           );
@@ -256,8 +256,8 @@ function ErfGaussianSvg() {
         })
       )}
       <circle cx="402" cy="126" r="24" fill="none" stroke="var(--warn)" strokeWidth="1.4" strokeDasharray="3 2" />
-      <text x="402" y="191" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--warn)">
-        95% gradient sits inside ~7×7 core
+      <text x="402" y="191" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--warn)">
+        85% 2D (92% 1D) mass inside 7×7
       </text>
 
       {/* Right: Path Counting Intuition */}
@@ -265,11 +265,11 @@ function ErfGaussianSvg() {
       <text x="556" y="64" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Why Central Pixels Dominate:
       </text>
-      <text x="556" y="86" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Corner pixel (-6,-6): only 1 DAG path
+      <text x="556" y="86" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Corner (−6,−6): 1² = 1 DAG path
       </text>
-      <text x="556" y="104" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Center pixel (0,0): 141³ ≈ 2.8M paths
+      <text x="556" y="104" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Center (0,0): 141² = 19,881 paths
       </text>
       <line x1="556" y1="118" x2="776" y2="118" stroke="var(--border)" />
       <text x="556" y="138" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--teal)">
@@ -309,22 +309,22 @@ function AliasingDiagramSvg() {
         Naive MaxPool(k=2, s=2) — Violates Nyquist Sampling
       </text>
       <rect x="42" y="72" width="166" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="125" y="92" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        x = [0, 0, 1, 0, 1, 0]
+      <text x="125" y="92" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text)">
+        x₀ = [0, 1, 0, 0, 1, 0]
       </text>
-      <line x1="212" y1="88" x2="246" y2="88" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
-      <rect x="252" y="72" width="174" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="339" y="92" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--danger)">
-        MaxPool(s=2) → [0, 1, 1]
+      <line x1="212" y1="88" x2="244" y2="88" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
+      <rect x="250" y="72" width="170" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="335" y="92" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--danger)">
+        MaxPool(s=2) → [1, 0, 1]
       </text>
-      <rect x="454" y="72" width="172" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="540" y="92" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        Shift +1: [0, 0, 0, 1, 0, 1]
+      <rect x="444" y="72" width="170" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="529" y="92" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text)">
+        Shift +1: [0, 0, 1, 0, 0, 1]
       </text>
-      <line x1="630" y1="88" x2="660" y2="88" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
-      <rect x="666" y="72" width="114" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="723" y="92" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--danger)">
-        → [0, 1, 1] / spikes!
+      <line x1="618" y1="88" x2="646" y2="88" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
+      <rect x="652" y="72" width="128" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="716" y="92" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+        → [0, 1, 1] (no gap!)
       </text>
 
       {/* Bottom row: BlurPool */}
@@ -332,22 +332,23 @@ function AliasingDiagramSvg() {
       <text x="42" y="146" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Anti-Aliased BlurPool = MaxPool(k=2, s=1) → Low-Pass Blur([1,2,1]/4) → Subsample(s=2)
       </text>
-      <rect x="42" y="156" width="150" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="117" y="176" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="42" y="156" width="144" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="114" y="176" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text)">
         Dense MaxPool (s=1)
       </text>
-      <line x1="196" y1="172" x2="226" y2="172" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
-      <rect x="232" y="156" width="176" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="320" y="176" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="190" y1="172" x2="216" y2="172" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
+      <rect x="220" y="156" width="176" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="308" y="176" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">
         2D Blur [1,2,1]⊗[1,2,1]/16
       </text>
-      <line x1="412" y1="172" x2="442" y2="172" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
-      <rect x="448" y="156" width="146" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="521" y="176" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="400" y1="172" x2="426" y2="172" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
+      <rect x="430" y="156" width="140" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="500" y="176" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">
         Subsample Stride 2
       </text>
-      <rect x="610" y="156" width="170" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="695" y="176" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <line x1="574" y1="172" x2="600" y2="172" stroke="var(--text-muted)" strokeWidth="1.5" markerEnd="url(#bp-arrow)" />
+      <rect x="604" y="156" width="176" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="692" y="176" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Smooth shift + higher acc
       </text>
     </svg>
@@ -389,6 +390,13 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
             'A 2D convolutional layer replaces an unstructured O(H²W²) dense matrix with a sparse, doubly block-Toeplitz weight matrix whose kernel parameters are reused across every spatial coordinate.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong>Tensor convention (NCHW):</strong> Vision feature maps use shape{' '}
+                <code className="mono">(B, C, H, W)</code> = (batch size, channels, height, width).
+                Each 2D filter slides a small shared kernel over <MathFormula tex="(H, W)" /> across all{' '}
+                <MathFormula tex="C_{\text{in}}" /> channels, so weights have shape{' '}
+                <code className="mono">(C_out, C_in, k_H, k_W)</code> instead of a huge dense matrix.
+              </div>
               <CrossCorrTraceSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -422,15 +430,17 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
           notes: (
             <>
               <p>
-                A 224×224×3 RGB image flattened into an MLP input has <MathFormula tex="d = 150{,}528" /> dimensions.
-                Even a single hidden layer of width 1,024 requires <MathFormula tex="154\text{M}" /> parameters and
-                discards 2D neighborhood geometry—permuting the pixels leaves an MLP invariant if weights are permuted,
-                meaning it has no spatial inductive bias.
+                Why do we need convolutions instead of flattening an image into a standard MLP? A 224×224×3 RGB image
+                has <MathFormula tex="d = 150{,}528" /> pixels, so even one hidden layer of 1,024 neurons burns{' '}
+                <MathFormula tex="154\text{M}" /> weights and throws away 2D neighborhood structure.
               </p>
               <p>
-                Multi-channel convolution sums this 2D cross-correlation over all{' '}
-                <MathFormula tex="C_{\text{in}}" /> input channels for each of the <MathFormula tex="C_{\text{out}}" />{' '}
-                output filters, producing weight tensor shape <MathFormula tex="(C_{\text{out}}, C_{\text{in}}, k_H, k_W)" />.
+                Follow the diagram left to right: the <MathFormula tex="2\times 2" /> kernel slides over the top-left
+                patch of <MathFormula tex="X" /> to compute <MathFormula tex="Y[0,0] = 1 - 2 + 6 + 0 = 5" /> using just
+                4 shared weights—a 36× reduction compared to a dense <MathFormula tex="16\times 9 = 144" /> weight
+                matrix. In multi-channel layers, this dot product sums across all <MathFormula tex="C_{\text{in}}" />{' '}
+                channels for each of the <MathFormula tex="C_{\text{out}}" /> filters, and note Fragment 2: PyTorch
+                skips the 180° kernel flip (cross-correlation), which is equivalent up to index labels.
               </p>
             </>
           ),
@@ -445,32 +455,40 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
           takeaway:
             'Every spatial conv layer is a linear map y = T(W)x whose output extent satisfies H_out = floor((H + 2p − d(k−1) − 1) / s) + 1.',
           visual: (
-            <Derivation
-              title="Output Spatial Dimension & Transposed Adjoint Geometry"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: '1. Effective Kernel Span under Dilation d',
-                  tex: String.raw`k_{\text{eff}} = d(k - 1) + 1`,
-                  note: 'Inserting d − 1 zeros between each of the k − 1 gaps expands a 3×3 kernel with d=2 to span 2(3−1)+1 = 5 pixels while storing only 9 weights.',
-                },
-                {
-                  label: '2. General Output Height & Width Formula',
-                  tex: String.raw`H_{\text{out}} = \left\lfloor \frac{H_{\text{in}} + 2p - d(k - 1) - 1}{s} \right\rfloor + 1`,
-                  note: 'After padding p zeros on both sides, the padded length is H_in + 2p. Subtracting the effective kernel span k_eff leaves the number of valid stride-s step offsets.',
-                },
-                {
-                  label: '3. Exact "Same" Padding Condition (s = 1)',
-                  tex: String.raw`H_{\text{out}} = H_{\text{in}} \iff p = \frac{d(k - 1)}{2} \quad (\text{for odd } k)`,
-                  note: 'With s=1, k=3, d=1, p=1 preserves resolution. Even kernels (k=2 or k=4) require asymmetric padding because d(k−1)/2 is a half-integer.',
-                },
-                {
-                  label: '4. Matrix-Vector & Transposed Adjoint View',
-                  tex: String.raw`y = C x \;\;(C \in \mathbb{R}^{N_{\text{out}} \times N_{\text{in}}}), \qquad \frac{\partial L}{\partial x} = C^\top \frac{\partial L}{\partial y}`,
-                  note: 'The backward pass with respect to input x multiplies by Cᵀ—which is literally a transposed convolution (fractionally strided conv) with stride s.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong>Key definitions:</strong> A <strong>Toeplitz matrix</strong> is constant along every diagonal
+                (each row shifts the previous row right by stride <MathFormula tex="s" />—in 2D, <em>doubly block-Toeplitz</em>).
+                A <strong>dilated (atrous) conv</strong> inserts <MathFormula tex="d-1" /> zero gaps between kernel weights
+                to widen reach without adding parameters.
+              </div>
+              <Derivation
+                title="Output Spatial Dimension & Transposed Adjoint Geometry"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. Effective Kernel Span under Dilation d',
+                    tex: String.raw`k_{\text{eff}} = d(k - 1) + 1`,
+                    note: 'Inserting d − 1 zeros between each of the k − 1 gaps expands a 3×3 kernel with d=2 to span 2(3−1)+1 = 5 pixels while storing only 9 weights.',
+                  },
+                  {
+                    label: '2. General Output Height & Width Formula',
+                    tex: String.raw`H_{\text{out}} = \left\lfloor \frac{H_{\text{in}} + 2p - d(k - 1) - 1}{s} \right\rfloor + 1`,
+                    note: 'After padding p zeros on both sides, the padded length is H_in + 2p. Subtracting the effective kernel span k_eff leaves the number of valid stride-s step offsets.',
+                  },
+                  {
+                    label: '3. Exact "Same" Padding Condition (s = 1)',
+                    tex: String.raw`H_{\text{out}} = H_{\text{in}} \iff p = \frac{d(k - 1)}{2} \quad (\text{for odd } k)`,
+                    note: 'With s=1, k=3, d=1, p=1 preserves resolution. Even kernels (k=2 or k=4) require asymmetric padding because d(k−1)/2 is a half-integer.',
+                  },
+                  {
+                    label: '4. Matrix-Vector & Transposed Adjoint View',
+                    tex: String.raw`y = C x \;\;(C \in \mathbb{R}^{N_{\text{out}} \times N_{\text{in}}}), \qquad \frac{\partial L}{\partial x} = C^\top \frac{\partial L}{\partial y}`,
+                    note: 'The backward pass with respect to input x multiplies by Cᵀ—which is literally a transposed convolution (fractionally strided conv) with stride s.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
@@ -735,42 +753,57 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
           takeaway:
             'Each layer expands the Theoretical Receptive Field by (k_eff − 1) times the cumulative stride product J_{ℓ−1}, allowing three 3×3 convs to match one 7×7 conv with 45% fewer weights.',
           visual: (
-            <Derivation
-              title="Exact Theoretical Receptive Field (TRF) Recursion"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: '1. Cumulative Jump (Effective Stride) at Layer ℓ',
-                  tex: String.raw`J_0 = 1, \qquad J_{\ell} = J_{\ell-1} \cdot s_{\ell} = \prod_{i=1}^{\ell} s_i`,
-                  note: 'One step in feature map ℓ shifts the center coordinate on the original input image by J_ℓ pixels.',
-                },
-                {
-                  label: '2. TRF Diameter Recursion R_ℓ',
-                  tex: String.raw`R_0 = 1, \qquad R_{\ell} = R_{\ell-1} + \bigl(d_{\ell}(k_{\ell} - 1)\bigr) \cdot J_{\ell-1}`,
-                  note: 'Notice it scales by J_{ℓ−1} (the input stride of layer ℓ), NOT J_ℓ. A stride-1 3×3 conv after two stride-2 layers expands TRF by 2×4 = 8 pixels per step!',
-                },
-                {
-                  label: '3. Three 3×3 Convs vs. One 7×7 Conv (s = 1, d = 1)',
-                  tex: String.raw`R_3 = 1 + 2 + 2 + 2 = 7 \quad\text{with}\quad 3(3^2 C^2) = 27 C^2 < 49 C^2`,
-                  note: 'Stacking three 3×3 layers attains the same 7×7 TRF as one 7×7 dense conv while cutting parameters by 45% and inserting 3 nonlinearities instead of 1.',
-                },
-                {
-                  label: '4. Exponential TRF Growth via Exponential Dilation',
-                  tex: String.raw`d_\ell = 2^{\ell - 1}, \; k = 3, \; s = 1 \implies R_L = 2^{L+1} - 1`,
-                  note: 'Doubling dilation (d = 1, 2, 4, 8) grows TRF exponentially O(2^L) without downsampling spatial resolution—the core trick behind WaveNet and DeepLab ASPP.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong>What is the TRF?</strong> The <strong>Theoretical Receptive Field (TRF)</strong> is the total
+                diameter <MathFormula tex="R_\ell" /> (in original input pixels) that can <em>algebraically</em>{' '}
+                influence a single neuron in layer <MathFormula tex="\ell" /> through any path—regardless of whether
+                those border pixels actually carry meaningful gradient weight.
+              </div>
+              <Derivation
+                title="Exact Theoretical Receptive Field (TRF) Recursion"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. Cumulative Jump (Effective Stride) at Layer ℓ',
+                    tex: String.raw`J_0 = 1, \qquad J_{\ell} = J_{\ell-1} \cdot s_{\ell} = \prod_{i=1}^{\ell} s_i`,
+                    note: 'One step in feature map ℓ shifts the center coordinate on the original input image by J_ℓ pixels.',
+                  },
+                  {
+                    label: '2. TRF Diameter Recursion R_ℓ',
+                    tex: String.raw`R_0 = 1, \qquad R_{\ell} = R_{\ell-1} + \bigl(d_{\ell}(k_{\ell} - 1)\bigr) \cdot J_{\ell-1}`,
+                    note: 'Notice it scales by J_{ℓ−1} (the input stride of layer ℓ), NOT J_ℓ. A stride-1 3×3 conv after two stride-2 layers expands TRF by 2×4 = 8 pixels per step!',
+                  },
+                  {
+                    label: '3. Three 3×3 Convs vs. One 7×7 Conv (s = 1, d = 1)',
+                    tex: String.raw`R_3 = 1 + 2 + 2 + 2 = 7 \quad\text{with}\quad 3(3^2 C^2) = 27 C^2 < 49 C^2`,
+                    note: 'Stacking three 3×3 layers attains the same 7×7 TRF as one 7×7 dense conv while cutting parameters by 45% and inserting 3 nonlinearities instead of 1.',
+                  },
+                  {
+                    label: '4. Exponential TRF Growth via Exponential Dilation',
+                    tex: String.raw`d_\ell = 2^{\ell - 1}, \; k = 3, \; s = 1 \implies R_L = 2^{L+1} - 1`,
+                    note: 'Doubling dilation (d = 1, 2, 4, 8) grows TRF exponentially O(2^L) without downsampling spatial resolution—the core trick behind WaveNet and DeepLab ASPP.',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                A common bug when computing TRF by hand is multiplying by <MathFormula tex="J_\ell" /> instead of{' '}
-                <MathFormula tex="J_{\ell-1}" />. Walk through a 2-layer example: Layer 1 (<MathFormula tex="k=3, s=2" />)
-                has <MathFormula tex="R_1 = 1 + 2\cdot 1 = 3" /> and <MathFormula tex="J_1 = 2" />. Layer 2 (<MathFormula tex="k=3, s=1" />)
-                covers 3 adjacent units of Layer 1 spaced by <MathFormula tex="J_1 = 2" />, so its leftmost and rightmost
-                centers are <MathFormula tex="2 \times 2 = 4" /> input pixels apart, adding 1 pixel on each border for{' '}
-                <MathFormula tex="R_2 = 3 + 4 = 7" />.
+                Walk through the four steps carefully—the single most common hand-calculation mistake is multiplying
+                by <MathFormula tex="J_\ell" /> instead of <MathFormula tex="J_{\ell-1}" />. Start in Step 1 with the
+                cumulative jump: after a stride-2 layer, neighboring feature pixels sit <MathFormula tex="J_1 = 2" />{' '}
+                input pixels apart.
+              </p>
+              <p>
+                In Step 2, a second <MathFormula tex="3\times 3" /> layer (<MathFormula tex="s=1" />) spans 3 units
+                spaced by <MathFormula tex="J_1 = 2" />, adding <MathFormula tex="(3-1)\cdot 2 = 4" /> input pixels so{' '}
+                <MathFormula tex="R_2 = 3 + 4 = 7" />. Step 3 shows why VGG replaced <MathFormula tex="7\times 7" />{' '}
+                with three <MathFormula tex="3\times 3" /> layers: identical <MathFormula tex="7\times 7" /> reach, 45%
+                fewer weights (<MathFormula tex="27C^2" /> vs. <MathFormula tex="49C^2" />), and three nonlinearities.
+                Finally, Step 4 doubles dilation (<MathFormula tex="1,2,4,8" />) to grow reach exponentially without
+                shrinking the spatial grid.
               </p>
             </>
           ),
@@ -1013,15 +1046,17 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
           notes: (
             <>
               <p>
-                Interviewers and practitioners frequently conflate <strong>equivariance</strong> and{' '}
-                <strong>invariance</strong>. Convolutional layers are <em>not</em> translation-invariant—if a cat moves
-                right by 20 pixels, the cat-ear activation map moves right by 20 pixels (scaled by stride). That
-                structure-preserving property is equivariance, essential for detection and segmentation.
+                Many learners mix up <strong>equivariance</strong> and <strong>invariance</strong>, so let&apos;s walk
+                through the four steps together. Step 1 defines the shift operator <MathFormula tex="T_\Delta" /> that
+                slides an image by <MathFormula tex="\Delta" /> pixels. Step 2 proves that stride-1 convolution is
+                strictly equivariant: if a cat moves right by 20 pixels, the cat-ear feature map moves right by 20
+                pixels—it preserves spatial pose, which object detectors and segmentation models depend on.
               </p>
               <p>
-                Only when a spatially symmetric reducer such as Global Average Pooling (GAP) aggregates across all{' '}
-                <MathFormula tex="(h, w)" /> does the network become invariant to shifts—and only if earlier strided
-                layers did not alias high-frequency features!
+                Step 3 reveals the catch: subsampling with stride <MathFormula tex="s" /> breaks equivariance whenever{' '}
+                <MathFormula tex="\Delta" /> is not a multiple of <MathFormula tex="s" />, snapping features onto a
+                different odd/even sampling grid. Only in Step 4, when Global Average Pooling (GAP) sums across every{' '}
+                <MathFormula tex="(h,w)" /> coordinate, does the final classifier vector become shift-invariant.
               </p>
             </>
           ),
@@ -1037,6 +1072,12 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
             'Decimating by stride 2 without pre-filtering aliases frequencies above ω = π/2; splitting MaxPool(s=2) into dense MaxPool(s=1) + low-pass BlurPool(s=2) restores shift consistency.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong>Nyquist aliasing in plain English:</strong> Downsampling by stride 2 drops half the samples, so
+                any wave oscillating faster than the <strong>Nyquist limit</strong> (<MathFormula tex="\omega = \pi/2" />)
+                folds back as a fake low-frequency pattern (<em>aliasing</em>). <strong>BlurPool</strong> applies a gentle
+                low-pass blur <em>before</em> subsampling to remove those too-fast ripples first.
+              </div>
               <AliasingDiagramSvg />
               <StateTrace
                 title="1D Signal Trace: 1-Pixel Shift Through MaxPool(s=2) vs. BlurPool"
@@ -1157,14 +1198,18 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
           notes: (
             <>
               <p>
-                Islam, Jia &amp; Bruce (ICLR 2020) proved that a simple VGG/ResNet with zero-padding can predict exact
-                gradient ramps of pixel row/column coordinates even on blank noise inputs, whereas removing padding or
-                using circular wrap-around eliminates positional leakage completely.
+                Think of how a filter near the top-left corner of an image behaves when <code>padding=&apos;zeros&apos;</code>{' '}
+                is enabled: half of its receptive field sees crisp black zeros, while a filter in the middle sees real
+                pixels. Layer by layer, that artificial zero wall marches inward by <MathFormula tex="\lfloor k/2 \rfloor" />{' '}
+                pixels per layer—so a deep CNN can quietly reconstruct exact absolute coordinates even from pure
+                random noise (Islam, Jia &amp; Bruce, ICLR 2020)!
               </p>
               <p>
-                This creates an important production diagnostic: if a medical-imaging or defect-inspection CNN drops
-                accuracy sharply when objects appear near image margins, check whether zero-padding boundary bias
-                during center-cropped training taught it to ignore edge regions.
+                Read Fragment 1 and Fragment 2 side by side as a deployment diagnostic: if a medical-imaging or factory
+                defect detector misses objects near the border after center-cropped training, swap zero-padding for{' '}
+                <code>reflect</code> or <code>circular</code> padding, and replace raw stride-2 layers with BlurPool.
+                Whenever you genuinely <em>want</em> position cues (like diffusion UNets), inject explicit coordinate
+                embeddings instead of relying on accidental edge leaks.
               </p>
             </>
           ),

@@ -21,7 +21,7 @@ function KaplanVsChinchillaSvg() {
     >
       <rect x="14" y="10" width="396" height="176" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
       <text x="28" y="31" fontSize="10.2" fontWeight="700" fill="var(--warn)">
-        A. Kaplan et al. 2020: N ∝ C^0.73, D ∝ C^0.27
+        A. Kaplan et al. 2020: N ∝ C<tspan baselineShift="super" fontSize="6.8">0.73</tspan>, D ∝ C<tspan baselineShift="super" fontSize="6.8">0.27</tspan>
       </text>
       <text x="28" y="50" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Give the run 100× more compute:
@@ -33,7 +33,7 @@ function KaplanVsChinchillaSvg() {
       </text>
       <rect x="28" y="90" width="29" height="20" rx="4" fill="var(--warn)" opacity="0.45" />
       <text x="70" y="104" fontSize="7.9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        D × 3.5 (100^0.27)
+        D × 3.5 (100<tspan baselineShift="super" fontSize="5.8">0.27</tspan>)
       </text>
       <text x="28" y="134" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         → “grow the model, barely grow data”
@@ -47,7 +47,7 @@ function KaplanVsChinchillaSvg() {
 
       <rect x="424" y="10" width="382" height="176" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
       <text x="438" y="31" fontSize="10.2" fontWeight="700" fill="var(--ok)">
-        B. Hoffmann et al. 2022: N ∝ C^0.5, D ∝ C^0.5
+        B. Hoffmann et al. 2022: N ∝ C<tspan baselineShift="super" fontSize="6.8">0.5</tspan>, D ∝ C<tspan baselineShift="super" fontSize="6.8">0.5</tspan>
       </text>
       <text x="438" y="50" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Give the run 100× more compute:
@@ -161,8 +161,11 @@ def branch_cooldowns(stable_run, budgets_tokens, tokens_per_step):
     for D in budgets_tokens:
         ckpt = stable_run.checkpoint_at(tokens=0.8 * D)
         steps = int(0.2 * D / tokens_per_step)
-        yield ckpt.finetune(lr_fn=lambda s: wsd_lr(s, peak=ckpt.lr, total=steps,
-                                                   warmup=0, decay_frac=1.0))
+        yield ckpt.finetune(
+            lr_fn=lambda s, t=steps, lr=ckpt.lr: wsd_lr(
+                s, peak=lr, total=t, warmup=0, decay_frac=1.0
+            )
+        )
 `;
 
 export const scalingLawsAndTrainingStabilityTopic: Topic = {
@@ -210,9 +213,10 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Hand check: Chinchilla, N = 70B, D = 1.4T → C = 6 × 7×10¹⁰ × 1.4×10¹² = 5.88×10²³ FLOPs. Gopher,
-                    N = 280B, D = 300B → 5.04×10²³. Nearly the same budget, spent very differently. (Attention’s
-                    sequence-length term, ≈ 6·n_layer·T·d per token, is ignored when d ≫ T/6.)
+                    1 <strong>FLOP</strong> = 1 floating-point operation (2N forward: multiply + add per weight; 4N
+                    backward: activation + weight gradients). Hand check: Chinchilla (N = 70B, D = 1.4T) → C =
+                    5.88×10²³ FLOPs; Gopher (N = 280B, D = 300B) → 5.04×10²³. Nearly equal compute, spent very
+                    differently. (Attention’s ≈ 6·n<sub>layer</sub>·T·d term is ignored when width d ≫ T/6.)
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
@@ -224,9 +228,9 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    A power law is a straight line on log–log axes: log L = α (log N_c − log N). With α_N = 0.076,
-                    doubling N multiplies loss by 2^−0.076 ≈ 0.949 — a 5.1% reduction, every doubling, over many orders
-                    of magnitude.
+                    A power law is a straight line on log–log axes: log L = α (log N<sub>c</sub> − log N). With
+                    α<sub>N</sub> = 0.076, doubling N multiplies loss by 2<sup>−0.076</sup> ≈ 0.949 — a 5.1% reduction,
+                    every doubling, over many orders of magnitude.
                   </p>
                 </div>
               </div>
@@ -238,14 +242,17 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Kaplan et al. trained models up to ~1.5B parameters and concluded that, for a 100× budget increase,
-                most of it should go into parameters (100^0.73 ≈ 28.8×) and little into data (100^0.27 ≈ 3.5×). This
-                shaped GPT-3 (175B, 300B tokens) and Gopher (280B, 300B tokens). Two years later, Hoffmann et al. found
-                the exponents are closer to 0.5/0.5 — implying those models were badly under-trained.
+                Before reading the numbers, lock in the accounting: every parameter in a dense linear layer takes one
+                multiply-accumulate (2 FLOPs) per token forward and twice that (4 FLOPs) backward, giving the famous{' '}
+                <MathFormula tex="C \approx 6ND" /> rule. Reveal the comparison graphic below to see the historic fork
+                in how labs spent that budget.
               </p>
               <p>
-                Zero undefined terms: <em>FLOP</em> = floating-point operation; <em>compute-optimal</em> = lowest loss for
-                a fixed training-FLOP budget; <em>tokens per parameter</em> = D/N.
+                In <strong>Panel A</strong> (Kaplan et al., 2020), a 100× compute jump sends almost everything into model
+                size (<MathFormula tex="100^{0.73} \approx 28.8\times" />) and very little into tokens (
+                <MathFormula tex="100^{0.27} \approx 3.5\times" />), inspiring GPT-3 (1.7 tok/param) and Gopher (1.1
+                tok/param). In <strong>Panel B</strong> (Chinchilla, 2022), the exponents split evenly (0.5/0.5): 100×
+                compute means 10× parameters <em>and</em> 10× tokens, keeping the ratio near 20 tokens per parameter.
               </p>
             </>
           ),
@@ -269,23 +276,23 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Derivation
-                title="Compute-Optimal Allocation (Hoffmann et al., NeurIPS 2022)"
+                title="Compute-Optimal Allocation via Lagrangian / Substitution (Hoffmann et al., NeurIPS 2022)"
                 revealAllByDefault={false}
                 steps={[
                   {
-                    label: '1. Parametric loss: irreducible + capacity + data terms',
+                    label: '1. Parametric loss: irreducible entropy + capacity + data terms',
                     tex: 'L(N, D) = E + \\frac{A}{N^{\\alpha}} + \\frac{B}{D^{\\beta}}, \\qquad \\hat{E} = 1.69,\\; \\hat{A} = 406.4,\\; \\hat{B} = 410.7,\\; \\hat{\\alpha} = 0.34,\\; \\hat{\\beta} = 0.28',
-                    note: 'E is the entropy of natural text (unbeatable); A/N^α is the finite-capacity penalty; B/D^β is the finite-data (optimization) penalty.',
+                    note: 'Irreducible entropy E is the intrinsic uncertainty of natural text (nats/token) that no finite or infinite model can beat; A/N^α is finite capacity; B/D^β is finite data.',
                   },
                   {
-                    label: '2. Eliminate D using the budget constraint',
-                    tex: 'D = \\frac{C}{6N} \\;\\Longrightarrow\\; L(N) = E + A N^{-\\alpha} + B \\left(\\frac{C}{6}\\right)^{-\\beta} N^{\\beta}',
-                    note: 'At fixed C, larger N directly shrinks D. This 1-D curve is the IsoFLOP profile.',
+                    label: '2. Constrained problem (Lagrangian) & budget substitution',
+                    tex: '\\mathcal{J}(N,D,\\lambda) = L(N,D) + \\lambda(6ND - C) \\quad\\Longleftrightarrow\\quad L(N) = E + A N^{-\\alpha} + B \\left(\\frac{C}{6}\\right)^{-\\beta} N^{\\beta}',
+                    note: 'Setting ∂J/∂N = 0 and ∂J/∂D = 0 gives αA/N^α = βB/D^β = 6λND — identical to eliminating D = C/(6N) directly (the 1-D IsoFLOP profile).',
                   },
                   {
                     label: '3. First-order optimality condition',
                     tex: '\\frac{dL}{dN} = -\\alpha A N^{-\\alpha - 1} + \\beta B \\left(\\frac{C}{6}\\right)^{-\\beta} N^{\\beta - 1} = 0 \\;\\Longleftrightarrow\\; \\frac{\\alpha A}{N^{\\alpha}} = \\frac{\\beta B}{D^{\\beta}}',
-                    note: 'Second derivative is positive, so this is the unique minimum of a convex-in-log-N curve.',
+                    note: 'Second derivative is strictly positive, so this balances marginal gains from capacity and data at a unique global minimum.',
                   },
                   {
                     label: '4. Closed-form frontier',
@@ -318,10 +325,17 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify step 3 numerically for Chinchilla: αA/N^α = 0.34 × 0.083 = 0.0284 and βB/D^β = 0.28 × 0.163 =
-                0.0457. They are not equal, meaning under this particular fit Chinchilla itself sits slightly on the
-                small-data side of the optimum — a known quirk of the Approach-3 fit, which predicts more tokens per
-                parameter than Approaches 1 and 2. That fit’s reliability was later questioned (next slide).
+                Step through the derivation line by line. The intuition in Step 3 is wonderfully clean: at the optimum,
+                the marginal loss reduction from doubling parameters equals the marginal loss reduction from doubling
+                tokens (equivalently, both Lagrangian gradients equal <MathFormula tex="6\lambda ND" />). Neither
+                bottleneck should dominate the other.
+              </p>
+              <p>
+                Check the hand trace below on Chinchilla itself: <MathFormula tex="\alpha A / N^\alpha = 0.34 \times 0.083 = 0.0284" />,
+                while <MathFormula tex="\beta B / D^\beta = 0.28 \times 0.163 = 0.0457" />. They are not quite equal! That
+                means under this particular Approach-3 fit, Chinchilla still looks slightly data-light — a known quirk
+                of the original parametric fit, which later replication work (next slide) refined toward{' '}
+                <MathFormula tex="a \approx 0.51" />.
               </p>
             </>
           ),
@@ -351,7 +365,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                   </div>
                   <p style={{ fontSize: '0.8rem', margin: 0, lineHeight: 1.5 }}>
                     Train many sizes over several token budgets; at each FLOP count take the lowest loss across runs and
-                    fit N_opt ∝ C^a. Result: a ≈ 0.50.
+                    fit N<sub>opt</sub> ∝ C<sup>a</sup>. Result: a ≈ 0.50.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
@@ -440,8 +454,11 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Solving the constraint for D gives D_req(N) = (B / (ℓ* − E − A N^−α))^(1/β). As D_inf grows, the
-                    optimum slides to smaller N and much larger D/N; the training loss target is still met.
+                    <MathFormula tex="D_{\text{inf}}" /> is total lifetime inference tokens served across all users
+                    (each costs <MathFormula tex="2N" /> FLOPs — forward pass only, no backward pass). Solving for D
+                    gives <MathFormula tex="D_{\text{req}}(N) = \big(B / (\ell^* - E - A N^{-\alpha})\big)^{1/\beta}" />.
+                    As <MathFormula tex="D_{\text{inf}}" /> grows, the optimum slides to smaller N and much larger D/N
+                    while still hitting the exact same target loss <MathFormula tex="\ell^*" />.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
@@ -482,15 +499,16 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Llama 3 reported that its 8B and 70B models kept improving log-linearly even at 15T tokens — far past
-                Chinchilla-optimal — confirming that over-training has diminishing but non-zero returns. Qwen3 (Yang et
-                al., 2025) pushed the corpus to ~36T tokens across 119 languages and dialects.
+                Scan the log-scale chart from top to bottom — it spans nearly five orders of magnitude! Gopher (2021)
+                sat at just 1.1 tokens/param (under-trained). Chinchilla (2022) anchored the compute-optimal baseline at
+                20. Flagship Llama 3 405B stayed close to compute-optimal at ≈39, because it is expensive to train even
+                once. By contrast, small models expected to serve billions of queries — Llama 2 7B (286), Llama 3 8B
+                (1,875), and Qwen3 0.6B (~60,000) — are massively <strong>inference-optimal over-trained</strong>.
               </p>
               <p>
-                Caveats Staff engineers should raise: (1) the parametric fit was estimated near 20 tok/param, so
-                extrapolating to 1,000+ tok/param is outside its support; (2) data repetition limits apply once unique
-                high-quality tokens run out (Section 11.1.3); (3) heavily over-trained models can be harder to quantize
-                because their weights carry more information per parameter.
+                Three Staff-level caveats: (1) extrapolating a fit calibrated near 20 tok/param out to 1,000+ is outside
+                its statistical support; (2) unique high-quality tokens run out, hitting repetition limits (§11.1.3); and
+                (3) over-trained weights pack more information per parameter, making aggressive quantization harder.
               </p>
             </>
           ),
@@ -525,7 +543,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
             'Under Chinchilla scaling, multiplying compute by k multiplies both N and D by √k; inference demand then justifies deliberately shrinking N and growing D.',
           visual: (
             <CheckQuestion
-              scenario="Your last compute-optimal run used C₀ = 1.2 × 10²³ FLOPs for a 32B model on 640B tokens (20 tok/param). Leadership grants 16× more compute and says the model will be served at very high volume for two years."
+              scenario="Your last compute-optimal run used C₀ ≈ 1.23 × 10²³ FLOPs for a 32B model on 640B tokens (20 tok/param). Leadership grants 16× more compute and says the model will be served at very high volume for two years."
               prompt="What is the Chinchilla-optimal allocation at 16 C₀, and how should inference demand modify it?"
               options={[
                 {
@@ -541,7 +559,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                 {
                   id: 'c',
                   label: 'Chinchilla-optimal is N = 128B, D = 2.56T (×4 each); heavy serving then shifts optimum to smaller N, more D',
-                  detail: 'Correct: N ∝ C^0.5 and D ∝ C^0.5, then the inference term 2N·D_inf pulls the optimum to smaller N (e.g., 30–70B trained on proportionally more tokens).',
+                  detail: 'Correct: N ∝ √C and D ∝ √C, then the inference term 2N·D_inf pulls the optimum to smaller N (e.g., 30–70B trained on proportionally more tokens).',
                 },
                 {
                   id: 'd',
@@ -550,7 +568,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                 },
               ]}
               correctId="c"
-              explanation="With N ∝ C^0.5 and D ∝ C^0.5, a 16× budget scales both by 4: 128B parameters on 2.56T tokens (6 × 1.28e11 × 2.56e12 ≈ 1.97e24 = 16 × 1.23e23 ✓). Because lifetime inference costs 2N FLOPs per served token, the total-cost optimum lies at a smaller N trained on more tokens — the Llama 3 8B / Qwen3 playbook — accepting a small training-loss penalty."
+              explanation="With N ∝ √C and D ∝ √C, a 16× budget scales both by 4: 128B parameters on 2.56T tokens (6 × 1.28e11 × 2.56e12 ≈ 1.97e24 = 16 × 1.23e23 ✓). Because lifetime inference costs 2N FLOPs per served token, the total-cost optimum lies at a smaller N trained on more tokens — the Llama 3 8B / Qwen3 playbook — accepting a small training-loss penalty."
             />
           ),
           notes: (
@@ -600,7 +618,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                   display
                 />
                 <p className="mono" style={{ fontSize: '0.78rem', margin: '0.3rem 0 0 0', lineHeight: 1.6 }}>
-                  η_max = 3e−4, η_min = 3e−5, T_w = 2,000, T = 100,000:
+                  Symbols: LR = learning rate η(t), peak η<sub>max</sub> = 3e−4, floor η<sub>min</sub> = 3e−5, warmup T<sub>w</sub> = 2,000, total T = 100,000
                   <br />
                   t = 1,000 → 1.50e−4 · t = 51,000 (50%) → 3e−5 + 1.35e−4 × (1 + 0) = 1.65e−4
                   <br />
@@ -620,10 +638,17 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                The fixed-horizon problem: if you decide mid-run to train for 2T instead of 1T tokens, a cosine schedule
-                cannot be extended cleanly — the learning rate has already decayed. Comparing token budgets therefore
-                requires separate full runs, which is precisely the cost that made Kaplan-style scaling studies
-                error-prone (Section 11.2.1).
+                Verify those four checkpoints mentally: halfway through warmup (<MathFormula tex="t=1{,}000" />), the LR
+                is half of peak (<MathFormula tex="1.5 \times 10^{-4}" />). Halfway through the 98,000-step decay (
+                <MathFormula tex="t=51{,}000" />), <MathFormula tex="\cos(\pi/2) = 0" />, putting us right at the
+                midpoint <MathFormula tex="1.65 \times 10^{-4}" />. Three-quarters through decay, it settles smoothly
+                toward <MathFormula tex="\eta_{\min}" />.
+              </p>
+              <p>
+                The catch is cosine’s <strong>fixed horizon</strong> <MathFormula tex="T" />: if you decide mid-run to
+                train for 2T instead of 1T tokens, cosine has already decayed too early and cannot be extended cleanly.
+                Even worse, evaluating different token budgets for a scaling law requires separate full runs — the exact
+                trap that tripped up Kaplan et al. (Section 11.2.1).
               </p>
             </>
           ),
@@ -651,51 +676,70 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           takeaway:
             'WSD holds the peak learning rate for most of training and decays only in a final 10–20% cooldown; because the stable phase is horizon-free, one run can be branched into many cooldowns, producing a full loss-vs-tokens curve and enabling continued pre-training.',
           visual: (
-            <CodeWalkthrough
-              title="WSD Scheduler with Cooldown Branching"
-              filename="wsd_schedule.py"
-              language="python"
-              code={WSD_CODE}
-              steps={[
-                {
-                  title: 'Warmup',
-                  lines: [5, 6],
-                  explanation:
-                    'Identical to cosine: linear ramp over a few thousand steps to protect Adam’s early second-moment estimates.',
-                  tag: 'W',
-                },
-                {
-                  title: 'Stable phase',
-                  lines: [7, 8, 9],
-                  explanation:
-                    'Hold η = η_max. The model makes fast progress along low-curvature directions, but the loss looks high because of large oscillations across sharp directions.',
-                  tag: 'S',
-                },
-                {
-                  title: 'Decay (cooldown) shapes',
-                  lines: [10, 11, 12, 13, 14, 15, 16, 17],
-                  explanation:
-                    'Hägele et al. (NeurIPS 2024) found a ~20% cooldown matches cosine’s final loss and that the 1 − sqrt shape tends to beat linear. MiniCPM (Hu et al., 2024) popularized WSD with an exponential-style decay.',
-                  tag: 'D',
-                },
-                {
-                  title: 'Branching for scaling laws',
-                  lines: [19, 20, 21, 22, 23, 24, 25],
-                  explanation:
-                    'Take stable-phase checkpoints at 80% of each target budget and run a short cooldown from each. Every budget gets a properly annealed loss without separate full runs.',
-                  tag: 'Branch',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                  WSD = Warmup–Stable–Decay (Horizon-Free Training)
+                </div>
+                <p style={{ fontSize: '0.8rem', margin: 0, lineHeight: 1.45 }}>
+                  Instead of committing to a total step count <MathFormula tex="T" /> on day 1, WSD ramps up (<strong>W</strong>),
+                  holds the peak LR flat (<strong>S</strong>, horizon-free), and decays only during a short final{' '}
+                  <strong>cooldown</strong> (<strong>D</strong>, typically 10–20% of tokens) — letting one main run
+                  branch into many fully annealed checkpoints.
+                </p>
+              </div>
+              <CodeWalkthrough
+                title="WSD Scheduler with Cooldown Branching"
+                filename="wsd_schedule.py"
+                language="python"
+                code={WSD_CODE}
+                steps={[
+                  {
+                    title: 'Warmup',
+                    lines: [5, 6],
+                    explanation:
+                      'Identical to cosine: linear ramp over a few thousand steps to protect Adam’s early second-moment estimates.',
+                    tag: 'W',
+                  },
+                  {
+                    title: 'Stable phase',
+                    lines: [7, 8, 9],
+                    explanation:
+                      'Hold η = η_max. The model makes fast progress along low-curvature directions, but the loss looks high because of large oscillations across sharp directions.',
+                    tag: 'S',
+                  },
+                  {
+                    title: 'Decay (cooldown) shapes',
+                    lines: [10, 11, 12, 13, 14, 15, 16, 17],
+                    explanation:
+                      'Hägele et al. (NeurIPS 2024) found a ~20% cooldown matches cosine’s final loss and that the 1 − sqrt shape tends to beat linear. MiniCPM (Hu et al., 2024) popularized WSD with an exponential-style decay.',
+                    tag: 'D',
+                  },
+                  {
+                    title: 'Branching for scaling laws',
+                    lines: [19, 20, 21, 22, 23, 24, 25, 26, 27, 28],
+                    explanation:
+                      'Take stable-phase checkpoints at 80% of each target budget and run a short cooldown from each (binding default args t=steps, lr=ckpt.lr avoids Python loop-closure bugs). Every budget gets a properly annealed loss without separate full runs.',
+                    tag: 'Branch',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
               <p>
-                DeepSeek LLM (2024) used a related multi-step schedule: after warmup, the LR drops to 31.6% of peak at
-                80% of training tokens and to 10% at 90%, explicitly so that the first stage could be reused when
-                extending training. The cooldown phase is also where production teams up-weight their highest-quality
-                data (annealing / mid-training, Section 11.1.3), getting a double benefit from the same few percent of
-                tokens.
+                Walk through the three branches of <code>wsd_lr</code> and then <code>branch_cooldowns</code>. The
+                payoff is enormous for both research and production: because the stable phase never commits to an end
+                step, you can keep extending a flagship run indefinitely whenever more data or compute arrives — and you
+                can fork a cheap 20% cooldown at any intermediate checkpoint to get an honest, apples-to-apples point on
+                your scaling-law curve.
+              </p>
+              <p>
+                DeepSeek LLM (2024) used a close cousin (multi-step decay dropping to 31.6% at 80% and 10% at 90% of
+                tokens) for the same checkpoint-reuse reason. Production teams also pair cooldown with{' '}
+                <strong>high-quality data annealing</strong>, up-weighting curated math, code, and reasoning data during
+                those final steps for a double win.
               </p>
             </>
           ),
@@ -769,14 +813,18 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Hand check of step 3: with σ² = 0.4 and η = 3e−3, excess ≈ 3e−3 × 0.4 / 4 = 3e−4; dropping η to 3e−4
-                cuts it to 3e−5. In real LLMs the noise is high-dimensional, so the excess is summed over many sharp
-                directions and is visible as a 0.05–0.2 nat drop at cooldown.
+                Step through the four equations to demystify that dramatic “cliff drop” at the end of WSD training. In
+                Step 1, the wall curvature is <MathFormula tex="h" /> and minibatch gradient noise has variance{' '}
+                <MathFormula tex="\sigma^2" />. Steps 2–3 solve for the stationary bounce energy and prove excess loss
+                is proportional to <MathFormula tex="\eta" />. Plugging in <MathFormula tex="\sigma^2 = 0.4" />:
+                dropping <MathFormula tex="\eta" /> from <MathFormula tex="3 \times 10^{-3}" /> to{' '}
+                <MathFormula tex="3 \times 10^{-4}" /> cuts the bounce penalty tenfold (from{' '}
+                <MathFormula tex="3 \times 10^{-4}" /> to <MathFormula tex="3 \times 10^{-5}" /> per sharp direction).
               </p>
               <p>
-                This theory also explains a production observation: comparing two runs mid-training is misleading if
-                their learning rates differ, because the one with lower current η enjoys a smaller noise floor. Always
-                compare annealed checkpoints.
+                Summed across millions of sharp directions, that noise floor shows up as a 0.05–0.2 nat drop during
+                cooldown — explaining why mid-run comparisons between different LRs are misleading. Always compare
+                annealed checkpoints!
               </p>
             </>
           ),
@@ -836,8 +884,9 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Next we look at the failure mode that high, sustained learning rates make more likely: loss spikes and
-                divergence.
+                Remember the river-valley picture from the previous slide: WSD is bouncing higher up the valley walls
+                because its learning rate is still 2.5× larger than cosine’s, not because it is lagging downstream.
+                Check by forking a short cooldown branch before deciding whether to kill the run.
               </p>
             </>
           ),
@@ -895,15 +944,20 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                The optimizer-state mechanism (Molybog et al., 2023): for parameters that receive near-zero gradients for
-                a long stretch (e.g., embeddings of rare tokens, some deep-layer directions), Adam’s v̂ decays toward ε.
-                When a sizeable gradient then arrives, the update g/√(v̂ + ε) is enormous and correlated across
-                coordinates, kicking the model out of its basin. Lower β₂ (e.g., 0.95 instead of 0.999), gradient
-                clipping and a sane ε reduce this.
+                Read the four columns of the diagram from left to right as a diagnostic menu. <strong>Column 1
+                (Attention-Logit Growth):</strong> growing query/key weights push <MathFormula tex="q^\top k / \sqrt{d_h}" />{' '}
+                past 100, collapsing softmax to near one-hot where gradients vanish. <strong>Column 2 (Output-Logit
+                Divergence):</strong> softmax ignores a constant shift, so the log-partition function{' '}
+                <MathFormula tex="\log Z" /> drifts upward until <code>bf16</code> (16-bit brain float, defined next
+                slide) loses precision.
               </p>
               <p>
-                Signatures to log per layer, every step: max attention logit, output log Z, gradient norm, update RMS
-                per parameter group, and the data shard IDs of each batch — so that any spike can be attributed.
+                <strong>Column 3 (Optimizer-State Shock):</strong> for rare-gradient parameters, Adam’s second moment{' '}
+                <MathFormula tex="\hat{v}" /> decays toward <MathFormula tex="\varepsilon" />, so one large gradient
+                creates a huge update <MathFormula tex="g / \sqrt{\hat{v}+\varepsilon}" />; lowering{' '}
+                <MathFormula tex="\beta_2" /> (e.g. 0.95) mitigates this. <strong>Column 4 (Bad Data Batch):</strong>{' '}
+                corrupted or repetitive tokens cause a coherent single-step jump. Log per-layer max logits,{' '}
+                <MathFormula tex="\log Z" />, grad norms, and shard IDs every step so you can tell these four apart.
               </p>
             </>
           ),
@@ -950,8 +1004,8 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                 steps={[
                   {
                     label: '1. Softmax is shift-invariant, so log Z can drift',
-                    tex: '\\mathrm{softmax}(z + c\\mathbf{1}) = \\mathrm{softmax}(z), \\qquad \\log Z = \\log \\sum_{v=1}^{V} e^{z_v}',
-                    note: 'Cross-entropy is blind to the common shift c, so nothing stops all logits drifting to large magnitudes where bf16 precision degrades.',
+                    tex: '\\mathrm{softmax}(z + c\\mathbf{1}) = \\mathrm{softmax}(z), \\qquad Z = \\sum_{v=1}^{V} e^{z_v}, \\quad \\log Z = \\log \\sum_{v=1}^{V} e^{z_v}',
+                    note: 'Z is the softmax partition function. Cross-entropy ignores any common shift c, so logits can drift upward. In bf16 (8-bit exponent, 7-bit explicit mantissa / 8-bit significand with implicit leading 1), spacing is 32·2⁻⁷ = 0.25 on [32, 64), degrading softmax gradients.',
                   },
                   {
                     label: '2. Add z-loss and differentiate',
@@ -965,8 +1019,8 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                   },
                   {
                     label: '4. QK-Norm bounds attention logits by construction',
-                    tex: '\\hat{q} = g_q \\odot \\frac{q}{\\mathrm{RMS}(q)},\\; \\hat{k} = g_k \\odot \\frac{k}{\\mathrm{RMS}(k)} \\;\\Longrightarrow\\; \\frac{|\\hat{q}^\\top \\hat{k}|}{\\sqrt{d_h}} \\le \\frac{\\|\\hat{q}\\|\\,\\|\\hat{k}\\|}{\\sqrt{d_h}} = \\sqrt{d_h}\\, \\|g\\|_\\infty^2',
-                    note: 'For d_h = 128 and unit gains the bound is √128 ≈ 11.3 — growth of W_Q, W_K can no longer inflate logits; only slowly-learned gains can.',
+                    tex: '\\hat{q} = g_q \\odot \\frac{q}{\\mathrm{RMS}(q)},\\; \\hat{k} = g_k \\odot \\frac{k}{\\mathrm{RMS}(k)} \\;\\Longrightarrow\\; \\frac{|\\hat{q}^\\top \\hat{k}|}{\\sqrt{d_h}} \\le \\frac{\\|\\hat{q}\\|\\,\\|\\hat{k}\\|}{\\sqrt{d_h}} \\le \\sqrt{d_h}\\, \\|g\\|_\\infty^2',
+                    note: 'RMS(x) = √(mean(x²)), d_h = head dim, g_q/g_k = learned gains (‖g‖_∞ = max entry across both). For d_h = 128 and unit gains, the bound is √128 ≈ 11.3 — weight growth in W_Q, W_K can no longer blow up logits.',
                   },
                 ]}
               />
@@ -982,12 +1036,18 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify step 3: e^−2 = 0.1353, e^−3 = 0.0498, so log(1.1851) = 0.1698 and log Z = 12.170; (12.17)² =
-                148.1, times 10⁻⁴ = 0.0148. softmax(z)₁ = 1/1.1851 = 0.844.
+                Walk through the derivation in two halves. <strong>Steps 1–3 (z-loss):</strong> cross-entropy only cares
+                about differences between logits, leaving their average offset completely unconstrained; in{' '}
+                <code>bf16</code> (only 7 explicit mantissa bits), drifting to 40+ makes adjacent representable numbers
+                0.25 apart! Adding <MathFormula tex="\lambda_z (\log Z)^2" /> yields a gentle centering gradient{' '}
+                <MathFormula tex="2\lambda_z \log Z \cdot \mathrm{softmax}(z)" />. Verify Step 3:{' '}
+                <MathFormula tex="e^{-2}+e^{-3}=0.1851" />, so <MathFormula tex="\log Z = 12 + \ln 1.1851 = 12.170" />{' '}
+                and <MathFormula tex="\mathrm{softmax}(z)_1 = 1/1.1851 = 0.844" />.
               </p>
               <p>
-                QK-Norm composes with RoPE when the normalization is applied before rotation (rotation preserves norms,
-                Chapter 6). It also allows higher stable learning rates, which compounds with WSD’s long stable phase.
+                <strong>Step 4 (QK-Norm):</strong> normalizing queries and keys by their RMS caps the dot product at{' '}
+                <MathFormula tex="\sqrt{d_h}\,\|g\|_\infty^2" /> by Cauchy–Schwarz. Applied before RoPE (which preserves
+                vector norms), QK-Norm unlocks higher stable learning rates that pair nicely with WSD’s long peak phase.
               </p>
             </>
           ),
@@ -1019,12 +1079,13 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    OLMo 2 (AI2, 2024)
+                    OLMo 2 (AI2, 2024): Reordered / Peri-LN Style
                   </div>
                   <p style={{ fontSize: '0.8rem', margin: 0, lineHeight: 1.5 }}>
-                    Diagnosed spikes in OLMo 1-era runs and switched to RMSNorm with the norm applied to sub-layer
-                    outputs, QK-Norm, z-loss, no weight decay on embeddings and a simpler initialization — reporting
-                    markedly smoother loss and gradient-norm curves.
+                    Switched to RMSNorm applied to sub-layer <em>outputs</em> before residual addition (rather than
+                    only inputs as in Pre-LN; <strong>Peri-LN</strong> similarly wraps sub-layers with pre- and post-norms),
+                    plus QK-Norm, z-loss, and no weight decay on embeddings — yielding markedly smoother loss and
+                    grad-norm curves.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
@@ -1048,10 +1109,13 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                     display
                   />
                   <p style={{ fontSize: '0.82rem', margin: '0.35rem 0 0 0', lineHeight: 1.5 }}>
-                    Muon (Chapter 3) updates are larger and more uniform across directions than AdamW’s, which made
-                    attention-logit explosions more likely at trillion-parameter MoE scale. QK-Clip rescales only the
-                    offending heads after the optimizer step (τ = 100 in the report), leaving the forward pass unchanged;
-                    Kimi K2 reported pre-training on 15.5T tokens with no loss spikes.
+                    <strong>MuonClip</strong> combines the Muon optimizer (Chapter 3) with <strong>QK-Clip</strong>.
+                    Because Muon’s orthogonalized updates are larger across directions than AdamW’s, attention logits
+                    can surge at trillion-parameter MoE scale. Whenever head <MathFormula tex="h" />’s max logit{' '}
+                    <MathFormula tex="S^h_{\max}" /> exceeds threshold <MathFormula tex="\tau" /> (100 in Kimi K2),
+                    QK-Clip multiplies both <MathFormula tex="W_Q^h" /> and <MathFormula tex="W_K^h" /> by{' '}
+                    <MathFormula tex="\sqrt{\tau / S^h_{\max}}" /> — scaling logits by exactly{' '}
+                    <MathFormula tex="\tau / S^h_{\max}" /> with zero inference overhead (15.5T tokens, zero spikes).
                   </p>
                 </div>
               </Fragment>
@@ -1060,10 +1124,18 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Why not just use QK-Norm with Muon? Architectures using Multi-head Latent Attention (Chapter 6) never
-                materialize full per-head keys at inference, so a post-hoc weight rescale that preserves the inference
-                graph is attractive. Moonlight (Liu et al., 2025) earlier showed Muon scales to LLM pre-training when
-                combined with weight decay and per-parameter update-RMS matching.
+                Compare how the four frontier stacks enforce the exact same invariant — bounded logits — at different
+                points in the network. <strong>OLMo 2</strong> reorders RMSNorm onto sub-layer outputs (related to{' '}
+                <strong>Peri-LN</strong>, which normalizes both sub-layer inputs and outputs to stop residual-branch
+                magnitude growth) and pairs it with QK-Norm and z-loss. <strong>Gemma 2</strong> applies smooth{' '}
+                <MathFormula tex="c\tanh(z/c)" /> soft-caps directly to attention (c = 50) and output logits (c = 30).
+                <strong>Qwen3</strong> replaces QKV biases with QK-Norm across dense and MoE models.
+              </p>
+              <p>
+                <strong>Kimi K2’s MuonClip</strong> solves a subtler systems constraint: architectures using Multi-head
+                Latent Attention (MLA, Chapter 6) compress keys and never materialize full per-head keys at inference,
+                making QK-Norm awkward. Rescaling <MathFormula tex="W_Q^h" /> and <MathFormula tex="W_K^h" /> after the
+                optimizer step keeps the inference graph untouched while bounding peak logits.
               </p>
             </>
           ),
@@ -1143,15 +1215,18 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                PaLM reported ~20 loss spikes during training of its 540B model despite gradient clipping; restarting
-                about 100 steps before each spike and skipping roughly 200–500 batches eliminated them, suggesting
-                spikes arose from specific data batches interacting with a particular model state rather than from bad
-                data alone.
+                Walk through the five rows of the incident timeline like an on-call engineer. <strong>Detect:</strong>{' '}
+                automatic z-score alerts on loss (1.92 → 2.61) and gradient norm (0.35 → 4.8) immediately freeze
+                checkpoint cleanup so you do not overwrite your pre-spike recovery point. <strong>Attribute:</strong>{' '}
+                per-layer telemetry points straight to attention logits in layers 68–75 (output <MathFormula tex="\log Z" />{' '}
+                is flat), and replaying those exact batches from an earlier checkpoint does <em>not</em> spike — proving
+                it is a model-state interaction, not a corrupt shard.
               </p>
               <p>
-                Telemetry is the prerequisite. If you cannot answer “which layer’s max logit moved first?” and “which
-                shard was in the batch?”, every spike becomes a multi-day investigation on a cluster costing thousands of
-                dollars per hour.
+                <strong>Rewind &amp; skip:</strong> following PaLM (which survived ~20 spikes on 540B parameters), roll
+                back ~100 steps and skip ~300 batches to perturb the trajectory. <strong>Patch &amp; verify:</strong>{' '}
+                apply a low-risk QK-Clip rescale plus 20% LR trim mid-run, save QK-Norm for the next architecture, and
+                confirm loss rejoins 1.90 while logits plateau below <MathFormula tex="\tau" />.
               </p>
             </>
           ),

@@ -18,20 +18,6 @@ export function FilterSpaceFprSvg() {
       role="img"
       aria-label="Comparison of Bloom Filter (1.44x information floor), XOR Filter (1.23x via 3-probe hypergraph peeling), and Ribbon Filter (1.03x via width-w banded Gaussian elimination)"
     >
-      <defs>
-        <marker
-          id="ds2-flt-arr"
-          viewBox="0 0 10 10"
-          refX="8"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto"
-        >
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
-        </marker>
-      </defs>
-
       {/* Top Info Floor Banner */}
       <rect
         x="14"
@@ -188,49 +174,81 @@ export const probabilisticFiltersTopic: Topic = {
           takeaway:
             'A Bloom filter guarantees zero false negatives in O(k) bit tests, while Cache-Line Blocked Bloom filters pack all k probes into one 64-byte line to pay at most 1 L1D/LLC cache miss.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', fontSize: '0.78rem' }}>
+                    Zero False Negatives (ANY bit = 0)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.38 }}>
+                    Inserting a key sets all <code>k</code> of its bits to <code>1</code> and never
+                    clears them. So if <strong>even one</strong> probed bit is <code>0</code>, the
+                    key is <strong>100% definitely absent</strong>—no disk read needed!
+                  </p>
+                </div>
+                <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', fontSize: '0.78rem' }}>
+                    Possible False Positive (ALL bits = 1)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.38 }}>
+                    If <strong>all</strong> <code>k</code> probed bits are <code>1</code>, earlier
+                    keys might have flipped those same positions by coincidence. Answer is{' '}
+                    <strong>&quot;maybe present&quot;</strong>—verify against the real table.
+                  </p>
+                </div>
+              </div>
               <StateTrace
-                title="8-Bit Bloom Filter Toy Trace (k = 2 hash probes: h₁, h₂ mod 8)"
+                title="12-Bit Bloom Filter Concrete Trace (k = 2 hash probes: h₁, h₂ mod 12)"
                 columns={['Bit / Outcome', 'State', 'Transition']}
                 steps={[
                   {
                     label: 'Empty Init',
-                    summary: 'All m = 8 bits start at 0; zero keys inserted yet.',
+                    summary: 'All m = 12 bits start at 0; zero keys inserted yet.',
                     status: 'normal',
                     state: {
-                      'bits[0..7]': '0 0 0 0 0 0 0 0',
-                      'Operation': 'init(m = 8, k = 2)',
+                      'bits[0..11]': '0 0 0 0 0 0 0 0 0 0 0 0',
+                      'Operation': 'init(m = 12, k = 2)',
                       'Cache Misses': '0',
                     },
                   },
                   {
                     label: 'Insert "u:42"',
-                    summary: 'h₁("u:42") = 1, h₂("u:42") = 5 → set bits 1 and 5 to 1.',
+                    summary: 'h₁("u:42") = 2, h₂("u:42") = 9 → set bits 2 and 9 to 1.',
                     status: 'ok',
                     state: {
-                      'bits[0..7]': '0 1 0 0 0 1 0 0',
-                      'Operation': 'insert("u:42") -> bits {1, 5}',
+                      'bits[0..11]': '0 0 1 0 0 0 0 0 0 1 0 0',
+                      'Operation': 'insert("u:42") -> bits {2, 9}',
                       'Cache Misses': 'Up to k = 2 (1 if blocked)',
                     },
                   },
                   {
                     label: 'Insert "a:99"',
-                    summary: 'h₁("a:99") = 3, h₂("a:99") = 6 → set bits 3 and 6 to 1.',
+                    summary: 'h₁("a:99") = 5, h₂("a:99") = 10 → set bits 5 and 10 to 1.',
                     status: 'ok',
                     state: {
-                      'bits[0..7]': '0 1 0 1 0 1 1 0',
-                      'Operation': 'insert("a:99") -> bits {3, 6}',
+                      'bits[0..11]': '0 0 1 0 0 1 0 0 0 1 1 0',
+                      'Operation': 'insert("a:99") -> bits {5, 10}',
                       'Cache Misses': 'Up to k = 2 (1 if blocked)',
                     },
                   },
                   {
-                    label: 'Query "miss:7" (FPR)',
-                    summary: 'h₁("miss:7") = 1, h₂("miss:7") = 6 → both already 1! False Positive.',
+                    label: 'Query "miss:7" (FP)',
+                    summary: 'h₁("miss:7") = 2, h₂("miss:7") = 10 → both already 1! False Positive.',
                     status: 'fault',
                     state: {
-                      'bits[0..7]': '0 1 0 1 0 1 1 0',
+                      'bits[0..11]': '0 0 1 0 0 1 0 0 0 1 1 0',
                       'Operation': 'may_contain("miss:7") -> TRUE (FP!)',
-                      'Cache Misses': 'False positive; 0% FNR preserved',
+                      'Cache Misses': 'Overlapping 1s from "u:42" & "a:99"',
+                    },
+                  },
+                  {
+                    label: 'Query "miss:3" (0% FNR)',
+                    summary: 'h₁("miss:3") = 4, h₂("miss:3") = 9 → bit 4 is 0! Definitely absent.',
+                    status: 'ok',
+                    state: {
+                      'bits[0..11]': '0 0 1 0 0 1 0 0 0 1 1 0',
+                      'Operation': 'may_contain("miss:3") -> FALSE',
+                      'Cache Misses': 'Stops at bit 4 == 0 (safe skip!)',
                     },
                   },
                 ]}
@@ -268,25 +286,23 @@ export const probabilisticFiltersTopic: Topic = {
           notes: (
             <>
               <p>
-                A Bloom filter never produces a <strong>False Negative Rate (FNR &gt; 0)</strong>{' '}
-                for inserted keys (as long as bits are only set, never cleared): if any of the{' '}
-                <code>k</code> bits is <code>0</code>, the key was <em>definitely never inserted</em>.
-                If all <code>k</code> bits are <code>1</code>, the key is <em>probably present</em>{' '}
-                (up to the target FPR <code>ε</code>).
+                Step through the 12-bit trace above. Inserting <code>&quot;u:42&quot;</code> (bits 2,
+                9) and <code>&quot;a:99&quot;</code> (bits 5, 10) sets four bits. Querying{' '}
+                <code>&quot;miss:7&quot;</code> checks bits 2 and 10—both flipped on by earlier
+                keys—causing a <strong>false positive</strong> (&quot;maybe present&quot;).
               </p>
-              <ul>
-                <li>
-                  <strong>Counting Bloom Filters:</strong> Replacing each 1-bit slot with a 4-bit
-                  saturating counter permits deletion, at the steep cost of <strong>4× RAM</strong>{' '}
-                  (57.7 bits/key at 0.1% FPR). That is why Cuckoo Filters largely replaced Counting
-                  Bloom Filters in modern systems.
-                </li>
-                <li>
-                  <strong>SIMD Register-Blocked Bloom:</strong> Systems like DuckDB, Apache Impala,
-                  and RocksDB’s <code>FastLocalBloom</code> check 8 lanes inside one 256-bit AVX2
-                  or 512-bit cache-line block in a handful of register instructions.
-                </li>
-              </ul>
+              <p>
+                Now check Step 5 for <code>&quot;miss:3&quot;</code> (bits 4, 9): bit 4 is still{' '}
+                <code>0</code>. Because inserts never clear bits, one <code>0</code> guarantees{' '}
+                <code>&quot;miss:3&quot;</code> was never inserted (<strong>0% false negatives</strong>
+                ), letting databases safely skip SSD reads.
+              </p>
+              <p>
+                Two limits drive modern designs: clearing bits breaks overlapping keys (Counting
+                Bloom&apos;s 4-bit counters burn 4× RAM), and probing <code>k = 10</code> random
+                positions causes 10 DRAM misses—so RocksDB and DuckDB use{' '}
+                <strong>Cache-Line Blocked Bloom</strong> filters confined to one 64-byte line.
+              </p>
             </>
           ),
           references: [
@@ -346,22 +362,23 @@ export const probabilisticFiltersTopic: Topic = {
           notes: (
             <>
               <p>
-                Two engineering rules of thumb follow directly from this derivation:
+                Step 1 models <code>kn</code> random bit writes: a given bit stays <code>0</code>{' '}
+                with probability <code>e^(-kn/m)</code>. Step 2 gives the false positive rate when
+                all <code>k</code> random probes land on <code>1</code>-bits:{' '}
+                <code>(1 - p₀)^k</code>.
               </p>
-              <ul>
-                <li>
-                  <strong>10 Bits per Key (Classic RocksDB Bloom):</strong> Plugging{' '}
-                  <code>m/n = 10</code> and <code>k = round(10 · 0.693) = 7</code> gives{' '}
-                  <code>ε ≈ (1 − e^(−0.7))^7 ≈ 0.0082</code> (~0.82% FPR, or ~1% FPR at 9.6
-                  bits/key).
-                </li>
-                <li>
-                  <strong>Why the 44% Tax Exists:</strong> Every bit in a Bloom filter is set by
-                  independent hashes that collide with existing <code>1</code>-bits as the array
-                  fills to 50%. Static linear-algebraic filters (XOR and Ribbon) avoid those wasted
-                  random bit collisions!
-                </li>
-              </ul>
+              <p>
+                Step 3 minimizes <code>ε</code> at <code>e^(-kn/m) = 1/2</code>—exact{' '}
+                <strong>50% bit density</strong>. Too few hashes leave unused zeros; too many
+                saturate the bit array with ones.
+              </p>
+              <p>
+                From Step 4, classic RocksDB picks <code>m/n = 10</code> bits/key and{' '}
+                <code>k = round(10 × 0.693) = 7</code> for <code>ε ≈ 0.82%</code> (~1% FPR at 9.6
+                bits/key). The unavoidable <code>1/ln 2 ≈ 1.4427×</code> tax above{' '}
+                <code>log₂(1/ε)</code> comes from random writes colliding with existing{' '}
+                <code>1</code>-bits—exactly what static XOR and Ribbon filters eliminate.
+              </p>
             </>
           ),
         },
@@ -417,23 +434,22 @@ export const probabilisticFiltersTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does a Cuckoo Filter beat a Bloom Filter in space when target FPR{' '}
-                <code>ε</code> is small (e.g., <code>ε ≤ 0.1%</code>)?
+                Lines 6–9 of <code>cuckoo_filter.c</code> compute the alternate bucket solely from
+                the stored fingerprint: <code>i2 = i1 ^ (hash_fp(fp) | 1)</code>. XOR is its own
+                inverse (and <code>| 1</code> prevents <code>i2 == i1</code>), so evicted items move
+                to their twin bucket without storing original keys.
               </p>
-              <ul>
-                <li>
-                  <strong>Space Math:</strong> Checking <code>2b = 8</code> slots per lookup incurs
-                  an FPR of roughly <code>ε ≤ 1 − (1 − 2^(−f))^8 ≈ 8 / 2^f</code>, so fingerprint
-                  width is <code>f = ⌈log₂(2b / ε)⌉ ≈ log₂(1/ε) + 3</code> bits. Divided by 95%
-                  occupancy, space is <code>(log₂(1/ε) + 3) / 0.95</code> bits/key—smaller than
-                  Bloom’s <code>1.4427 · log₂(1/ε)</code> whenever <code>ε &lt; 0.36%</code>!
-                </li>
-                <li>
-                  <strong>Zero Hash-Count Scaling:</strong> Even at <code>ε = 0.001%</code>,
-                  Cuckoo still inspects only 2 buckets (2 cache lines), whereas Bloom would jump to{' '}
-                  <code>k ≈ 17</code> probes.
-                </li>
-              </ul>
+              <p>
+                Unlike Bloom filters—whose probe count <code>k</code> grows as target FPR drops—a
+                4-way Cuckoo filter always checks the same two buckets (8 slots, ~2 cache lines) and
+                reaches ~95% load via bounded relocation kicks.
+              </p>
+              <p>
+                With <code>2b = 8</code> slots, fingerprints need{' '}
+                <code>f = ⌈log₂(1/ε) + 3⌉</code> bits. Divided by 0.95 load, Cuckoo beats
+                Bloom&apos;s <code>1.4427 · log₂(1/ε)</code> space whenever{' '}
+                <code>ε &lt; 0.36%</code>—while adding native <code>O(1)</code> deletion.
+              </p>
             </>
           ),
           references: [
@@ -485,11 +501,17 @@ export const probabilisticFiltersTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how <code>i₁ = i₂ ⊕ hash(fp)</code> is self-inverting regardless of whether a
-              fingerprint currently sits in its primary bucket <code>i₁</code> or alternate bucket{' '}
-              <code>i₂</code>!
-            </p>
+            <>
+              <p>
+                In a Bloom filter, <code>k_opt = (m/n) ln 2</code> scales linearly: at{' '}
+                <code>10 bits/key</code>, <code>10 × 0.693 ≈ 7</code> hashes keep half the bits set.
+              </p>
+              <p>
+                In a Cuckoo filter, <code>i₁ = i₂ ⊕ hash(fp)</code> is self-inverting—recovering the
+                other bucket from the fingerprint alone whether it sits in <code>i₁</code> or{' '}
+                <code>i₂</code>.
+              </p>
+            </>
           ),
         },
       ],
@@ -556,27 +578,24 @@ export const probabilisticFiltersTopic: Topic = {
           notes: (
             <>
               <p>
-                In a <strong>Log-Structured Merge-tree (LSM)</strong> storage engine like RocksDB,
-                flushed <strong>Sorted String Tables (SSTs)</strong> are 100% immutable: keys are
-                never inserted into or deleted from an existing SST file. Standard Bloom filters
-                throw away ~30% of SST filter RAM because they support incremental insertion!
+                No general filter can beat the information floor of <code>log₂(1/ε)</code> bits/key
+                (<code>10.0 bits</code> at <code>0.1%</code> FPR). In an LSM-tree engine like
+                RocksDB, flushed SSTables are completely immutable, so Bloom filters waste ~30% of
+                RAM supporting incremental inserts you never perform.
               </p>
-              <ul>
-                <li>
-                  <strong>Why XOR / Ribbon Have 0% False Negatives Too:</strong> Every key{' '}
-                  <code>x</code> in the SST satisfies its exact fingerprint equation by
-                  construction. A non-member key <code>y ∉ S</code> evaluates a pseudorandom
-                  linear combination of fingerprint words, matching <code>fp(y)</code> only with
-                  probability <code>2^(−L)</code>!
-                </li>
-                <li>
-                  <strong>Ribbon’s Build-Time Trade-off:</strong> Ribbon pays extra CPU and
-                  temporary construction memory during SST compaction (banded elimination) to
-                  shrink persistent filter bytes in RAM/block cache by ~27%–30%—an ideal trade in
-                  memory-bound storage clusters (RocksDB uses Ribbon in bottommost/large SST
-                  levels).
-                </li>
-              </ul>
+              <p>
+                <strong>XOR filters</strong> peel a 3-regular hypergraph over a{' '}
+                <code>1.23n</code>-slot table <code>B</code>: repeatedly remove a slot touched by
+                just one remaining key, then assign values in reverse so{' '}
+                <code>B[h₀] ⊕ B[h₁] ⊕ B[h₂] = fp(x)</code> holds exactly. Queries take three
+                branchless XOR reads with zero false negatives.
+              </p>
+              <p>
+                <strong>Ribbon filters</strong> confine each key&apos;s linear equation to a narrow
+                width-<code>w</code> band (64 or 128 bits) and solve over <code>GF(2)</code>. Extra
+                build CPU during compaction buys <code>~1.03×</code> space—saving 27–30% of SST
+                filter RAM!
+              </p>
             </>
           ),
           references: [
@@ -680,10 +699,22 @@ export const probabilisticFiltersTopic: Topic = {
           notes: (
             <>
               <p>
-                In production RocksDB deployments, switching large SST levels from Blocked Bloom to
-                Ribbon saves ~27–30% of filter memory with virtually identical read throughput—often
-                allowing an entire extra tier of SST index/filter blocks to stay pinned in RAM
-                instead of hitting NVMe SSDs!
+                Scan down the five bars in the chart at target FPR <code>ε = 2⁻¹⁰</code> (~0.1%) to
+                see why no single filter wins every workload. The teal bar marks the hard
+                information-theoretic floor of <code>10.0 bits/key</code>. Ribbon sits right next to
+                it at <code>10.3 bits/key</code>, shaving roughly 28.5% off a standard Bloom
+                filter&apos;s <code>14.4 bits/key</code>. Across terabyte-scale fleets, that savings
+                often lets an extra tier of SST filter and index blocks stay pinned in DRAM instead
+                of spilling to NVMe SSDs.
+              </p>
+              <p>
+                Notice also how the target FPR shifts the ranking: as the footnote explains, at a
+                looser 1% FPR (<code>6.64-bit</code> floor), Ribbon still leads (~7.0 bits/key vs.
+                Bloom&apos;s ~9.6), while Cuckoo jumps to ~9.5–10.5 bits/key because its fixed{' '}
+                <code>+3</code> fingerprint-bit overhead hurts proportionally more when tags are
+                short. Use the right filter for the mutability constraint: dynamic inserts use
+                Blocked Bloom, deletes use Cuckoo, fast static builds use XOR or Binary Fuse, and
+                memory-bound immutable SSTs use Ribbon.
               </p>
               <Callout kind="production" title="Hybrid LSM Compaction Policy">
                 RocksDB often keeps fast <strong>Bloom</strong> filters on small L0/L1 SSTs (where
@@ -705,13 +736,20 @@ export const probabilisticFiltersTopic: Topic = {
             'Stepping through 16-byte H2 masks and workload-constrained filter budgets turns SIMD open addressing and information-theoretic space bounds into concrete engineering intuition.',
           visual: <SwissTableAndFilterLab />,
           notes: (
-            <p>
-              Start both modes at <strong>Step 0 (Predict)</strong> before advancing. In Mode A,
-              watch how <code>_mm_movemask_epi8</code> compresses 16 byte comparisons into a single
-              16-bit integer and why <code>erase()</code> avoids tombstones whenever an{' '}
-              <code>EMPTY (0x80)</code> slot already exists in the group. In Mode B, test how
-              immutability vs. delete support flips the optimal filter choice.
-            </p>
+            <>
+              <p>
+                Begin every preset in both modes at <strong>Step 0 (Predict)</strong> and lock in a
+                guess before pressing Next. In Mode A, step through all four SwissTable cases:
+                compare how Preset 2 resolves a rare 7-bit <code>H2</code> collision using the
+                bitmask and how Preset 4 avoids creating a tombstone because an{' '}
+                <code>EMPTY (0x80)</code> slot already exists in the group.
+              </p>
+              <p>
+                Then switch to Mode B and notice how the winning filter flips completely depending
+                on whether the workload needs immutable space efficiency (Ribbon), fast static
+                peeling builds (XOR), or native <code>O(1)</code> deletion (Cuckoo).
+              </p>
+            </>
           ),
         },
         {
@@ -753,11 +791,19 @@ export const probabilisticFiltersTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Because bottom-level RocksDB SSTables are never mutated after compaction creates them,
-              giving up incremental <code>insert()</code> and <code>delete()</code> costs nothing at
-              query time while reclaiming massive DRAM capacity!
-            </p>
+            <>
+              <p>
+                The trade-off between Bloom and Ribbon comes down to one constraint: mutability.
+                Because bottom-level RocksDB SSTables are strictly read-only after compaction,
+                dropping <code>insert()</code> and <code>delete()</code> costs nothing at query
+                time.
+              </p>
+              <p>
+                Ribbon&apos;s banded <code>GF(2)</code> solver shrinks filter RAM from{' '}
+                <code>14.4</code> to <code>10.3 bits/key</code>—reclaiming over 100 GB of DRAM
+                across 200 billion keys!
+              </p>
+            </>
           ),
         },
       ],

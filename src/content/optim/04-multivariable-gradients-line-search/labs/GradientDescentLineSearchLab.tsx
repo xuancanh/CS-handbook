@@ -112,7 +112,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'wolfe-secant',
     shortLabel: '4. Wolfe Curvature & BFGS',
     title: 'Wolfe Curvature Condition & Secant Positivity (sᵀy > 0)',
-    subtitle: 'φ(α) = 2(1 − α)², φ′(0) = −4.0, Armijo c₁ = 0.1, Wolfe c₂ = 0.5',
+    subtitle: 'f(x) = ½x², x₀ = 2, d₀ = −2 ⇒ φ(α) = 2(1 − α)², c₁ = 0.1, c₂ = 0.5',
     predictionPrompt:
       'At candidate step α = 0.05, Armijo sufficient decrease passes (φ(0.05) = 1.805 ≤ 1.98), yet the slope is φ′(0.05) = −3.80 < c₂φ′(0) = −2.00. Why does Wolfe line search reject α = 0.05?',
     options: [
@@ -530,7 +530,7 @@ export function GradientDescentLineSearchLab() {
                     <g className="gdlab-anim">
                       <line x1={mapA(0.5)} y1={mapY(armijoLine(0.5))} x2={mapA(0.5)} y2={mapY(0.375)} stroke="var(--warn)" strokeWidth="1.8" strokeDasharray="3 2" />
                       <circle cx={mapA(0.5)} cy={mapY(0.375)} r="5" fill="var(--warn)" />
-                      <text x={mapA(0.5) + 8} y={mapY(0.375) - 6} fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+                      <text x={mapA(0.5) + 8} y={mapY(0.375) - 10} fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
                         α=0.5: 0.38 &gt; −0.08 ✗
                       </text>
                     </g>
@@ -541,7 +541,7 @@ export function GradientDescentLineSearchLab() {
                     <g className="gdlab-anim">
                       <line x1={mapA(0.25)} y1={mapY(0.09375)} x2={mapA(0.25)} y2={mapY(armijoLine(0.25))} stroke="var(--ok)" strokeWidth="2" />
                       <circle cx={mapA(0.25)} cy={mapY(0.09375)} r="5.5" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.4" />
-                      <text x={mapA(0.25) + 8} y={mapY(0.09375) - 8} fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                      <text x={mapA(0.25) + 8} y={mapY(0.09375) + 18} fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                         α=0.25: 0.094 ≤ 0.713 ✓
                       </text>
                     </g>
@@ -811,7 +811,7 @@ export function GradientDescentLineSearchLab() {
                     <g className="gdlab-anim">
                       {tangentLine(0.6, 0.14, 'var(--ok)')}
                       <circle cx={mapA(0.6)} cy={mapY(phi(0.6))} r="5.5" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.4" />
-                      <text x={mapA(0.6) - 8} y={mapY(phi(0.6)) - 14} textAnchor="end" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                      <text x={mapA(0.6) + 8} y={mapY(phi(0.6)) - 26} textAnchor="start" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                         α=0.60: φ′=−1.60 ≥ −2.00 ✓
                       </text>
                     </g>

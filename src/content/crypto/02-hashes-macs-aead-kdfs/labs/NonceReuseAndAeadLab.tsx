@@ -200,7 +200,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
 
 const STEP_LABELS = [
   '0. Predict',
-  '1. Absorb AAD & Blocks',
+  '1. Keystream XOR',
   '2. Recover H',
   '3. Forge Tag',
 ] as const;
@@ -331,7 +331,7 @@ export function NonceReuseAndAeadLab() {
   return (
     <CustomLab
       title="AEAD Nonce-Reuse Simulator: AES-GCM Forbidden Attack vs. Encrypt-then-MAC"
-      badge="Live GF(2¹²⁸) Algebra · POE"
+      badge="Live GF(2¹²⁸) Algebra · Predict → Observe → Explain"
       actions={
         <>
           <button
@@ -368,6 +368,9 @@ export function NonceReuseAndAeadLab() {
       }
     >
       <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+        <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+          Notation: H = GHASH subkey · J0 = initial counter block · S1 = CTR keystream for N1 · ⊥ = opaque reject error · AAD = ∅ (empty)
+        </div>
         {/* Presets + Forged Payload selector */}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
           <div className="step-pills">
@@ -537,7 +540,7 @@ export function NonceReuseAndAeadLab() {
                   <div className="kv-list mono" style={{ fontSize: '0.75rem' }}>
                     <div><strong>T1 ⊕ T2:</strong> 0x{shortHex(toHex128(cryptoState.xorT))}</div>
                     <div style={{ color: 'var(--ok)' }}>
-                      <strong>Algebraic attack:</strong> N/A — HMAC is a keyed PRF, not a GF(2¹²⁸) polynomial. K_m stays secret!
+                      <strong>Algebraic attack:</strong> N/A — simulated HMAC-SHA256 is a keyed PRF, not a GF(2¹²⁸) polynomial. K_m stays secret!
                     </div>
                   </div>
                 )}

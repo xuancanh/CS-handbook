@@ -150,8 +150,8 @@ function TmVsNtmSvg() {
         q_acc ✓
       </text>
 
-      <rect x="440" y="156" width="360" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="620" y="176" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <rect x="434" y="156" width="372" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="620" y="176" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         NTIME / NSPACE = worst-case depth / tape across ALL branches
       </text>
     </svg>
@@ -238,14 +238,14 @@ function ComplexityInclusionChainSvg() {
 
       {/* Strict separation brackets */}
       <path d="M 71 122 L 71 136 L 522 136 L 522 122" fill="none" stroke="var(--ok)" strokeWidth="1.6" />
-      <rect x="208" y="126" width="176" height="20" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="296" y="140" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="196" y="126" width="200" height="20" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="296" y="140" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         L ⊊ PSPACE (Space Hierarchy)
       </text>
 
       <path d="M 297 148 L 297 166 L 646 166 L 646 148" fill="none" stroke="var(--accent)" strokeWidth="1.6" />
-      <rect x="394" y="156" width="160" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="474" y="170" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="384" y="156" width="180" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="474" y="170" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         P ⊊ EXP (Time Hierarchy)
       </text>
     </svg>
@@ -348,8 +348,8 @@ function TqbfGameTreeSvg() {
       </text>
 
       {/* Root: Exists x1 */}
-      <rect x="330" y="46" width="180" height="34" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="420" y="67" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="280" y="46" width="280" height="34" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="420" y="67" textAnchor="middle" fontSize="10.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         ∃x₁ (Player 1 wins if ≥1 branch)
       </text>
 
@@ -430,7 +430,32 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           takeaway:
             'All physically reasonable sequential models (1-tape TM, k-tape TM, Random-Access Machine) are polynomially equivalent in time and linearly equivalent in space—making P and PSPACE machine-independent.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.55rem 0.75rem',
+                }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.3rem' }}>
+                  Plain-English On-Ramp: How Do We Compare Problems Without Picking a Laptop?
+                </div>
+                <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  Suppose one friend times a graph solver in Python on an old laptop and another runs C++ on a server—raw
+                  seconds depend on hardware. To measure the <em>inherent</em> difficulty of a problem, we strip a
+                  computer down to a <strong>Turing Machine (TM)</strong>: an endless strip of cells (<strong>tape</strong>),
+                  a movable read/write arm (<strong>head</strong>), a tiny rulebook (<strong>finite state table</strong>),
+                  and a transition rule <strong>δ</strong> saying <em>(current state, symbol seen) → (next state, write symbol, move L/R)</em>.
+                  A <strong>Deterministic TM (DTM)</strong> follows one single path; a <strong>Nondeterministic TM (NTM)</strong>{' '}
+                  branches over guesses in parallel and accepts if <em>at least one</em> branch succeeds.{' '}
+                  <strong>Time</strong> counts steps along a path; <strong>Space</strong> counts distinct tape cells
+                  ever touched—giving us the master map{' '}
+                  <strong>L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXPTIME</strong> (from a tiny pointer notebook up to
+                  exponentially long brute-force search).
+                </p>
+              </div>
               <TmVsNtmSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -466,11 +491,28 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <>
               <p>
-                A single-tape Turing Machine (TM) is formalized as a 7-tuple{' '}
-                <MathFormula tex="M = (Q, \Sigma, \Gamma, \delta, q_0, q_{\text{acc}}, q_{\text{rej}})" />. For space
-                complexity below linear (<MathFormula tex="s(n) &lt; n" />), we must separate a{' '}
-                <strong>read-only input tape</strong> from a <strong>read/write work tape</strong> so the input length{' '}
-                <MathFormula tex="n" /> does not dominate <MathFormula tex="O(\log n)" /> space accounting.
+                Before proving big theorems about what computers can never solve quickly, we need a ruler that does not
+                bend when hardware improves. That is the role of the Turing Machine in Panel A above: by stripping away
+                caches, branch predictors, and instruction sets, every computation reduces to a sequence of snapshots
+                called <em>configurations</em> (<MathFormula tex="C_0 \to C_1 \to C_2 \to \dots" />). Each snapshot
+                records only three things: the current state, what is written on the tape, and where the read/write head
+                sits.
+              </p>
+              <p>
+                Panel B shows the crucial mental shift for complexity theory: nondeterminism. Rather than representing
+                a physical parallel chip, a Nondeterministic Turing Machine (NTM) models <em>guessing plus checking</em>.
+                If any single branch reaches <MathFormula tex="q_{\text{acc}}" />, the whole machine accepts—even if
+                millions of sibling branches end at <MathFormula tex="q_{\text{rej}}" />. Formally, the transition
+                function returns a set of possible next moves instead of one unique move. Notice how the palindrome
+                example proves why polynomial time is so forgiving: moving from two tapes to one slows us from linear
+                to quadratic time, yet both stay squarely inside <MathFormula tex="\mathbf{P}" />.
+              </p>
+              <p>
+                One subtle accounting detail matters for sublinear space: when measuring{' '}
+                <MathFormula tex="O(\log n)" /> memory, we give the machine a separate <strong>read-only input tape</strong>{' '}
+                plus a <strong>read/write work tape</strong>, and only count cells touched on the work tape. With this
+                clean model in hand, the next slide lines up all the major time and space classes into one continuous
+                inclusion chain.
               </p>
               <Callout kind="invariant" title="Polynomial Equivalence Invariant">
                 While concrete runtime exponents change between 1-tape TMs, <MathFormula tex="k" />-tape TMs, and RAM
@@ -505,8 +547,20 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           takeaway:
             'Reusable memory makes space far more potent than time: TIME(t) ⊆ SPACE(t) ⊆ TIME(2^{O(t)}) yields L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXP ⊆ NEXP.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <ComplexityInclusionChainSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', background: 'var(--bg-subtle)', fontSize: '0.76rem', color: 'var(--text-secondary)' }}
+              >
+                <strong>Everyday intuition along the chain:</strong>{' '}
+                <strong style={{ color: 'var(--ok)' }}>L</strong> = compare two pointers (palindrome check) ·{' '}
+                <strong style={{ color: 'var(--teal)' }}>NL</strong> = walk a directed maze ·{' '}
+                <strong style={{ color: 'var(--accent)' }}>P</strong> = shortest path / sorting ·{' '}
+                <strong style={{ color: 'var(--warn)' }}>NP</strong> = verify a Sudoku solution ·{' '}
+                <strong style={{ color: 'var(--purple)' }}>PSPACE</strong> = winning strategy in a board game ·{' '}
+                <strong style={{ color: 'var(--danger)' }}>EXP</strong> = brute-force a giant puzzle.
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <Derivation
@@ -561,12 +615,27 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <MathFormula tex="\mathbf{NL} \subseteq \mathbf{P}" /> holds: an{' '}
-                <MathFormula tex="\mathbf{NL}" /> machine on input length <MathFormula tex="n" /> uses{' '}
-                <MathFormula tex="c \log_2 n" /> work-tape bits, so its configuration graph has at most{' '}
-                <MathFormula tex="O(n \cdot \log n \cdot 2^{c \log n}) = \text{poly}(n)" /> vertices. Running standard
-                deterministic Breadth-First Search (BFS) from <MathFormula tex="C_{\text{start}}" /> to any{' '}
-                <MathFormula tex="C_{\text{accept}}" /> solves it in polynomial time!
+                Why does space sit so strongly above time in the chain? Because time can never be rewound, whereas
+                memory can be erased and reused as many times as you like. An <MathFormula tex="\mathbf{NP}" /> solver
+                can try every candidate solution one after another on the same polynomial-sized scratchpad, which puts{' '}
+                <MathFormula tex="\mathbf{NP} \subseteq \mathbf{PSPACE}" />.
+              </p>
+              <p>
+                The single proof trick behind almost every arrow in the diagram is <strong>configuration counting</strong>.
+                Read step 2 of the derivation carefully: if a machine uses <MathFormula tex="s(n)" /> work-tape cells,
+                there are only <MathFormula tex="2^{O(s(n))}" /> possible snapshots it can ever occupy. A halting
+                deterministic machine can never revisit the same snapshot (or it would loop forever!), so its runtime is
+                capped by the total number of snapshots. Plugging in <MathFormula tex="s(n) = c \log_2 n" /> turns{' '}
+                <MathFormula tex="2^{O(\log n)}" /> into a polynomial—which means standard Breadth-First Search (BFS) on
+                the configuration graph solves any <MathFormula tex="\mathbf{NL}" /> problem in{' '}
+                <MathFormula tex="\mathbf{P}" />!
+              </p>
+              <p>
+                The green and blue brackets at the bottom highlight a humbling fact: we know the two ends are strictly
+                different (<MathFormula tex="\mathbf{L} \subsetneq \mathbf{PSPACE}" /> and{' '}
+                <MathFormula tex="\mathbf{P} \subsetneq \mathbf{EXP}" />), yet every single adjacent{' '}
+                <MathFormula tex="\subseteq" /> sign remains unproven. Test your intuition on the configuration-graph
+                counting check next before we prove those strict separations.
               </p>
               <Callout kind="pitfall" title="Do Not Confuse PSPACE with EXP">
                 Because memory can be erased and reused while time cannot, <MathFormula tex="\mathbf{PSPACE}" /> holds
@@ -625,8 +694,10 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           ),
           notes: (
             <p>
-              This exact configuration-graph reachability viewpoint is the bridge to Savitch&apos;s Theorem,{' '}
-              <code>TQBF</code>, and Immerman–Szelepcsényi later in Topic 15.1.
+              Count how many distinct values each piece of the machine snapshot can take—state, input-head index,
+              work-head index, and work-tape contents—and multiply them together. That exact configuration-graph
+              reachability view reappears in Savitch&apos;s Theorem, <code>TQBF</code>, and Immerman–Szelepcsényi later
+              in this topic.
             </p>
           ),
         },
@@ -657,7 +728,21 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           takeaway:
             'A clocked Universal Turing Machine D simulates M_x(x) for budget f(n) and flips the answer—forcing D ∉ TIME(o(f(n)/log f(n))) and proving P ⊊ EXP and L ⊊ PSPACE.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.45rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--accent-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Plain-English intuition (Diagonalization):</strong> Imagine listing every fast program{' '}
+                  <MathFormula tex="M_1, M_2, M_3, \dots" /> and building a table of what <MathFormula tex="M_i" />{' '}
+                  outputs on input <MathFormula tex="\langle M_i \rangle" />. A slower “contrarian” machine{' '}
+                  <strong>D</strong> runs <MathFormula tex="M_i(\langle M_i \rangle)" /> inside a strict clock budget
+                  and <strong>flips the answer</strong>—guaranteeing D disagrees with every single fast program on at
+                  least one input! (“Time-constructible” simply means D can count up to budget <MathFormula tex="f(n)" />{' '}
+                  without running over budget.)
+                </p>
+              </div>
               <CodeWalkthrough
                 title="Diagonalizer Machine D(⟨M⟩) Proof Sketch (Time Hierarchy Theorem)"
                 filename="time_hierarchy_diag.py"
@@ -734,11 +819,29 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <>
               <p>
-                What about nondeterministic hierarchies? The <strong>Nondeterministic Time Hierarchy Theorem</strong>{' '}
-                (Cook 1973; Seiferas–Fischer–Meyer 1978; Žák 1983) also holds:{' '}
-                <MathFormula tex="\text{NTIME}(n^k) \subsetneq \text{NTIME}(n^{k+1})" /> and{' '}
-                <MathFormula tex="\mathbf{NP} \subsetneq \mathbf{NEXP}" />, using <em>lazy diagonalization</em> because
-                an NTM cannot directly negate another NTM&apos;s nondeterministic acceptance in one step!
+                Walk through the three steps of <code>time_hierarchy_diag.py</code> above to see why diagonalization
+                proves something genuinely unconditional. First, the contrarian machine <code>D</code> computes its step
+                budget <MathFormula tex="f(n)" />—say, <MathFormula tex="2^n" /> steps. Second, it runs a fixed
+                universal simulator on <MathFormula tex="(M, M)" /> with a clock, which pays a small{' '}
+                <MathFormula tex="O(\log f(n))" /> bookkeeping overhead per simulated step (Hennie–Stearns 1966). Third,
+                whenever <MathFormula tex="M" /> halts in time, <code>D</code> returns the exact opposite Boolean bit.
+              </p>
+              <p>
+                Now suppose for contradiction that some fast machine <MathFormula tex="M" /> running in{' '}
+                <MathFormula tex="o(f(n)/\log f(n))" /> time solved the exact same language as <code>D</code>. When we
+                feed <MathFormula tex="M" /> its own description <MathFormula tex="\langle M \rangle" />, our universal
+                simulator finishes comfortably inside the <MathFormula tex="f(n)" /> clock and outputs{' '}
+                <MathFormula tex="\neg M(\langle M \rangle)" />—forcing <MathFormula tex="D" /> and{' '}
+                <MathFormula tex="M" /> to disagree! Notice the Space Hierarchy Theorem avoids even the{' '}
+                <MathFormula tex="\log" /> factor because simulating a tape machine in-place costs only a constant
+                factor of extra cells.
+              </p>
+              <p>
+                Surprisingly, the same core idea extends to nondeterministic classes too: Cook, Seiferas–Fischer–Meyer,
+                and Žák proved <MathFormula tex="\text{NTIME}(n^k) \subsetneq \text{NTIME}(n^{k+1})" /> and{' '}
+                <MathFormula tex="\mathbf{NP} \subsetneq \mathbf{NEXP}" /> using <em>lazy diagonalization</em>, since
+                an NTM cannot directly flip another NTM&apos;s accepting branch in a single step. Next, we turn this
+                diagonalization lens <em>inside</em> <MathFormula tex="\mathbf{NP}" /> itself.
               </p>
               <Callout kind="research" title="Padding Trick: Why P = NP Would Collapse EXP = NEXP">
                 If <MathFormula tex="\mathbf{P} = \mathbf{NP}" />, padding every <MathFormula tex="\mathbf{NEXP}" />{' '}
@@ -774,8 +877,21 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           takeaway:
             'Assuming P ≠ NP, NP is not a binary cliff of P vs. NP-Complete—Ladner’s padded SAT_H forms an infinite dense lattice of NP-Intermediate degrees.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <LadnerLandscapeSvg />
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--purple-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (Delayed Diagonalization):</strong> Adding trailing dummy zeros to a
+                  SAT formula makes it <em>artificially easier</em> relative to its new length (a brute-force search
+                  on the short formula looks polynomial in the padded length!). Ladner toggles padding slowly: turn it
+                  ON until <MathFormula tex="\text{SAT}_H" /> breaks every candidate poly-time solver{' '}
+                  <MathFormula tex="M_i" />, then turn it OFF until it breaks every reduction from SAT—trapping{' '}
+                  <MathFormula tex="\text{SAT}_H" /> forever in the middle zone!
+                </p>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <Derivation
@@ -830,13 +946,29 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the crucial caveat in Ladner&apos;s construction: looking up the first failing machine{' '}
-                <MathFormula tex="M_i" /> or reduction <MathFormula tex="R_i" /> only inspects inputs of length at most{' '}
-                <MathFormula tex="\log \log n" />. Running brute-force SAT on length <MathFormula tex="\log \log n" />{' '}
-                takes <MathFormula tex="2^{\log \log n} = \log n" /> steps—comfortably inside{' '}
-                <MathFormula tex="\mathbf{P}" />! That is why it is called <em>delayed diagonalization</em>: the
-                counterexample appears exponentially later, long after <MathFormula tex="n" /> is large enough to compute
-                it in polynomial time.
+                Many students picture <MathFormula tex="\mathbf{NP}" /> as a sharp cliff: every problem is either easy
+                (in <MathFormula tex="\mathbf{P}" />) or maximally hard (<MathFormula tex="\mathbf{NP}" />-Complete).
+                The diagram above shows why that picture is false the moment <MathFormula tex="\mathbf{P} \neq \mathbf{NP}" />.
+                Ladner constructs an artificial language <MathFormula tex="\text{SAT}_H" /> by gluing{' '}
+                <MathFormula tex="n^{H(n)}" /> dummy zeros onto the end of a Boolean formula <MathFormula tex="\phi" />.
+                When <MathFormula tex="H(n)" /> is huge, a slow brute-force solver looks polynomial relative to the
+                bloated input length; when <MathFormula tex="H(n)" /> is constant, the language stays as hard as SAT.
+              </p>
+              <p>
+                How can a polynomial-time machine compute <MathFormula tex="H(n)" /> without solving SAT itself? By
+                looking <em>far into the past</em>: it only checks whether candidate machines <MathFormula tex="M_i" /> or
+                reductions <MathFormula tex="R_i" /> failed on tiny inputs up to length{' '}
+                <MathFormula tex="\log \log n" />. Brute-forcing SAT on length <MathFormula tex="\log \log n" /> takes
+                merely <MathFormula tex="2^{\log \log n} = \log n" /> steps—effortless inside{' '}
+                <MathFormula tex="\mathbf{P}" />! This trick is called <em>delayed diagonalization</em> because the
+                diagonal flip is discovered exponentially later, after <MathFormula tex="n" /> is large enough to afford
+                the check.
+              </p>
+              <p>
+                If <MathFormula tex="\text{SAT}_H" /> were ever in <MathFormula tex="\mathbf{P}" />,{' '}
+                <MathFormula tex="H(n)" /> would freeze at the index of that solver, collapsing padding and forcing{' '}
+                <MathFormula tex="\text{SAT} \in \mathbf{P}" />—a contradiction! Real-world cryptography relies on
+                natural residents of this middle region, such as Factoring, Discrete Log, and Lattice problems.
               </p>
               <Callout kind="invariant" title="Why NP ∩ co-NP Cannot Be NP-Complete (Unless NP = co-NP)">
                 If any problem in <MathFormula tex="\mathbf{NP} \cap \mathbf{co\text{-}NP}" /> (such as Factoring or
@@ -900,8 +1032,10 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           ),
           notes: (
             <p>
-              Remember that Borodin&apos;s Gap Theorem shows non-constructible bounds can have arbitrarily huge gaps
-              with identical complexity classes—that is why constructibility is always required in hierarchy theorems.
+              Carefully separate what holds <em>unconditionally</em> from what requires assuming{' '}
+              <MathFormula tex="\mathbf{P} \neq \mathbf{NP}" />. Also remember why constructibility matters:
+              Borodin&apos;s Gap Theorem shows non-constructible bounds can create huge deserts containing no new
+              languages at all—diagonalization needs a clock it can actually compute.
             </p>
           ),
         },
@@ -932,7 +1066,20 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           takeaway:
             'Savitch’s CAN-REACH(u, v, k) halves path length k = 2^{O(s)} to k/2 while reusing the exact same work tape for left then right subcalls—bounding deterministic space by O(s(n)²) at the cost of 2^{O(s²)} time.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--ok-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (Halving + Scratchpad Reuse):</strong> To ask “can we walk from{' '}
+                  <MathFormula tex="u" /> to <MathFormula tex="v" /> in <MathFormula tex="k" /> steps?” without storing
+                  a huge visited list, guess every possible halfway point <MathFormula tex="w" /> and check two
+                  half-length trips: <MathFormula tex="u \to w" /> in <MathFormula tex="k/2" /> steps, then{' '}
+                  <strong>erase your scratchpad</strong> and reuse the <em>exact same memory</em> to check{' '}
+                  <MathFormula tex="w \to v" /> in <MathFormula tex="k/2" /> steps!
+                </p>
+              </div>
               <StateTrace
                 title="Worked Trace: CAN-REACH(C₀, C₄, 4) on a 5-Configuration NTM Path"
                 columns={['Call Stack / Register', 'Active State', 'Space Transition']}
@@ -1023,13 +1170,26 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the dramatic time-vs-space asymmetry: standard BFS on the{' '}
-                <MathFormula tex="2^{O(s(n))}" />-node configuration graph takes{' '}
-                <MathFormula tex="2^{O(s(n))}" /> time AND <MathFormula tex="2^{O(s(n))}" /> space. Savitch&apos;s
-                divide-and-conquer trades time (recomputing the midpoint loop across{' '}
-                <MathFormula tex="2^{O(s(n))}" /> candidates at every recursive level, yielding{' '}
-                <MathFormula tex="(2^{O(s(n))})^{O(s(n))} = 2^{O(s(n)^2)}" /> time) in exchange for{' '}
-                <MathFormula tex="O(s(n)^2)" /> space!
+                Time and space behave very differently under nondeterminism. For time, eliminating guesses seems to cost
+                an exponential blowup (that is the heart of <MathFormula tex="\mathbf{P} \stackrel{?}{=} \mathbf{NP}" />).
+                For space, Savitch showed in 1970 that eliminating guesses costs merely a <em>square</em>—meaning{' '}
+                <MathFormula tex="\mathbf{PSPACE} = \mathbf{NPSPACE}" />!
+              </p>
+              <p>
+                Trace the four rows above closely to catch the key move in row 3: <code>CAN-REACH(C₀, C₄, 4)</code>{' '}
+                first recurses on the left half <code>(C₀, C₂, 2)</code>. Once that call finishes and returns{' '}
+                <code>TRUE</code>, all of its scratchpad memory (<code>Frame_1</code>) is completely wiped and reused
+                for the right half <code>(C₂, C₄, 2)</code>. Because each recursive call halves the path budget{' '}
+                <MathFormula tex="k" /> from <MathFormula tex="N = 2^{c \cdot s(n)}" /> down to <MathFormula tex="1" />,
+                the stack is never deeper than <MathFormula tex="\log_2 N = O(s(n))" /> frames, and each frame holds a
+                few snapshots of size <MathFormula tex="O(s(n))" />—giving total space{' '}
+                <MathFormula tex="O(s(n)^2)" />.
+              </p>
+              <p>
+                The hidden price is wall-clock time: because Savitch forgets previous work every time it erases a frame,
+                it loops over all <MathFormula tex="2^{O(s(n))}" /> midpoints at every level, blowing time up to{' '}
+                <MathFormula tex="2^{O(s(n)^2)}" />. Next, we reuse this exact midpoint halving trick to prove the
+                canonical <MathFormula tex="\mathbf{PSPACE}" />-complete problem: <code>TQBF</code>.
               </p>
               <Callout kind="invariant" title="PSPACE = co-PSPACE Automatically">
                 Because a deterministic machine can simply flip Accept and Reject on a halting{' '}
@@ -1057,7 +1217,20 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           takeaway:
             'TQBF is PSPACE-Complete because ∀ quantification collapses the two recursive branches of Savitch’s midpoint predicate ψ_k(u,v) into a SINGLE recursive subformula of polynomial depth O(s(n)).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--purple-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (Alternating Quantifiers):</strong> Regular SAT asks “is there{' '}
+                  <em>some</em> choice of variables (<MathFormula tex="\exists" />) that makes the formula true?”{' '}
+                  <strong>TQBF</strong> turns it into a two-player game: <strong>∃x₁</strong> means <em>Player 1</em>{' '}
+                  picks <MathFormula tex="x_1 \in \{0,1\}" /> trying to win; <strong>∀x₂</strong> means{' '}
+                  <em>Player 2 (the adversary)</em> picks <MathFormula tex="x_2 \in \{0,1\}" /> trying to make Player 1
+                  lose! The formula is True iff Player 1 has a guaranteed winning strategy against every move.
+                </p>
+              </div>
               <TqbfGameTreeSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -1104,15 +1277,28 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <>
               <p>
-                Verify both directions of <MathFormula tex="\text{TQBF}" /> completeness: (1){' '}
-                <MathFormula tex="\text{TQBF} \in \mathbf{PSPACE}" /> by a recursive DFS evaluator that tries{' '}
-                <MathFormula tex="x_i = 0" /> then <MathFormula tex="x_i = 1" /> (returning OR for{' '}
-                <MathFormula tex="\exists" />, AND for <MathFormula tex="\forall" />) using only{' '}
-                <MathFormula tex="O(n)" /> stack frames of size <MathFormula tex="O(|\Phi|)" />. (2) Every{' '}
-                <MathFormula tex="L \in \mathbf{PSPACE}" /> reduces to <MathFormula tex="\text{TQBF}" /> by encoding{' '}
-                <MathFormula tex="(a,b) \in \{(u,w),(w,v)\}" /> with a single Boolean selector bit{' '}
-                <MathFormula tex="s \in \{0,1\}" /> inside <MathFormula tex="\forall s\, \exists a,b" />, keeping total
-                formula size <MathFormula tex="O(s(n)^2)" />!
+                Look at the game tree above for <MathFormula tex="\exists x_1 \forall x_2 ((x_1 \lor \neg x_2) \land (x_1 \lor x_2))" />.
+                If Player 1 foolishly picks <MathFormula tex="x_1 = 0" />, Player 2 responds with{' '}
+                <MathFormula tex="x_2 = 1" /> and wins. So Player 1 picks <MathFormula tex="x_1 = 1" />, forcing both of
+                Player 2&apos;s replies (<MathFormula tex="x_2 = 0" /> and <MathFormula tex="x_2 = 1" />) to land on True.
+                Solving such a game takes only <MathFormula tex="O(n)" /> stack frames via recursive DFS—trying{' '}
+                <MathFormula tex="x_i = 0" />, wiping the scratchpad, then trying <MathFormula tex="x_i = 1" />—so{' '}
+                <MathFormula tex="\text{TQBF} \in \mathbf{PSPACE}" />.
+              </p>
+              <p>
+                The cleverer direction is proving every <MathFormula tex="\mathbf{PSPACE}" /> machine reduces to{' '}
+                <MathFormula tex="\text{TQBF}" /> in polynomial time. If we copy Savitch&apos;s formula verbatim—writing{' '}
+                <MathFormula tex="\psi_{k/2}(u, w) \land \psi_{k/2}(w, v)" />—the formula doubles in size at every single
+                halving level and explodes exponentially! Box 1 above shows Stockmeyer and Meyer&apos;s escape: write{' '}
+                <MathFormula tex="\psi_{k/2}(a, b)" /> <em>only once</em> and ask the universal quantifier{' '}
+                <MathFormula tex="\forall (a, b) \in \{(u, w), (w, v)\}" /> to test both halves using one selector bit.
+                Now the formula grows by just <MathFormula tex="O(s(n))" /> per level, landing cleanly at{' '}
+                <MathFormula tex="O(s(n)^2)" /> total size!
+              </p>
+              <p>
+                This game-tree structure explains why proving a winning strategy in unbounded games like Generalized
+                Geography or Hex is <MathFormula tex="\mathbf{PSPACE}" />-complete, and why industrial verifiers treat
+                unbounded reachability differently from bounded SAT checks.
               </p>
               <Callout kind="production" title="Bounded vs. Unbounded Horizon in Formal Verification">
                 Bounded Model Checking (BMC) unrolls a hardware/protocol transition relation for fixed depth{' '}
@@ -1171,8 +1357,10 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           ),
           notes: (
             <p>
-              This trick—using universal alternation to collapse two recursive calls into one—is also the exact essence
-              of why Alternating Polynomial Time equals PSPACE (<MathFormula tex="\mathbf{AP} = \mathbf{PSPACE}" />).
+              Write down the recurrence for formula length <MathFormula tex="L(k)" /> as a function of the path budget{' '}
+              <MathFormula tex="k" /> when <MathFormula tex="\psi_{k/2}" /> appears twice versus once. That exact
+              universal-quantifier reuse trick also explains why Alternating Polynomial Time equals{' '}
+              <MathFormula tex="\mathbf{PSPACE}" /> (<MathFormula tex="\mathbf{AP} = \mathbf{PSPACE}" />).
             </p>
           ),
         },
@@ -1277,11 +1465,28 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <>
               <p>
-                Why couldn&apos;t we use polynomial-time reductions to define <MathFormula tex="\mathbf{NL}" />
-                -completeness? Because any language in <MathFormula tex="\mathbf{P}" /> would trivialize{' '}
-                <MathFormula tex="\le_p" /> reductions inside <MathFormula tex="\mathbf{NL}" />! Logspace reductions{' '}
-                <MathFormula tex="\le_L" /> are strictly weaker (assuming <MathFormula tex="\mathbf{L} \neq \mathbf{P}" />)
-                and preserve membership in <MathFormula tex="\mathbf{L}" /> and <MathFormula tex="\mathbf{NL}" />.
+                Drop all the way down to the bottom of our complexity ladder: logarithmic space. With only{' '}
+                <MathFormula tex="O(\log n)" /> bits on its read/write work tape, an algorithm can hold a fixed handful
+                of integer loop counters and vertex IDs—like a programmer given three 64-bit registers and no heap or
+                stack arrays! Because a standard BFS queue or DFS <code>visited[]</code> array requires{' '}
+                <MathFormula tex="\Theta(n)" /> bits, graph reachability in <MathFormula tex="\mathbf{L}" /> and{' '}
+                <MathFormula tex="\mathbf{NL}" /> requires completely different thinking.
+              </p>
+              <p>
+                Directed <code>PATH</code> sits naturally in <MathFormula tex="\mathbf{NL}" /> because a
+                nondeterministic machine only needs to remember where it stands right now (<code>curr</code>) and how
+                many hops it has taken (<code>steps</code>), guessing one out-neighbor at a time. To prove{' '}
+                <code>PATH</code> is <MathFormula tex="\mathbf{NL}" />-complete, we need reductions that themselves run
+                in logspace—not polynomial time, which would trivially solve any <MathFormula tex="\mathbf{NL}" />{' '}
+                problem during the reduction! Fragment 1 highlights the subtle composition trick: because a logspace
+                transducer cannot buffer its own <MathFormula tex="\text{poly}(n)" />-bit output, composing two
+                reductions recomputes each needed input bit on the fly.
+              </p>
+              <p>
+                Now ask a startling question: checking whether a path <em>exists</em> in <MathFormula tex="\mathbf{NL}" />{' '}
+                is easy (just guess the path!). How could a tiny <MathFormula tex="\mathbf{NL}" /> machine ever prove
+                that <strong>no path exists</strong>? That is the celebrated Immerman–Szelepcsényi Theorem on the next
+                slide.
               </p>
               <Callout kind="research" title="Reingold’s Theorem (2008): Undirected PATH ∈ L">
                 While directed <code>PATH</code> is <MathFormula tex="\mathbf{NL}" />-complete, Reingold proved
@@ -1310,7 +1515,20 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           takeaway:
             'Knowing the exact count c_d of vertices reachable within d steps lets an NL machine enumerate every u ∈ R_d (halting and rejecting if a nondeterministic branch skips one) to compute c_{d+1} and certify t ∉ R_{n−1}.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.42rem 0.7rem', background: 'var(--bg-subtle)', borderColor: 'var(--ok-border)' }}
+              >
+                <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                  <strong>Plain-English intuition (Inductive Counting):</strong> Imagine a bouncer whose pocket
+                  notebook only fits one number—not a full guest list. If you know there are <strong>exactly 4</strong>{' '}
+                  VIPs inside (<MathFormula tex="c_d = 4" />), and someone reads you 4 <em>different</em> names in
+                  strict alphabetical order (<MathFormula tex="u_1 &lt; u_2 &lt; u_3 &lt; u_4" />) with a valid ticket
+                  for each, you are <strong>100% certain nobody was skipped</strong>—so if Alice isn&apos;t on that
+                  short list, Alice is definitely not inside!
+                </p>
+              </div>
               <Derivation
                 title="Inductive Counting Algorithm in O(log n) Space (c₀ → c₁ → … → c_{n−1})"
                 revealAllByDefault={false}
@@ -1371,11 +1589,29 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <>
               <p>
-                Both Neil Immerman (for descriptive complexity / first-order logic with transitive closure) and Róbert
-                Szelepcsényi (originally motivated by context-sensitive languages, proving{' '}
-                <MathFormula tex="\text{NSPACE}(s(n)) = \text{co-NSPACE}(s(n))" /> for all{' '}
-                <MathFormula tex="s(n) \ge \log n" />) independently discovered this inductive counting technique in
-                1987–1988, winning the 1995 Gödel Prize.
+                For nearly two decades after Savitch, theorists assumed <MathFormula tex="\mathbf{NL} \neq \mathbf{co\text{-}NL}" />,
+                much like <MathFormula tex="\mathbf{NP} \neq \mathbf{co\text{-}NP}" /> today. In 1987–1988, Neil
+                Immerman and Róbert Szelepcsényi independently shocked the field (and won the 1995 Gödel Prize) by
+                proving they are equal—using only a couple of integer counters!
+              </p>
+              <p>
+                Walk through the derivation step by step. Let <MathFormula tex="c_d = |R_d|" /> be the exact count of
+                vertices reachable from <MathFormula tex="s" /> in at most <MathFormula tex="d" /> edges. We start at{' '}
+                <MathFormula tex="c_0 = 1" /> (just <MathFormula tex="s" /> itself). Given <MathFormula tex="c_d" />,
+                we test each vertex <MathFormula tex="v \in V" /> one by one: to see if <MathFormula tex="v" /> belongs
+                to <MathFormula tex="R_{d+1}" />, we nondeterministically guess <MathFormula tex="c_d" /> distinct
+                vertices <MathFormula tex="u_1 &lt; u_2 &lt; \dots &lt; u_{c_d}" /> in strictly ascending ID order
+                (preventing double-counting with just two registers!) and guess a short proof path of length{' '}
+                <MathFormula tex="\le d" /> to each one. If any guess fails, that single branch aborts. Any surviving
+                branch has necessarily swept through <em>every</em> member of <MathFormula tex="R_d" />, so checking
+                whether <MathFormula tex="u_i = v" /> or <MathFormula tex="(u_i, v) \in E" /> gives the exact count{' '}
+                <MathFormula tex="c_{d+1}" />.
+              </p>
+              <p>
+                Finally, knowing <MathFormula tex="c_{n-1}" /> lets one last pass guess all{' '}
+                <MathFormula tex="c_{n-1}" /> distinct reachable nodes and accept only if none equals{' '}
+                <MathFormula tex="t" />. Next, let us see how all these theoretical space-vs-time cliffs show up inside
+                real SAT solvers, QBF engines, and model checkers.
               </p>
               <Callout kind="pitfall" title="Do Not Confuse Rejecting a Branch with Rejecting the Input">
                 During step <MathFormula tex="u_i" />, if the machine guesses a path of length{' '}
@@ -1507,11 +1743,26 @@ z3 -st memory_max_size=16384 model_check.smt2 | grep -E "max-memory|conflicts|qu
           notes: (
             <>
               <p>
-                Notice how complexity theory predicts exact production failure modes: an explicit-state verifier lives in{' '}
-                <code>SPACE(2^s)</code> relative to state-vector bits <MathFormula tex="s" />; a Bounded Model Checker
-                lives in <code>NP</code> (SAT) with <strong>Literal Block Distance (LBD)</strong> clause-database garbage
-                collection; and an unbounded quantified invariant solver faces the <strong>PSPACE-Complete</strong>{' '}
-                alternation barrier.
+                Everything we built in Topic 15.1 predicts exact failure modes in production verification tools. Look at
+                the log-scale comparison chart above for a tiny 64-bit protocol state vector: explicit-state model
+                checkers like <code>TLC</code> or <code>SPIN</code> run straight into the{' '}
+                <MathFormula tex="2^s" /> RAM cliff because they cache every visited state fingerprint in DRAM to avoid
+                re-exploring cycles. Once reachable states pass a billion, hash tables hit gigabytes and then terabytes.
+              </p>
+              <p>
+                Bounded SAT solvers (<code>Kissat</code>, <code>CaDiCaL</code>) dodge that wall by unrolling only{' '}
+                <MathFormula tex="k" /> transition steps—keeping the problem inside <MathFormula tex="\mathbf{NP}" />—and
+                periodically throwing away low-value learnt clauses using <strong>Literal Block Distance (LBD)</strong> so
+                memory stays flat. By contrast, Quantified Boolean Formula (<code>QBF</code>) solvers tackle unbounded
+                horizons where <MathFormula tex="\forall\exists" /> alternations push the problem into{' '}
+                <MathFormula tex="\mathbf{PSPACE}" />: their call stack stays tiny, yet runtime explodes as alternation
+                depth grows. Pure Savitch recursion sits at the extreme corner—tiny <MathFormula tex="O(s^2)" /> memory
+                but unusable <MathFormula tex="2^{O(s^2)}" /> recomputation time.
+              </p>
+              <p>
+                When profiling real solvers with the CLI commands in Fragment 1, watch two metrics first: learnt-clause
+                RSS growth and last-level cache misses inside unit propagation watchlists. Try the final Topic 15.1
+                diagnostic check next to sharpen your instinct for input size versus succinct state-vector width.
               </p>
               <Callout kind="production" title="Tuning Rule: Never Enable Unbounded Quantifiers on Hot CI Checks">
                 In automated infrastructure verification (e.g., AWS Zelkova / IAM policy equivalence or Kubernetes RBAC
@@ -1576,9 +1827,9 @@ z3 -st memory_max_size=16384 model_check.smt2 | grep -E "max-memory|conflicts|qu
           ),
           notes: (
             <p>
-              Always distinguish <em>input size</em> <MathFormula tex="n" /> (an explicit graph of{' '}
-              <MathFormula tex="N" /> vertices) from <em>succinctly described state spaces</em> (an <MathFormula tex="s" />
-              -bit protocol whose explicit graph has <MathFormula tex="N = 2^s" /> vertices).
+              Watch the sneaky trap between <em>explicit graph size</em> <MathFormula tex="N" /> and{' '}
+              <em>protocol state-vector bit-width</em> <MathFormula tex="s" /> (where <MathFormula tex="N = 2^s" />).
+              Also remember what kind of machine Immerman–Szelepcsényi gives you—and what real CPUs actually execute.
             </p>
           ),
         },

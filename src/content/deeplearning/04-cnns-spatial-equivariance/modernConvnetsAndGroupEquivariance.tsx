@@ -263,8 +263,8 @@ function GroupEquivarianceSvg() {
       <text x="606" y="159" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         max_g or mean_g → invariant
       </text>
-      <text x="606" y="182" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Same params × 4× effective data
+      <text x="606" y="182" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+        1 kernel ψ · 4× orientation reuse
       </text>
     </svg>
   );
@@ -305,6 +305,14 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
             'ResNet compresses channels before a dense 3×3 conv to save FLOPs, whereas ConvNeXt applies a cheap 7×7 depthwise conv at the narrow stream before expanding 4× in an inverted MLP bottleneck.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong>Why not keep stacking plain 3×3 convs at C=256?</strong> A single dense 3×3 conv at 256 channels
+                costs 589.8K weights (too slow at depth). ResNet fixed that by <em>squeezing</em> channels{' '}
+                <MathFormula tex="256 \to 64 \to 256" /> around a dense 3×3 conv—but aggressive squeezing with ReLU can
+                discard fine information. <strong>Inverting</strong> the bottleneck keeps the residual skip stream
+                compact (<MathFormula tex="C=96" />), mixes space cheaply with a 7×7 depthwise conv, and expands{' '}
+                <MathFormula tex="4\times" /> inside the pointwise MLP.
+              </div>
               <BottleneckComparisonSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -329,7 +337,7 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
                       <div className="kv-row"><span>7×7 depthwise (96)</span><strong>4.7K params (only 6%!)</strong></div>
                       <div className="kv-row"><span>1×1 expand (96→384)</span><strong>36.9K params</strong></div>
                       <div className="kv-row"><span>1×1 project (384→96)</span><strong>36.9K params</strong></div>
-                      <div className="kv-row"><span>Total per block</span><strong>78.5K params · 7×7 ERF</strong></div>
+                      <div className="kv-row"><span>Total per block</span><strong>78.4K params · 7×7 ERF</strong></div>
                     </div>
                   </div>
                 </Fragment>
@@ -371,7 +379,14 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
           takeaway:
             'Pure ConvNets match or exceed hierarchical Vision Transformers (Swin-T) when modernized with a 1:1:3:1 stage ratio, patchy 4×4 stem, 7×7 depthwise convs, LayerNorm, GELU, and sparse activations.',
           visual: (
-            <StateTrace
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong>Inline preview (covered in Chapter 6):</strong> A <strong>ViT</strong> (Vision Transformer) splits
+                an image into patches and mixes them via global self-attention. <strong>Swin-T</strong> is a hierarchical
+                ViT that runs self-attention inside shifted local windows across 4 spatial stages—serving as the
+                modern Transformer benchmark that ConvNeXt-T matches at equal FLOPs (~4.5G).
+              </div>
+              <StateTrace
               title="Liu et al. (CVPR 2022) Modernization Trajectory (ImageNet-1K Top-1, ~4.5G FLOPs)"
               columns={['Design Change', 'Setting / Ratio', 'Empirical Effect']}
               steps={[
@@ -425,6 +440,7 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
                 },
               ]}
             />
+            </div>
           ),
           notes: (
             <>
@@ -508,9 +524,10 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
                   <Callout kind="research" title="ConvNeXt V2: Feature Collapse & GRN (Woo et al., CVPR 2023)">
                     When pre-training ConvNeXt V1 with sparse Masked Autoencoders (FCMAE), channels suffer{' '}
                     <strong>feature collapse</strong> (dead or redundant filters). Adding{' '}
-                    <strong>Global Response Normalization (GRN)</strong> normalizes each channel&apos;s spatial{' '}
-                    <MathFormula tex="L_2" /> norm against the cross-channel mean, forcing inter-channel competition
-                    without extra learnable linear matrices!
+                    <strong>Global Response Normalization (GRN)</strong> computes each channel&apos;s spatial{' '}
+                    <MathFormula tex="L_2" /> norm <MathFormula tex="g_c = \|x_c\|_2" />, divides by the cross-channel
+                    mean <MathFormula tex="n_c = g_c / \bar{g}" />, and adds <MathFormula tex="\gamma(x_c n_c) + \beta" />,
+                    forcing inter-channel competition with zero extra dense matrices!
                   </Callout>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
@@ -529,11 +546,18 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
           notes: (
             <>
               <p>
-                Why couldn&apos;t standard ConvNeXt directly use Masked Autoencoders (MAE) like ViTs? In a ViT, masked
-                patches are simply dropped from the sequence before self-attention. In a dense CNN, replacing masked
-                regions with zeros causes the zero boundary to leak into adjacent features and breaks sparse
-                efficiency—solved in ConvNeXt V2 using <strong>sparse submanifold convolutions</strong> during
-                pre-training (FCMAE) plus GRN.
+                Walk up the accuracy chart from bottom to top: modernizing a 2016 ResNet-50 (76.1%) with Transformer-inspired
+                macro/micro design jumps ConvNeXt-T to 82.1% at 4.5G FLOPs—surpassing Swin-T (81.3%). Adding
+                self-supervised FCMAE pre-training plus Global Response Normalization (GRN) lifts ConvNeXt V2-T another
+                +0.9% to 83.0%, while scaling up with deformable sampling (InternImage-B, 16G FLOPs) hits 84.9%.
+              </p>
+              <p>
+                Why did ConvNeXt V1 need a custom Masked Autoencoder? ViTs simply drop masked patch tokens from the
+                sequence, whereas zeroing pixels inside a dense CNN leaks harsh zero edges into neighboring filters.
+                ConvNeXt V2 fixes this with <strong>sparse submanifold convolutions</strong> during pre-training and
+                GRN to keep channels diverse. Meanwhile, notice RepLKNet&apos;s trick in Fragment 2: training a{' '}
+                <MathFormula tex="31\times 31" /> kernel alongside a <MathFormula tex="5\times 5" /> branch stabilizes
+                gradients, and linearity lets both merge into one kernel for zero-overhead inference.
               </p>
             </>
           ),
@@ -599,11 +623,24 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how <code>gamma</code> and <code>beta</code> in <code>GlobalResponseNorm</code> initialize to zero,
-              meaning at step 0 the block starts as a clean residual identity <MathFormula tex="x \cdot \text{norm} \cdot 0 + 0 + x = x" />{' '}
-              for smooth optimization stability (mirroring Chapter 2&apos;s residual scaling principles).
-            </p>
+            <>
+              <p>
+                Trace <code>ConvNeXtV2Block.forward</code> line by line to see how spatial mixing and channel mixing
+                stay cleanly separated. First, <code>dwconv</code> (line 31) applies one independent{' '}
+                <MathFormula tex="7\times 7" /> filter per channel in channels-first <code>(B, C, H, W)</code> layout,
+                giving every block a wide receptive field with only <MathFormula tex="49C" /> weights.
+              </p>
+              <p>
+                Next, line 32 permutes to channels-last <code>(B, H, W, C)</code> so <code>LayerNorm</code> normalizes
+                each pixel across its channels and <code>pwconv1</code>/<code>pwconv2</code> execute as fast{' '}
+                <code>nn.Linear</code> GEMMs expanding <MathFormula tex="C \to 4C \to C" /> with just one{' '}
+                <code>GELU</code>. Look closely at lines 13–17 inside <code>GlobalResponseNorm</code>: <code>gx</code>{' '}
+                measures how strongly each channel fires over <code>(H, W)</code>, and dividing by{' '}
+                <code>gx.mean(-1)</code> rewards standout channels while gently damping duplicates. Because{' '}
+                <code>gamma</code> and <code>beta</code> start at zero, at step 0 the block behaves like a clean
+                residual identity <MathFormula tex="x" />, guaranteeing smooth gradient flow from the very first batch.
+              </p>
+            </>
           ),
         },
         {
@@ -679,6 +716,13 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
             'Data augmentation only encourages final-layer invariance statistically; Group-Equivariant CNNs guarantee exact algebraic equivariance at every intermediate layer via shared rotated filter banks.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ padding: '0.6rem 0.85rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong>Group notation decoded:</strong> <MathFormula tex="\mathbb{Z}^2" /> is the 2D integer pixel
+                grid, <MathFormula tex="C_4" /> is the group of 4 discrete 90° rotations, and <MathFormula tex="D_4" />{' '}
+                adds 4 mirror reflections (8 symmetries total). The semidirect product{' '}
+                <MathFormula tex="\mathbb{Z}^2 \rtimes H" /> pairs every translation with every orientation in{' '}
+                <MathFormula tex="H" />.
+              </div>
               <GroupEquivarianceSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -712,11 +756,19 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
           notes: (
             <>
               <p>
-                Think about histopathology slides, aerial satellite tiles, or cryo-EM molecules: there is no canonical
-                &ldquo;up&rdquo; direction! In natural photos (ImageNet), gravity defines &ldquo;up&rdquo; (sky is at the
-                top, wheels at the bottom), so full rotation invariance could actually hurt distinguishing &ldquo;6&rdquo;
-                from &ldquo;9&rdquo;. On overhead imagery or medical scans, however, <MathFormula tex="D_4" /> or{' '}
-                <MathFormula tex="E(2)" /> symmetry is an exact physical law of the domain.
+                Walk left to right across the lifting diagram to build concrete intuition. On the left, we feed either
+                an upright L-shape <MathFormula tex="x(0^\circ)" /> or the same L rotated 90° clockwise{' '}
+                <MathFormula tex="R_{90}(x)" />. Instead of storing separate weights for each angle, the{' '}
+                <strong>lifting convolution</strong> rotates one shared kernel <MathFormula tex="\psi" /> four times
+                and writes the four responses into four orientation channels (<MathFormula tex="0^\circ, 90^\circ, 180^\circ, 270^\circ" />).
+              </p>
+              <p>
+                Rotating the input simply shifts the active peak cyclically from the 0° slot into the 90° slot—so pose
+                is <em>preserved</em> inside every hidden layer (equivariance). Only on the right, when the readout
+                pools across the group axis, do we get exact rotation invariance. Remember the domain caveat: overhead
+                satellite tiles, histopathology slides, and cryo-EM have no canonical &ldquo;up,&rdquo; making{' '}
+                <MathFormula tex="D_4" /> symmetry ideal, whereas ImageNet photos rely on gravity (and digits distinguish
+                6 from 9).
               </p>
             </>
           ),
@@ -761,13 +813,21 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice step 4&apos;s crucial parameter-scaling detail: because lifting expands the channel dimension by{' '}
-                <MathFormula tex="|H|" /> (e.g., 4× for <MathFormula tex="C_4" />, 8× for <MathFormula tex="D_4" />), a{' '}
-                <MathFormula tex="G" />-Conv kernel connecting <MathFormula tex="C_{\text{in}}" /> to{' '}
-                <MathFormula tex="C_{\text{out}}" /> groups has <MathFormula tex="|H| \cdot C_{\text{in}} \cdot C_{\text{out}}" />{' '}
-                filter weights. To compare fairly at fixed parameter count, Cohen &amp; Welling divide channel width by{' '}
-                <MathFormula tex="\sqrt{|H|}" /> (e.g., <MathFormula tex="\div 2" /> for <MathFormula tex="C_4" />), still
-                achieving massive accuracy gains on Rotated-MNIST and CIFAR-10!
+                Let&apos;s walk through the four-step proof slowly so every symbol feels transparent. Step 1 defines the
+                group action <MathFormula tex="[L_g f](x) = f(g^{-1}x)" />: the inverse <MathFormula tex="g^{-1}" /> is
+                there so that moving the image clockwise pulls the pixel value that <em>used to sit</em> counter-clockwise
+                into slot <MathFormula tex="x" />. Step 2 writes Layer 1, the <strong>lifting convolution</strong>,
+                which takes a flat 2D image on <MathFormula tex="\mathbb{Z}^2" /> and outputs a 5D tensor{' '}
+                <code>(B, C_out, |H|, H, W)</code> living on <MathFormula tex="G = \mathbb{Z}^2 \rtimes H" />.
+              </p>
+              <p>
+                In Step 3, deeper layers can no longer use plain 2D filters because inputs now carry orientation slots,
+                so the kernel <MathFormula tex="\Psi" /> spans all of <MathFormula tex="G" /> and evaluates{' '}
+                <MathFormula tex="\Psi(g^{-1}h)" />. Step 4 is the magic payoff: replacing{' '}
+                <MathFormula tex="h' = u^{-1}h" /> re-indexes the sum cleanly, proving exact commutation for any group{' '}
+                <MathFormula tex="G" />. In practice, because lifting multiplies channels by <MathFormula tex="|H|" />,
+                Cohen &amp; Welling divide layer width by <MathFormula tex="\sqrt{|H|}" /> (halving channels for{' '}
+                <MathFormula tex="C_4" />) to keep total parameter counts fair.
               </p>
             </>
           ),
@@ -792,19 +852,25 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="panel-box">
-                <div className="panel-box-title">
-                  The Steerable Kernel Constraint for Arbitrary Representations (ρ_in, ρ_out)
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  The Steerable Kernel Constraint for Arbitrary Representations (ρ<sub>in</sub>, ρ<sub>out</sub>)
                 </div>
                 <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                  Instead of storing <MathFormula tex="|H|" /> discrete copies of a feature map, an{' '}
-                  <strong><MathFormula tex="E(2)" />-steerable CNN</strong> assigns each feature field a group
-                  representation <MathFormula tex="\rho(r)" /> (e.g., scalar spin-0, 2D vector spin-1, or Fourier modes{' '}
-                  <MathFormula tex="e^{im\theta}" />). Equivariance <MathFormula tex="f(r\cdot) * \Psi = \rho_{\text{out}}(r)(f * \Psi)" />{' '}
-                  holds <strong>if and only if</strong> the kernel satisfies the linear intertwiner constraint:
+                  <strong><MathFormula tex="E(2)" />-equivariance</strong> extends symmetry to <em>all</em> continuous
+                  2D translations, rotations (<MathFormula tex="\mathrm{SO}(2)" />), and reflections (<MathFormula tex="\mathrm{O}(2)" />).
+                  Instead of storing <MathFormula tex="|H|" /> discrete rotated copies, a <strong>steerable filter</strong>{' '}
+                  is written in a fixed harmonic basis so rotating the input simply mixes its output channels by a known
+                  matrix representation <MathFormula tex="\rho(r)" /> (e.g., scalar spin-0, 2D vector spin-1, or Fourier
+                  modes <MathFormula tex="e^{im\theta}" />). Exact equivariance holds <strong>if and only if</strong>:
                   <MathFormula
                     display
                     tex="\Psi(r x) = \rho_{\text{out}}(r)\, \Psi(x)\, \rho_{\text{in}}(r)^{-1} \qquad \forall\, r \in \mathrm{O}(2) \text{ or } \mathrm{SO}(2)"
                   />
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    <strong>Irrep (irreducible representation):</strong> the smallest &ldquo;atomic&rdquo; rotation
+                    building block (like frequency-<MathFormula tex="m" /> sine/cosine pairs) that any{' '}
+                    <MathFormula tex="\rho(r)" /> breaks down into.
+                  </span>
                 </div>
               </div>
               <div className="lab-grid-2">
@@ -922,10 +988,20 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how every single Stage 1–5 concept surfaces directly in Staff-level debugging: BatchNorm vs.
-                LayerNorm determines small-batch detection stability; ERF Gaussian decay explains why small-object
-                detectors need FPNs or larger kernels; Nyquist aliasing explains jittery video boxes; and transposed
-                conv divisibility explains periodic decoder checkerboards.
+                This final matrix ties every idea in Chapter 4 directly to real engineering choices. Walk down the
+                four rows from top to bottom: use <strong>ConvNeXt V2</strong> or <strong>InternImage</strong> when you
+                need linear spatial scaling on high-resolution natural photos; pair <strong>Resize+Conv</strong> with
+                co-prime <strong>HDC dilations</strong> and <strong>BlurPool</strong> for pixel-accurate segmentation
+                and diffusion UNets; reach for <strong>E(2)-steerable</strong> or <strong>D₄ G-CNNs</strong> whenever
+                rotations are exact domain symmetries and labels are expensive; and deploy depthwise-separable inverted
+                bottlenecks on strict mobile latency budgets.
+              </p>
+              <p>
+                Keep Fragment 2 handy during incident triage—almost every &ldquo;mysterious&rdquo; vision regression maps
+                straight back to a spatial mechanism we proved: tiny detection batches break BatchNorm (switch to
+                LayerNorm or GroupNorm), jittery 1-pixel tracking signals Nyquist aliasing (insert BlurPool), grid noise
+                exposes indivisible <code>ConvTranspose2d</code> stride, and weak edge accuracy points straight to
+                zero-padding coordinate leaks.
               </p>
             </>
           ),

@@ -47,7 +47,7 @@ function IdealCacheHierarchySvg() {
       </text>
       <rect x="42" y="150" width="352" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="218" y="168" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        L3 / SSD — breaks if moved to different Central Processing Unit (CPU)
+        L3 / SSD — tuned constant fails on other CPUs
       </text>
 
       {/* Right: Cache-Oblivious */}
@@ -57,7 +57,7 @@ function IdealCacheHierarchySvg() {
       </text>
       {[
         { label: 'L1 (32 KiB, 64 B) — recursion hits base fit automatically', y: 82 },
-        { label: 'L2 / L3 (MiB, 64 B) — larger subtree fits here automatically', y: 116 },
+        { label: 'L2 / L3 (MiB, 64 B) — larger tile fits automatically', y: 116 },
         { label: 'Dynamic RAM (DRAM) / SSD — top recursion stays optimal', y: 150 },
       ].map((row) => (
         <g key={row.label}>
@@ -235,9 +235,12 @@ function FunnelSortDiagramSvg() {
       <text x="148" y="132" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
         2. Recursively sort each chunk
       </text>
-      <rect x="40" y="146" width="216" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="148" y="167" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        3. Merge via N^(1/3)-Funnel (O(N^(2/3)) RAM)
+      <rect x="40" y="140" width="216" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="148" y="158" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        3. Merge via N^(1/3)-Funnel
+      </text>
+      <text x="148" y="174" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        aux space: O(N^(2/3)) RAM
       </text>
 
       {/* Right: k-merger internal structure */}
@@ -331,16 +334,16 @@ function VebTreeLayoutSvg() {
         1. Breadth-First Search (BFS) Order: Θ(log₂ N) Cache Misses
       </text>
       <rect x="378" y="76" width="420" height="28" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="588" y="94" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
-        [Level 0] [Level 1] [Level 2 ...] [Level 3 ........] [Level 4 ............]
+      <text x="588" y="94" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        [Lv 0] [Lv 1] [Lv 2 ..] [Lv 3 .......] [Lv 4 ..........]
       </text>
 
       <text x="378" y="126" fontSize="10.8" fontWeight="700" fill="var(--ok)">
         2. Static van Emde Boas (vEB) Order: O(log_B N) Cache Misses
       </text>
       <rect x="378" y="134" width="420" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="588" y="152" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
-        [  Top T₀  ] | [ Bottom B₁ ] | [ Bottom B₂ ] | [ Bottom B₃ ] | [ Bottom B₄ ]
+      <text x="588" y="152" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        [ Top T₀ ] | [ B₁ ] | [ B₂ ] | [ B₃ ] | [ B₄ ]
       </text>
       <text x="588" y="182" textAnchor="middle" fontSize="9.4" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--ok)">
         Subtree of size ≤ B fits in ≤ 2 blocks ⇒ Ω(log₂ B) hops per I/O!
@@ -403,7 +406,24 @@ export const cacheObliviousAndSotaTopic: Topic = {
           takeaway:
             'Analyzed under an ideal offline cache with Tall-Cache M = Ω(B²), cache-oblivious divide-and-conquer algorithms stay within O(1) of optimal I/Os even under hardware Least Recently Used (LRU) eviction.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Plain-English Primer:</strong> A{' '}
+                <strong>cache-oblivious</strong> algorithm never takes cache size <strong>M</strong> or block size{' '}
+                <strong>B</strong> as inputs—no tile-size knobs and no hardware queries. The proof assumes a{' '}
+                <strong>tall cache (M = Ω(B²))</strong>: e.g., if one block holds <strong className="mono">B = 4</strong>{' '}
+                items, cache holds at least <strong className="mono">B² = 16</strong> items (at least 4 whole blocks at
+                once).
+              </div>
               <IdealCacheHierarchySvg />
               <Derivation
                 title="Why Ideal Offline Cache Analysis Transfers to Real LRU Hardware"
@@ -453,11 +473,29 @@ export const cacheObliviousAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Prokop’s 1999 MIT thesis (and FOCS 1999 with Frigo, Leiserson, and Ramachandran) showed that not knowing{' '}
-              <MathFormula tex="(M, B)" /> sacrifices <strong>zero</strong> asymptotic I/O efficiency for scanning,
-              matrix multiply/transpose, FFT, sorting, and static search trees!
-            </p>
+            <>
+              <p>
+                Section 11.1 assumed we know <MathFormula tex="M" /> and <MathFormula tex="B" /> explicitly—which works
+                great for a single disk boundary, but gets messy on real machines that stack L1, L2, L3, TLB pages, and
+                SSD storage all at once. Tune a loop tile specifically for L2 and you often miss L1 or thrash L3, and
+                the magic constant breaks the moment your binary runs on a different CPU.
+              </p>
+              <p>
+                Cache-oblivious algorithms flip the design on its head: write a single recursive algorithm containing
+                <em>zero</em> mentions of <MathFormula tex="M" /> or <MathFormula tex="B" />. Walk through the three
+                steps in the derivation to see why the proof still guarantees real-world speed. First, we analyze the
+                algorithm against an idealized omniscient cache (OPT). Next, Sleator and Tarjan’s theorem guarantees that
+                ordinary hardware LRU eviction with cache <MathFormula tex="M" /> suffers at most twice the misses of
+                OPT with cache <MathFormula tex="M/2" />. Because <MathFormula tex="M" /> and <MathFormula tex="B" />{' '}
+                never appear in code, that exact same optimality applies to <em>every</em> cache tier simultaneously!
+              </p>
+              <p>
+                Notice the tall-cache assumption (<MathFormula tex="M = \Omega(B^2)" />) highlighted below the diagram.
+                With tiny numbers, if a block holds <MathFormula tex="B = 4" /> items, cache holds at least{' '}
+                <MathFormula tex="16" /> items—true on real hardware with huge headroom (a 32 KiB L1 cache holds{' '}
+                <MathFormula tex="512" /> cache lines of 64 B, far exceeding <MathFormula tex="B^2" />).
+              </p>
+            </>
           ),
           references: [
             {
@@ -484,8 +522,83 @@ export const cacheObliviousAndSotaTopic: Topic = {
           takeaway:
             'Recursive 4-quadrant transpose automatically hits base tiles of size b = Θ(√M) fitting inside cache M, cutting misses from Θ(N²) down to optimal O(1 + N²/B).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <ZOrderTransposeSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.5rem 0.7rem',
+                  borderColor: 'var(--ok-border)',
+                  background: 'var(--bg-subtle)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.65rem',
+                }}
+              >
+                <div style={{ flex: '1 1 260px', minWidth: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.2rem' }}>
+                    Concrete 4×4 Z-Order (Morton) Example
+                  </div>
+                  Interleave the 2-bit row <code className="mono">r</code> and column <code className="mono">c</code>{' '}
+                  (<code className="mono">r₁c₁r₀c₀</code>) to get each cell’s flat memory index <code className="mono">0..15</code>.
+                  For example, <code className="mono">(r=1, c=2) = (01, 10)</code> interleaves to{' '}
+                  <code className="mono">0110₂ = 6</code>—so every 2×2 corner stays contiguous (<code className="mono">0–3</code>,{' '}
+                  <code className="mono">4–7</code>, <code className="mono">8–11</code>, <code className="mono">12–15</code>).
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, minmax(36px, 44px))',
+                    gap: '0.25rem',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    textAlign: 'center',
+                  }}
+                  aria-label="4 by 4 matrix filled with Z-order Morton memory indices 0 through 15"
+                >
+                  {[
+                    0, 1, 4, 5,
+                    2, 3, 6, 7,
+                    8, 9, 12, 13,
+                    10, 11, 14, 15,
+                  ].map((z) => {
+                    const quad = Math.floor(z / 4);
+                    const bg =
+                      quad === 0
+                        ? 'var(--ok-soft)'
+                        : quad === 1
+                        ? 'var(--accent-soft)'
+                        : quad === 2
+                        ? 'var(--warn-soft)'
+                        : 'var(--bg-elevated)';
+                    const border =
+                      quad === 0
+                        ? 'var(--ok-border)'
+                        : quad === 1
+                        ? 'var(--accent-border)'
+                        : quad === 2
+                        ? 'var(--warn-border)'
+                        : 'var(--border-strong)';
+                    return (
+                      <div
+                        key={`z-${z}`}
+                        style={{
+                          padding: '0.28rem 0.2rem',
+                          borderRadius: 5,
+                          background: bg,
+                          border: `1px solid ${border}`,
+                          color: 'var(--text)',
+                        }}
+                      >
+                        {z}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
               <Derivation
                 title="Why Recursive Quadrant Transpose Incurs Only O(1 + N²/B) Block Transfers"
                 revealAllByDefault={false}
@@ -538,12 +651,32 @@ export const cacheObliviousAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In real code, you don’t even recurse down to <MathFormula tex="1 \times 1" /> (which would pay function-call
-              overhead): stopping at a small compiler-friendly base like <MathFormula tex="8 \times 8" /> or{' '}
-              <MathFormula tex="16 \times 16" /> (smaller than any L1 cache!) preserves cache-obliviousness for every
-              larger cache tier!
-            </p>
+            <>
+              <p>
+                Matrix transpose is the cleanest showcase of cache-oblivious recursion. A naive nested loop reads row{' '}
+                <MathFormula tex="i" /> nicely along contiguous memory, but writes column <MathFormula tex="i" /> at
+                stride <MathFormula tex="N" />. Whenever <MathFormula tex="N" /> exceeds the number of blocks fitting in
+                cache, each column cache line is evicted before row <MathFormula tex="i + 1" /> comes back to fill its
+                neighboring slot—turning an <MathFormula tex="O(N^2/B)" /> job into <MathFormula tex="\Theta(N^2)" />{' '}
+                thrashing.
+              </p>
+              <p>
+                Splitting the matrix into four quadrants recursively solves this with zero tuning constants. The
+                derivation picks whichever recursion level shrinks tiles down to side{' '}
+                <MathFormula tex="b = \Theta(\sqrt{M})" /> so both source and destination quadrants fit inside cache
+                together. Under tall cache (<MathFormula tex="M = \Omega(B^2)" />), <MathFormula tex="b \ge B" />, so
+                every row inside that base tile transfers whole blocks—summing to optimal{' '}
+                <MathFormula tex="O(1 + N^2/B)" /> misses across L1, L2, L3, and SSD simultaneously.
+              </p>
+              <p>
+                Look at the concrete 4×4 Z-order (Morton) grid below the SVG to see why bit-interleaved storage pairs so
+                naturally with quadrant recursion: cells 0–3, 4–7, 8–11, and 12–15 sit side by side in RAM rather than
+                jumping by stride <MathFormula tex="N" />, eliminating row-stride TLB and cache conflicts. In real code,
+                stopping recursion at a tiny compiler-friendly tile like <MathFormula tex="8 \times 8" /> or{' '}
+                <MathFormula tex="16 \times 16" /> avoids call overhead while staying cache-oblivious for every larger
+                tier.
+              </p>
+            </>
           ),
           references: [
             {
@@ -600,10 +733,9 @@ export const cacheObliviousAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              Note why <MathFormula tex="Z" />-order storage is especially helpful on huge matrices: even for{' '}
-              <MathFormula tex="b \times b" /> tiles, row-major arrays still touch <MathFormula tex="b" /> separate
-              virtual pages if <MathFormula tex="N" /> is huge, risking TLB thrashing—whereas{' '}
-              <MathFormula tex="Z" />-order makes every tile a single contiguous slice!
+              Keep your eye on how recursion shrinks subproblem dimensions relative to both{' '}
+              <MathFormula tex="M" /> and <MathFormula tex="B" />. For any cache boundary, ask what tile side fits
+              inside memory and why each row avoids wasting the rest of its transferred block.
             </p>
           ),
         },
@@ -633,7 +765,24 @@ export const cacheObliviousAndSotaTopic: Topic = {
           takeaway:
             'Under Tall Cache M = Ω(B²), a k-merger fits in O(k²) space and drains k³ sorted items—so recursive N^(1/3)-Funnel Sort matches Aggarwal–Vitter sort(N) without knowing M or B.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.79rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Plain-English k-Funnel Intuition:</strong> Instead of one
+                flat heap touching all <strong className="mono">k</strong> input streams, a <strong>k-funnel</strong> is
+                a tree of small <strong className="mono">√k</strong>-way mergers joined by circular RAM buffers. Example:
+                a <strong>4-funnel</strong> uses 2 leaf 2-mergers feeding 2 buffers into 1 root 2-merger—draining{' '}
+                <strong className="mono">4³ = 64</strong> sorted items with only <strong className="mono">O(4²)</strong>{' '}
+                buffer space!
+              </div>
               <FunnelSortDiagramSvg />
               <Derivation
                 title="Space & I/O Optimality of Recursive k-Funnel Sort"
@@ -682,11 +831,32 @@ export const cacheObliviousAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Prokop’s Funnel Sort also inspired <strong>Lazy Funnelsort</strong> (Brodal &amp; Fagerberg), which removes
-              the strict output-size constraint and reduces constant overhead while keeping the exact same{' '}
-              <MathFormula tex="\sqrt{k}" />-merger hierarchy.
-            </p>
+            <>
+              <p>
+                External merge sort in Section 11.1 matched the sorting lower bound by explicitly setting{' '}
+                <MathFormula tex="k = M/B - 1" />. How can we hit that same optimal bound without knowing{' '}
+                <MathFormula tex="M" /> or <MathFormula tex="B" />? If you try a naive binary merge sort, you lose the
+                wide <MathFormula tex="\log_{M/B}" /> fan-in; if you try a flat <MathFormula tex="N^{1/3}" />-way heap,
+                its stream pointers scatter wildly across cache.
+              </p>
+              <p>
+                Prokop’s <strong>k-funnel</strong> builds a recursive tree of mergers whose fan-in shrinks by square
+                roots: a <MathFormula tex="k" />-merger joins <MathFormula tex="\sqrt{k}" /> leaf{' '}
+                <MathFormula tex="\sqrt{k}" />-mergers through circular buffers of size{' '}
+                <MathFormula tex="2k^{3/2}" /> into one root <MathFormula tex="\sqrt{k}" />-merger. Follow the
+                derivation steps: total buffer space solves to <MathFormula tex="S(k) = O(k^2)" />, yet draining the
+                funnel produces <MathFormula tex="k^3" /> sorted items lazily on demand—filling each empty input buffer
+                in one contiguous burst before the root resumes.
+              </p>
+              <p>
+                For any unknown cache <MathFormula tex="(M, B)" />, look at the recursive sub-funnel of arity{' '}
+                <MathFormula tex="k = \Theta(\sqrt{M})" />: it fits entirely inside <MathFormula tex="M" />, and tall
+                cache (<MathFormula tex="M = \Omega(B^2)" />) guarantees <MathFormula tex="k \cdot B \le M" /> so every
+                single one of its <MathFormula tex="k" /> input streams keeps a full block resident! Splitting{' '}
+                <MathFormula tex="N" /> items into <MathFormula tex="N^{1/3}" /> chunks keeps top-level buffer space at{' '}
+                <MathFormula tex="O(N^{2/3})" /> while matching Aggarwal–Vitter asymptotically.
+              </p>
+            </>
           ),
           references: [
             {
@@ -713,7 +883,25 @@ export const cacheObliviousAndSotaTopic: Topic = {
           takeaway:
             'Storing the top ⌈h/2⌉ subtree contiguously before its 2^⌈h/2⌉ bottom subtrees packs any subtree of size ≤ B into ≤ 2 blocks, yielding optimal O(log_B N) search I/Os without knowing B.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--ok-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.45rem 0.7rem',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--ok)' }}>Concrete Height-4 Tree (N = 15 Nodes, Block B = 3):</strong>{' '}
+                Split height 4 into top subtree <code className="mono">{'{0,1,2}'}</code> and 4 bottom subtrees{' '}
+                <code className="mono">{'{3,7,8}'}</code>, <code className="mono">{'{4,9,10}'}</code>,{' '}
+                <code className="mono">{'{5,11,12}'}</code>, <code className="mono">{'{6,13,14}'}</code>. Tracing path{' '}
+                <strong className="mono">0 → 2 → 6 → 14</strong> touches <strong>3 blocks</strong> in BFS order{' '}
+                (<code className="mono">[0,1,2] [3,4,5] [6,7,8] [9,10,11] [12,13,14]</code>), but only{' '}
+                <strong>2 blocks</strong> in vEB order (<code className="mono">[0,1,2] [3,7,8] [4,9,10] [5,11,12] [6,13,14]</code>)!
+              </div>
               <VebTreeLayoutSvg />
               <CodeWalkthrough
                 title="Recursive Static van Emde Boas (vEB) Layout Builder"
@@ -777,12 +965,32 @@ export const cacheObliviousAndSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Do not confuse the <em>static van Emde Boas tree memory layout</em> (for arbitrary comparison keys in{' '}
-              <MathFormula tex="O(\log_B N)" /> I/Os) with the <em>van Emde Boas integer priority queue</em> (for{' '}
-              <MathFormula tex="O(\log \log U)" /> integer RAM operations)—they share only the recursive{' '}
-              <MathFormula tex="\sqrt{\cdot}" /> halving idea!
-            </p>
+            <>
+              <p>
+                A classic B-tree achieves optimal <MathFormula tex="O(\log_B N)" /> searches by packing{' '}
+                <MathFormula tex="B" /> keys into every node—which requires hardcoding <MathFormula tex="B" />. By
+                contrast, storing a binary search tree in standard Breadth-First Search (BFS) heap order keeps the upper
+                levels together, but doubles parent-to-child strides at every deeper level until almost every single
+                comparison causes a cache miss (<MathFormula tex="\Theta(\log_2 N)" /> I/Os).
+              </p>
+              <p>
+                Look at the concrete 15-node, height-4 example and walk through the C <code>build_veb</code> function
+                line by line. At height <MathFormula tex="h" />, lines 7–8 cut the tree horizontally into a top subtree
+                of height <MathFormula tex="h_{\text{top}} = \lfloor h/2 \rfloor" /> and{' '}
+                <MathFormula tex="2^{h_{\text{top}}}" /> bottom subtrees of height{' '}
+                <MathFormula tex="h_{\text{bot}} = h - h_{\text{top}}" />. Line 10 recursively packs the entire top
+                triangle contiguously before lines 12–16 pack each bottom triangle in turn—keeping nodes{' '}
+                <code>6</code> and <code>14</code> inside the very same block!
+              </p>
+              <p>
+                For any unknown <MathFormula tex="B" />, focus conceptually on the recursion level where subtrees fit
+                within <MathFormula tex="B" /> nodes (so subtree height is at least{' '}
+                <MathFormula tex="\frac{1}{2}\log_2 B" />). Each contiguous subtree touches at most 2 blocks, giving{' '}
+                <MathFormula tex="O(\log_2 N / \log_2 B) = O(\log_B N)" /> transfers. Note: this <em>memory layout</em>{' '}
+                is distinct from the integer van Emde Boas priority queue; to handle dynamic inserts too, Bender,
+                Demaine, and Farach-Colton place leaves inside a gapped Packed Memory Array (PMA).
+              </p>
+            </>
           ),
           references: [
             {
@@ -839,9 +1047,9 @@ export const cacheObliviousAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              In practice on small trees fitting inside L1/L2 (<MathFormula tex="N \le 10^5" />), branchless BFS
-              Eytzinger arrays with <code>prefetch</code> instructions can beat <code>vEB</code> index arithmetic,
-              whereas <code>vEB</code> wins once trees span multiple cache/TLB/page tiers!
+              Compare how memory addresses jump as you step from parent to child along a root-to-leaf path. Ask how
+              many consecutive binary decisions stay inside a single contiguous chunk of size{' '}
+              <MathFormula tex="B" /> before a lookup must fetch another block.
             </p>
           ),
         },
@@ -945,15 +1153,26 @@ export const cacheObliviousAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how lakehouse formats (Apache Iceberg / Delta Lake) borrow <strong>Z-order (Morton) clustering</strong>{' '}
-                directly from cache-oblivious matrix layouts: co-locating multi-dimensional filter columns inside the
-                same Parquet row-group blocks minimizes object-store range-read I/Os!
+                Look at the log-scale chart comparing search cost on <MathFormula tex="N = 10^9" /> keys with{' '}
+                <MathFormula tex="B = 256" /> keys per page. Both the cache-aware B+Tree (4 I/Os) and the
+                cache-oblivious static vEB tree (~10 I/Os) scale logarithmically in base <MathFormula tex="B" />,
+                dramatically outperforming BFS binary trees (~25 I/Os) and completely avoiding the catastrophic{' '}
+                <MathFormula tex="\Theta(N)" /> collapse of linked-list pointer chasing.
+              </p>
+              <p>
+                That constant-factor gap (~2–4×) explains how real systems divide the territory. When an engine owns a
+                dominant, known storage boundary—like PostgreSQL, InnoDB, RocksDB, or DuckDB sitting over NVMe SSDs—it
+                chooses explicit <MathFormula tex="(M, B)" /> tuning: B+Trees, LSM trees with Sorted String Tables
+                (SSTables), <code>O_DIRECT</code>, and SIMD-friendly flat buffers. When a single library must run fast
+                across changing L1/L2/L3 CPU caches, GPUs, or lakehouse object stores (Parquet / Delta Lake Z-ordering,
+                FFTW, BLAS), cache-oblivious recursion and Morton curves shine.
               </p>
               <Callout kind="research" title="B^ε-Trees & Fractal Trees: Bridging B-Trees and LSM">
                 Brodal &amp; Fagerberg’s write-optimized B^ε-tree allocates an internal buffer of size{' '}
-                <MathFormula tex="B - B^\varepsilon" /> per node, achieving <MathFormula tex="O(\frac{1}{B^{1-\varepsilon}}\log_B N)" />{' '}
-                amortized write I/Os—explaining the continuum between read-optimized B+Trees (<MathFormula tex="\varepsilon = 1" />)
-                and write-optimized LSM trees (<MathFormula tex="\varepsilon \to 0" />).
+                <MathFormula tex="B - B^\varepsilon" /> per node, achieving{' '}
+                <MathFormula tex="O(\frac{1}{B^{1-\varepsilon}}\log_B N)" /> amortized write I/Os—explaining the
+                continuum between read-optimized B+Trees (<MathFormula tex="\varepsilon = 1" />) and write-optimized
+                LSM trees (<MathFormula tex="\varepsilon \to 0" />).
               </Callout>
             </>
           ),
@@ -984,10 +1203,12 @@ export const cacheObliviousAndSotaTopic: Topic = {
           visual: <ExternalMemoryIoLab />,
           notes: (
             <p>
-              Start every preset at <strong>Step 0 (Predict)</strong> and commit a prediction before advancing to{' '}
-              <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. Switch between{' '}
-              <strong>Mode A ((M, B) Sorting &amp; I/O)</strong> and{' '}
-              <strong>Mode B (Cache-Oblivious &amp; vEB)</strong> to explore every Chapter 11 mechanism.
+              1. Pick a preset in <strong>Mode A ((M, B) Sorting &amp; I/O)</strong> and stay on{' '}
+              <strong>Step 0 (Predict)</strong> to lock in an answer before revealing costs. 2. Advance to{' '}
+              <strong>Step 1 (Observe Trace)</strong> to inspect the exact I/O bars or snowplow trace, then read{' '}
+              <strong>Step 2 (Explain)</strong> to verify the formula. 3. Switch to{' '}
+              <strong>Mode B (Cache-Oblivious &amp; vEB)</strong> and test transpose, funnel tall-cache, and the 15-node
+              vEB tree layout.
             </p>
           ),
         },
@@ -1031,9 +1252,9 @@ export const cacheObliviousAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              Great engineers know both sides: tune explicitly for <MathFormula tex="(M, B)" /> when a single dominant
-              storage tier is fixed, and reach for cache-oblivious recursion or <MathFormula tex="Z" />-order when one
-              binary must perform well across unknown multi-level caches!
+              Remember that the question states both algorithms already tie on big-<MathFormula tex="\Theta" /> I/O
+              count. Focus on the practical engineering constants—buffer copies, memory alignment, vectorization, and
+              async storage queues—when deciding which design wins on dedicated NVMe hardware.
             </p>
           ),
         },

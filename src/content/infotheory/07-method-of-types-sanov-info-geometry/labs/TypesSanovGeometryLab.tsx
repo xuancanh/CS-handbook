@@ -56,7 +56,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Inspect all n + 1 binary types T(k/n) for Q = Bernoulli(0.25). Even though 2ⁿ = 1,048,576 sequences exist, there are only n + 1 = 21 distinct empirical types!',
       'Group sequences by type: every xⁿ ∈ T(P) has exact probability Qⁿ(xⁿ) = 2^(−n[H(P) + D(P‖Q)]), while |T(P)| ≈ 2^(nH(P))—so H(P) cancels in Qⁿ(T(P)) ≈ 2^(−n D(P‖Q))!',
       'Sanov’s Theorem picks the closest distribution P* ∈ E = {p̂ ≥ 0.50} to Q in KL divergence (the I-Projection P* = (0.50, 0.50)): D(P*‖Q) = 0.5·log₂(0.5/0.25) + 0.5·log₂(0.5/0.75) = 0.2075 bits/draw.',
-      'Across n = 20 draws, the boundary type P* decays at 2^(−20 × 0.2075) ≈ 0.0563 (exact tail sum = 0.0139 vs polynomial upper bound (21)·0.0563); doubling n squares the exponential suppression!',
+      'Across n = 20 draws, the boundary type P* decays at 2^(−20 × 0.2075) ≈ 0.0563 (exact tail sum = 0.0139 vs. loose finite-n upper bound 21 × 0.0563 = 1.18; by n = 40 the bound drops to 0.130 vs. exact 0.00057). Doubling n squares the exponential suppression!',
     ],
     verdictDetail:
       'Sanov’s exponent D(P*‖Q) = 0.2075 bits/draw governs rare-event tail probability up to polynomial factor (n+1)^|X|, with I-projection P* = (0.50, 0.50) dominating the tail.',
@@ -70,19 +70,19 @@ const PRESETS: Record<PresetId, LabPreset> = {
     questionStem:
       'You test H₀: P₀ = Bern(0.20) vs. H₁: P₁ = Bern(0.70). If you fix Type-I false-alarm α ≤ 0.01 (Neyman–Pearson) vs. minimizing balanced Bayesian error (Chernoff), which exponent is larger?',
     options: [
-      { id: 'stein-bigger', label: 'Chernoff–Stein D(P₀‖P₁) ≈ 0.779 bits/sample beats symmetric C(P₀, P₁) ≈ 0.204 bits/sample' },
+      { id: 'stein-bigger', label: 'Chernoff–Stein D(P₀‖P₁) ≈ 0.771 bits/sample beats symmetric C(P₀, P₁) ≈ 0.211 bits/sample' },
       { id: 'chernoff-bigger', label: 'Symmetric Chernoff C(P₀, P₁) is always strictly larger than both D(P₀‖P₁) and D(P₁‖P₀)' },
       { id: 'equal', label: 'Both exponents are identical because KL divergence is symmetric between P₀ and P₁' },
     ],
     truth: 'stein-bigger',
     stepSummaries: [
-      'Compare H₀: Bern(0.20) vs. H₁: Bern(0.70). Notice KL asymmetry: D(P₀‖P₁) = 0.7785 bits/sample while D(P₁‖P₀) = 0.8705 bits/sample.',
-      'Under Chernoff–Stein (αₙ ≤ ε fixed), the acceptance region hugs P₀’s typical set—so Type-II error βₙ decays at the full endpoint KL D(P₀‖P₁) = 0.7785 bits/sample!',
-      'Under Bayesian symmetric error, the optimal likelihood threshold places the boundary at tilted midpoint P_λ* (λ* ≈ 0.483, p* ≈ 0.435) where D(P_λ*‖P₀) = D(P_λ*‖P₁) = C(P₀, P₁) = 0.2036 bits/sample.',
-      'Sample-sizing takeaway: achieving β ≤ 10⁻⁶ at fixed α = 0.01 needs only n ≈ ⌈20 / 0.7785⌉ ≈ 26 samples (Stein), whereas forcing BOTH α and β ≤ 10⁻⁶ simultaneously needs n ≈ ⌈20 / 0.2036⌉ ≈ 99 samples (Chernoff)!',
+      'Compare H₀: Bern(0.20) vs. H₁: Bern(0.70). Notice KL asymmetry: D(P₀‖P₁) = 0.7706 bits/sample while D(P₁‖P₀) = 0.8406 bits/sample.',
+      'Under Chernoff–Stein (αₙ ≤ ε fixed), the acceptance region hugs P₀’s typical set—so Type-II error βₙ decays at the full endpoint KL D(P₀‖P₁) = 0.7706 bits/sample!',
+      'Under Bayesian symmetric error, the optimal likelihood threshold places the boundary at tilted midpoint P_λ* (λ* ≈ 0.489, p* ≈ 0.439) where D(P_λ*‖P₀) = D(P_λ*‖P₁) = C(P₀, P₁) = 0.2109 bits/sample.',
+      'Sample-sizing takeaway: achieving β ≤ 10⁻⁶ at fixed α = 0.01 needs only n ≈ ⌈19.93 / 0.7706⌉ = 26 samples (Stein), whereas forcing BOTH α and β ≤ 10⁻⁶ simultaneously needs n ≈ ⌈19.93 / 0.2109⌉ = 95 samples (Chernoff)!',
     ],
     verdictDetail:
-      'Symmetric Chernoff C(P₀, P₁) = 0.204 bits/sample sits at the midpoint between P₀ and P₁, so it is always ≤ min(D(P₀‖P₁), D(P₁‖P₀)) (0.779 bits/sample).',
+      'Symmetric Chernoff C(P₀, P₁) = 0.211 bits/sample sits at the midpoint between P₀ and P₁, so it is always ≤ min(D(P₀‖P₁), D(P₁‖P₀)) (0.771 bits/sample).',
     isOkVerdict: true,
   },
   'fisher-natural-grad': {
@@ -221,7 +221,8 @@ export function TypesSanovGeometryLab() {
   const fisherCenter = 1 / (0.5 * 0.5); // 4.0
   const euclidKlAtP = 0.5 * fisherVal * 0.04 * 0.04;
   const euclidKlAtCenter = 0.5 * fisherCenter * 0.04 * 0.04;
-  const natStep = 0.04 * (fisherCenter / fisherVal);
+  const natStep = 0.04 * Math.sqrt(fisherCenter / fisherVal);
+  const effNatKl = 0.5 * fisherVal * natStep * natStep;
 
   const svgW = 820;
   const svgH = 248;
@@ -402,7 +403,7 @@ export function TypesSanovGeometryLab() {
               style={{ flex: '1 1 200px', accentColor: 'var(--accent)' }}
             />
             <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }}>
-              F(p) = {fisherVal.toFixed(2)} ({(fisherVal / fisherCenter).toFixed(2)}× center) · NatGrad step ={' '}
+              F(p) = {fisherVal.toFixed(2)} ({(fisherVal / fisherCenter).toFixed(2)}× center) · Trust-region dp_nat ={' '}
               {natStep.toFixed(4)}
             </span>
           </div>
@@ -520,17 +521,20 @@ export function TypesSanovGeometryLab() {
                 <text x="670" y="112" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">P₁</text>
                 <text x="670" y="136" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">p=0.70</text>
 
-                {showGeom && (
-                  <>
-                    <circle cx="394" cy="108" r="12" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
-                    <text x="394" y="88" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-                      Chernoff Midpoint P_λ* (p*={chernoff.pStar.toFixed(3)})
-                    </text>
-                    <text x="394" y="136" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
-                      D(P_λ*‖P₀) = D(P_λ*‖P₁) = {chernoff.c.toFixed(3)} b
-                    </text>
-                  </>
-                )}
+                {showGeom && (() => {
+                  const midX = 150 + ((chernoff.pStar - 0.2) / 0.5) * (670 - 150);
+                  return (
+                    <>
+                      <circle cx={midX} cy="108" r="12" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
+                      <text x={midX} y="88" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+                        Chernoff Midpoint P_λ* (p*={chernoff.pStar.toFixed(3)})
+                      </text>
+                      <text x={midX} y="136" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
+                        D(P_λ*‖P₀) = D(P_λ*‖P₁) = {chernoff.c.toFixed(3)} b
+                      </text>
+                    </>
+                  );
+                })()}
 
                 {showRates && (
                   <>
@@ -600,17 +604,17 @@ export function TypesSanovGeometryLab() {
                 {/* Right box: Natural Gradient */}
                 <rect x="420" y="54" width="376" height="174" rx="8" fill="var(--bg-subtle)" stroke="var(--ok)" strokeWidth="1.5" />
                 <text x="436" y="76" fontSize="9.5" fontWeight="700" fill="var(--ok)">
-                  B. Amari Natural Gradient (F(p)⁻¹ preconditioned)
+                  B. KL-Normalized Natural Gradient (F(p)⁻¹ trust region)
                 </text>
                 <text x="436" y="96" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
-                  Scaled step dp_nat = {natStep.toFixed(4)} at p = {fisherP.toFixed(2)}
+                  dp_nat = 0.04·√(F(0.5)/F(p)) = {natStep.toFixed(4)} at p = {fisherP.toFixed(2)}
                 </text>
                 <text x="436" y="118" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
-                  Effective ΔKL = ½ F(p)(dp_nat)² = {(0.5 * fisherVal * natStep * natStep).toFixed(4)} nats
+                  Effective ΔKL = ½ F(p)(dp_nat)² = {effNatKl.toFixed(4)} nats
                 </text>
-                <rect x="436" y="132" width="120" height="16" rx="4" fill="var(--ok)" opacity="0.85" />
+                <rect x="436" y="132" width={Math.min(330, effNatKl * 11000)} height="16" rx="4" fill="var(--ok)" opacity="0.85" />
                 <text x="436" y="170" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  Reparameterization-invariant geodesic step!
+                  Exact match to center ΔKL = {euclidKlAtCenter.toFixed(4)} nats!
                 </text>
                 <text x="436" y="190" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   Powers K-FAC, TRPO, PPO-KL &amp; Fisher-Rao trust regions
@@ -650,14 +654,14 @@ export function TypesSanovGeometryLab() {
                 <text x="496" y="74" fontSize="9" fontWeight="700" fill="var(--danger)">
                   B. Disjoint Spikes δ₀ vs. δ_Δ (Δ = 3.0)
                 </text>
-                <line x1="536" y1="196" x2="536" y2="108" stroke="var(--accent)" strokeWidth="3.5" />
-                <line x1="706" y1="196" x2="706" y2="108" stroke="var(--purple)" strokeWidth="3.5" />
-                <text x="536" y="212" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--accent)">δ₀</text>
-                <text x="706" y="212" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--purple)">δ_Δ</text>
-                <text x="638" y="130" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+                <line x1="548" y1="196" x2="548" y2="108" stroke="var(--accent)" strokeWidth="3.5" />
+                <line x1="728" y1="196" x2="728" y2="108" stroke="var(--purple)" strokeWidth="3.5" />
+                <text x="548" y="212" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--accent)">δ₀</text>
+                <text x="728" y="212" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--purple)">δ_Δ</text>
+                <text x="638" y="132" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
                   KL = +∞ | JSD = 1.0 bit
                 </text>
-                <text x="638" y="152" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--ok)">
+                <text x="638" y="156" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
                   Wasserstein W₁ = |Δ| = 3.0
                 </text>
               </g>

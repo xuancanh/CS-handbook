@@ -105,7 +105,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'akra-bazzi-split',
     shortLabel: '4. Unequal Split (Akra–Bazzi)',
     title: 'Asymmetric Split (Master Fails!): T(n) = T(n/3) + T(2n/3) + n',
-    recurrenceSpec: 'Unequal subproblems b₁ = 3, b₂ = 3/2  ⇒  (1/3)^p + (2/3)^p = 1',
+    recurrenceSpec: 'Unequal fractions b₁ = 1/3, b₂ = 2/3  ⇒  (1/3)^p + (2/3)^p = 1',
     questionStem:
       'Master Theorem requires equal-size subproblems, so it cannot handle T(n) = T(n/3) + T(2n/3) + n. What does Akra–Bazzi give?',
     options: [
@@ -117,10 +117,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
     correctOptionId: 'nlogn',
     isAnomalyPreset: true,
     stepSummaries: [
-      'Inspect the asymmetric split T(n) = T(n/3) + T(2n/3) + n. The left path hits base size 1 at depth log₃ n, while the right path reaches depth log_(3/2) n. Predict T(n).',
+      'Inspect the asymmetric split T(n) = T(n/3) + T(2n/3) + n. The left path shrinks by 1/3 each step (depth log₃ n); the right shrinks by 2/3 = 1/1.5 (depth log₁.₅ n). Predict T(n).',
       'Trace full levels before the shortest path terminates: Level 0 = n; Level 1 = n/3 + 2n/3 = n; Level 2 = (1/9 + 2/9 + 2/9 + 4/9)n = n. Every intact level sums to n!',
-      'Apply Akra–Bazzi: solve (1/3)^p + (2/3)^p = 1 ⇒ p = 1. Evaluate n^p (1 + ∫₁ⁿ f(u) / u^(p+1) du) = n (1 + ∫₁ⁿ u / u² du) = n (1 + ln n).',
-      'Akra–Bazzi Verdict: T(n) = Θ(n log n)! Between shortest depth log₃ n and longest depth log_(3/2) n, both bounds are Θ(log n) levels of cost n.',
+      'Apply Akra–Bazzi (where bᵢ is the shrink fraction in (0, 1)): solve (1/3)^p + (2/3)^p = 1 ⇒ p = 1. Evaluate n^p (1 + ∫₁ⁿ f(u) / u^(p+1) du) = n (1 + ∫₁ⁿ 1/u du) = n (1 + ln n).',
+      'Akra–Bazzi Verdict: T(n) = Θ(n log n)! Between shortest depth log₃ n and longest depth log₁.₅ n, both bounds are Θ(log n) levels of cost n.',
     ],
     verdictDetail: 'Akra–Bazzi: (1/3)¹ + (2/3)¹ = 1 ⇒ p = 1 ⇒ T(n) = Θ(n(1 + ∫₁ⁿ u⁻¹ du)) = Θ(n log n).',
   },
@@ -285,7 +285,7 @@ function buildTreeLayout(presetId: PresetId): {
   return {
     nodes,
     edges,
-    levelSums: ['n', '(1/3 + 2/3)n = n', '(1/9 + 4/9 + 4/9)n = n'],
+    levelSums: ['n', '(1/3 + 2/3)n = n', '(1/9 + 2/9 + 2/9 + 4/9)n = n'],
     levelLabels: ['Lvl 0', 'Lvl 1', 'Lvl 2'],
     leavesLabel: 'Depths: log₃ n (left) .. log₁.₅ n (right)',
     watershedLabel: '(1/3)^p + (2/3)^p = 1  ⇒  p = 1',
@@ -422,6 +422,11 @@ export function RecurrenceTreeMasterLab() {
             <span className="mono" style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>
               {preset.recurrenceSpec}
             </span>
+            <div style={{ marginTop: '0.2rem', fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+              Key: <strong>a</strong> = child calls per node · <strong>b</strong> = divisor in n/b (Akra–Bazzi{' '}
+              <strong>bᵢ</strong> = shrink fraction in (0, 1)) · <strong>f(n)</strong> = work at root ·{' '}
+              <strong>n^(log_b a)</strong> = leaf-count watershed
+            </div>
             <div style={{ marginTop: '0.25rem', color: 'var(--text)' }}>{preset.questionStem}</div>
           </div>
 
@@ -512,7 +517,7 @@ export function RecurrenceTreeMasterLab() {
               const isRoot = node.level === 0;
               const highlightRoot = showVerdict && presetId === 'root-case3' && isRoot;
               const highlightLeaves = showVerdict && presetId === 'karatsuba-case1' && node.level === 2;
-              const nodeW = node.label.length >= 4 ? 42 : 38;
+              const nodeW = node.label.length >= 4 ? 50 : 36;
               return (
                 <g key={node.id} className="rtm-anim-target">
                   <rect

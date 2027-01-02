@@ -10,6 +10,65 @@ import {
 } from '@/primitives';
 import { HnswAndApproxLab } from './labs/HnswAndApproxLab';
 
+function ApproxRatioSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 212"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Number-line visualization of approximation ratios showing minimization bounds at 1.5x and 2x OPT and maximization bounds at (1 minus epsilon) times OPT"
+    >
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="196"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Approximation Ratio (ρ): Measuring Worst-Case Distance From the Unknown Optimum (OPT)
+      </text>
+
+      {/* Top: Minimization */}
+      <rect x="26" y="46" width="788" height="68" rx="8" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="42" y="64" fontSize="9.8" fontWeight="700" fill="var(--accent)">
+        Minimization (Lower is Better):  ALG ≤ ρ · OPT
+      </text>
+      <line x1="70" y1="98" x2="770" y2="98" stroke="var(--border-strong)" strokeWidth="2" />
+      <circle cx="150" cy="98" r="7" fill="var(--ok)" />
+      <text x="150" y="84" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        1.0 · OPT (Best)
+      </text>
+      <circle cx="435" cy="98" r="7" fill="var(--accent)" />
+      <text x="435" y="84" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        1.5 · OPT (Christofides)
+      </text>
+      <circle cx="695" cy="98" r="7" fill="var(--warn)" />
+      <text x="695" y="84" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        2.0 · OPT (Vertex Cover)
+      </text>
+
+      {/* Bottom: Maximization */}
+      <rect x="26" y="124" width="788" height="68" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="42" y="142" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+        Maximization (Higher is Better):  ALG ≥ (1 − ε) · OPT
+      </text>
+      <line x1="70" y1="176" x2="770" y2="176" stroke="var(--border-strong)" strokeWidth="2" />
+      <circle cx="475" cy="176" r="7" fill="var(--accent)" />
+      <text x="475" y="162" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        (1 − ε) · OPT (Knapsack FPTAS)
+      </text>
+      <circle cx="695" cy="176" r="7" fill="var(--ok)" />
+      <text x="695" y="162" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        1.0 · OPT (Best)
+      </text>
+    </svg>
+  );
+}
+
 function ChristofidesPipelineSvg() {
   return (
     <svg
@@ -207,6 +266,96 @@ function KnapsackFptasSvg() {
       </text>
       <text x="687" y="145" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--ok)">
         Profit ≥ OPT − n·K ≥ (1−ε)OPT
+      </text>
+    </svg>
+  );
+}
+
+function VectorSimilaritySvg() {
+  return (
+    <svg
+      viewBox="0 0 840 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="2D unit circle comparing Euclidean distance and cosine similarity alongside a plain-English illustration of the high-dimensional curse of dimensionality hollow shell"
+    >
+      <rect
+        x="10"
+        y="8"
+        width="820"
+        height="182"
+        rx="10"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="26" y="31" fontSize="12" fontWeight="700" fill="var(--text)">
+        Plain-English Geometry: Vector Similarity (2D Example) &amp; Why High Dimensions Break Boxes
+      </text>
+
+      {/* Left: 2D Cosine vs L2 */}
+      <rect x="24" y="46" width="388" height="130" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.4" />
+      <text x="218" y="65" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        A. Measuring Closeness (2D Unit Vectors)
+      </text>
+      {/* Axes */}
+      <line x1="70" y1="156" x2="176" y2="156" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <line x1="70" y1="156" x2="70" y2="76" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <line x1="70" y1="156" x2="158" y2="156" stroke="var(--ok)" strokeWidth="2.3" />
+      <line x1="70" y1="156" x2="140" y2="103" stroke="var(--accent)" strokeWidth="2.3" />
+      <line x1="70" y1="156" x2="70" y2="86" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 2" />
+      <circle cx="158" cy="156" r="4" fill="var(--ok)" />
+      <circle cx="140" cy="103" r="4" fill="var(--accent)" />
+      <circle cx="70" cy="86" r="4" fill="var(--danger)" />
+      <text x="150" y="169" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">a(1,0)</text>
+      <text x="136" y="96" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">b(0.8,0.6)</text>
+      <text x="76" y="84" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">c(0,1)</text>
+
+      <rect x="210" y="76" width="186" height="86" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="222" y="96" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        cos(a,b) = 0.80 (close!)
+      </text>
+      <text x="222" y="114" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text)">
+        L2 ‖a−b‖ = 0.63
+      </text>
+      <text x="222" y="136" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        cos(a,c) = 0.00 (far)
+      </text>
+      <text x="222" y="152" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        L2 ‖a−c‖ = 1.41
+      </text>
+
+      {/* Right: Curse of dimensionality */}
+      <rect x="428" y="46" width="388" height="130" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.4" />
+      <text x="622" y="65" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--warn)">
+        B. Curse of Dimensionality in Plain English
+      </text>
+      <rect x="444" y="76" width="166" height="86" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="527" y="96" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Low Dim (d = 2 or 3)
+      </text>
+      <text x="527" y="116" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Neighbors are clearly
+      </text>
+      <text x="527" y="132" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        closer than strangers;
+      </text>
+      <text x="527" y="148" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--ok)">
+        grid boxes prune fast
+      </text>
+
+      <rect x="626" y="76" width="174" height="86" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="713" y="96" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        High Dim (d = 1000+)
+      </text>
+      <text x="713" y="116" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Random points sit at
+      </text>
+      <text x="713" y="132" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        nearly the same radius;
+      </text>
+      <text x="713" y="148" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--danger)">
+        boxes prune almost 0%
       </text>
     </svg>
   );
@@ -537,6 +686,81 @@ export const approximationAndVectorAnnTopic: Topic = {
       ],
       slides: [
         {
+          id: 'approximation-ratio-primer',
+          title: 'Approximation Ratios (ρ): Provable Quality Without Computing OPT',
+          subtitle:
+            'Plain-English meaning of worst-case guarantees before deriving Vertex Cover, Christofides, and Knapsack FPTAS',
+          tag: 'Primer · Zero-Jargon On-Ramp',
+          fragments: 2,
+          takeaway:
+            'An approximation algorithm runs in fast polynomial time and carries an ironclad worst-case promise comparing its answer to the unknown optimal answer OPT.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <ApproxRatioSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. How to Read an Approximation Ratio (ρ)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      Let <MathFormula tex="\mathrm{OPT}" /> be the true (unknown) best cost or profit. For{' '}
+                      <strong>minimization</strong>, a <MathFormula tex="\rho" />-approximation guarantees{' '}
+                      <MathFormula tex="\mathrm{ALG} \le \rho \cdot \mathrm{OPT}" /> (so{' '}
+                      <MathFormula tex="\rho = 2" /> means &ldquo;never worse than double optimal cost&rdquo;). For{' '}
+                      <strong>maximization</strong>, a <MathFormula tex="(1 - \varepsilon)" />-scheme guarantees at
+                      least <MathFormula tex="(1 - \varepsilon)\,\mathrm{OPT}" /> (e.g.,{' '}
+                      <MathFormula tex="\varepsilon = 0.1 \Rightarrow \ge 90\%" /> of best profit!).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. How Can We Bound OPT Without Computing It?
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>Vertex Cover (2-approx):</strong> Disjoint matching edges force <MathFormula tex="\mathrm{OPT} \ge |M|" />.
+                      </li>
+                      <li>
+                        <strong>Metric TSP (1.5-approx):</strong> A Minimum Spanning Tree costs <MathFormula tex="\le \mathrm{OPT}" /> and odd-vertex matching costs <MathFormula tex="\le 0.5\,\mathrm{OPT}" />.
+                      </li>
+                      <li>
+                        <strong>0/1 Knapsack (FPTAS):</strong> Rounding profits down loses at most <MathFormula tex="\varepsilon\,\mathrm{OPT}" /> while shrinking the DP table.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Topic 12.1 delivered sobering news: if <MathFormula tex="\mathrm{P} \neq \mathrm{NP}" />, we should not
+                expect fast exact solvers for NP-Hard problems like Vertex Cover, TSP, or 0/1 Knapsack. Fortunately, in
+                real engineering, &ldquo;provably close to optimal in milliseconds&rdquo; almost always beats
+                &ldquo;exact after the heat death of the universe.&rdquo;
+              </p>
+              <p>
+                The number line above shows how approximation guarantees are written. When minimizing cost (like tour
+                length or cover size), smaller is better, so a <MathFormula tex="\rho" />-approximation promises our
+                answer sits at or below <MathFormula tex="\rho \cdot \mathrm{OPT}" />. When maximizing profit (like
+                Knapsack value), bigger is better, so a <MathFormula tex="(1 - \varepsilon)" />-scheme lets you pick
+                any tiny error budget <MathFormula tex="\varepsilon" /> and keep at least{' '}
+                <MathFormula tex="(1 - \varepsilon)" /> of the best possible profit.
+              </p>
+              <p>
+                You might wonder: how can we prove <MathFormula tex="\mathrm{ALG} \le 2\,\mathrm{OPT}" /> if we never
+                compute <MathFormula tex="\mathrm{OPT}" />? Every proof uses a fast, easy-to-compute stand-in bound
+                (a matching, a spanning tree, or a rounding error cap) that sandwiches <MathFormula tex="\mathrm{OPT}" />{' '}
+                automatically. Let us apply the first trick—a matching—to Vertex Cover.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'vertex-cover-2-approx',
           title: '2-Approximation for Vertex Cover via Maximal Matching',
           subtitle:
@@ -573,6 +797,22 @@ export const approximationAndVectorAnnTopic: Topic = {
                   },
                 ]}
               />
+              <div
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  borderRadius: 8,
+                  background: 'var(--ok-soft)',
+                  border: '1px solid var(--ok-border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--ok)' }}>Tiny Path Trace (1 — 2 — 3 — 4):</strong> Pick edge{' '}
+                <MathFormula tex="(1,2)" /> → add both 1, 2. Edge <MathFormula tex="(2,3)" /> is now covered, so skip
+                it. Pick edge <MathFormula tex="(3,4)" /> → add both 3, 4. Result: <MathFormula tex="|M| = 2" />{' '}
+                disjoint edges (<MathFormula tex="\Rightarrow \mathrm{OPT} \ge 2" />) and{' '}
+                <MathFormula tex="|C| = 4 = 2\,\mathrm{OPT}" /> (true OPT is <MathFormula tex="\{2, 3\}" />!).
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
@@ -603,11 +843,32 @@ export const approximationAndVectorAnnTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="research" title="Unique Games Conjecture & 2 − ε Hardness">
-              Under the Unique Games Conjecture (Khot &amp; Regev 2008), Vertex Cover cannot be approximated better than{' '}
-              <MathFormula tex="2 - \varepsilon" /> in polynomial time—meaning this 8-line matching algorithm may be
-              essentially optimal!
-            </Callout>
+            <>
+              <p>
+                Walk through the 8-line Python function above with our tiny 4-vertex path{' '}
+                <code>1 — 2 — 3 — 4</code>. The algorithm inspects edge <code>(1, 2)</code>, sees neither vertex is in{' '}
+                <code>cover</code>, and adds <em>both</em> 1 and 2. That automatically covers edge <code>(2, 3)</code>,
+                so we skip it, then pick <code>(3, 4)</code> and add both 3 and 4. Adding both endpoints looks wildly
+                wasteful—we picked all 4 vertices when the true optimum <code>{`{2, 3}`}</code> only needed 2!
+              </p>
+              <p>
+                Yet that seemingly wasteful choice gives us an airtight proof in two lines. Because the edges we picked
+                into our implicit matching <MathFormula tex="M = \{(1,2), (3,4)\}" /> share <em>no</em> endpoints, any
+                valid cover—even the mythical optimal cover—must pick at least one vertex from each edge in{' '}
+                <MathFormula tex="M" />. Thus <MathFormula tex="\mathrm{OPT} \ge |M|" />, while our cover has size{' '}
+                <MathFormula tex="2|M| \le 2\,\mathrm{OPT}" />.
+              </p>
+              <p>
+                Compare that to the intuitive greedy max-degree heuristic: on clever bipartite traps, greedy can be
+                lured into picking <MathFormula tex="\Theta(\log n)" /> times too many vertices. Next, we upgrade our
+                bounding toolkit from matchings to spanning trees and Eulerian tours for Metric TSP.
+              </p>
+              <Callout kind="research" title="Unique Games Conjecture & 2 − ε Hardness">
+                Under the Unique Games Conjecture (Khot &amp; Regev 2008), Vertex Cover cannot be approximated better than{' '}
+                <MathFormula tex="2 - \varepsilon" /> in polynomial time—meaning this 8-line matching algorithm may be
+                essentially optimal!
+              </Callout>
+            </>
           ),
           references: [
             {
@@ -630,6 +891,23 @@ export const approximationAndVectorAnnTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <ChristofidesPipelineSvg />
+              <div
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  borderRadius: 8,
+                  background: 'var(--accent-soft)',
+                  border: '1px solid var(--accent-border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.48,
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Plain-English Prerequisites &amp; Numeric Check:</strong>{' '}
+                <strong>Triangle Inequality</strong> means direct hops never cost more than detours:{' '}
+                <MathFormula tex="w(u,v) \le w(u,x) + w(x,v)" />. An <strong>Euler Tour</strong> crosses every{' '}
+                <em>edge</em> once and exists iff every vertex has <em>even</em> degree. Example:{' '}
+                <MathFormula tex="w(T) = 40,\ \mathrm{OPT} = 44 \Rightarrow w(M) \le 22 \Rightarrow \text{Tour} \le 62 \le 66 = 1.5\,\mathrm{OPT}" />.
+              </div>
               <Derivation
                 title="Christofides–Serdyukov Proof: Why Cost ≤ 1.5 · OPT"
                 revealAllByDefault={false}
@@ -685,10 +963,29 @@ export const approximationAndVectorAnnTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In practical logistics routers, the 2-opt / Lin–Kernighan local search heuristic starts from a Christofides
-              or greedy tour and swaps crossing pairs until no improving 2- or 3-edge swap remains.
-            </p>
+            <>
+              <p>
+                Remember why non-metric TSP was completely inapproximable in Section 12.1.2? Restoring the{' '}
+                <strong>triangle inequality</strong> unlocks a famous 4-stage recipe invented independently by
+                Christofides (1976) and Serdyukov (1978). Start by computing a Minimum Spanning Tree (MST){' '}
+                <MathFormula tex="T" />. Because deleting any single edge from an optimal tour leaves a spanning tree,
+                we know immediately that <MathFormula tex="w(T) \le \mathrm{OPT}" />.
+              </p>
+              <p>
+                A tree is not a loop yet—some vertices have odd degree. By the Handshaking Lemma, the number of
+                odd-degree vertices <MathFormula tex="|O|" /> is always even, so we can pair them up with a
+                Minimum-Weight Perfect Matching <MathFormula tex="M" />. Why is <MathFormula tex="w(M) \le 0.5\,\mathrm{OPT}" />?
+                Imagine tracing the optimal tour but skipping even-degree vertices (the triangle inequality guarantees
+                shortcuts never add length). Alternating edges of that cycle split into two matchings whose sum is at
+                most <MathFormula tex="\mathrm{OPT}" />, so the cheaper one costs at most half!
+              </p>
+              <p>
+                Adding <MathFormula tex="M" /> to <MathFormula tex="T" /> makes every degree even, creating an{' '}
+                <strong>Euler tour</strong> (in our numeric example: <MathFormula tex="40 + 22 = 62 \le 66" />).
+                Shortcutting repeated cities yields a valid TSP tour within <MathFormula tex="1.5\,\mathrm{OPT}" />.
+                Real logistics routers often follow this with 2-opt or Lin–Kernighan swaps.
+              </p>
+            </>
           ),
           references: [
             {
@@ -717,6 +1014,22 @@ export const approximationAndVectorAnnTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <KnapsackFptasSvg />
+              <div
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  borderRadius: 8,
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--ok)' }}>Tiny Scaling Check (n = 3, V_max = 1,000, ε = 0.3):</strong>{' '}
+                Set <MathFormula tex="K = (0.3 \times 1000) / 3 = 100" />. Raw profits{' '}
+                <code>[1000, 640, 390]</code> round down to <code>[10, 6, 3]</code>. Each item loses{' '}
+                <MathFormula tex="< 100" />, so total loss <MathFormula tex="\le 3 \times 100 = 300 \le \varepsilon\,\mathrm{OPT}" />,
+                while max DP table sum shrinks from <code>2,030</code> to <MathFormula tex="\le n^2/\varepsilon = 30" />!
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
@@ -749,10 +1062,29 @@ export const approximationAndVectorAnnTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Wait—before running profit scaling, always discard items heavier than capacity <MathFormula tex="W" /> so
-              that <MathFormula tex="V_{\max} = \max_{w_i \le W} v_i \le \mathrm{OPT}" /> holds strictly!
-            </p>
+            <>
+              <p>
+                Value-indexed 0/1 Knapsack Dynamic Programming (DP) looks polynomial at a glance—
+                <MathFormula tex="O(n^2 \cdot V_{\max})" />—until you remember how input size is measured in bits. If
+                profits are 64-bit numbers around <MathFormula tex="2^{64}" />, a DP table indexed by raw profit is
+                exponentially huge. That is why Knapsack is called <em>weakly</em> NP-Complete: it is only hard when
+                profit numbers have many digits.
+              </p>
+              <p>
+                The FPTAS trick chops off the insignificant low-order digits! Before scaling, discard any item heavier
+                than the bag capacity <MathFormula tex="W" /> so that <MathFormula tex="V_{\max} \le \mathrm{OPT}" />{' '}
+                strictly (because you could always pack just that single most valuable item). Then divide every profit
+                by <MathFormula tex="K = \varepsilon V_{\max} / n" /> and round down. In our 3-item check above,{' '}
+                <MathFormula tex="K = 100" /> shrinks <code>[1000, 640, 390]</code> to <code>[10, 6, 3]</code>.
+              </p>
+              <p>
+                Rounding down loses less than <MathFormula tex="K" /> per item, so across at most <MathFormula tex="n" />{' '}
+                chosen items the total error is capped at <MathFormula tex="nK = \varepsilon V_{\max} \le \varepsilon\,\mathrm{OPT}" />.
+                Meanwhile, every scaled profit is at most <MathFormula tex="n/\varepsilon" />, crushing the runtime to{' '}
+                <MathFormula tex="O(n^3/\varepsilon)" />—polynomial in both <MathFormula tex="n" /> and{' '}
+                <MathFormula tex="1/\varepsilon" />!
+              </p>
+            </>
           ),
           references: [
             {
@@ -803,8 +1135,9 @@ export const approximationAndVectorAnnTopic: Topic = {
           ),
           notes: (
             <p>
-              This contrast explains why Knapsack is <em>weakly</em> NP-Complete (pseudo-polynomial DP exists) while
-              Clique and TSP are <em>strongly</em> NP-Complete.
+              Compare the total weight of two copies of an MST against Christofides&apos; MST + matching sum, then ask
+              how large the optimal Clique answer can possibly be—if <MathFormula tex="\mathrm{OPT} \le n" />, what
+              happens when you set <MathFormula tex="\varepsilon = 1 / (n + 1)" />?
             </p>
           ),
         },
@@ -828,6 +1161,81 @@ export const approximationAndVectorAnnTopic: Topic = {
         'efSearch Beam Width',
       ],
       slides: [
+        {
+          id: 'vector-distance-and-ann-primer',
+          title: 'Vector Embeddings, Distance & The Curse of Dimensionality',
+          subtitle:
+            'Plain-English on-ramp to cosine similarity, L2 distance, greedy graph hops, and HNSW tuning knobs',
+          tag: 'Primer · Zero-Jargon On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Semantic search turns data into high-dimensional coordinates where nearby vectors mean similar items; proximity graphs navigate those coordinates in milliseconds using a few intuitive knobs.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <VectorSimilaritySvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Embeddings &amp; Greedy Graph Search
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      Modern AI models encode a sentence, image, or product as a list of <MathFormula tex="d" />{' '}
+                      numbers (e.g., <MathFormula tex="d = 768" /> or <MathFormula tex="1536" />).{' '}
+                      <strong>Cosine similarity</strong> measures the angle (<MathFormula tex="1" /> = same direction);{' '}
+                      <strong>Euclidean (L2) distance</strong> measures straight-line gap. In{' '}
+                      <strong>greedy graph search</strong>, we start at an entry node and keep hopping to whichever
+                      neighbor is closest to the query <MathFormula tex="q" />.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Plain-English HNSW Knobs (M, efConstruction, efSearch)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong><code>M</code>:</strong> Max outgoing links per node (higher = better connected, more RAM).
+                      </li>
+                      <li>
+                        <strong><code>efConstruction</code>:</strong> Shortlist width while <em>building</em> the index (higher = cleaner edges, slower build).
+                      </li>
+                      <li>
+                        <strong><code>efSearch</code>:</strong> Shortlist beam width at <em>query time</em> (higher = better recall, slightly slower queries).
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Suppose you run a search engine for docs or images. Instead of matching exact keywords, an embedding
+                model maps every item to a point in <MathFormula tex="d" />-dimensional space so similar items land
+                near each other. Panel A shows the two standard rulers on a tiny 2D example: dot product /{' '}
+                <strong>cosine similarity</strong> (<MathFormula tex="1 \cdot 0.8 + 0 \cdot 0.6 = 0.80" /> means{' '}
+                <code>a</code> and <code>b</code> point almost the same way, whereas <code>c</code> is perpendicular at{' '}
+                <code>0.00</code>), and straight-line <strong>Euclidean (L2) distance</strong> (<code>0.63</code> vs.{' '}
+                <code>1.41</code>).
+              </p>
+              <p>
+                In 2D or 3D, slicing the map into grid squares finds nearest neighbors effortlessly. In 1,000
+                dimensions, however, volume explodes outward like a hollow shell—random vectors all end up at almost
+                the exact same distance from a query. That is the <strong>curse of dimensionality</strong> in plain
+                English: box-based pruning stops eliminating candidates.
+              </p>
+              <p>
+                Proximity graphs solve this by connecting nearby points (plus a few long shortcuts) and walking greedily
+                toward the query. Before we look inside HNSW&apos;s code, glance at its three everyday knobs on the
+                right—<code>M</code>, <code>efConstruction</code>, and <code>efSearch</code>—so they feel completely
+                familiar on the next slides.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'curse-of-dimensionality-ann',
           title: 'Why Exact Nearest Neighbor Fails in High Dimensions: Curse of Dimensionality & ANN',
@@ -870,11 +1278,29 @@ export const approximationAndVectorAnnTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Recall from Chapter 9 that Locality-Sensitive Hashing (LSH) offers theoretical sublinear guarantees, yet in
-              practice on real skewed embeddings, proximity graphs like HNSW dominate LSH by 5×–20× on the Recall–QPS
-              Pareto frontier.
-            </p>
+            <>
+              <p>
+                Panel A zooms in on the exact technical reason classic spatial trees fail once embeddings grow past
+                roughly 128 dimensions. A <code>k-d</code> tree splits space with axis-aligned walls and skips any box
+                farther away than the current best candidate. Under distance concentration—when the ratio{' '}
+                <MathFormula tex="(d_{\max} - d_{\min}) / d_{\min}" /> shrinks toward zero—the query hypersphere
+                intersects almost every wall simultaneously. Backtracking degenerates into reading nearly the whole
+                dataset.
+              </p>
+              <p>
+                Rather than spending 100 milliseconds per query chasing 100% perfection, production systems adopt{' '}
+                <strong>Approximate Nearest Neighbor (ANN)</strong> search, measuring accuracy by{' '}
+                <strong>Recall@k</strong> (what fraction of the true top-<MathFormula tex="k" /> results we returned)
+                and speed by <strong>QPS</strong> (Queries Per Second). Panel B shows the key insight of{' '}
+                <strong>Navigable Small World (NSW)</strong> graphs: keep a few long-range shortcuts to sprint across
+                the dataset in big leaps, then switch to short local links to refine near <MathFormula tex="q^*" />.
+              </p>
+              <p>
+                You saw Locality-Sensitive Hashing (LSH) in Chapter 9, which offers clean theoretical bounds. On real,
+                clustered neural embeddings, however, NSW-family proximity graphs beat LSH by 5×–20× on the Recall–QPS
+                curve. Next, we see how HNSW organizes those shortcuts into express lanes.
+              </p>
+            </>
           ),
           references: [
             {
@@ -897,6 +1323,20 @@ export const approximationAndVectorAnnTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <HnswHierarchySvg />
+              <div
+                style={{
+                  padding: '0.42rem 0.75rem',
+                  borderRadius: 8,
+                  background: 'var(--accent-soft)',
+                  border: '1px solid var(--accent-border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Subway Express-Lane Analogy:</strong> Layer 2 is the sparse
+                express train crossing the whole city in 2 stops; Layer 1 stops at major hubs; Layer 0 is the local
+                line containing every vector in the dataset!
+              </div>
               <CodeWalkthrough
                 title="HNSW Layer-0 Beam Search (efSearch Priority Queues)"
                 filename="hnsw_search_layer.py"
@@ -955,11 +1395,30 @@ export const approximationAndVectorAnnTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Tuning knobs in production engines (Faiss, hnswlib, Qdrant, pgvector): <code>M</code> (16–64, RAM vs.
-              graph connectivity), <code>efConstruction</code> (build-time beam width, typically 100–400), and{' '}
-              <code>efSearch</code> (query-time recall/QPS dial).
-            </p>
+            <>
+              <p>
+                A flat NSW graph mixes long shortcuts and short hops inside the same tangled layer, so greedy search
+                still checks plenty of high-degree hub edges early on. <strong>HNSW</strong> borrows the exact idea of
+                a skip list: place every vector on the bottom line (Layer 0), flip a weighted coin so only{' '}
+                <MathFormula tex="1/M" /> nodes also appear on Layer 1, <MathFormula tex="1/M^2" /> on Layer 2, and so
+                on. Starting at the top entry point <code>ep</code>, search takes fast, greedy 1-neighbor hops (
+                <code>ef = 1</code>) downward—zooming across space in <MathFormula tex="O(\log N)" /> steps.
+              </p>
+              <p>
+                Only when you reach Layer 0 does HNSW widen its beam using the Python routine above. Keep two priority
+                queues: <code>candidates</code> (a min-heap always popping the closest unexplored node) and{' '}
+                <code>results</code> (a max-heap holding the best <code>efSearch</code> answers seen so far). The loop
+                terminates cleanly once even the closest remaining candidate is farther than our worst top-
+                <code>efSearch</code> answer.
+              </p>
+              <p>
+                Finally, look at Fragment 2: during construction, HNSW does <em>not</em> blindly connect each node to
+                its closest <MathFormula tex="M" /> neighbors. Instead, the Relative Neighborhood Graph (RNG) heuristic
+                drops redundant points lying in the same direction, keeping bridge edges to neighboring clusters intact.
+                Engines like Faiss, hnswlib, Qdrant, and pgvector all expose <code>M</code>,{' '}
+                <code>efConstruction</code>, and <code>efSearch</code> directly from this exact design.
+              </p>
+            </>
           ),
           references: [
             {
@@ -1010,8 +1469,9 @@ export const approximationAndVectorAnnTopic: Topic = {
           ),
           notes: (
             <p>
-              In addition, when filtered metadata predicates eliminate 95% of nodes in a cluster, naive post-filtering
-              also starves HNSW—requiring ACORN-style predicate-aware traversal or hybrid pre-filtering.
+              Picture a pivot node sitting inside a crowded cluster with another cluster across an empty gap. If you
+              only have <MathFormula tex="M = 16" /> outgoing edges and grab the 16 closest Euclidean neighbors, where
+              do all 16 arrows end up pointing?
             </p>
           ),
         },
@@ -1115,9 +1575,25 @@ export const approximationAndVectorAnnTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare Chapter 11’s <code>(M, B)</code> I/O model directly with DiskANN: co-locating a node’s vector and
-                outgoing neighbor IDs inside one <MathFormula tex="B = 4\text{ KiB}" /> block ensures each graph hop
-                consumes <strong>one</strong> NVMe I/O instead of two separate pointer chases!
+                HNSW is hard to beat when your entire index fits inside DRAM—typically tens of millions of vectors on a
+                single beefy server. Now look at the metric chart above for <em>billion</em>-scale embeddings. At 128-D
+                FP32, 1 billion vectors plus graph edges already consume ~660 GiB of RAM; at 1536-D LLM embeddings, raw
+                vectors alone cross 6 terabytes!
+              </p>
+              <p>
+                Simply letting the operating system swap HNSW&apos;s multi-layer graph onto an NVMe SSD destroys
+                latency: every upper-layer hop triggers a random ~100 µs page fault, and vectors live separately from
+                their neighbor lists, doubling random reads. <strong>DiskANN / Vamana</strong> fixes all three problems
+                at once. First, it keeps tiny compressed <strong>Product Quantization (PQ)</strong> codes in RAM so
+                neighbor ranking needs zero disk reads. Second, it collapses the hierarchy into a <em>single</em>{' '}
+                flat Vamana graph (with <MathFormula tex="\alpha \ge 1.2" /> stretch pruning) so queries never waste I/O
+                on upper layers.
+              </p>
+              <p>
+                Third, notice the Chapter 11 external-memory mindset in action: each 4 KiB SSD page packs a node&apos;s
+                full vector <em>and</em> its outgoing neighbor IDs side by side, turning one hop into exactly one SSD
+                fetch. Issuing <MathFormula tex="W" /> reads asynchronously in parallel hides NVMe latency before a
+                final exact rerank delivers &gt;95% Recall@10.
               </p>
               <Callout kind="production" title="When HNSW Still Wins Over DiskANN">
                 If your entire dataset fits comfortably in DRAM (e.g., 10M–50M quantized vectors on a 128 GiB server),
@@ -1153,10 +1629,11 @@ export const approximationAndVectorAnnTopic: Topic = {
           visual: <HnswAndApproxLab />,
           notes: (
             <p>
-              Start every preset at <strong>Step 0 (Predict)</strong> and commit an answer before advancing to{' '}
-              <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. Switch between{' '}
-              <strong>Mode A (NP Approximation Bounds)</strong> and{' '}
-              <strong>Mode B (Vector ANN: HNSW &amp; DiskANN)</strong>.
+              Work through at least two presets in <strong>Mode A (NP Approximation Bounds)</strong> and two in{' '}
+              <strong>Mode B (Vector ANN)</strong>. On each preset, read the prompt stem and commit a{' '}
+              <strong>Step 0 (Predict)</strong> choice first. Advance to <strong>Step 1 (Observe Trace)</strong> to
+              inspect the highlighted matching, rounding, layer, or SSD block trace, then open{' '}
+              <strong>Step 2 (Explain)</strong> to verify the proof or design rationale.
             </p>
           ),
         },
@@ -1200,8 +1677,9 @@ export const approximationAndVectorAnnTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how the Ch 1–11 algorithmic arc comes full circle: from NP-Hard worst-case intractability and
-              provable approximation algorithms to hardware-aware I/O layouts for billion-scale geometric search!
+              Compare the 6 TB raw vector footprint against the 256 GiB DRAM budget, then trace how many random 4 KiB
+              NVMe reads each graph hop requires when upper layers, neighbor vectors, and adjacency lists are stored
+              separately versus bundled together.
             </p>
           ),
         },

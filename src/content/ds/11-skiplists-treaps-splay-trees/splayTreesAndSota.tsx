@@ -36,7 +36,7 @@ function SplayThreeCasesSvg() {
       <circle cx="92" cy="78" r="13" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="92" y="82" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">p</text>
       <circle cx="58" cy="122" r="13" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.7" />
-      <text x="58" cy="126" y="126" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">x</text>
+      <text x="58" y="126" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">x</text>
 
       <line x1="118" y1="100" x2="152" y2="100" stroke="var(--accent)" strokeWidth="1.9" markerEnd="url(#ds11-sp-arr)" />
 
@@ -130,7 +130,7 @@ export const splayTreesAndSotaTopic: Topic = {
       depth: 'mechanism',
       summary:
         'Move-to-root self-adjustment via Zig, Zig-Zig, and Zig-Zag rotations, plus the Sleator-Tarjan potential Phi = sum log s(x) proving Balance, Static Optimality, and Working-Set Theorems.',
-      prerequisites: ['Ch 5 (ds-09-trees-basics: BST rotations)'],
+      prerequisites: ['BST rotations (rotating parent-child edges while preserving in-order key sorting)'],
       terms: [
         'Splay Tree',
         'Zig / Zig-Zig / Zig-Zag',
@@ -154,7 +154,7 @@ export const splayTreesAndSotaTopic: Topic = {
               <SplayThreeCasesSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Why Naive Move-to-Root Fails (<MathFormula tex="\Theta(n)" />/op)
                     </div>
@@ -168,7 +168,7 @@ export const splayTreesAndSotaTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Why Zig-Zig Halves Path Depth
                     </div>
@@ -176,7 +176,8 @@ export const splayTreesAndSotaTopic: Topic = {
                       When <code>x</code> and parent <code>p</code> lean the same way (left-left or
                       right-right), <strong>Zig-Zig</strong> rotates grandparent <code>g</code>{' '}
                       <em>first</em>, then <code>p</code>. Every pair of nodes along the accessed
-                      spine folds off into side branches—cutting depth roughly in half per pass!
+                      spine folds off into side branches—turning a chain of length{' '}
+                      <code>k</code> into depth roughly <code>k / 2</code> in a single pass!
                     </p>
                   </div>
                 </Fragment>
@@ -186,11 +187,17 @@ export const splayTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                A Splay Tree stores <strong>zero extra metadata</strong> per node—no height, no
-                Red/Black bit, no priority, no level array. Instead, every{' '}
-                <code>find(k)</code>, <code>insert(k)</code>, or <code>delete(k)</code> splays
-                the accessed node (or its last visited neighbor) all the way to the root, acting
+                A Splay Tree stores <strong>zero extra metadata</strong> per node—no height integer,
+                no color bit, no random priority, and no tower array. Every search, insert, or
+                delete pulls the accessed node (or its last visited neighbor) up to the root, acting
                 simultaneously as a balanced search tree and a recency cache.
+              </p>
+              <p>
+                Naive single-step move-to-root fails on skewed chains because pulling a leaf up one
+                edge at a time pushes the old chain straight down behind the new root. In Case 2 (
+                <strong>Zig-Zig</strong>), rotating grandparent <code>g</code> <em>before</em> parent{' '}
+                <code>p</code> folds pairs of spine nodes out to the side, cutting deep chains
+                roughly in half on every pass.
               </p>
             </>
           ),
@@ -214,7 +221,34 @@ export const splayTreesAndSotaTopic: Topic = {
           takeaway:
             'Defining Phi = sum log2(s(x)) proves the Access Lemma <= 3(r\'(x) - r(x)) + 1, immediately yielding Balance, Static Optimality, and Working-Set Theorems.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderColor: 'var(--accent-border)',
+                  background: 'var(--bg-subtle)',
+                  padding: '0.5rem 0.7rem',
+                  fontSize: '0.78rem',
+                  lineHeight: 1.45,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Variable Glossary &amp; Concrete 5-Node Example:</strong>{' '}
+                <code>w(y) &gt; 0</code> = positive node weight (proof-only, set <code>w=1</code> here);{' '}
+                <code>s(x)</code> = sum of weights in <code>x</code>&apos;s subtree;{' '}
+                <code>W</code> = total weight of all nodes (<code>W=5</code>);{' '}
+                <code>r(x) = log₂ s(x)</code> = node rank;{' '}
+                <code>Φ(T) = ∑ r(x)</code> = tree potential (stored credit).
+                <br />
+                On left-chain <code>50 → 40 → 30 → 20 → 10</code>: sizes are{' '}
+                <code>s = [5, 4, 3, 2, 1]</code>, so{' '}
+                <code>Φ = 2.32 + 2.00 + 1.58 + 1.00 + 0 = 6.91</code>. Splaying <code>10</code> to
+                root with 2 Zig-Zigs (<code>C = 4</code> rotations) produces{' '}
+                <code>10(s=5) → 40(4) → [20(2)→30(1), 50(1)]</code>:{' '}
+                <code>Φ&apos; = 2.32 + 2.00 + 1.00 + 0 + 0 = 5.32</code>! Potential drops{' '}
+                <code>ΔΦ = −1.58</code>, so amortized cost{' '}
+                <code>Ĉ = C + ΔΦ = 4 − 1.58 = 2.42 ≤ 3(2.32 − 0) + 1 = 7.97</code>.
+              </div>
               <Derivation
                 title="Sleator–Tarjan (1985) Splay Potential & Access Lemma"
                 revealAllByDefault={false}
@@ -222,23 +256,23 @@ export const splayTreesAndSotaTopic: Topic = {
                   {
                     label: '1. Subtree Weight, Rank & Tree Potential',
                     tex: 's(x) = \\sum_{y \\in \\text{subtree}(x)} w(y), \\quad r(x) = \\log_2 s(x), \\quad \\Phi(T) = \\sum_{x \\in T} r(x)',
-                    note: 'Assign positive weights w(y) > 0 (e.g., w(y)=1 for Balance, w(y)=q_y/m for Static Optimality). Rank r(x) measures log subtree weight.',
+                    note: 'Assign positive weights w(y) > 0 (e.g., w(y)=1 for Balance, w(y)=q_y/m for Static Optimality). Rank r(x) measures log2 subtree weight; Φ sums all ranks.',
                   },
                   {
                     label: '2. Zig-Zig Key Inequality (Concavity of log)',
                     tex: 'r(x) + r\'(g) \\le 2 r\'(x) - 2 \\implies \\Delta \\Phi_{\\text{zig-zig}} + 2 \\le 3(r\'(x) - r(x))',
-                    note: 'Because s(x) + s\'(g) <= s\'(x), concavity of log2 implies log2(a) + log2(b) <= 2 log2((a+b)/2) = 2 log2(s\'(x)) - 2. Paying 2 rotations is absorbed cleanly!',
+                    note: 'Prime (′) denotes after the step. Because s(x) + s′(g) ≤ s′(x), concavity of log2 implies log2(a) + log2(b) ≤ 2 log2((a+b)/2) ≤ 2 r′(x) − 2, absorbing the 2 rotations cleanly.',
                   },
                   {
                     label: '3. Access Lemma (Telescoping Over Splay Path)',
                     tex: '\\widehat{C}(\\text{splay}(x)) = C + \\Phi(T\') - \\Phi(T) \\le 3\\bigl(r\'(x) - r(x)\\bigr) + 1 = 3\\log_2 \\frac{W}{s(x)} + 1',
-                    note: 'All intermediate r_k(x) terms telescope cleanly from initial r(x) to final root rank r\'(root) = log2(W); +1 absorbs at most one final Zig step!',
+                    note: 'C = actual rotations; Ĉ = amortized cost. Intermediate ranks telescope from initial r(x) to final root rank r′(root) = log2(W); +1 absorbs at most one final Zig step.',
                   },
                 ]}
               />
               <Fragment index={1}>
                 <div className="lab-grid-2">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Three Corollaries From Weight Choices w(y)
                     </div>
@@ -253,7 +287,7 @@ export const splayTreesAndSotaTopic: Topic = {
                       <MathFormula tex="O(\log(t_j + 1))" />!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Open Problem: Dynamic Optimality Conjecture
                     </div>
@@ -271,12 +305,21 @@ export const splayTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                What makes the Sleator–Tarjan proof breathtaking is that the algorithm itself{' '}
-                <em>never knows the weights</em> <MathFormula tex="w(y)" />! Weights exist purely in
-                the mathematical proof. By picking <MathFormula tex="w(y) = q_y / m" /> (item
-                frequencies), the Access Lemma proves Splay Trees automatically achieve{' '}
-                <strong>entropy-optimal</strong> lookup cost without ever building a frequency
-                histogram.
+                Think of <MathFormula tex="\Phi(T)" /> as a bank account storing imbalance credit.
+                In the concrete 5-node example above, splaying <code>10</code> up via 4 rotations
+                lowers <MathFormula tex="\Phi" /> from <code>6.91</code> to <code>5.32</code>,
+                releasing <code>1.58</code> bits of credit that help pay for those rotations.
+              </p>
+              <p>
+                Across the whole climb, each intermediate step charges at most three times the gain
+                in <code>x</code>&apos;s rank. Those middle ranks telescope cleanly away, leaving
+                only the final root rank minus initial <code>r(x)</code> plus <code>1</code> for at
+                most one finishing Zig step.
+              </p>
+              <p>
+                Remarkably, weights <MathFormula tex="w(y)" /> exist purely in our proof and never
+                appear in code—plugging in query frequencies <MathFormula tex="q_y / m" />{' '}
+                automatically proves entropy optimality without storing any frequency counters.
               </p>
             </>
           ),
@@ -320,11 +363,18 @@ export const splayTreesAndSotaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This automatic temporal-locality adaptation is why Splay Trees shine in single-threaded
-              caches, Link-Cut Trees, and GNU <code>libiberty</code> splay-tree symbol tables—while
-              failing catastrophically in multi-core read-mostly systems (covered next!).
-            </p>
+            <>
+              <p>
+                That automatic adaptation to temporal locality is why Splay Trees shine inside
+                single-threaded caches, Link-Cut Trees, and GNU <code>libiberty</code> symbol
+                tables—even when millions of cold keys sit idle deep in the tree.
+              </p>
+              <p>
+                Next, however, we see the dark side of mutating the tree on every lookup: under
+                multi-core read-heavy workloads, Splay Trees crash straight into a severe cache
+                coherence wall.
+              </p>
+            </>
           ),
         },
       ],
@@ -335,9 +385,9 @@ export const splayTreesAndSotaTopic: Topic = {
       title: 'Trade-Offs: Cache Locality, Reader Contention & Tail Cliffs',
       depth: 'internals',
       summary:
-        'Pointer-chasing cache misses vs. in-RAM B-Trees (Ch 7), read-mostly Splay MESI invalidation traps, O(n) single-op latency spikes, and epoch reclamation for lock-free Skip Lists.',
+        'Pointer-chasing cache misses vs. cache-line-packed in-RAM B-Trees, read-mostly Splay MESI invalidation traps, O(n) single-op latency spikes, and epoch reclamation for lock-free Skip Lists.',
       prerequisites: [
-        'Ch 2 (ds-01-memory-layout: 64 B cache lines & MESI coherence)',
+        '64 B cache lines & MESI cache coherence basics',
         'Section 6.1.3 (Arena Skip Lists)',
         'Section 6.2.1 (Splay Trees)',
       ],
@@ -352,7 +402,7 @@ export const splayTreesAndSotaTopic: Topic = {
           id: 'splay-read-contention-and-cache',
           title: 'Concurrency Cliff: Read-Path Mutability in Splay Trees vs. Skip Lists',
           subtitle:
-            'Why Splay Trees destroy multi-core read throughput via MESI cache-line invalidation—and why Skip Lists pointer-chase against Ch 7 In-RAM B-Trees',
+            'Why Splay Trees destroy multi-core read throughput via MESI cache-line invalidation—and why Skip Lists pointer-chase against cache-packed in-RAM B-Trees',
           tag: 'Trade-Offs · Concurrency & Cache',
           fragments: 1,
           takeaway:
@@ -382,12 +432,12 @@ export const splayTreesAndSotaTopic: Topic = {
                     },
                   },
                   {
-                    label: 'Cache Locality vs. Ch 7 B-Tree',
+                    label: 'Cache Locality vs. In-RAM B-Tree',
                     status: 'normal',
-                    summary: 'Both binary trees and Skip Lists chase scattered 64 B lines compared to packed BTreeMap nodes.',
+                    summary: 'Binary trees and Skip Lists chase scattered 64 B lines compared to multi-way packed B-Tree nodes.',
                     state: {
-                      'Keys per 64 B line': 'SkipList: ~1-2 keys | B-Tree (Ch 7): 7-15 keys',
-                      'Serial LLC hops (N=10^6)': 'SkipList: ~18-24 hops | B-Tree (Ch 7): ~4-5 hops',
+                      'Keys per 64 B line': 'SkipList: ~1-2 keys | B-Tree (multi-way): 7-15 keys',
+                      'Serial LLC hops (N=10^6)': 'SkipList: ~18-24 hops | B-Tree (multi-way): ~4-5 hops',
                     },
                   },
                 ]}
@@ -406,23 +456,19 @@ export const splayTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the two orthogonal axes separating ordered structures:
+                Two separate hardware bottlenecks appear in the trace above. On the{' '}
+                <strong>concurrency axis</strong>, Splay lookups write child and root pointers on
+                every access—flipping the root cache line to MESI <strong>Modified (M)</strong> and
+                immediately invalidating every other core&apos;s copy. Lock-free Skip Lists use
+                read-only <code>acquire</code> loads so hot upper lanes remain{' '}
+                <strong>Shared (S)</strong> and scale smoothly across cores.
               </p>
-              <ul>
-                <li>
-                  <strong>Concurrency Axis:</strong> Skip Lists only splice local forward pointers
-                  with atomic <code>CAS</code> on insert, and readers use pure{' '}
-                  <code>memory_order_acquire</code> loads—making lock-free concurrent reads natural.
-                  Splay Trees mutate the root on <em>every read</em>.
-                </li>
-                <li>
-                  <strong>Cache-Density Axis (Bridge to Ch 7):</strong> A Skip List still chases
-                  pointers across disparate arena locations (<MathFormula tex="\sim 15\text{–}25" />{' '}
-                  cache misses at <MathFormula tex="N = 10^6" />), whereas a cache-conscious{' '}
-                  <strong>In-RAM B-Tree</strong> (Ch 7) packs 11–15 keys per node into 1–3
-                  contiguous cache lines, cutting serial LLC hops by 3–4×!
-                </li>
-              </ul>
+              <p>
+                On the <strong>cache-density axis</strong>, Skip Lists still store only 1–2 keys per
+                64-byte cache line and chase scattered arena pointers (~18–24 LLC misses at one
+                million keys). Multi-way <strong>In-RAM B-Trees</strong> pack 7–15 sorted keys per
+                node, cutting serial misses down to just 4–5 per lookup.
+              </p>
             </>
           ),
         },
@@ -438,7 +484,7 @@ export const splayTreesAndSotaTopic: Topic = {
           visual: (
             <div className="lab-grid-2">
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     1. Splay Single-Op O(n) Tail Cliff &amp; PRNG Attacks
                   </div>
@@ -458,7 +504,7 @@ export const splayTreesAndSotaTopic: Topic = {
                 </div>
               </Fragment>
               <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     2. Lock-Free Deletion &amp; Epoch-Based Reclamation (EBR)
                   </div>
@@ -483,10 +529,26 @@ export const splayTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why RocksDB&apos;s MemTable design is so clean: MemTables are immutable once
-                frozen and flushed to disk as an SSTable. Therefore, <code>InlineSkipList</code>{' '}
-                only supports concurrent inserts (updates append a newer sequence-numbered key or
-                tombstone marker) and never needs per-node <code>free()</code> or hazard pointers!
+                Two subtle production hazards often catch engineers migrating from textbook trees to
+                live services. First, never confuse <em>amortized</em> bounds with{' '}
+                <em>single-operation</em> latency bounds. A Splay Tree guarantees fast average cost
+                across a long sequence, yet one cold lookup right after a monotonic burst can walk
+                all the way down an <MathFormula tex="O(n)" /> spine and blow your p99.9 SLO budget
+                in a single request.
+              </p>
+              <p>
+                Second, lock-free deletion requires careful memory lifetime rules. Even after you
+                swing a predecessor&apos;s forward pointer around a deleted Skip List node, another
+                thread might have loaded that old pointer microseconds earlier and paused before
+                dereferencing it. Calling <code>free()</code> immediately creates a Use-After-Free
+                crash.
+              </p>
+              <p>
+                Epoch-Based Reclamation fixes that by waiting until every active reader thread has
+                finished its current epoch before reusing freed nodes. And RocksDB sidesteps
+                per-node freeing completely: its MemTables are append-only until frozen and flushed
+                as immutable disk SSTables, so the entire arena is reclaimed in one single bulk
+                sweep.
               </p>
             </>
           ),
@@ -530,12 +592,19 @@ export const splayTreesAndSotaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              When you need strict single-operation tail bounds and concurrent reads, prefer
-              lock-free Skip Lists (or OLC In-RAM B-Trees in Ch 7). Reserve Splay Trees for
-              single-threaded / thread-local skewed workloads where amortized throughput beats tail
-              latency.
-            </p>
+            <>
+              <p>
+                Strict tail-latency SLOs paired with dozens of concurrent readers rule out Splay
+                Trees immediately. Prefer lock-free Skip Lists when concurrent writes are frequent,
+                or Optimistic Lock-Coupled In-RAM B-Trees (multi-way cache-aligned trees where
+                readers verify version counters without holding write locks) when read-only cache
+                efficiency dominates.
+              </p>
+              <p>
+                Save Splay Trees for single-threaded or strictly thread-local skewed caches where
+                zero metadata overhead and amortized throughput matter most.
+              </p>
+            </>
           ),
         },
       ],
@@ -572,7 +641,7 @@ export const splayTreesAndSotaTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. RocksDB <code>InlineSkipList</code> (LSM MemTable)
                     </div>
@@ -587,7 +656,7 @@ export const splayTreesAndSotaTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Rust <code>crossbeam-skiplist</code> (<code>SkipMap</code>)
                     </div>
@@ -624,26 +693,27 @@ export const splayTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Look at why Skip Lists remain the default MemTable in LevelDB, RocksDB, Pebble, and
-                BadgerDB even in 2024–2026:
+                Notice why Skip Lists remain the default MemTable across LevelDB, RocksDB, Pebble,
+                and BadgerDB in modern production storage engines. Unlike multi-way In-RAM B-Trees
+                (which must split full cache-line nodes) or Adaptive Radix Trees (which promote
+                <code>Node4 -&gt; Node16</code> under contention), RocksDB&apos;s{' '}
+                <code>InlineSkipList</code> never restructures existing neighbors. Multiple writer
+                threads commit simultaneously with minimal retry traffic using atomic compare-and-swap
+                (<code>CAS</code>) directly on <code>next[0]</code>.
               </p>
-              <ul>
-                <li>
-                  <strong>Zero Node Splits Under Concurrent Writes:</strong> Unlike an{' '}
-                  <code>In-RAM B-Tree</code> or <code>ART</code> (Ch 7), inserting into{' '}
-                  <code>InlineSkipList</code> never splits a multi-key node or promotes{' '}
-                  <code>Node4 -&gt; Node16</code>—allowing multiple writer threads to commit
-                  concurrently with minimal contention using atomic <code>CAS</code> on{' '}
-                  <code>next[0]</code>.
-                </li>
-                <li>
-                  <strong>Order-Statistic Spans in Redis:</strong> A B-Tree can support{' '}
-                  <code>ZRANK</code> too, but updating subtree counts up a B-tree node path requires
-                  split/merge rebalancing; in <code>zskiplist</code>, updating <code>span</code>{' '}
-                  along the single-threaded Redis <code>update[0..31]</code> array takes ~15 lines
-                  of C.
-                </li>
-              </ul>
+              <p>
+                In Rust, <code>crossbeam-skiplist</code> generalizes the same tower layout to full
+                concurrent deletions. Setting the bottom bit of each forward pointer top-down marks
+                a dying node logically dead before physical unlinking, while epoch-based reclamation
+                ensures no reader thread ever touches freed memory.
+              </p>
+              <p>
+                Redis takes the single-threaded path with <code>zskiplist</code>: adding an integer{' '}
+                <code>span</code> count alongside every <code>forward*</code> pointer tracks how
+                many base-level nodes each express jump skips over. Updating those spans along the
+                search path takes roughly 15 lines of C and powers logarithmic{' '}
+                <code>ZRANK</code> and <code>ZRANGEBYRANK</code> queries cleanly.
+              </p>
             </>
           ),
           references: [
@@ -686,7 +756,7 @@ export const splayTreesAndSotaTopic: Topic = {
                 defaultScale="linear"
                 items={[
                   {
-                    label: 'In-RAM B-Tree (Ch 7, fanout B=11)',
+                    label: 'In-RAM B-Tree (cache-packed multi-way, B=11)',
                     sublabel: '~4-5 serial LLC misses/lookup · 7-15 keys packed per cache line',
                     value: 4.5,
                     displayValue: '~4.5 LLC misses/op',
@@ -711,7 +781,7 @@ export const splayTreesAndSotaTopic: Topic = {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       1. Redis <code>zset</code> Memory Sizing (10M Members)
                     </div>
@@ -727,7 +797,7 @@ export const splayTreesAndSotaTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. LSM MemTable: <code>InlineSkipList</code> vs. <code>ART</code>
                     </div>
@@ -736,9 +806,10 @@ export const splayTreesAndSotaTopic: Topic = {
                       wins multi-threaded writes (zero node promotion locks, lock-free{' '}
                       <code>CAS</code> + <code>Splice</code> finger search).{' '}
                       <strong>Read-heavy / shared-prefix MemTable:</strong> an{' '}
-                      <strong>Adaptive Radix Tree (ART)</strong> (Ch 7) cuts L1D/LLC misses by
-                      2–3× on skewed or prefix-heavy keys—which is why DuckDB/Umbra use ART-OLC for
-                      in-memory indexes while LSM engines default to <code>InlineSkipList</code>!
+                      <strong>Adaptive Radix Tree (ART)</strong>—a radix tree that dynamically sizes
+                      per-byte child nodes to match fanout—cuts L1D/LLC misses by 2–3× on skewed or
+                      prefix-heavy keys, which is why DuckDB and Umbra use ART while LSM engines
+                      default to <code>InlineSkipList</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -748,16 +819,25 @@ export const splayTreesAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Running <code>perf stat</code> on a real benchmark quickly reveals why Skip Lists
-                never replace B-Trees or ART for read-dominated in-memory analytics:
+                Hardware counters tell the whole story behind the chart above. Every Skip List hop
+                jumps to an independent arena address, forcing roughly 25 serial Last-Level Cache
+                (LLC) misses per lookup at one million random keys. Multi-way In-RAM B-Trees pack
+                11 keys into a cache-aligned node and drop that count to roughly 4.5 misses—why
+                Skip Lists rarely replace B-Trees or ART for read-dominated analytics.
+              </p>
+              <p>
+                On the memory-sizing side, remember that Redis sorted sets actually maintain{' '}
+                <em>two</em> paired structures per member: a hash table entry for constant-time{' '}
+                <code>ZSCORE</code> plus a Skip List node with forward pointers and integer spans.
+                Before you even add the string payload bytes, ten million leaderboard members
+                already consume nearly a full gigabyte of metadata RAM.
               </p>
               <Callout kind="production" title="perf stat Forensics Checklist">
                 When diagnosing ordered-index latency spikes: (1) check{' '}
                 <code>LLC-load-misses / op</code> (Skip Lists pay ~25 pointer hops vs. ~4–5 for
-                B-Trees); (2) check <code>branch-misses</code> (binary/skip comparisons mispredict
-                ~50% at upper levels); (3) for Redis <code>zset</code> OOM incidents, account for the
-                dual <code>dict + zskiplist</code> allocation (~80–96 B overhead per key before
-                payload strings!).
+                B-Trees); (2) check <code>branch-misses</code> (upper-level key comparisons
+                mispredict ~50% of the time); (3) for Redis <code>zset</code> OOM incidents, budget
+                ~80–96 B overhead per key before payload strings.
               </Callout>
             </>
           ),
@@ -773,12 +853,20 @@ export const splayTreesAndSotaTopic: Topic = {
             'Interactive stepping connects express-lane probabilities, Cartesian split/merge invariants, Splay potential halving, and multi-core MESI coherence behavior.',
           visual: <SkipListTreapSplayLab />,
           notes: (
-            <p>
-              Work through all four presets starting at <strong>1. Predict</strong>: notice how
-              Skip Lists trade pointer density (<code>p=1/4</code> vs. <code>p=1/2</code>) for
-              lock-free reads, Treaps turn splits into clean spine cuts, and Splay Trees fold deep
-              spines at the cost of mutating reads.
-            </p>
+            <>
+              <p>
+                Step through all four presets in Predict-Observe-Explain order. Start with{' '}
+                <strong>1. Skip List Express</strong> to watch how express-lane pointers bypass
+                unneeded keys, then move to <strong>2. Treap split(k)</strong> to see a clean cut
+                along a single spine keep both BST and Min-Heap invariants alive without rotations.
+              </p>
+              <p>
+                Next, test your intuition on <strong>3. Splay Zig-Zig</strong> (watching how
+                rotating the grandparent first folds pairs off a deep chain) and finish with{' '}
+                <strong>4. Read Contention</strong> to contrast Splay write-on-read cache invalidation
+                against lock-free Shared reads on an arena Skip List.
+              </p>
+            </>
           ),
         },
         {
@@ -788,7 +876,7 @@ export const splayTreesAndSotaTopic: Topic = {
           tag: 'Retrieval Check · Section 6.2.3',
           fragments: 0,
           takeaway:
-            'Choose RocksDB InlineSkipList for lock-free concurrent LSM writes, Redis zskiplist when O(log n) ZRANK spans are needed alongside O(1) ZSCORE dicts, and In-RAM B-Trees/ART (Ch 7) for read-heavy LLC efficiency.',
+            'Choose RocksDB InlineSkipList for lock-free concurrent LSM writes, Redis zskiplist when O(log n) ZRANK spans are needed alongside O(1) ZSCORE dicts, and cache-packed In-RAM B-Trees or ART for read-heavy LLC efficiency.',
           visual: (
             <CheckQuestion
               scenario="A staff engineer designs a multi-writer LSM-Tree MemTable supporting 16 concurrent writer threads, range scans, and zero per-node free() during active reads before flushing the MemTable to an SSTable."
@@ -820,12 +908,19 @@ export const splayTreesAndSotaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Skip Lists, Treaps, and Splay Trees mastered, you are ready for{' '}
-              <strong>Chapter 7</strong>—where Cache-Aware In-RAM B-Trees, branchless Eytzinger
-              arrays, and Adaptive Radix Trees (ART) slash those ~25 Skip List LLC cache misses down
-              to ~4–5 misses per lookup!
-            </p>
+            <>
+              <p>
+                RocksDB&apos;s <code>InlineSkipList</code> succeeds because it aligns every piece of
+                its design with the LSM MemTable lifecycle: append-only bump allocation avoids
+                per-node freeing, bottom-up <code>CAS</code> on level 0 avoids node-split locks, and
+                thread-local finger hints speed up clustered writes.
+              </p>
+              <p>
+                From here, the natural next step is cache-aligned multi-way In-RAM B-Trees,
+                branchless Eytzinger layouts, and Adaptive Radix Trees—structures specifically built
+                to cut those ~25 Skip List LLC cache misses down to ~4–5 misses per lookup.
+              </p>
+            </>
           ),
         },
       ],

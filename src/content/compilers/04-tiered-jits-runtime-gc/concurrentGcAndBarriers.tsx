@@ -7,8 +7,189 @@ import {
   Derivation,
   Fragment,
   MetricChart,
+  StateTrace,
 } from '@/primitives';
 import { TieredJitAndGcLab } from './labs/TieredJitAndGcLab';
+
+export function LostObjectBugSvg() {
+  const panels = [
+    {
+      title: 'Step 0 · Start of Mark',
+      sub: 'Root=Black, A=Gray, C=White',
+      x: 18,
+      rootTone: 'purple' as const,
+      aTone: 'warn' as const,
+      cTone: 'default' as const,
+      edges: [
+        { x1: 100, y1: 101, x2: 61, y2: 147, color: 'var(--text-muted)', dash: false },
+        { x1: 86, y1: 165, x2: 139, y2: 165, color: 'var(--ok)', dash: false },
+      ],
+      caption: 'A -> C keeps C reachable.',
+    },
+    {
+      title: 'Step 1 · Root.extra = C',
+      sub: 'Black -> White edge created!',
+      x: 222,
+      rootTone: 'purple' as const,
+      aTone: 'warn' as const,
+      cTone: 'default' as const,
+      edges: [
+        { x1: 304, y1: 101, x2: 265, y2: 147, color: 'var(--text-muted)', dash: false },
+        { x1: 290, y1: 165, x2: 343, y2: 165, color: 'var(--ok)', dash: false },
+        { x1: 332, y1: 101, x2: 371, y2: 147, color: 'var(--danger)', dash: false },
+      ],
+      caption: 'Root will NOT be re-scanned.',
+    },
+    {
+      title: 'Step 2 · A.next = null',
+      sub: 'Last Gray -> White cut!',
+      x: 426,
+      rootTone: 'purple' as const,
+      aTone: 'warn' as const,
+      cTone: 'danger' as const,
+      edges: [
+        { x1: 508, y1: 101, x2: 469, y2: 147, color: 'var(--text-muted)', dash: false },
+        { x1: 494, y1: 165, x2: 547, y2: 165, color: 'var(--danger)', dash: true },
+        { x1: 536, y1: 101, x2: 575, y2: 147, color: 'var(--danger)', dash: false },
+      ],
+      caption: 'No Gray object reaches C!',
+    },
+    {
+      title: 'Step 3 · Sweep Frees C!',
+      sub: 'A turns Black; C stays White',
+      x: 630,
+      rootTone: 'purple' as const,
+      aTone: 'purple' as const,
+      cTone: 'danger' as const,
+      edges: [
+        { x1: 712, y1: 101, x2: 673, y2: 147, color: 'var(--text-muted)', dash: false },
+        { x1: 740, y1: 101, x2: 779, y2: 147, color: 'var(--danger)', dash: true },
+      ],
+      caption: 'BUG: Dangling live pointer!',
+    },
+  ];
+
+  const tone = {
+    purple: { fill: 'var(--purple-soft)', stroke: 'var(--purple)' },
+    warn: { fill: 'var(--warn-soft)', stroke: 'var(--warn)' },
+    default: { fill: 'var(--bg-subtle)', stroke: 'var(--border-strong)' },
+    danger: { fill: 'var(--danger-soft)', stroke: 'var(--danger)' },
+  };
+
+  return (
+    <svg
+      viewBox="0 0 840 232"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Four-panel trace of the Tri-Color Lost-Object Bug showing Root Black, A Gray, and C White as mutator writes Root.extra = C and A.next = null without a write barrier, causing C to be freed while still live"
+    >
+      <defs>
+        <marker id="lost-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+        <marker id="lost-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--text-muted)" />
+        </marker>
+        <marker id="lost-danger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+        </marker>
+      </defs>
+
+      <rect
+        x="8"
+        y="8"
+        width="824"
+        height="216"
+        rx="12"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="22" y="29" fontSize="11.2" fontWeight="700" fill="var(--text)">
+        The Lost-Object Bug (NO Write Barrier): Why Concurrent GC Needs Barriers
+      </text>
+
+      {panels.map((p) => {
+        const cx = p.x + 96;
+        const rT = tone[p.rootTone];
+        const aT = tone[p.aTone];
+        const cT = tone[p.cTone];
+        return (
+          <g key={p.title}>
+            <rect
+              x={p.x}
+              y={40}
+              width="192"
+              height="172"
+              rx="8"
+              fill="var(--bg-elevated)"
+              stroke="var(--border)"
+              strokeWidth="1.2"
+            />
+            <text x={cx} y={56} textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
+              {p.title}
+            </text>
+            <text x={cx} y={69} textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+              {p.sub}
+            </text>
+
+            {/* Edges */}
+            {p.edges.map((e, i) => {
+              const marker =
+                e.color === 'var(--danger)'
+                  ? 'url(#lost-danger)'
+                  : e.color === 'var(--ok)'
+                  ? 'url(#lost-ok)'
+                  : 'url(#lost-muted)';
+              return (
+                <line
+                  key={i}
+                  x1={e.x1}
+                  y1={e.y1}
+                  x2={e.x2}
+                  y2={e.y2}
+                  stroke={e.color}
+                  strokeWidth="1.7"
+                  strokeDasharray={e.dash ? '4 3' : undefined}
+                  markerEnd={marker}
+                />
+              );
+            })}
+
+            {/* Root */}
+            <rect x={cx - 32} y={77} width="64" height="24" rx="6" fill={rT.fill} stroke={rT.stroke} strokeWidth="1.4" />
+            <text x={cx} y={92.5} textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              Root
+            </text>
+
+            {/* A */}
+            <rect x={p.x + 14} y={150} width="54" height="30" rx="6" fill={aT.fill} stroke={aT.stroke} strokeWidth="1.4" />
+            <text x={p.x + 41} y={163} textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              Obj A
+            </text>
+            <text x={p.x + 41} y={175} textAnchor="middle" fontSize="7.8" fill={aT.stroke}>
+              {p.aTone === 'purple' ? 'BLACK' : 'GRAY'}
+            </text>
+
+            {/* C */}
+            <rect x={p.x + 124} y={150} width="54" height="30" rx="6" fill={cT.fill} stroke={cT.stroke} strokeWidth="1.4" />
+            <text x={p.x + 151} y={163} textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              Obj C
+            </text>
+            <text x={p.x + 151} y={175} textAnchor="middle" fontSize="7.8" fill={cT.stroke}>
+              {p.title.startsWith('Step 3') ? 'FREED!' : 'WHITE'}
+            </text>
+
+            <rect x={p.x + 10} y={187} width="172" height="19" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x={cx} y={199.5} textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+              {p.caption}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 export function ZgcColoredPointerSvg() {
   return (
@@ -242,7 +423,7 @@ export const concurrentGcAndBarriersTopic: Topic = {
   number: '10.2',
   title: 'Tracing Garbage Collection, Write Barriers & Concurrent Collectors',
   summary:
-    'From Tri-Color Marking invariants, generational card tables, and Snapshot-At-The-Beginning (SATB) write barriers to ZGC colored pointers, Shenandoah load barriers, and Reference Counting tradeoffs.',
+    'From GC Roots, the Lost-Object Bug, Tri-Color Marking invariants, generational card tables, and Snapshot-At-The-Beginning (SATB) write barriers to ZGC colored pointers, Shenandoah load barriers, and Reference Counting tradeoffs.',
   status: 'ready',
   sections: [
     {
@@ -251,9 +432,12 @@ export const concurrentGcAndBarriersTopic: Topic = {
       title: 'Tracing GC, Tri-Color Invariant & Generational Write Barriers',
       depth: 'mechanism',
       summary:
-        'Prove concurrent marking correctness with Dijkstra Tri-Color Invariants, enforce them via SATB pre-write barriers and generational card-table post-write barriers, and contrast Tracing GC against Reference Counting.',
-      prerequisites: ['Concurrency basics (CAS, store buffers)', 'Graph reachability & heap pointers'],
+        'Start from reachability basics, see the Lost-Object Bug on a 3-object trace, prove concurrent marking correctness with Dijkstra Tri-Color Invariants, and enforce them via SATB pre-write and card-table post-write barriers.',
+      prerequisites: [
+        'Basic pointers and graph reachability (atomic CAS, memory fences, safepoints, and GC roots are defined inline).',
+      ],
       terms: [
+        'GC Roots & Reachability',
         'Tri-Color Marking Abstraction',
         'Strong / Weak Tri-Color Invariant',
         'Generational Card-Table Write Barrier',
@@ -261,6 +445,319 @@ export const concurrentGcAndBarriersTopic: Topic = {
         'Reference Counting (RC)',
       ],
       slides: [
+        {
+          id: 'gc-opening-onramp',
+          title: 'What Problem Does Garbage Collection Solve?',
+          subtitle:
+            'Automatic reachability-based reclamation without use-after-free bugs — plus the three core GC families side by side',
+          tag: 'On-Ramp · Starting From Zero',
+          fragments: 2,
+          takeaway:
+            'Garbage collectors find unreachable heap objects starting from GC Roots; Mark–Sweep frees in place, Copying/Compacting packs survivors cleanly, and Reference Counting counts incoming pointers (needing help with cycles).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Fragment index={1} focusMode="highlight">
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: '0.7rem',
+                  }}
+                >
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Mark–Sweep</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Trace everything reachable from <strong>GC Roots</strong> (marking live
+                      objects), then walk the heap freeing unmarked slots onto a free list. Simple,
+                      zero copying — but leaves <em>fragmentation</em> holes over time.
+                    </p>
+                  </div>
+                  <div
+                    className="panel-box"
+                    style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}
+                  >
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Copying / Compacting
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Copy live objects tightly together into fresh memory and discard the whole old
+                      region in <code>O(1)</code>. Allocation becomes a fast bump-pointer, with zero
+                      fragmentation — at the cost of updating pointers to moved objects.
+                    </p>
+                  </div>
+                  <div
+                    className="panel-box"
+                    style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}
+                  >
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      Reference Counting (RC)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Every object stores how many pointers point to it; when the count hits 0,
+                      free immediately. Deterministic — <em>except</em> a cycle (<code>A &harr; B</code>)
+                      keeps counts at 1 forever without a backup cycle detector!
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box-title">
+                    Core Runtime &amp; Concurrency Terms for Topic 10.2 (Self-Contained)
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                      gap: '0.45rem 0.9rem',
+                      fontSize: '0.78rem',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong>GC Roots:</strong> Pointers guaranteed alive right now — CPU
+                      registers, local stack variables, and global/static fields. Anything reachable
+                      from a root by following pointers is <em>live</em>.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Mutator vs. Collector:</strong> The <em>mutator</em> is your
+                      application code (it mutates the object graph). The <em>collector</em> is the
+                      GC thread(s) finding and freeing unreachable objects.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Stop-The-World (STW):</strong> Pausing all mutator threads at{' '}
+                      <strong>safepoints</strong> so the collector sees a frozen heap. Simple to
+                      prove correct, but causes latency spikes on large heaps.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Atomic CAS &amp; Memory Fence:</strong> Single indivisible
+                      Compare-And-Swap updates shared slots without locks; a fence stops CPU/compiler
+                      reordering across cores during concurrent marking or relocation.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                In manual languages like C, freeing an object too early creates a dangling pointer
+                (use-after-free bug), while forgetting to free leaks memory. Automatic{' '}
+                <strong>Garbage Collection (GC)</strong> asks one simple question: <em>can the
+                program ever reach this object again?</em> Starting from <strong>GC Roots</strong>{' '}
+                (stack variables, registers, globals), every object reachable by following pointers
+                must stay alive; everything else is unreachable garbage.
+              </p>
+              <p>
+                <strong>Top row (Step 1):</strong> Every production GC blends these three
+                strategies. <strong>Mark–Sweep</strong> never moves objects, so pointers stay valid,
+                but free space fragments like Swiss cheese. <strong>Copying / Compacting</strong>{' '}
+                solves fragmentation and turns allocation into incrementing one pointer, but moving
+                an object requires updating every reference pointing to it.{' '}
+                <strong>Reference Counting</strong> avoids global scans, yet pays atomic updates on
+                pointer copies and leaks self-referencing cycles (<code>A.next = B; B.next = A;</code>)
+                unless paired with a tracing cycle collector.
+              </p>
+              <p>
+                <strong>Bottom box (Step 2):</strong> Classic collectors simply froze every
+                application thread (<strong>Stop-The-World</strong>) while tracing. On a 32 GB heap
+                that can freeze a web server for seconds! The rest of Chapter 10 teaches how modern
+                collectors let the <strong>mutator</strong> and <strong>collector</strong> run at
+                the exact same time safely.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'gc-vocab-primer',
+          title: 'Vocabulary Primer: Tri-Color Marking & Write Barriers',
+          subtitle:
+            'Every Section 10.2.1 concept in plain English before we trace the Lost-Object Bug and barrier code',
+          tag: 'Primer · Vocabulary Card',
+          fragments: 0,
+          takeaway:
+            'Tri-color marking tracks GC progress (White/Gray/Black), write barriers keep concurrent mutators from hiding live objects, and card tables isolate old-to-young references.',
+          visual: (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                gap: '0.5rem 0.75rem',
+                fontSize: '0.78rem',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                <strong>Tri-Color Marking:</strong> Color every object: <strong>White</strong> =
+                unseen (garbage if still White at end); <strong>Gray</strong> = seen, children not
+                scanned yet; <strong>Black</strong> = seen, all children already scanned.
+              </div>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                <strong>Strong Tri-Color Invariant:</strong> Strictly forbids any{' '}
+                <code>Black &rarr; White</code> pointer edge, since Black objects are never
+                re-scanned during the cycle.
+              </div>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                <strong>Weak Tri-Color Invariant:</strong> Allows a <code>Black &rarr; White</code>{' '}
+                edge <em>only if</em> some Gray object can still reach that White object through a
+                chain of White edges.
+              </div>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                <strong>Lost-Object Bug:</strong> The concurrency bug where a mutator hides a live
+                White object by linking it to Black <em>and</em> unlinking the last Gray path —
+                causing GC to free live memory!
+              </div>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                <strong>Write Barrier vs. Read/Load Barrier:</strong> Tiny compiler-inserted hook
+                around every pointer <em>store</em> (<code>obj.f = x</code>) or pointer{' '}
+                <em>load</em> (<code>x = obj.f</code>) so GC observes graph changes in real time.
+              </div>
+              <div className="panel-box" style={{ minWidth: 0, padding: '0.55rem 0.75rem' }}>
+                <strong>Card Table / Remembered Set:</strong> Byte array with 1 byte per 512 bytes
+                of Old-gen heap. A post-write barrier marks a byte &ldquo;dirty&rdquo; on an
+                Old&rarr;Young store so Minor GC skips scanning clean Old memory.
+              </div>
+              <div
+                className="panel-box"
+                style={{ minWidth: 0, padding: '0.55rem 0.75rem', gridColumn: '1 / -1' }}
+              >
+                <strong>SATB (Snapshot-At-The-Beginning):</strong> Pre-write barrier strategy used
+                by G1 and Shenandoah. Whenever a mutator is about to <em>overwrite</em> a pointer,
+                it saves the <em>old</em> target onto a queue first — logically preserving a
+                snapshot of every object reachable when marking started.
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Think of these seven terms as your vocabulary card for the rest of Section 10.2.1.
+                Read them once quickly — then immediately watch them come alive on the next three
+                slides!
+              </p>
+              <p>
+                A helpful everyday analogy for <strong>Tri-Color Marking</strong> is exploring a
+                city: <strong>White</strong> houses haven&apos;t been discovered yet,{' '}
+                <strong>Gray</strong> houses are on your &ldquo;to-visit&rdquo; checklist, and{' '}
+                <strong>Black</strong> houses have already been checked along with every address
+                written inside them. When the checklist (Gray set) becomes empty, every house that
+                is still White is unreachable garbage.
+              </p>
+              <p>
+                The entire difficulty of <em>concurrent</em> GC is that your application (the
+                mutator) keeps rewriting address labels while you are walking the city! A{' '}
+                <strong>Write Barrier</strong> makes sure any rewrite notifies the collector; a{' '}
+                <strong>Card Table</strong> keeps track of which old-generation neighborhoods got
+                pointers to brand-new young-generation objects; and <strong>SATB</strong> saves a
+                copy of any address you are about to erase so you never miss a live house.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'lost-object-bug-trace',
+          title: 'Concrete 3-Object Trace: The Lost-Object Bug',
+          subtitle:
+            'Watching how just two innocent pointer writes silently free a live object during concurrent marking',
+          tag: 'Concept · Concrete Trace',
+          fragments: 0,
+          takeaway:
+            'A live White object is lost only when BOTH conditions happen during concurrent mark: (1) a Black object gains a pointer to it, AND (2) every Gray-to-White path protecting it is deleted.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <LostObjectBugSvg />
+              <StateTrace
+                title="Exact 3-Object Interleaving Without a Write Barrier"
+                columns={['Component', 'State After Step', 'Tri-Color Status']}
+                steps={[
+                  {
+                    label: '0. Initial Snapshot',
+                    status: 'ok',
+                    summary: 'Root is already scanned (Black), Obj A is queued (Gray), Obj C is unseen (White).',
+                    state: {
+                      'Pointers': 'Root -> A -> C',
+                      'Colors': 'Root=Black, A=Gray, C=White',
+                      'Danger?': 'NO — Gray A still reaches C',
+                    },
+                  },
+                  {
+                    label: '1. Root.extra = C',
+                    status: 'normal',
+                    summary: 'Mutator copies reference C into Black Root. Root will NOT be scanned again!',
+                    state: {
+                      'Pointers': 'Root -> A -> C AND Root -> C',
+                      'Colors': 'Root=Black, A=Gray, C=White',
+                      'Danger?': 'WARNING — Black->White edge exists!',
+                    },
+                  },
+                  {
+                    label: '2. A.next = null',
+                    status: 'fault',
+                    summary: 'Mutator deletes A -> C. Now NO Gray object can reach C even though Root points to C!',
+                    state: {
+                      'Pointers': 'Root -> A (null) AND Root -> C',
+                      'Colors': 'Root=Black, A=Gray, C=White',
+                      'Danger?': 'BROKEN — Both invariants violated!',
+                    },
+                  },
+                  {
+                    label: '3. Sweep Reclaims C',
+                    status: 'fault',
+                    summary: 'GC finishes scanning A (no children), marks A Black, and frees White C while Root.extra still points to it!',
+                    state: {
+                      'Pointers': 'Root.extra -> FREED MEMORY!',
+                      'Colors': 'Root=Black, A=Black, C=FREED',
+                      'Danger?': 'CATASTROPHIC — Use-after-free bug',
+                    },
+                  },
+                ]}
+              />
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Read the four-panel SVG across the top from left to right — this single 3-object
+                example is the entire reason concurrent GC write barriers exist!
+              </p>
+              <p>
+                <strong>Step 0 (Start):</strong> The collector already scanned <code>Root</code>{' '}
+                (so <code>Root</code> is <strong>Black</strong> and won&apos;t be visited again).{' '}
+                <code>Obj A</code> is on the collector&apos;s queue (<strong>Gray</strong>), and{' '}
+                <code>Obj C</code> has not been seen yet (<strong>White</strong>). Right now{' '}
+                <code>C</code> is completely safe because <code>A.next</code> points to{' '}
+                <code>C</code>.
+              </p>
+              <p>
+                <strong>Step 1 (<code>Root.extra = C</code>):</strong> Application code stores{' '}
+                <code>C</code> into <code>Root.extra</code>. That creates a direct{' '}
+                <code>Black &rarr; White</code> edge. Notice <code>C</code> is <em>not</em> lost
+                yet — the green edge <code>A &rarr; C</code> still protects it!
+              </p>
+              <p>
+                <strong>Step 2 (<code>A.next = null</code>):</strong> Application code clears{' '}
+                <code>A.next</code>. Now the dashed red line is gone, so <em>no Gray object</em>{' '}
+                can reach <code>C</code> anymore.
+              </p>
+              <p>
+                <strong>Step 3 (Sweep):</strong> The collector pops <code>A</code>, sees{' '}
+                <code>A.next == null</code>, turns <code>A</code> Black, empties the Gray queue, and
+                sweeps every remaining White object. <strong><code>Obj C</code> gets freed while{' '}
+                <code>Root.extra</code> still points to it!</strong>
+              </p>
+              <p>
+                To prevent this, collectors simply break <em>either</em> condition:
+                <strong> Dijkstra&apos;s insertion barrier</strong> (used by Go) catches Step 1 and
+                shades <code>C</code> Gray when written into <code>Root.extra</code>;{' '}
+                <strong>Yuasa&apos;s SATB deletion barrier</strong> (used by G1 and Shenandoah)
+                catches Step 2 and saves <code>C</code> before <code>A.next = null</code> erases
+                it!
+              </p>
+            </>
+          ),
+        },
         {
           id: 'tracing-gc-tricolor-and-rc',
           title: 'Tracing GC vs. Reference Counting & The Tri-Color Invariant',
@@ -301,14 +798,43 @@ export const concurrentGcAndBarriersTopic: Topic = {
           notes: (
             <>
               <p>
-                A common misconception is that Reference Counting (RC) is &ldquo;pause-free.&rdquo;
-                Freeing the root of a million-node linked list triggers a cascading recursive
-                deallocation pause unless deferred to a background queue, and shared pointers across
-                threads suffer atomic cache-line bouncing on every reference copy.
+                Now translate the 3-object bug you just saw into four crisp mathematical rules —
+                click through each step and read every symbol in plain English:
+              </p>
+              <p>
+                <strong>Step 1 (Partition):</strong> The disjoint-union symbol <code>⊔</code> says
+                every object on the heap is strictly <em>one</em> of White (<code>W</code>), Grey (
+                <code>G</code>), or Black (<code>B</code>). All GC Roots start in <code>G ∪ B</code>{' '}
+                (either queued to scan or already scanned).
+              </p>
+              <p>
+                <strong>Step 2 (Strong Invariant):</strong> Read <code>∀b ∈ B, ∀w ∈ W: (b → w) ∉ E</code>{' '}
+                as: &ldquo;For every Black object <code>b</code> and every White object{' '}
+                <code>w</code>, there is NO pointer edge from <code>b</code> to <code>w</code>.&rdquo;
+                That blocks Step 1 of the Lost-Object Bug (<code>Root.extra = C</code>) before it
+                can happen.
+              </p>
+              <p>
+                <strong>Step 3 (Weak Invariant):</strong> Sometimes blocking{' '}
+                <code>Black → White</code> is too strict. The Weak Invariant says a{' '}
+                <code>b → w</code> edge <em>is allowed</em> as long as there exists (<code>∃</code>)
+                some Grey object <code>g</code> with a path of White objects (
+                <code>g ⇝_W w</code>) reaching <code>w</code>. That corresponds to Step 1 of our
+                trace (<code>Root → C</code> exists, yet Grey <code>A → C</code> still protects{' '}
+                <code>C</code>)!
+              </p>
+              <p>
+                <strong>Step 4 (Complexity Duality):</strong> <code>O(|L|)</code> means tracing GC
+                touches only <em>live</em> objects <code>L</code> — if 95% of temporary objects die
+                immediately, a copying nursery GC literally never touches them! In contrast,{' '}
+                <strong>Reference Counting (RC)</strong> updates a counter on every pointer write
+                (causing atomic cache-line bouncing across CPU cores) and still needs a backup cycle
+                scanner. Note also that freeing the head of a million-node linked list under RC can
+                trigger a recursive deallocation pause unless deferred!
               </p>
               <Callout kind="invariant" title="Bacon–Cheng–Rajan Duality (2004)">
                 Tracing GC and Reference Counting are formal duals: tracing traverses{' '}
-                <strong>live objects</strong> from roots (<code>O(L)</code>), while RC tracks{' '}
+                <strong>live objects</strong> from roots (<code>O(|L|)</code>), while RC tracks{' '}
                 <strong>dead mutations</strong> from decrements. High-throughput systems (JVM, Go,
                 V8, .NET) favor generational tracing because dead short-lived allocations cost zero
                 reclamation work, whereas Swift/CPython use RC + cycle detectors for deterministic
@@ -399,15 +925,39 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
           notes: (
             <>
               <p>
-                Notice the polarity difference between the two barriers: generational collectors need
-                a <strong>post-write</strong> barrier (tracking the <em>newly written</em> young
-                pointer inside an old container), whereas SATB concurrent marking needs a{' '}
-                <strong>pre-write</strong> barrier (saving the <em>overwritten</em> old pointer
-                before it vanishes).
+                Notice the exact timing difference between these two C functions — one runs{' '}
+                <em>after</em> the pointer write (<strong>post-write</strong>), and the other runs{' '}
+                <em>before</em> the pointer write (<strong>pre-write</strong>):
+              </p>
+              <p>
+                <strong>Function 1 — Generational Post-Write Barrier (lines 2–7):</strong> Most
+                objects die young (the <em>Weak Generational Hypothesis</em>), so collectors keep
+                brand-new objects in a small <strong>Nursery (Young gen)</strong> and survivors in
+                the large <strong>Old gen</strong>. During a fast Minor GC, we want to scan only the
+                Nursery — <em>except</em> what if an Old object points to a Young object? Rather than
+                scanning gigabytes of Old memory, we divide Old memory into 512-byte chunks
+                (&ldquo;cards&rdquo;). Right-shifting the address by 9 (<code>&gt;&gt; 9</code>,
+                dividing by <code>2^9 = 512</code>) finds that object&apos;s 1-byte card entry.
+              </p>
+              <p>
+                <strong>Why line 6 checks <code>if (*card != DIRTY_CARD)</code>:</strong> One
+                64-byte CPU cache line holds 64 card bytes, covering{' '}
+                <code>64 × 512B = 32 KB</code> of heap! Unconditionally writing{' '}
+                <code>DIRTY_CARD</code> forces CPU cores to bounce that cache line back and forth on
+                every store. Checking first turns repeat writes into harmless read-only L1 cache
+                hits.
+              </p>
+              <p>
+                <strong>Function 2 — SATB Pre-Write Barrier (lines 11–18):</strong> When concurrent
+                marking is active, look at line 13: <code>Obj *old_val = *slot;</code> executes{' '}
+                <em>before</em> line 18 overwrites <code>*slot = new_val;</code>! Remember Step 2 of
+                the Lost-Object Bug (<code>A.next = null</code>): pushing <code>old_val</code> (
+                <code>C</code>) onto a <strong>thread-local buffer</strong> (no lock contention with
+                other threads!) saves <code>C</code> so a GC worker will mark it later.
               </p>
               <Callout kind="pitfall" title="Floating Garbage in SATB">
                 Because Snapshot-At-The-Beginning (SATB) preserves every object reachable when
-                marking began—even if a mutator overwrites its last reference mid-cycle—those newly
+                marking began — even if your app drops its last reference mid-cycle — those newly
                 dead objects survive as <em>floating garbage</em> until the next GC cycle. In
                 exchange, SATB never has to Stop-The-World to re-scan Black objects!
               </Callout>
@@ -470,11 +1020,38 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
             />
           ),
           notes: (
-            <p>
-              With concurrent marking and generational isolation solved, one giant pause source
-              remains in G1: <strong>evacuating (compacting) objects</strong> still pauses mutators
-              while copying live data! That brings us to ZGC and Shenandoah.
-            </p>
+            <>
+              <p>
+                Review each option against the two C functions above:
+              </p>
+              <p>
+                <strong>Why (a) is wrong:</strong> Logging <code>new_val</code> is a{' '}
+                <em>Dijkstra insertion</em> strategy, not SATB — and card tables track generational{' '}
+                <code>Old &rarr; Young</code> edges, a completely separate job from SATB&apos;s
+                concurrent mark snapshot buffers.
+              </p>
+              <p>
+                <strong>Why (b) is wrong:</strong> SATB specifically avoids freezing mutator threads
+                (it just appends a pointer to a thread-local buffer), and card tables store dirty
+                flags, not object sizes.
+              </p>
+              <p>
+                <strong>Why (c) is wrong:</strong> The direction is reversed! Minor GC collects the
+                Young generation, so it needs to remember <code>Old &rarr; Young</code> edges (not
+                Young&rarr;Old).
+              </p>
+              <p>
+                <strong>Why (d) is correct:</strong> The pre-write SATB hook reads the{' '}
+                <em>previous</em> value of <code>*slot</code> before it is overwritten, preserving
+                the Weak Tri-Color Invariant, while the post-write card-table barrier flags the
+                512-byte Old stripe containing a new <code>Old &rarr; Young</code> edge.
+              </p>
+              <p>
+                With concurrent marking and generational isolation solved, one giant pause source
+                remains in G1: <strong>evacuating (compacting) objects</strong> still pauses
+                mutators while copying live data! That brings us to ZGC and Shenandoah.
+              </p>
+            </>
           ),
         },
       ],
@@ -486,7 +1063,9 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
       depth: 'sota',
       summary:
         'Achieve sub-millisecond (< 1 ms) GC pauses even on multi-terabyte heaps using ZGC 64-bit Colored Pointers, self-healing Load Barriers, and Shenandoah Load-Reference Barriers—followed by our interactive JIT & GC lab.',
-      prerequisites: ['Section 10.2.1 (Tri-Color Invariants & Barriers)', 'Virtual memory page tables'],
+      prerequisites: [
+        'Section 10.2.1 (Tri-Color Invariants & Barriers); virtual-memory page aliasing and TLB behavior are defined inline.',
+      ],
       terms: [
         'Z Garbage Collector (ZGC)',
         'Colored Pointer',
@@ -496,10 +1075,119 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
       ],
       slides: [
         {
+          id: 'concurrent-compaction-primer',
+          title: 'Concurrent Compaction Primer: ZGC vs. Shenandoah',
+          subtitle:
+            'How sub-millisecond collectors copy live objects out of fragmented pages while application threads keep reading and writing them',
+          tag: 'On-Ramp · Compaction Terms',
+          fragments: 0,
+          takeaway:
+            'ZGC encodes phase color bits inside 64-bit pointers and checks them with a self-healing load barrier; Shenandoah keeps standard uncolored pointers and redirects loads via a Load-Reference Barrier (LRB).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                <div className="panel-box-title">Why Compaction Was the Last Big Pause</div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  Suppose GC moves an object from address <code>0x1000</code> to <code>0x8000</code>{' '}
+                  while your app runs. If Thread B still holds the old pointer <code>0x1000</code>{' '}
+                  and writes to it, the update vanishes! Both <strong>ZGC</strong> and{' '}
+                  <strong>Shenandoah</strong> intercept pointer <em>reads</em> (a{' '}
+                  <strong>load barrier</strong>) so no thread ever dereferences an outdated copy.
+                </p>
+              </div>
+
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    ZGC (Z Garbage Collector)
+                  </div>
+                  <ul
+                    style={{
+                      margin: 0,
+                      paddingLeft: '1.1rem',
+                      fontSize: '0.79rem',
+                      lineHeight: 1.55,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <li>
+                      <strong>Colored Pointers:</strong> Stores GC phase bits directly inside unused
+                      bits of every 64-bit object reference.
+                    </li>
+                    <li>
+                      <strong>Load Barrier Self-Healing:</strong> Tests the color bits in 1 CPU
+                      instruction; on a bad color, looks up the new address in an off-page{' '}
+                      <em>Forwarding Table</em> and patches the heap slot via atomic CAS so future
+                      loads stay fast.
+                    </li>
+                    <li>
+                      <strong>Multi-Mapping &amp; Generational ZGC (JDK 21–24+):</strong> Classic
+                      ZGC aliases 3 virtual address windows onto 1 physical RAM page (TLB tradeoff).
+                      Generational ZGC (JEP 439, default in JDK 23 JEP 474, sole mode in JDK 24+)
+                      adds Young/Old generations and moves metadata to low pointer bits.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Shenandoah GC
+                  </div>
+                  <ul
+                    style={{
+                      margin: 0,
+                      paddingLeft: '1.1rem',
+                      fontSize: '0.79rem',
+                      lineHeight: 1.55,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <li>
+                      <strong>Uncolored Pointers:</strong> Keeps normal 32/64-bit addresses — so it
+                      supports <em>compressed oops</em> (32-bit object pointers on smaller heaps to
+                      save RAM).
+                    </li>
+                    <li>
+                      <strong>Brooks Pointer (Classic):</strong> Added an extra forwarding pointer
+                      word at the start of every object pointing either to itself or to its new
+                      relocated copy.
+                    </li>
+                    <li>
+                      <strong>Load-Reference Barrier (LRB, Modern):</strong> Replaces the Brooks
+                      read-on-every-deref with a barrier on reference <em>load</em>: if an object is
+                      in an evacuating region, resolve/copy it via the forwarding word, paired with
+                      an SATB write barrier for marking.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Every term you need for Section 10.2.2 fits right on this slide. Notice the shared
+                breakthrough: both collectors turn &ldquo;is this object moved?&rdquo; into a tiny
+                check at the moment a thread <em>loads</em> a reference from the heap into a CPU
+                register.
+              </p>
+              <p>
+                Compare the two columns carefully: <strong>ZGC</strong> says, &ldquo;put the GC
+                status bits right inside the pointer itself so checking costs zero extra memory
+                reads, and keep forwarding tables off-page so objects need zero header bloat.&rdquo;{' '}
+                <strong>Shenandoah</strong> says, &ldquo;leave pointers untouched (so smaller JVMs
+                can still use 32-bit compressed pointers), keep a forwarding pointer inside the
+                object header when relocating, and pair an SATB write barrier with a Load-Reference
+                Barrier (LRB).&rdquo;
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'zgc-colored-pointer-bitfield',
           title: 'ZGC 64-Bit Colored Pointers & Self-Healing Load Barriers',
           subtitle:
-            'Encoding Garbage Collection (GC) state inside unused virtual pointer bits so Z Garbage Collector (ZGC) compacts concurrently in &lt; 1 ms',
+            'Encoding Garbage Collection (GC) state inside unused virtual pointer bits so Z Garbage Collector (ZGC) compacts concurrently in < 1 ms',
           tag: 'SOTA · Colored Pointers',
           fragments: 2,
           takeaway:
@@ -582,7 +1270,7 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
               />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Virtual-Memory Multi-Mapping</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       Because classic ZGC stores color bits in <code>[45:42]</code>, setting{' '}
@@ -594,15 +1282,16 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       2. Generational ZGC &amp; Self-Healing
                     </div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       To lift multi-mapping virtual-address limits and add Young/Old generations
-                      (JDK Enhancement Proposal, JEP 439), <strong>Generational ZGC</strong> shifts color metadata to low
-                      bits, strips colors on load via a fast shift/mask, and retains{' '}
-                      <strong>self-healing</strong> atomic Compare-And-Swap (CAS) patching on bad-color references.
+                      (JDK 21 JEP 439, default in JDK 23 JEP 474), <strong>Generational ZGC</strong>{' '}
+                      shifts color metadata to low bits, strips colors on load via a fast shift/mask,
+                      and retains <strong>self-healing</strong> atomic Compare-And-Swap (CAS)
+                      patching on bad-color references.
                     </p>
                   </div>
                 </Fragment>
@@ -612,16 +1301,48 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
           notes: (
             <>
               <p>
-                Notice why ZGC requires <strong>zero object-header space</strong> for GC forwarding
-                words during normal execution: the Forwarding Table lives off-page per relocating
-                region, and the pointer&apos;s own color bits tell the CPU in a single{' '}
-                <code>test</code> instruction whether that heap edge has already been remapped!
+                Walk through the <strong>64-bit classic ZGC pointer bitfield</strong> strictly from
+                most-significant bit (MSB) <code>63</code> down to least-significant bit (LSB){' '}
+                <code>0</code> (click any segment above to inspect it interactively):
+              </p>
+              <p>
+                <strong>Bits 63:46 (18 bits — Unused / Zero):</strong> Current 64-bit CPUs only
+                wire up ~48–57 virtual address bits; these upper 18 bits stay zero for user-space
+                addresses.
+              </p>
+              <p>
+                <strong>Bit 45 (1 bit — Finalizable, <code>F</code>):</strong> Marks objects
+                reachable only via finalizers / special reference queues so the GC knows not to
+                treat them as strongly live yet.
+              </p>
+              <p>
+                <strong>Bit 44 (1 bit — Remapped, <code>R</code>):</strong> Means &ldquo;this
+                pointer is guaranteed <em>not</em> to point into a page being relocated right
+                now.&rdquo; During relocation, <code>R = 1</code> is the <em>good color</em>.
+              </p>
+              <p>
+                <strong>Bits 43 &amp; 42 (2 bits — <code>Marked1</code> / <code>Marked0</code>):</strong>{' '}
+                Clever alternation! Even GC cycles mark live pointers with <code>M0 = 1</code>; odd
+                cycles mark with <code>M1 = 1</code>. Because the collector flips which bit counts
+                as &ldquo;good&rdquo; every cycle, it <em>never</em> has to walk the heap clearing
+                old mark bits!
+              </p>
+              <p>
+                <strong>Bits 41:0 (42 bits — Object Address):</strong> Addresses{' '}
+                <code>2^42 = 4 TB</code> of heap (later widened to 44 bits / 16 TB in newer JDKs).
+                Because classic ZGC flips bits 42–44 inside the actual address, the OS creates{' '}
+                <strong>virtual-memory multi-mapping</strong>: three virtual address views (
+                <code>M0</code>, <code>M1</code>, <code>R</code>) all alias the <em>same</em>{' '}
+                physical RAM frames — letting the CPU dereference a good-color pointer with zero bit
+                masking! (The tradeoff is extra page-table / TLB entries, which{' '}
+                <strong>Generational ZGC</strong> in JDK 21–24+ removes by shifting metadata into
+                low bits and splitting Young/Old generations.)
               </p>
               <Callout kind="production" title="Sub-Millisecond Pause Budget">
-                ZGC pauses threads <em>only</em> to scan thread stacks / root pointers at phase
-                boundaries (typically <strong>0.05–0.3 ms</strong>, independent of heap size from
-                100 MB up to 16 TB). Marking, reference processing, and object relocation all run
-                concurrently with application threads.
+                ZGC pauses threads <em>only</em> at safepoints to scan thread stacks and root
+                pointers at phase boundaries (typically <strong>0.05–0.3 ms</strong>, independent of
+                heap size from 100 MB up to 16 TB). Marking, reference processing, and object
+                relocation all run concurrently with application threads.
               </Callout>
             </>
           ),
@@ -649,18 +1370,45 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
           notes: (
             <>
               <p>
-                Why did OpenJDK develop two sub-millisecond collectors? <strong>ZGC</strong> moves
-                barrier cost almost exclusively onto reference <em>loads</em> (using 64-bit colored
-                pointers + external Forwarding Tables), whereas <strong>Shenandoah</strong> keeps
-                standard uncolored 32/64-bit pointers (supporting compressed Ordinary Object Pointers
-                (oops) on smaller heaps) and uses a <strong>Load-Reference Barrier (LRB)</strong>{' '}
-                plus an SATB write barrier and an in-object forwarding pointer word.
+                Follow the numbered flow in the diagram from left to right:
+              </p>
+              <p>
+                <strong>Box 1 (Mutator Reference Load):</strong> Application code loads an object
+                reference field from memory into register <code>rcx</code> (
+                <code>mov rcx, [obj + 8]</code>). It now holds <code>[Color | Addr]</code>.
+              </p>
+              <p>
+                <strong>Box 2 (Single-Instruction Test):</strong> The barrier runs{' '}
+                <code>test rcx, bad_color_mask</code> — literally <em>one</em> CPU instruction with{' '}
+                <strong>zero extra memory reads</strong>! Because ZGC updates{' '}
+                <code>bad_color_mask</code> per GC phase, this single bitwise AND detects whether
+                the pointer is stale.
+              </p>
+              <p>
+                <strong>Box 3A (Fast Path — GOOD <code>== 0</code>):</strong> Roughly 99% of reads
+                take this straight-line fallthrough, perfectly predicted by the CPU, and dereference{' '}
+                <code>rcx</code> immediately.
+              </p>
+              <p>
+                <strong>Box 3B (Slow Path — BAD <code>!= 0</code>):</strong> On a stale color, the
+                barrier checks the page&apos;s off-page <strong>Forwarding Table</strong> (if the
+                object hasn&apos;t been copied yet, the mutator copies it right now!), attaches the
+                good <code>Remapped</code> color, and runs an <strong>atomic CAS</strong> on{' '}
+                <code>&amp;[obj+8]</code> to overwrite the stale slot in place. That is{' '}
+                <strong>self-healing</strong>: the <em>next</em> thread reading that slot hits the
+                1-cycle fast path!
+              </p>
+              <p>
+                <strong>Box 4 (Shenandoah Comparison):</strong> Instead of coloring pointers,
+                Shenandoah keeps standard uncolored addresses (enabling 32-bit compressed pointers
+                on smaller heaps) and combines an SATB write barrier with a Load-Reference Barrier
+                and a forwarding pointer word.
               </p>
               <Callout kind="invariant" title="Atomic Copy Race Safety">
                 If two mutators (or a mutator and a GC worker) simultaneously follow a stale pointer
                 to <code>0x1000</code>, both copy to thread-local target space and race an atomic{' '}
-                <code>CAS</code> to install the winner in the Forwarding Table—the loser discards its
-                duplicate copy, ensuring a unique canonical object address!
+                <code>CAS</code> to install the winner in the Forwarding Table — the loser discards
+                its duplicate copy, ensuring one unique canonical object address!
               </Callout>
             </>
           ),
@@ -683,7 +1431,7 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
           tag: 'SOTA · Latency & Headroom',
           fragments: 0,
           takeaway:
-            'Sub-millisecond GC pauses trade ~4–10% peak mutator throughput (for barriers) and extra heap headroom (15–25%) so concurrent relocation finishes before allocation exhausts free pages.',
+            'Sub-millisecond GC pauses trade ~4–10% peak mutator throughput (for barriers) and extra heap headroom (15–30%) so concurrent relocation finishes before allocation exhausts free pages.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <MetricChart
@@ -725,20 +1473,40 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
                 Concurrent collectors fail gracefully only when GC reclamation rate exceeds mutator
                 allocation rate. Running ZGC or Shenandoah at 95% heap occupancy causes{' '}
                 <strong>allocation stalls</strong> where mutator threads block waiting for free
-                pages—always budget 15–30% heap headroom for concurrent compaction!
+                pages — always budget 15–30% heap headroom for concurrent compaction!
               </Callout>
             </div>
           ),
           notes: (
             <>
               <p>
-                Every Garbage Collector occupies a vertex on the{' '}
-                <strong>Latency–Throughput–Footprint triangle</strong>: batch jobs maximize raw
-                throughput with Parallel/STW GC; balanced microservices use G1; latency-critical
-                p99.9 services (trading engines, real-time APIs) choose Generational ZGC or
-                Shenandoah. Enable and log Generational ZGC with{' '}
-                <code>java -XX:+UseZGC -XX:+ZGenerational -Xlog:gc* -jar app.jar</code> (JDK 23
-                JEP 474 makes Generational mode the default under <code>-XX:+UseZGC</code>).
+                Here <strong>p99</strong> means the 99th-percentile worst pause (1 out of every 100
+                collections is slower than this), plotted on a <strong>log scale</strong> where each
+                step is 10x larger:
+              </p>
+              <p>
+                <strong>ZGC (~0.25 ms) &amp; Shenandoah (~0.6 ms):</strong> Both pause mutators only
+                at safepoints to scan roots, so pause times stay below 1 millisecond even on huge 32
+                GB+ heaps. Notice Shenandoah supports <em>compressed oops</em> (encoding 64-bit
+                object pointers as 32-bit offsets on smaller heaps to save RAM).
+              </p>
+              <p>
+                <strong>G1 (~25 ms):</strong> Marks concurrently, yet still pauses mutator threads
+                while copying live objects out of selected regions. Fast enough for most web APIs,
+                with strong throughput and memory efficiency.
+              </p>
+              <p>
+                <strong>Full STW Mark–Compact (~1,800 ms):</strong> Almost 2 seconds frozen on a
+                32 GB live heap because pause time grows linearly with live data <code>O(|L|)</code>{' '}
+                — yet it gives the highest raw throughput for offline batch jobs since mutators pay
+                zero barrier overhead!
+              </p>
+              <p>
+                Every collector sits on the <strong>Latency–Throughput–Headroom triangle</strong>.
+                To run Generational ZGC yourself: on JDK 21 pass{' '}
+                <code>java -XX:+UseZGC -XX:+ZGenerational -Xlog:gc* -jar app.jar</code>; JDK 23 (JEP
+                474) makes Generational mode the default under <code>-XX:+UseZGC</code>, and JDK
+                24+ removes legacy non-generational mode entirely.
               </p>
             </>
           ),
@@ -763,13 +1531,35 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
             'Speculative JITs rely on BailoutMetadata to reconstruct bytecode frames on guard failure, just as concurrent GCs rely on SATB write barriers and self-healing load barriers to keep mutators safe without STW freezes.',
           visual: <TieredJitAndGcLab />,
           notes: (
-            <p>
-              Start every preset at <strong>Step 0 (0. Predict)</strong> before stepping forward:
-              inspect how key order splits V8 Maps inside Inline Caches (Preset 1), how OSR and
-              <code>BailoutMetadata</code> transition between Ignition and TurboFan (Preset 2), how
-              SATB preserves overwritten white targets (Preset 3), and how ZGC&apos;s load barrier
-              self-heals stale colored pointers via atomic <code>CAS</code> (Preset 4).
-            </p>
+            <>
+              <p>
+                For each of the 4 presets above, pick an answer at <strong>0. Predict</strong>{' '}
+                before clicking <strong>Next</strong>, and use the color legend right below the SVG
+                to read active, safe, diverging, and hazard states:
+              </p>
+              <p>
+                <strong>Preset 1 (V8 Inline Cache):</strong> Watch how passing{' '}
+                <code>&#123;x, y&#125;</code> specializes slot 0 to Monomorphic{' '}
+                <code>Map#1</code>, how swapping key order to <code>&#123;y, x&#125;</code> splits
+                to Polymorphic, and how &gt;4 shapes overflows to Megamorphic.
+              </p>
+              <p>
+                <strong>Preset 2 (OSR &amp; Deopt):</strong> Step from Ignition into TurboFan mid-loop
+                via OSR, trigger <code>CheckSmi</code> failure on float <code>3.5</code> at{' '}
+                <code>i = 900,000</code>, and inspect how <code>BailoutMetadata</code> restores the
+                exact accumulator sum (<code>404,999,550,000</code>).
+              </p>
+              <p>
+                <strong>Preset 3 (Tri-Color SATB):</strong> Replay the Lost-Object Bug{' '}
+                <em>with</em> an SATB pre-write barrier and verify how logging <code>C</code> before{' '}
+                <code>A.next = null</code> keeps <code>C</code> alive with zero Black re-scan.
+              </p>
+              <p>
+                <strong>Preset 4 (ZGC Load Barrier):</strong> Watch <code>test rcx, bad_mask</code>{' '}
+                catch stale <code>[Marked0 | 0x1000]</code>, follow the Forwarding Table to{' '}
+                <code>0x8000</code>, and self-heal <code>head.next</code> via atomic CAS.
+              </p>
+            </>
           ),
         },
         {
@@ -811,11 +1601,39 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
             />
           ),
           notes: (
-            <p>
-              With interpreter dispatch, Inline Caches, tiered JITs with OSR/deoptimization, and
-              sub-millisecond concurrent GC mastered, you have the complete managed-runtime stack—and
-              are ready for <strong>Chapter 11: AI Compilers, MLIR, XLA, Triton &amp; WebAssembly</strong>!
-            </p>
+            <>
+              <p>
+                Walk through every option to verify your understanding of concurrent compaction:
+              </p>
+              <p>
+                <strong>Why (a) is wrong:</strong> Freezing mutators during relocation is G1&apos;s
+                STW evacuation model — ZGC specifically avoids pausing threads while moving objects
+                across heap pages.
+              </p>
+              <p>
+                <strong>Why (b) is correct:</strong> One bit-test instruction sees that{' '}
+                <code>Marked0</code> does not match the current good color (<code>Remapped</code>),
+                jumps to the slow path, reads <code>0x1000 &rarr; 0x8000</code> from the off-page
+                Forwarding Table, and uses atomic <code>CAS</code> to write{' '}
+                <code>[Remapped | 0x8000]</code> back into the heap slot so every future load takes
+                the 1-cycle fast path.
+              </p>
+              <p>
+                <strong>Why (c) is wrong:</strong> Classic ZGC stores forwarding mappings in
+                off-page Forwarding Tables (not inside every object header) and uses a{' '}
+                <em>load</em> barrier rather than write hooks to relocate objects.
+              </p>
+              <p>
+                <strong>Why (d) is wrong:</strong> ZGC is a tracing concurrent compacting collector,
+                not a Reference Counting collector — and RC alone cannot reclaim cyclic garbage!
+              </p>
+              <p>
+                With interpreter dispatch, Inline Caches, tiered JITs with OSR/deoptimization, and
+                sub-millisecond concurrent GC mastered, you have the complete managed-runtime stack —
+                and are ready for{' '}
+                <strong>Chapter 11: AI Compilers, MLIR, XLA, Triton &amp; WebAssembly</strong>!
+              </p>
+            </>
           ),
         },
       ],

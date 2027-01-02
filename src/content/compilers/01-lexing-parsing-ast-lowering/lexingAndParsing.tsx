@@ -14,35 +14,35 @@ function FrontendPipelineSvg() {
       title: '1. Source Buffer',
       sub: 'UTF-8 bytes [0..N)',
       detail: 'mmap / immutable slice',
-      x: 18,
+      x: 16,
       tone: 'accent' as const,
     },
     {
       title: '2. Zero-Copy Lexer',
       sub: 'DFA / SIMD Scanner',
-      detail: 'Token {kind, off, len}',
-      x: 180,
+      detail: 'Token {kind,off,len}',
+      x: 178,
       tone: 'teal' as const,
     },
     {
       title: '3. Parser (CST/AST)',
       sub: 'LL(k)+Pratt or LR(1)',
-      detail: 'Lossless CST → AST',
-      x: 342,
+      detail: 'Lossless CST -> AST',
+      x: 340,
       tone: 'purple' as const,
     },
     {
       title: '4. Semantic Pass',
       sub: 'Ch 3: Scopes + Types',
       detail: 'Decorated AST / HIR',
-      x: 504,
+      x: 502,
       tone: 'warn' as const,
     },
     {
       title: '5. IR + CFG Lowering',
       sub: 'Basic Blocks + Edges',
-      detail: 'Typed IR ready for SSA',
-      x: 666,
+      detail: 'Typed IR for Ch 4 SSA',
+      x: 664,
       tone: 'ok' as const,
     },
   ];
@@ -97,7 +97,7 @@ function FrontendPipelineSvg() {
             <rect
               x={st.x}
               y={48}
-              width="144"
+              width="148"
               height="92"
               rx="8"
               fill={p.fill}
@@ -105,20 +105,20 @@ function FrontendPipelineSvg() {
               strokeWidth="1.6"
             />
             <text
-              x={st.x + 72}
+              x={st.x + 74}
               y={71}
               textAnchor="middle"
-              fontSize="11"
+              fontSize="10.8"
               fontWeight="700"
               fill="var(--text)"
             >
               {st.title}
             </text>
             <text
-              x={st.x + 72}
+              x={st.x + 74}
               y={91}
               textAnchor="middle"
-              fontSize="10"
+              fontSize="9.8"
               fontWeight="600"
               fill={p.stroke}
             >
@@ -127,17 +127,17 @@ function FrontendPipelineSvg() {
             <rect
               x={st.x + 8}
               y={104}
-              width="128"
+              width="132"
               height="24"
               rx="5"
               fill="var(--bg-elevated)"
               stroke="var(--border)"
             />
             <text
-              x={st.x + 72}
-              y={120}
+              x={st.x + 74}
+              y={119}
               textAnchor="middle"
-              fontSize="9.4"
+              fontSize="8.3"
               fontFamily="var(--font-mono)"
               fill="var(--text-secondary)"
             >
@@ -145,7 +145,7 @@ function FrontendPipelineSvg() {
             </text>
             {idx < stages.length - 1 && (
               <line
-                x1={st.x + 144}
+                x1={st.x + 148}
                 y1={94}
                 x2={stages[idx + 1].x - 2}
                 y2={94}
@@ -337,6 +337,176 @@ export function PrattVsLrParseSvg() {
   );
 }
 
+function SwarBitmaskIntuitionSvg() {
+  const lanes = [
+    { idx: 0, ch: "'a'", raw: '0x61', xor: '0x43', hit: '0x00', isMatch: false },
+    { idx: 1, ch: "'b'", raw: '0x62', xor: '0x40', hit: '0x00', isMatch: false },
+    { idx: 2, ch: "'c'", raw: '0x63', xor: '0x41', hit: '0x00', isMatch: false },
+    { idx: 3, ch: '\'"\'', raw: '0x22', xor: '0x00', hit: '0x80', isMatch: true },
+    { idx: 4, ch: "'d'", raw: '0x64', xor: '0x46', hit: '0x00', isMatch: false },
+    { idx: 5, ch: "'e'", raw: '0x65', xor: '0x47', hit: '0x00', isMatch: false },
+    { idx: 6, ch: "'f'", raw: '0x66', xor: '0x44', hit: '0x00', isMatch: false },
+    { idx: 7, ch: "'g'", raw: '0x67', xor: '0x45', hit: '0x00', isMatch: false },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 840 315"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="8-byte SWAR byte-lane trace showing how XOR with 0x22 and the Mycroft zero-byte check locate the double quote at byte 3 without per-byte branches"
+    >
+      <rect
+        x="8"
+        y="8"
+        width="824"
+        height="299"
+        rx="12"
+        fill="var(--bg-elevated)"
+        stroke="var(--border-strong)"
+        strokeWidth="1.5"
+      />
+      <text x="24" y="30" fontSize="11.5" fontWeight="700" fill="var(--text)">
+        64-Bit SWAR Byte-Lane Trace: Finding &quot; in 8 Bytes (&quot;abc&quot;defg&quot;) With Zero Branches
+      </text>
+      <text x="24" y="47" fontSize="9.8" fill="var(--text-muted)">
+        One uint64_t holds 8 ASCII bytes; XOR with 0x22 turns only Byte 3 (&quot;) into 0x00, then Mycroft flags bit 7 (0x80)
+      </text>
+
+      {/* Row Labels */}
+      <text x="24" y="76" fontSize="9.5" fontWeight="700" fill="var(--text-muted)">
+        Byte Index
+      </text>
+      <text x="24" y="110" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        1. word
+      </text>
+      <text x="24" y="149" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        2. v = ^ 0x22
+      </text>
+      <text x="24" y="187" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        3. zero_byte(v)
+      </text>
+
+      {lanes.map((lane) => {
+        const lx = 136 + lane.idx * 84;
+        return (
+          <g key={lane.idx}>
+            <rect
+              x={lx}
+              y={59}
+              width="78"
+              height="22"
+              rx="5"
+              fill={lane.isMatch ? 'var(--accent-soft)' : 'var(--bg-subtle)'}
+              stroke={lane.isMatch ? 'var(--accent)' : 'var(--border)'}
+            />
+            <text
+              x={lx + 39}
+              y={74}
+              textAnchor="middle"
+              fontSize="9.5"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={lane.isMatch ? 'var(--accent)' : 'var(--text-muted)'}
+            >
+              Byte {lane.idx}
+            </text>
+
+            {/* Row 1: Raw char + hex */}
+            <rect
+              x={lx}
+              y={88}
+              width="78"
+              height="32"
+              rx="6"
+              fill={lane.isMatch ? 'var(--accent-soft)' : 'var(--bg-subtle)'}
+              stroke={lane.isMatch ? 'var(--accent)' : 'var(--border-strong)'}
+              strokeWidth={lane.isMatch ? '1.6' : '1.2'}
+            />
+            <text
+              x={lx + 39}
+              y={108}
+              textAnchor="middle"
+              fontSize="9.2"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill="var(--text)"
+            >
+              {lane.ch} {lane.raw}
+            </text>
+
+            {/* Row 2: XOR result */}
+            <rect
+              x={lx}
+              y={127}
+              width="78"
+              height="30"
+              rx="6"
+              fill={lane.isMatch ? 'var(--ok-soft)' : 'var(--bg-elevated)'}
+              stroke={lane.isMatch ? 'var(--ok)' : 'var(--border)'}
+              strokeWidth={lane.isMatch ? '1.6' : '1.2'}
+            />
+            <text
+              x={lx + 39}
+              y={146}
+              textAnchor="middle"
+              fontSize="9.5"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={lane.isMatch ? 'var(--ok)' : 'var(--text-secondary)'}
+            >
+              {lane.isMatch ? '0x00!' : lane.xor}
+            </text>
+
+            {/* Row 3: Mycroft mask */}
+            <rect
+              x={lx}
+              y={164}
+              width="78"
+              height="30"
+              rx="6"
+              fill={lane.isMatch ? 'var(--warn-soft)' : 'var(--bg-elevated)'}
+              stroke={lane.isMatch ? 'var(--warn)' : 'var(--border)'}
+              strokeWidth={lane.isMatch ? '1.6' : '1.2'}
+            />
+            <text
+              x={lx + 39}
+              y={183}
+              textAnchor="middle"
+              fontSize="9.3"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={lane.isMatch ? 'var(--warn)' : 'var(--text-muted)'}
+            >
+              {lane.isMatch ? '0x80 HIT' : lane.hit}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Summary footer box */}
+      <rect
+        x="24"
+        y="210"
+        width="792"
+        height="82"
+        rx="8"
+        fill="var(--bg-subtle)"
+        stroke="var(--border)"
+      />
+      <text x="40" y="232" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Mycroft Check: hit = (v - 0x0101010101010101) &amp; ~v &amp; 0x8080808080808080 = 0x0000000080000000
+      </text>
+      <text x="40" y="253" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Jump to Hit: __builtin_ctzll(hit) &gt;&gt; 3  =  31 &gt;&gt; 3  =  3  -&gt;  p[3] == &quot;
+      </text>
+      <text x="40" y="274" fontSize="9.8" fill="var(--text-secondary)">
+        Only Byte 3 (0x00) had both a borrow-induced high bit in (v - 0x01) AND high bit 1 in ~v; zero branches run across all 8 bytes!
+      </text>
+    </svg>
+  );
+}
+
 export const lexingAndParsingTopic: Topic = {
   id: 'lexing-and-parsing',
   number: '2.1',
@@ -367,7 +537,7 @@ export const lexingAndParsingTopic: Topic = {
           subtitle:
             'Turning raw Unicode Transformation Format – 8-bit (UTF-8) text into a typed Intermediate Representation (IR) Control-Flow Graph (CFG) via Deterministic Finite Automaton (DFA) lexing and Concrete / Abstract Syntax Trees (CST / AST)',
           tag: 'Concept · Frontend Architecture',
-          fragments: 2,
+          fragments: 3,
           takeaway:
             'A compiler frontend separates lexical scanning, syntactic tree construction, semantic type checking, and CFG lowering while keeping source byte spans intact.',
           visual: (
@@ -379,9 +549,11 @@ export const lexingAndParsingTopic: Topic = {
                     <div className="panel-box-title">1. Why Separate Lexer &amp; Parser?</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       Lexical tokens follow <strong>regular languages</strong> (Deterministic Finite
-                      Automata, DFAs) and execute in tight byte loops, stripping or tagging trivia
-                      (whitespace, comments). Parsers handle nested <strong>context-free</strong>{' '}
-                      recursion cleanly over integer token tags rather than raw characters.
+                      Automata, DFAs) and scan an immutable <strong>UTF-8 buffer</strong> into
+                      lightweight <code>Token &#123; kind, start, len &#125;</code> spans while
+                      filtering <strong>trivia</strong> (whitespace and comments). Parsers handle
+                      nested <strong>context-free</strong> recursion over integer token tags rather
+                      than raw characters.
                     </p>
                   </div>
                 </Fragment>
@@ -392,23 +564,88 @@ export const lexingAndParsingTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       A <strong>Concrete Syntax Tree (CST)</strong> preserves every punctuation token
-                      and whitespace span for Integrated Development Environment (IDE) refactoring. An{' '}
-                      <strong>Abstract Syntax Tree (AST)</strong> discards grouping syntax and lowers
-                      into typed Intermediate Representation (IR) and Control-Flow Graphs (CFGs).
+                      and trivia span for Integrated Development Environment (IDE) refactoring. An{' '}
+                      <strong>Abstract Syntax Tree (AST)</strong> drops grouping punctuation, lowers
+                      into normalized <strong>HIR</strong>, and flattens into a{' '}
+                      <strong>Control-Flow Graph (CFG)</strong>.
                     </p>
                   </div>
                 </Fragment>
               </div>
+              <Fragment index={3} focusMode="highlight">
+                <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                  <div className="panel-box-title">3. Plain-English Frontend Glossary</div>
+                  <div className="lab-grid-2" style={{ gap: '0.45rem 0.9rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>UTF-8 buffer:</strong> Raw immutable byte array <code>[0..N)</code>{' '}
+                      of source code loaded from disk without per-character string copies.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Token &#123; kind, start, len &#125;:</strong> Fixed-size slice
+                      recording token category (<code>kind</code>), byte offset (<code>start</code>
+                      ), and byte width (<code>len</code>).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Trivia:</strong> Whitespace, newlines, and comments (<code>// ...</code>
+                      ) ignored by grammar rules but preserved for formatters.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>CST (Concrete Syntax Tree):</strong> Lossless tree keeping every token,
+                      semicolon, parenthesis, and trivia span byte-for-byte.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>AST (Abstract Syntax Tree):</strong> Streamlined structure tree keeping
+                      only program meaning (<code>Add(2, Mul(3, 4))</code>).
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>HIR &amp; CFG:</strong> <strong>HIR</strong> (High-Level IR) removes
+                      surface sugar; <strong>CFG</strong> (Control-Flow Graph) flattens branches into
+                      straight-line Basic Blocks + jump edges.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                Every millisecond spent in a compiler frontend runs before any optimization pass even
-                begins. In large codebases (millions of lines across thousands of headers or crates),
-                lexing and parsing routinely consume 20–40% of cold build latency and 90%+ of IDE
-                keystroke responsiveness.
+                Walk through <code>FrontendPipelineSvg</code> on a concrete 3-line program:
               </p>
+              <pre style={{ fontSize: '0.8rem', margin: '0.4rem 0' }}>
+                <code>{`let x = 2 + 3 * 4;\n// multiply before add\nreturn x;`}</code>
+              </pre>
+              <ul>
+                <li>
+                  <strong>Stage 1 (Source Buffer):</strong> The file sits in memory as a read-only
+                  UTF-8 byte slice <code>src[0..49]</code>.
+                </li>
+                <li>
+                  <strong>Stage 2 (Zero-Copy Lexer):</strong> Scans left-to-right and emits compact
+                  spans—<code>KwLet &#123;0, 3&#125;</code>, <code>Ident &#123;4, 1&#125;</code> (
+                  <code>&quot;x&quot;</code>), <code>Eq &#123;6, 1&#125;</code>,{' '}
+                  <code>IntLit &#123;8, 1&#125;</code> (<code>&quot;2&quot;</code>), etc.—tagging
+                  spaces and <code>// multiply before add</code> as <strong>trivia</strong> without
+                  allocating strings on the heap.
+                </li>
+                <li>
+                  <strong>Stage 3 (Parser: CST / AST):</strong> First builds a lossless{' '}
+                  <strong>CST</strong> (keeping <code>;</code>, whitespace, and the comment), then
+                  distills it into an <strong>AST</strong> where <code>*</code> nests inside{' '}
+                  <code>+</code>: <code>Let(&quot;x&quot;, Add(2, Mul(3, 4)))</code> and{' '}
+                  <code>Return(Ident(&quot;x&quot;))</code>.
+                </li>
+                <li>
+                  <strong>Stage 4 (Semantic Pass — Chapter 3):</strong> Resolves <code>x</code> in{' '}
+                  <code>return x</code> to the declaration on line 1, checks types (<code>i32</code>
+                  ), and normalizes sugar into <strong>HIR</strong>.
+                </li>
+                <li>
+                  <strong>Stage 5 (IR + CFG Lowering):</strong> Flattens the expression tree into
+                  straight-line instructions inside a Basic Block ending with <code>ret x</code>,
+                  producing a <strong>CFG</strong> ready for Chapter 4 Static Single Assignment (SSA).
+                </li>
+              </ul>
               <Callout kind="invariant" title="Single Source of Truth: Byte Spans">
                 Never eagerly copy identifier strings into separate heap allocations during lexing.
                 Store a compact <code>Token &#123; kind: u16, start: u32, len: u32 &#125;</code>{' '}
@@ -531,6 +768,85 @@ export const lexingAndParsingTopic: Topic = {
             </>
           ),
           terms: ['Deterministic Finite Automaton (DFA)', 'Maximal Munch'],
+        },
+        {
+          id: 'swar-bitmask-intuition',
+          title: 'SWAR & SIMD Intuition: Scanning 8 Bytes at Once Without Branches',
+          subtitle:
+            'Defining Single Instruction, Multiple Data (SIMD) and SIMD Within A Register (SWAR) with a byte-lane XOR and Mycroft zero-byte trace',
+          tag: 'Concept · Bit-Parallel Intuition',
+          fragments: 2,
+          takeaway:
+            'XOR turns matching delimiter bytes into 0x00 across all 8 lanes simultaneously, and the Mycroft zero-byte mask converts 0x00 into 0x80 so one bit-scan instruction jumps straight to the match.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <SwarBitmaskIntuitionSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">
+                      1. SIMD (Single Instruction, Multiple Data)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+                      Hardware CPU vector instructions (such as x86 AVX2 or ARM NEON) pack 16 to 64
+                      source bytes into one wide vector register and compare every byte against a
+                      delimiter like <code>&quot;</code> in a single clock cycle.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. SWAR (SIMD Within A Register)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+                      Uses ordinary 64-bit integer registers (<code>uint64_t</code>) as 8 parallel
+                      1-byte lanes. Portable bitwise math (<code>^</code>, <code>-</code>,{' '}
+                      <code>&amp;</code>, <code>~</code>) inspects all 8 bytes at once with zero CPU
+                      vector-warmup cost or target-specific intrinsics.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before reading the C bit-hack on the next slide, trace the 8-byte window{' '}
+                <code>a b c &quot; d e f g</code> in <code>SwarBitmaskIntuitionSvg</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (XOR broadcast):</strong> XORing <code>word</code> with{' '}
+                  <code>0x2222222222222222</code> compares all 8 bytes against <code>&quot;</code>{' '}
+                  (<code>0x22</code>) at once. Because <code>x ^ x == 0</code>, only Byte 3 becomes{' '}
+                  <code>0x00</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (Mycroft zero-byte check):</strong> Subtracting <code>0x01</code>{' '}
+                  from <code>0x00</code> in Byte 3 underflows to <code>0xFF</code> (high bit{' '}
+                  <code>0x80</code> set), and <code>~0x00</code> also has high bit 1—so{' '}
+                  <code>(v - 0x01...) &amp; ~v &amp; 0x80...</code> isolates <code>0x80</code> in
+                  Byte 3 (<code>0x0000000080000000</code> in little-endian).
+                </li>
+                <li>
+                  <strong>Step 3 (O(1) byte jump):</strong> <code>__builtin_ctzll(hit)</code> counts{' '}
+                  <code>31</code> trailing zero bits (3 full zero bytes = 24 bits + 7 low bits of
+                  Byte 3). Dividing by 8 (<code>31 &gt;&gt; 3 = 3</code>) lands straight on{' '}
+                  <code>p[3] == &quot;</code> without a single per-byte <code>if</code> branch!
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Preview: Escaped Quotes Like \&quot;">
+                In real source code containing <code>&quot;abc\&quot;defg&quot;</code>, the next
+                slide tests <code>&quot;</code> (<code>0x22</code>), <code>\</code> (
+                <code>0x5C</code>), <code>\n</code> (<code>0x0A</code>), and non-ASCII bytes in
+                parallel—stopping at whichever special byte comes first so scalar code can handle the
+                escape cleanly!
+              </Callout>
+            </>
+          ),
+          terms: ['SIMD Within A Register (SWAR)'],
         },
         {
           id: 'simd-swar-utf8-scanning',
@@ -747,19 +1063,33 @@ const char* scan_string_fast(const char* p, const char* end) {
           notes: (
             <>
               <p>
-                Notice the trade-off between <strong>flexibility &amp; diagnostics</strong> vs.{' '}
-                <strong>formal ambiguity verification</strong>:
+                Walk through both panels of <code>PrattVsLrParseSvg</code> side-by-side:
               </p>
               <ul>
                 <li>
-                  <strong>LL(k) + Pratt (rustc, clang, go, zig, TypeScript):</strong> Handwritten
-                  functions own statement grammar, making error messages (&quot;expected `;` after
-                  expression&quot;) and IDE error recovery trivial to customize.
+                  <strong>Panel A (Top-Down LL(k) + Pratt):</strong> Parsing begins at{' '}
+                  <code>parse_stmt() [LL(k)]</code>, which calls <code>peek()</code> to inspect the
+                  leading keyword. Seeing <code>let</code>, it dispatches downward to{' '}
+                  <code>expect(&quot;let&quot;)</code> and hands the right-hand expression to{' '}
+                  <code>expr_bp(min_bp=0)</code>. Statement routines own contextual error messages
+                  (&quot;expected semicolon after expression&quot;) and C++/Rust disambiguation
+                  (<code>T * x;</code> vs <code>a * b;</code>), while Pratt handles expressions in{' '}
+                  <code>O(n)</code> time using a flat table of <code>(lbp, rbp)</code> integers.
                 </li>
                 <li>
-                  <strong>LR(1) / LALR(1) (SQLite Lemon, PostgreSQL Bison, OCaml Menhir):</strong>{' '}
-                  Ideal when the grammar is strictly specified and you want a tool to mathematically
-                  prove zero accidental ambiguities across hundreds of rules.
+                  <strong>Panel B (Bottom-Up LR(1) / LALR(1)):</strong> Instead of descending from
+                  the start symbol, an LR parser shifts tokens onto a stack from left to right.
+                  Once <code>E₁ * E₂</code> sits on top of the stack and 1-token lookahead is{' '}
+                  <code>&quot;+&quot;</code>, the table sees that <code>*</code> binds tighter than{' '}
+                  <code>+</code> and triggers <code>Reduce: E → E * E</code> upward—constructing a
+                  rightmost derivation in reverse.
+                </li>
+                <li>
+                  <strong>Choosing in Production:</strong> Handwritten LL(k) + Pratt powers{' '}
+                  <code>rustc</code>, <code>clang</code>, <code>go</code>, <code>zig</code>, and
+                  TypeScript for ergonomic recovery and diagnostics; LR(1)/LALR(1) generators (SQLite
+                  Lemon, PostgreSQL Bison, OCaml Menhir) shine when formal ambiguity proofs over a
+                  strict grammar outweigh custom error messages.
                 </li>
               </ul>
             </>
@@ -788,6 +1118,124 @@ const char* scan_string_fast(const char* p, const char* end) {
             },
           ],
           terms: ['LL(k) Recursive Descent', 'Pratt Top-Down Operator Precedence (TDOP)'],
+        },
+        {
+          id: 'pratt-worked-trace-1-plus-2-mul-3',
+          title: 'Worked Pratt Trace: Parsing 1 + 2 * 3 Step-by-Step',
+          subtitle:
+            'Tracing min_bp, left binding power (lbp), right binding power (rbp), and recursive expr_bp(...) calls on tiny integers before reading Rust code',
+          tag: 'Mechanism · Worked Example',
+          fragments: 0,
+          takeaway:
+            'Because lbp(*) = 13 >= rbp(+) = 12, the inner expr_bp(12) call steals 2 * 3 onto the right side of +; when EOF has lbp = 0 < 14, recursion unwinds cleanly.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.65rem 0.85rem' }}>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <strong>Binding Power Legend:</strong>{' '}
+                  <code>min_bp</code> is the minimum strength required for an operator to stay inside
+                  the current call; <code>lbp</code> (left binding power) pulls the left operand;{' '}
+                  <code>rbp</code> (right binding power) sets <code>min_bp</code> for the recursive
+                  right-hand call. Here <code>+</code> has <code>(lbp=11, rbp=12)</code>,{' '}
+                  <code>*</code> has <code>(lbp=13, rbp=14)</code>, and <code>EOF</code> has{' '}
+                  <code>lbp=0</code>.
+                </div>
+              </div>
+              <StateTrace
+                title="Step-by-Step Pratt Trace on: 1 + 2 * 3"
+                columns={['Call / Token State', 'Current Values', 'Pratt Decision']}
+                steps={[
+                  {
+                    label: 'Enter expr_bp(0)',
+                    status: 'normal',
+                    summary:
+                      'Start at min_bp = 0. Consume prefix literal 1 -> lhs = Lit(1). Peek next token: "+".',
+                    state: {
+                      'Active Call': 'expr_bp(min_bp = 0)',
+                      'lhs so far': 'Lit(1)',
+                      'Peek Token (lbp)': '"+" (lbp = 11)',
+                      'Guard: lbp >= min_bp?': '11 >= 0 -> TRUE (consume "+")',
+                    },
+                  },
+                  {
+                    label: 'Recurse expr_bp(12)',
+                    status: 'normal',
+                    summary:
+                      'Outer call consumes "+" and calls expr_bp(rbp("+") = 12). Inner call consumes 2 -> lhs = Lit(2) and peeks "*".',
+                    state: {
+                      'Active Call': 'expr_bp(min_bp = 12)  [inside expr_bp(0)]',
+                      'lhs so far': 'Lit(2)',
+                      'Peek Token (lbp)': '"*" (lbp = 13)',
+                      'Guard: lbp >= min_bp?': '13 >= 12 -> TRUE (steal "*")',
+                    },
+                  },
+                  {
+                    label: 'Recurse expr_bp(14)',
+                    status: 'normal',
+                    summary:
+                      'Middle call consumes "*" and calls expr_bp(rbp("*") = 14). Innermost call consumes 3 -> lhs = Lit(3) and peeks EOF.',
+                    state: {
+                      'Active Call': 'expr_bp(min_bp = 14)  [inside expr_bp(12)]',
+                      'lhs so far': 'Lit(3)',
+                      'Peek Token (lbp)': 'EOF (lbp = 0)',
+                      'Guard: lbp >= min_bp?': '0 >= 14 -> FALSE (break & return Lit(3))',
+                    },
+                  },
+                  {
+                    label: 'Unwind expr_bp(12)',
+                    status: 'normal',
+                    summary:
+                      'expr_bp(12) receives rhs = Lit(3), builds Mul(2, 3), peeks EOF (lbp = 0 < 12), and returns Mul(2, 3).',
+                    state: {
+                      'Active Call': 'expr_bp(min_bp = 12)',
+                      'lhs so far': 'Mul(Lit(2), Lit(3))',
+                      'Peek Token (lbp)': 'EOF (lbp = 0)',
+                      'Guard: lbp >= min_bp?': '0 >= 12 -> FALSE (break & return Mul)',
+                    },
+                  },
+                  {
+                    label: 'Unwind expr_bp(0)',
+                    status: 'ok',
+                    summary:
+                      'expr_bp(0) receives rhs = Mul(2, 3), builds Add(1, Mul(2, 3)), sees EOF (0 >= 0 is handled as None/stop), and returns the final AST!',
+                    state: {
+                      'Active Call': 'expr_bp(min_bp = 0)',
+                      'lhs so far': 'Add(Lit(1), Mul(Lit(2), Lit(3)))',
+                      'Peek Token (lbp)': 'EOF (no infix rule)',
+                      'Guard: lbp >= min_bp?': 'Done -> return 1 + (2 * 3)',
+                    },
+                  },
+                ]}
+              />
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice how a single numeric comparison (<code>lbp &gt;= min_bp</code>) replaces an
+                entire hierarchy of grammar nonterminals (<code>Expr → Term → Factor</code>):
+              </p>
+              <ul>
+                <li>
+                  <strong>Why <code>*</code> nests inside <code>+</code>:</strong> After consuming{' '}
+                  <code>+</code>, the outer call passes its right binding power{' '}
+                  <code>rbp(+) = 12</code> as the floor (<code>min_bp</code>) for the right-hand
+                  recursive call. When that inner call sees <code>*</code> with{' '}
+                  <code>lbp(*) = 13 &gt;= 12</code>, it refuses to return <code>2</code> yet and
+                  instead consumes <code>* 3</code> first.
+                </li>
+                <li>
+                  <strong>Flip the test mentally on <code>1 * 2 + 3</code>:</strong> After{' '}
+                  <code>*</code> recurses with <code>min_bp = rbp(*) = 14</code>, the inner call
+                  consumes <code>2</code> and peeks <code>+</code>. Because{' '}
+                  <code>lbp(+) = 11 &lt; 14</code>, the inner call breaks immediately and returns{' '}
+                  <code>Lit(2)</code> so <code>expr_bp(0)</code> builds{' '}
+                  <code>Mul(1, 2)</code> before ever consuming <code>+ 3</code>!
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Binding Power (lbp / rbp)'],
         },
         {
           id: 'pratt-binding-power-mechanics',
@@ -890,10 +1338,45 @@ const char* scan_string_fast(const char* p, const char* end) {
           notes: (
             <>
               <p>
-                Pratt&apos;s key insight (1973) is representing operator grammar rules not as
-                separate nonterminals (<code>Expr → Term → Factor → Atom</code>), but as numeric{' '}
-                <strong>left and right binding powers</strong> attached directly to tokens.
+                Walk through both the <strong>binding-power derivation</strong> and every section of{' '}
+                <code>pratt.rs</code> line-by-line:
               </p>
+              <ul>
+                <li>
+                  <strong>Derivation Steps 1–4:</strong> An operator ⊕ continues the current loop if
+                  and only if <code>lbp(⊕) &gt;= min_bp</code>. Setting{' '}
+                  <code>(lbp, rbp) = (2k - 1, 2k)</code> makes <code>lbp &lt; rbp</code>, so{' '}
+                  <code>a + b + c</code> breaks out of the inner <code>expr_bp(12)</code> call at
+                  the second <code>+</code> (<code>11 &lt; 12</code>), yielding left-associative{' '}
+                  <code>(a + b) + c</code>. Swapping to <code>(2k, 2k - 1)</code> makes{' '}
+                  <code>lbp &gt; rbp</code>, so <code>a = b = c</code> steals the second{' '}
+                  <code>=</code> (<code>2 &gt;= 1</code>), yielding right-associative{' '}
+                  <code>a = (b = c)</code>.
+                </li>
+                <li>
+                  <strong>Lines 1–14 (<code>nud</code> / Prefix Match):</strong> <code>expr_bp</code>{' '}
+                  first consumes one prefix token: literals become <code>Expr::Lit(n)</code>; prefix{' '}
+                  <code>-</code> recurses with <code>r_bp = 19</code> so unary negation binds
+                  tighter than binary <code>+</code>/<code>*</code>; parentheses reset{' '}
+                  <code>expr_bp(0)</code> inside <code>(...)</code> and consume <code>)</code>;
+                  anything unexpected triggers <code>recover_expr</code>.
+                </li>
+                <li>
+                  <strong>Lines 15–22 (Postfix Loop):</strong> Before checking binary operators, the
+                  loop checks <code>postfix_bp(op)</code> (such as calls <code>()</code> or indexing{' '}
+                  <code>[]</code> at <code>l_bp = 23</code>). Checking <code>l_bp &lt; min_bp</code>{' '}
+                  decides whether <code>-x[0]</code> parses as <code>-(x[0])</code> (since{' '}
+                  <code>23 &gt;= 19</code>).
+                </li>
+                <li>
+                  <strong>Lines 23–28 (Infix Competition):</strong> <code>infix_bp(op)</code>{' '}
+                  returns <code>None</code> at <code>EOF</code> or <code>;</code>, exiting the
+                  loop. Otherwise, if <code>l_bp &lt; min_bp</code>, the tighter caller waiting above
+                  wins and we return <code>lhs</code>; else we consume <code>op</code>, recursively
+                  parse <code>rhs = self.expr_bp(r_bp)</code>, and fold{' '}
+                  <code>Expr::Binary(op, lhs, rhs)</code> into <code>lhs</code>.
+                </li>
+              </ul>
               <Callout kind="production" title="Where Pratt Runs Today">
                 <code>rust-analyzer</code>, <code>rustc</code> (precedence-climbing variant), Go&apos;s{' '}
                 <code>go/parser</code>, Clang&apos;s <code>ParseRHSOfBinaryExpression</code>, and
@@ -919,60 +1402,96 @@ const char* scan_string_fast(const char* p, const char* end) {
           subtitle:
             'Deterministic bottom-up handle detection via ACTION/GOTO tables, state merging, and Shift-Reduce vs. Reduce-Reduce conflicts',
           tag: 'Mechanism · Bottom-Up LR',
-          fragments: 0,
+          fragments: 2,
           takeaway:
             'LR(1) tracks exact 1-token lookahead per DFA state to avoid premature reductions; LALR(1) merges identical LR(0) cores (~10× smaller tables) at the cost of rare Reduce-Reduce conflicts.',
           visual: (
-            <StateTrace
-              title="LALR(1) Shift-Reduce Trace on: id₁ + id₂ * id₃ (Precedence: * > +)"
-              columns={['Automaton Field', 'Active State', 'ACTION / GOTO Decision']}
-              steps={[
-                {
-                  label: 'Shift & Reduce id₁',
-                  status: 'normal',
-                  summary: 'Parser shifts id₁, sees lookahead "+" ∈ FOLLOW(E), and reduces id₁ → E₁.',
-                  state: {
-                    'Parse Stack': '[s0, E₁(id₁)]',
-                    'Remaining Input': '+ id₂ * id₃ EOF',
-                    'Table Lookup': 'Reduce E → id',
-                    'Conflict Status': 'Deterministic (no conflict)',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StateTrace
+                title="LALR(1) Shift-Reduce Trace on: id₁ + id₂ * id₃ (Precedence: * > +)"
+                columns={['Automaton Field', 'Active State', 'ACTION / GOTO Decision']}
+                steps={[
+                  {
+                    label: 'Shift & Reduce id₁',
+                    status: 'normal',
+                    summary: 'Parser shifts id₁, sees lookahead "+" ∈ FOLLOW(E), and reduces id₁ → E₁.',
+                    state: {
+                      'Parse Stack': '[s0, E₁(id₁)]',
+                      'Remaining Input': '+ id₂ * id₃ EOF',
+                      'Table Lookup': 'Reduce E → id',
+                      'Conflict Status': 'Deterministic (no conflict)',
+                    },
                   },
-                },
-                {
-                  label: 'Shift + and id₂',
-                  status: 'normal',
-                  summary: 'Parser shifts "+", shifts id₂, and reduces id₂ → E₂ on the top of the stack.',
-                  state: {
-                    'Parse Stack': '[s0, E₁, s3(+), E₂]',
-                    'Remaining Input': '* id₃ EOF',
-                    'Table Lookup': 'State 5 reached via GOTO[s3, E]',
-                    'Conflict Status': 'Pending lookahead check on "*"',
+                  {
+                    label: 'Shift + and id₂',
+                    status: 'normal',
+                    summary: 'Parser shifts "+", shifts id₂, and reduces id₂ → E₂ on the top of the stack.',
+                    state: {
+                      'Parse Stack': '[s0, E₁, s3(+), E₂]',
+                      'Remaining Input': '* id₃ EOF',
+                      'Table Lookup': 'State 5 reached via GOTO[s3, E]',
+                      'Conflict Status': 'Pending lookahead check on "*"',
+                    },
                   },
-                },
-                {
-                  label: 'Shift-Reduce Conflict!',
-                  status: 'fault',
-                  summary: 'State 5 has both [E → E + E •] and [E → E • * E] on lookahead "*". %left "*" > "+" selects SHIFT "*"!',
-                  state: {
-                    'Parse Stack': '[s0, E₁, s3(+), E₂]',
-                    'Remaining Input': '* id₃ EOF',
-                    'Table Lookup': 'CONFLICT: Shift(s6) vs Reduce(E→E+E)',
-                    'Conflict Status': 'Resolved by %left prec: SHIFT "*" wins',
+                  {
+                    label: 'Shift-Reduce Conflict!',
+                    status: 'fault',
+                    summary: 'State 5 has both [E → E + E •] and [E → E • * E] on lookahead "*". %left "*" > "+" selects SHIFT "*"!',
+                    state: {
+                      'Parse Stack': '[s0, E₁, s3(+), E₂]',
+                      'Remaining Input': '* id₃ EOF',
+                      'Table Lookup': 'CONFLICT: Shift(s6) vs Reduce(E→E+E)',
+                      'Conflict Status': 'Resolved by %left prec: SHIFT "*" wins',
+                    },
                   },
-                },
-                {
-                  label: 'Reduce * Before +',
-                  status: 'ok',
-                  summary: 'Shifts "*" and id₃, reduces [E₂, *, E₃] → E first, then reduces [E₁, +, E] → E on EOF → ACCEPT.',
-                  state: {
-                    'Parse Stack': '[s0, E(id₁ + (id₂ * id₃))]',
-                    'Remaining Input': 'EOF',
-                    'Table Lookup': 'ACTION[s1, EOF] = ACCEPT',
-                    'Conflict Status': 'Clean bottom-up AST completed ✓',
+                  {
+                    label: 'Reduce * Before +',
+                    status: 'ok',
+                    summary: 'Shifts "*" and id₃, reduces [E₂, *, E₃] → E first, then reduces [E₁, +, E] → E on EOF → ACCEPT.',
+                    state: {
+                      'Parse Stack': '[s0, E(id₁ + (id₂ * id₃))]',
+                      'Remaining Input': 'EOF',
+                      'Table Lookup': 'ACTION[s1, EOF] = ACCEPT',
+                      'Conflict Status': 'Clean bottom-up AST completed ✓',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">
+                      1. Handle, Item Dot (•), ACTION &amp; GOTO
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Handle</strong> is the stack-top symbols matching a rule&apos;s RHS
+                      ready to reduce (e.g. <code>E₂ * E₃</code>). An{' '}
+                      <strong>LR(0) Item Dot (•)</strong> marks parser progress inside a rule (
+                      <code>E → E • * E</code>: left of <code>•</code> is on the stack, right is
+                      expected). The <strong>ACTION table</strong> maps{' '}
+                      <code>(state, terminal)</code> to Shift / Reduce / Accept; the{' '}
+                      <strong>GOTO table</strong> maps <code>(state, nonterminal)</code> to the next
+                      state after a Reduce.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Shift-Reduce vs. Reduce-Reduce Conflicts
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      A <strong>Shift-Reduce</strong> conflict happens when one lookahead token
+                      matches both a finished rule (<code>E → E + E •</code>, Reduce) and an open
+                      rule (<code>E → E • * E</code>, Shift). A <strong>Reduce-Reduce</strong>{' '}
+                      conflict means two distinct finished rules (<code>A → α •</code> and{' '}
+                      <code>B → α •</code>) match the exact same stack suffix and lookahead—usually
+                      an ambiguous grammar or LALR(1) lookahead-merging bug.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
           ),
           notes: (
             <>
